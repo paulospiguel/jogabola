@@ -12,6 +12,7 @@ import {
   Wallet,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -148,12 +149,26 @@ export function HeroSection() {
             }}
             className="relative"
           >
+            <div className="relative ml-auto aspect-[4/5] w-[72%] max-w-[420px] overflow-hidden rounded-[22px] border border-arena-border">
+              <Image
+                src="/images/website/jb-hero-capitao-homem-4x5.webp"
+                alt={t("photoAlt")}
+                fill
+                priority
+                sizes="(min-width: 1024px) 420px, 72vw"
+                className="object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-linear-to-t from-[#06090D]/70 via-transparent to-transparent"
+              />
+            </div>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-4 rounded-[28px] bg-[radial-gradient(circle_at_80%_20%,rgba(124,255,79,0.22),transparent_55%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.16),transparent_55%)] blur-2xl"
             />
 
-            <div className="jb-hero-card jb-hero-card--live relative overflow-hidden rounded-[22px] p-5 md:p-6">
+            <div className="jb-hero-card jb-hero-card--live relative -mt-[22%] w-full sm:w-[86%] overflow-hidden rounded-[22px] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55)] md:p-6">
               {/* Top command bar */}
               <div className="flex items-center justify-between gap-3 border-b border-arena-border/80 pb-4">
                 <div>

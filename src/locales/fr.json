@@ -1786,6 +1786,7 @@
       "badgeConfirmed": "14 confirmés",
       "badgePaid": "11/14 joueurs",
       "primaryCta": "Commencer gratuitement",
+      "photoAlt": "Capitaine d’une équipe amateur près du grillage, vérifiant les présences sur son téléphone pendant l’échauffement du groupe en chasubles",
       "plansAnchor": "Voir les offres →",
       "proofStrip": [
         "0€ pour démarrer",
@@ -2103,6 +2104,7 @@
       "titlePrefix": "Petit budget ne rime pas avec",
       "titleAccent": "gestion improvisée.",
       "subtitle": "Choisissez votre réalité actuelle et découvrez ce que la technologie débloque quand vous gérez sans secrétariat dédié.",
+      "photoAlt": "Quatre amis arrivant au terrain synthétique le soir et se saluant avant le match",
       "selectorAriaLabel": "Choisir le profil d'équipe ou de club",
       "startCta": "Essayer gratuitement avec mon équipe",
       "profiles": {

@@ -109,7 +109,7 @@ export function FinalCtaSection() {
           />
           <Button
             type="submit"
-            className="press h-12 rounded-xl border border-arena-primary/35 bg-arena-surface px-5 text-xs font-extrabold tracking-wider text-arena-primary uppercase hover:bg-arena-primary hover:text-[#0B0F14]"
+            className="press h-12 rounded-xl border border-arena-primary/35 bg-arena-surface px-5 text-sm font-bold text-arena-primary hover:bg-arena-primary hover:text-[#0B0F14]"
           >
             {t("cta")}
           </Button>

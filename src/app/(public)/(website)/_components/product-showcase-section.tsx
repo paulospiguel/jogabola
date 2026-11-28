@@ -227,7 +227,7 @@ export function ProductShowcaseSection() {
 
                   <Link
                     href={activeCopy.ctaHref}
-                    className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-arena-primary px-5 py-2.5 text-xs font-extrabold tracking-wider text-[#0B0F14] uppercase shadow-[0_0_24px_rgba(124,255,79,0.28)] transition-colors hover:bg-arena-primary/90"
+                    className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-arena-primary px-5 py-2.5 text-sm font-bold text-[#0B0F14] shadow-[0_0_24px_rgba(124,255,79,0.28)] transition-colors hover:bg-arena-primary/90"
                   >
                     {activeCopy.ctaLabel}
                     <ArrowRight className="size-4" />

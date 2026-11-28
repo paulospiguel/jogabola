@@ -9,6 +9,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -58,6 +59,16 @@ export function ImpactSection() {
         <p className="max-w-xl text-base leading-7 text-arena-text-sec">
           {t("subtitle")}
         </p>
+      </div>
+
+      <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[22px] border border-arena-border sm:aspect-[21/9]">
+        <Image
+          src="/images/website/jb-chegada.webp"
+          alt={t("photoAlt")}
+          fill
+          sizes="(min-width: 1280px) 1280px, 100vw"
+          className="object-cover object-[50%_60%]"
+        />
       </div>
 
       {/* Interactive Club Archetype Selector */}
@@ -184,7 +195,7 @@ export function ImpactSection() {
 
               <Link
                 href="/auth"
-                className="press mt-6 inline-flex items-center gap-2 text-xs font-extrabold tracking-wider text-arena-primary uppercase hover:underline"
+                className="press mt-6 inline-flex items-center gap-2 text-sm font-bold text-arena-primary hover:underline"
               >
                 {t("startCta")}
                 <ArrowRight className="size-4" />

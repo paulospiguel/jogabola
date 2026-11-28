@@ -1786,6 +1786,7 @@
       "badgeConfirmed": "14 confirmados",
       "badgePaid": "11/14 jugadores",
       "primaryCta": "Empezar gratis",
+      "photoAlt": "Capitán de un equipo amateur junto a la valla del campo, confirmando asistencias en el móvil mientras el grupo calienta con petos",
       "plansAnchor": "Ver planes →",
       "proofStrip": [
         "0€ para empezar",
@@ -2103,6 +2104,7 @@
       "titlePrefix": "Presupuesto corto no significa",
       "titleAccent": "gestión improvisada.",
       "subtitle": "Elige tu realidad actual y descubre qué desbloquea la tecnología cuando gestionas un equipo sin estructura administrativa.",
+      "photoAlt": "Cuatro amigos llegando al campo de césped artificial por la noche y saludándose antes del partido",
       "selectorAriaLabel": "Seleccionar perfil de equipo o club",
       "startCta": "Probar gratis con mi equipo",
       "profiles": {

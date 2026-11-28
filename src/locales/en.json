@@ -1786,6 +1786,7 @@
       "badgeConfirmed": "14 confirmed",
       "badgePaid": "11/14 players",
       "primaryCta": "Start for free",
+      "photoAlt": "Captain of an amateur team by the pitch fence, checking attendance on his phone while the group warms up in bibs",
       "plansAnchor": "View plans →",
       "proofStrip": [
         "€0 to get started",
@@ -2103,6 +2104,7 @@
       "titlePrefix": "A tight budget shouldn't mean",
       "titleAccent": "amateur chaos.",
       "subtitle": "Pick your current setup and see what modern technology unlocks when you run a team without full-time admin staff.",
+      "photoAlt": "Four friends arriving at the floodlit artificial pitch and greeting each other before the match",
       "selectorAriaLabel": "Select team or club profile",
       "startCta": "Try free with my team",
       "profiles": {

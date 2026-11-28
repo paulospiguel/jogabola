@@ -403,7 +403,7 @@ export function EvolutionSection() {
                   <button
                     type="button"
                     onClick={() => handleSelectStage(activeStage + 1)}
-                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-arena-primary/40 bg-arena-primary/12 px-5 py-2 text-xs font-extrabold tracking-wider text-arena-primary uppercase hover:bg-arena-primary/20 sm:w-auto"
+                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-arena-primary/40 bg-arena-primary/12 px-5 py-2 text-sm font-bold text-arena-primary hover:bg-arena-primary/20 sm:w-auto"
                   >
                     {t("nextStageCta")}
                     <ArrowRight className="size-4" />
@@ -411,7 +411,7 @@ export function EvolutionSection() {
                 ) : (
                   <a
                     href="/pricing"
-                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-arena-primary px-5 py-2 text-xs font-extrabold tracking-wider text-arena-bg uppercase hover:bg-arena-primary/90 sm:w-auto"
+                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-arena-primary px-5 py-2 text-sm font-bold text-arena-bg hover:bg-arena-primary/90 sm:w-auto"
                   >
                     {t("comparePlansCta")}
                     <ArrowRight className="size-4" />

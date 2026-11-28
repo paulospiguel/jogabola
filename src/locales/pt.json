@@ -1766,6 +1766,7 @@
       "badgeConfirmed": "14 confirmados",
       "badgePaid": "11/14 jogadores",
       "primaryCta": "Começar grátis",
+      "photoAlt": "Capitão de uma equipa amadora junto à rede do campo, a confirmar presenças no telemóvel enquanto o grupo aquece com coletes",
       "plansAnchor": "Ver planos →",
       "proofStrip": [
         "0€ para começar",
@@ -2083,6 +2084,7 @@
       "titlePrefix": "Orçamento curto não exige",
       "titleAccent": "gestão amadora.",
       "subtitle": "Escolhe a tua realidade atual e vê o que a tecnologia desbloqueia quando não tens uma direção nem secretaria a tempo inteiro.",
+      "photoAlt": "Quatro amigos a chegar ao campo sintético à noite e a cumprimentar-se antes do jogo",
       "selectorAriaLabel": "Selecionar perfil de equipa ou clube",
       "startCta": "Experimentar grátis na minha equipa",
       "profiles": {
