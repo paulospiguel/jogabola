@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   upsertTeamPaymentSettings: vi.fn(async () => ({ success: true })),
   getTeamPaymentSettings: vi.fn(),
+  hasEventCapacity: vi.fn(async () => true),
 }));
 
 vi.mock("@/db/client", () => ({
@@ -40,6 +41,9 @@ vi.mock("@/lib/team-authz", () => ({
   isTeamOwner: mocks.isTeamOwner,
   getAccessibleTeamIds: mocks.getAccessibleTeamIds,
 }));
+vi.mock("@/lib/plan-usage", () => ({
+  hasEventCapacity: mocks.hasEventCapacity,
+}));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
 vi.mock("@/actions/team-payment-settings.actions", () => ({
   upsertTeamPaymentSettings: mocks.upsertTeamPaymentSettings,
@@ -53,6 +57,7 @@ const startDate = new Date("2026-12-01T20:00:00Z");
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.hasEventCapacity.mockResolvedValue(true);
   mocks.getSession.mockResolvedValue({
     session: {},
     user: { id: "user-1", name: "User", email: "user@example.com" },
@@ -307,5 +312,24 @@ describe("match-sessions.actions exports", () => {
   it("no longer exposes the unauthenticated create actions", () => {
     expect("createMatchSession" in mod).toBe(false);
     expect("createMatchReservation" in mod).toBe(false);
+  });
+});
+
+describe("createEvent plan limits", () => {
+  it("rejects an event past the owner's monthly limit without inserting", async () => {
+    mocks.can.mockResolvedValue(true);
+    mocks.hasEventCapacity.mockResolvedValue(false);
+
+    const result = await createEvent({ ...input, teamId: 5 });
+
+    expect(result).toEqual({
+      success: false,
+      error: { code: "EVENT_LIMIT_REACHED" },
+    });
+    expect(mocks.hasEventCapacity).toHaveBeenCalledWith(5, [startDate]);
+    expect(mocks.values).not.toHaveBeenCalledWith(
+      matchSessions,
+      expect.anything(),
+    );
   });
 });

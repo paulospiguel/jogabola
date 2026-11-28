@@ -85,7 +85,7 @@ export function ProductShowcaseSection() {
   const activeCopy = items[activeMeta.key];
 
   return (
-    <SectionShell id="produto" number="02" label={t("kicker")}>
+    <SectionShell id="produto" label={t("kicker")}>
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
         <SectionHeading>
           {t("titlePrefix")}{" "}
@@ -136,7 +136,7 @@ export function ProductShowcaseSection() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-extrabold tracking-[0.14em] text-arena-text-muted uppercase">
-                      0{index + 1} · {copy.tag}
+                      {copy.tag}
                     </span>
                     {isSelected && (
                       <motion.span

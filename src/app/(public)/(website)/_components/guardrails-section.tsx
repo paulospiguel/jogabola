@@ -18,7 +18,7 @@ export function GuardrailsSection() {
   const items = t.raw("items") as GuardrailItem[];
 
   return (
-    <SectionShell id="controlo" number="05" label={t("kicker")}>
+    <SectionShell id="controlo" label={t("kicker")}>
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
         <SectionHeading>
           {t("titlePrefix")}{" "}

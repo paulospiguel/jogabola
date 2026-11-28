@@ -49,7 +49,7 @@ export function ImpactSection() {
   const active = profiles[selectedProfile];
 
   return (
-    <SectionShell id="impacto" number="01" label={t("kicker")}>
+    <SectionShell id="impacto" label={t("kicker")}>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
         <SectionHeading>
           {t("titlePrefix")}{" "}

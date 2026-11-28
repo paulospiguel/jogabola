@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 
 interface SectionShellProps {
   id?: string;
-  number: string;
   label: string;
   children: ReactNode;
   className?: string;
@@ -30,7 +29,6 @@ export const strokeTextStyle = (
 
 export function SectionShell({
   id,
-  number,
   label,
   children,
   className,
@@ -38,30 +36,13 @@ export function SectionShell({
   return (
     <section
       id={id}
+      aria-label={label}
       className={cn(
         "relative scroll-mt-24 overflow-hidden border-t border-arena-border bg-[#06090D] px-5 py-20 md:px-10 lg:px-16 lg:py-28",
         className,
       )}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-14 right-6 hidden select-none font-sora text-[200px] leading-none font-extrabold text-transparent opacity-55 lg:block"
-        style={{
-          WebkitTextStroke: "1px rgba(38,50,68,0.9)",
-          letterSpacing: "-8px",
-        }}
-      >
-        {number}
-      </div>
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-arena-primary/35 bg-arena-primary/10 px-4 py-2">
-          <span className="size-1.5 rounded-full bg-arena-primary" />
-          <span className="text-[11px] font-extrabold tracking-[0.14em] text-arena-primary uppercase">
-            {number} · {label}
-          </span>
-        </div>
-        {children}
-      </div>
+      <div className="relative z-10 mx-auto max-w-7xl">{children}</div>
     </section>
   );
 }

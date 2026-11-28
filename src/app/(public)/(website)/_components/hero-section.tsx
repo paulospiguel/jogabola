@@ -79,17 +79,7 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-arena-primary/40 bg-arena-bg/75 px-4 py-2 backdrop-blur-xl">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-2 animate-[pulseDot_1.8s_ease-in-out_infinite] rounded-full bg-arena-primary" />
-                <span className="relative inline-flex size-2 rounded-full bg-arena-primary" />
-              </span>
-              <span className="text-[11px] font-extrabold tracking-[0.14em] text-arena-primary uppercase">
-                {t("badge")}
-              </span>
-            </div>
-
-            <h1 className="mt-7 font-sora text-[42px] leading-[0.96] font-extrabold tracking-tight text-arena-text sm:text-6xl lg:text-[74px]">
+            <h1 className="font-sora text-[42px] leading-[0.96] font-extrabold tracking-tight text-arena-text sm:text-6xl lg:text-[74px]">
               <span>{t("headline.line1")} </span>
               <span className="italic" style={strokeTextStyle()}>
                 {t("headline.stroke")}

@@ -17,6 +17,7 @@ import { withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { sendEmail } from "@/lib/email";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
+import { hasRosterCapacity } from "@/lib/plan-usage";
 import { insertRosterMember } from "@/lib/roster";
 import { isStaffTitle, type StaffTitle } from "@/lib/staff-permissions";
 import { can, canViewTeam, getTeamAccess, isTeamOwner } from "@/lib/team-authz";
@@ -140,6 +141,10 @@ export const addPlayerToRoster = withAuthAction(
 
     if (!(await can(user.id, teamId, "roster.manage"))) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+
+    if (!(await hasRosterCapacity(teamId))) {
+      return { success: false, error: { code: "PLAYER_LIMIT_REACHED" } };
     }
 
     // 1. Check if user already exists in the platform

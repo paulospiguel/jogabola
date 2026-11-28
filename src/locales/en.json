@@ -237,6 +237,7 @@
       "PLAYER_ALREADY_IN_TEAM": "This player is already in the squad.",
       "PLAYER_ALREADY_INVITED_TO_TEAM": "This player has already been invited to this team.",
       "PLAYER_ALREADY_INVITED_ELSEWHERE": "This email already has a pending invite to another team.",
+      "PLAYER_LIMIT_REACHED": "This team has reached the athlete limit on its current plan. Remove someone or request access to a higher plan.",
       "VALIDATION_ERROR": "Check the player's details and try again.",
       "UNKNOWN_ERROR": "Couldn't add the player. Try again."
     }
@@ -316,7 +317,8 @@
       "RANGE_TOO_LONG": "The range can't be longer than 90 days.",
       "VALIDATION_RECURRENCE_END_REQUIRED": "Choose when the event stops repeating.",
       "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE": "An event can't be both recurring and a date range at the same time.",
-      "PAYOUT_RECONFIGURE_REQUIRED": "First confirm the team's payment details in Payments. Until then, MB WAY can't be turned on."
+      "PAYOUT_RECONFIGURE_REQUIRED": "First confirm the team's payment details in Payments. Until then, MB WAY can't be turned on.",
+      "EVENT_LIMIT_REACHED": "The team owner's plan has reached its monthly event limit. Cancel an event or request access to a higher plan."
     },
     "info": "After creating the event, you can add players and manage the squad call from the event page.",
     "access": {
@@ -1636,7 +1638,7 @@
     "fanZone": "Fan Zone",
     "home": "Home",
     "howItWorks": "How it works",
-    "launchJourney": "Launch journey",
+    "launchJourney": "Start free",
     "new": "New",
     "palco": "Stage",
     "plans": "Plans",
@@ -2460,22 +2462,22 @@
       "subtitle": "AI Club OS is engineered with operational discipline for real clubs: no black boxes, no accidental broadcasts, and no surprise bills.",
       "items": [
         {
-          "tag": "01 · Human Review",
+          "tag": "Human Review",
           "title": "You approve before anything sends",
           "description": "The Secretary drafts messages and summarizes replies, but nothing reaches your squad without your review. Ambiguous replies ask for clarification."
         },
         {
-          "tag": "02 · Security",
+          "tag": "Security",
           "title": "Strict club-level isolation",
           "description": "Every read and action verifies session, role, and scope on the server. Private club data is never visible to another organization — on every plan."
         },
         {
-          "tag": "03 · Predictability",
+          "tag": "Predictability",
           "title": "Hard quotas & instant revocation",
           "description": "Each virtual agent has its own identity, audit log, and spending cap. Pause or revoke access in one tap at any time."
         },
         {
-          "tag": "04 · Continuity",
+          "tag": "Continuity",
           "title": "History preserved forever",
           "description": "Evolve from a casual Free-tier group into a structured club without losing past call-ups, goals, payments, or attendance streaks."
         }

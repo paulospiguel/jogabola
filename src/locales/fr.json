@@ -237,6 +237,7 @@
       "PLAYER_ALREADY_IN_TEAM": "Ce joueur fait déjà partie de l'effectif.",
       "PLAYER_ALREADY_INVITED_TO_TEAM": "Ce joueur a déjà été invité dans cette équipe.",
       "PLAYER_ALREADY_INVITED_ELSEWHERE": "Cet email a déjà une invitation en attente dans une autre équipe.",
+      "PLAYER_LIMIT_REACHED": "Cette équipe a atteint la limite de joueurs de son forfait actuel. Retirez quelqu’un ou demandez l’accès à un forfait supérieur.",
       "VALIDATION_ERROR": "Vérifiez les informations du joueur et réessayez.",
       "UNKNOWN_ERROR": "Impossible d'ajouter le joueur. Réessayez."
     }
@@ -316,7 +317,8 @@
       "RANGE_TOO_LONG": "La plage ne peut pas dépasser 90 jours.",
       "VALIDATION_RECURRENCE_END_REQUIRED": "Choisissez jusqu'à quand l'événement se répète.",
       "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE": "Un événement ne peut pas être à la fois récurrent et sur une plage de dates.",
-      "PAYOUT_RECONFIGURE_REQUIRED": "Confirmez d'abord les coordonnées de paiement de l'équipe dans Paiements. D'ici là, MB WAY ne peut pas être activé."
+      "PAYOUT_RECONFIGURE_REQUIRED": "Confirmez d'abord les coordonnées de paiement de l'équipe dans Paiements. D'ici là, MB WAY ne peut pas être activé.",
+      "EVENT_LIMIT_REACHED": "Le forfait du propriétaire de l’équipe a atteint sa limite mensuelle de matchs. Annulez un match ou demandez l’accès à un forfait supérieur."
     },
     "info": "Après avoir créé l'événement, vous pouvez ajouter des joueurs et gérer la convocation à partir de la page de l'événement.",
     "access": {
@@ -1636,7 +1638,7 @@
     "fanZone": "Zone de Fan",
     "home": "Accueil",
     "howItWorks": "Comment ça fonctionne",
-    "launchJourney": "Lancer le voyage",
+    "launchJourney": "Commencer gratuitement",
     "new": "Nouveau",
     "palco": "Scène",
     "plans": "Plans",
@@ -2460,22 +2462,22 @@
       "subtitle": "AI Club OS repose sur une discipline opérationnelle pensée pour les vrais clubs : aucune boîte noire, aucun envoi imprévu.",
       "items": [
         {
-          "tag": "01 · Validation Humaine",
+          "tag": "Validation Humaine",
           "title": "Vous approuvez chaque envoi",
           "description": "Le Secrétaire prépare les messages et synthétise les réponses, mais rien ne part sans votre accord. Toute ambiguïté demande confirmation."
         },
         {
-          "tag": "02 · Sécurité",
+          "tag": "Sécurité",
           "title": "Isolation stricte par club",
           "description": "Chaque lecture et action vérifie session, rôle et périmètre côté serveur. Vos données privées restent invisibles aux autres clubs — dans tous les forfaits."
         },
         {
-          "tag": "03 · Prévisibilité",
+          "tag": "Prévisibilité",
           "title": "Budgets et révocation immédiate",
           "description": "Chaque agent virtuel possède son identité, son journal d'audit et son plafond d'usage. Révoquez l'accès en un geste."
         },
         {
-          "tag": "04 · Continuité",
+          "tag": "Continuité",
           "title": "Historique préservé",
           "description": "Passez d'un groupe loisir en Gratuit à un club complet sans jamais perdre convocations, buts, paiements ni présences."
         }

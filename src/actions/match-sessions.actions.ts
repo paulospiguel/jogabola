@@ -25,6 +25,7 @@ import {
   validateEventRange,
 } from "@/lib/event-recurrence";
 import { payoutWriteAllowed } from "@/lib/payout-guard";
+import { hasEventCapacity } from "@/lib/plan-usage";
 import { can, canViewTeam, getAccessibleTeamIds } from "@/lib/team-authz";
 import { slugify } from "@/lib/utils";
 import type { EventStatus } from "@/types/events";
@@ -172,6 +173,13 @@ export async function createEvent(input: {
       };
     }
 
+    if (!(await hasEventCapacity(teamId, occurrences.occurrences))) {
+      return {
+        success: false as const,
+        error: { code: "EVENT_LIMIT_REACHED" },
+      };
+    }
+
     const recurrenceGroupId = crypto.randomUUID();
     events = await db
       .insert(matchSessions)
@@ -194,6 +202,13 @@ export async function createEvent(input: {
           error: { code: `RANGE_${rangeCheck.error}` },
         };
       }
+    }
+
+    if (!(await hasEventCapacity(teamId, [input.startDate]))) {
+      return {
+        success: false as const,
+        error: { code: "EVENT_LIMIT_REACHED" },
+      };
     }
 
     events = await db

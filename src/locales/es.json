@@ -237,6 +237,7 @@
       "PLAYER_ALREADY_IN_TEAM": "Este jugador ya forma parte de la plantilla.",
       "PLAYER_ALREADY_INVITED_TO_TEAM": "Este jugador ya ha sido invitado a este equipo.",
       "PLAYER_ALREADY_INVITED_ELSEWHERE": "Este email ya tiene una invitación pendiente en otro equipo.",
+      "PLAYER_LIMIT_REACHED": "Este equipo ha llegado al límite de jugadores de su plan actual. Quita a alguien o pide acceso a un plan superior.",
       "VALIDATION_ERROR": "Revisa los datos del jugador e inténtalo de nuevo.",
       "UNKNOWN_ERROR": "No se pudo añadir el jugador. Inténtalo de nuevo."
     }
@@ -316,7 +317,8 @@
       "RANGE_TOO_LONG": "El intervalo no puede superar los 90 días.",
       "VALIDATION_RECURRENCE_END_REQUIRED": "Elige hasta cuándo se repite el evento.",
       "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE": "Un evento no puede ser recurrente y tener un intervalo de fechas al mismo tiempo.",
-      "PAYOUT_RECONFIGURE_REQUIRED": "Primero confirma los datos de pago del equipo en Pagos. Hasta entonces, MB WAY no se puede activar."
+      "PAYOUT_RECONFIGURE_REQUIRED": "Primero confirma los datos de pago del equipo en Pagos. Hasta entonces, MB WAY no se puede activar.",
+      "EVENT_LIMIT_REACHED": "El plan del dueño del equipo ha llegado a su límite de partidos al mes. Cancela un partido o pide acceso a un plan superior."
     },
     "info": "Tras crear el evento, puedes añadir jugadores y gestionar la convocatoria desde la página del evento.",
     "access": {
@@ -1636,7 +1638,7 @@
     "fanZone": "Zona de Fan",
     "home": "Inicio",
     "howItWorks": "Cómo funciona",
-    "launchJourney": "Iniciar jornada",
+    "launchJourney": "Empezar gratis",
     "new": "Nuevo",
     "palco": "Escenario",
     "plans": "Planes",
@@ -2460,22 +2462,22 @@
       "subtitle": "Diseñamos AI Club OS con rigor operativo para clubes reales: sin cajas negras, sin envíos accidentales y sin costes sorpresa.",
       "items": [
         {
-          "tag": "01 · Revisión Humana",
+          "tag": "Revisión Humana",
           "title": "Apruebas antes de enviar",
           "description": "El Secretario prepara mensajes y resume respuestas, pero nada sale a la plantilla sin tu aprobación. Lo ambiguo pide aclaración."
         },
         {
-          "tag": "02 · Seguridad",
+          "tag": "Seguridad",
           "title": "Aislamiento total por club",
           "description": "Cada lectura y acción verifica sesión, rol y ámbito en el servidor. Los datos privados de tu club nunca son visibles para otros — en todos los planes."
         },
         {
-          "tag": "03 · Previsibilidad",
+          "tag": "Previsibilidad",
           "title": "Límites y revocación inmediata",
           "description": "Cada agente virtual tiene identidad propia, registro auditable y techo de consumo. Revoca el acceso al instante cuando quieras."
         },
         {
-          "tag": "04 · Continuidad",
+          "tag": "Continuidad",
           "title": "Historial siempre preservado",
           "description": "Pasa de un grupo recreativo en Gratis a un club completo sin perder convocatorias, goles, pagos ni asistencias pasadas."
         }
