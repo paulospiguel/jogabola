@@ -34,7 +34,7 @@ const PLAN_ICONS: Record<PlanTier, typeof Zap> = {
   champion: Crown,
 };
 
-function formatPriceEur(value: number): string {
+export function formatPriceEur(value: number): string {
   if (value === 0) return "0€";
   return `${value.toFixed(2).replace(".", ",")}€`;
 }

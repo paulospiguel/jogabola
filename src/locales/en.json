@@ -2085,10 +2085,17 @@
       "goToArena": "Open my Arena",
       "championCta": "Talk about Champion"
     },
+    "plansTeaser": {
+      "title": "Start free. Pay only when you grow.",
+      "subtitle": "A plan for every stage, from the Thursday kickabout to a club with several squads.",
+      "perMonth": "/month",
+      "limits": "{teams} teams · {players} athletes per team",
+      "cta": "Compare every plan"
+    },
     "nav": {
       "impact": "Impact",
       "product": "Product",
-      "evolution": "Evolution",
+      "evolution": "AI Secretary",
       "plans": "Plans"
     },
     "impact": {

@@ -117,7 +117,7 @@ export function HeroSection() {
               />
 
               <a
-                href="#planos"
+                href="/pricing"
                 className="press inline-flex h-13 items-center px-3 text-sm font-bold text-arena-text-sec transition-colors hover:text-arena-primary"
               >
                 {t("plansAnchor")}

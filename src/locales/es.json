@@ -2085,10 +2085,17 @@
       "goToArena": "Abrir mi Arena",
       "championCta": "Hablar sobre Campeón"
     },
+    "plansTeaser": {
+      "title": "Empieza gratis. Paga solo cuando crezcas.",
+      "subtitle": "Un plan para cada etapa, del partido del jueves al club con varias plantillas.",
+      "perMonth": "/mes",
+      "limits": "{teams} equipos · {players} jugadores por equipo",
+      "cta": "Comparar todos los planes"
+    },
     "nav": {
       "impact": "Impacto",
       "product": "Producto",
-      "evolution": "Evolución",
+      "evolution": "Secretario IA",
       "plans": "Planes"
     },
     "impact": {

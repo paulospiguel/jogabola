@@ -356,10 +356,10 @@ const Navbar = ({
 };
 
 const HOME_ANCHORS = [
-  { href: "#impacto", key: "impact" },
-  { href: "#produto", key: "product" },
-  { href: "#evolucao", key: "evolution" },
-  { href: "#planos", key: "plans" },
+  { href: "/#impacto", key: "impact" },
+  { href: "/#produto", key: "product" },
+  { href: "/ia", key: "evolution" },
+  { href: "/pricing", key: "plans" },
 ] as const;
 
 const HomeAnchorNav = ({

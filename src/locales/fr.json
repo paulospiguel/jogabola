@@ -2085,10 +2085,17 @@
       "goToArena": "Ouvrir mon Arena",
       "championCta": "Parler de l'offre Champion"
     },
+    "plansTeaser": {
+      "title": "Commencez gratuitement. Payez seulement en grandissant.",
+      "subtitle": "Un forfait pour chaque étape, du match du jeudi au club avec plusieurs effectifs.",
+      "perMonth": "/mois",
+      "limits": "{teams} équipes · {players} joueurs par équipe",
+      "cta": "Comparer tous les forfaits"
+    },
     "nav": {
       "impact": "Impact",
       "product": "Produit",
-      "evolution": "Évolution",
+      "evolution": "Secrétaire IA",
       "plans": "Tarifs"
     },
     "impact": {

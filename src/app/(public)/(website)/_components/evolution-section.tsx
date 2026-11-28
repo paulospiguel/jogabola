@@ -410,7 +410,7 @@ export function EvolutionSection() {
                   </button>
                 ) : (
                   <a
-                    href="#planos"
+                    href="/pricing"
                     className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-arena-primary px-5 py-2 text-xs font-extrabold tracking-wider text-arena-bg uppercase hover:bg-arena-primary/90 sm:w-auto"
                   >
                     {t("comparePlansCta")}

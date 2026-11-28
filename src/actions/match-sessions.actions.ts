@@ -1,6 +1,5 @@
 "use server";
 
-import { format } from "date-fns";
 import { and, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
@@ -8,26 +7,23 @@ import { PAYMENT_STATUS, type PaymentStatus } from "@/constants/payments";
 import { db } from "@/db/client";
 import { queryEventByIdOrSlug, queryEvents } from "@/db/queries/events";
 import {
+  type CreateMatchSessionInput,
+  createMatchSessionsWithPayout,
+  type UpdateMatchSessionInput,
+  updateMatchSessionWithPayout,
+} from "@/db/queries/match-sessions";
+import {
   attendance,
   matchReservations,
   matchSessions,
   notifications,
   payments,
-  teams,
   user,
 } from "@/db/schema";
 import { getAuthUser } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
-import { buildEventFormPaymentSettings } from "@/lib/event-payment-settings";
-import {
-  generateRecurringOccurrences,
-  type RecurrenceFrequency,
-  validateEventRange,
-} from "@/lib/event-recurrence";
-import { payoutWriteAllowed } from "@/lib/payout-guard";
 import { hasEventCapacity } from "@/lib/plan-usage";
 import { can, canViewTeam, getAccessibleTeamIds } from "@/lib/team-authz";
-import { slugify } from "@/lib/utils";
 import type { EventStatus } from "@/types/events";
 
 function toEventStatus(status: string): EventStatus {
@@ -36,243 +32,26 @@ function toEventStatus(status: string): EventStatus {
   return "scheduled";
 }
 
-export async function createEvent(input: {
-  title: string;
-  description?: string;
-  type: "game" | "training" | "challenge";
-  location: string;
-  startDate: Date;
-  endDate?: Date;
-  maxParticipants?: string;
-  isPublic?: boolean;
-  organizerId?: string;
-  recurrence?: string;
-  recurrenceFrequency?: RecurrenceFrequency;
-  recurrenceEndDate?: Date;
-  teamId?: number;
-  priceCents?: number;
-  paymentRequired?: boolean;
-  paymentDeadlineHours?: number | null;
-  rosterOnly?: boolean;
-  rosterPriorityHours?: number;
-  transferRequiresProof?: boolean;
-  mbwayEnabled?: boolean;
-  mbwayPhone?: string;
-  invitedPlayers?: {
-    id: string;
-    name: string;
-    email?: string | null;
-    isVerified?: boolean | null;
-  }[];
-}) {
+export async function createEvent(input: CreateMatchSessionInput) {
   const authUser = await getAuthUser();
   if (!authUser) {
     return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
-  let teamId = input.teamId ?? authUser.teamId ?? null;
-  if (teamId) {
-    const canAccessTeam = await can(authUser.id, teamId, "events.manage");
-    if (!canAccessTeam) {
-      return { success: false as const, error: { code: "FORBIDDEN" } };
-    }
+  const t = await getTranslations("arenaCreateTeam");
+  const result = await createMatchSessionsWithPayout(db, {
+    userId: authUser.id,
+    preferredTeamId: authUser.teamId,
+    defaultTeamName: t("defaultTeamName"),
+    input,
+    checkCapacity: hasEventCapacity,
+  });
+
+  if (!result.success) {
+    return result;
   }
 
-  if (!teamId) {
-    // Fallback: first accessible team where the user manages events. A
-    // roster-only team is skipped (never FORBIDDEN); with none, a team is
-    // auto-created below.
-    const accessibleTeamIds = await getAccessibleTeamIds(authUser.id);
-    for (const candidateId of accessibleTeamIds) {
-      if (await can(authUser.id, candidateId, "events.manage")) {
-        teamId = candidateId;
-        break;
-      }
-    }
-  }
-
-  if (!teamId) {
-    // A user can own an auto-created team, transfer it away and need a new
-    // one later: the random suffix keeps the slug unique.
-    const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 6);
-    const slug = `team-${authUser.id.slice(0, 8).toLowerCase()}-${suffix}`;
-    const t = await getTranslations("arenaCreateTeam");
-    const [created] = await db
-      .insert(teams)
-      .values({ name: t("defaultTeamName"), slug, ownerId: authUser.id })
-      .returning({ id: teams.id });
-    teamId = created.id;
-  }
-
-  const writesPaymentSettings =
-    !!input.priceCents &&
-    input.priceCents > 0 &&
-    input.mbwayEnabled !== undefined;
-  if (
-    writesPaymentSettings &&
-    !(await payoutWriteAllowed(authUser.id, teamId, {
-      mbwayEnabled: input.mbwayEnabled,
-      mbwayPhone: input.mbwayPhone,
-    }))
-  ) {
-    return {
-      success: false as const,
-      error: { code: "PAYOUT_RECONFIGURE_REQUIRED" },
-    };
-  }
-
-  function buildSlug(startsAt: Date) {
-    const eventIdRandom = crypto.randomUUID().split("-")[0];
-    const dateStr = format(startsAt, "yyyy-MM-dd");
-    return slugify(`${input.title}-${dateStr}-${eventIdRandom}`);
-  }
-
-  const baseValues = {
-    teamId,
-    title: input.title,
-    location: input.location,
-    capacity: input.maxParticipants
-      ? Number.parseInt(input.maxParticipants, 10)
-      : null,
-    currency: "EUR",
-    priceCents: input.priceCents ?? 0,
-    paymentRequired: input.paymentRequired ?? false,
-    paymentDeadlineHours: input.paymentDeadlineHours ?? null,
-    rosterOnly: input.rosterOnly ?? false,
-    rosterPriorityHours: input.rosterPriorityHours ?? 0,
-    transferRequiresProof: input.transferRequiresProof ?? true,
-  };
-
-  let events: (typeof matchSessions.$inferSelect)[];
-
-  if (input.recurrenceFrequency) {
-    if (input.endDate) {
-      return {
-        success: false as const,
-        error: { code: "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE" },
-      };
-    }
-
-    if (!input.recurrenceEndDate) {
-      return {
-        success: false as const,
-        error: { code: "VALIDATION_RECURRENCE_END_REQUIRED" },
-      };
-    }
-
-    const occurrences = generateRecurringOccurrences({
-      start: input.startDate,
-      frequency: input.recurrenceFrequency,
-      endDate: input.recurrenceEndDate,
-    });
-
-    if (!occurrences.success) {
-      return {
-        success: false as const,
-        error: { code: `RECURRENCE_${occurrences.error}` },
-      };
-    }
-
-    if (!(await hasEventCapacity(teamId, occurrences.occurrences))) {
-      return {
-        success: false as const,
-        error: { code: "EVENT_LIMIT_REACHED" },
-      };
-    }
-
-    const recurrenceGroupId = crypto.randomUUID();
-    events = await db
-      .insert(matchSessions)
-      .values(
-        occurrences.occurrences.map(startsAt => ({
-          ...baseValues,
-          slug: buildSlug(startsAt),
-          startsAt,
-          recurrence: input.recurrenceFrequency,
-          recurrenceGroupId,
-        })),
-      )
-      .returning();
-  } else {
-    if (input.endDate) {
-      const rangeCheck = validateEventRange(input.startDate, input.endDate);
-      if (!rangeCheck.success) {
-        return {
-          success: false as const,
-          error: { code: `RANGE_${rangeCheck.error}` },
-        };
-      }
-    }
-
-    if (!(await hasEventCapacity(teamId, [input.startDate]))) {
-      return {
-        success: false as const,
-        error: { code: "EVENT_LIMIT_REACHED" },
-      };
-    }
-
-    events = await db
-      .insert(matchSessions)
-      .values({
-        ...baseValues,
-        slug: buildSlug(input.startDate),
-        startsAt: input.startDate,
-        endsAt: input.endDate,
-        recurrence: input.recurrence || "once",
-      })
-      .returning();
-  }
-
-  const [event] = events;
-
-  if (
-    input.priceCents &&
-    input.priceCents > 0 &&
-    input.mbwayEnabled !== undefined
-  ) {
-    const { upsertTeamPaymentSettings, getTeamPaymentSettings } = await import(
-      "./team-payment-settings.actions"
-    );
-    const { getAuthUser } = await import("@/lib/action-helpers");
-    const authUser = await getAuthUser();
-    let existingSettings = null;
-    if (authUser) {
-      const res = await getTeamPaymentSettings({ teamId });
-      if (res.success) existingSettings = res.data;
-    }
-    await upsertTeamPaymentSettings(
-      buildEventFormPaymentSettings(teamId, existingSettings, {
-        mbwayEnabled: input.mbwayEnabled,
-        mbwayPhone: input.mbwayPhone,
-      }),
-    );
-  }
-
-  const invitedPlayers = input.invitedPlayers ?? [];
-  await Promise.all(
-    events.flatMap(createdEvent =>
-      invitedPlayers.map(player =>
-        player.isVerified
-          ? db
-              .insert(attendance)
-              .values({
-                matchSessionId: createdEvent.id,
-                playerId: player.id,
-                status: "pending",
-              })
-              .onConflictDoUpdate({
-                target: [attendance.matchSessionId, attendance.playerId],
-                set: { status: "pending", updatedAt: new Date() },
-              })
-          : db.insert(attendance).values({
-              matchSessionId: createdEvent.id,
-              guestName: player.name,
-              guestEmail: player.email ?? null,
-              status: "pending",
-            }),
-      ),
-    ),
-  );
+  const { event, events } = result.data;
 
   await trackServerEvent(authUser.id, "event_created", {
     event_id: event.id,
@@ -301,21 +80,7 @@ export async function createEvent(input: {
  */
 export async function updateEvent(
   eventId: number,
-  input: {
-    title?: string;
-    status?: EventStatus;
-    startDate?: Date;
-    endDate?: Date;
-    recurrence?: string;
-    location?: string;
-    maxParticipants?: string;
-    priceCents?: number;
-    paymentRequired?: boolean;
-    paymentDeadlineHours?: number | null;
-    rosterOnly?: boolean;
-    transferRequiresProof?: boolean;
-    mbwayEnabled?: boolean;
-    mbwayPhone?: string;
+  input: UpdateMatchSessionInput & {
     /** @deprecated teamId is immutable — passing this field has no effect and will be ignored */
     teamId?: never;
   },
@@ -325,99 +90,19 @@ export async function updateEvent(
     return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
-  const existingEvent = await db.query.matchSessions.findFirst({
-    columns: { teamId: true },
-    where: eq(matchSessions.id, eventId),
+  const result = await updateMatchSessionWithPayout(db, {
+    userId: authUser.id,
+    eventId,
+    input,
   });
 
-  if (!existingEvent) {
-    return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
-  }
-
-  const canAccessTeam = await can(
-    authUser.id,
-    existingEvent.teamId,
-    "events.manage",
-  );
-  if (!canAccessTeam) {
-    return { success: false as const, error: { code: "FORBIDDEN" } };
-  }
-
-  const writesPaymentSettings =
-    input.priceCents !== undefined &&
-    input.priceCents > 0 &&
-    input.mbwayEnabled !== undefined;
-  if (
-    writesPaymentSettings &&
-    !(await payoutWriteAllowed(authUser.id, existingEvent.teamId, {
-      mbwayEnabled: input.mbwayEnabled,
-      mbwayPhone: input.mbwayPhone,
-    }))
-  ) {
-    return {
-      success: false as const,
-      error: { code: "PAYOUT_RECONFIGURE_REQUIRED" },
-    };
-  }
-
-  const [event] = await db
-    .update(matchSessions)
-    .set({
-      ...(input.title !== undefined && { title: input.title }),
-      ...(input.status && { status: input.status }),
-      ...(input.startDate && { startsAt: input.startDate }),
-      ...(input.endDate && { endsAt: input.endDate }),
-      ...(input.recurrence && { recurrence: input.recurrence }),
-      ...(input.location && { location: input.location }),
-      ...(input.maxParticipants !== undefined && {
-        capacity: input.maxParticipants
-          ? Number.parseInt(input.maxParticipants, 10)
-          : null,
-      }),
-      ...(input.priceCents !== undefined && { priceCents: input.priceCents }),
-      ...(input.paymentRequired !== undefined && {
-        paymentRequired: input.paymentRequired,
-      }),
-      ...(input.paymentDeadlineHours !== undefined && {
-        paymentDeadlineHours: input.paymentDeadlineHours,
-      }),
-      ...(input.rosterOnly !== undefined && { rosterOnly: input.rosterOnly }),
-      ...(input.transferRequiresProof !== undefined && {
-        transferRequiresProof: input.transferRequiresProof,
-      }),
-      updatedAt: new Date(),
-    })
-    .where(eq(matchSessions.id, eventId))
-    .returning();
-
-  if (
-    input.priceCents !== undefined &&
-    input.priceCents > 0 &&
-    input.mbwayEnabled !== undefined
-  ) {
-    const { upsertTeamPaymentSettings, getTeamPaymentSettings } = await import(
-      "./team-payment-settings.actions"
-    );
-    const { getAuthUser } = await import("@/lib/action-helpers");
-    const authUser = await getAuthUser();
-    let existingSettings = null;
-    if (authUser) {
-      const res = await getTeamPaymentSettings({
-        teamId: existingEvent.teamId,
-      });
-      if (res.success) existingSettings = res.data;
-    }
-    await upsertTeamPaymentSettings(
-      buildEventFormPaymentSettings(existingEvent.teamId, existingSettings, {
-        mbwayEnabled: input.mbwayEnabled,
-        mbwayPhone: input.mbwayPhone,
-      }),
-    );
+  if (!result.success) {
+    return result;
   }
 
   revalidatePath("/arena/events");
   revalidatePath(`/arena/events/${eventId}`);
-  return { success: true as const, data: toEventView(event) };
+  return { success: true as const, data: toEventView(result.data) };
 }
 
 // eslint-disable-next-line server-auth-actions
