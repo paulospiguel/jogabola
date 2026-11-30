@@ -12,7 +12,7 @@
   ---
   Solution
 
-  Uma aplicação web focada no organizador/capitão que substitui o caos do WhatsApp por: convocação estruturada com confirmação em 1 clique, racha
+  Uma aplicação web focada no organizador/capitão que substitui o caos do WhatsApp por: convocação estruturada com confirmação em 1 clique, divisão de custos
   automático baseado em presenças reais, sistema de multas configurável e histórico permanente — com um plano gratuito funcional para adoção orgânica
   e plano Pro para os grupos que precisam de controlo financeiro sério.
 
@@ -65,18 +65,18 @@
   24. Como jogador, quero ver as minhas estatísticas simples (jogos, presenças, golos marcados), para que acompanhe o meu desempenho.
   25. Como capitão, quero registar golos por jogador numa convocatória, para que o histórico de golos fique guardado.
 
-  Gestão Financeira — Racha Manual (Free)
+  Gestão Financeira — Divisão de Custos Manual (Free)
 
   26. Como capitão, quero lançar o valor total do jogo (aluguer de campo + outros), para que o sistema calcule quanto cada jogador deve.
-  27. Como capitão, quero que o racha seja dividido apenas pelos jogadores que confirmaram presença real (não quem confirmou e faltou sem regra), para
+  27. Como capitão, quero que a divisão de custos seja dividido apenas pelos jogadores que confirmaram presença real (não quem confirmou e faltou sem regra), para
    que a divisão seja justa.
   28. Como capitão, quero marcar manualmente quem já pagou, para que controle os pagamentos mesmo sem gateway integrado.
   29. Como jogador, quero receber notificação "ainda deves €X ao grupo", para que não esqueça de pagar.
   30. Como capitão, quero ver o saldo em dívida de cada membro do grupo, para que saiba quem deve sem ter de fazer contas.
 
-  Gestão Financeira — Racha Automático (Pro)
+  Gestão Financeira — Divisão de Custos Automática (Pro)
 
-  31. Como capitão Pro, quero que o racha seja calculado automaticamente no momento em que fecho a convocatória, para que não perca tempo a calcular.
+  31. Como capitão Pro, quero que a divisão de custos seja calculado automaticamente no momento em que fecho a convocatória, para que não perca tempo a calcular.
   32. Como capitão Pro, quero activar a regra "confirmou = paga, independentemente de aparecer", para que elimine o comportamento de confirmar e não
   aparecer.
   33. Como capitão Pro, quero definir excepções à regra (ex: falta justificada aprovada pelo capitão), para que tenha flexibilidade sem perder o
@@ -174,7 +174,7 @@
 
   Módulos com testes obrigatórios:
 
-  - Finance Module — lógica de racha (split igual, split por presença, regra confirmed=pays), aplicação de multas, cálculo de saldo. São operações
+  - Finance Module — lógica de divisão de custos (split igual, split por presença, regra confirmed=pays), aplicação de multas, cálculo de saldo. São operações
   matemáticas com dinheiro — qualquer erro é visível e de alto impacto.
   - Subscription Gate — requirePro() deve bloquear correctamente features Pro em grupos free, e libertar após upgrade.
   - Group Limits — capitão free não pode criar 2º grupo; capitão Pro pode criar ilimitados.
