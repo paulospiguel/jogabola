@@ -4706,5 +4706,66 @@
       "save": "Save",
       "saving": "Saving…"
     }
+  },
+  "avatar3d": {
+    "title": "Your avatar",
+    "create": "Create my 3D avatar",
+    "edit": "Edit avatar",
+    "save": "Save avatar",
+    "viewFull": "Full body",
+    "viewFace": "Face",
+    "presets": "Pick a base",
+    "genderLabel": "Gender",
+    "skinLabel": "Skin tone",
+    "hairLabel": "Hair",
+    "bodyLabel": "Body",
+    "kitLabel": "Kit",
+    "kitShow": "Show kit",
+    "beard": "Beard",
+    "height": "Height",
+    "belly": "Belly (waist circumference)",
+    "bulk": "Overall build",
+    "unsupported": "This device can't display the 3D avatar.",
+    "gender": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "skin": {
+      "s1": "Very light",
+      "s2": "Light",
+      "s3": "Tan",
+      "s4": "Brown",
+      "s5": "Dark",
+      "s6": "Very dark"
+    },
+    "hair": {
+      "none": "No hair",
+      "Buzzed": "Buzz cut",
+      "SimpleParted": "Side part",
+      "Long": "Long",
+      "Buns": "Buns",
+      "BuzzedFemale": "Buzz cut"
+    },
+    "hairColor": {
+      "h1": "Black",
+      "h2": "Brown",
+      "h3": "Blond",
+      "h4": "Red",
+      "h5": "Grey"
+    },
+    "kit": {
+      "k1": "Green",
+      "k2": "Blue",
+      "k3": "Red",
+      "k4": "Yellow",
+      "k5": "White"
+    },
+    "presetNames": {
+      "base1": "Base 1",
+      "base2": "Base 2",
+      "base3": "Base 3",
+      "base4": "Base 4",
+      "base5": "Base 5"
+    }
   }
 }
