@@ -1,10 +1,14 @@
 "use client";
 
-import { Calendar, Clock, ShieldCheck } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { ScreenHeader } from "@/components/arena/screen-header";
+import {
+  PendingVerificationBadge,
+  StaffBadge,
+} from "@/components/arena/verified-badge";
 import Loading from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { useAthleteProfile } from "@/hooks/use-athlete-profile";
@@ -91,13 +95,11 @@ export default function AthleteProfilePage() {
                 name={athlete.name}
                 image={athlete.image}
                 size={80}
+                verified={athlete.isVerified}
               />
-              {athlete.isVerified && (
-                <span className="absolute inset-0 rounded-full ring-2 ring-arena-primary/30 ring-offset-2 ring-offset-arena-bg" />
-              )}
             </div>
 
-            <h1 className="text-[22px] font-black tracking-tight text-arena-text leading-tight">
+            <h1 className="max-w-full truncate text-[22px] font-black tracking-tight text-arena-text leading-tight">
               {athlete.name}
             </h1>
 
@@ -113,18 +115,19 @@ export default function AthleteProfilePage() {
                 </span>
               )}
               {(athlete.isTeamOwner || staffTitle) && (
-                <span className="inline-flex items-center gap-1 rounded-[6px] border border-arena-info/30 bg-arena-info/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-arena-info">
-                  <ShieldCheck size={10} strokeWidth={2.5} />
-                  {athlete.isTeamOwner
-                    ? t("teamStaff.owner")
-                    : t(`teamStaff.titles.${staffTitle}`)}
-                </span>
+                <StaffBadge
+                  label={
+                    athlete.isTeamOwner
+                      ? t("teamStaff.owner")
+                      : t(`teamStaff.titles.${staffTitle}`)
+                  }
+                />
               )}
               {!athlete.isVerified && (
-                <span className="inline-flex items-center gap-1 rounded-[6px] border border-arena-text-muted/20 bg-arena-text-muted/8 px-2 py-0.5 text-[11px] font-bold text-arena-text-muted">
-                  <Clock size={9} strokeWidth={2.5} />
-                  {tr("pendingValidation")}
-                </span>
+                <PendingVerificationBadge
+                  size="sm"
+                  label={tr("pendingValidation")}
+                />
               )}
             </div>
           </div>

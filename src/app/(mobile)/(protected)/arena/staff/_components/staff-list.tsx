@@ -6,7 +6,6 @@ import {
   ArrowLeftRight,
   ChevronRight,
   Clock,
-  Crown,
   ShieldCheck,
   Users2,
 } from "lucide-react";
@@ -23,6 +22,7 @@ import {
 } from "@/actions/team-transfer.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { StaffBadge } from "@/components/arena/verified-badge";
 import { invalidateStaffChange, permissionLabelKey } from "@/lib/staff-ui";
 import type { OwnerTransferData } from "@/lib/transfer-ui";
 import { cn } from "@/lib/utils";
@@ -265,21 +265,7 @@ function StaffRowItem({
           )}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider",
-              row.isOwner
-                ? "border-arena-highlight/30 bg-arena-highlight/10 text-arena-highlight"
-                : "border-arena-info/30 bg-arena-info/10 text-arena-info",
-            )}
-          >
-            {row.isOwner ? (
-              <Crown size={9} strokeWidth={2.2} aria-hidden="true" />
-            ) : (
-              <ShieldCheck size={9} strokeWidth={2.2} aria-hidden="true" />
-            )}
-            {titleLabel}
-          </span>
+          <StaffBadge label={titleLabel} />
           {row.isAthlete && (
             <span className="rounded-[5px] border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-arena-text-muted">
               {t("list.athlete")}

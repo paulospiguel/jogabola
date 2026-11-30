@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
-  BadgeCheck,
   Check,
   MoreVertical,
   ShieldAlert,
@@ -108,7 +107,6 @@ export function ParticipantRow({
 }: ParticipantRowProps) {
   const t = useTranslations("arenaEventDetail");
   const tSquad = useTranslations("arenaSquad");
-  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
@@ -254,6 +252,7 @@ export function ParticipantRow({
           name={participant.name}
           size={32}
           id={participant.id}
+          verified={participant.verified}
           image={participant.image}
         />
         <div className="min-w-0 flex-1">
@@ -269,14 +268,6 @@ export function ParticipantRow({
               <div className="truncate text-[13px] font-semibold text-arena-text">
                 {participant.name}
               </div>
-            )}
-            {participant.verified && (
-              <BadgeCheck
-                size={13}
-                className="shrink-0 text-arena-info"
-                strokeWidth={2.4}
-                aria-label={tCommon("verified")}
-              />
             )}
           </div>
           <div className="truncate text-[10px] text-arena-text-muted">

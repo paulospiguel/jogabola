@@ -1,9 +1,10 @@
 "use client";
 
-import { Pencil, ShieldCheck, Sparkles } from "lucide-react";
+import { Pencil, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { JbAvatar } from "@/components/arena/avatar";
+import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { Avatar3D } from "@/components/avatar3d/avatar-3d";
 import type { AvatarConfig } from "@/components/avatar3d/avatar-config";
 
@@ -14,6 +15,7 @@ interface ProfileHeaderProps {
   image: string | null;
   avatarConfig: AvatarConfig | null;
   onEditAvatar: () => void;
+  verified: boolean;
 }
 
 export function ProfileHeader({
@@ -23,6 +25,7 @@ export function ProfileHeader({
   image,
   avatarConfig,
   onEditAvatar,
+  verified,
 }: ProfileHeaderProps) {
   const t = useTranslations("profilePage");
   const tAvatar = useTranslations("avatar3d");
@@ -56,16 +59,9 @@ export function ProfileHeader({
                 name={name}
                 image={image}
                 size={76}
+                verified={verified}
                 className="rounded-full overflow-hidden"
               />
-            </div>
-            <div className="absolute -bottom-1 -right-1 bg-arena-bg p-[3px] rounded-full">
-              <div className="w-[20px] h-[20px] bg-arena-primary rounded-full flex items-center justify-center shadow-lg">
-                <ShieldCheck
-                  className="w-3.5 h-3.5 text-[#0B0F14]"
-                  strokeWidth={2.5}
-                />
-              </div>
             </div>
           </div>
           <button
@@ -81,6 +77,7 @@ export function ProfileHeader({
 
       <h1 className="text-xl font-extrabold font-sora mt-3 text-arena-text flex items-center gap-1.5 justify-center">
         {name}
+        {show3d && <VerifiedBadge verified={verified} size="md" />}
       </h1>
 
       <div className="flex items-center gap-2 mt-1">

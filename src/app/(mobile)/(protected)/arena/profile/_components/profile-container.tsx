@@ -71,6 +71,7 @@ export function ProfileContainer({
         image={user.image}
         avatarConfig={avatarConfig}
         onEditAvatar={() => setActiveSheet("avatar")}
+        verified={user.emailVerified}
       />
       <ProfileSelfAssessmentCard rating={rating} />
       <ProfileTeams teams={realTeams} />

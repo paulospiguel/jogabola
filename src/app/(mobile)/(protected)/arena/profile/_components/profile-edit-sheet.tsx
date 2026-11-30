@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckCircle2, Edit3, Loader2, Save, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Edit3, Loader2, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateUserProfile } from "@/actions/profile.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ interface ProfileEditSheetProps {
     name: string;
     email: string;
     image: string | null;
+    emailVerified?: boolean;
     phone?: string;
   };
   onClose: () => void;
@@ -91,10 +93,12 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
                 className="border-arena-border bg-arena-surface-el/20 text-arena-text-sec/60 h-11 rounded-xl px-3.5 pr-24"
                 value={form.email}
               />
-              <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-arena-primary/10 border border-arena-primary/20 text-arena-primary px-2 py-1 rounded-lg text-[9px] uppercase tracking-wide font-extrabold">
-                <CheckCircle2 className="w-3 h-3" />
-                {t("editProfileSheet.verified")}
-              </div>
+              <VerifiedBadge
+                size="sm"
+                showLabel
+                verified={user.emailVerified}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2"
+              />
             </div>
           </div>
 
@@ -110,22 +114,19 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
           </div>
         </div>
 
-        <div className="bg-arena-surface border border-arena-border rounded-xl p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-arena-primary/10 flex items-center justify-center shrink-0 border border-arena-primary/20">
-            <ShieldCheck
-              className="w-4 h-4 text-arena-primary"
-              strokeWidth={2.2}
-            />
+        {user.emailVerified && (
+          <div className="bg-arena-surface border border-arena-border rounded-xl p-3 flex items-center gap-3">
+            <VerifiedBadge size="md" verified />
+            <div>
+              <span className="font-extrabold text-sm text-arena-text block">
+                {t("editProfileSheet.verifiedAthlete")}
+              </span>
+              <span className="text-xs text-arena-text-muted block mt-0.5">
+                {t("editProfileSheet.verifiedAthleteDesc")}
+              </span>
+            </div>
           </div>
-          <div>
-            <span className="font-extrabold text-sm text-arena-text block">
-              {t("editProfileSheet.verifiedAthlete")}
-            </span>
-            <span className="text-xs text-arena-text-muted block mt-0.5">
-              {t("editProfileSheet.verifiedAthleteDesc")}
-            </span>
-          </div>
-        </div>
+        )}
 
         {saveStatus === "saved" && (
           <div className="flex items-center gap-2 rounded-lg border border-green-500/20 bg-green-500/10 px-3 py-2 text-sm text-green-300">
