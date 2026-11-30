@@ -4,10 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { type BadgeStatus, JbBadge } from "@/components/arena/badge";
-import {
-  PendingVerificationBadge,
-  VerifiedBadge,
-} from "@/components/arena/verified-badge";
+import { PendingVerificationBadge } from "@/components/arena/verified-badge";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { SquadPlayer } from "@/hooks/use-squad";
 
@@ -45,6 +42,7 @@ export function SquadPlayerRow({ player, index }: SquadPlayerRowProps) {
           name={player.name}
           size={46}
           id={player.id}
+          verified={player.isVerified}
         />
 
         <div className="min-w-0 flex-1">
@@ -52,7 +50,6 @@ export function SquadPlayerRow({ player, index }: SquadPlayerRowProps) {
             <span className="truncate text-[14px] font-semibold text-arena-text">
               {player.name}
             </span>
-            <VerifiedBadge size="sm" verified={player.isVerified} />
             {player.highlight && (
               <Star
                 size={12}

@@ -40,7 +40,6 @@ import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "@/types/payments";
 import { JbAvatar } from "./avatar";
 import { PaymentStatusBadge } from "./payment-status-badge";
-import { VerifiedBadge } from "./verified-badge";
 
 type RowPosition = "first" | "middle" | "last" | "only";
 
@@ -253,6 +252,7 @@ export function ParticipantRow({
           name={participant.name}
           size={32}
           id={participant.id}
+          verified={participant.verified}
           image={participant.image}
         />
         <div className="min-w-0 flex-1">
@@ -269,7 +269,6 @@ export function ParticipantRow({
                 {participant.name}
               </div>
             )}
-            <VerifiedBadge size="xs" verified={participant.verified} />
           </div>
           <div className="truncate text-[10px] text-arena-text-muted">
             {participant.role

@@ -9,7 +9,6 @@ import {
 import { JbAvatar } from "@/components/arena/avatar";
 import { type BadgeStatus, JbBadge } from "@/components/arena/badge";
 import { ScoreBar, type ScoreLevel } from "@/components/arena/score-bar";
-import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { Button } from "@/components/ui/button";
 import {
   PAYMENT_OVERVIEW_STATUS,
@@ -76,16 +75,12 @@ export function PaymentDetailSidebar({
             name={payment.player.name}
             image={payment.player.image}
             size={80}
+            verified={payment.player.isVerified}
           />
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <h3 className="font-sora text-lg font-bold text-arena-text">
               {payment.player.name}
             </h3>
-            <VerifiedBadge
-              size="md"
-              showLabel
-              verified={payment.player.isVerified}
-            />
           </div>
           <p className="mt-1 text-sm text-arena-text-muted">
             {t("detail.memberSince", {

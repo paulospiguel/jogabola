@@ -6,7 +6,6 @@ import type { PlayerStatus } from "@/constants/player";
 import { cn } from "@/lib/utils";
 import { JbAvatar } from "./avatar";
 import { JbBadge } from "./badge";
-import { VerifiedBadge } from "./verified-badge";
 
 interface PlayerRowProps {
   id: string | number;
@@ -34,13 +33,18 @@ export function PlayerRow({
 
   return (
     <Link className={cn("jb-card jb-list-row", className)} href={href}>
-      <JbAvatar id={id} name={name} image={image} size={34} />
+      <JbAvatar
+        id={id}
+        name={name}
+        image={image}
+        size={34}
+        verified={isVerified}
+      />
       <span className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="block truncate text-sm font-semibold text-arena-text">
             {name}
           </span>
-          <VerifiedBadge size="sm" verified={isVerified} />
         </div>
         {position && (
           <span className="mt-0.5 block text-[11px] text-arena-text-muted">

@@ -94,6 +94,31 @@ export function VerifiedBadge({
   );
 }
 
+/**
+ * Selo flutuante no canto inferior direito de um avatar. O tamanho acompanha o
+ * avatar: até 40px usa `xs`, até 63px `sm`, a partir de 64px `md`.
+ */
+export function VerifiedAvatarMark({
+  avatarSize,
+  className,
+}: {
+  avatarSize: number;
+  className?: string;
+}) {
+  const size: VerifiedBadgeSize =
+    avatarSize >= 64 ? "md" : avatarSize > 40 ? "sm" : "xs";
+  return (
+    <span
+      className={cn(
+        "pointer-events-none absolute -bottom-0.5 -right-0.5 rounded-full bg-arena-bg p-px",
+        className,
+      )}
+    >
+      <VerifiedBadge verified size={size} />
+    </span>
+  );
+}
+
 interface PendingVerificationBadgeProps {
   label: string;
   size?: Exclude<VerifiedBadgeSize, "xs">;

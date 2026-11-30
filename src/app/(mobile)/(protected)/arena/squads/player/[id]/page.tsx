@@ -5,10 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { ScreenHeader } from "@/components/arena/screen-header";
-import {
-  PendingVerificationBadge,
-  VerifiedBadge,
-} from "@/components/arena/verified-badge";
+import { PendingVerificationBadge } from "@/components/arena/verified-badge";
 import Loading from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { useAthleteProfile } from "@/hooks/use-athlete-profile";
@@ -95,15 +92,13 @@ export default function AthleteProfilePage() {
                 name={athlete.name}
                 image={athlete.image}
                 size={80}
+                verified={athlete.isVerified}
               />
             </div>
 
-            <div className="flex max-w-full items-center justify-center gap-1.5">
-              <h1 className="min-w-0 truncate text-[22px] font-black tracking-tight text-arena-text leading-tight">
-                {athlete.name}
-              </h1>
-              <VerifiedBadge size="md" verified={athlete.isVerified} />
-            </div>
+            <h1 className="max-w-full truncate text-[22px] font-black tracking-tight text-arena-text leading-tight">
+              {athlete.name}
+            </h1>
 
             <div className="flex items-center gap-2 flex-wrap justify-center">
               {athlete.position && (

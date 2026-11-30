@@ -7,7 +7,6 @@ import {
   ArenaQueryError,
   deriveQueryViewState,
 } from "@/components/arena/query-state";
-import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
   PAYMENT_OVERVIEW_STATUS,
@@ -197,16 +196,13 @@ export function PaymentsListTab({
                       id={payment.player.id}
                       name={payment.player.name}
                       size={40}
+                      verified={payment.player.isVerified}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="truncate text-xs font-bold text-arena-text">
                           {payment.player.name}
                         </span>
-                        <VerifiedBadge
-                          size="xs"
-                          verified={payment.player.isVerified}
-                        />
                       </div>
                       <p className="text-[11px] text-arena-text-muted truncate mt-0.5">
                         {t(`methods.${payment.method}`)} · {payment.event.title}
