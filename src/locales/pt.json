@@ -4709,6 +4709,7 @@
   },
   "avatar3d": {
     "title": "O teu avatar",
+    "emptyHint": "Cria o teu avatar 3D para te apresentares às equipas.",
     "create": "Criar o meu avatar 3D",
     "edit": "Editar avatar",
     "save": "Guardar avatar",
