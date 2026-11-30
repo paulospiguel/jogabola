@@ -116,7 +116,7 @@ export function VerifiedBadge({
 
 /**
  * Selo flutuante no canto superior direito de um avatar: escudo com pessoa
- * sobre um quadrado arredondado roxo, com contorno na cor do fundo. O lado é
+ * sobre um círculo roxo, com contorno na cor do fundo. O lado é
  * cerca de um terço do avatar (mínimo 16px) e sobrepõe ligeiramente a borda.
  */
 export function VerifiedAvatarMark({
@@ -136,7 +136,7 @@ export function VerifiedAvatarMark({
       aria-label={t("verified")}
       title={t("verified")}
       className={cn(
-        "pointer-events-none absolute flex items-center justify-center rounded-[30%] bg-arena-verified text-white ring-2 ring-arena-bg",
+        "pointer-events-none absolute flex items-center justify-center rounded-full bg-arena-verified text-white ring-2 ring-arena-bg",
         className,
       )}
       style={{ top: offset, right: offset, width: px, height: px }}
