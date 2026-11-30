@@ -55,7 +55,7 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "press min-h-[40px] rounded-full border px-3.5 text-[13px] font-medium",
+        "press min-h-[40px] rounded-full border px-3.5 text-[13px] font-medium backdrop-blur",
         active
           ? "border-arena-primary text-arena-primary bg-arena-primary/10"
           : "border-arena-border text-arena-text-sec bg-arena-surface-el",
@@ -150,7 +150,7 @@ export function AvatarEditorSheet({
   return (
     <BottomSheet title={t("title")} onClose={onClose} noPad>
       <div className="flex max-h-[80vh] flex-col gap-5 overflow-y-auto px-5 py-4">
-        <div className="relative h-[300px] w-full overflow-hidden rounded-2xl border border-arena-border bg-[radial-gradient(120%_90%_at_50%_20%,#14233a_0%,#0B0F14_70%)]">
+        <div className="relative h-[300px] w-full shrink-0 overflow-hidden rounded-2xl border border-arena-border bg-[radial-gradient(120%_90%_at_50%_20%,#14233a_0%,#0B0F14_70%)]">
           {unsupported ? (
             <p className="flex h-full items-center justify-center px-6 text-center text-sm text-arena-text-sec">
               {t("unsupported")}
