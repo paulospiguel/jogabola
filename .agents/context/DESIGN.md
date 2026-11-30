@@ -242,6 +242,7 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 | `<MobileTopBar>` | `arena/mobile-top-bar.tsx` | |
 | `<ScreenHeader>` | `arena/screen-header.tsx` | |
 | `<PlayerRow>` | `arena/player-row.tsx` | |
+| `<VerifiedBadge>` | `arena/verified-badge.tsx` | Selo único de atleta verificado (email confirmado). Cor `info`, ícone `BadgeCheck` traço 1,7. `size`: `xs` (14px, nomes ≤13px), `sm` (16px, 14–16px), `md` (20px, títulos ≥18px); `showLabel` para a etiqueta com texto. Estado oposto: `PendingVerificationBadge` (`warning`) |
 | `<ScoreBar>` | `arena/score-bar.tsx` | |
 | `<TeamSwitcher>` | `arena/team-switcher.tsx` | |
 | `<UserMenu>` | `arena/user-menu.tsx` | |

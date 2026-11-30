@@ -40,7 +40,7 @@ export function PlayerRow({
           <span className="block truncate text-sm font-semibold text-arena-text">
             {name}
           </span>
-          <VerifiedBadge variant="icon" verified={!!isVerified} />
+          <VerifiedBadge size="sm" verified={isVerified} />
         </div>
         {position && (
           <span className="mt-0.5 block text-[11px] text-arena-text-muted">

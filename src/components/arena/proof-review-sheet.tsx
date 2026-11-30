@@ -16,6 +16,7 @@ import {
 } from "@/actions/payments/payments.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { PAYMENT_REVIEW_STATUS } from "@/constants/payments";
 import type { Payment } from "@/hooks/use-payments";
 import { cn } from "@/lib/utils";
@@ -140,11 +141,7 @@ export function ProofReviewSheet({
               <span className="font-bold text-arena-text text-sm truncate">
                 {payment.player.name}
               </span>
-              {payment.player.isVerified && (
-                <div className="flex size-[14px] shrink-0 items-center justify-center rounded-full bg-arena-success text-arena-bg">
-                  <Check size={9} strokeWidth={3.5} />
-                </div>
-              )}
+              <VerifiedBadge size="sm" verified={payment.player.isVerified} />
             </div>
             <p className="text-[11px] text-arena-text-sec truncate mt-0.5 leading-none">
               {payment.event.title} · {payment.amount}

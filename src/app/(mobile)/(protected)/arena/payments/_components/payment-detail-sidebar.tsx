@@ -81,7 +81,11 @@ export function PaymentDetailSidebar({
             <h3 className="font-sora text-lg font-bold text-arena-text">
               {payment.player.name}
             </h3>
-            <VerifiedBadge verified={payment.player.isVerified} />
+            <VerifiedBadge
+              size="md"
+              showLabel
+              verified={payment.player.isVerified}
+            />
           </div>
           <p className="mt-1 text-sm text-arena-text-muted">
             {t("detail.memberSince", {

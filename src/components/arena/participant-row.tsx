@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
-  BadgeCheck,
   Check,
   MoreVertical,
   ShieldAlert,
@@ -41,6 +40,7 @@ import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "@/types/payments";
 import { JbAvatar } from "./avatar";
 import { PaymentStatusBadge } from "./payment-status-badge";
+import { VerifiedBadge } from "./verified-badge";
 
 type RowPosition = "first" | "middle" | "last" | "only";
 
@@ -108,7 +108,6 @@ export function ParticipantRow({
 }: ParticipantRowProps) {
   const t = useTranslations("arenaEventDetail");
   const tSquad = useTranslations("arenaSquad");
-  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
@@ -270,14 +269,7 @@ export function ParticipantRow({
                 {participant.name}
               </div>
             )}
-            {participant.verified && (
-              <BadgeCheck
-                size={13}
-                className="shrink-0 text-arena-info"
-                strokeWidth={2.4}
-                aria-label={tCommon("verified")}
-              />
-            )}
+            <VerifiedBadge size="xs" verified={participant.verified} />
           </div>
           <div className="truncate text-[10px] text-arena-text-muted">
             {participant.role

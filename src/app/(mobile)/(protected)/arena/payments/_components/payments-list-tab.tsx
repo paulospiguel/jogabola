@@ -204,8 +204,8 @@ export function PaymentsListTab({
                           {payment.player.name}
                         </span>
                         <VerifiedBadge
+                          size="xs"
                           verified={payment.player.isVerified}
-                          variant="icon"
                         />
                       </div>
                       <p className="text-[11px] text-arena-text-muted truncate mt-0.5">

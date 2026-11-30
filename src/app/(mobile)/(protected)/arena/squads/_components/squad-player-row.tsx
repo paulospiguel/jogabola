@@ -1,10 +1,13 @@
 import { motion } from "framer-motion";
-import { Hourglass, ShieldCheck, Star } from "lucide-react";
+import { ShieldCheck, Star } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { type BadgeStatus, JbBadge } from "@/components/arena/badge";
-import { VerifiedBadge } from "@/components/arena/verified-badge";
+import {
+  PendingVerificationBadge,
+  VerifiedBadge,
+} from "@/components/arena/verified-badge";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { SquadPlayer } from "@/hooks/use-squad";
 
@@ -49,7 +52,7 @@ export function SquadPlayerRow({ player, index }: SquadPlayerRowProps) {
             <span className="truncate text-[14px] font-semibold text-arena-text">
               {player.name}
             </span>
-            <VerifiedBadge variant="icon" verified={player.isVerified} />
+            <VerifiedBadge size="sm" verified={player.isVerified} />
             {player.highlight && (
               <Star
                 size={12}
@@ -89,10 +92,10 @@ export function SquadPlayerRow({ player, index }: SquadPlayerRowProps) {
               </span>
             )}
             {!player.isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-[5px] border border-arena-warning/25 bg-arena-warning/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-arena-warning">
-                <Hourglass size={8} strokeWidth={2} />
-                {t("pendingValidation")}
-              </span>
+              <PendingVerificationBadge
+                size="sm"
+                label={t("pendingValidation")}
+              />
             )}
           </div>
         </div>
