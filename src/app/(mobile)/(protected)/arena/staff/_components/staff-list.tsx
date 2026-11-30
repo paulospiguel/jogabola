@@ -81,7 +81,7 @@ export function StaffList({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
     >
-      <div className="jb-page-inner flex flex-col pb-24">
+      <div className="jb-page-inner flex flex-col px-4 pb-24">
         <header className="mb-5 flex w-full shrink-0 flex-col gap-1 border-b border-arena-border/20 py-4">
           <h1 className="text-xl font-extrabold tracking-tight text-arena-text">
             {t("page.title")}

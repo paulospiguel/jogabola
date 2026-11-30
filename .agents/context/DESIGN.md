@@ -26,7 +26,7 @@
 | `border` | `#263244` | Divisórias, bordas neutras |
 | `text` | `#F5F7FA` | Texto primário |
 | `textSec` | `#A7B0BE` | Texto secundário |
-| `textMuted` | `#6B7280` | Labels, captions, metadados |
+| `textMuted` | `#8B94A5` | Labels, captions, metadados |
 | **`primary`** | **`#7CFF4F`** | **Neon green — CTAs, acentos, brand** |
 | `success` | `#22C55E` | Confirmações, vitórias (V) |
 | `warning` | `#F59E0B` | Pendentes, empates (E) |
@@ -215,7 +215,7 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 | `--color-arena-border` | `border-arena-border` | `#263244` |
 | `--color-arena-text` | `text-arena-text` | `#F5F7FA` |
 | `--color-arena-text-sec` | `text-arena-text-sec` | `#A7B0BE` |
-| `--color-arena-text-muted` | `text-arena-text-muted` | `#6B7280` |
+| `--color-arena-text-muted` | `text-arena-text-muted` | `#8B94A5` |
 | `--color-arena-primary` | `bg-arena-primary` | `#7CFF4F` |
 | `--color-arena-success` | `bg-arena-success` | `#22C55E` |
 | `--color-arena-warning` | `bg-arena-warning` | `#F59E0B` |
@@ -245,3 +245,30 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 | `<ScoreBar>` | `arena/score-bar.tsx` | |
 | `<TeamSwitcher>` | `arena/team-switcher.tsx` | |
 | `<UserMenu>` | `arena/user-menu.tsx` | |
+
+---
+
+## 13. Semântica de cor e checklist de revisão de UI
+
+Auditoria de 30/11/2026: o que falta não é paleta, é consistência. Regras:
+
+| Cor | Significa | Nunca usar para |
+|---|---|---|
+| `primary` | Ação principal, item ativo, o meu clube | Dados, estados, decoração repetida |
+| `success` | Concluído, presença confirmada, pago | Evento "agendado" |
+| `warning` | Pendente, aviso, empate | Banners decorativos |
+| `danger` | Falta, atraso, ação destrutiva | Cor de equipa/clube |
+| `info` | Agendado, informação, assistências | "Confirmado" |
+| `highlight` | Campeão, troféu, dono | Estados |
+
+Checklist para qualquer PR que toque em interface:
+1. Cores só por token `arena-*` (sem hex nem `red-500`); verde-neon só em ação primária/ativo.
+2. A mesma palavra de estado tem sempre a mesma cor.
+3. Texto secundário com contraste ≥ 4,5:1; nada abaixo de 10px.
+4. Ícones só Lucide, traço 1,7, tamanhos 14/16/20/24.
+5. Ecrã novo usa `ScreenHeader` (com seta se for interno) e padding lateral padrão.
+6. Botões via `Cta`, etiquetas via `JbBadge`, vazios com ícone + título + sub + CTA.
+7. Estados vazio, a carregar, erro e foco visível existem.
+8. Alvos de toque ≥ 44px; ícone sozinho tem `aria-label`.
+9. Textos por next-intl nas 4 línguas; CTAs no imperativo, sem Title Case.
+10. Verificado a 375px e a 1280px, com captura na PR.

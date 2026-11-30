@@ -147,7 +147,7 @@ export function SquadClient({ userId }: { userId: string }) {
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
         <div className="jb-page-inner flex flex-col">
-          <header className="flex w-full items-center justify-between py-4 mb-5 border-b border-arena-border/20 shrink-0">
+          <header className="flex w-full items-center justify-between px-4 py-4 mb-5 border-b border-arena-border/20 shrink-0">
             <h1 className="text-xl font-extrabold text-arena-text tracking-tight">
               {t("title")}
             </h1>

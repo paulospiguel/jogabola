@@ -558,7 +558,7 @@
   "arenaEventDetail": {
     "actions": {
       "cancel": "Cancelar Presença",
-      "confirm": "Confirmar Presença",
+      "confirm": "Confirma presença",
       "timer": "Abrir Cronómetro",
       "cancelled": "Evento cancelado",
       "cancelConfirm": {
@@ -3547,7 +3547,7 @@
     "enterEmail": "Introduz o teu email.",
     "enterCode": "Introduz o código de 6 dígitos.",
     "titles": {
-      "choose": "Confirmar Presença",
+      "choose": "Confirma presença",
       "loginEmail": "Entrar na conta",
       "loginOtp": "Verificar email",
       "guestInfo": "Confirmar como Convidado",
