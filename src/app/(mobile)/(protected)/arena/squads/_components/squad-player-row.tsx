@@ -1,10 +1,13 @@
 import { motion } from "framer-motion";
-import { ShieldCheck, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { type BadgeStatus, JbBadge } from "@/components/arena/badge";
-import { PendingVerificationBadge } from "@/components/arena/verified-badge";
+import {
+  PendingVerificationBadge,
+  StaffBadge,
+} from "@/components/arena/verified-badge";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { SquadPlayer } from "@/hooks/use-squad";
 
@@ -61,14 +64,10 @@ export function SquadPlayerRow({ player, index }: SquadPlayerRowProps) {
 
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
             {player.staffTitle && (
-              <span
-                className="inline-flex items-center gap-1 rounded-[5px] border border-arena-info/30 bg-arena-info/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-arena-info"
-                title={tStaff("badge")}
-              >
-                <ShieldCheck size={9} strokeWidth={2.2} aria-hidden="true" />
-                <span className="sr-only">{tStaff("badge")}: </span>
-                {tStaff(`titles.${player.staffTitle}`)}
-              </span>
+              <StaffBadge
+                label={tStaff(`titles.${player.staffTitle}`)}
+                srLabel={tStaff("badge")}
+              />
             )}
             {player.position && (
               <span className="rounded-[5px] border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">

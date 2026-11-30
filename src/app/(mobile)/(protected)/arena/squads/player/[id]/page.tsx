@@ -1,11 +1,14 @@
 "use client";
 
-import { Calendar, ShieldCheck } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { ScreenHeader } from "@/components/arena/screen-header";
-import { PendingVerificationBadge } from "@/components/arena/verified-badge";
+import {
+  PendingVerificationBadge,
+  StaffBadge,
+} from "@/components/arena/verified-badge";
 import Loading from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { useAthleteProfile } from "@/hooks/use-athlete-profile";
@@ -112,12 +115,13 @@ export default function AthleteProfilePage() {
                 </span>
               )}
               {(athlete.isTeamOwner || staffTitle) && (
-                <span className="inline-flex items-center gap-1 rounded-[6px] border border-arena-info/30 bg-arena-info/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-arena-info">
-                  <ShieldCheck size={10} strokeWidth={2.5} />
-                  {athlete.isTeamOwner
-                    ? t("teamStaff.owner")
-                    : t(`teamStaff.titles.${staffTitle}`)}
-                </span>
+                <StaffBadge
+                  label={
+                    athlete.isTeamOwner
+                      ? t("teamStaff.owner")
+                      : t(`teamStaff.titles.${staffTitle}`)
+                  }
+                />
               )}
               {!athlete.isVerified && (
                 <PendingVerificationBadge

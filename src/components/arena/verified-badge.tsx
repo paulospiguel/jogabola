@@ -1,13 +1,13 @@
 "use client";
 
-import { Hourglass } from "lucide-react";
+import { Hourglass, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 /**
  * Selo de atleta verificado (conta com email confirmado).
  *
- * Um único componente para todas as telas. Cor semântica `verified` (roxo, só para este selo) (identidade /
+ * Um único componente para todas as telas. Cor semântica `verified` (verde, só para este selo) (identidade /
  * informação), nunca `primary` (reservado a ação e item ativo) nem `success`
  * (reservado a presença confirmada e pago, que aparecem na mesma linha).
  *
@@ -116,7 +116,7 @@ export function VerifiedBadge({
 
 /**
  * Selo flutuante no canto superior direito de um avatar: escudo com pessoa
- * sobre um círculo roxo, com contorno na cor do fundo. O lado é
+ * sobre um círculo verde, com contorno na cor do fundo. O lado é
  * cerca de um terço do avatar (mínimo 16px) e sobrepõe ligeiramente a borda.
  */
 export function VerifiedAvatarMark({
@@ -136,7 +136,7 @@ export function VerifiedAvatarMark({
       aria-label={t("verified")}
       title={t("verified")}
       className={cn(
-        "pointer-events-none absolute flex items-center justify-center rounded-full bg-arena-verified text-white ring-2 ring-arena-bg",
+        "pointer-events-none absolute flex items-center justify-center rounded-full bg-arena-verified text-arena-bg ring-2 ring-arena-bg",
         className,
       )}
       style={{ top: offset, right: offset, width: px, height: px }}
@@ -172,6 +172,44 @@ export function PendingVerificationBadge({
         aria-hidden="true"
         style={{ minWidth: 0, minHeight: 0 }}
       />
+      {label}
+    </span>
+  );
+}
+
+interface StaffBadgeProps {
+  label: string;
+  /** Texto para leitores de ecrã que identifica o tipo de selo. */
+  srLabel?: string;
+  size?: Exclude<VerifiedBadgeSize, "xs">;
+  className?: string;
+}
+
+/**
+ * Etiqueta única da comissão técnica (treinador, dono, etc.). Mesma forma e
+ * dimensões do selo "Verificado"; o dono muda só o texto, não a cor nem o ícone.
+ */
+export function StaffBadge({
+  label,
+  srLabel,
+  size = "sm",
+  className,
+}: StaffBadgeProps) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-arena-info/30 bg-arena-info/10 font-bold leading-none tracking-wide text-arena-info",
+        PILL_STYLE[size],
+        className,
+      )}
+    >
+      <ShieldCheck
+        size={PILL_ICON_SIZE[size]}
+        strokeWidth={ICON_STROKE}
+        aria-hidden="true"
+        style={{ minWidth: 0, minHeight: 0 }}
+      />
+      {srLabel && <span className="sr-only">{srLabel}: </span>}
       {label}
     </span>
   );
