@@ -7,12 +7,12 @@ description: Define o âmbito de produto, personas, módulos e prioridades de ne
 
 ## ⚽ Visão Geral — Arena V2 (Gestão de Grupos Recreativos)
 
-O **JogaBola Arena V2** foca em resolver o caos logístico de capitães e organizadores de grupos de futebol recreativo (amigos, bairro, trabalho) que atualmente dependem do WhatsApp. A solução centraliza convocações, confirmações, racha financeiro (pagamentos), multas e histórico em uma interface gamificada e eficiente.
+O **JogaBola Arena V2** foca em resolver o caos logístico de capitães e organizadores de grupos de futebol recreativo (amigos, bairro, trabalho) que atualmente dependem do WhatsApp. A solução centraliza convocações, confirmações, divisão de custos (pagamentos), multas e histórico em uma interface gamificada e eficiente.
 
 ## 🎯 Objetivos Estratégicos
 
 1. **Substituir o Caos do WhatsApp**: Transformar conversas desestruturadas em processos de 1 clique (convocação e confirmação).
-2. **Automação Financeira**: Eliminar erros em cálculos de "rachas" e facilitar a cobrança de multas e mensalidades.
+2. **Automação Financeira**: Eliminar erros em cálculos de "divisões de custos" e facilitar a cobrança de multas e mensalidades.
 3. **Transparência e Histórico**: Manter um registro permanente de presenças, gols e saúde financeira do grupo.
 4. **Validação de Monetização**: Validar o plano Pro de €4,99/mês por grupo através de um paywall estratégico (semana 3).
 5. **Engajamento Social**: Usar a "pressão social" positiva (notificações de dívidas e rankings) para manter os jogadores ativos na app.
@@ -48,8 +48,8 @@ O **JogaBola Arena V2** foca em resolver o caos logístico de capitães e organi
 - Ranking de presenças e registro de gols por jogo.
 
 ### M4 — Finance Module
-- **Free**: Racha manual e marcação de pagamento.
-- **Pro**: Racha automático (regras: `confirmed_pays` vs `present_pays`), gestão de Caixa do Grupo e Multas configuráveis (atraso, falta, cartões).
+- **Free**: Divisão de custos manual e marcação de pagamento.
+- **Pro**: Divisão de custos automática (regras: `confirmed_pays` vs `present_pays`), gestão de Caixa do Grupo e Multas configuráveis (atraso, falta, cartões).
 - **Entidades**: `financial_rule`, `transaction`, `group_cashbox`.
 
 ### M5 — Subscription Module
@@ -75,7 +75,7 @@ O **JogaBola Arena V2** foca em resolver o caos logístico de capitães e organi
 ## ⚖️ Regras de Negócio e Validação (Testes)
 
 Ao implementar, os seguintes fluxos **devem** ser testados rigorosamente:
-1. **Lógica Financeira**: Cálculos de racha (split), aplicação de multas e saldo do membro.
+1. **Lógica Financeira**: Cálculos de divisão de custos (split), aplicação de multas e saldo do membro.
 2. **Subscription Gate**: O middleware deve bloquear features Pro em grupos Free.
 3. **Limites de Grupo**: Impedir criação de múltiplos grupos no plano Free.
 

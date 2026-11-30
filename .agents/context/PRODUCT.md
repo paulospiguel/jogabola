@@ -7,7 +7,7 @@ product
 ## Users
 
 **Primary — Capitão / Organizador**
-Amateur football team captain. Manages the group out of love for the sport and social glue, not obligation. Context: phone in hand between training sessions, at the field, in the WhatsApp thread that got too complex. Job: create events, confirm the lineup, chase payments, close the racha, record results. Needs speed and control. Friction kills motivation to keep organizing.
+Amateur football team captain. Manages the group out of love for the sport and social glue, not obligation. Context: phone in hand between training sessions, at the field, in the WhatsApp thread that got too complex. Job: create events, confirm the lineup, chase payments, close the cost split, record results. Needs speed and control. Friction kills motivation to keep organizing.
 
 **Secondary — Atleta / Jogador**
 Team member who shows up (or doesn't). Context: quick mobile glance before or after work. Job: confirm presence, pay their share, see how they're performing vs teammates. Engagement is passive; the product earns their attention through relevant, personalized data.
@@ -17,7 +17,7 @@ One-off participant, brought by a regular. No account required. Identified by em
 
 ## Product Purpose
 
-JogaBola is the operational backbone for amateur football teams in Portugal — the tool that replaces the chaos of WhatsApp threads, spreadsheet rachas, and memory-based rosters. It handles convocatórias (match/training events), attendance tracking, payment splitting, stats, rankings, and seasonal history.
+JogaBola is the operational backbone for amateur football teams in Portugal — the tool that replaces the chaos of WhatsApp threads, spreadsheet cost splits, and memory-based rosters. It handles convocatórias (match/training events), attendance tracking, payment splitting, stats, rankings, and seasonal history.
 
 Success looks like: a Capitão who can create and close an event end-to-end in under two minutes, and an Atleta who opens the app once before the game and once after payment, and feels their team's history growing.
 

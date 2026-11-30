@@ -1457,7 +1457,7 @@
       },
       "analytics": {
         "title": "Estatísticas de Desempenho",
-        "description": "Ajudam-nos a medir e melhorar a performance da app, analisando o tráfego de forma anónima."
+        "description": "Ajudam-nos a medir e melhorar o desempenho da app, ao analisar o tráfego de forma anónima."
       },
       "marketing": {
         "title": "Marketing e Publicidade",
@@ -1649,7 +1649,7 @@
       "title": "Demonstração da App"
     },
     "description": "Forma a tua equipa, desafia os teus amigos e conquista a glória nos relvados. O campo chama por ti. A vitória espera-te!",
-    "downloadAppDescription": "Tem a experiência completa do JogaBola no teu telemóvel. Disponível para iOS e Android.",
+    "downloadAppDescription": "Leva a experiência completa do JogaBola no teu telemóvel. Disponível para iOS e Android.",
     "downloadAppTitle": "Descarrega a app e assume o controlo da tua Jornada!",
     "downloadOnAppStore": "Descarregar na App Store",
     "downloadOnGooglePlay": "Descarregar no Google Play",
@@ -1665,7 +1665,7 @@
           "title": "Gestão Financeira"
         },
         "health": {
-          "description": "Monitorização de carga, histórico de lesões e acompanhamento fisiológico para maximizar a performance e reduzir riscos.",
+          "description": "Monitorização de carga, histórico de lesões e acompanhamento fisiológico para maximizar o desempenho e reduzir riscos.",
           "title": "Saúde do Atleta"
         },
         "tactical": {
@@ -1744,7 +1744,7 @@
       "titleHighlight": "Sem grupos de WhatsApp.",
       "titlePart3": "Sem confusão.",
       "titlePart4": "A tua arena.",
-      "description": "Tecnologia de primeira divisão desenhada para gestores solo, capitães e clubes amadores de orçamento reduzido. Convocatórias, rachas, histórico e um Secretário IA sob o teu controlo — começa grátis hoje.",
+      "description": "Tecnologia de primeira divisão desenhada para gestores solo, capitães e clubes amadores de orçamento reduzido. Convocatórias, divisão de custos, histórico e um Secretário IA sob o teu controlo — começa grátis hoje.",
       "joinWaitlist": "Entrar na lista de espera",
       "signIn": "Entrar",
       "goToArena": "Ir para a Arena",
@@ -1778,7 +1778,7 @@
         "tabsAriaLabel": "Explorar áreas da plataforma",
         "tabs": {
           "convocation": "Convocatória",
-          "racha": "Racha",
+          "racha": "Custos",
           "secretary": "Secretário IA"
         },
         "convocation": {
@@ -1945,7 +1945,7 @@
     "marquee": {
       "items": [
         "Convocatórias em menos de 2 minutos",
-        "Racha sem constrangimento",
+        "Divisão de custos sem constrangimento",
         "Secretário IA com controlo humano",
         "Cronómetro e mini-torneios",
         "Histórico de época preservado",
@@ -2093,7 +2093,7 @@
           "afterTitle": "Com JogaBola",
           "afterItems": [
             "Link único de convocatória com lista de espera automática.",
-            "Racha dividido por jogador, com registo de quem já pagou.",
+            "Custos divididos por jogador, com registo de quem já pagou.",
             "Convidados entram em segundos só com email.",
             "Cronómetro à beira-campo e partilha imediata do resultado."
           ],
@@ -2207,7 +2207,7 @@
         },
         "payments": {
           "tag": "Financeiro",
-          "title": "Racha & Comprovativos",
+          "title": "Custos & Comprovativos",
           "subtitle": "Divide o custo do campo com clareza, recebe comprovativos diretamente no evento e fecha as contas sem ser o «chato» do grupo.",
           "highlights": [
             "Registo transparente de quem pagou, quem enviou comprovativo e quem falta.",
@@ -2216,7 +2216,7 @@
           ],
           "outcomeLabel": "Atrasos evitados",
           "outcomeValue": "Fecho no dia",
-          "ctaLabel": "Organizar o racha grátis",
+          "ctaLabel": "Organizar a divisão de custos grátis",
           "ctaHref": "/auth"
         },
         "secretary": {
@@ -2283,7 +2283,7 @@
           "unlocks": [
             "Equipa e plantel até 25 atletas",
             "Convocatórias com lista de espera",
-            "Registo simples do racha por jogo",
+            "Registo simples da divisão de custos por jogo",
             "Cronómetro de jogo e mini-torneios"
           ],
           "metricLabel": "Custo inicial",
@@ -2378,7 +2378,7 @@
           "roster": {
             "title": "Plantel Base",
             "badge": "Até 25 atletas",
-            "summary": "Registo único de atletas e convidados por email, preservando assiduidade e histórico desde o primeiro jogo."
+            "summary": "Registo único de atletas e convidados por email, que preserva a assiduidade e o histórico desde o primeiro jogo."
           },
           "callup": {
             "title": "Convocatória",
@@ -2386,7 +2386,7 @@
             "summary": "Abertura do jogo em segundos com limite de vagas, prioridade ao plantel e lista de espera automática."
           },
           "split": {
-            "title": "Racha Base",
+            "title": "Divisão Base",
             "badge": "Divisão por jogo",
             "summary": "Cálculo automático do valor por participante sem folhas de cálculo nem contas à mão no final do jogo."
           },
@@ -2403,7 +2403,7 @@
           "payments": {
             "title": "Comprovativos",
             "badge": "Validação em 1 toque",
-            "summary": "Envio de comprovativo pelo atleta, alertas para pendentes e fecho financeiro transparente do racha."
+            "summary": "Envio de comprovativo pelo atleta, alertas para pendentes e fecho financeiro transparente da divisão de custos."
           },
           "multiteam": {
             "title": "Mais Equipas",
@@ -2549,7 +2549,7 @@
         "title": "Desenvolvimento de Talentos"
       },
       "global": {
-        "description": "Expandimos oportunidades além das fronteiras locais, conectando talentos a clubes e competições internacionais.",
+        "description": "Expandimos oportunidades além das fronteiras locais, ao ligar talentos a clubes e competições internacionais.",
         "title": "Alcance Global"
       },
       "security": {
@@ -2557,7 +2557,7 @@
         "title": "Ambiente Seguro"
       },
       "technology": {
-        "description": "Ferramentas avançadas de gestão, análise de performance e organização de competições ao alcance de todos.",
+        "description": "Ferramentas avançadas de gestão, análise de desempenho e organização de competições ao alcance de todos.",
         "title": "Tecnologia Inteligente"
       }
     },
@@ -2566,7 +2566,7 @@
       "title": "Como Transformamos o Futebol"
     },
     "mission": {
-      "description": "Profissionalizar e democratizar o futebol amador, oferecendo ferramentas poderosas que transformam paixão em oportunidade, talento em carreira, e comunidades em ecossistemas prósperos de desenvolvimento desportivo.",
+      "description": "Profissionalizar e democratizar o futebol amador, ao oferecer ferramentas poderosas que transformam paixão em oportunidade, talento em carreira, e comunidades em ecossistemas prósperos de desenvolvimento desportivo.",
       "title": "A Nossa Missão"
     },
     "objectives": {
@@ -2580,7 +2580,7 @@
       },
       "title": "Os Nossos Objetivos",
       "vision2030": {
-        "description": "Ser a plataforma líder mundial na gestão e desenvolvimento do futebol amador, conectando milhões de jogadores e criando oportunidades em todos os continentes.",
+        "description": "Ser a plataforma líder mundial na gestão e desenvolvimento do futebol amador, ao ligar milhões de jogadores e criar oportunidades em todos os continentes.",
         "title": "Visão 2030"
       },
       "wellness": {
@@ -2596,7 +2596,7 @@
       "subtitle": "Números que demonstram como estamos a revolucionar o futebol amador em todo o mundo.",
       "title": "Impacto Global"
     },
-    "subtitle": "Democratizando o Futebol",
+    "subtitle": "Democratizar o Futebol",
     "title": "Como Funciona"
   },
   "locales": {
@@ -3576,7 +3576,7 @@
     "receivePin": "Receber PIN",
     "confirmPresence": "Confirmar presença",
     "paymentReservedTitle": "Vaga reservada!",
-    "paymentReservedSubtitle": "Garante o teu lugar efetuando o pagamento agora.",
+    "paymentReservedSubtitle": "Garante o teu lugar ao efetuar o pagamento agora.",
     "payLater": "Pagar mais tarde",
     "presenceConfirmed": "Presença confirmada!",
     "successGreetingWithName": "Olá, {name}! Até ao jogo!",
@@ -3710,7 +3710,7 @@
         "features": [
           "Até 3 equipas ativas e 25 atletas por equipa",
           "10 convocatórias por mês com lista de espera",
-          "Registo base de presenças e racha manual",
+          "Registo base de presenças e divisão de custos manual",
           "Cronómetro de jogo e mini-torneios",
           "Convidados confirmam pelo link, sem criar conta"
         ]

@@ -29,7 +29,7 @@ function getAuthEnv() {
 
   if (!baseURL) {
     throw new Error(
-      "Base URL não configurada. Defina NEXT_PUBLIC_APP_URL ou NEXTAUTH_URL nas variáveis de ambiente",
+      "Base URL não configurada. Define NEXT_PUBLIC_APP_URL ou NEXTAUTH_URL nas variáveis de ambiente",
     );
   }
 
