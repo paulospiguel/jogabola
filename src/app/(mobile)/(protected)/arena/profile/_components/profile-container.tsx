@@ -50,6 +50,7 @@ export function ProfileContainer({
         name={user.name}
         email={user.email}
         image={user.image}
+        verified={user.emailVerified}
       />
       <ProfileSelfAssessmentCard rating={rating} />
       <ProfileTeams teams={realTeams} />

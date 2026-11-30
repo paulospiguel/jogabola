@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { avatarColor, initials } from "./tokens";
+import { VerifiedAvatarMark } from "./verified-badge";
 
 interface JbAvatarProps {
   name: string;
@@ -10,6 +11,8 @@ interface JbAvatarProps {
   id?: number | string;
   className?: string;
   image?: string | null;
+  /** Mostra o selo de verificado flutuante no canto do avatar. */
+  verified?: boolean | null;
 }
 
 export function JbAvatar({
@@ -18,6 +21,7 @@ export function JbAvatar({
   id = 1,
   className,
   image,
+  verified,
 }: JbAvatarProps) {
   const col = avatarColor(id);
   const ini = initials(name);
@@ -35,7 +39,7 @@ export function JbAvatar({
 
   const shouldRenderImage = isValidImage && !hasError;
 
-  return (
+  const avatar = (
     <Avatar
       className={className}
       style={{
@@ -63,5 +67,14 @@ export function JbAvatar({
         {ini}
       </AvatarFallback>
     </Avatar>
+  );
+
+  if (!verified) return avatar;
+
+  return (
+    <span className="relative inline-flex shrink-0">
+      {avatar}
+      <VerifiedAvatarMark avatarSize={size} />
+    </span>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 
@@ -9,6 +8,7 @@ interface ProfileHeaderProps {
   name: string;
   email: string;
   image: string | null;
+  verified: boolean;
 }
 
 export function ProfileHeader({
@@ -16,6 +16,7 @@ export function ProfileHeader({
   name,
   email,
   image,
+  verified,
 }: ProfileHeaderProps) {
   const t = useTranslations("profilePage");
 
@@ -28,16 +29,9 @@ export function ProfileHeader({
             name={name}
             image={image}
             size={76}
+            verified={verified}
             className="rounded-full overflow-hidden"
           />
-        </div>
-        <div className="absolute -bottom-1 -right-1 bg-arena-bg p-[3px] rounded-full">
-          <div className="w-[20px] h-[20px] bg-arena-primary rounded-full flex items-center justify-center shadow-lg">
-            <ShieldCheck
-              className="w-3.5 h-3.5 text-[#0B0F14]"
-              strokeWidth={2.5}
-            />
-          </div>
         </div>
       </div>
 
