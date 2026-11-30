@@ -1,7 +1,14 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  type AvatarConfig,
+  DEFAULT_AVATAR_CONFIG,
+  loadAvatarConfig,
+  saveAvatarConfig,
+} from "@/components/avatar3d/avatar-config";
+import { AvatarEditorSheet } from "@/components/avatar3d/avatar-editor-sheet";
 import { ProfileEditSheet } from "./profile-edit-sheet";
 import { ProfileHeader } from "./profile-header";
 import { ProfileMenu } from "./profile-menu";
@@ -10,7 +17,12 @@ import { ProfileSecuritySheet } from "./profile-security-sheet";
 import { ProfileSelfAssessmentCard } from "./profile-self-assessment-card";
 import { ProfileTeams } from "./profile-teams";
 
-type ActiveSheet = "notifications" | "security" | "edit-profile" | null;
+type ActiveSheet =
+  | "notifications"
+  | "security"
+  | "edit-profile"
+  | "avatar"
+  | null;
 
 interface ProfileContainerProps {
   user: {
@@ -42,6 +54,13 @@ export function ProfileContainer({
   rating,
 }: ProfileContainerProps) {
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
+  // Avatar is stored per user in the browser for now; syncing it to the
+  // account (so it follows the player across devices) is the next step.
+  const [avatarConfig, setAvatarConfig] = useState<AvatarConfig | null>(null);
+
+  useEffect(() => {
+    setAvatarConfig(loadAvatarConfig(user.id));
+  }, [user.id]);
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-[480px] mx-auto px-1 py-4">
@@ -50,6 +69,8 @@ export function ProfileContainer({
         name={user.name}
         email={user.email}
         image={user.image}
+        avatarConfig={avatarConfig}
+        onEditAvatar={() => setActiveSheet("avatar")}
       />
       <ProfileSelfAssessmentCard rating={rating} />
       <ProfileTeams teams={realTeams} />
@@ -58,6 +79,16 @@ export function ProfileContainer({
       <AnimatePresence>
         {activeSheet === "notifications" && (
           <ProfileNotificationsSheet onClose={() => setActiveSheet(null)} />
+        )}
+        {activeSheet === "avatar" && (
+          <AvatarEditorSheet
+            initial={avatarConfig ?? DEFAULT_AVATAR_CONFIG}
+            onSave={config => {
+              setAvatarConfig(config);
+              saveAvatarConfig(user.id, config);
+            }}
+            onClose={() => setActiveSheet(null)}
+          />
         )}
         {activeSheet === "edit-profile" && (
           <ProfileEditSheet user={user} onClose={() => setActiveSheet(null)} />

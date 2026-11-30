@@ -4706,5 +4706,66 @@
       "save": "Guardar",
       "saving": "A guardar…"
     }
+  },
+  "avatar3d": {
+    "title": "O teu avatar",
+    "create": "Criar o meu avatar 3D",
+    "edit": "Editar avatar",
+    "save": "Guardar avatar",
+    "viewFull": "Corpo inteiro",
+    "viewFace": "Rosto",
+    "presets": "Escolhe uma base",
+    "genderLabel": "Género",
+    "skinLabel": "Tom de pele",
+    "hairLabel": "Cabelo",
+    "bodyLabel": "Corpo",
+    "kitLabel": "Equipamento",
+    "kitShow": "Mostrar equipamento",
+    "beard": "Barba",
+    "height": "Altura",
+    "belly": "Barriga (circunferência abdominal)",
+    "bulk": "Corpulência geral",
+    "unsupported": "Este dispositivo não consegue mostrar o avatar 3D.",
+    "gender": {
+      "male": "Masculino",
+      "female": "Feminino"
+    },
+    "skin": {
+      "s1": "Muito clara",
+      "s2": "Clara",
+      "s3": "Morena",
+      "s4": "Castanha",
+      "s5": "Escura",
+      "s6": "Muito escura"
+    },
+    "hair": {
+      "none": "Sem cabelo",
+      "Buzzed": "Rapado",
+      "SimpleParted": "Risca ao lado",
+      "Long": "Comprido",
+      "Buns": "Birdies",
+      "BuzzedFemale": "Rapado"
+    },
+    "hairColor": {
+      "h1": "Preto",
+      "h2": "Castanho",
+      "h3": "Louro",
+      "h4": "Ruivo",
+      "h5": "Grisalho"
+    },
+    "kit": {
+      "k1": "Verde",
+      "k2": "Azul",
+      "k3": "Vermelho",
+      "k4": "Amarelo",
+      "k5": "Branco"
+    },
+    "presetNames": {
+      "base1": "Base 1",
+      "base2": "Base 2",
+      "base3": "Base 3",
+      "base4": "Base 4",
+      "base5": "Base 5"
+    }
   }
 }
