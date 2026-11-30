@@ -1457,7 +1457,7 @@
       },
       "analytics": {
         "title": "Estatísticas de Desempenho",
-        "description": "Ajudam-nos a medir e melhorar a performance da app, analisando o tráfego de forma anónima."
+        "description": "Ajudam-nos a medir e melhorar o desempenho da app, ao analisar o tráfego de forma anónima."
       },
       "marketing": {
         "title": "Marketing e Publicidade",
@@ -1649,7 +1649,7 @@
       "title": "Demonstração da App"
     },
     "description": "Forma a tua equipa, desafia os teus amigos e conquista a glória nos relvados. O campo chama por ti. A vitória espera-te!",
-    "downloadAppDescription": "Tem a experiência completa do JogaBola no teu telemóvel. Disponível para iOS e Android.",
+    "downloadAppDescription": "Leva a experiência completa do JogaBola no teu telemóvel. Disponível para iOS e Android.",
     "downloadAppTitle": "Descarrega a app e assume o controlo da tua Jornada!",
     "downloadOnAppStore": "Descarregar na App Store",
     "downloadOnGooglePlay": "Descarregar no Google Play",
@@ -1665,7 +1665,7 @@
           "title": "Gestão Financeira"
         },
         "health": {
-          "description": "Monitorização de carga, histórico de lesões e acompanhamento fisiológico para maximizar a performance e reduzir riscos.",
+          "description": "Monitorização de carga, histórico de lesões e acompanhamento fisiológico para maximizar o desempenho e reduzir riscos.",
           "title": "Saúde do Atleta"
         },
         "tactical": {
@@ -2378,7 +2378,7 @@
           "roster": {
             "title": "Plantel Base",
             "badge": "Até 25 atletas",
-            "summary": "Registo único de atletas e convidados por email, preservando assiduidade e histórico desde o primeiro jogo."
+            "summary": "Registo único de atletas e convidados por email, que preserva a assiduidade e o histórico desde o primeiro jogo."
           },
           "callup": {
             "title": "Convocatória",
@@ -2549,7 +2549,7 @@
         "title": "Desenvolvimento de Talentos"
       },
       "global": {
-        "description": "Expandimos oportunidades além das fronteiras locais, conectando talentos a clubes e competições internacionais.",
+        "description": "Expandimos oportunidades além das fronteiras locais, ao ligar talentos a clubes e competições internacionais.",
         "title": "Alcance Global"
       },
       "security": {
@@ -2557,7 +2557,7 @@
         "title": "Ambiente Seguro"
       },
       "technology": {
-        "description": "Ferramentas avançadas de gestão, análise de performance e organização de competições ao alcance de todos.",
+        "description": "Ferramentas avançadas de gestão, análise de desempenho e organização de competições ao alcance de todos.",
         "title": "Tecnologia Inteligente"
       }
     },
@@ -2566,7 +2566,7 @@
       "title": "Como Transformamos o Futebol"
     },
     "mission": {
-      "description": "Profissionalizar e democratizar o futebol amador, oferecendo ferramentas poderosas que transformam paixão em oportunidade, talento em carreira, e comunidades em ecossistemas prósperos de desenvolvimento desportivo.",
+      "description": "Profissionalizar e democratizar o futebol amador, ao oferecer ferramentas poderosas que transformam paixão em oportunidade, talento em carreira, e comunidades em ecossistemas prósperos de desenvolvimento desportivo.",
       "title": "A Nossa Missão"
     },
     "objectives": {
@@ -2580,7 +2580,7 @@
       },
       "title": "Os Nossos Objetivos",
       "vision2030": {
-        "description": "Ser a plataforma líder mundial na gestão e desenvolvimento do futebol amador, conectando milhões de jogadores e criando oportunidades em todos os continentes.",
+        "description": "Ser a plataforma líder mundial na gestão e desenvolvimento do futebol amador, ao ligar milhões de jogadores e criar oportunidades em todos os continentes.",
         "title": "Visão 2030"
       },
       "wellness": {
@@ -2596,7 +2596,7 @@
       "subtitle": "Números que demonstram como estamos a revolucionar o futebol amador em todo o mundo.",
       "title": "Impacto Global"
     },
-    "subtitle": "Democratizando o Futebol",
+    "subtitle": "Democratizar o Futebol",
     "title": "Como Funciona"
   },
   "locales": {
@@ -3573,7 +3573,7 @@
     "receivePin": "Receber PIN",
     "confirmPresence": "Confirmar presença",
     "paymentReservedTitle": "Vaga reservada!",
-    "paymentReservedSubtitle": "Garante o teu lugar efetuando o pagamento agora.",
+    "paymentReservedSubtitle": "Garante o teu lugar ao efetuar o pagamento agora.",
     "payLater": "Pagar mais tarde",
     "presenceConfirmed": "Presença confirmada!",
     "successGreetingWithName": "Olá, {name}! Até ao jogo!",
