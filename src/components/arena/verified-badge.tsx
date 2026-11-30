@@ -38,6 +38,9 @@ const PILL_ICON_SIZE: Record<VerifiedBadgeSize, number> = {
 
 const ICON_STROKE = 1.7;
 
+const ROSETTE_PATH =
+  "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z";
+
 interface VerifiedBadgeProps {
   verified?: boolean | null;
   size?: VerifiedBadgeSize;
@@ -95,8 +98,9 @@ export function VerifiedBadge({
 }
 
 /**
- * Selo flutuante no canto inferior direito de um avatar. O tamanho acompanha o
- * avatar: até 40px usa `xs`, até 63px `sm`, a partir de 64px `md`.
+ * Selo flutuante no canto superior direito de um avatar: roseta cheia com
+ * check, contorno na cor do fundo para destacar da foto. O diâmetro é cerca de
+ * um terço do avatar (mínimo 14px) e sobrepõe ligeiramente a borda.
  */
 export function VerifiedAvatarMark({
   avatarSize,
@@ -105,16 +109,46 @@ export function VerifiedAvatarMark({
   avatarSize: number;
   className?: string;
 }) {
-  const size: VerifiedBadgeSize =
-    avatarSize >= 64 ? "md" : avatarSize > 40 ? "sm" : "xs";
+  const t = useTranslations("common");
+  const px = Math.max(14, Math.round(avatarSize * 0.36));
+  const offset = -Math.round(px * 0.18);
+
   return (
     <span
-      className={cn(
-        "pointer-events-none absolute -bottom-0.5 -right-0.5 rounded-full bg-arena-bg p-px",
-        className,
-      )}
+      role="img"
+      aria-label={t("verified")}
+      title={t("verified")}
+      className={cn("pointer-events-none absolute", className)}
+      style={{ top: offset, right: offset, width: px, height: px }}
     >
-      <VerifiedBadge verified size={size} />
+      <svg
+        viewBox="0 0 24 24"
+        width={px}
+        height={px}
+        aria-hidden="true"
+        className="overflow-visible"
+      >
+        <path
+          d={ROSETTE_PATH}
+          className="fill-arena-bg stroke-arena-bg"
+          strokeWidth={3.5}
+          strokeLinejoin="round"
+        />
+        <path
+          d={ROSETTE_PATH}
+          className="fill-arena-info stroke-arena-info"
+          strokeWidth={1}
+          strokeLinejoin="round"
+        />
+        <path
+          d="m8.5 12.2 2.4 2.4 4.6-4.9"
+          fill="none"
+          className="stroke-arena-bg"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </span>
   );
 }
