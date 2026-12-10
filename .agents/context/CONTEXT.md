@@ -42,9 +42,9 @@ Os conceitos seguintes orientam o produto. Os detalhes técnicos de cada etapa f
 - **Convidado** (`Guest`): Alguém que participa numa Convocatória sem pertencer formalmente ao Plantel.
 
 ### Financeiro
-- **Racha** (`Payment`): O processo de divisão dos custos da Convocatória (aluguer do campo, etc.) pelos participantes.
+- **Divisão de custos** (`Payment`): O processo de divisão dos custos da Convocatória (aluguer do campo, etc.) pelos participantes.
 - **Multa**: Valor penalizador aplicado a um Atleta por cancelamento tardio ou falta não justificada.
-- **Comprovativo**: Documento (imagem/PDF) enviado pelo Atleta para validar o pagamento do seu Racha.
+- **Comprovativo**: Documento (imagem/PDF) enviado pelo Atleta para validar o pagamento do seu pagamento.
 
 ### Gamificação & Performance
 - **Relatório de Jogo**: Formulário preenchido pelo Capitão após a Convocatória para registar o resultado e estatísticas.
@@ -98,7 +98,7 @@ feature/
 
 1. **Ciclo de Vida da Convocatória**: Agendada -> Aberta (aceita confirmações) -> Confirmada (campo reservado) -> Realizada -> Fechada (estatísticas e pagamentos concluídos).
 2. **Prioridade de Vagas**: Membros do Plantel têm prioridade sobre Convidados até X horas antes do evento (configurável).
-3. **Validação de Pagamento**: O Capitão deve validar manualmente (ou via IA) os Comprovativos de pagamento para fechar o Racha de uma Convocatória.
+3. **Validação de Pagamento**: O Capitão deve validar manualmente (ou via IA) os Comprovativos de pagamento para fechar a divisão de custos de uma Convocatória.
 4. **Identidade Persistente**: Um Atleta que participe como convidado em vários eventos é unificado pelo seu email. Ao introduzir o email num novo evento, o sistema recupera o seu perfil (fantasma ou real) via validação de PIN (OTP).
 
 ## Invariantes para funcionalidades de IA e multi-clube

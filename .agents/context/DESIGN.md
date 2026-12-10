@@ -26,13 +26,14 @@
 | `border` | `#263244` | Divisórias, bordas neutras |
 | `text` | `#F5F7FA` | Texto primário |
 | `textSec` | `#A7B0BE` | Texto secundário |
-| `textMuted` | `#6B7280` | Labels, captions, metadados |
+| `textMuted` | `#8B94A5` | Labels, captions, metadados |
 | **`primary`** | **`#7CFF4F`** | **Neon green — CTAs, acentos, brand** |
 | `success` | `#22C55E` | Confirmações, vitórias (V) |
 | `warning` | `#F59E0B` | Pendentes, empates (E) |
 | `danger` | `#EF4444` | Cancelar, derrotas (D), logout |
 | `info` | `#38BDF8` | Informativo, assistências |
 | `highlight` | `#FACC15` | Estrelas, troféus, "campeão" |
+| `verified` | `#22C55E` | Só o selo de atleta verificado (escudo com pessoa) |
 
 **Regras:**
 - O `primary` é o único acento de marca. Usar com moderação — apenas em CTAs principais, navegação ativa, e elementos do clube próprio.
@@ -217,13 +218,14 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 | `--color-arena-border` | `border-arena-border` | `#263244` |
 | `--color-arena-text` | `text-arena-text` | `#F5F7FA` |
 | `--color-arena-text-sec` | `text-arena-text-sec` | `#A7B0BE` |
-| `--color-arena-text-muted` | `text-arena-text-muted` | `#6B7280` |
+| `--color-arena-text-muted` | `text-arena-text-muted` | `#8B94A5` |
 | `--color-arena-primary` | `bg-arena-primary` | `#7CFF4F` |
 | `--color-arena-success` | `bg-arena-success` | `#22C55E` |
 | `--color-arena-warning` | `bg-arena-warning` | `#F59E0B` |
 | `--color-arena-danger` | `bg-arena-danger` | `#EF4444` |
 | `--color-arena-info` | `bg-arena-info` | `#38BDF8` |
 | `--color-arena-highlight` | `bg-arena-highlight` | `#FACC15` |
+| `--color-arena-verified` | `bg-arena-verified` | `#22C55E` |
 
 ### Regras de uso
 - Nunca misturar namespaces: componentes `arena/*` usam `arena-*`, landing usa `neon-*`.
@@ -244,6 +246,8 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 | `<MobileTopBar>` | `arena/mobile-top-bar.tsx` | |
 | `<ScreenHeader>` | `arena/screen-header.tsx` | |
 | `<PlayerRow>` | `arena/player-row.tsx` | |
+| `<StaffBadge>` | `arena/verified-badge.tsx` | Etiqueta única de comissão técnica (`info`, escudo com visto); o dono só muda o texto. Mesmas dimensões que a etiqueta "Verificado" |
+| `<VerifiedBadge>` | `arena/verified-badge.tsx` | Selo único de atleta verificado (email confirmado). Cor `verified` (verde), ícone escudo com pessoa (SVG próprio, traço 1,7). Flutuante no canto superior direito do avatar via `<JbAvatar verified>`. `size`: `xs` (14px, nomes ≤13px), `sm` (16px, 14–16px), `md` (20px, títulos ≥18px); `showLabel` para a etiqueta com texto. Estado oposto: `PendingVerificationBadge` (`warning`) |
 | `<ScoreBar>` | `arena/score-bar.tsx` | |
 | `<TeamSwitcher>` | `arena/team-switcher.tsx` | |
 | `<UserMenu>` | `arena/user-menu.tsx` | |
@@ -251,3 +255,30 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 | `<ArenaStatTile>` | `arena/stat-tile.tsx` | Tile de estatística (`emblem` para faixas de stats, `esports` para grelhas de perfil com variante `highlighted` em `arena-primary`) |
 | `<EsportsBreadcrumb>` | `arena/esports-breadcrumb.tsx` | Barra de navegação com botão `<` em `arena-primary` e segmentos angulados (`.jb-crumb-clip`) |
 | `<DesktopTopBar>` | `arena/desktop-top-bar.tsx` | Barra superior desktop com seletor de equipa, tabs horizontais com sublinhado neon, notificações e atalhos rápidos |
+
+---
+
+## 13. Semântica de cor e checklist de revisão de UI
+
+Auditoria de 30/11/2026: o que falta não é paleta, é consistência. Regras:
+
+| Cor | Significa | Nunca usar para |
+|---|---|---|
+| `primary` | Ação principal, item ativo, o meu clube | Dados, estados, decoração repetida |
+| `success` | Concluído, presença confirmada, pago | Evento "agendado" |
+| `warning` | Pendente, aviso, empate | Banners decorativos |
+| `danger` | Falta, atraso, ação destrutiva | Cor de equipa/clube |
+| `info` | Agendado, informação, assistências | "Confirmado" |
+| `highlight` | Campeão, troféu, dono | Estados |
+
+Checklist para qualquer PR que toque em interface:
+1. Cores só por token `arena-*` (sem hex nem `red-500`); verde-neon só em ação primária/ativo.
+2. A mesma palavra de estado tem sempre a mesma cor.
+3. Texto secundário com contraste ≥ 4,5:1; nada abaixo de 10px.
+4. Ícones só Lucide, traço 1,7, tamanhos 14/16/20/24.
+5. Ecrã novo usa `ScreenHeader` (com seta se for interno) e padding lateral padrão.
+6. Botões via `Cta`, etiquetas via `JbBadge`, vazios com ícone + título + sub + CTA.
+7. Estados vazio, a carregar, erro e foco visível existem.
+8. Alvos de toque ≥ 44px; ícone sozinho tem `aria-label`.
+9. Textos por next-intl nas 4 línguas; CTAs no imperativo, sem Title Case.
+10. Verificado a 375px e a 1280px, com captura na PR.

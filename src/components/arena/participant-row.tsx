@@ -252,8 +252,8 @@ export function ParticipantRow({
           name={participant.name}
           size={32}
           id={participant.id}
+          verified={participant.verified}
           image={participant.image}
-          badge={participant.verified ? "verified" : null}
         />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">

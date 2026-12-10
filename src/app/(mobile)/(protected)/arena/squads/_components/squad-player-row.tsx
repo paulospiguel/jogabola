@@ -1,9 +1,13 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Hourglass, Mail, ShieldCheck, Star } from "lucide-react";
+import { Mail, Star } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { type BadgeStatus, JbBadge } from "@/components/arena/badge";
+import {
+  PendingVerificationBadge,
+  StaffBadge,
+} from "@/components/arena/verified-badge";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { SquadPlayer } from "@/hooks/use-squad";
 
@@ -47,7 +51,7 @@ export function SquadPlayerRow({
           name={player.name}
           size={46}
           id={player.id}
-          badge={player.isVerified ? "verified" : null}
+          verified={player.isVerified}
         />
 
         <div className="min-w-0 flex-1">
@@ -68,14 +72,10 @@ export function SquadPlayerRow({
 
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
             {player.staffTitle && (
-              <span
-                className="inline-flex items-center gap-1 rounded-[5px] border border-arena-info/30 bg-arena-info/10 px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-arena-info"
-                title={tStaff("badge")}
-              >
-                <ShieldCheck size={10} strokeWidth={2.2} aria-hidden="true" />
-                <span className="sr-only">{tStaff("badge")}: </span>
-                {tStaff(`titles.${player.staffTitle}`)}
-              </span>
+              <StaffBadge
+                label={tStaff(`titles.${player.staffTitle}`)}
+                srLabel={tStaff("badge")}
+              />
             )}
             {player.position && (
               <span className="rounded-[5px] border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-sec">
@@ -101,10 +101,10 @@ export function SquadPlayerRow({
               </span>
             )}
             {!player.isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-[5px] border border-arena-warning/25 bg-arena-warning/10 px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-arena-warning">
-                <Hourglass size={9} strokeWidth={2} aria-hidden="true" />
-                {t("pendingValidation")}
-              </span>
+              <PendingVerificationBadge
+                size="sm"
+                label={t("pendingValidation")}
+              />
             )}
           </div>
         </div>

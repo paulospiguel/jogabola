@@ -208,13 +208,11 @@ export function SquadClient({ userId }: { userId: string }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="jb-page-inner space-y-5 pb-24">
-          {/* ── Top Header ── */}
-          <header className="jb-topbar flex-wrap">
-            <div>
-              <div className="jb-kicker">{t("kicker")}</div>
-              <h1 className="jb-title">{t("title")}</h1>
-            </div>
+        <div className="jb-page-inner flex flex-col gap-5 px-4 pb-24">
+          <header className="flex w-full shrink-0 items-center justify-between border-b border-arena-border/20 py-4">
+            <h1 className="text-xl font-extrabold text-arena-text tracking-tight">
+              {t("title")}
+            </h1>
 
             <div className="flex flex-wrap items-center gap-2">
               {showStaffLink && (

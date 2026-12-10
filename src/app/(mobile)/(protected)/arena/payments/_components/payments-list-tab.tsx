@@ -209,8 +209,8 @@ export function PaymentsListTab({
                     <JbAvatar
                       id={payment.player.id}
                       name={payment.player.name}
-                      size={42}
-                      badge={payment.player.isVerified ? "verified" : null}
+                      size={40}
+                      verified={payment.player.isVerified}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 min-w-0">

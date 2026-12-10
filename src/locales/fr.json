@@ -2760,7 +2760,10 @@
     "privacyAndTerms": "Confidentialité et Conditions",
     "team": "Équipe",
     "terms": "Conditions",
-    "timer": "Chronomètre"
+    "timer": "Chronomètre",
+    "features": "Fonctionnalités",
+    "pricing": "Tarifs",
+    "roadmap": "Feuille de route"
   },
   "meta": {
     "description": "Le meilleur endroit pour trouver votre équipe et jouer au football.",
@@ -5183,6 +5186,68 @@
       "CAREER_LIMIT": "Tu as atteint la limite d'équipes.",
       "INVALID_CAREER": "Vérifie le nom et les années.",
       "generic": "Enregistrement impossible. Réessaie."
+    }
+  },
+  "avatar3d": {
+    "title": "Ton avatar",
+    "emptyHint": "Crée ton avatar 3D pour te présenter à tes équipes.",
+    "create": "Créer mon avatar 3D",
+    "edit": "Modifier l'avatar",
+    "save": "Enregistrer l'avatar",
+    "viewFull": "Corps entier",
+    "viewFace": "Visage",
+    "presets": "Choisis une base",
+    "genderLabel": "Genre",
+    "skinLabel": "Teint",
+    "hairLabel": "Cheveux",
+    "bodyLabel": "Corps",
+    "kitLabel": "Tenue",
+    "kitShow": "Afficher la tenue",
+    "beard": "Barbe",
+    "height": "Taille",
+    "belly": "Ventre (tour de taille)",
+    "bulk": "Corpulence générale",
+    "unsupported": "Cet appareil ne peut pas afficher l'avatar 3D.",
+    "gender": {
+      "male": "Masculin",
+      "female": "Féminin"
+    },
+    "skin": {
+      "s1": "Très clair",
+      "s2": "Clair",
+      "s3": "Mat",
+      "s4": "Brun",
+      "s5": "Foncé",
+      "s6": "Très foncé"
+    },
+    "hair": {
+      "none": "Sans cheveux",
+      "Buzzed": "Rasé",
+      "SimpleParted": "Raie sur le côté",
+      "Long": "Longs",
+      "Buns": "Chignons",
+      "BuzzedFemale": "Rasé"
+    },
+    "hairColor": {
+      "h1": "Noir",
+      "h2": "Châtain",
+      "h3": "Blond",
+      "h4": "Roux",
+      "h5": "Gris"
+    },
+    "kit": {
+      "k1": "Vert",
+      "k2": "Bleu",
+      "k3": "Rouge",
+      "k4": "Jaune",
+      "k5": "Blanc"
+    },
+    "presetNames": {
+      "base1": "Base 1",
+      "base2": "Base 2",
+      "base3": "Base 3",
+      "base4": "Base 4",
+      "base5": "Base 5"
     }
   }
 }

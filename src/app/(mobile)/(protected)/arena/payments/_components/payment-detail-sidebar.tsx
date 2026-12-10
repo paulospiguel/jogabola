@@ -75,7 +75,7 @@ export function PaymentDetailSidebar({
             name={payment.player.name}
             image={payment.player.image}
             size={80}
-            badge={payment.player.isVerified ? "verified" : null}
+            verified={payment.player.isVerified}
           />
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <h3 className="font-sora text-lg font-bold text-arena-text">

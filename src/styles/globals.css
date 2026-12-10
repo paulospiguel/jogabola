@@ -124,13 +124,14 @@
   --color-arena-border: #263244;
   --color-arena-text: #f5f7fa;
   --color-arena-text-sec: #a7b0be;
-  --color-arena-text-muted: #6b7280;
+  --color-arena-text-muted: #8b94a5;
   --color-arena-primary: #7cff4f;
   --color-arena-success: #22c55e;
   --color-arena-warning: #f59e0b;
   --color-arena-danger: #ef4444;
   --color-arena-info: #38bdf8;
   --color-arena-highlight: #facc15;
+  --color-arena-verified: #22c55e;
 
   /* user status colors */
   --user-online: #22c55e;

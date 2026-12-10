@@ -38,7 +38,7 @@ export function PlayerRow({
         name={name}
         image={image}
         size={34}
-        badge={isVerified ? "verified" : null}
+        verified={isVerified}
       />
       <span className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">

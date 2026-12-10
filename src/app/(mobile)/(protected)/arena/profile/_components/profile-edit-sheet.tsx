@@ -1,14 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  Camera,
-  CheckCircle2,
-  Loader2,
-  Save,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import { Camera, CheckCircle2, Loader2, Save, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { type ChangeEvent, useRef, useState, useTransition } from "react";
@@ -16,6 +9,7 @@ import { updateUserProfile } from "@/actions/profile.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { NationalityFlag } from "@/components/arena/nationality-flag";
+import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,6 +37,7 @@ interface ProfileEditSheetProps {
     name: string;
     email: string;
     image: string | null;
+    emailVerified?: boolean;
     phone?: string;
     bio?: string | null;
     nationality?: string | null;
@@ -161,7 +156,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
               name={form.name || user.name}
               image={form.image}
               size={84}
-              badge="verified"
+              verified={user.emailVerified}
             />
             {isUploading && (
               <div className="absolute inset-0 flex items-center justify-center rounded-full bg-arena-bg/75 backdrop-blur-xs">
@@ -362,10 +357,12 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
                 className="h-11 rounded-xl border-arena-border bg-arena-surface-el/20 px-3.5 pr-24 text-arena-text-sec/60"
                 value={form.email}
               />
-              <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-lg border border-arena-primary/20 bg-arena-primary/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-arena-primary">
-                <CheckCircle2 className="h-3 w-3" />
-                {t("editProfileSheet.verified")}
-              </div>
+              <VerifiedBadge
+                size="sm"
+                showLabel
+                verified={user.emailVerified}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2"
+              />
             </div>
           </div>
         </div>
@@ -434,22 +431,19 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
         </div>
 
         {/* Verified seal info */}
-        <div className="flex items-center gap-3 rounded-xl border border-arena-border bg-arena-surface p-3">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-arena-primary/45 bg-[#0F2417]">
-            <ShieldCheck
-              className="h-4 w-4 text-arena-primary"
-              strokeWidth={2.2}
-            />
+        {user.emailVerified && (
+          <div className="flex items-center gap-3 rounded-xl border border-arena-border bg-arena-surface p-3">
+            <VerifiedBadge size="md" verified />
+            <div>
+              <span className="block text-sm font-extrabold text-arena-text">
+                {t("editProfileSheet.verifiedAthlete")}
+              </span>
+              <span className="mt-0.5 block text-xs text-arena-text-muted">
+                {t("editProfileSheet.verifiedAthleteDesc")}
+              </span>
+            </div>
           </div>
-          <div>
-            <span className="block text-sm font-extrabold text-arena-text">
-              {t("editProfileSheet.verifiedAthlete")}
-            </span>
-            <span className="mt-0.5 block text-xs text-arena-text-muted">
-              {t("editProfileSheet.verifiedAthleteDesc")}
-            </span>
-          </div>
-        </div>
+        )}
 
         {saveStatus === "saved" && (
           <div className="flex items-center gap-2 rounded-lg border border-green-500/20 bg-green-500/10 px-3 py-2 text-sm text-green-300">

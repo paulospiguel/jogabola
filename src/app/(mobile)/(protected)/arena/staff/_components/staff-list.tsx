@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ChevronRight, Crown, ShieldCheck, Users2 } from "lucide-react";
+import { ChevronRight, ShieldCheck, Users2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -12,6 +12,7 @@ import {
 } from "@/actions/team-staff.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { StaffBadge } from "@/components/arena/verified-badge";
 import { invalidateStaffChange, permissionLabelKey } from "@/lib/staff-ui";
 import { cn } from "@/lib/utils";
 import {
@@ -65,10 +66,11 @@ export function StaffList({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
     >
-      <div className="jb-page-inner flex flex-col pb-24">
-        <header className="jb-topbar flex-col items-start gap-1 border-b border-dashed border-arena-border/70 pb-4">
-          <div className="jb-kicker">{t("badge")}</div>
-          <h1 className="jb-title">{t("page.title")}</h1>
+      <div className="jb-page-inner flex flex-col px-4 pb-24">
+        <header className="mb-5 flex w-full shrink-0 flex-col gap-1 border-b border-arena-border/20 py-4">
+          <h1 className="text-xl font-extrabold tracking-tight text-arena-text">
+            {t("page.title")}
+          </h1>
           <p className="text-[12px] text-arena-text-muted">
             {viewerIsOwner ? t("page.subOwner") : t("page.subStaff")}
           </p>
@@ -145,13 +147,7 @@ function StaffRowItem({
 
   const content = (
     <>
-      <JbAvatar
-        id={row.userId}
-        image={row.image}
-        name={row.name}
-        size={44}
-        badge={row.isOwner ? "owner" : row.title}
-      />
+      <JbAvatar id={row.userId} image={row.image} name={row.name} size={44} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-[14px] font-semibold text-arena-text">
@@ -164,21 +160,7 @@ function StaffRowItem({
           )}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider",
-              row.isOwner
-                ? "border-arena-highlight/30 bg-arena-highlight/10 text-arena-highlight"
-                : "border-arena-info/30 bg-arena-info/10 text-arena-info",
-            )}
-          >
-            {row.isOwner ? (
-              <Crown size={9} strokeWidth={2.2} aria-hidden="true" />
-            ) : (
-              <ShieldCheck size={9} strokeWidth={2.2} aria-hidden="true" />
-            )}
-            {titleLabel}
-          </span>
+          <StaffBadge label={titleLabel} />
           {row.isAthlete && (
             <span className="rounded-[5px] border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-arena-text-muted">
               {t("list.athlete")}

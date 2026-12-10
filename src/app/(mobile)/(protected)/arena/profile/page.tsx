@@ -59,7 +59,7 @@ export default async function ArenaProfilePage() {
       db.query.user
         .findFirst({
           where: eq(schema.user.id, session.user.id),
-          columns: { notificationsEnabled: true, locale: true },
+          columns: { locale: true },
         })
         .catch(() => null),
       db.query.profile
@@ -116,7 +116,6 @@ export default async function ArenaProfilePage() {
           realTeams={realTeams}
           passkeysCount={passkeysCount}
           rating={rating}
-          initialNotificationsEnabled={userPrefs?.notificationsEnabled ?? true}
           pendingTransfer={pendingTransfer}
         />
       </div>

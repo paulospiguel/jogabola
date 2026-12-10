@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Clock, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { Calendar, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { AthleteProfile } from "@/actions/teams.actions";
@@ -11,6 +11,11 @@ import {
 } from "@/components/arena/nationality-flag";
 import { PlayerAvatar360 } from "@/components/arena/player-avatar-360/player-avatar-360";
 import { ArenaStatTile } from "@/components/arena/stat-tile";
+import {
+  PendingVerificationBadge,
+  StaffBadge,
+  VerifiedBadge,
+} from "@/components/arena/verified-badge";
 import { JbIcon } from "@/components/icons/jb/jb-icon";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { calculateAgeFromBirthDate } from "@/lib/profile-details";
@@ -170,23 +175,15 @@ export function AthleteProfileView({
               {/* Top status pill (like "Buff" in Image 2) */}
               <div className="flex flex-wrap items-center gap-2">
                 {athlete.isVerified ? (
-                  <span className="inline-flex items-center gap-2 rounded-full border border-arena-primary/35 bg-gradient-to-r from-arena-primary/20 via-arena-primary/10 to-transparent py-1 pr-4 pl-1.5">
-                    <span className="flex size-6 items-center justify-center rounded-full bg-arena-primary text-arena-bg shadow-[0_0_12px_rgba(124,255,79,0.45)]">
-                      <Zap size={13} strokeWidth={2.6} />
-                    </span>
-                    <span className="jb-font-esports text-xs font-extrabold italic tracking-wide text-arena-text">
-                      {tr("status.verified")}
-                    </span>
-                  </span>
+                  <VerifiedBadge verified size="md" showLabel />
                 ) : (
-                  <span className="inline-flex items-center gap-2 rounded-full border border-arena-warning/35 bg-arena-warning/10 py-1 pr-3.5 pl-1.5">
-                    <span className="flex size-6 items-center justify-center rounded-full bg-arena-warning text-arena-bg">
-                      <Clock size={12} strokeWidth={2.6} />
-                    </span>
-                    <span className="jb-font-esports text-xs font-extrabold italic text-arena-warning">
-                      {tr("pendingValidation")}
-                    </span>
-                  </span>
+                  <PendingVerificationBadge
+                    size="md"
+                    label={tr("pendingValidation")}
+                  />
+                )}
+                {roleBadgeLabel && (
+                  <StaffBadge size="md" label={roleBadgeLabel} />
                 )}
               </div>
 
@@ -201,22 +198,7 @@ export function AthleteProfileView({
                     {positionLabel}
                   </span>
                 )}
-                {positionKey && roleBadgeLabel && (
-                  <span className="text-arena-border">|</span>
-                )}
-                {roleBadgeLabel && (
-                  <span className="jb-font-esports inline-flex items-center gap-1 text-arena-text-sec">
-                    {athlete.isTeamOwner ? (
-                      <JbIcon name="armband" size={14} />
-                    ) : (
-                      <ShieldCheck size={13} strokeWidth={2.4} />
-                    )}
-                    {roleBadgeLabel}
-                  </span>
-                )}
-                {(positionKey || roleBadgeLabel) && (
-                  <span className="text-arena-border">|</span>
-                )}
+                {positionKey && <span className="text-arena-border">|</span>}
                 <span className="jb-font-esports inline-flex items-center gap-1.5 text-arena-text-sec">
                   <NationalityFlag
                     nationality={athlete.nationality}

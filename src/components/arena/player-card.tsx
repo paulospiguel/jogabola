@@ -353,7 +353,7 @@ export function ArenaPlayerCard<
                   image={player.image}
                   size={60}
                   fallbackStyle="neutral"
-                  badge={player.isVerified ? "verified" : null}
+                  verified={player.isVerified}
                 />
                 <NationalityFlag
                   nationality={player.nationality}

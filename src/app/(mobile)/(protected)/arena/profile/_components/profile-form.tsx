@@ -132,7 +132,11 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               <div className="text-xs font-semibold uppercase tracking-wide text-arena-text-muted">
                 {t("fields.email")}
               </div>
-              <VerifiedBadge verified={profile.emailVerified} />
+              <VerifiedBadge
+                size="sm"
+                showLabel
+                verified={profile.emailVerified}
+              />
             </div>
             <div className="mt-1 text-sm font-semibold text-arena-text">
               {profile.email}

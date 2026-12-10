@@ -133,7 +133,7 @@ export function ProofReviewSheet({
             name={payment.player.name}
             image={payment.player.image ?? null}
             size={42}
-            badge={payment.player.isVerified ? "verified" : null}
+            verified={payment.player.isVerified}
             className="shrink-0"
           />
           <div className="min-w-0 flex-1">

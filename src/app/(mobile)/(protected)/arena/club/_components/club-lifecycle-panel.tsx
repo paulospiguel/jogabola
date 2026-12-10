@@ -219,7 +219,6 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                 name={data.owner.name}
                 image={data.owner.image}
                 size={40}
-                badge="owner"
               />
             ) : (
               <span className="flex size-10 items-center justify-center rounded-full border border-arena-border bg-arena-surface-el text-arena-text-muted">
