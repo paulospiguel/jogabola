@@ -117,12 +117,12 @@ export function HeroSection() {
                 className="press inline-flex h-13 items-center rounded-full border border-arena-border bg-arena-bg/70 px-6 text-sm font-bold text-arena-text backdrop-blur-xl transition-colors hover:border-arena-primary/45 hover:bg-arena-surface"
               />
 
-              <a
+              <Link
                 href="/pricing"
                 className="press inline-flex h-13 items-center px-3 text-sm font-bold text-arena-text-sec transition-colors hover:text-arena-primary"
               >
                 {t("plansAnchor")}
-              </a>
+              </Link>
             </div>
 
             <div className="mt-10 grid grid-cols-2 gap-3 border-t border-arena-border/80 pt-6 sm:grid-cols-4">

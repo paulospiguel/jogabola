@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -409,13 +410,13 @@ export function EvolutionSection() {
                     <ArrowRight className="size-4" />
                   </button>
                 ) : (
-                  <a
+                  <Link
                     href="/pricing"
                     className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-arena-primary px-5 py-2 text-sm font-bold text-arena-bg hover:bg-arena-primary/90 sm:w-auto"
                   >
                     {t("comparePlansCta")}
                     <ArrowRight className="size-4" />
-                  </a>
+                  </Link>
                 )}
               </div>
             </div>

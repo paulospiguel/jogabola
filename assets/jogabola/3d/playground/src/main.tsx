@@ -234,7 +234,7 @@ function Bootstrap() {
     async function load() {
       const manifest: AssetData["manifest"] = await read("manifest.json");
       const quality: AssetData["quality"] = await read(manifest.quality);
-      setAsset({ manifest, quality });
+      if (!request.signal.aborted) setAsset({ manifest, quality });
     }
     load().catch(() => {
       if (!request.signal.aborted) setFailed(true);

@@ -170,6 +170,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
             type="file"
             accept="image/png,image/jpeg,image/webp"
             className="sr-only"
+            aria-label={t("editProfileSheet.changePhoto")}
             onChange={handlePhotoSelected}
           />
 

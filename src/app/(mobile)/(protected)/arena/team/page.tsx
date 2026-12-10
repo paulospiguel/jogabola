@@ -26,8 +26,10 @@ export default async function ArenaTeamProfilePage({
     ? Number(resolvedParams.teamId)
     : null;
 
-  const activeTeams = await listMyTeamSummaries(user.id);
-  const archivedRes = await listMyArchivedTeams({});
+  const [activeTeams, archivedRes] = await Promise.all([
+    listMyTeamSummaries(user.id),
+    listMyArchivedTeams({}),
+  ]);
   const archivedTeams = archivedRes.success ? archivedRes.data : [];
 
   const targetTeamId =

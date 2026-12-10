@@ -7,9 +7,11 @@ import { cardAccent } from "../_utils/card-accent";
 
 /** Trading-card style hero. Server-rendered: no client JS. */
 export async function PlayerCard({ player }: { player: PublicPlayerProfile }) {
-  const t = await getTranslations("playerProfile");
-  const tSelf = await getTranslations("arenaSelfAssessment");
-  const locale = await getLocale();
+  const [t, tSelf, locale] = await Promise.all([
+    getTranslations("playerProfile"),
+    getTranslations("arenaSelfAssessment"),
+    getLocale(),
+  ]);
   const { rating } = player;
   const accent = cardAccent(rating?.overall);
 

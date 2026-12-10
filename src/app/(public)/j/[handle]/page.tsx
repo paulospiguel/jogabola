@@ -47,9 +47,11 @@ export default async function PublicPlayerPage({ params }: Props) {
   const { player, viewerId } = await loadProfile(handle);
   if (!player) notFound();
 
-  const t = await getTranslations("playerProfile");
-  const tSelf = await getTranslations("arenaSelfAssessment");
-  const tCompany = await getTranslations("company");
+  const [t, tSelf, tCompany] = await Promise.all([
+    getTranslations("playerProfile"),
+    getTranslations("arenaSelfAssessment"),
+    getTranslations("company"),
+  ]);
   const { rating, verified, career } = player;
 
   const radar = rating
