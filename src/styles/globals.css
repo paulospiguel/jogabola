@@ -546,8 +546,7 @@
   }
 
   .jb-player-banner-wrap:has(:focus-visible) {
-    filter:
-      drop-shadow(1.5px 0 0 var(--color-arena-primary))
+    filter: drop-shadow(1.5px 0 0 var(--color-arena-primary))
       drop-shadow(-1.5px 0 0 var(--color-arena-primary))
       drop-shadow(0 1.5px 0 var(--color-arena-primary))
       drop-shadow(0 -1.5px 0 var(--color-arena-primary))
