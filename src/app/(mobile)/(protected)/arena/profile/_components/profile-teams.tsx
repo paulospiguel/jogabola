@@ -205,7 +205,7 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
               {team.isOwnerOrStaff && (
                 <div className="flex items-center justify-between gap-3 border-t border-arena-border/30 px-3.5 py-3">
                   <label
-                    className="flex min-w-0 items-center gap-2.5 text-[13px] font-semibold text-arena-text-sec"
+                    className="mb-0! flex! min-w-0 items-center gap-2.5 text-[13px] font-semibold text-arena-text-sec"
                     htmlFor={switchId}
                   >
                     <Shirt

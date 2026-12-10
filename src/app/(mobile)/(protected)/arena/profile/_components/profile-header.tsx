@@ -8,83 +8,100 @@ import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { Avatar3D } from "@/components/avatar3d/avatar-3d";
 import type { AvatarConfig } from "@/components/avatar3d/avatar-config";
 
-interface ProfileHeaderProps {
+interface ProfileAvatarPanelProps {
   userId: string;
   name: string;
-  email: string;
   image: string | null;
+  verified: boolean;
   avatarConfig: AvatarConfig | null;
   onEditAvatar: () => void;
-  verified: boolean;
 }
 
-export function ProfileHeader({
+/**
+ * Avatar column of the profile. On phones it stacks above the identity block;
+ * from `md` up it sits beside it (see ProfileContainer).
+ */
+export function ProfileAvatarPanel({
   userId,
   name,
-  email,
   image,
+  verified,
   avatarConfig,
   onEditAvatar,
-  verified,
-}: ProfileHeaderProps) {
-  const t = useTranslations("profilePage");
+}: ProfileAvatarPanelProps) {
   const tAvatar = useTranslations("avatar3d");
   const [avatarFailed, setAvatarFailed] = useState(false);
   const show3d = avatarConfig !== null && !avatarFailed;
 
   return (
-    <div className="flex flex-col items-center text-center mt-4 mb-2 relative">
+    <div className="relative h-[340px] w-full overflow-hidden rounded-3xl border border-arena-border bg-[radial-gradient(120%_90%_at_50%_20%,#14233a_0%,#0B0F14_70%)] md:h-[480px]">
       {show3d ? (
-        <div className="relative h-[340px] w-full overflow-hidden rounded-3xl border border-arena-border bg-[radial-gradient(120%_90%_at_50%_20%,#14233a_0%,#0B0F14_70%)]">
-          <Avatar3D
-            config={avatarConfig}
-            className="h-full w-full"
-            onUnsupported={() => setAvatarFailed(true)}
-          />
-          <button
-            type="button"
-            onClick={onEditAvatar}
-            className="press absolute right-3 top-3 flex min-h-[40px] items-center gap-1.5 rounded-full border border-arena-border bg-arena-bg/70 px-3.5 text-[13px] font-medium text-arena-text backdrop-blur"
-          >
-            <Pencil className="h-3.5 w-3.5" strokeWidth={2.5} />
-            {tAvatar("edit")}
-          </button>
-        </div>
+        <Avatar3D
+          config={avatarConfig}
+          className="h-full w-full"
+          onUnsupported={() => setAvatarFailed(true)}
+        />
       ) : (
-        <>
-          <div className="relative group">
-            <div className="w-[88px] h-[88px] rounded-full border-2 border-arena-border p-1 bg-arena-bg-sec/50">
-              <JbAvatar
-                id={userId}
-                name={name}
-                image={image}
-                size={76}
-                verified={verified}
-                className="rounded-full overflow-hidden"
-              />
-            </div>
+        <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+          <div className="size-[96px] rounded-full border-2 border-arena-border bg-arena-bg-sec/50 p-1">
+            <JbAvatar
+              id={userId}
+              name={name}
+              image={image}
+              size={84}
+              verified={verified}
+              className="overflow-hidden rounded-full"
+            />
           </div>
-          <button
-            type="button"
-            onClick={onEditAvatar}
-            className="press mt-3 flex min-h-[40px] items-center gap-1.5 rounded-full border border-arena-primary/40 bg-arena-primary/10 px-4 text-[13px] font-semibold text-arena-primary"
-          >
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
-            {tAvatar("create")}
-          </button>
-        </>
+          <p className="max-w-[240px] text-[13px] text-arena-text-sec">
+            {tAvatar("emptyHint")}
+          </p>
+        </div>
       )}
+      <button
+        type="button"
+        onClick={onEditAvatar}
+        className={
+          show3d
+            ? "press absolute right-3 top-3 flex min-h-[40px] items-center gap-1.5 rounded-full border border-arena-border bg-arena-bg/70 px-3.5 text-[13px] font-medium text-arena-text backdrop-blur"
+            : "press absolute bottom-4 left-1/2 flex min-h-[40px] -translate-x-1/2 items-center gap-1.5 rounded-full border border-arena-primary/40 bg-arena-primary/10 px-4 text-[13px] font-semibold text-arena-primary"
+        }
+      >
+        {show3d ? (
+          <Pencil className="h-3.5 w-3.5" strokeWidth={2.5} />
+        ) : (
+          <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
+        )}
+        {show3d ? tAvatar("edit") : tAvatar("create")}
+      </button>
+    </div>
+  );
+}
 
-      <h1 className="text-xl font-extrabold font-sora mt-3 text-arena-text flex items-center gap-1.5 justify-center">
+interface ProfileIdentityProps {
+  name: string;
+  email: string;
+  verified: boolean;
+}
+
+export function ProfileIdentity({
+  name,
+  email,
+  verified,
+}: ProfileIdentityProps) {
+  const t = useTranslations("profilePage");
+
+  return (
+    <div className="flex flex-col items-center text-center md:items-start md:text-left">
+      <h1 className="flex items-center justify-center gap-1.5 font-sora text-xl font-extrabold text-arena-text md:justify-start md:text-2xl">
         {name}
-        {show3d && <VerifiedBadge verified={verified} size="md" />}
+        <VerifiedBadge verified={verified} size="md" />
       </h1>
-
-      <div className="flex items-center gap-2 mt-1">
-        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-arena-primary/10 border border-arena-primary/30 text-arena-primary">
+      <div className="mt-1 flex flex-wrap items-center justify-center gap-2 md:justify-start">
+        <span className="rounded border border-arena-primary/30 bg-arena-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-arena-primary">
           {t("roles.manager")}
         </span>
-        <span className="text-xs text-arena-text-muted select-all">
+        <span className="select-all text-xs text-arena-text-muted">
           {email}
         </span>
       </div>

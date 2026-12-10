@@ -10,7 +10,7 @@ import {
 } from "@/components/avatar3d/avatar-config";
 import { AvatarEditorSheet } from "@/components/avatar3d/avatar-editor-sheet";
 import { ProfileEditSheet } from "./profile-edit-sheet";
-import { ProfileHeader } from "./profile-header";
+import { ProfileAvatarPanel, ProfileIdentity } from "./profile-header";
 import { ProfileMenu } from "./profile-menu";
 import { ProfileNotificationsSheet } from "./profile-notifications-sheet";
 import { ProfileSecuritySheet } from "./profile-security-sheet";
@@ -63,19 +63,29 @@ export function ProfileContainer({
   }, [user.id]);
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-[480px] mx-auto px-1 py-4">
-      <ProfileHeader
-        userId={user.id}
-        name={user.name}
-        email={user.email}
-        image={user.image}
-        avatarConfig={avatarConfig}
-        onEditAvatar={() => setActiveSheet("avatar")}
-        verified={user.emailVerified}
-      />
-      <ProfileSelfAssessmentCard rating={rating} />
-      <ProfileTeams teams={realTeams} />
-      <ProfileMenu onOpenSheet={sheet => setActiveSheet(sheet)} />
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-6 px-1 py-4 md:max-w-[1040px]">
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-8">
+        <div className="md:sticky md:top-4">
+          <ProfileAvatarPanel
+            userId={user.id}
+            name={user.name}
+            image={user.image}
+            verified={user.emailVerified}
+            avatarConfig={avatarConfig}
+            onEditAvatar={() => setActiveSheet("avatar")}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <ProfileIdentity
+            name={user.name}
+            email={user.email}
+            verified={user.emailVerified}
+          />
+          <ProfileSelfAssessmentCard rating={rating} />
+          <ProfileTeams teams={realTeams} />
+          <ProfileMenu onOpenSheet={sheet => setActiveSheet(sheet)} />
+        </div>
+      </div>
 
       <AnimatePresence>
         {activeSheet === "notifications" && (

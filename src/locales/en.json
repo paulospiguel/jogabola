@@ -4709,6 +4709,7 @@
   },
   "avatar3d": {
     "title": "Your avatar",
+    "emptyHint": "Create your 3D avatar to introduce yourself to your teams.",
     "create": "Create my 3D avatar",
     "edit": "Edit avatar",
     "save": "Save avatar",
