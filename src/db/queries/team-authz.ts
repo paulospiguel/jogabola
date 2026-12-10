@@ -111,6 +111,19 @@ export async function isTeamOwnerWithDb(
   return access.teamExists && access.isOwner;
 }
 
+/** Whether the persisted team row has been archived (`archived_at IS NOT NULL`). */
+export async function isTeamArchivedWithDb(
+  executor: TeamAuthzDb,
+  teamId: number,
+): Promise<boolean> {
+  const [row] = await executor
+    .select({ archivedAt: teams.archivedAt })
+    .from(teams)
+    .where(eq(teams.id, teamId))
+    .limit(1);
+  return Boolean(row?.archivedAt);
+}
+
 /** Teams the user can view: owned ∪ staff ∪ roster. */
 export async function getAccessibleTeamIdsWithDb(
   executor: TeamAuthzDb,

@@ -5,6 +5,7 @@ import type { z } from "zod";
 import {
   canWithDb,
   getAccessibleTeamIdsWithDb,
+  isTeamArchivedWithDb,
   isTeamOwnerWithDb,
 } from "@/db/queries/team-authz";
 import type * as schema from "@/db/schema";
@@ -102,6 +103,7 @@ export type TeamAuthzAdapter = {
     permission: StaffPermission,
   ) => Promise<boolean>;
   isTeamOwner: (userId: string, teamId: number) => Promise<boolean>;
+  isTeamArchived?: (teamId: number) => Promise<boolean>;
 };
 
 /**
@@ -119,6 +121,15 @@ export async function upsertTeamPaymentSettingsForUser(
     : await canWithDb(db, userId, data.teamId, "payments.manage");
   if (!canManage) {
     return { success: false, error: { code: "FORBIDDEN" } };
+  }
+
+  const archived = authz
+    ? authz.isTeamArchived
+      ? await authz.isTeamArchived(data.teamId)
+      : false
+    : await isTeamArchivedWithDb(db, data.teamId);
+  if (archived) {
+    return { success: false, error: { code: "TEAM_ARCHIVED" } };
   }
 
   const existing = await db.query.teamPaymentSettings.findFirst({
@@ -230,13 +241,19 @@ export async function createMatchSessionsWithPayout(
     if (!canAccessTeam) {
       return { success: false, error: { code: "FORBIDDEN" } };
     }
+    if (await isTeamArchivedWithDb(db, resolvedTeamId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
+    }
   } else {
-    // Fallback: first accessible team where the user manages events. A
-    // roster-only team is skipped (never FORBIDDEN); with none, a team is
+    // Fallback: first active accessible team where the user manages events. A
+    // roster-only or archived team is skipped; with none, a team is
     // auto-created inside the transaction below.
     const accessibleTeamIds = await getAccessibleTeamIdsWithDb(db, userId);
     for (const candidateId of accessibleTeamIds) {
-      if (await canWithDb(db, userId, candidateId, "events.manage")) {
+      if (
+        !(await isTeamArchivedWithDb(db, candidateId)) &&
+        (await canWithDb(db, userId, candidateId, "events.manage"))
+      ) {
         resolvedTeamId = candidateId;
         break;
       }
@@ -442,6 +459,9 @@ export async function updateMatchSessionWithPayout(
       );
       if (!canAccessTeam) {
         throw new MatchSessionTransactionError("FORBIDDEN");
+      }
+      if (await isTeamArchivedWithDb(tx, existingEvent.teamId)) {
+        throw new MatchSessionTransactionError("TEAM_ARCHIVED");
       }
 
       const writesPaymentSettings =

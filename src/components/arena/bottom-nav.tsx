@@ -22,7 +22,7 @@ export function BottomNav() {
   return (
     <nav
       id="arena-bottom-nav"
-      className="fixed right-0 bottom-0 left-0 z-50 flex h-[72px] items-center justify-around border-arena-border border-t bg-arena-bg-sec px-0.5 pb-2"
+      className="fixed right-0 bottom-0 left-0 z-50 flex h-[74px] items-center justify-around border-arena-border/90 border-t bg-arena-bg-sec/95 px-1 pb-2 backdrop-blur-md"
     >
       {BOTTOM_NAV_ITEMS.map(item => {
         const isActive = isBottomNavItemActive(item.href, pathname);
@@ -86,20 +86,23 @@ function BottomNavLinkContent({
 
   return (
     <>
-      <Icon
-        size={19}
-        strokeWidth={isActive ? 2 : 1.7}
-        className={cn(
-          isActive ? "text-arena-primary" : "text-arena-text-muted",
-          pending && "animate-pulse text-arena-primary",
-        )}
-      />
       <span
         className={cn(
-          "max-w-full truncate text-[9px]",
+          "flex size-8 items-center justify-center rounded-xl transition-all duration-150",
           isActive
-            ? "font-bold text-arena-primary"
-            : "font-medium text-arena-text-muted",
+            ? "bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.32)]"
+            : "text-arena-text-muted",
+          pending && "animate-pulse",
+        )}
+      >
+        <Icon size={18} strokeWidth={isActive ? 2.3 : 1.75} />
+      </span>
+      <span
+        className={cn(
+          "jb-font-esports max-w-full truncate text-[9px] tracking-wide",
+          isActive
+            ? "font-extrabold text-arena-primary"
+            : "font-semibold text-arena-text-muted",
           pending && "text-arena-primary",
         )}
       >

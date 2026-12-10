@@ -18,6 +18,7 @@ Apenas planos revistos, accionáveis e prontos para execução permanecem neste 
 | Active | 2026-07-18 | Fluid Page Transitions — skeletons, pending nav, latência SSR | — | [Plano](2026-07-18-fluid-page-transitions.md) |
 | Active | 2026-11-25 | Preparação local e reestruturação AI Club OS | Base local antes das migrações de domínio | [Plano](2026-11-25-ai-club-os.md) |
 | Active | 2026-11-26 | Staff da equipa, Plantel e transferência de propriedade | ADR 0006; substitui o co-capitão | [Plano](2026-11-26-team-staff-and-roster.md) |
+| Active | 2026-12-10 | Perfil público do jogador | ADR 0008 | [Plano](2026-12-10-public-player-profile.md) |
 
 ## Completed
 

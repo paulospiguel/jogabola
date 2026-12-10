@@ -179,7 +179,7 @@ export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
                   id={notice.author?.name || "A"}
                   name={notice.author?.name || t("unknownAuthor")}
                   image={notice.author?.image}
-                  className="size-5"
+                  size={20}
                 />
                 <span className="text-[11px] font-medium text-arena-text-sec">
                   {notice.author?.name}

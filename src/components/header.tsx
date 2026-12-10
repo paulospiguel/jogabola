@@ -75,7 +75,7 @@ export default function Header() {
           <div className="flex items-center space-x-2">
             <Logo
               size="small"
-              isAnimate
+              variant="white"
               href={logoHref}
               className="h-11 w-16 shrink-0 md:h-12 md:w-20"
             />

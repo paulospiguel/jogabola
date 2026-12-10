@@ -73,15 +73,15 @@ export default function PaymentsPage() {
 
   return (
     <div className="jb-page">
-      <div className="jb-page-inner pb-24">
+      <div className="jb-page-inner space-y-5 pb-24">
         {/* Header */}
-        <header className="jb-topbar flex gap-2 ">
+        <header className="jb-topbar flex-wrap">
           <div>
             <div className="jb-kicker">{t("kicker")}</div>
             {metricsReady ? (
-              <strong className="font-sora text-3xl font-black tracking-tight text-arena-text">
+              <strong className="jb-stat-value mt-1 block text-3xl text-arena-text sm:text-4xl">
                 €{totals.received.toFixed(2).replace(".", ",")}
-                <span className="text-xs font-semibold text-arena-text-muted ml-1.5">
+                <span className="ml-2 text-xs font-semibold not-italic text-arena-text-muted">
                   / €{totals.expected.toFixed(2).replace(".", ",")}{" "}
                   {t("stats.received")}
                 </span>
@@ -96,7 +96,7 @@ export default function PaymentsPage() {
         </header>
 
         {/* Dynamic Metric Cards Strip */}
-        <div className="grid grid-cols-3 gap-2 mt-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {metricsReady ? (
             <>
               <MetricCard
@@ -115,6 +115,7 @@ export default function PaymentsPage() {
                 label={t("stats.paid").toUpperCase()}
                 value={statusCounts.confirmed}
                 tone="success"
+                highlighted={statusCounts.confirmed > 0}
                 icon={CheckCircleIcon}
               />
             </>
@@ -130,16 +131,17 @@ export default function PaymentsPage() {
         <Tabs
           value={activeTab}
           onValueChange={val => setActiveTab(val as PaymentsTab)}
-          className="w-full mt-6"
+          className="jb-esports-panel w-full"
         >
-          <div className="flex justify-center">
-            <TabsList className="!bg-arena-surface !border !border-arena-border !rounded-[10px] !p-0.75 w-full max-w-sm flex h-10">
+          <div className="flex justify-center border-b border-dashed border-arena-border/80 px-4 pt-2">
+            <TabsList className="!bg-transparent !border-0 !p-0 flex h-auto gap-1 rounded-none">
               <TabsTrigger
                 value="payments"
                 className={cn(
-                  "flex-1 text-[11px] font-bold tracking-wide rounded-[8px] transition-all py-2",
-                  "data-[state=active]:!bg-arena-primary data-[state=active]:!text-arena-bg data-[state=active]:!font-extrabold",
-                  "data-[state=inactive]:text-arena-text-sec hover:data-[state=inactive]:text-arena-text dark:data-[state=active]:!bg-arena-primary dark:data-[state=active]:!text-arena-bg",
+                  "jb-font-esports relative rounded-none border-none bg-transparent px-5 py-3.5 text-[13px] font-bold tracking-wide transition-all",
+                  "data-[state=active]:!bg-transparent data-[state=active]:!text-arena-text data-[state=active]:after:opacity-100 dark:data-[state=active]:!bg-transparent",
+                  "data-[state=inactive]:text-arena-text-muted hover:text-arena-text-sec",
+                  "after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-arena-primary after:shadow-[0_0_12px_rgba(124,255,79,0.55)] after:opacity-0 after:transition-opacity",
                 )}
               >
                 {t("tabs.payments")}
@@ -147,9 +149,10 @@ export default function PaymentsPage() {
               <TabsTrigger
                 value="methods"
                 className={cn(
-                  "flex-1 text-[11px] font-bold tracking-wide rounded-[8px] transition-all py-2",
-                  "data-[state=active]:!bg-arena-primary data-[state=active]:!text-arena-bg data-[state=active]:!font-extrabold",
-                  "data-[state=inactive]:text-arena-text-sec hover:data-[state=inactive]:text-arena-text dark:data-[state=active]:!bg-arena-primary dark:data-[state=active]:!text-arena-bg",
+                  "jb-font-esports relative rounded-none border-none bg-transparent px-5 py-3.5 text-[13px] font-bold tracking-wide transition-all",
+                  "data-[state=active]:!bg-transparent data-[state=active]:!text-arena-text data-[state=active]:after:opacity-100 dark:data-[state=active]:!bg-transparent",
+                  "data-[state=inactive]:text-arena-text-muted hover:text-arena-text-sec",
+                  "after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-arena-primary after:shadow-[0_0_12px_rgba(124,255,79,0.55)] after:opacity-0 after:transition-opacity",
                 )}
               >
                 {t("tabs.methods")}
@@ -157,9 +160,10 @@ export default function PaymentsPage() {
               <TabsTrigger
                 value="iapro"
                 className={cn(
-                  "flex-1 text-[11px] font-bold tracking-wide rounded-[8px] transition-all py-2",
-                  "data-[state=active]:!bg-arena-primary data-[state=active]:!text-arena-bg data-[state=active]:!font-extrabold",
-                  "data-[state=inactive]:text-arena-text-sec hover:data-[state=inactive]:text-arena-text dark:data-[state=active]:!bg-arena-primary dark:data-[state=active]:!text-arena-bg",
+                  "jb-font-esports relative rounded-none border-none bg-transparent px-5 py-3.5 text-[13px] font-bold tracking-wide transition-all",
+                  "data-[state=active]:!bg-transparent data-[state=active]:!text-arena-text data-[state=active]:after:opacity-100 dark:data-[state=active]:!bg-transparent",
+                  "data-[state=inactive]:text-arena-text-muted hover:text-arena-text-sec",
+                  "after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-arena-primary after:shadow-[0_0_12px_rgba(124,255,79,0.55)] after:opacity-0 after:transition-opacity",
                 )}
               >
                 {t("tabs.iapro")}
@@ -167,7 +171,10 @@ export default function PaymentsPage() {
             </TabsList>
           </div>
 
-          <TabsContent value="payments" className="mt-0 outline-none">
+          <TabsContent
+            value="payments"
+            className="mt-0 p-4 sm:p-6 outline-none"
+          >
             <PaymentsListTab
               activeFilter={activeFilter}
               badgeT={badgeT}
@@ -179,7 +186,7 @@ export default function PaymentsPage() {
             />
           </TabsContent>
 
-          <TabsContent value="methods" className="mt-0 outline-none">
+          <TabsContent value="methods" className="mt-0 p-4 sm:p-6 outline-none">
             <PaymentMethodsTab
               onConfigure={() => setShowSettings(true)}
               settings={settingsState.settings}
@@ -187,7 +194,7 @@ export default function PaymentsPage() {
             />
           </TabsContent>
 
-          <TabsContent value="iapro" className="mt-0 outline-none">
+          <TabsContent value="iapro" className="mt-0 p-4 sm:p-6 outline-none">
             <AiProTab t={t} />
           </TabsContent>
         </Tabs>

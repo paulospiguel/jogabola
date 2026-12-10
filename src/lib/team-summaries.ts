@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { teamMembers, teamStaff, teams } from "@/db/schema";
 import {
@@ -27,7 +27,7 @@ export interface TeamAccessSummary {
 type StaffRow = { teamId: number; title: string; permissions: string[] };
 
 export function buildTeamSummaries<
-  T extends { id: number; name: string; ownerId: string },
+  T extends { id: number; name: string; ownerId: string | null },
 >(
   userId: string,
   teamRows: readonly T[],
@@ -68,7 +68,10 @@ export function buildTeamSummaries<
 }
 
 /** Teams the user can view (owned ∪ staff ∪ roster), with access summaries. */
-export async function listMyTeamSummaries(userId: string) {
+export async function listMyTeamSummaries(
+  userId: string,
+  options: { includeArchived?: boolean; archivedOnly?: boolean } = {},
+) {
   const [owned, staff, roster] = await Promise.all([
     db.select({ id: teams.id }).from(teams).where(eq(teams.ownerId, userId)),
     db
@@ -94,10 +97,20 @@ export async function listMyTeamSummaries(userId: string) {
   );
   if (teamIds.length === 0) return [];
 
+  const archiveFilter = options.archivedOnly
+    ? isNotNull(teams.archivedAt)
+    : options.includeArchived
+      ? undefined
+      : isNull(teams.archivedAt);
+
   const teamRows = await db
     .select()
     .from(teams)
-    .where(inArray(teams.id, teamIds));
+    .where(
+      archiveFilter
+        ? and(inArray(teams.id, teamIds), archiveFilter)
+        : inArray(teams.id, teamIds),
+    );
 
   return buildTeamSummaries(userId, teamRows, {
     staff,

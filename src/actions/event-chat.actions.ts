@@ -10,7 +10,7 @@ import {
 } from "@/lib/ably";
 import { getAuthUser } from "@/lib/action-helpers";
 import { canParticipateInChat } from "@/lib/event-chat-access";
-import { can } from "@/lib/team-authz";
+import { can, isTeamArchived } from "@/lib/team-authz";
 
 export interface ChatMessage {
   id: number;
@@ -35,6 +35,14 @@ async function canModerateEventChat(
   return can(userId, event.teamId, "events.manage");
 }
 
+async function isEventTeamArchived(eventId: number): Promise<boolean> {
+  const event = await db.query.matchSessions.findFirst({
+    columns: { teamId: true },
+    where: eq(matchSessions.id, eventId),
+  });
+  return event ? isTeamArchived(event.teamId) : false;
+}
+
 export async function getEventMessages(eventId: number) {
   const authUser = await getAuthUser();
   if (!authUser) {
@@ -44,6 +52,9 @@ export async function getEventMessages(eventId: number) {
   const allowed = await canParticipateInChat(eventId, authUser.id);
   if (!allowed) {
     return { success: false as const, error: { code: "FORBIDDEN" } };
+  }
+  if (await isEventTeamArchived(eventId)) {
+    return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
   }
 
   const rows = await db
@@ -98,6 +109,9 @@ export async function sendEventMessage(eventId: number, text: string) {
   if (!allowed) {
     return { success: false as const, error: { code: "FORBIDDEN" } };
   }
+  if (await isEventTeamArchived(eventId)) {
+    return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
+  }
 
   const [row] = await db
     .insert(eventMessages)
@@ -149,6 +163,9 @@ export async function deleteMyMessage(messageId: number) {
   if (msg.authorId !== authUser.id) {
     return { success: false as const, error: { code: "FORBIDDEN" } };
   }
+  if (await isEventTeamArchived(msg.matchSessionId)) {
+    return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
+  }
 
   await db
     .update(eventMessages)
@@ -176,6 +193,9 @@ export async function censorMessage(messageId: number) {
   if (!(await canModerateEventChat(msg.matchSessionId, authUser.id))) {
     return { success: false as const, error: { code: "FORBIDDEN" } };
   }
+  if (await isEventTeamArchived(msg.matchSessionId)) {
+    return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
+  }
 
   await db
     .update(eventMessages)
@@ -202,6 +222,9 @@ export async function uncensorMessage(messageId: number) {
 
   if (!(await canModerateEventChat(msg.matchSessionId, authUser.id))) {
     return { success: false as const, error: { code: "FORBIDDEN" } };
+  }
+  if (await isEventTeamArchived(msg.matchSessionId)) {
+    return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
   }
 
   await db

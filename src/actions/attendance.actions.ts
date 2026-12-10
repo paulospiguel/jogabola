@@ -18,7 +18,7 @@ import { auth } from "@/lib/auth";
 import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
 import { hasPendingFines } from "@/lib/fines";
 import { classifyErrorSafely } from "@/lib/safe-error";
-import { can } from "@/lib/team-authz";
+import { can, isTeamArchived } from "@/lib/team-authz";
 import { upsertAttendanceSchema } from "@/schemas/attendance.schema";
 
 function isCancelledEventStatus(status: string | null | undefined) {
@@ -28,17 +28,21 @@ function isCancelledEventStatus(status: string | null | undefined) {
 export const upsertAttendance = withAuthAction(
   upsertAttendanceSchema,
   async (currentUser, data) => {
-    if (data.playerId !== currentUser.id) {
-      const event = await db.query.matchSessions.findFirst({
-        columns: { teamId: true },
-        where: eq(matchSessions.id, data.matchSessionId),
-      });
-      if (
-        !event ||
-        !(await can(currentUser.id, event.teamId, "attendance.manage"))
-      ) {
-        return { success: false, error: { code: "FORBIDDEN" } };
-      }
+    const event = await db.query.matchSessions.findFirst({
+      columns: { teamId: true },
+      where: eq(matchSessions.id, data.matchSessionId),
+    });
+    if (!event) {
+      return { success: false, error: { code: "EVENT_NOT_FOUND" } };
+    }
+    if (await isTeamArchived(event.teamId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
+    }
+    if (
+      data.playerId !== currentUser.id &&
+      !(await can(currentUser.id, event.teamId, "attendance.manage"))
+    ) {
+      return { success: false, error: { code: "FORBIDDEN" } };
     }
     const [row] = await db
       .insert(attendance)
@@ -269,6 +273,10 @@ export async function confirmUserAttendance(eventId: number) {
       return { success: false as const, error: "Evento não encontrado" };
     }
 
+    if (await isTeamArchived(event.teamId)) {
+      return { success: false as const, error: "TEAM_ARCHIVED" };
+    }
+
     if (isCancelledEventStatus(event.status)) {
       return { success: false as const, error: "EVENT_CANCELLED" };
     }
@@ -348,9 +356,13 @@ export async function cancelUserAttendance(eventId: number) {
 
   try {
     const event = await db.query.matchSessions.findFirst({
-      columns: { startsAt: true, priceCents: true },
+      columns: { teamId: true, startsAt: true, priceCents: true },
       where: eq(matchSessions.id, eventId),
     });
+
+    if (event && (await isTeamArchived(event.teamId))) {
+      return { success: false as const, error: "TEAM_ARCHIVED" };
+    }
 
     if (event) {
       const startsAt = new Date(event.startsAt);
@@ -497,6 +509,10 @@ export async function managerUpdateParticipantStatus(
       return { success: false as const, error: "Evento não encontrado" };
     }
 
+    if (await isTeamArchived(event.teamId)) {
+      return { success: false as const, error: "TEAM_ARCHIVED" };
+    }
+
     if (!(await can(session.user.id, event.teamId, "attendance.manage"))) {
       return {
         success: false as const,
@@ -555,6 +571,10 @@ export async function managerRemoveParticipant(
       return { success: false as const, error: "Evento não encontrado" };
     }
 
+    if (await isTeamArchived(event.teamId)) {
+      return { success: false as const, error: "TEAM_ARCHIVED" };
+    }
+
     if (!(await can(session.user.id, event.teamId, "attendance.manage"))) {
       return {
         success: false as const,
@@ -604,6 +624,10 @@ export async function managerBlockParticipant(
 
     if (!event) {
       return { success: false as const, error: "Evento não encontrado" };
+    }
+
+    if (await isTeamArchived(event.teamId)) {
+      return { success: false as const, error: "TEAM_ARCHIVED" };
     }
 
     if (!(await can(session.user.id, event.teamId, "attendance.manage"))) {

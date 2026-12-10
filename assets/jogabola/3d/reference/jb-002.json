@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "jb-002",
+  "version": "0.2.0",
+  "template": "masculine",
+  "profile": "football-reference",
+  "provider": "local-import",
+  "reference": "jb-002.png",
+  "source": "../source/body.glb",
+  "hair": "../source/hair.glb",
+  "sourceForward": "-Y",
+  "heightMeters": 1.86,
+  "sourceLicense": "CC0-1.0",
+  "appearance": {
+    "skinColor": "#754A31",
+    "hairColor": "#1A1513",
+    "kitColor": "#0D0D0D",
+    "trimColor": "#7CFF00",
+    "hairStyle": "curls",
+    "jawScale": 1.045,
+    "torsoScale": 0.955
+  }
+}

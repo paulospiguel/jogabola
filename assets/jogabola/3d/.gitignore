@@ -1,0 +1,11 @@
+.cache/
+.work/
+.tools/
+node_modules/
+dist/
+test-results/
+playwright-report/
+__pycache__/
+.env*
+playground/public/assets/*
+!playground/public/assets/jb-00[1-4]/

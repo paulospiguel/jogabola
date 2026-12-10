@@ -14,6 +14,7 @@
     "start": "next start",
     "db:push": "drizzle-kit push --config ./src/db/drizzle.config.ts",
     "db:local-setup": "node ./scripts/prepare-local-db.mjs",
+    "db:seed:demo": "node ./scripts/seed-demo-squad.mjs",
     "db:studio": "drizzle-kit studio --config ./src/db/drizzle.config.ts",
     "db:migration": "node ./scripts/migrate-db.mjs",
     "db:generate": "drizzle-kit generate --config ./src/db/drizzle.config.ts",

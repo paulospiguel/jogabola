@@ -24,7 +24,9 @@ export default async function ClubLayout({
   const { clubId: rawClubId } = await params;
   const clubId = Number(rawClubId);
   const result =
-    Number.isSafeInteger(clubId) && clubId > 0 ? await listMyClubs({}) : null;
+    Number.isSafeInteger(clubId) && clubId > 0
+      ? await listMyClubs({ includeArchived: true })
+      : null;
   const club = result?.success
     ? result.data.find(item => item.id === clubId)
     : undefined;

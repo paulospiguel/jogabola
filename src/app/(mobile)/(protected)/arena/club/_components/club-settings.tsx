@@ -14,6 +14,7 @@ import {
 import { dateKeyToNoonUtc } from "../_utils/club-calendar-time";
 import { CatalogPanel } from "./catalog-panel";
 import { useClub } from "./club-context";
+import { ClubLifecyclePanel } from "./club-lifecycle-panel";
 import { OpponentFormSheet } from "./opponent-form-sheet";
 import { SeasonFormSheet } from "./season-form-sheet";
 
@@ -63,6 +64,9 @@ export function ClubSettings() {
       ? (opponentsQuery.data?.find(o => o.id === editing.id) ?? null)
       : null;
 
+  const isArchived = club.archivedAt !== null;
+  const canManageCatalog = isAdmin && !isArchived;
+
   return (
     <div className="flex flex-col gap-4">
       {!isAdmin && (
@@ -103,7 +107,7 @@ export function ClubSettings() {
           isFetching={seasonsQuery.isFetching}
           error={seasonsQuery.error}
           onRetry={() => void seasonsQuery.refetch()}
-          canManage={isAdmin}
+          canManage={canManageCatalog}
           onCreate={() => setEditing({ kind: "season", id: null })}
           onEdit={id => setEditing({ kind: "season", id })}
           deleteItem={id => deleteSeason({ seasonId: id })}
@@ -123,13 +127,15 @@ export function ClubSettings() {
           isFetching={opponentsQuery.isFetching}
           error={opponentsQuery.error}
           onRetry={() => void opponentsQuery.refetch()}
-          canManage={isAdmin}
+          canManage={canManageCatalog}
           onCreate={() => setEditing({ kind: "opponent", id: null })}
           onEdit={id => setEditing({ kind: "opponent", id })}
           deleteItem={id => deleteOpponent({ opponentId: id })}
           inUseCode="OPPONENT_IN_USE"
         />
       </div>
+
+      <ClubLifecyclePanel clubId={club.id} />
 
       {editing?.kind === "season" && (
         <SeasonFormSheet

@@ -7,6 +7,7 @@ import {
   getAccessibleTeamIdsWithDb,
   getTeamAccessWithDb,
   isStaffOrOwner,
+  isTeamArchivedWithDb,
   isTeamOwnerWithDb,
   type TeamAccess,
   type TeamAuthzDb,
@@ -52,6 +53,13 @@ export async function isTeamOwner(
   executor: TeamAuthzDb = db,
 ): Promise<boolean> {
   return isTeamOwnerWithDb(executor, userId, teamId);
+}
+
+export async function isTeamArchived(
+  teamId: number,
+  executor: TeamAuthzDb = db,
+): Promise<boolean> {
+  return isTeamArchivedWithDb(executor, teamId);
 }
 
 /** Teams the user can view: owned ∪ staff ∪ roster. */

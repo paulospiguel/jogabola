@@ -29,142 +29,129 @@ async function handleLogout() {
 export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
   const t = useTranslations("profilePage");
 
+  const cards = [
+    {
+      key: "notifications",
+      title: t("menu.notifications"),
+      sub: t("menu.notificationsSub"),
+      icon: Bell,
+      tier: "jb-tier-primary",
+      iconCls: "border-arena-primary/35 bg-arena-primary/12 text-arena-primary",
+      onClick: () => onOpenSheet("notifications"),
+    },
+    {
+      key: "security",
+      title: t("menu.security"),
+      sub: t("menu.securitySub"),
+      icon: Lock,
+      tier: "jb-tier-info",
+      iconCls: "border-arena-info/35 bg-arena-info/12 text-arena-info",
+      onClick: () => onOpenSheet("security"),
+    },
+    {
+      key: "edit-profile",
+      title: t("menu.editProfile"),
+      sub: t("menu.editProfileSub"),
+      icon: Edit3,
+      tier: "jb-tier-highlight",
+      iconCls:
+        "border-arena-highlight/35 bg-arena-highlight/12 text-arena-highlight",
+      onClick: () => onOpenSheet("edit-profile"),
+    },
+  ] as const;
+
   return (
-    <>
-      <div className="bg-arena-surface border border-arena-border rounded-[16px] divide-y divide-arena-border/50 overflow-hidden">
-        <button
-          type="button"
-          onClick={() => onOpenSheet("notifications")}
-          className="w-full flex items-center justify-between p-3.5 text-left transition-colors active:bg-arena-surface-el/40"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-arena-bg-sec/80 flex items-center justify-center text-arena-text-sec border border-arena-border/60">
-              <Bell
-                className="w-4.5 h-4.5 text-arena-text-sec"
-                strokeWidth={1.8}
-              />
-            </div>
-            <div>
-              <span className="font-bold text-sm text-arena-text block">
-                {t("menu.notifications")}
-              </span>
-              <span className="text-xs text-arena-text-muted block mt-0.5">
-                {t("menu.notificationsSub")}
-              </span>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-arena-text-muted" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onOpenSheet("security")}
-          className="w-full flex items-center justify-between p-3.5 text-left transition-colors active:bg-arena-surface-el/40"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-arena-bg-sec/80 flex items-center justify-center text-arena-text-sec border border-arena-border/60">
-              <Lock
-                className="w-4.5 h-4.5 text-arena-text-sec"
-                strokeWidth={1.8}
-              />
-            </div>
-            <div>
-              <span className="font-bold text-sm text-arena-text block">
-                {t("menu.security")}
-              </span>
-              <span className="text-xs text-arena-text-muted block mt-0.5">
-                {t("menu.securitySub")}
-              </span>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-arena-text-muted" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onOpenSheet("edit-profile")}
-          className="w-full flex items-center justify-between p-3.5 text-left transition-colors active:bg-arena-surface-el/40"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-arena-bg-sec/80 flex items-center justify-center text-arena-text-sec border border-arena-border/60">
-              <Edit3
-                className="w-4.5 h-4.5 text-arena-text-sec"
-                strokeWidth={1.8}
-              />
-            </div>
-            <div>
-              <span className="font-bold text-sm text-arena-text block">
-                {t("menu.editProfile")}
-              </span>
-              <span className="text-xs text-arena-text-muted block mt-0.5">
-                {t("menu.editProfileSub")}
-              </span>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-arena-text-muted" />
-        </button>
-
-        <button
-          type="button"
-          className="w-full flex items-center justify-between p-3.5 text-left transition-colors active:bg-arena-surface-el/40"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#00f0ff]/10 flex items-center justify-center text-[#00f0ff] border border-[#00f0ff]/20">
-              <Bolt className="w-4.5 h-4.5 text-[#00f0ff]" strokeWidth={2} />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-sm text-arena-text block">
-                  {t("menu.proPlan")}
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map(card => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.key}
+              type="button"
+              onClick={card.onClick}
+              className={`press jb-tier-card ${card.tier} flex flex-col justify-between gap-4 p-4 text-left`}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className={`flex size-10 items-center justify-center rounded-xl border ${card.iconCls}`}
+                >
+                  <Icon className="size-4.5" strokeWidth={2} />
                 </span>
-                <span className="text-[8px] uppercase tracking-wider font-extrabold px-1 py-0.25 bg-[#00f0ff]/20 text-[#00f0ff] rounded border border-[#00f0ff]/30 leading-none">
-                  PRO
+                <ChevronRight size={16} className="text-arena-text-muted" />
+              </div>
+              <div>
+                <span className="jb-font-esports block text-[15px] font-bold text-arena-text">
+                  {card.title}
+                </span>
+                <span className="mt-1 block text-xs text-arena-text-muted">
+                  {card.sub}
                 </span>
               </div>
-              <span className="text-xs text-arena-text-muted block mt-0.5">
-                {t("menu.proPlanSub")}
-              </span>
-            </div>
+            </button>
+          );
+        })}
+
+        <div className="jb-tier-card jb-tier-info flex flex-col justify-between gap-4 p-4 text-left">
+          <div className="flex items-center justify-between">
+            <span className="flex size-10 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
+              <Bolt className="size-4.5" strokeWidth={2} />
+            </span>
+            <span className="rounded border border-arena-info/35 bg-arena-info/15 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-arena-info">
+              PRO
+            </span>
           </div>
-          <ChevronRight size={16} className="text-arena-text-muted" />
-        </button>
+          <div>
+            <span className="jb-font-esports block text-[15px] font-bold text-arena-text">
+              {t("menu.proPlan")}
+            </span>
+            <span className="mt-1 block text-xs text-arena-text-muted">
+              {t("menu.proPlanSub")}
+            </span>
+          </div>
+        </div>
       </div>
 
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <button
-            type="button"
-            className="w-full h-12 bg-arena-danger/10 border border-arena-danger/25 text-arena-danger font-bold hover:bg-arena-danger/15 rounded-xl transition-all flex items-center justify-center gap-2 text-sm mt-2"
-          >
-            <LogOut className="w-4 h-4" strokeWidth={2.2} />
-            {t("menu.logout")}
-          </button>
-        </AlertDialogTrigger>
-        <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
-          <AlertDialogHeader className="items-center text-center sm:text-center">
-            <div className="mb-1 flex size-12 items-center justify-center rounded-2xl bg-arena-danger/10 border border-arena-danger/20">
-              <LogOut className="size-5 text-arena-danger" strokeWidth={2.2} />
-            </div>
-            <AlertDialogTitle className="text-arena-text">
-              {t("menu.logoutTitle")}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-arena-text-sec">
-              {t("menu.logoutDescription")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row gap-3 sm:justify-center">
-            <AlertDialogCancel className="mt-0 flex-1 border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el">
-              {t("menu.logoutCancel")}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className="flex-1 bg-arena-danger text-white hover:bg-arena-danger/90"
-              onClick={handleLogout}
+      <div className="flex justify-end border-t border-dashed border-arena-border/70 pt-4">
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button
+              type="button"
+              className="press jb-font-esports inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-arena-danger/30 bg-arena-danger/10 px-5 text-xs font-extrabold uppercase tracking-wide text-arena-danger transition-all hover:bg-arena-danger/15 sm:w-auto"
             >
-              {t("menu.logoutAction")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+              <LogOut className="size-4" strokeWidth={2.2} />
+              {t("menu.logout")}
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
+            <AlertDialogHeader className="items-center text-center sm:text-center">
+              <div className="mb-1 flex size-12 items-center justify-center rounded-2xl border border-arena-danger/20 bg-arena-danger/10">
+                <LogOut
+                  className="size-5 text-arena-danger"
+                  strokeWidth={2.2}
+                />
+              </div>
+              <AlertDialogTitle className="text-arena-text">
+                {t("menu.logoutTitle")}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-arena-text-sec">
+                {t("menu.logoutDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="flex-row gap-3 sm:justify-center">
+              <AlertDialogCancel className="mt-0 flex-1 border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el">
+                {t("menu.logoutCancel")}
+              </AlertDialogCancel>
+              <AlertDialogAction
+                className="flex-1 bg-arena-danger text-white hover:bg-arena-danger/90"
+                onClick={handleLogout}
+              >
+                {t("menu.logoutAction")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    </div>
   );
 }

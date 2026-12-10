@@ -23,7 +23,8 @@ import {
 import { getAuthUser } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { hasEventCapacity } from "@/lib/plan-usage";
-import { can, canViewTeam, getAccessibleTeamIds } from "@/lib/team-authz";
+import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
+import { listMyTeamSummaries } from "@/lib/team-summaries";
 import type { EventStatus } from "@/types/events";
 
 function toEventStatus(status: string): EventStatus {
@@ -124,8 +125,8 @@ export async function getCalendarEvents(
   let resolvedTeamId = Number(teamId ?? authUser?.teamId ?? 0) || null;
 
   if (authUser && !resolvedTeamId) {
-    const accessibleTeamIds = await getAccessibleTeamIds(authUser.id);
-    resolvedTeamId = accessibleTeamIds[0] ?? null;
+    const activeTeams = await listMyTeamSummaries(authUser.id);
+    resolvedTeamId = activeTeams[0]?.id ?? null;
   }
 
   if (authUser && resolvedTeamId) {
@@ -171,8 +172,8 @@ export async function getEvents(options?: {
   let resolvedTeamId = teamId ?? authUser?.teamId ?? undefined;
 
   if (authUser && !resolvedTeamId) {
-    const accessibleTeamIds = await getAccessibleTeamIds(authUser.id);
-    resolvedTeamId = accessibleTeamIds[0];
+    const activeTeams = await listMyTeamSummaries(authUser.id);
+    resolvedTeamId = activeTeams[0]?.id;
   }
 
   if (authUser && resolvedTeamId) {
@@ -344,6 +345,9 @@ export async function deleteEvent(eventId: number) {
   );
   if (!canAccessTeam) {
     return { success: false as const, error: { code: "FORBIDDEN" } };
+  }
+  if (await isTeamArchived(existingEvent.teamId)) {
+    return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
   }
 
   const deletableCheck = await checkEventDeletable(eventId);

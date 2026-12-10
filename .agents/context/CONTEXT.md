@@ -6,10 +6,13 @@ Este documento define a linguagem ubíqua e as regras de negócio da plataforma 
 
 ### Clubes e calendário competitivo
 
-Definidos pelos [ADR 0004](docs/adr/0004-competitive-calendar.md) e [ADR 0005](docs/adr/0005-club-calendar-authorization.md) (aceites em 2026-11-26).
+Definidos pelos [ADR 0004](docs/adr/0004-competitive-calendar.md), [ADR 0005](docs/adr/0005-club-calendar-authorization.md) e [ADR 0007](docs/adr/0007-club-and-team-lifecycle.md).
 
-- **Clube** (`Club`): âmbito organizacional que agrega equipas, épocas, adversários e jogos. O isolamento entre clubes é obrigatório em todas as leituras e mutações no servidor. A ligação de uma equipa ao clube (`teams.club_id`) é opcional e começa vazia nas equipas existentes.
-- **Membro de clube** (`ClubMember`): vínculo único entre um utilizador e um clube, com papel `admin` (administrador: gere épocas e adversários e associa equipas) ou `member` (membro). Quem cria o clube fica como primeiro administrador. Ser membro do clube não dá, por si, acesso às equipas do clube.
+- **Clube** (`Club`): âmbito organizacional de gestão completa que agrega uma ou mais equipas/escalões, épocas, adversários e jogos competitivos. O isolamento entre clubes é obrigatório em todas as leituras e mutações no servidor. A ligação de uma equipa ao clube (`teams.club_id`) é opcional e fica vazia nas equipas recreativas independentes. Tem um **Dono de clube** único que gere transferência e encerramento (eliminação quando vazio ou arquivo quando tem histórico).
+- **Dono de clube** (`ClubOwner`): utilizador único que detém o Clube e controla a transferência de propriedade, a eliminação (apenas quando vazio) e o arquivo/reativação.
+- **Membro de clube** (`ClubMember`): vínculo único entre um utilizador e um clube, com papel `admin` (administrador: gere épocas e adversários e associa equipas) ou `member` (membro). Quem cria o clube fica como Dono e primeiro administrador. Ser membro do clube não dá, por si, acesso às equipas do clube.
+- **Transferência de clube** (`ClubOwnershipTransfer`): pedido do Dono de clube para passar a propriedade do Clube a um membro ou a um email. O destinatário aceita por link com token num prazo de 7 dias, após confirmação pelo nome do clube.
+- **Arquivo** (`Archived`): estado só-leitura e reversível pelo Dono de um Clube ou de uma Equipa que já possui histórico (jogos competitivos, convocatórias ou pagamentos). Oculta o espaço das listas ativas, não conta para o limite de equipas ativas do plano e impede novas criações, preservando integralmente dados competitivos, estatísticas e histórico financeiro. A eliminação definitiva só é permitida quando não existe histórico (e, no caso de um Clube, nenhuma equipa associada). Ver [ADR 0007](docs/adr/0007-club-and-team-lifecycle.md).
 - **Época** (`Season`): período desportivo de um clube, com nome único no clube. Não pode ser removida enquanto houver jogos associados.
 - **Adversário** (`Opponent`): registo local do clube com nome próprio; pode representar uma equipa sem conta na aplicação. Não pode ser removido enquanto houver jogos associados.
 - **Jogo competitivo** (`Fixture`): jogo de uma equipa do clube, com época, adversário, nome da competição e início (`timestamptz`). Só o proprietário da equipa (`teams.owner_id`) que seja membro do clube o cria; um papel `owner` no plantel não substitui essa propriedade e o staff mantém apenas os privilégios recreativos (ADR 0006). Lê-o quem é membro do clube e tem vínculo à equipa (proprietário ou plantel). Uma equipa com jogos fica vinculada ao seu clube.
@@ -28,9 +31,12 @@ Os conceitos seguintes orientam o produto. Os detalhes técnicos de cada etapa f
 - **Dono** (`teams.owner_id`): Utilizador único que detém a Equipa e gere tudo, incluindo staff, privilégios, transferência, eliminação e faturação. Não precisa de ser Atleta: entra no Plantel só se quiser. Substitui o antigo "Capitão / Organizador". Ver [ADR 0006](docs/adr/0006-team-staff-and-roster.md).
 - **Staff** (`team_staff`): Membro com cargo (`coach`, `director`, `finance`, `secretary`, `other`) e privilégios atribuídos pelo Dono. Vê tudo da Equipa e só altera o que os seus privilégios permitem. É promovido a partir do Plantel e pode ser Atleta ao mesmo tempo.
 - **Transferência de equipa** (`TeamOwnershipTransfer`): Pedido do Dono para passar a Equipa a um membro ou a um email. O destinatário aceita por link com token num prazo de 7 dias. O Dono antigo perde os privilégios e só fica no Plantel se já era Atleta.
-- **Equipa** (`Team`): Grupo estável de jogadores (ex: "Amigos do Bairro").
+- **Equipa** (`Team`): grupo estável de jogadores (ex: "Amigos do Bairro"). Pode operar de forma independente e simplificada como equipa recreativa (sem Clube) ou como escalão/equipa associada a um Clube. Segue a política de encerramento em dois níveis: eliminação definitiva só sem histórico; com histórico competitivo, de convocatórias ou financeiro, é arquivada.
 - **Plantel** (`Roster`): Conjunto de Atletas associados a uma Equipa (`team_members`). Só atletas; a gestão vive em `teams.owner_id` e `team_staff`.
 - **Atleta**: Um utilizador ou convidado que faz parte do Plantel de uma Equipa.
+- **Perfil público** (`player_public_profiles`): Página partilhável do jogador em `/j/[handle]`. Fechada por omissão; só maiores de 18 anos a podem publicar. Ver [ADR 0008](docs/adr/0008-public-player-profile.md).
+- **Seguir** (`player_follows`): Ligação unidirecional entre um utilizador e um Perfil público.
+- **Passagem** (`player_career_entries`): Experiência numa equipa declarada pelo próprio jogador, distinta do histórico verificado no JogaBola.
 - **Convocatória** (`MatchSession`): Um evento desportivo (Jogo, Treino) com data, local e limite de vagas.
 - **Confirmação** (`Attendance` / `Reservation`): Ato de um Atleta garantir a sua vaga numa Convocatória.
 - **Convidado** (`Guest`): Alguém que participa numa Convocatória sem pertencer formalmente ao Plantel.

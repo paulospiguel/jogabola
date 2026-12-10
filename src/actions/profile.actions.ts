@@ -1,20 +1,85 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
-import { user } from "@/db/schema";
+import { profile as profileTable, user } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
+import { getPresignedUploadUrl, getR2PublicUrl } from "@/lib/s3";
 import { classifyErrorSafely } from "@/lib/safe-error";
-import { updateProfileSchema } from "@/schemas/profile.schema";
+import {
+  requestAvatarUploadSchema,
+  updateProfileSchema,
+} from "@/schemas/profile.schema";
+
+const AVATAR_MIME_TO_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+export interface AthleteProfileDetails {
+  phone?: string | null;
+  bio?: string | null;
+  nationality?: string | null;
+  birthDate?: string | null;
+  preferredFoot?: "right" | "left" | "both" | null;
+  shirtNumber?: number | null;
+}
+
+export const requestAvatarUploadUrl = withAuthAction(
+  requestAvatarUploadSchema,
+  async (authUser, data) => {
+    const normalized = data.contentType.trim().toLowerCase();
+    const contentType = normalized === "image/jpg" ? "image/jpeg" : normalized;
+    const ext = AVATAR_MIME_TO_EXT[contentType];
+
+    if (!ext) {
+      return { success: false, error: { code: "INVALID_FILE_TYPE" } };
+    }
+
+    const key = `avatars/${authUser.id}/${randomUUID()}.${ext}`;
+    try {
+      const uploadUrl = await getPresignedUploadUrl(key, contentType);
+      const publicUrl = getR2PublicUrl(key);
+      return {
+        success: true,
+        data: {
+          uploadUrl,
+          publicUrl,
+          headers: { "Content-Type": contentType },
+        },
+      };
+    } catch (error) {
+      console.error(
+        "profile:requestAvatarUploadUrl failed",
+        classifyErrorSafely(error),
+      );
+      return { success: false, error: { code: "PRESIGNED_URL_ERROR" } };
+    }
+  },
+);
 
 export const updateUserProfile = withAuthAction(
   updateProfileSchema,
   async (authUser, data) => {
     try {
-      const [profile] = await db
+      const userPatch: {
+        name: string;
+        updatedAt: Date;
+        image?: string | null;
+      } = {
+        name: data.name,
+        updatedAt: new Date(),
+      };
+      if (data.image !== undefined) {
+        userPatch.image = data.image;
+      }
+
+      const [updatedUser] = await db
         .update(user)
-        .set({ name: data.name, updatedAt: new Date() })
+        .set(userPatch)
         .where(eq(user.id, authUser.id))
         .returning({
           id: user.id,
@@ -22,17 +87,46 @@ export const updateUserProfile = withAuthAction(
           email: user.email,
           emailVerified: user.emailVerified,
           image: user.image,
+          role: user.role,
           createdAt: user.createdAt,
         });
 
-      if (!profile) {
+      if (!updatedUser) {
         return { success: false, error: { code: "PROFILE_NOT_FOUND" } };
       }
 
+      const metadataPatch: Record<string, unknown> = {
+        phone: data.phone ? data.phone : null,
+        bio: data.bio ? data.bio : null,
+        nationality: data.nationality ? data.nationality.toLowerCase() : null,
+        birthDate: data.birthDate ? data.birthDate : null,
+        preferredFoot: data.preferredFoot ? data.preferredFoot : null,
+        shirtNumber: data.shirtNumber ?? null,
+      };
+
+      await db
+        .insert(profileTable)
+        .values({
+          userId: authUser.id,
+          role: updatedUser.role ?? "athlete",
+          name: data.name,
+          completed: true,
+          customFields: metadataPatch,
+        })
+        .onConflictDoUpdate({
+          target: profileTable.userId,
+          set: {
+            name: data.name,
+            completed: true,
+            customFields: sql`coalesce(${profileTable.customFields}, '{}'::jsonb) || ${JSON.stringify(metadataPatch)}::jsonb`,
+          },
+        });
+
       revalidatePath("/arena/profile");
       revalidatePath("/arena");
+      revalidatePath("/arena/squads");
 
-      return { success: true, data: profile };
+      return { success: true, data: updatedUser };
     } catch (error) {
       console.error(
         "profile:updateUserProfile failed",

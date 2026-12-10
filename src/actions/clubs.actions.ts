@@ -20,6 +20,9 @@ import {
 // comes from the session; club scope is derived from persisted rows.
 
 const noInput = z.object({}).optional();
+const listClubsInput = z
+  .object({ includeArchived: z.boolean().optional() })
+  .optional();
 
 export const createClubWithTeam = withAuthAction(
   createClubWithTeamSchema,
@@ -31,8 +34,8 @@ export const attachTeamToClub = withAuthAction(
   (user, input) => clubCalendar.attachTeamToClub(db, user.id, input),
 );
 
-export const listMyClubs = withAuthAction(noInput, user =>
-  clubCalendar.listMyClubs(db, user.id),
+export const listMyClubs = withAuthAction(listClubsInput, (user, input) =>
+  clubCalendar.listMyClubs(db, user.id, input ?? {}),
 );
 
 export const listAttachableTeams = withAuthAction(noInput, user =>

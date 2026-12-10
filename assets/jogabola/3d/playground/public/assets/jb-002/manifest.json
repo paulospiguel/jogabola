@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "jb-002",
+  "version": "0.2.0",
+  "template": "masculine",
+  "provider": "local-import",
+  "generationCacheKey": "3d90538ead9c4f8d4d1547a8a69e52e6c93c6dc4a2c86dd953fe6cee0a56fcce",
+  "referenceSha256": "ac03c48a99fe9fca5c87dc795bce09c5c01eca452fa7eee1f0c8b0548ef8361e",
+  "sourceSha256": "5f8d2e3abdea32f37edc6a093c706b5b08731e958f6e4623bfb6fa06490a26e3",
+  "assetSha256": "0d5b8ab924d6b5dfdf060c2c9ebf5118eb0d987d50a24bb91977217b6e2c3bba",
+  "sourceLicense": "CC0-1.0",
+  "status": "needs-art-review",
+  "model": "avatar.glb",
+  "quality": "quality.json",
+  "thumbnail": "thumbnail.png",
+  "geometryMethod": "reference-guided-fit",
+  "appearance": {
+    "skinColor": "#754A31",
+    "hairColor": "#1A1513",
+    "kitColor": "#0D0D0D",
+    "trimColor": "#7CFF00",
+    "hairStyle": "curls",
+    "jawScale": 1.045,
+    "torsoScale": 0.955
+  },
+  "inputSha256": {
+    "hair": "1ade7b993ffee0667403d6fa76a44cc5f2fbb3ec7dc731d3e72d97defa73c702"
+  },
+  "rig": {
+    "id": "jogabola-humanoid",
+    "version": 1
+  },
+  "modules": {
+    "body": [
+      "body"
+    ],
+    "boots": [
+      "boots"
+    ],
+    "accessories": [
+      "Eyebrows"
+    ],
+    "eyes": [
+      "Eyes"
+    ],
+    "hair": [
+      "hair",
+      "hair-detail"
+    ],
+    "head": [
+      "head"
+    ],
+    "jersey": [
+      "jersey"
+    ],
+    "shorts": [
+      "shorts"
+    ],
+    "socks": [
+      "socks"
+    ]
+  },
+  "morphs": [
+    "BodyBuild",
+    "JawWidth"
+  ],
+  "animations": [
+    "KitIdle"
+  ],
+  "turntable": [
+    "turntable/00.png",
+    "turntable/01.png",
+    "turntable/02.png",
+    "turntable/03.png",
+    "turntable/04.png",
+    "turntable/05.png",
+    "turntable/06.png",
+    "turntable/07.png"
+  ],
+  "blenderVersion": "4.5.17 LTS",
+  "heightMeters": 1.86,
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "unit": "meter"
+  }
+}

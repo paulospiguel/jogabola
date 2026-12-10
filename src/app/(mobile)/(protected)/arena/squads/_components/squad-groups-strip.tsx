@@ -31,17 +31,17 @@ export function SquadGroupsStrip({
   return (
     <div className="shrink-0 px-4 pb-3">
       <div className="rounded-[14px] border border-arena-border bg-arena-surface p-3">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-[10px] font-black uppercase tracking-widest text-arena-text-muted">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[10px] font-black uppercase tracking-widest text-arena-text-muted">
             {t("groups.title")}
           </span>
           <button
             type="button"
-            className="flex items-center gap-1 text-[11px] text-arena-text-sec transition-colors hover:text-arena-primary"
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-arena-text-sec transition-colors hover:text-arena-primary"
             onClick={onCreateGroup}
           >
-            <Plus size={11} />
-            {t("groups.new")}
+            <Plus size={11} className="shrink-0" />
+            <span>{t("groups.new")}</span>
           </button>
         </div>
         <div className="flex gap-2 overflow-auto pb-0.5">

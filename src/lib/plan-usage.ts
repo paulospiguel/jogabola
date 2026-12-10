@@ -37,7 +37,7 @@ async function getTeamOwnerPlan(
     .where(eq(teams.id, teamId))
     .limit(1);
 
-  if (!row) return null;
+  if (!row || !row.ownerId) return null;
   return { ownerId: row.ownerId, planTier: normalizePlanTier(row.planTier) };
 }
 
@@ -86,7 +86,7 @@ export async function hasEventCapacity(
   const ownedTeamIds = db
     .select({ id: teams.id })
     .from(teams)
-    .where(eq(teams.ownerId, plan.ownerId));
+    .where(and(eq(teams.ownerId, plan.ownerId), isNull(teams.archivedAt)));
 
   const existing = await db
     .select({ startsAt: matchSessions.startsAt })

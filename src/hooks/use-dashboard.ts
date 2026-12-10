@@ -5,7 +5,9 @@ import { getEvents } from "@/actions/match-sessions.actions";
 import { getTeamSquad } from "@/actions/teams.actions";
 import type { PlayerStatus } from "@/constants/player";
 import { useTeams } from "@/hooks/use-teams";
+import type { StaffTitle } from "@/lib/staff-permissions";
 import type { EventStatus } from "@/types/events";
+import type { PlayerSkillSnapshot } from "@/types/teams";
 
 export interface DashboardEvent {
   id: number;
@@ -34,6 +36,15 @@ export interface SquadMember {
   position?: string | null;
   status: PlayerStatus;
   isVerified?: boolean | null;
+  nationality?: string | null;
+  rating?: number | null;
+  selfRating?: number | null;
+  games?: number | null;
+  goals?: number | null;
+  assists?: number | null;
+  highlight?: boolean;
+  staffTitle?: StaffTitle | null;
+  skills?: PlayerSkillSnapshot | null;
 }
 
 /**

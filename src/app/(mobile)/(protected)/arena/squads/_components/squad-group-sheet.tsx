@@ -63,6 +63,7 @@ export function SquadGroupSheet({
                   name={player.name}
                   size={32}
                   id={player.id}
+                  badge={player.isVerified ? "verified" : null}
                 />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-arena-text">
                   {player.name}

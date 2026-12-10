@@ -103,63 +103,69 @@ export function NotificationsList({
   );
 
   return (
-    <div className="flex h-full flex-col bg-arena-bg">
-      <div className="flex shrink-0 items-center justify-between border-b border-arena-border/30 px-5 py-4">
-        <div className="flex items-center gap-2">
-          <span className="text-[18px] font-extrabold text-arena-text tracking-tight">
-            {t("header.title")}
-          </span>
-          {unreadCount > 0 && (
-            <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-black text-white leading-none">
-              {unreadCount}
-            </span>
-          )}
-        </div>
-        {unreadCount > 0 && (
-          <button
-            onClick={handleMarkAllAsRead}
-            disabled={isPending}
-            type="button"
-            className="press text-[13px] font-extrabold text-[#38BDF8] hover:text-[#38BDF8]/90 transition-all disabled:opacity-50"
-          >
-            {t("actions.markAllRead")}
-          </button>
-        )}
-      </div>
-
-      <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-arena-border/20 px-5 py-3.5 scrollbar-none">
-        {NOTIFICATION_FILTER_KEYS.map(key => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setFilter(key)}
-            className={cn(
-              "press shrink-0 rounded-full px-4 py-1.5 text-[12px] font-bold transition-all duration-150 border",
-              filter === key
-                ? "border-arena-primary text-arena-primary bg-arena-primary/5 font-extrabold shadow-[0_0_8px_rgba(124,255,79,0.15)]"
-                : "border-arena-border bg-[#151C26] text-arena-text-sec hover:border-arena-primary/30",
+    <div className="jb-page flex h-full flex-col">
+      <div className="jb-page-inner flex flex-1 flex-col gap-5 pb-20">
+        <header className="jb-topbar flex-wrap">
+          <div className="flex items-center gap-2.5">
+            <h1 className="jb-title">{t("header.title")}</h1>
+            {unreadCount > 0 && (
+              <span className="jb-stat-value flex h-6 min-w-6 items-center justify-center rounded-full bg-arena-primary px-2 text-xs text-arena-bg shadow-[0_0_12px_rgba(124,255,79,0.4)]">
+                {unreadCount}
+              </span>
             )}
-          >
-            {t(`filters.${key}`)}
-          </button>
-        ))}
-      </div>
+          </div>
+          {unreadCount > 0 && (
+            <button
+              onClick={handleMarkAllAsRead}
+              disabled={isPending}
+              type="button"
+              className="press jb-font-esports rounded-xl border border-arena-info/35 bg-arena-info/10 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-info transition-all hover:bg-arena-info/20 disabled:opacity-50"
+            >
+              {t("actions.markAllRead")}
+            </button>
+          )}
+        </header>
 
-      <div className="flex-1 overflow-y-auto">
-        {filtered.length === 0 ? (
-          <EmptyState t={t} hasFilter={filter !== "all"} />
-        ) : (
-          <ul className="divide-y divide-arena-border/20">
-            {filtered.map(notification => (
-              <NotificationRow
-                key={notification.id}
-                notification={notification}
-                locale={locale}
-                onMarkAsRead={handleMarkAsRead}
-              />
-            ))}
-          </ul>
-        )}
+        <section className="jb-esports-panel flex flex-1 flex-col">
+          <div className="flex shrink-0 items-center justify-center gap-1 overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none">
+            {NOTIFICATION_FILTER_KEYS.map(key => {
+              const active = filter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  data-active={active}
+                  onClick={() => setFilter(key)}
+                  className={cn(
+                    "jb-tab-underline shrink-0 px-4 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
+                    active
+                      ? "text-arena-text"
+                      : "text-arena-text-muted hover:text-arena-text-sec",
+                  )}
+                >
+                  {t(`filters.${key}`)}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-3 sm:p-5">
+            {filtered.length === 0 ? (
+              <EmptyState t={t} hasFilter={filter !== "all"} />
+            ) : (
+              <ul className="space-y-2.5">
+                {filtered.map(notification => (
+                  <NotificationRow
+                    key={notification.id}
+                    notification={notification}
+                    locale={locale}
+                    onMarkAsRead={handleMarkAsRead}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );
@@ -186,15 +192,15 @@ function NotificationRow({
         }
       }}
       className={cn(
-        "press flex items-start gap-3.5 px-5 py-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-arena-primary select-none",
+        "press flex items-start gap-3.5 rounded-[14px] border p-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-arena-primary select-none",
         notification.read
-          ? "cursor-default opacity-60 hover:bg-arena-surface/10"
-          : "cursor-pointer hover:bg-arena-surface/20 bg-[#0B0F14]",
+          ? "cursor-default border-arena-border/60 bg-arena-surface/40 opacity-65"
+          : "jb-tier-card jb-tier-primary cursor-pointer",
       )}
     >
       <div
         className={cn(
-          "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-[10px]",
+          "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl",
           cls,
         )}
       >
@@ -210,14 +216,14 @@ function NotificationRow({
         >
           {renderFormattedText(notification.title, notification.read)}
         </p>
-        <span className="mt-1.5 block text-[11px] text-arena-text-muted/70 font-medium">
+        <span className="mt-1.5 block text-[11px] font-medium text-arena-text-muted/80">
           {timeAgo}
         </span>
       </div>
 
       {!notification.read && (
         <div className="mt-2 shrink-0 pl-2">
-          <div className="size-2 rounded-full bg-arena-primary shadow-[0_0_8px_#7CFF4F] animate-pulse" />
+          <div className="size-2 rounded-full bg-arena-primary shadow-[0_0_8px_rgba(124,255,79,0.7)] animate-pulse" />
         </div>
       )}
     </li>

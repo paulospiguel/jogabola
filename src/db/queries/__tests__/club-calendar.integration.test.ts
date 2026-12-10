@@ -213,6 +213,8 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
         id: ids.clubA,
         name: "Clube A",
         role: "admin",
+        isOwner: true,
+        archivedAt: null,
         ownedTeams: [{ id: ids.teamA, name: "it-team-a" }],
       },
     ]);
@@ -261,7 +263,7 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
   it("serializes concurrent attachments of the same free team", async () => {
     const [{ id: clubC }] = await client<
       { id: number }[]
-    >`INSERT INTO clubs (name) VALUES ('Clube C') RETURNING id`;
+    >`INSERT INTO clubs (name, owner_id) VALUES ('Clube C', ${U.capA}) RETURNING id`;
     await addMember(clubC, U.capA, "admin");
 
     const results = await Promise.all([

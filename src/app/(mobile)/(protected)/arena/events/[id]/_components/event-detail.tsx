@@ -174,147 +174,144 @@ export function EventDetail({
 
   return (
     <motion.div
-      className={cn("flex flex-col relative", "min-h-screen pb-20")}
+      className={cn("jb-page flex flex-col relative min-h-screen pb-20")}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.22 }}
     >
-      {/* Header */}
-      <div className="px-5 pt-4 pb-3 border-b border-arena-border relative">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#00f0ff]/10 flex items-center justify-center border border-[#00f0ff]/20 shrink-0">
-              <Compass
-                className="w-5.5 h-5.5 text-[#00f0ff]"
-                strokeWidth={1.8}
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[9px] uppercase tracking-wider font-extrabold text-[#00f0ff]">
-                  {eventTypeLabel}
-                </span>
-                <span className="text-[8px] font-extrabold uppercase px-1.5 py-0.25 bg-[#00f0ff]/15 text-[#00f0ff] rounded border border-[#00f0ff]/20 leading-none">
-                  {eventRecurrenceLabel}
-                </span>
+      <div className="jb-page-inner flex flex-1 flex-col gap-5">
+        {/* Header Spotlight Card */}
+        <div className="jb-tier-card jb-tier-primary p-4 sm:p-6 relative">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
+                <Compass className="size-5.5" strokeWidth={1.9} />
               </div>
-              <h1 className="text-[17px] font-extrabold font-sora text-arena-text leading-snug mt-0.5">
-                {event.title}
-              </h1>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="jb-kicker text-arena-info">
+                    {eventTypeLabel}
+                  </span>
+                  <span className="rounded border border-arena-info/30 bg-arena-info/15 px-1.5 py-0.5 text-[9px] font-black uppercase leading-none text-arena-info">
+                    {eventRecurrenceLabel}
+                  </span>
+                </div>
+                <h1 className="jb-title mt-1 truncate">{event.title}</h1>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 gap-2">
+              <Button
+                onClick={() => setActiveTab("chat")}
+                className="press flex size-10 items-center justify-center rounded-xl border border-arena-border bg-arena-surface-el text-arena-text-sec transition-all hover:border-arena-primary/40 hover:bg-arena-surface-el hover:text-arena-primary"
+              >
+                <MessageSquare size={16} />
+              </Button>
+
+              {canEdit && (
+                <Button
+                  onClick={() => setIsEditing(true)}
+                  className="press flex size-10 items-center justify-center rounded-xl border border-arena-border bg-arena-surface-el text-arena-text-sec transition-all hover:border-arena-primary/40 hover:bg-arena-surface-el hover:text-arena-primary"
+                >
+                  <Settings2 size={16} />
+                </Button>
+              )}
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <Button
-              onClick={() => setActiveTab("chat")}
-              className="w-9 h-9 bg-arena-surface border border-arena-border hover:bg-arena-surface-el text-arena-text-sec hover:text-arena-text rounded-xl flex items-center justify-center transition-all"
-            >
-              <MessageSquare size={16} />
-            </Button>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-arena-text-sec">
+            <div className="flex items-center gap-1.5">
+              <Calendar size={13} className="text-arena-primary/80" />
+              <span>{formattedDate}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Clock size={13} className="text-arena-primary/80" />
+              <span>{formattedTime}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <MapPin size={13} className="text-arena-primary/80" />
+              <span>{event.location}</span>
+            </div>
+          </div>
 
-            {canEdit && (
-              <Button
-                onClick={() => setIsEditing(true)}
-                className="w-9 h-9 bg-arena-surface border border-arena-border hover:bg-arena-surface-el text-arena-text-sec hover:text-arena-text rounded-xl flex items-center justify-center transition-all"
-              >
-                <Settings2 size={16} />
-              </Button>
-            )}
+          {/* Spots progress bar */}
+          <div className="mt-4 rounded-[14px] border border-arena-border/80 bg-arena-bg/60 p-3.5 relative">
+            <EventSpotsProgress
+              filledSpots={filledSpots}
+              totalSpots={totalSpots}
+              label={t("spots")}
+            />
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 px-1 text-arena-text-sec text-[11px] font-medium">
-          <div className="flex items-center gap-1.5">
-            <Calendar size={13} className="text-arena-text-muted" />
-            <span>{formattedDate}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Clock size={13} className="text-arena-text-muted" />
-            <span>{formattedTime}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <MapPin size={13} className="text-arena-text-muted" />
-            <span>{event.location}</span>
-          </div>
-        </div>
+        <Tabs
+          value={activeTab}
+          onValueChange={val => setActiveTab(val as Tab)}
+          className="jb-esports-panel flex flex-col flex-1 min-h-0"
+        >
+          {/* Tab selector */}
+          <TabsList
+            variant="line"
+            className="flex h-auto w-full shrink-0 justify-center border-b border-dashed border-arena-border/80 bg-transparent px-4 py-0 rounded-none"
+          >
+            {TABS.map(tab => {
+              const Icon = tab.icon;
+              return (
+                <TabsTrigger
+                  key={tab.id}
+                  value={tab.id}
+                  className="jb-font-esports group relative flex flex-1 items-center justify-center gap-1.5 rounded-none border-none py-3.5 text-xs font-extrabold uppercase tracking-wider text-arena-text-muted transition-all hover:text-arena-text-sec data-[state=active]:bg-transparent data-[state=active]:!text-arena-primary dark:data-[state=active]:bg-transparent after:bottom-0 after:h-[2.5px] after:bg-arena-primary after:shadow-[0_-2px_10px_rgba(124,255,79,0.45)]"
+                >
+                  <Icon
+                    size={14}
+                    className="text-arena-text-muted transition-colors group-data-[state=active]:!text-arena-primary"
+                  />
+                  {TAB_NAME[tab.id]}
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
 
-        {/* Spots progress bar */}
-        <div className="bg-arena-surface border border-arena-border rounded-[14px] p-3.5 mt-4 relative">
-          <EventSpotsProgress
-            filledSpots={filledSpots}
-            totalSpots={totalSpots}
-            label={t("spots")}
-          />
-        </div>
+          {/* Tab content */}
+          <TabsContent
+            value="roster"
+            className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
+          >
+            <EventRosterTab
+              eventId={event.id}
+              userId={userId}
+              isManager={canEdit}
+              priceCents={event.priceCents ?? 0}
+              t={t}
+            />
+          </TabsContent>
+
+          <TabsContent
+            value="teams"
+            className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
+          >
+            <EventTeamsTab
+              eventId={event.id}
+              roster={mainRoster}
+              filledSpots={filledSpots}
+              totalSpots={totalSpots}
+              t={t}
+            />
+          </TabsContent>
+
+          <TabsContent
+            value="location"
+            className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
+          >
+            <EventLocationTab
+              location={event.location}
+              eventId={event.id}
+              canEdit={canEdit}
+              t={t}
+            />
+          </TabsContent>
+        </Tabs>
       </div>
-
-      <Tabs
-        value={activeTab}
-        onValueChange={val => setActiveTab(val as Tab)}
-        className="flex flex-col flex-1 min-h-0"
-      >
-        {/* Tab selector */}
-        <TabsList
-          variant="line"
-          className="flex w-full border-b border-arena-border bg-arena-surface/40 h-auto px-5 py-0 rounded-none shrink-0"
-        >
-          {TABS.map(tab => {
-            const Icon = tab.icon;
-            return (
-              <TabsTrigger
-                key={tab.id}
-                value={tab.id}
-                className="group flex-1 py-3 text-xs font-bold transition-all relative flex items-center justify-center gap-1.5 data-[state=active]:!text-arena-primary text-arena-text-muted hover:text-arena-text-sec data-[state=active]:bg-transparent border-none dark:data-[state=active]:bg-transparent after:bg-arena-primary after:bottom-0 after:h-[2.5px] rounded-none after:shadow-[0_-2px_10px_rgba(124,255,79,0.4)]"
-              >
-                <Icon
-                  size={14}
-                  className="transition-colors text-arena-text-muted group-data-[state=active]:!text-arena-primary"
-                />
-                {TAB_NAME[tab.id]}
-              </TabsTrigger>
-            );
-          })}
-        </TabsList>
-
-        {/* Tab content */}
-        <TabsContent
-          value="roster"
-          className="flex-1 overflow-y-auto px-5 py-4 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
-        >
-          <EventRosterTab
-            eventId={event.id}
-            userId={userId}
-            isManager={canEdit}
-            priceCents={event.priceCents ?? 0}
-            t={t}
-          />
-        </TabsContent>
-
-        <TabsContent
-          value="teams"
-          className="flex-1 overflow-y-auto px-5 py-4 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
-        >
-          <EventTeamsTab
-            eventId={event.id}
-            roster={mainRoster}
-            filledSpots={filledSpots}
-            totalSpots={totalSpots}
-            t={t}
-          />
-        </TabsContent>
-
-        <TabsContent
-          value="location"
-          className="flex-1 overflow-y-auto px-5 py-4 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
-        >
-          <EventLocationTab
-            location={event.location}
-            eventId={event.id}
-            canEdit={canEdit}
-            t={t}
-          />
-        </TabsContent>
-      </Tabs>
 
       {activeTab !== "chat" && (
         <EventActionBar

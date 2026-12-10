@@ -108,6 +108,7 @@ export function canRemoveFromRoster(
 const ADD_PLAYER_ERROR_CODES = new Set([
   "FORBIDDEN",
   "TEAM_REQUIRED",
+  "TEAM_ARCHIVED",
   "PLAYER_ALREADY_IN_TEAM",
   "PLAYER_ALREADY_INVITED_TO_TEAM",
   "PLAYER_ALREADY_INVITED_ELSEWHERE",
@@ -141,6 +142,7 @@ export function togglePermission(
 const STAFF_ERROR_CODES = new Set([
   "FORBIDDEN",
   "TEAM_NOT_FOUND",
+  "TEAM_ARCHIVED",
   "NOT_AN_ATHLETE",
   "CANNOT_MODIFY_OWNER",
   "NOT_STAFF",

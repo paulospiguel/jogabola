@@ -157,6 +157,19 @@ describe("decideClubEntry", () => {
     ).toEqual({ kind: "club", clubId: 2 });
   });
 
+  it("opens the archived club when the active owned team belongs to it", () => {
+    expect(
+      decideClubEntry({
+        clubs: [{ id: 1, name: "Ativo", role: "admin", ownedTeams: [] }],
+        archivedClubs: [
+          { id: 8, name: "Arquivo", role: "admin", ownedTeams: [{ id: 7 }] },
+        ],
+        activeTeam: team,
+        userId: "u1",
+      }),
+    ).toEqual({ kind: "club", clubId: 8 });
+  });
+
   it("offers to create a club for a free owned team", () => {
     expect(
       decideClubEntry({ clubs: [], activeTeam: team, userId: "u1" }),

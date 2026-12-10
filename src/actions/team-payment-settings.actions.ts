@@ -10,7 +10,12 @@ import {
   type MaskedPayoutSettings,
   maskPayoutSettings,
 } from "@/lib/payout-reconfigure";
-import { can, canViewTeam, isTeamOwner } from "@/lib/team-authz";
+import {
+  can,
+  canViewTeam,
+  isTeamArchived,
+  isTeamOwner,
+} from "@/lib/team-authz";
 import { upsertTeamPaymentSettingsSchema } from "@/schemas/payments.schema";
 import type { TeamPaymentConfig } from "@/types/payments";
 
@@ -19,7 +24,11 @@ type PaymentSettingsRow = typeof teamPaymentSettings.$inferSelect;
 export const upsertTeamPaymentSettings = withAuthAction(
   upsertTeamPaymentSettingsSchema,
   async (user, data) =>
-    upsertTeamPaymentSettingsForUser(db, user.id, data, { can, isTeamOwner }),
+    upsertTeamPaymentSettingsForUser(db, user.id, data, {
+      can,
+      isTeamOwner,
+      isTeamArchived,
+    }),
 );
 
 export const getTeamPaymentSettings = withAuthAction(

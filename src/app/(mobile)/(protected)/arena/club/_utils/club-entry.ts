@@ -12,7 +12,7 @@ export interface ClubEntryClub {
 export interface ClubEntryTeam {
   id: number;
   name: string;
-  ownerId: string;
+  ownerId: string | null;
 }
 
 export interface ClubLink {
@@ -35,10 +35,12 @@ export type ClubEntryDecision =
 
 export function decideClubEntry({
   clubs,
+  archivedClubs,
   activeTeam,
   userId,
 }: {
   clubs: readonly ClubEntryClub[];
+  archivedClubs?: readonly ClubEntryClub[];
   activeTeam: ClubEntryTeam | null;
   userId: string | null;
 }): ClubEntryDecision {
@@ -47,6 +49,12 @@ export function decideClubEntry({
       club.ownedTeams.some(team => team.id === activeTeam.id),
     );
     if (clubOfTeam) return { kind: "club", clubId: clubOfTeam.id };
+    const archivedClubOfTeam = archivedClubs?.find(club =>
+      club.ownedTeams.some(team => team.id === activeTeam.id),
+    );
+    if (archivedClubOfTeam) {
+      return { kind: "club", clubId: archivedClubOfTeam.id };
+    }
     if (userId && activeTeam.ownerId === userId) {
       return {
         kind: "create",

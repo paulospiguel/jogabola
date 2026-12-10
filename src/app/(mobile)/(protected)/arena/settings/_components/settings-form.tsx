@@ -72,15 +72,15 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
   };
 
   return (
-    <div className="jb-stack space-y-6">
+    <div className="grid gap-4 md:grid-cols-2">
       {/* Language Section */}
-      <section className="jb-card overflow-hidden">
-        <div className="flex items-center gap-3 border-b border-arena-border bg-arena-surface-el/30 p-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-arena-primary/10 text-arena-primary">
+      <section className="jb-tier-card jb-tier-primary overflow-hidden">
+        <div className="flex items-center gap-3 border-b border-arena-border/70 bg-arena-surface-el/30 p-4">
+          <div className="flex size-10 items-center justify-center rounded-xl border border-arena-primary/35 bg-arena-primary/12 text-arena-primary">
             <Languages size={18} />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-arena-text">
+            <h2 className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
               {t("sections.language.title")}
             </h2>
             <p className="text-xs text-arena-text-muted">
@@ -95,13 +95,13 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             onValueChange={val => handleUpdate({ locale: val })}
             disabled={isPending}
           >
-            <SelectTrigger className="h-12 w-full rounded-full border-arena-border bg-arena-surface-el/50 px-4 text-arena-text hover:border-arena-border/80 hover:bg-arena-surface-el">
+            <SelectTrigger className="h-12 w-full rounded-xl border-arena-border bg-arena-bg/75 px-4 text-arena-text hover:border-arena-primary/40 hover:bg-arena-surface-el">
               <SelectValue>
                 <div className="flex items-center gap-3">
                   <span className="text-lg">
                     {LANGUAGES[settings.locale as keyof typeof LANGUAGES]?.icon}
                   </span>
-                  <span className="font-medium">
+                  <span className="font-semibold">
                     {tLoc(settings.locale as Locale)}
                   </span>
                 </div>
@@ -128,13 +128,13 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       </section>
 
       {/* Notifications Section */}
-      <section className="jb-card overflow-hidden">
-        <div className="flex items-center gap-3 border-b border-arena-border bg-arena-surface-el/30 p-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-arena-info/10 text-arena-info">
+      <section className="jb-tier-card jb-tier-info overflow-hidden">
+        <div className="flex items-center gap-3 border-b border-arena-border/70 bg-arena-surface-el/30 p-4">
+          <div className="flex size-10 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
             <Bell size={18} />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-arena-text">
+            <h2 className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
               {t("sections.notifications.title")}
             </h2>
             <p className="text-xs text-arena-text-muted">
@@ -144,9 +144,9 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
         </div>
 
         <div className="p-4">
-          <div className="group flex items-center justify-between">
+          <div className="group flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <span className="text-sm font-medium text-arena-text transition-colors group-hover:text-arena-primary">
+              <span className="text-sm font-semibold text-arena-text transition-colors group-hover:text-arena-primary">
                 {t("fields.pushNotifications")}
               </span>
               <p className="text-xs text-arena-text-muted">

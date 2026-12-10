@@ -6,13 +6,13 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { PAYMENT_REVIEW_STATUS, PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
-import { matchReservations, matchSessions, payments } from "@/db/schema";
+import { matchReservations, matchSessions, payments, teams } from "@/db/schema";
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth";
 import { canActOnReservation } from "@/lib/reservation-access";
 import { classifyErrorSafely } from "@/lib/safe-error";
-import { can } from "@/lib/team-authz";
+import { can, isTeamArchived } from "@/lib/team-authz";
 import { createPaymentSchema } from "@/schemas/payments.schema";
 
 const updatePaymentStatusSchema = z.object({
@@ -36,15 +36,21 @@ export const createPayment = withAction(createPaymentSchema, async data => {
       priceCents: matchSessions.priceCents,
       currency: matchSessions.currency,
       transferRequiresProof: matchSessions.transferRequiresProof,
+      archivedAt: teams.archivedAt,
     })
     .from(matchReservations)
     .innerJoin(
       matchSessions,
       eq(matchSessions.id, matchReservations.matchSessionId),
     )
+    .innerJoin(teams, eq(teams.id, matchSessions.teamId))
     .where(eq(matchReservations.id, matchReservationId))
     .limit(1)
     .then(rows => rows[0]);
+
+  if (matchSessionRow?.archivedAt != null) {
+    return { success: false, error: { code: "TEAM_ARCHIVED" } };
+  }
 
   if (!matchSessionRow?.priceCents || matchSessionRow.priceCents <= 0) {
     return { success: false, error: { code: "PAYMENT_NOT_REQUIRED" } };
@@ -102,6 +108,9 @@ export const updatePaymentStatus = withAuthAction(
     );
     if (!canAccessTeam) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+    if (await isTeamArchived(paymentRow.teamId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
     await db
@@ -161,6 +170,9 @@ export async function markPaymentManually(
     );
     if (!canAccess) {
       return { success: false as const, error: "Sem permissão" };
+    }
+    if (await isTeamArchived(matchSession.teamId)) {
+      return { success: false as const, error: "Equipa arquivada" };
     }
 
     // Upsert reservation
@@ -258,6 +270,10 @@ async function updatePaymentStatusByOwner(paymentId: number, status: string) {
 
   if (!row)
     return { success: false as const, error: "Pagamento não encontrado" };
+
+  if (await isTeamArchived(row.teamId)) {
+    return { success: false as const, error: "TEAM_ARCHIVED" };
+  }
 
   const canAccess = await can(userId, row.teamId, "payments.manage");
   if (!canAccess) return { success: false as const, error: "Sem permissão" };

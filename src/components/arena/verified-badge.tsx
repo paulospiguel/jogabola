@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
@@ -21,28 +21,27 @@ export function VerifiedBadge({
 
   if (variant === "icon") {
     return (
-      <BadgeCheck
-        size={16}
-        className={cn("shrink-0", className)}
-        style={{ color: "#7cff4f" }}
+      <span
+        role="img"
+        className={cn(
+          "inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-arena-primary/45 bg-[#0F2417] text-arena-primary",
+          className,
+        )}
         aria-label={t("common.verified")}
-      />
+      >
+        <ShieldCheck size={12} strokeWidth={2.3} aria-hidden="true" />
+      </span>
     );
   }
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide",
+        "inline-flex items-center gap-1.5 rounded-full border border-arena-primary/35 bg-arena-primary/12 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-arena-primary",
         className,
       )}
-      style={{
-        backgroundColor: "rgba(124,255,79,0.10)",
-        border: "1px solid rgba(124,255,79,0.28)",
-        color: "#7cff4f",
-      }}
     >
-      <BadgeCheck size={12} strokeWidth={2.5} />
+      <ShieldCheck size={12} strokeWidth={2.3} aria-hidden="true" />
       {t("common.verified")}
     </span>
   );

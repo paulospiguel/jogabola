@@ -43,6 +43,10 @@ The human remains responsible for decisions and outbound communication. Clear re
 
 Build the first cycle in the existing Next.js, Drizzle, and PostgreSQL application, with local development through Docker Compose and server-side text inference through OpenRouter. Prefer a vertical slice over new infrastructure. Defer a hosted worker, voice, and vector database until measured requirements justify them. The active implementation sequence and acceptance criteria live in `docs/superpowers/plans/2026-11-25-ai-club-os.md`.
 
+### Player network
+
+A shareable public player profile (opt-in, 18+) is the athlete-side growth loop: it gives players a reason to sign up and will later let teams find new players. It extends the athlete identity and does not replace team workflows. See `docs/adr/0008-public-player-profile.md`.
+
 ### Progressive plan model
 
 Clubs and solo organizers start free and grow only when operational complexity justifies it:

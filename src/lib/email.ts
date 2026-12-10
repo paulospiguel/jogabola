@@ -4,6 +4,7 @@ import * as React from "react";
 import { Resend } from "resend";
 import { AttendanceConfirmedEmail } from "@/components/emails/attendance-confirmed-email";
 import { AuthOtpEmail } from "@/components/emails/auth-otp-email";
+import { ClubTransferEmail } from "@/components/emails/club-transfer-email";
 import { EventReminderEmail } from "@/components/emails/event-reminder-email";
 import { GuestRsvpOtpEmail } from "@/components/emails/guest-rsvp-otp-email";
 import { PaymentProofRequestEmail } from "@/components/emails/payment-proof-request-email";
@@ -315,6 +316,32 @@ export async function sendTeamTransferEmail(
     subject: `Transferência da equipa ${transfer.teamName}`,
     react: React.createElement(TeamTransferEmail, {
       teamName: transfer.teamName,
+      fromName: transfer.fromName,
+      expiresAt: transfer.expiresAt.toLocaleDateString("pt-PT", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Lisbon",
+      }),
+      token: transfer.token,
+    }),
+  });
+}
+
+export async function sendClubTransferEmail(
+  to: string,
+  transfer: {
+    clubName: string;
+    fromName: string;
+    expiresAt: Date;
+    token: string;
+  },
+) {
+  return send({
+    to,
+    subject: `Transferência do clube ${transfer.clubName}`,
+    react: React.createElement(ClubTransferEmail, {
+      clubName: transfer.clubName,
       fromName: transfer.fromName,
       expiresAt: transfer.expiresAt.toLocaleDateString("pt-PT", {
         day: "numeric",

@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
+  check,
   integer,
   pgTable,
   serial,
@@ -24,17 +26,24 @@ export const teams = pgTable(
     clubId: integer("club_id").references(() => clubs.id, {
       onDelete: "restrict",
     }),
-    ownerId: text("owner_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    // Nullable only after the owner deletes their personal account on an
+    // already-archived team (ADR 0007).
+    ownerId: text("owner_id").references(() => user.id, {
+      onDelete: "restrict",
+    }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },
-  table => ({
-    slugIdx: uniqueIndex("teams_slug_idx").on(table.slug),
+  table => [
+    uniqueIndex("teams_slug_idx").on(table.slug),
     // Target of the composite FK that keeps a fixture's team in its club.
-    idClubUnique: unique("teams_id_club_unique").on(table.id, table.clubId),
-  }),
+    unique("teams_id_club_unique").on(table.id, table.clubId),
+    check(
+      "teams_owner_or_archived_check",
+      sql`${table.ownerId} IS NOT NULL OR ${table.archivedAt} IS NOT NULL`,
+    ),
+  ],
 );
 
 export const players = pgTable("players", {

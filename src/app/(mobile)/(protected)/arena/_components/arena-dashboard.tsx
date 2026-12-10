@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
+  Activity,
   Calendar,
   ChevronLeft,
   ChevronRight,
@@ -11,7 +12,9 @@ import {
   History,
   MapPin,
   Plus,
+  ScanLine,
   Shield,
+  ShieldCheck,
   Timer,
   Trophy,
   Users,
@@ -28,14 +31,17 @@ import { CreateTeamSheet } from "@/components/arena/create-team-sheet";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { PendingTransferCards } from "@/components/arena/pending-transfer-card";
-import { PlayerRow } from "@/components/arena/player-row";
+import { ArenaPlayerCard } from "@/components/arena/player-card";
 import {
   ArenaQueryError,
   deriveQueryViewState,
 } from "@/components/arena/query-state";
+import { ArenaStatTile } from "@/components/arena/stat-tile";
+import { JbIcon } from "@/components/icons/jb/jb-icon";
 import { useDashboardData } from "@/hooks/use-dashboard";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { FEATURES } from "@/lib/features";
+import { cn } from "@/lib/utils";
 import type { EventStatus } from "@/types/events";
 import {
   buildDashboardViewModel,
@@ -48,21 +54,22 @@ interface ArenaDashboardProps {
 }
 
 type SheetType = "create-event" | "add-player" | "create-team" | null;
+type DeckTab = "squad" | "week" | "discover";
 
 const EVENT_STATUS_CONFIG: Record<
   EventStatus,
   { className: string; label: string }
 > = {
   scheduled: {
-    className: "border-arena-info/25 bg-arena-info/10 text-arena-info",
+    className: "border-arena-info/30 bg-arena-info/12 text-arena-info",
     label: "status.scheduled",
   },
   confirmed: {
-    className: "border-arena-success/25 bg-arena-success/10 text-arena-success",
+    className: "border-arena-success/30 bg-arena-success/12 text-arena-success",
     label: "status.confirmed",
   },
   cancelled: {
-    className: "border-arena-danger/25 bg-arena-danger/10 text-arena-danger",
+    className: "border-arena-danger/30 bg-arena-danger/12 text-arena-danger",
     label: "status.cancelled",
   },
 };
@@ -73,19 +80,13 @@ function EventStatusBadge({ status }: { status: EventStatus }) {
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-lg border px-2 py-[3px] text-[11px] font-bold leading-none tracking-[0.2px] ${config.className}`}
+      className={`inline-flex shrink-0 items-center rounded-lg border px-2 py-[3px] text-[10px] font-bold uppercase leading-none tracking-wider ${config.className}`}
     >
       {t(config.label)}
     </span>
   );
 }
 
-/**
- * Translates a `CockpitAction` (from `dashboard-cockpit.ts`) into the
- * concrete sheet/link it opens. The UI only maps action *types* here — it
- * never re-derives which action should show, that decision stays in the
- * pure view model.
- */
 function CockpitActionButton({
   action,
   variant,
@@ -133,9 +134,6 @@ function CockpitActionButton({
         </Cta>
       );
     case "view-event":
-      // Not rendered as a standalone CTA today — once there's an active
-      // event, the hero card itself already links to it. Kept here so the
-      // mapping stays exhaustive over `CockpitAction`.
       return (
         <Cta
           variant={variant}
@@ -151,8 +149,10 @@ function CockpitActionButton({
 
 export function ArenaDashboard({ userId }: ArenaDashboardProps) {
   const t = useTranslations("arenaDashboard");
+  const tNav = useTranslations("arenaNav");
   const [sheet, setSheet] = useState<SheetType>(null);
   const [activeEventIndex, setActiveEventIndex] = useState(0);
+  const [deckTab, setDeckTab] = useState<DeckTab>("squad");
   const queryClient = useQueryClient();
 
   const {
@@ -168,6 +168,10 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
 
   const canCreateEvent = activeTeamCan("events.manage");
   const canAddPlayer = activeTeamCan("roster.manage");
+  const showStaff = Boolean(
+    activeTeamAccess &&
+      (activeTeamAccess.isOwner || activeTeamAccess.staffTitle !== null),
+  );
 
   const now = new Date();
   const viewModel = buildDashboardViewModel({
@@ -177,15 +181,9 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
     squadCount: squad.length,
     now,
     isDiscoverFeatureActive: FEATURES.rankings || FEATURES.seasonHistory,
-    // No per-card content source exists yet (e.g. rankings would need
-    // computed standings) — every currently supported card is static, so
-    // content is considered present whenever its feature flag is on.
     hasDiscoverContent: FEATURES.rankings || FEATURES.seasonHistory,
   });
 
-  // The hero lets the captain flip through every eligible upcoming event,
-  // starting from the cockpit's canonical pick. Sourced from the view
-  // model (not the raw `events` array) so ordering is deterministic.
   const carouselEvents = viewModel.activeEvent
     ? [viewModel.activeEvent, ...viewModel.secondaryEvents]
     : [];
@@ -217,9 +215,6 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
     (team: { id: number }) => team.id === activeTeamId,
   );
 
-  // Only re-syncs when the carousel's size actually changes — intentionally
-  // depends on `carouselEvents.length` rather than the array itself, which
-  // is a new reference every render.
   useEffect(() => {
     setActiveEventIndex(current => {
       if (carouselEvents.length === 0) return 0;
@@ -227,27 +222,22 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
     });
   }, [carouselEvents.length]);
 
-  // Rendered as the FIRST child of every branch below so React keeps the
-  // same instance when the dashboard switches branch (e.g. the first team is
-  // created and becomes active): remounting would drop the post-create
-  // athlete prompt state.
   const createTeamSheet =
     sheet === "create-team" ? (
       <CreateTeamSheet onClose={() => setSheet(null)} />
     ) : null;
 
-  // No team selected / manager has no teams yet
   if (!activeTeamId || !activeTeam) {
     return (
       <>
         {createTeamSheet}
-        <div className="flex h-screen flex-col items-center justify-center gap-4 bg-arena-bg px-4 text-arena-text-muted">
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-arena-bg px-4 text-arena-text-muted">
           <PendingTransferCards className="mb-4 w-full max-w-md" />
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-arena-surface-el">
-            <Shield className="size-7 text-arena-primary" />
+          <div className="flex size-16 items-center justify-center rounded-2xl border border-arena-primary/30 bg-arena-primary/10">
+            <Shield className="size-8 text-arena-primary" />
           </div>
           <div className="text-center">
-            <h2 className="text-lg font-bold text-arena-text">
+            <h2 className="jb-font-esports text-xl font-extrabold italic text-arena-text">
               {t("noTeam.title")}
             </h2>
             <p className="mt-1 text-sm text-arena-text-muted">
@@ -267,9 +257,6 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
     );
   }
 
-  // Structural placeholder for the true first load — events and squad
-  // still fetching. The Arena layout keeps sidebar/topbar/bottom nav
-  // mounted around this component regardless.
   if (eventsState.isInitialLoading || squadState.isInitialLoading) {
     return (
       <>
@@ -295,6 +282,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
 
   const weekEvents = carouselEvents.filter(e => e.id !== activeEvent?.id);
   const cockpitActions = viewModel.actions;
+  const verifiedSquadCount = squad.filter(member => member.isVerified).length;
 
   return (
     <>
@@ -324,292 +312,331 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="jb-page-inner">
-          <header className="jb-topbar">
-            <div>
-              <div className="jb-kicker">{t("kicker")}</div>
-              <div className="flex items-center gap-2">
-                <Shield className="size-6 text-arena-primary" />
+        <div className="jb-page-inner space-y-5 pb-16">
+          {/* ── Top Team Command Bar ── */}
+          <header className="jb-topbar flex-wrap">
+            <div className="flex items-center gap-3.5">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-arena-primary/40 bg-arena-primary/12 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,0.16)]">
+                <Shield className="size-6" strokeWidth={2} />
+              </div>
+              <div>
+                <div className="jb-kicker">{t("kicker")}</div>
                 <h1 className="jb-title">{activeTeam.name}</h1>
               </div>
             </div>
 
-            {(canAddPlayer || canCreateEvent) && (
-              <div className="flex items-center gap-2">
-                {canAddPlayer && (
-                  <Cta
-                    variant="secondary"
-                    size="sm"
-                    className="hidden md:inline-flex"
-                    onClick={() => setSheet("add-player")}
-                  >
-                    <Users size={15} />
-                    {t("actions.player")}
-                  </Cta>
-                )}
-                {canCreateEvent && (
-                  <Cta
-                    variant="primary"
-                    size="sm"
-                    className="hidden md:inline-flex"
-                    onClick={() => setSheet("create-event")}
-                  >
-                    <Plus size={15} />
-                    {t("actions.event")}
-                  </Cta>
-                )}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {showStaff && (
+                <Link
+                  href="/arena/staff"
+                  className="press inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
+                >
+                  <ShieldCheck
+                    size={14}
+                    strokeWidth={2.2}
+                    className="text-arena-primary"
+                  />
+                  <span>{tNav("staff")}</span>
+                </Link>
+              )}
+              <Link
+                href="/timer"
+                className="press inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
+              >
+                <Timer size={14} strokeWidth={2.2} />
+                <span>{t("cockpit.openTimer")}</span>
+              </Link>
+              {canAddPlayer && (
+                <Cta
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setSheet("add-player")}
+                >
+                  <Users size={14} />
+                  {t("actions.player")}
+                </Cta>
+              )}
+              {canCreateEvent && (
+                <Cta
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setSheet("create-event")}
+                >
+                  <Plus size={14} strokeWidth={2.6} />
+                  {t("actions.event")}
+                </Cta>
+              )}
+            </div>
           </header>
 
-          <PendingTransferCards className="mb-4" />
+          <PendingTransferCards />
 
-          <div className="jb-dashboard-grid">
-            <section className="jb-stack">
-              {eventsViewState.status === "error" ? (
-                <ArenaQueryError
-                  title={t("cockpit.eventsErrorTitle")}
-                  description={t("cockpit.eventsErrorDescription")}
-                  retryLabel={t("cockpit.retry")}
-                  onRetry={eventsState.refetch}
-                  isRetrying={eventsState.isFetching}
-                />
-              ) : viewModel.showMetrics && activeEvent ? (
-                <>
-                  <div className="jb-hero-card jb-hero-card--live relative overflow-hidden">
-                    <div className="mb-3 flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <span className="grid size-[26px] place-items-center rounded-[7px] bg-arena-primary/[0.13]">
-                          <Zap
-                            size={13}
-                            className="text-arena-primary"
-                            strokeWidth={2}
-                          />
-                        </span>
-                        <span className="jb-kicker text-arena-primary">
-                          {t("hero.nextMatch")}
-                        </span>
-                        <span
-                          className="size-[5px] rounded-full bg-arena-primary"
-                          style={{ animation: "jb-pulse 2s infinite" }}
-                        />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {hasMultipleEvents && (
-                          <span className="rounded-lg border border-arena-border bg-arena-bg/35 px-2 py-[5px] text-[10px] font-bold text-arena-text-muted">
-                            {eventPosition}/{carouselEvents.length}
+          {/* ── Featured Next Match Hero Card ── */}
+          <section>
+            {eventsViewState.status === "error" ? (
+              <ArenaQueryError
+                title={t("cockpit.eventsErrorTitle")}
+                description={t("cockpit.eventsErrorDescription")}
+                retryLabel={t("cockpit.retry")}
+                onRetry={eventsState.refetch}
+                isRetrying={eventsState.isFetching}
+              />
+            ) : viewModel.showMetrics && activeEvent ? (
+              <div className="jb-hero-card jb-hero-card--live relative overflow-hidden p-5 sm:p-6">
+                <div className="mb-3 flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="grid size-7 place-items-center rounded-lg bg-arena-primary/15 text-arena-primary">
+                      <Zap size={14} strokeWidth={2.3} />
+                    </span>
+                    <span className="jb-kicker text-arena-primary">
+                      {t("hero.nextMatch")}
+                    </span>
+                    <span
+                      className="size-1.5 rounded-full bg-arena-primary"
+                      style={{ animation: "jb-pulse 2s infinite" }}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {hasMultipleEvents && (
+                      <span className="jb-stat-value rounded-lg border border-arena-border bg-arena-bg/50 px-2.5 py-1 text-[11px] text-arena-text-sec">
+                        {eventPosition}/{carouselEvents.length}
+                      </span>
+                    )}
+                    <EventStatusBadge status={activeEvent.status} />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  {hasMultipleEvents && (
+                    <button
+                      aria-label={t("hero.prevEvent")}
+                      className="press grid size-10 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
+                      onClick={() => goToEvent(-1)}
+                      type="button"
+                    >
+                      <ChevronLeft size={18} strokeWidth={2.5} />
+                    </button>
+                  )}
+
+                  <Link
+                    className="min-w-0 flex-1 text-inherit no-underline"
+                    href={`/arena/events/${activeEvent.id}`}
+                  >
+                    <h2 className="jb-font-esports mb-3 truncate text-xl font-black italic tracking-tight text-arena-text md:text-2xl">
+                      {activeEvent.title}
+                    </h2>
+
+                    <div className="flex flex-wrap gap-x-5 gap-y-2">
+                      {[
+                        { Icon: Calendar, label: activeEvent.date },
+                        { Icon: Clock, label: activeEvent.time },
+                        { Icon: MapPin, label: activeEvent.location },
+                      ].map(({ Icon, label }) => (
+                        <span className="flex items-center gap-1.5" key={label}>
+                          <Icon size={13} className="text-arena-primary/80" />
+                          <span className="text-xs font-semibold text-arena-text-sec">
+                            {label}
                           </span>
-                        )}
-                        <EventStatusBadge status={activeEvent.status} />
-                      </div>
+                        </span>
+                      ))}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {hasMultipleEvents && (
-                        <button
-                          aria-label={t("hero.prevEvent")}
-                          className="grid size-9 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/45 text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
-                          onClick={() => goToEvent(-1)}
-                          type="button"
-                        >
-                          <ChevronLeft size={17} strokeWidth={2.5} />
-                        </button>
-                      )}
-
-                      <Link
-                        className="min-w-0 flex-1 text-inherit no-underline"
-                        href={`/arena/events/${activeEvent.id}`}
-                      >
-                        <h2 className="mb-3 truncate text-base font-bold leading-tight text-arena-text md:text-xl">
-                          {activeEvent.title}
-                        </h2>
-
-                        <div className="flex flex-wrap gap-x-4 gap-y-2">
-                          {[
-                            { Icon: Calendar, label: activeEvent.date },
-                            { Icon: Clock, label: activeEvent.time },
-                            { Icon: MapPin, label: activeEvent.location },
-                          ].map(({ Icon, label }) => (
-                            <span
-                              className="flex items-center gap-1.5"
-                              key={label}
-                            >
-                              <Icon
-                                size={12}
-                                className="text-arena-text-muted"
-                              />
-                              <span className="text-xs text-arena-text-sec">
-                                {label}
-                              </span>
-                            </span>
-                          ))}
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between gap-3">
-                          <div className="flex -space-x-1">
-                            {eventConfirmed.slice(0, 5).map(p => (
-                              <JbAvatar
-                                className="ring-2 ring-[#1B2430]"
-                                id={p.id}
-                                key={p.id}
-                                name={p.name}
-                                size={28}
-                              />
-                            ))}
-                          </div>
-                          <span className="flex items-center gap-1 text-sm font-semibold text-arena-primary">
-                            {t("hero.view")}
-                            <ChevronRight size={14} />
-                          </span>
-                        </div>
-                      </Link>
-
-                      {hasMultipleEvents && (
-                        <button
-                          aria-label={t("hero.nextEvent")}
-                          className="grid size-9 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/45 text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
-                          onClick={() => goToEvent(1)}
-                          type="button"
-                        >
-                          <ChevronRight size={17} strokeWidth={2.5} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="jb-stat-grid">
-                    {(
-                      [
-                        {
-                          l: t("stats.confirmed"),
-                          v: eventAttendanceLoading
-                            ? "..."
-                            : eventConfirmed.length,
-                          cls: "text-arena-success",
-                        },
-                        {
-                          l: t("stats.reserves"),
-                          v: eventAttendanceLoading
-                            ? "..."
-                            : eventReserves.length,
-                          cls: "text-arena-warning",
-                        },
-                        {
-                          l: t("stats.pending"),
-                          v: eventAttendanceLoading
-                            ? "..."
-                            : eventPending.length,
-                          cls: "text-arena-text-muted",
-                        },
-                      ] as const
-                    ).map(s => (
-                      <div className="jb-card px-2 py-3 text-center" key={s.l}>
-                        <div className={`text-[22px] font-extrabold ${s.cls}`}>
-                          {s.v}
-                        </div>
-                        <div className="mt-0.5 text-[10px] font-semibold text-arena-text-muted">
-                          {s.l}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Link href="/timer" className="jb-action justify-center">
-                    <Timer size={14} />
-                    {t("cockpit.openTimer")}
-                  </Link>
-                </>
-              ) : (
-                <ArenaEmptyState
-                  icon={Calendar}
-                  title={
-                    canCreateEvent
-                      ? t("cockpit.noEventManagerTitle")
-                      : t("cockpit.noEventMemberTitle")
-                  }
-                  description={
-                    canCreateEvent
-                      ? t("cockpit.noEventManagerDescription")
-                      : t("cockpit.noEventMemberDescription")
-                  }
-                  action={
-                    cockpitActions && (
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        <CockpitActionButton
-                          action={cockpitActions.primary}
-                          onOpenSheet={setSheet}
-                          variant="primary"
-                        />
-                        {cockpitActions.secondary.map(secondaryAction => (
-                          <CockpitActionButton
-                            action={secondaryAction}
-                            key={secondaryAction.type}
-                            onOpenSheet={setSheet}
-                            variant="secondary"
+                    <div className="mt-5 flex items-center justify-between gap-3">
+                      <div className="flex -space-x-1.5">
+                        {eventConfirmed.slice(0, 6).map(p => (
+                          <JbAvatar
+                            className="ring-2 ring-arena-surface-el"
+                            id={p.id}
+                            key={p.id}
+                            name={p.name}
+                            size={30}
                           />
                         ))}
                       </div>
-                    )
-                  }
-                />
-              )}
-            </section>
+                      <span className="jb-font-esports inline-flex items-center gap-1 rounded-xl bg-arena-primary px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-bg shadow-[0_0_18px_rgba(124,255,79,0.22)]">
+                        {t("hero.view")}
+                        <ChevronRight size={14} strokeWidth={2.6} />
+                      </span>
+                    </div>
+                  </Link>
 
-            <aside className="jb-stack">
-              {/* This Week */}
-              {viewModel.showWeek && (
-                <section>
-                  <div className="jb-section-label flex items-center justify-between">
-                    <span>{t("sections.thisWeek")}</span>
-                    <Link
-                      href="/arena/events"
-                      className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-arena-info transition-colors hover:bg-arena-info/10"
+                  {hasMultipleEvents && (
+                    <button
+                      aria-label={t("hero.nextEvent")}
+                      className="press grid size-10 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
+                      onClick={() => goToEvent(1)}
+                      type="button"
                     >
-                      <Calendar size={13} />
-                      {t("sections.viewCalendar")}
-                    </Link>
-                  </div>
-                  <div className="jb-stack">
-                    {weekEvents.map(e => {
-                      const isGame = e.type === "match" || e.type === "partida";
-                      return (
-                        <Link
-                          className="jb-card jb-list-row"
-                          href={`/arena/events/${e.id}`}
-                          key={e.id}
-                        >
-                          <span
-                            className={`jb-icon-tile ${isGame ? "bg-arena-primary/[0.08]" : "bg-arena-info/[0.08]"}`}
-                          >
-                            {isGame ? (
-                              <Trophy
-                                size={20}
-                                className="text-arena-primary"
-                              />
-                            ) : (
-                              <Calendar size={20} className="text-arena-info" />
-                            )}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-semibold text-arena-text">
-                              {e.title}
-                            </span>
-                            <span className="mt-0.5 block text-[11px] text-arena-text-muted">
-                              {e.date} · {e.time}
-                            </span>
-                          </span>
-                          <EventStatusBadge status={e.status} />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
+                      <ChevronRight size={18} strokeWidth={2.5} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <ArenaEmptyState
+                icon={Calendar}
+                title={
+                  canCreateEvent
+                    ? t("cockpit.noEventManagerTitle")
+                    : t("cockpit.noEventMemberTitle")
+                }
+                description={
+                  canCreateEvent
+                    ? t("cockpit.noEventManagerDescription")
+                    : t("cockpit.noEventMemberDescription")
+                }
+                action={
+                  cockpitActions && (
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <CockpitActionButton
+                        action={cockpitActions.primary}
+                        onOpenSheet={setSheet}
+                        variant="primary"
+                      />
+                      {cockpitActions.secondary.map(secondaryAction => (
+                        <CockpitActionButton
+                          action={secondaryAction}
+                          key={secondaryAction.type}
+                          onOpenSheet={setSheet}
+                          variant="secondary"
+                        />
+                      ))}
+                    </div>
+                  )
+                }
+              />
+            )}
+          </section>
 
-              {/* Squad preview */}
-              <section>
-                <div className="jb-section-label">{t("sections.squad")}</div>
-                <div className="jb-stack">
+          {/* ── Middle Esports Statistics Strip (Image 1 6-tile row) ── */}
+          <section className="jb-card p-4 sm:p-5">
+            <div className="grid gap-4 lg:grid-cols-[200px_1fr] lg:items-center">
+              <div className="flex items-start gap-3 lg:flex-col lg:gap-2">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-arena-primary/30 bg-arena-primary/12 text-arena-primary">
+                  <Activity size={19} strokeWidth={2.2} />
+                </span>
+                <div>
+                  <h2 className="jb-font-esports text-[17px] font-extrabold italic leading-tight text-arena-text">
+                    {t("stats.sectionTitle")}
+                  </h2>
+                  <p className="mt-1 text-[12px] leading-relaxed text-arena-text-muted">
+                    {t("stats.sectionSub")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
+                <ArenaStatTile
+                  variant="emblem"
+                  jbIcon="callup"
+                  tone="primary"
+                  highlighted={Boolean(activeEvent && !eventAttendanceLoading)}
+                  value={
+                    !activeEvent
+                      ? "—"
+                      : eventAttendanceLoading
+                        ? "…"
+                        : eventConfirmed.length
+                  }
+                  label={t("stats.confirmed")}
+                />
+                <ArenaStatTile
+                  variant="emblem"
+                  jbIcon="waitlist"
+                  tone="warning"
+                  value={
+                    !activeEvent
+                      ? "—"
+                      : eventAttendanceLoading
+                        ? "…"
+                        : eventReserves.length
+                  }
+                  label={t("stats.reserves")}
+                />
+                <ArenaStatTile
+                  variant="emblem"
+                  jbIcon="stopwatch"
+                  tone="neutral"
+                  value={
+                    !activeEvent
+                      ? "—"
+                      : eventAttendanceLoading
+                        ? "…"
+                        : eventPending.length
+                  }
+                  label={t("stats.pending")}
+                />
+                <ArenaStatTile
+                  variant="emblem"
+                  jbIcon="squad"
+                  tone="info"
+                  value={squad.length}
+                  label={t("stats.squad")}
+                />
+                <ArenaStatTile
+                  variant="emblem"
+                  jbIcon="armband"
+                  tone="success"
+                  value={verifiedSquadCount}
+                  label={t("stats.verified")}
+                />
+                <ArenaStatTile
+                  variant="emblem"
+                  jbIcon="pitch"
+                  tone="highlight"
+                  value={carouselEvents.length}
+                  label={t("stats.upcoming")}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* ── Lower Tabbed Deck (Image 1 Player Cards + Schedule + Explore) ── */}
+          <section className="jb-esports-panel">
+            <div
+              role="tablist"
+              aria-label={t("kicker")}
+              className="flex items-center justify-center gap-2 overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none"
+            >
+              {(
+                [
+                  { id: "squad", label: t("tabs.squad") },
+                  { id: "week", label: t("tabs.week") },
+                  { id: "discover", label: t("tabs.discover") },
+                ] as const
+              ).map(tab => {
+                const active = deckTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    id={`dashboard-tab-${tab.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-controls="dashboard-deck-panel"
+                    data-active={active}
+                    onClick={() => setDeckTab(tab.id)}
+                    className={cn(
+                      "jb-tab-underline px-5 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
+                      active
+                        ? "text-arena-text"
+                        : "text-arena-text-muted hover:text-arena-text-sec",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              id="dashboard-deck-panel"
+              role="tabpanel"
+              aria-labelledby={`dashboard-tab-${deckTab}`}
+              className="p-4 sm:p-6"
+            >
+              {deckTab === "squad" && (
+                <div className="space-y-4">
                   {squadViewState.status === "error" ? (
                     <ArenaQueryError
                       title={t("cockpit.squadErrorTitle")}
@@ -619,117 +646,176 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                       isRetrying={squadState.isFetching}
                     />
                   ) : squad.length > 0 ? (
-                    squad
-                      .slice(0, 5)
-                      .map(p => (
-                        <PlayerRow
-                          key={p.id}
-                          {...p}
-                          href={`/arena/squads/player/${p.id}`}
-                        />
-                      ))
+                    <>
+                      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
+                        {squad.slice(0, 8).map((player, index) => (
+                          <ArenaPlayerCard
+                            key={player.id}
+                            player={player}
+                            index={index}
+                          />
+                        ))}
+                      </div>
+                      <div className="flex justify-center pt-2">
+                        <Link
+                          className="press jb-action px-6"
+                          href="/arena/squads"
+                        >
+                          {t("sections.viewFullSquad")}
+                          <ChevronRight size={15} />
+                        </Link>
+                      </div>
+                    </>
                   ) : (
-                    <div className="jb-card px-4 py-6 text-center text-sm text-arena-text-muted">
+                    <div className="jb-card px-4 py-10 text-center text-sm text-arena-text-muted">
                       {t("sections.noSquad")}
                     </div>
                   )}
+                </div>
+              )}
 
-                  <Link className="jb-action" href="/arena/squads">
-                    {t("sections.viewFullSquad")}
-                    <ChevronRight size={14} />
+              {deckTab === "week" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="jb-kicker">{t("sections.thisWeek")}</span>
+                    <Link
+                      href="/arena/events"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-arena-info/30 bg-arena-info/10 px-3 py-1.5 text-xs font-bold text-arena-info transition-colors hover:bg-arena-info/20"
+                    >
+                      <Calendar size={13} />
+                      {t("sections.viewCalendar")}
+                    </Link>
+                  </div>
+
+                  {weekEvents.length > 0 ? (
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {weekEvents.map(e => {
+                        const isGame =
+                          e.type === "match" || e.type === "partida";
+                        return (
+                          <Link
+                            key={e.id}
+                            href={`/arena/events/${e.id}`}
+                            className={cn(
+                              "press jb-tier-card flex flex-col justify-between gap-4 p-4",
+                              isGame ? "jb-tier-primary" : "jb-tier-info",
+                            )}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={cn(
+                                  "flex size-10 items-center justify-center rounded-xl border",
+                                  isGame
+                                    ? "border-arena-primary/35 bg-arena-primary/12 text-arena-primary"
+                                    : "border-arena-info/35 bg-arena-info/12 text-arena-info",
+                                )}
+                              >
+                                <JbIcon
+                                  name={isGame ? "ball" : "tactics"}
+                                  size={20}
+                                />
+                              </span>
+                              <EventStatusBadge status={e.status} />
+                            </div>
+                            <div>
+                              <h3 className="jb-font-esports truncate text-[16px] font-extrabold italic text-arena-text">
+                                {e.title}
+                              </h3>
+                              <p className="mt-1 text-xs font-medium text-arena-text-muted">
+                                {e.date} · {e.time}
+                              </p>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="jb-card px-4 py-10 text-center text-sm text-arena-text-muted">
+                      {t("sections.noWeekEvents")}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {deckTab === "discover" && (
+                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                  {FEATURES.clubCalendar && (
+                    <Link
+                      href="/arena/club"
+                      className="press jb-tier-card jb-tier-primary flex flex-col justify-between gap-4 p-4"
+                    >
+                      <span className="flex size-11 items-center justify-center rounded-xl border border-arena-primary/35 bg-arena-primary/12 text-arena-primary">
+                        <Flag size={20} strokeWidth={1.9} />
+                      </span>
+                      <div>
+                        <div className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+                          {t("sections.club")}
+                        </div>
+                        <div className="mt-0.5 text-xs text-arena-text-muted">
+                          {t("sections.clubSub")}
+                        </div>
+                      </div>
+                    </Link>
+                  )}
+
+                  {FEATURES.rankings && (
+                    <Link
+                      href="/arena/rankings"
+                      className="press jb-tier-card jb-tier-highlight flex flex-col justify-between gap-4 p-4"
+                    >
+                      <span className="flex size-11 items-center justify-center rounded-xl border border-arena-highlight/35 bg-arena-highlight/12 text-arena-highlight">
+                        <Trophy size={20} strokeWidth={1.9} />
+                      </span>
+                      <div>
+                        <div className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+                          {t("sections.rankings")}
+                        </div>
+                        <div className="mt-0.5 text-xs text-arena-text-muted">
+                          {t("sections.rankingsSub")}
+                        </div>
+                      </div>
+                    </Link>
+                  )}
+
+                  {FEATURES.seasonHistory && (
+                    <Link
+                      href="/arena/historical"
+                      className="press jb-tier-card jb-tier-info flex flex-col justify-between gap-4 p-4"
+                    >
+                      <span className="flex size-11 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
+                        <History size={20} strokeWidth={1.9} />
+                      </span>
+                      <div>
+                        <div className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+                          {t("sections.historical")}
+                        </div>
+                        <div className="mt-0.5 text-xs text-arena-text-muted">
+                          {t("sections.historicalSub")}
+                        </div>
+                      </div>
+                    </Link>
+                  )}
+
+                  <Link
+                    href="/arena/simulator"
+                    className="press jb-tier-card jb-tier-success flex flex-col justify-between gap-4 p-4"
+                  >
+                    <span className="flex size-11 items-center justify-center rounded-xl border border-arena-success/35 bg-arena-success/12 text-arena-success">
+                      <ScanLine size={20} strokeWidth={1.9} />
+                    </span>
+                    <div>
+                      <div className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+                        {tNav("simulator")}
+                      </div>
+                      <div className="mt-0.5 text-xs text-arena-text-muted">
+                        {t("sections.simulatorSub")}
+                      </div>
+                    </div>
                   </Link>
                 </div>
-              </section>
-
-              {/* Club: competitive calendar (ADR 0004) */}
-              {FEATURES.clubCalendar && (
-                <section>
-                  <div className="jb-section-label">{t("sections.club")}</div>
-                  <Link
-                    href="/arena/club"
-                    className="btn-press jb-card jb-list-row transition-[transform,border-color,background-color] duration-150 hover:border-arena-primary/45 hover:bg-arena-surface-el active:scale-[0.97]"
-                  >
-                    <span className="jb-icon-tile border border-arena-primary/30 bg-arena-primary/[0.08]">
-                      <Flag
-                        size={20}
-                        strokeWidth={1.7}
-                        className="text-arena-primary"
-                        aria-hidden="true"
-                      />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-arena-text">
-                        {t("sections.club")}
-                      </span>
-                      <span className="mt-0.5 block text-[11px] text-arena-text-muted">
-                        {t("sections.clubSub")}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      size={16}
-                      className="text-arena-text-muted"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </section>
               )}
-
-              {/* Discover cards */}
-              {viewModel.showDiscover && (
-                <section>
-                  <div className="jb-section-label">
-                    {t("sections.discover")}
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {FEATURES.rankings && (
-                      <Link
-                        href="/arena/rankings"
-                        className="flex flex-col gap-2 rounded-[14px] border border-arena-border bg-arena-surface p-3.5 transition-all duration-150 hover:border-arena-primary/35 hover:bg-arena-surface-el active:scale-[0.97]"
-                      >
-                        <div className="flex size-9 items-center justify-center rounded-[11px] bg-arena-highlight/15 border border-arena-highlight/30">
-                          <Trophy
-                            size={18}
-                            className="text-arena-highlight"
-                            strokeWidth={1.7}
-                          />
-                        </div>
-                        <div>
-                          <div className="text-[13px] font-bold text-arena-text">
-                            {t("sections.rankings")}
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-arena-text-muted">
-                            {t("sections.rankingsSub")}
-                          </div>
-                        </div>
-                      </Link>
-                    )}
-                    {FEATURES.seasonHistory && (
-                      <Link
-                        href="/arena/historical"
-                        className="flex flex-col gap-2 rounded-[14px] border border-arena-border bg-arena-surface p-3.5 transition-all duration-150 hover:border-arena-primary/35 hover:bg-arena-surface-el active:scale-[0.97]"
-                      >
-                        <div className="flex size-9 items-center justify-center rounded-[11px] bg-arena-info/15 border border-arena-info/30">
-                          <History
-                            size={18}
-                            className="text-arena-info"
-                            strokeWidth={1.7}
-                          />
-                        </div>
-                        <div>
-                          <div className="text-[13px] font-bold text-arena-text">
-                            {t("sections.historical")}
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-arena-text-muted">
-                            {t("sections.historicalSub")}
-                          </div>
-                        </div>
-                      </Link>
-                    )}
-                  </div>
-                </section>
-              )}
-            </aside>
-          </div>
+            </div>
+          </section>
         </div>
       </motion.div>
     </>

@@ -133,6 +133,7 @@ export function ProofReviewSheet({
             name={payment.player.name}
             image={payment.player.image ?? null}
             size={42}
+            badge={payment.player.isVerified ? "verified" : null}
             className="shrink-0"
           />
           <div className="min-w-0 flex-1">
@@ -140,11 +141,6 @@ export function ProofReviewSheet({
               <span className="font-bold text-arena-text text-sm truncate">
                 {payment.player.name}
               </span>
-              {payment.player.isVerified && (
-                <div className="flex size-[14px] shrink-0 items-center justify-center rounded-full bg-arena-success text-arena-bg">
-                  <Check size={9} strokeWidth={3.5} />
-                </div>
-              )}
             </div>
             <p className="text-[11px] text-arena-text-sec truncate mt-0.5 leading-none">
               {payment.event.title} · {payment.amount}

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/arena/bottom-nav";
+import { DesktopTopBar } from "@/components/arena/desktop-top-bar";
 import DotGrid from "@/components/arena/dot-grid";
 import { MobileTopBar } from "@/components/arena/mobile-top-bar";
 import { PasskeyPromptGate } from "@/components/arena/passkey-prompt-gate";
@@ -11,7 +12,7 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
 import { getCachedSession } from "@/lib/get-session";
-import { getAccessibleTeamIds } from "@/lib/team-authz";
+import { listMyTeamSummaries } from "@/lib/team-summaries";
 
 export default async function ArenaLayout({
   children,
@@ -30,15 +31,15 @@ export default async function ArenaLayout({
   }
 
   const role: string | null = user?.role ?? null;
-  // Owner (even without a roster row), staff or athlete all count.
-  const [accessibleTeamIds, passkeyRecord] = await Promise.all([
-    getAccessibleTeamIds(user.id),
+  // Owner (even without a roster row), staff or athlete on active teams count.
+  const [accessibleTeams, passkeyRecord] = await Promise.all([
+    listMyTeamSummaries(user.id),
     db.query.passkey.findFirst({
       where: eq(schema.passkey.userId, user.id),
     }),
   ]);
 
-  const hasTeam = accessibleTeamIds.length > 0;
+  const hasTeam = accessibleTeams.length > 0;
   const hasPasskey = Boolean(passkeyRecord);
 
   const t = await getTranslations("passkeyPrompt");
@@ -84,8 +85,9 @@ export default async function ArenaLayout({
 
           <MobileTopBar />
 
-          <main className="jb-arena-shell relative min-w-0 flex-1 pt-16 md:pt-0">
-            {children}
+          <main className="jb-arena-shell relative flex min-w-0 flex-1 flex-col pt-16 md:pt-0">
+            <DesktopTopBar />
+            <div className="min-w-0 flex-1">{children}</div>
           </main>
 
           <BottomNav />

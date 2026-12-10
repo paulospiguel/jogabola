@@ -141,6 +141,7 @@ export function StaffMemberSheet({
               image={member.image}
               name={member.name}
               size={40}
+              badge={member.isOwner ? "owner" : member.title}
             />
             <div className="min-w-0">
               <p className="truncate text-[14px] font-semibold text-arena-text">

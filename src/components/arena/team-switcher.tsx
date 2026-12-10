@@ -115,16 +115,16 @@ function HeaderTeamSwitcher() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="press flex w-full items-center gap-1.5 rounded-lg border border-arena-border bg-arena-surface-el/40 px-2.5 py-1.5 text-[11px] font-bold text-arena-text transition-colors hover:border-arena-border hover:bg-arena-surface-el"
+            className="press flex h-9 w-full items-center gap-2 rounded-xl border border-arena-border bg-arena-surface px-3 text-[11px] font-bold text-arena-text transition-colors hover:border-arena-primary/35 hover:bg-arena-surface-el md:h-10 md:text-xs"
           >
             <Shield
-              className="size-3.5 text-arena-primary fill-arena-primary/10"
+              className="size-4 shrink-0 text-arena-primary fill-arena-primary/12"
               strokeWidth={2}
             />
-            <span className="max-w-[80px] xs:max-w-[110px] truncate">
+            <span className="max-w-[96px] flex-1 truncate text-left xs:max-w-[120px] md:max-w-[180px]">
               {activeTeam?.name ?? t("select")}
             </span>
-            <ChevronsUpDown className="size-3 text-arena-text-muted" />
+            <ChevronsUpDown className="size-3.5 shrink-0 text-arena-text-muted" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -218,11 +218,11 @@ function SidebarTeamSwitcher() {
   if (isLoading) {
     return (
       <SidebarMenu>
-        <SidebarMenuItem>
+        <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
           <div
             className={cn(
               "flex h-12 items-center gap-3 rounded-xl px-3",
-              collapsed && "h-10 justify-center px-0",
+              collapsed && "size-10 justify-center px-0",
             )}
           >
             <div className="size-8 shrink-0 animate-pulse rounded-lg bg-arena-surface-el" />
@@ -246,18 +246,13 @@ function SidebarTeamSwitcher() {
             className={cn(
               "flex h-12 w-full cursor-default items-center gap-3 rounded-xl border border-arena-border/30 bg-arena-surface-el/30 px-3 opacity-60 select-none",
               collapsed &&
-                "h-10 w-10 justify-center border-none bg-transparent p-0",
+                "size-10 justify-center gap-0 border-none bg-transparent p-0",
             )}
             title={t("lockedToTeam")}
             aria-disabled="true"
           >
-            <div
-              className={cn(
-                "flex shrink-0 items-center justify-center rounded-lg bg-arena-text-muted/10 text-arena-text-muted",
-                collapsed ? "size-7" : "size-8",
-              )}
-            >
-              <ListTree className={cn(collapsed ? "size-3.5" : "size-4")} />
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-text-muted/10 text-arena-text-muted">
+              <ListTree className="size-4" />
             </div>
             {!collapsed && (
               <>
@@ -291,13 +286,14 @@ function SidebarTeamSwitcher() {
             <SidebarMenuButton
               size="lg"
               onClick={() => setSheetOpen(true)}
+              tooltip={t("noTeam")}
               className={cn(
                 "h-12 rounded-xl border border-arena-primary/30 bg-arena-primary/5 transition-all hover:bg-arena-primary/10",
-                collapsed && "h-10 w-10 justify-center border-none p-0",
+                collapsed && "size-10! justify-center gap-0 border-none p-0!",
               )}
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-primary/15 text-arena-primary">
-                <ListTree className={cn(collapsed ? "size-3.5" : "size-4")} />
+                <ListTree className="size-4" />
               </div>
               {!collapsed && (
                 <div className="min-w-0 flex-1">
@@ -333,17 +329,12 @@ function SidebarTeamSwitcher() {
                   "hover:bg-arena-surface-el hover:border-arena-border",
                   "data-[state=open]:bg-arena-surface-el data-[state=open]:border-arena-primary/30",
                   collapsed &&
-                    "h-10 w-10 justify-center border-none bg-transparent p-0",
+                    "size-10! justify-center gap-0 border-none bg-transparent p-0!",
                 )}
                 tooltip={activeTeam?.name ?? t("select")}
               >
-                <div
-                  className={cn(
-                    "flex shrink-0 items-center justify-center rounded-lg bg-arena-primary/15 text-arena-primary",
-                    collapsed ? "size-7" : "size-8",
-                  )}
-                >
-                  <ListTree className={cn(collapsed ? "size-3.5" : "size-4")} />
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-primary/15 text-arena-primary">
+                  <ListTree className="size-4" />
                 </div>
 
                 {!collapsed && (

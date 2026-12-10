@@ -1,12 +1,12 @@
 "use client";
 
 import { Check, Clock, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { cn } from "@/lib/utils";
 
-function shortDate(raw: string | Date) {
-  return new Date(raw).toLocaleDateString("pt-PT", {
+function shortDate(raw: string | Date, locale: string) {
+  return new Date(raw).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
   });
@@ -19,6 +19,7 @@ interface AthleteHistoryRowProps {
 
 export function AthleteHistoryRow({ item, index }: AthleteHistoryRowProps) {
   const t = useTranslations("arenaAthleteProfile");
+  const locale = useLocale();
 
   const statusMap: Record<
     string,
@@ -57,7 +58,7 @@ export function AthleteHistoryRow({ item, index }: AthleteHistoryRowProps) {
           {item.title}
         </span>
         <span className="mt-0.5 block text-[11px] font-medium text-arena-text-muted">
-          {shortDate(item.startsAt)}
+          {shortDate(item.startsAt, locale)}
         </span>
       </div>
       <span

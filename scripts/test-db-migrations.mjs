@@ -261,9 +261,9 @@ async function assertClubCalendarConstraints(sql) {
       ('club-b-captain', 'Capitão B', 'club-b-captain@example.test')
   `;
   const [clubA] =
-    await sql`INSERT INTO clubs (name, created_by) VALUES ('Clube A', 'club-a-captain') RETURNING id`;
+    await sql`INSERT INTO clubs (name, owner_id, created_by) VALUES ('Clube A', 'club-a-captain', 'club-a-captain') RETURNING id`;
   const [clubB] =
-    await sql`INSERT INTO clubs (name, created_by) VALUES ('Clube B', 'club-b-captain') RETURNING id`;
+    await sql`INSERT INTO clubs (name, owner_id, created_by) VALUES ('Clube B', 'club-b-captain', 'club-b-captain') RETURNING id`;
   await sql`
     INSERT INTO club_members (club_id, user_id, role) VALUES
       (${clubA.id}, 'club-a-captain', 'admin'),
@@ -426,18 +426,24 @@ async function assertClubCalendarConstraints(sql) {
   assert.equal(keptFixture, 1);
   await link(sql, linked, sessionA2.id);
 
-  // Deleting the captain's account removes their teams and fixtures and
-  // keeps the club, its seasons, opponents and other teams' fixtures.
+  // ADR 0007: deleting a user who still owns active teams or clubs is
+  // rejected (ON DELETE RESTRICT). Once archived and owner_id released, history
+  // remains intact after deleting the account.
+  await assert.rejects(sql`DELETE FROM "user" WHERE id = 'club-a-captain'`, {
+    code: "23503",
+  });
+  await sql`UPDATE teams SET archived_at = now(), owner_id = NULL WHERE id IN (${teamA.id}, ${freeTeam.id})`;
+  await sql`UPDATE clubs SET archived_at = now(), owner_id = NULL WHERE id = ${clubA.id}`;
   await sql`DELETE FROM "user" WHERE id = 'club-a-captain'`;
   const [{ count: captainTeams }] =
     await sql`SELECT count(*)::int FROM teams WHERE id IN (${teamA.id}, ${freeTeam.id})`;
-  assert.equal(captainTeams, 0);
+  assert.equal(captainTeams, 2);
   const [{ count: captainFixtures }] =
     await sql`SELECT count(*)::int FROM fixtures WHERE team_id = ${teamA.id}`;
-  assert.equal(captainFixtures, 0);
+  assert.equal(captainFixtures, 2);
   const [{ count: captainLinks }] =
     await sql`SELECT count(*)::int FROM fixture_match_sessions WHERE team_id = ${teamA.id}`;
-  assert.equal(captainLinks, 0);
+  assert.equal(captainLinks, 1);
   const [kept] = await sql`
     SELECT
       (SELECT count(*)::int FROM clubs WHERE id = ${clubA.id}) AS clubs,
@@ -504,6 +510,8 @@ try {
     "team_staff",
     "team_staff_events",
     "team_ownership_transfers",
+    "club_ownership_transfers",
+    "club_audit_events",
   ]) {
     assert.ok(
       canonical.columns.some(column => column.table_name === table),
