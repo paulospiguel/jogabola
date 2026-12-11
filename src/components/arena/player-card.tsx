@@ -378,7 +378,7 @@ export function ArenaPlayerCard<
                 <NationalityFlag
                   nationality={player.nationality}
                   size={20}
-                  className="pointer-events-none absolute -bottom-0.5 -left-0.5 z-10 ring-2 ring-arena-bg"
+                  className="pointer-events-none absolute -bottom-1 -left-1 z-10 shadow-none ring-0"
                 />
               </div>
             </div>
