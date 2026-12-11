@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Hourglass, Mail, ShieldCheck, Star } from "lucide-react";
+import { Crown, Hourglass, Mail, ShieldCheck, Star } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbIcon, type JbIconName } from "@/components/icons/jb/jb-icon";
@@ -26,6 +26,7 @@ export interface ArenaPlayerCardData {
   isVerified?: boolean | null;
   nationality?: string | null;
   image?: string | null;
+  isTeamOwner?: boolean;
   staffTitle?: StaffTitle | null;
   games?: number | null;
   goals?: number | null;
@@ -75,11 +76,19 @@ const POSITION_META: Record<
   },
 };
 
-function resolvePlayerTier(player: ArenaPlayerCardData): string {
+/** Team owner and staff members who also play on the squad wear the gold frame. */
+export function isGoldLeadershipCard(player: ArenaPlayerCardData): boolean {
+  return Boolean(
+    player.isTeamOwner || player.role === "owner" || player.staffTitle != null,
+  );
+}
+
+export function resolvePlayerTier(player: ArenaPlayerCardData): string {
+  if (isGoldLeadershipCard(player)) return "jb-tier-highlight";
   if (player.position && POSITION_META[player.position]) {
     return POSITION_META[player.position].tier;
   }
-  if (player.highlight || player.role === "owner") return "jb-tier-highlight";
+  if (player.highlight) return "jb-tier-highlight";
   if (player.status === ATTENDANCE_STATUS.CONFIRMED) return "jb-tier-primary";
   if (player.status === ATTENDANCE_STATUS.RESERVE) return "jb-tier-warning";
   if (
@@ -227,6 +236,8 @@ export function ArenaPlayerCard<
   const tBadges = useTranslations("arenaBadges");
   const tCommon = useTranslations("common");
 
+  const isOwner = Boolean(player.isTeamOwner || player.role === "owner");
+  const isGoldCard = isGoldLeadershipCard(player);
   const tierClass = resolvePlayerTier(player);
   const posMeta = player.position ? POSITION_META[player.position] : null;
   const statusPill = resolveStatusPill(player.status);
@@ -236,6 +247,11 @@ export function ArenaPlayerCard<
     player.position && tCommon.has(`positions.${player.position}`)
       ? tCommon(`positions.${player.position}`)
       : player.position;
+  const leadershipBadgeLabel = isOwner
+    ? tStaff("owner")
+    : player.staffTitle
+      ? tStaff(`titles.${player.staffTitle}`)
+      : null;
   const isTopPick = player.highlight || (ovrValue != null && ovrValue >= 8);
 
   const skillKeys =
@@ -305,6 +321,7 @@ export function ArenaPlayerCard<
       className={cn(
         "jb-player-banner-wrap group mx-auto w-full max-w-[260px]",
         tierClass,
+        isGoldCard && "jb-player-banner-gold",
         className,
       )}
     >
@@ -425,17 +442,24 @@ export function ArenaPlayerCard<
                   <span className="truncate">{positionLabel}</span>
                 </span>
               )}
-              {player.staffTitle && (
-                <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border border-arena-info/35 bg-arena-info/14 px-2 py-0.5 text-[9.5px] leading-tight font-extrabold tracking-wider text-arena-info uppercase">
-                  <ShieldCheck
-                    size={11}
-                    strokeWidth={2.3}
-                    className="shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">
-                    {tStaff(`titles.${player.staffTitle}`)}
-                  </span>
+              {leadershipBadgeLabel && (
+                <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border border-arena-highlight/45 bg-arena-highlight/15 px-2 py-0.5 text-[9.5px] leading-tight font-extrabold tracking-wider text-arena-highlight uppercase">
+                  {isOwner ? (
+                    <Crown
+                      size={11}
+                      strokeWidth={2.3}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ShieldCheck
+                      size={11}
+                      strokeWidth={2.3}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="truncate">{leadershipBadgeLabel}</span>
                 </span>
               )}
               {!player.isVerified && (

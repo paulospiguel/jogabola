@@ -226,7 +226,8 @@
       "front": "Frente",
       "side": "Perfil",
       "back": "Costas",
-      "unavailable": "O teu dispositivo não suporta o visualizador 3D."
+      "unavailable": "O teu dispositivo não suporta o visualizador 3D.",
+      "customize": "Personalizar"
     },
     "identity": {
       "memberSince": "No plantel desde {date}",
@@ -5201,13 +5202,23 @@
     "skinLabel": "Tom de pele",
     "hairLabel": "Cabelo",
     "bodyLabel": "Corpo",
+    "muscleLabel": "Estrutura muscular",
+    "muscle": "Definição muscular",
     "kitLabel": "Equipamento",
     "kitShow": "Mostrar equipamento",
     "beard": "Barba",
     "height": "Altura",
     "belly": "Barriga (circunferência abdominal)",
     "bulk": "Corpulência geral",
+    "saved": "Avatar guardado no teu perfil.",
+    "saveError": "Não foi possível guardar o avatar. Tenta novamente.",
     "unsupported": "Este dispositivo não consegue mostrar o avatar 3D.",
+    "musclePresets": {
+      "slim": "Esguio",
+      "athletic": "Atlético",
+      "muscular": "Musculado",
+      "power": "Robusto"
+    },
     "gender": {
       "male": "Masculino",
       "female": "Feminino"
@@ -5248,6 +5259,16 @@
       "base3": "Base 3",
       "base4": "Base 4",
       "base5": "Base 5"
+    },
+    "zoom": {
+      "reset": "Repor zoom",
+      "resetAria": "Repor vista completa do avatar",
+      "zones": {
+        "head": "Rosto",
+        "torso": "Camisola",
+        "legs": "Calções e meias",
+        "boots": "Chuteiras"
+      }
     }
   }
 }

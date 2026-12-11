@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { playerRatings, players, teamMembers, teamStaff } from "@/db/schema";
+import {
+  playerRatings,
+  players,
+  teamMembers,
+  teamStaff,
+  teams,
+} from "@/db/schema";
 
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -106,5 +112,59 @@ describe("getTeamSquad staff titles", () => {
     const result = await getTeamSquad({ teamId: 7 });
 
     expect(result.success && result.data[0].staffTitle).toBe("other");
+  });
+
+  it("marks only the registered team owner with isTeamOwner", async () => {
+    mocks.rowsByTable.set(teams, [{ ownerId: "owner-user" }]);
+    mocks.rowsByTable.set(teamMembers, [
+      member("owner-user"),
+      member("athlete"),
+    ]);
+    mocks.rowsByTable.set(players, [
+      { ...member("guest-1"), isVerified: false },
+    ]);
+    mocks.rowsByTable.set(playerRatings, []);
+    mocks.rowsByTable.set(teamStaff, []);
+
+    const result = await getTeamSquad({ teamId: 7 });
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    const byId = new Map(result.data.map(row => [row.id, row.isTeamOwner]));
+    expect(byId.get("owner-user")).toBe(true);
+    expect(byId.get("athlete")).toBe(false);
+    expect(byId.get("guest-1")).toBe(false);
+  });
+
+  it("orders owner first, then staff, then registered players, then invited guests", async () => {
+    mocks.rowsByTable.set(teams, [{ ownerId: "z-owner" }]);
+    mocks.rowsByTable.set(teamMembers, [
+      { ...member("b-athlete"), name: "Bruno" },
+      { ...member("m-staff"), name: "Miguel" },
+      { ...member("a-athlete"), name: "André" },
+      { ...member("z-owner"), name: "Zé" },
+      { ...member("c-staff"), name: "Carlos" },
+    ]);
+    mocks.rowsByTable.set(players, [
+      { ...member("guest-1"), name: "Diogo", isVerified: false },
+    ]);
+    mocks.rowsByTable.set(playerRatings, []);
+    mocks.rowsByTable.set(teamStaff, [
+      { userId: "m-staff", title: "director" },
+      { userId: "c-staff", title: "coach" },
+    ]);
+
+    const result = await getTeamSquad({ teamId: 7 });
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.map(row => row.id)).toEqual([
+      "z-owner",
+      "c-staff",
+      "m-staff",
+      "a-athlete",
+      "b-athlete",
+      "guest-1",
+    ]);
   });
 });

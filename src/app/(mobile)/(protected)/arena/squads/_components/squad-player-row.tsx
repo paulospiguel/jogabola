@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { type BadgeStatus, JbBadge } from "@/components/arena/badge";
+import { isGoldLeadershipCard } from "@/components/arena/player-card";
 import {
   PendingVerificationBadge,
   StaffBadge,
@@ -11,6 +12,7 @@ import {
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { SquadPlayer } from "@/hooks/use-squad";
 import { athleteProfileHref } from "@/lib/athlete-slug";
+import { cn } from "@/lib/utils";
 
 interface SquadPlayerRowProps {
   player: SquadPlayer;
@@ -31,6 +33,13 @@ export function SquadPlayerRow({
   const t = useTranslations("arenaSquad");
   const tStaff = useTranslations("teamStaff");
   const statusKey = getBadgeStatus(player.status);
+  const isOwner = Boolean(player.isTeamOwner || player.role === "owner");
+  const isGoldCard = isGoldLeadershipCard(player);
+  const leadershipLabel = isOwner
+    ? tStaff("owner")
+    : player.staffTitle
+      ? tStaff(`titles.${player.staffTitle}`)
+      : null;
 
   return (
     <motion.div
@@ -41,7 +50,12 @@ export function SquadPlayerRow({
         delay: reduceMotion ? 0 : index * 0.025,
         ease: [0.4, 0, 0.2, 1],
       }}
-      className="relative flex items-center gap-2 rounded-[14px] border border-arena-border bg-arena-surface px-3 py-3 transition-all duration-150 hover:border-arena-primary/35 hover:bg-arena-surface-el/70"
+      className={cn(
+        "relative flex items-center gap-2 rounded-[14px] border bg-arena-surface px-3 py-3 transition-all duration-150 hover:bg-arena-surface-el/70",
+        isGoldCard
+          ? "border-arena-highlight/75 shadow-[0_0_14px_-4px_color-mix(in_srgb,var(--color-arena-highlight)_40%,transparent)] hover:border-arena-highlight"
+          : "border-arena-border hover:border-arena-primary/35",
+      )}
     >
       <Link
         href={athleteProfileHref(player)}
@@ -72,11 +86,8 @@ export function SquadPlayerRow({
           </div>
 
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-            {player.staffTitle && (
-              <StaffBadge
-                label={tStaff(`titles.${player.staffTitle}`)}
-                srLabel={tStaff("badge")}
-              />
+            {leadershipLabel && (
+              <StaffBadge label={leadershipLabel} srLabel={tStaff("badge")} />
             )}
             {player.position && (
               <span className="rounded-[5px] border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-sec">

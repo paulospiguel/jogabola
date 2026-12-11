@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { sanitizeAvatarConfig } from "@/components/avatar3d/avatar-config";
 import { db } from "@/db/client";
 import { profile as profileTable, user } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
@@ -10,6 +11,7 @@ import { getPresignedUploadUrl, getR2PublicUrl } from "@/lib/s3";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import {
   requestAvatarUploadSchema,
+  saveAvatarConfigSchema,
   updateProfileSchema,
 } from "@/schemas/profile.schema";
 
@@ -133,6 +135,57 @@ export const updateUserProfile = withAuthAction(
         classifyErrorSafely(error),
       );
       return { success: false, error: { code: "PROFILE_UPDATE_FAILED" } };
+    }
+  },
+);
+
+export const saveUserAvatarConfig = withAuthAction(
+  saveAvatarConfigSchema,
+  async (authUser, data) => {
+    const sanitized = sanitizeAvatarConfig(data);
+    if (!sanitized) {
+      return { success: false, error: { code: "INVALID_AVATAR_CONFIG" } };
+    }
+
+    try {
+      const [currentUser] = await db
+        .select({ name: user.name, role: user.role })
+        .from(user)
+        .where(eq(user.id, authUser.id))
+        .limit(1);
+
+      if (!currentUser) {
+        return { success: false, error: { code: "PROFILE_NOT_FOUND" } };
+      }
+
+      const patch = { avatarConfig: sanitized };
+
+      await db
+        .insert(profileTable)
+        .values({
+          userId: authUser.id,
+          role: currentUser.role ?? "athlete",
+          name: currentUser.name,
+          completed: true,
+          customFields: patch,
+        })
+        .onConflictDoUpdate({
+          target: profileTable.userId,
+          set: {
+            customFields: sql`coalesce(${profileTable.customFields}, '{}'::jsonb) || ${JSON.stringify(patch)}::jsonb`,
+          },
+        });
+
+      revalidatePath("/arena/profile");
+      revalidatePath("/arena/squads");
+
+      return { success: true, data: sanitized };
+    } catch (error) {
+      console.error(
+        "profile:saveUserAvatarConfig failed",
+        classifyErrorSafely(error),
+      );
+      return { success: false, error: { code: "AVATAR_SAVE_FAILED" } };
     }
   },
 );

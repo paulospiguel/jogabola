@@ -3,6 +3,7 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { AvatarConfig } from "@/components/avatar3d/avatar-config";
 import { db } from "@/db/client";
 import {
   playerRatings,
@@ -61,8 +62,10 @@ export interface SquadMember {
   skills: PlayerSkillSnapshot | null;
 }
 
-/** Roster row as listed in the Plantel, with the member's staff title. */
+/** Roster row as listed in the Plantel, with the member's team ownership and staff title. */
 export interface SquadListMember extends SquadMember {
+  /** Whether this registered athlete is also the team owner. */
+  isTeamOwner: boolean;
   /** Staff title when this registered athlete is also team staff. */
   staffTitle: StaffTitle | null;
 }
@@ -86,6 +89,7 @@ export interface AthleteProfile extends SquadMember {
   birthDate?: string | null;
   preferredFoot?: PreferredFoot | null;
   shirtNumber?: number | null;
+  avatarConfig?: AvatarConfig | null;
   /** Self-assessed skills (1–10); null until the athlete rates themselves. */
   skills: AthleteSkills | null;
 }
@@ -408,9 +412,13 @@ export const getTeamSquad = withAuthAction(
 
     const squad = [...registeredMembers, ...invitedPlayers];
 
-    // Auto-avaliação (overall + posição principal) e ficha personalizada dos membros registados.
+    // Auto-avaliação (overall + posição principal), dono da equipa e ficha personalizada dos membros registados.
     const memberIds = registeredMembers.map(m => m.id);
-    const [ratingRows, staffRows, profileRows] = await Promise.all([
+    const [teamRows, ratingRows, staffRows, profileRows] = await Promise.all([
+      db
+        .select({ ownerId: teams.ownerId })
+        .from(teams)
+        .where(eq(teams.id, teamId)),
       memberIds.length
         ? db
             .select({
@@ -444,6 +452,7 @@ export const getTeamSquad = withAuthAction(
           ).catch(() => [])
         : Promise.resolve([]),
     ]);
+    const teamOwnerId = teamRows[0]?.ownerId ?? null;
     const ratingMap = new Map(ratingRows.map(r => [r.userId, r]));
     const profileDetailsMap = new Map(
       profileRows.map(r => [
@@ -480,6 +489,10 @@ export const getTeamSquad = withAuthAction(
               goalkeeping: selfAssessment.goalkeeping,
             }
           : null,
+        isTeamOwner:
+          registeredIds.has(member.id) &&
+          teamOwnerId !== null &&
+          member.id === teamOwnerId,
         staffTitle: registeredIds.has(member.id)
           ? (staffTitleMap.get(member.id) ?? null)
           : null,
@@ -488,6 +501,19 @@ export const getTeamSquad = withAuthAction(
         rating: null,
         games: null,
       };
+    });
+
+    const tierFor = (entry: (typeof formattedSquad)[number]): number => {
+      if (entry.isTeamOwner) return 0;
+      if (entry.staffTitle !== null) return 1;
+      if (registeredIds.has(entry.id)) return 2;
+      return 3;
+    };
+
+    formattedSquad.sort((a, b) => {
+      const tierDiff = tierFor(a) - tierFor(b);
+      if (tierDiff !== 0) return tierDiff;
+      return a.name.localeCompare(b.name, "pt", { sensitivity: "base" });
     });
 
     return { success: true, data: formattedSquad as SquadListMember[] };
@@ -575,6 +601,7 @@ export const getAthleteProfile = withAuthAction(
           birthDate: details.birthDate ?? null,
           preferredFoot: details.preferredFoot ?? null,
           shirtNumber: details.shirtNumber ?? null,
+          avatarConfig: details.avatarConfig ?? null,
           isTeamOwner: targetAccess.isOwner,
           staffTitle: targetAccess.staff?.title ?? null,
           isVerified: true,

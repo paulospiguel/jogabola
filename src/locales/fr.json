@@ -226,7 +226,8 @@
       "front": "Face",
       "side": "Profil",
       "back": "Dos",
-      "unavailable": "Ton appareil ne prend pas en charge la vue 3D."
+      "unavailable": "Ton appareil ne prend pas en charge la vue 3D.",
+      "customize": "Personnaliser"
     },
     "identity": {
       "memberSince": "Dans l'effectif depuis {date}",
@@ -5201,13 +5202,23 @@
     "skinLabel": "Teint",
     "hairLabel": "Cheveux",
     "bodyLabel": "Corps",
+    "muscleLabel": "Structure musculaire",
+    "muscle": "Définition musculaire",
     "kitLabel": "Tenue",
     "kitShow": "Afficher la tenue",
     "beard": "Barbe",
     "height": "Taille",
     "belly": "Ventre (tour de taille)",
     "bulk": "Corpulence générale",
+    "saved": "Avatar enregistré sur ton profil.",
+    "saveError": "Impossible d'enregistrer ton avatar. Réessaie.",
     "unsupported": "Cet appareil ne peut pas afficher l'avatar 3D.",
+    "musclePresets": {
+      "slim": "Mince",
+      "athletic": "Athlétique",
+      "muscular": "Musclé",
+      "power": "Robuste"
+    },
     "gender": {
       "male": "Masculin",
       "female": "Féminin"
@@ -5248,6 +5259,16 @@
       "base3": "Base 3",
       "base4": "Base 4",
       "base5": "Base 5"
+    },
+    "zoom": {
+      "reset": "Réinitialiser",
+      "resetAria": "Réinitialiser la vue complète de l'avatar",
+      "zones": {
+        "head": "Visage",
+        "torso": "Maillot",
+        "legs": "Short et chaussettes",
+        "boots": "Chaussures"
+      }
     }
   }
 }

@@ -226,7 +226,8 @@
       "front": "Frente",
       "side": "Perfil",
       "back": "Espalda",
-      "unavailable": "Tu dispositivo no admite el visor 3D."
+      "unavailable": "Tu dispositivo no admite el visor 3D.",
+      "customize": "Personalizar"
     },
     "identity": {
       "memberSince": "En la plantilla desde {date}",
@@ -5201,13 +5202,23 @@
     "skinLabel": "Tono de piel",
     "hairLabel": "Pelo",
     "bodyLabel": "Cuerpo",
+    "muscleLabel": "Estructura muscular",
+    "muscle": "Definición muscular",
     "kitLabel": "Equipación",
     "kitShow": "Mostrar equipación",
     "beard": "Barba",
     "height": "Altura",
     "belly": "Barriga (circunferencia abdominal)",
     "bulk": "Corpulencia general",
+    "saved": "Avatar guardado en tu perfil.",
+    "saveError": "No se pudo guardar tu avatar. Inténtalo de nuevo.",
     "unsupported": "Este dispositivo no puede mostrar el avatar 3D.",
+    "musclePresets": {
+      "slim": "Delgado",
+      "athletic": "Atlético",
+      "muscular": "Musculoso",
+      "power": "Robusto"
+    },
     "gender": {
       "male": "Masculino",
       "female": "Femenino"
@@ -5248,6 +5259,16 @@
       "base3": "Base 3",
       "base4": "Base 4",
       "base5": "Base 5"
+    },
+    "zoom": {
+      "reset": "Restablecer",
+      "resetAria": "Restablecer vista completa del avatar",
+      "zones": {
+        "head": "Rostro",
+        "torso": "Camiseta",
+        "legs": "Pantalón y medias",
+        "boots": "Botas"
+      }
     }
   }
 }

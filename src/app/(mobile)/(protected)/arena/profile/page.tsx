@@ -112,6 +112,7 @@ export default async function ArenaProfilePage() {
             birthDate: details.birthDate ?? null,
             preferredFoot: details.preferredFoot ?? null,
             shirtNumber: details.shirtNumber ?? null,
+            avatarConfig: details.avatarConfig ?? null,
           }}
           realTeams={realTeams}
           passkeysCount={passkeysCount}

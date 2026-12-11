@@ -311,7 +311,7 @@ function HeroStats({
       />
       <ArenaStatTile
         variant="esports"
-        jbIcon="waitlist"
+        jbIcon="reserves"
         tone="warning"
         value={isLoading ? "…" : reserves.length}
         label={t("stats.reserves")}
