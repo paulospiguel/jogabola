@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { JbIcon, type JbIconName } from "@/components/icons/jb/jb-icon";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { athleteProfileHref } from "@/lib/athlete-slug";
+import { hasTeamHighlight } from "@/lib/attendance-sorting";
 import type { StaffTitle } from "@/lib/staff-permissions";
 import { cn } from "@/lib/utils";
 import type { PlayerSkillSnapshot } from "@/types/teams";
@@ -23,10 +24,12 @@ export interface ArenaPlayerCardData {
   rating?: number | null;
   selfRating?: number | null;
   highlight?: boolean;
+  isTeamOwner?: boolean;
+  isTeamStaff?: boolean;
+  isTeamMember?: boolean;
   isVerified?: boolean | null;
   nationality?: string | null;
   image?: string | null;
-  isTeamOwner?: boolean;
   staffTitle?: StaffTitle | null;
   games?: number | null;
   goals?: number | null;
@@ -76,19 +79,18 @@ const POSITION_META: Record<
   },
 };
 
-/** Team owner and staff members who also play on the squad wear the gold frame. */
+/** Only the team owner and staff wear the gold frame. */
 export function isGoldLeadershipCard(player: ArenaPlayerCardData): boolean {
-  return Boolean(
-    player.isTeamOwner || player.role === "owner" || player.staffTitle != null,
-  );
+  return hasTeamHighlight(player);
 }
 
 export function resolvePlayerTier(player: ArenaPlayerCardData): string {
-  if (isGoldLeadershipCard(player)) return "jb-tier-highlight";
+  if (isGoldLeadershipCard(player)) {
+    return "jb-tier-highlight";
+  }
   if (player.position && POSITION_META[player.position]) {
     return POSITION_META[player.position].tier;
   }
-  if (player.highlight) return "jb-tier-highlight";
   if (player.status === ATTENDANCE_STATUS.CONFIRMED) return "jb-tier-primary";
   if (player.status === ATTENDANCE_STATUS.RESERVE) return "jb-tier-warning";
   if (

@@ -50,9 +50,12 @@ const requiredColumns = [
   "match_sessions.recurrence_group_id",
   "passkey.aaguid",
   "player_ratings.overall",
+  "team_categories.slug",
+  "team_discovery_settings.team_id",
   "team_payment_settings.team_id",
   "teams.archived_at",
   "teams.club_id",
+  "teams.logo_url",
   "user.plan_tier",
 ];
 

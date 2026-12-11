@@ -11,6 +11,8 @@ export * from "./notifications";
 export * from "./payments";
 export * from "./player-profiles";
 export * from "./player-ratings";
+export * from "./team-categories";
+export * from "./team-discovery-settings";
 export * from "./team-ownership-transfers";
 export * from "./team-payment-settings";
 export * from "./team-staff";

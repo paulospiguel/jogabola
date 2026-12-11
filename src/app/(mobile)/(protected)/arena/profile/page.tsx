@@ -40,6 +40,7 @@ export default async function ArenaProfilePage() {
     name: m.name,
     slug: m.slug,
     location: m.location,
+    logoUrl: m.logoUrl ?? null,
     role: m.membershipRole,
     isAthlete: m.isAthlete,
     isOwnerOrStaff: m.canManage,

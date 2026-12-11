@@ -50,6 +50,7 @@ interface ProfileContainerProps {
     name: string;
     slug: string;
     location: string | null;
+    logoUrl: string | null;
     role: string;
     isAthlete: boolean;
     isOwnerOrStaff: boolean;

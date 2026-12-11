@@ -970,7 +970,8 @@
       "teamsLabel": "Mis equipos",
       "createNewTeam": "Crear nuevo equipo",
       "upgradePlan": "Mejorar plan",
-      "lockedToTeam": "Equipo del evento"
+      "lockedToTeam": "Equipo del evento",
+      "teamSettings": "Ajustes del equipo"
     },
     "teams": "Equipos",
     "staff": "Staff",
@@ -3143,7 +3144,8 @@
       "season": "temporada",
       "viewRound": "Ver Jornada",
       "events": "Eventos",
-      "openSquad": "Ver Plantilla"
+      "openSquad": "Ver Plantilla",
+      "teamSettingsAria": "Ajustes de {name}"
     },
     "menu": {
       "notifications": "Notificaciones",
@@ -3273,6 +3275,10 @@
       "notifications": {
         "description": "Gestiona cómo y cuándo quieres recibir avisos del equipo.",
         "title": "Notificaciones"
+      },
+      "teamSettings": {
+        "title": "Ajustes del equipo",
+        "description": "Logo, categorías y alcance de {team} para partidos y nuevos atletas."
       }
     }
   },
@@ -4962,7 +4968,8 @@
       "TEAM_NOT_FOUND": "Equipo no encontrado.",
       "FORBIDDEN": "No tienes permiso para realizar esta acción.",
       "VALIDATION_ERROR": "Revisa los datos enviados e inténtalo de nuevo.",
-      "UNAUTHORIZED": "Debes iniciar sesión."
+      "UNAUTHORIZED": "Debes iniciar sesión.",
+      "INVALID_CATEGORY": "Una o más categorías seleccionadas no son válidas."
     }
   },
   "clubLifecycle": {
@@ -5268,6 +5275,122 @@
         "torso": "Camiseta",
         "legs": "Pantalón y medias",
         "boots": "Botas"
+      }
+    }
+  },
+  "teamSettings": {
+    "header": {
+      "eyebrow": "Gestión del equipo",
+      "title": "Ajustes del equipo",
+      "description": "Configura el logotipo, las categorías y el alcance del equipo para partidos, competiciones y nuevos atletas."
+    },
+    "readOnlyNotice": "Solo el propietario del equipo puede cambiar estos ajustes. Puedes consultar la configuración actual.",
+    "actions": {
+      "save": "Guardar cambios",
+      "saveDiscovery": "Guardar alcance",
+      "discard": "Descartar"
+    },
+    "messages": {
+      "saved": "Ajustes del equipo guardados."
+    },
+    "errors": {
+      "generic": "No se pudieron guardar los ajustes. Inténtalo de nuevo.",
+      "FORBIDDEN": "Solo el propietario del equipo puede cambiar estos ajustes.",
+      "TEAM_NAME_ALREADY_EXISTS": "Ya existe un equipo con ese nombre.",
+      "INVALID_CATEGORY": "Una o más categorías seleccionadas no son válidas.",
+      "TEAM_NOT_FOUND": "Equipo no encontrado."
+    },
+    "logo": {
+      "title": "Logotipo del equipo",
+      "description": "Se muestra en el selector de equipos, el perfil y las búsquedas.",
+      "formatsHint": "PNG, JPG o WebP · Máximo 2 MB",
+      "uploadCta": "Añadir logo",
+      "changeCta": "Cambiar logo",
+      "removeCta": "Eliminar",
+      "uploadAria": "Subir logotipo del equipo",
+      "removeAria": "Eliminar logotipo del equipo",
+      "messages": {
+        "updated": "Logotipo del equipo actualizado.",
+        "removed": "Logotipo eliminado."
+      },
+      "errors": {
+        "invalidType": "Formato no compatible. Usa PNG, JPG o WebP.",
+        "tooLarge": "Archivo demasiado grande. Máximo 2 MB.",
+        "uploadFailed": "No se pudo subir el logotipo. Inténtalo de nuevo.",
+        "saveFailed": "No se pudo guardar el logotipo.",
+        "removeFailed": "No se pudo eliminar el logotipo."
+      }
+    },
+    "identity": {
+      "title": "Identidad y categorías",
+      "description": "Datos principales del equipo usados en su perfil y en las búsquedas.",
+      "locationHint": "Se usa como referencia para los radios de búsqueda.",
+      "categoriesHint": "Puedes seleccionar varias categorías o añadir nuevas.",
+      "fields": {
+        "name": "Nombre del equipo",
+        "slug": "Identificador",
+        "location": "Ubicación / Ciudad",
+        "homeGround": "Campo habitual",
+        "categories": "Escalón / Categoría",
+        "description": "Descripción"
+      },
+      "placeholders": {
+        "name": "Ej.: Amigos del Barrio FC",
+        "location": "Ej.: Madrid, Lisboa, Oporto...",
+        "homeGround": "Ej.: Polideportivo Municipal",
+        "description": "Cuenta un poco sobre el equipo, días de partido y nivel..."
+      }
+    },
+    "categories": {
+      "placeholder": "Seleccionar categorías...",
+      "selectedCount": "{count, plural, =1 {1 categoría seleccionada} other {# categorías seleccionadas}}",
+      "empty": "Todavía no hay categorías.",
+      "addPlaceholder": "Nueva categoría (ej.: Sub-23, Femenino)...",
+      "addAction": "Añadir",
+      "createError": "No se pudo añadir esta categoría.",
+      "removeAria": "Quitar {name}",
+      "defaults": {
+        "recreational": "Recreativo",
+        "amateur": "Amateur",
+        "veterans": "Veteranos"
+      }
+    },
+    "radius": {
+      "kmValue": "{km} km"
+    },
+    "discovery": {
+      "missingLocationWarning": "Define la ubicación del equipo para mejorar la precisión de los radios de búsqueda.",
+      "matches": {
+        "title": "Partidos y competiciones",
+        "description": "Controla si el equipo puede ser encontrado para concertar partidos y competir.",
+        "discoverableMatches": "Visible para concertar partidos",
+        "discoverableMatchesHelp": "Otros equipos pueden encontrar a tu equipo para organizar amistosos.",
+        "discoverableCompetitions": "Visible para competiciones",
+        "discoverableCompetitionsHelp": "Organizadores de torneos y ligas amateur pueden encontrar a tu equipo.",
+        "radiusLabel": "Radio de búsqueda para partidos y competiciones",
+        "radiusHelp": "Distancia máxima para encontrar o ser encontrado por otros equipos y competiciones.",
+        "interactionsTitle": "Invitaciones y solicitudes de partido",
+        "allowInvites": "Enviar invitaciones de partido",
+        "allowInvitesHelp": "Permite al equipo enviar invitaciones para partidos y competiciones.",
+        "acceptRequests": "Recibir solicitudes de partido",
+        "acceptRequestsHelp": "Permite recibir peticiones de partido de otros equipos de tu zona."
+      },
+      "athletes": {
+        "title": "Nuevos atletas",
+        "description": "Define cómo los atletas que buscan equipo pueden encontrar tu plantilla.",
+        "discoverableAthletes": "Visible para nuevos atletas",
+        "discoverableAthletesHelp": "Los atletas que buscan equipo para participar pueden encontrarte.",
+        "acceptRequests": "Recibir solicitudes de incorporación",
+        "acceptRequestsHelp": "Permite que nuevos atletas envíen solicitudes para unirse al equipo.",
+        "radiusLabel": "Radio de búsqueda para nuevos atletas",
+        "radiusHelp": "Distancia máxima para atletas que buscan equipos en tu zona."
+      },
+      "summary": {
+        "label": "Alcance actual",
+        "matchesActive": "Partidos hasta {km} km",
+        "matchesHidden": "Partidos ocultos",
+        "athletesActive": "Atletas hasta {km} km",
+        "athletesHidden": "Reclutamiento oculto"
       }
     }
   }

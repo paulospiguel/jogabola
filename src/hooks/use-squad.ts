@@ -27,6 +27,8 @@ export interface SquadPlayer {
   isTeamOwner?: boolean;
   /** Staff title when this athlete is also team staff. */
   staffTitle?: StaffTitle | null;
+  isTeamStaff?: boolean;
+  isTeamMember?: boolean;
 }
 
 export function useSquad() {

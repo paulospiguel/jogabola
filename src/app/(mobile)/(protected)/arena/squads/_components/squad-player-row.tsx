@@ -53,7 +53,7 @@ export function SquadPlayerRow({
       className={cn(
         "relative flex items-center gap-2 rounded-[14px] border bg-arena-surface px-3 py-3 transition-all duration-150 hover:bg-arena-surface-el/70",
         isGoldCard
-          ? "border-arena-highlight/75 shadow-[0_0_14px_-4px_color-mix(in_srgb,var(--color-arena-highlight)_40%,transparent)] hover:border-arena-highlight"
+          ? "border-arena-highlight/70 bg-arena-highlight/[0.04] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-arena-highlight)_40%,transparent)] hover:border-arena-highlight"
           : "border-arena-border hover:border-arena-primary/35",
       )}
     >

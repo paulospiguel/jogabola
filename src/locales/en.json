@@ -970,7 +970,8 @@
       "teamsLabel": "My Teams",
       "createNewTeam": "Create new team",
       "upgradePlan": "Upgrade plan",
-      "lockedToTeam": "Event team"
+      "lockedToTeam": "Event team",
+      "teamSettings": "Team settings"
     },
     "teams": "Teams",
     "staff": "Staff",
@@ -3143,7 +3144,8 @@
       "season": "season",
       "viewRound": "View Round",
       "events": "Events",
-      "openSquad": "View Squad"
+      "openSquad": "View Squad",
+      "teamSettingsAria": "{name} settings"
     },
     "menu": {
       "notifications": "Notifications",
@@ -3273,6 +3275,10 @@
       "notifications": {
         "description": "Manage how and when you want to receive team alerts.",
         "title": "Notifications"
+      },
+      "teamSettings": {
+        "title": "Team settings",
+        "description": "Logo, categories, and discovery reach for {team}."
       }
     }
   },
@@ -4962,7 +4968,8 @@
       "TEAM_NOT_FOUND": "Team not found.",
       "FORBIDDEN": "You do not have permission for this action.",
       "VALIDATION_ERROR": "Check the submitted fields and try again.",
-      "UNAUTHORIZED": "You must be signed in."
+      "UNAUTHORIZED": "You must be signed in.",
+      "INVALID_CATEGORY": "One or more selected categories are invalid."
     }
   },
   "clubLifecycle": {
@@ -5268,6 +5275,122 @@
         "torso": "Jersey",
         "legs": "Shorts & socks",
         "boots": "Boots"
+      }
+    }
+  },
+  "teamSettings": {
+    "header": {
+      "eyebrow": "Team management",
+      "title": "Team settings",
+      "description": "Configure your team logo, categories, and search reach for matches, competitions, and new athletes."
+    },
+    "readOnlyNotice": "Only the team owner can change these settings. You can review the current setup.",
+    "actions": {
+      "save": "Save changes",
+      "saveDiscovery": "Save reach",
+      "discard": "Discard"
+    },
+    "messages": {
+      "saved": "Team settings saved."
+    },
+    "errors": {
+      "generic": "Could not save team settings. Please try again.",
+      "FORBIDDEN": "Only the team owner can change these settings.",
+      "TEAM_NAME_ALREADY_EXISTS": "A team with this name already exists.",
+      "INVALID_CATEGORY": "One or more selected categories are invalid.",
+      "TEAM_NOT_FOUND": "Team not found."
+    },
+    "logo": {
+      "title": "Team logo",
+      "description": "Shown in the team switcher, profile, and discovery listings.",
+      "formatsHint": "PNG, JPG or WebP · Max 2 MB",
+      "uploadCta": "Add logo",
+      "changeCta": "Change logo",
+      "removeCta": "Remove",
+      "uploadAria": "Upload team logo",
+      "removeAria": "Remove team logo",
+      "messages": {
+        "updated": "Team logo updated.",
+        "removed": "Team logo removed."
+      },
+      "errors": {
+        "invalidType": "Unsupported format. Use PNG, JPG, or WebP.",
+        "tooLarge": "File is too large. Max 2 MB.",
+        "uploadFailed": "Could not upload the logo. Please try again.",
+        "saveFailed": "Could not save the logo.",
+        "removeFailed": "Could not remove the logo."
+      }
+    },
+    "identity": {
+      "title": "Identity and categories",
+      "description": "Core team details shown on the team profile and discovery listings.",
+      "locationHint": "Used as the reference area for discovery search radii.",
+      "categoriesHint": "You can select multiple categories or add new ones.",
+      "fields": {
+        "name": "Team name",
+        "slug": "Handle",
+        "location": "Location / City",
+        "homeGround": "Home ground",
+        "categories": "Division / Category",
+        "description": "Description"
+      },
+      "placeholders": {
+        "name": "E.g.: Neighborhood FC",
+        "location": "E.g.: Lisbon, Porto, Braga...",
+        "homeGround": "E.g.: Municipal Sports Complex",
+        "description": "Share a bit about the team, match days, and playing level..."
+      }
+    },
+    "categories": {
+      "placeholder": "Select divisions or categories...",
+      "selectedCount": "{count, plural, =1 {1 category selected} other {# categories selected}}",
+      "empty": "No categories available yet.",
+      "addPlaceholder": "New category (e.g. U-23, Women)...",
+      "addAction": "Add",
+      "createError": "Could not add this category.",
+      "removeAria": "Remove {name}",
+      "defaults": {
+        "recreational": "Recreational",
+        "amateur": "Amateur",
+        "veterans": "Veterans"
+      }
+    },
+    "radius": {
+      "kmValue": "{km} km"
+    },
+    "discovery": {
+      "missingLocationWarning": "Set your team location to improve search radius accuracy.",
+      "matches": {
+        "title": "Matches and competitions",
+        "description": "Control whether your team can be discovered to schedule matches and join competitions.",
+        "discoverableMatches": "Discoverable for match scheduling",
+        "discoverableMatchesHelp": "Other teams can find your team to arrange friendly matches.",
+        "discoverableCompetitions": "Discoverable for competitions",
+        "discoverableCompetitionsHelp": "Tournament and amateur league organizers can find your team.",
+        "radiusLabel": "Search radius for matches and competitions",
+        "radiusHelp": "Maximum distance to find or be found by other teams and competitions.",
+        "interactionsTitle": "Match invites and requests",
+        "allowInvites": "Send match invites",
+        "allowInvitesHelp": "Allow your team to send invites for matches and competitions.",
+        "acceptRequests": "Receive match requests",
+        "acceptRequestsHelp": "Allow other nearby teams to send you match scheduling requests."
+      },
+      "athletes": {
+        "title": "New athletes",
+        "description": "Control how athletes looking for a team can find and reach your squad.",
+        "discoverableAthletes": "Discoverable for new athletes",
+        "discoverableAthletesHelp": "Athletes searching for a team to join can find your team.",
+        "acceptRequests": "Receive join requests",
+        "acceptRequestsHelp": "Allow athletes to send requests to join your team.",
+        "radiusLabel": "Search radius for new athletes",
+        "radiusHelp": "Maximum distance for athletes looking for teams in your area."
+      },
+      "summary": {
+        "label": "Current reach",
+        "matchesActive": "Matches up to {km} km",
+        "matchesHidden": "Matches hidden",
+        "athletesActive": "Athletes up to {km} km",
+        "athletesHidden": "Recruitment hidden"
       }
     }
   }

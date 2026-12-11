@@ -14,7 +14,6 @@ import {
   Loader2,
   Lock,
   Save,
-  Shield,
   ShieldAlert,
   Trash2,
   Wallet,
@@ -31,9 +30,16 @@ import {
   updateTeamProfile,
 } from "@/actions/team-lifecycle.actions";
 import {
+  type TeamCategoryOption,
+  type TeamDiscoveryConfig,
+  updateTeamDiscoverySettings,
+} from "@/actions/team-settings.actions";
+import {
   getPendingTransfer,
   type PendingTransfer,
 } from "@/actions/team-transfer.actions";
+import { TeamBadge } from "@/components/arena/team-badge";
+import { TeamCategoryMultiSelect } from "@/components/arena/team-category-multi-select";
 import { TransferTeamSheet } from "@/components/arena/transfer-team-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +49,8 @@ import type { TeamLifecycleStatusDto } from "@/db/queries/team-lifecycle";
 import { useToast } from "@/hooks/use-toast-custom";
 import { type OwnerTransferData, teamNameMatches } from "@/lib/transfer-ui";
 import { cn } from "@/lib/utils";
+import { TeamDiscoverySection } from "./team-discovery-section";
+import { TeamLogoSection } from "./team-logo-section";
 
 interface ArchivedTeamEntry {
   id: number;
@@ -57,6 +65,9 @@ interface ArchivedTeamEntry {
 
 interface TeamProfileViewProps {
   initialStatus: TeamLifecycleStatusDto;
+  initialCategories: TeamCategoryOption[];
+  initialSelectedCategoryIds: number[];
+  initialDiscovery: TeamDiscoveryConfig;
   archivedTeams: ArchivedTeamEntry[];
   transfer: OwnerTransferData | null;
 }
@@ -87,10 +98,14 @@ function teamProfileErrorKey(code: string | undefined): string {
 
 export function TeamProfileView({
   initialStatus,
+  initialCategories,
+  initialSelectedCategoryIds,
+  initialDiscovery,
   archivedTeams,
   transfer,
 }: TeamProfileViewProps) {
   const t = useTranslations("teamProfile");
+  const tSettings = useTranslations("teamSettings");
   const tTransfer = useTranslations("teamTransfer");
   const format = useFormatter();
   const router = useRouter();
@@ -101,10 +116,18 @@ export function TeamProfileView({
   const { team, isOwner, facts, decision, reactivationDecision } = status;
   const isArchived = team.archivedAt !== null;
 
+  const [logoUrl, setLogoUrl] = useState<string | null>(team.logoUrl);
+  const [categories, setCategories] =
+    useState<TeamCategoryOption[]>(initialCategories);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>(
+    initialSelectedCategoryIds,
+  );
+  const [discovery, setDiscovery] =
+    useState<TeamDiscoveryConfig>(initialDiscovery);
+
   const [form, setForm] = useState({
     name: team.name,
     location: team.location ?? "",
-    category: team.category ?? "",
     homeGround: team.homeGround ?? "",
     description: team.description ?? "",
   });
@@ -113,6 +136,7 @@ export function TeamProfileView({
   const [transferSheetOpen, setTransferSheetOpen] = useState(false);
 
   const [isSaving, startSaving] = useTransition();
+  const [isSavingDiscovery, startSavingDiscovery] = useTransition();
   const [isArchiving, startArchiving] = useTransition();
   const [isReactivating, startReactivating] = useTransition();
   const [isDeleting, startDeleting] = useTransition();
@@ -138,18 +162,43 @@ export function TeamProfileView({
     router.refresh();
   }
 
+  function handleCategoryCreated(created: TeamCategoryOption) {
+    setCategories(prev => {
+      if (prev.some(item => item.id === created.id)) return prev;
+      return [...prev, created].sort(
+        (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+      );
+    });
+  }
+
   function handleSaveProfile() {
     startSaving(async () => {
       const res = await updateTeamProfile({
         teamId: team.id,
         name: form.name,
         location: form.location,
-        category: form.category,
+        categoryIds: selectedCategoryIds,
         homeGround: form.homeGround,
         description: form.description,
       });
       if (res.success) {
         toast.success(t("feedback.saved"));
+        await refreshStatus();
+      } else {
+        toast.error(t(teamProfileErrorKey(res.error.code)));
+      }
+    });
+  }
+
+  function handleSaveDiscovery() {
+    startSavingDiscovery(async () => {
+      const res = await updateTeamDiscoverySettings({
+        teamId: team.id,
+        ...discovery,
+      });
+      if (res.success) {
+        setDiscovery(res.data);
+        toast.success(tSettings("messages.saved"));
         await refreshStatus();
       } else {
         toast.error(t(teamProfileErrorKey(res.error.code)));
@@ -220,9 +269,13 @@ export function TeamProfileView({
       <div className="jb-page-inner flex flex-col gap-6 pb-24">
         <header className="jb-topbar flex-wrap border-b border-dashed border-arena-border/70 pb-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="jb-icon-tile border border-arena-primary/35 bg-arena-primary/15 text-arena-primary">
-              <Shield size={20} strokeWidth={1.8} aria-hidden="true" />
-            </span>
+            <TeamBadge
+              teamId={team.id}
+              name={team.name}
+              logoUrl={logoUrl}
+              size="md"
+              className="size-11 rounded-xl"
+            />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="jb-kicker">{t("kicker")}</span>
@@ -305,65 +358,101 @@ export function TeamProfileView({
         )}
 
         <div className="grid gap-6 lg:grid-cols-[1.3fr_0.9fr] lg:items-start">
-          {/* Identity & Team Profile Details */}
-          <section className="jb-card flex flex-col gap-4 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-[15px] font-bold text-arena-text">
-                  {t("details.title")}
-                </h2>
-                <p className="text-xs text-arena-text-muted">
-                  {isOwner && !isArchived
-                    ? t("details.ownerHint")
-                    : t("details.readOnlyHint")}
-                </p>
-              </div>
-              {(!isOwner || isArchived) && (
-                <Lock
-                  size={15}
-                  className="text-arena-text-muted"
-                  aria-hidden="true"
-                />
-              )}
-            </div>
+          {/* Left column: Logo, Identity & Discovery */}
+          <div className="flex flex-col gap-6">
+            <TeamLogoSection
+              teamId={team.id}
+              teamName={form.name || team.name}
+              logoUrl={logoUrl}
+              canEdit={isOwner && !isArchived}
+              onLogoChange={nextUrl => {
+                setLogoUrl(nextUrl);
+                void refreshStatus();
+              }}
+            />
 
-            <div className="grid gap-4">
-              <div className="flex flex-col gap-1.5">
-                <Label
-                  htmlFor="team-profile-name"
-                  className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
-                >
-                  {t("details.fields.name")}
-                </Label>
-                <Input
-                  id="team-profile-name"
-                  disabled={!isOwner || isArchived}
-                  value={form.name}
-                  onChange={e =>
-                    setForm(prev => ({ ...prev, name: e.target.value }))
-                  }
-                  className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
-                />
+            {/* Identity & Team Profile Details */}
+            <section className="jb-card flex flex-col gap-4 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-[15px] font-bold text-arena-text">
+                    {t("details.title")}
+                  </h2>
+                  <p className="text-xs text-arena-text-muted">
+                    {isOwner && !isArchived
+                      ? t("details.ownerHint")
+                      : t("details.readOnlyHint")}
+                  </p>
+                </div>
+                {(!isOwner || isArchived) && (
+                  <Lock
+                    size={15}
+                    className="text-arena-text-muted"
+                    aria-hidden="true"
+                  />
+                )}
               </div>
 
-              <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="grid gap-4">
                 <div className="flex flex-col gap-1.5">
                   <Label
-                    htmlFor="team-profile-location"
+                    htmlFor="team-profile-name"
                     className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
                   >
-                    {t("details.fields.location")}
+                    {t("details.fields.name")}
                   </Label>
                   <Input
-                    id="team-profile-location"
+                    id="team-profile-name"
                     disabled={!isOwner || isArchived}
-                    placeholder={t("details.placeholders.location")}
-                    value={form.location}
+                    value={form.name}
                     onChange={e =>
-                      setForm(prev => ({ ...prev, location: e.target.value }))
+                      setForm(prev => ({ ...prev, name: e.target.value }))
                     }
                     className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
                   />
+                </div>
+
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <Label
+                      htmlFor="team-profile-location"
+                      className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+                    >
+                      {t("details.fields.location")}
+                    </Label>
+                    <Input
+                      id="team-profile-location"
+                      disabled={!isOwner || isArchived}
+                      placeholder={t("details.placeholders.location")}
+                      value={form.location}
+                      onChange={e =>
+                        setForm(prev => ({ ...prev, location: e.target.value }))
+                      }
+                      className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <Label
+                      htmlFor="team-profile-ground"
+                      className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+                    >
+                      {t("details.fields.homeGround")}
+                    </Label>
+                    <Input
+                      id="team-profile-ground"
+                      disabled={!isOwner || isArchived}
+                      placeholder={t("details.placeholders.homeGround")}
+                      value={form.homeGround}
+                      onChange={e =>
+                        setForm(prev => ({
+                          ...prev,
+                          homeGround: e.target.value,
+                        }))
+                      }
+                      className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
@@ -373,81 +462,87 @@ export function TeamProfileView({
                   >
                     {t("details.fields.category")}
                   </Label>
-                  <Input
+                  <TeamCategoryMultiSelect
                     id="team-profile-category"
+                    categories={categories}
+                    selectedIds={selectedCategoryIds}
                     disabled={!isOwner || isArchived}
-                    placeholder={t("details.placeholders.category")}
-                    value={form.category}
+                    allowCreate={isOwner && !isArchived}
+                    onChange={setSelectedCategoryIds}
+                    onCategoryCreated={handleCategoryCreated}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label
+                    htmlFor="team-profile-description"
+                    className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+                  >
+                    {t("details.fields.description")}
+                  </Label>
+                  <Textarea
+                    id="team-profile-description"
+                    disabled={!isOwner || isArchived}
+                    rows={3}
+                    maxLength={400}
+                    placeholder={t("details.placeholders.description")}
+                    value={form.description}
                     onChange={e =>
-                      setForm(prev => ({ ...prev, category: e.target.value }))
+                      setForm(prev => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
                     }
-                    className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
+                    className="rounded-xl border-arena-border bg-arena-surface-el/50 text-sm text-arena-text placeholder:text-arena-text-muted"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <Label
-                  htmlFor="team-profile-ground"
-                  className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
-                >
-                  {t("details.fields.homeGround")}
-                </Label>
-                <Input
-                  id="team-profile-ground"
-                  disabled={!isOwner || isArchived}
-                  placeholder={t("details.placeholders.homeGround")}
-                  value={form.homeGround}
-                  onChange={e =>
-                    setForm(prev => ({ ...prev, homeGround: e.target.value }))
-                  }
-                  className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
-                />
-              </div>
+              {isOwner && !isArchived && (
+                <div className="flex justify-end pt-1">
+                  <Button
+                    type="button"
+                    onClick={handleSaveProfile}
+                    disabled={isSaving || form.name.trim().length < 2}
+                    className="press h-10 gap-1.5 rounded-xl bg-arena-primary px-5 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
+                  >
+                    {isSaving ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save size={14} aria-hidden="true" />
+                    )}
+                    {t("actions.save")}
+                  </Button>
+                </div>
+              )}
+            </section>
 
-              <div className="flex flex-col gap-1.5">
-                <Label
-                  htmlFor="team-profile-description"
-                  className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
-                >
-                  {t("details.fields.description")}
-                </Label>
-                <Textarea
-                  id="team-profile-description"
-                  disabled={!isOwner || isArchived}
-                  rows={3}
-                  maxLength={400}
-                  placeholder={t("details.placeholders.description")}
-                  value={form.description}
-                  onChange={e =>
-                    setForm(prev => ({
-                      ...prev,
-                      description: e.target.value,
-                    }))
-                  }
-                  className="rounded-xl border-arena-border bg-arena-surface-el/50 text-sm text-arena-text placeholder:text-arena-text-muted"
-                />
-              </div>
-            </div>
+            {/* Discovery & Search Radii */}
+            <TeamDiscoverySection
+              value={discovery}
+              teamLocation={form.location}
+              canEdit={isOwner && !isArchived}
+              onChange={patch => setDiscovery(prev => ({ ...prev, ...patch }))}
+            />
 
             {isOwner && !isArchived && (
-              <div className="flex justify-end pt-1">
+              <div className="flex justify-end">
                 <Button
                   type="button"
-                  onClick={handleSaveProfile}
-                  disabled={isSaving || form.name.trim().length < 2}
+                  onClick={handleSaveDiscovery}
+                  disabled={isSavingDiscovery}
                   className="press h-10 gap-1.5 rounded-xl bg-arena-primary px-5 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
                 >
-                  {isSaving ? (
+                  {isSavingDiscovery ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Save size={14} aria-hidden="true" />
                   )}
-                  {t("actions.save")}
+                  {tSettings("actions.saveDiscovery")}
                 </Button>
               </div>
             )}
-          </section>
+          </div>
 
           {/* Ownership Transfer & Safe Closure */}
           <div className="flex flex-col gap-5">

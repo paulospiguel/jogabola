@@ -970,7 +970,8 @@
       "teamsLabel": "As Minhas Equipas",
       "createNewTeam": "Criar nova equipa",
       "upgradePlan": "Atualizar plano",
-      "lockedToTeam": "Equipa do evento"
+      "lockedToTeam": "Equipa do evento",
+      "teamSettings": "Definições da equipa"
     },
     "teams": "Equipas",
     "staff": "Staff",
@@ -3123,7 +3124,8 @@
       "season": "época",
       "viewRound": "Ver Jornada",
       "events": "Eventos",
-      "openSquad": "Ver Plantel"
+      "openSquad": "Ver Plantel",
+      "teamSettingsAria": "Definições de {name}"
     },
     "menu": {
       "notifications": "Notificações",
@@ -3253,6 +3255,10 @@
       "notifications": {
         "description": "Gere como e quando queres receber avisos da equipa.",
         "title": "Notificações"
+      },
+      "teamSettings": {
+        "title": "Definições da equipa",
+        "description": "Logo, escalões e visibilidade de {team} para jogos e novos atletas."
       }
     }
   },
@@ -4962,7 +4968,8 @@
       "TEAM_NOT_FOUND": "Equipa não encontrada.",
       "FORBIDDEN": "Não tens permissão para esta ação.",
       "VALIDATION_ERROR": "Verifica os dados enviados e tenta novamente.",
-      "UNAUTHORIZED": "Precisas de iniciar sessão."
+      "UNAUTHORIZED": "Precisas de iniciar sessão.",
+      "INVALID_CATEGORY": "Um ou mais escalões selecionados não são válidos."
     }
   },
   "clubLifecycle": {
@@ -5268,6 +5275,122 @@
         "torso": "Camisola",
         "legs": "Calções e meias",
         "boots": "Chuteiras"
+      }
+    }
+  },
+  "teamSettings": {
+    "header": {
+      "eyebrow": "Gestão da equipa",
+      "title": "Definições da equipa",
+      "description": "Configura o logótipo, os escalões e o alcance da equipa para jogos, competições e novos atletas."
+    },
+    "readOnlyNotice": "Apenas o dono da equipa pode alterar estas definições. Podes consultar a configuração atual.",
+    "actions": {
+      "save": "Guardar alterações",
+      "saveDiscovery": "Guardar alcance",
+      "discard": "Descartar"
+    },
+    "messages": {
+      "saved": "Definições da equipa guardadas."
+    },
+    "errors": {
+      "generic": "Não foi possível guardar as definições. Tenta novamente.",
+      "FORBIDDEN": "Apenas o dono da equipa pode alterar estas definições.",
+      "TEAM_NAME_ALREADY_EXISTS": "Já existe uma equipa com esse nome.",
+      "INVALID_CATEGORY": "Um ou mais escalões selecionados não são válidos.",
+      "TEAM_NOT_FOUND": "Equipa não encontrada."
+    },
+    "logo": {
+      "title": "Logótipo da equipa",
+      "description": "Aparece no seletor de equipas, no perfil e nas pesquisas.",
+      "formatsHint": "PNG, JPG ou WebP · Máximo 2 MB",
+      "uploadCta": "Adicionar logo",
+      "changeCta": "Alterar logo",
+      "removeCta": "Remover",
+      "uploadAria": "Carregar logótipo da equipa",
+      "removeAria": "Remover logótipo da equipa",
+      "messages": {
+        "updated": "Logótipo da equipa atualizado.",
+        "removed": "Logótipo removido."
+      },
+      "errors": {
+        "invalidType": "Formato não suportado. Usa PNG, JPG ou WebP.",
+        "tooLarge": "Ficheiro demasiado grande. Máximo 2 MB.",
+        "uploadFailed": "Não foi possível carregar o logótipo. Tenta novamente.",
+        "saveFailed": "Não foi possível guardar o logótipo.",
+        "removeFailed": "Não foi possível remover o logótipo."
+      }
+    },
+    "identity": {
+      "title": "Identidade e escalões",
+      "description": "Dados base da equipa usados na página da equipa e nas pesquisas.",
+      "locationHint": "Usada como ponto de referência para os raios de pesquisa.",
+      "categoriesHint": "Podes selecionar vários escalões ou adicionar novos.",
+      "fields": {
+        "name": "Nome da equipa",
+        "slug": "Identificador",
+        "location": "Localização / Cidade",
+        "homeGround": "Campo habitual",
+        "categories": "Escalão / Categoria",
+        "description": "Descrição"
+      },
+      "placeholders": {
+        "name": "Ex: Amigos do Bairro FC",
+        "location": "Ex: Lisboa, Porto, Braga...",
+        "homeGround": "Ex: Complexo Desportivo Municipal",
+        "description": "Fala um pouco sobre a equipa, dias de jogo e nível competitivo..."
+      }
+    },
+    "categories": {
+      "placeholder": "Selecionar escalões ou categorias...",
+      "selectedCount": "{count, plural, =1 {1 escalão selecionado} other {# escalões selecionados}}",
+      "empty": "Ainda não existem categorias.",
+      "addPlaceholder": "Novo escalão (ex: Sub-23, Feminino)...",
+      "addAction": "Adicionar",
+      "createError": "Não foi possível adicionar este escalão.",
+      "removeAria": "Remover {name}",
+      "defaults": {
+        "recreational": "Recreativo",
+        "amateur": "Amador",
+        "veterans": "Veteranos"
+      }
+    },
+    "radius": {
+      "kmValue": "{km} km"
+    },
+    "discovery": {
+      "missingLocationWarning": "Define a localização da equipa para melhorar a precisão dos raios de pesquisa.",
+      "matches": {
+        "title": "Jogos e competições",
+        "description": "Controla se a equipa pode ser encontrada para marcar jogos e participar em torneios.",
+        "discoverableMatches": "Visível para marcação de jogos",
+        "discoverableMatchesHelp": "Outras equipas podem encontrar a tua equipa para marcar jogos amigáveis.",
+        "discoverableCompetitions": "Visível para competições",
+        "discoverableCompetitionsHelp": "Organizadores de torneios e ligas amadoras podem encontrar a tua equipa.",
+        "radiusLabel": "Raio de pesquisa para jogos e competições",
+        "radiusHelp": "Distância máxima para encontrar ou ser encontrado por outras equipas e competições.",
+        "interactionsTitle": "Convites e solicitações de jogo",
+        "allowInvites": "Enviar convites de jogo",
+        "allowInvitesHelp": "Permite à equipa enviar convites para jogos e competições.",
+        "acceptRequests": "Receber solicitações de jogo",
+        "acceptRequestsHelp": "Permite receber pedidos de marcação de jogo de outras equipas na tua zona."
+      },
+      "athletes": {
+        "title": "Novos atletas",
+        "description": "Define como atletas à procura de equipa podem encontrar e contactar o plantel.",
+        "discoverableAthletes": "Visível para novos atletas",
+        "discoverableAthletesHelp": "Atletas à procura de equipa para jogar podem encontrar a tua equipa.",
+        "acceptRequests": "Receber pedidos de participação",
+        "acceptRequestsHelp": "Permite que atletas enviem solicitações para se juntarem à equipa.",
+        "radiusLabel": "Raio de pesquisa para novos atletas",
+        "radiusHelp": "Distância máxima para atletas que procuram equipas na tua zona."
+      },
+      "summary": {
+        "label": "Alcance atual",
+        "matchesActive": "Jogos até {km} km",
+        "matchesHidden": "Jogos ocultos",
+        "athletesActive": "Atletas até {km} km",
+        "athletesHidden": "Recrutamento oculto"
       }
     }
   }

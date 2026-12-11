@@ -9,6 +9,7 @@ import {
 } from "@/components/arena/participant-row";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
+import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
 
 interface EventRosterTabProps {
   eventId: number;
@@ -28,10 +29,10 @@ export function EventRosterTab({
   const { confirmed, reserves, pending, isLoading } =
     useEventAttendance(eventId);
 
-  const waiting = [
+  const waiting = sortByTeamMemberFirst([
     ...reserves.map(p => ({ ...p, status: ATTENDANCE_STATUS.RESERVE })),
     ...pending.map(p => ({ ...p, status: ATTENDANCE_STATUS.PENDING })),
-  ];
+  ]);
 
   if (isLoading) {
     return (
