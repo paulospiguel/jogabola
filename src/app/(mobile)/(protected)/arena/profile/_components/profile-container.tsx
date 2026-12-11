@@ -9,10 +9,13 @@ import {
   saveAvatarConfig,
 } from "@/components/avatar3d/avatar-config";
 import { AvatarEditorSheet } from "@/components/avatar3d/avatar-editor-sheet";
+import type { PreferredFoot } from "@/schemas/profile.schema";
+import { DangerZone, type PendingTransfer } from "./danger-zone";
 import { ProfileEditSheet } from "./profile-edit-sheet";
 import { ProfileAvatarPanel, ProfileIdentity } from "./profile-header";
 import { ProfileMenu } from "./profile-menu";
 import { ProfileNotificationsSheet } from "./profile-notifications-sheet";
+import { ProfilePublicCard } from "./profile-public-card";
 import { ProfileSecuritySheet } from "./profile-security-sheet";
 import { ProfileSelfAssessmentCard } from "./profile-self-assessment-card";
 import { ProfileTeams } from "./profile-teams";
@@ -32,6 +35,11 @@ interface ProfileContainerProps {
     image: string | null;
     emailVerified: boolean;
     phone?: string;
+    bio?: string | null;
+    nationality?: string | null;
+    birthDate?: string | null;
+    preferredFoot?: PreferredFoot | null;
+    shirtNumber?: number | null;
   };
   realTeams: Array<{
     id: number;
@@ -45,6 +53,7 @@ interface ProfileContainerProps {
   }>;
   passkeysCount: number;
   rating: { overall: number; primaryPosition: string } | null;
+  pendingTransfer: PendingTransfer | null;
 }
 
 export function ProfileContainer({
@@ -52,6 +61,7 @@ export function ProfileContainer({
   realTeams,
   passkeysCount,
   rating,
+  pendingTransfer,
 }: ProfileContainerProps) {
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
   // Avatar is stored per user in the browser for now; syncing it to the
@@ -81,9 +91,11 @@ export function ProfileContainer({
             email={user.email}
             verified={user.emailVerified}
           />
+          <ProfilePublicCard />
           <ProfileSelfAssessmentCard rating={rating} />
           <ProfileTeams teams={realTeams} />
           <ProfileMenu onOpenSheet={sheet => setActiveSheet(sheet)} />
+          <DangerZone pendingTransfer={pendingTransfer} />
         </div>
       </div>
 

@@ -10,7 +10,6 @@ import {
   MapPin,
   Plus,
   Repeat,
-  Trophy,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,7 +23,8 @@ import {
   ArenaQueryError,
   deriveQueryViewState,
 } from "@/components/arena/query-state";
-import { Button } from "@/components/ui/button";
+import { ArenaStatTile } from "@/components/arena/stat-tile";
+import { JbIcon } from "@/components/icons/jb/jb-icon";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { useEvents } from "@/hooks/use-events";
 import { useTeams } from "@/hooks/use-teams";
@@ -37,20 +37,22 @@ interface EventsListProps {
   past: EventView[];
 }
 
+type EventsDeckTab = "thisWeek" | "past";
+
 const STATUS_CONFIG: Record<EventStatus, { label: string; className: string }> =
   {
     scheduled: {
       label: "status.scheduled",
-      className: "text-arena-info bg-arena-info/10 border-arena-info/25",
+      className: "text-arena-info bg-arena-info/12 border-arena-info/30",
     },
     confirmed: {
       label: "status.confirmed",
       className:
-        "text-arena-success bg-arena-success/10 border-arena-success/25",
+        "text-arena-success bg-arena-success/12 border-arena-success/30",
     },
     cancelled: {
       label: "status.cancelled",
-      className: "text-arena-danger bg-arena-danger/10 border-arena-danger/25",
+      className: "text-arena-danger bg-arena-danger/12 border-arena-danger/30",
     },
   };
 
@@ -60,7 +62,7 @@ function EventStatusBadge({ status }: { status: EventStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-lg border px-2 py-[3px] text-[10px] font-bold uppercase leading-none tracking-[0.4px]",
+        "inline-flex shrink-0 items-center rounded-lg border px-2 py-[3px] text-[10px] font-bold uppercase leading-none tracking-wider",
         cfg.className,
       )}
     >
@@ -72,7 +74,7 @@ function EventStatusBadge({ status }: { status: EventStatus }) {
 function RecurringBadge() {
   const t = useTranslations("arenaEvents");
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-arena-primary/25 bg-arena-primary/10 px-2 py-[3px] text-[10px] font-bold uppercase leading-none tracking-[0.4px] text-arena-primary">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-arena-primary/30 bg-arena-primary/12 px-2 py-[3px] text-[10px] font-bold uppercase leading-none tracking-wider text-arena-primary">
       <Repeat size={10} strokeWidth={2.5} />
       {t("badges.recurring")}
     </span>
@@ -119,35 +121,48 @@ function formatRowDateTime(event: EventView, locale: string) {
   return `${date} · ${time}`;
 }
 
-function EventRowItem({ event }: { event: EventView }) {
+function EventTierCard({ event }: { event: EventView }) {
   const locale = useLocale();
   const game = isGameEvent(event);
   return (
-    <Link className="jb-card jb-list-row" href={`/arena/events/${event.id}`}>
-      <span
-        className={cn(
-          "jb-icon-tile",
-          game ? "bg-arena-primary/[0.08]" : "bg-arena-info/[0.08]",
-        )}
-      >
-        {game ? (
-          <Trophy size={20} className="text-arena-primary" />
-        ) : (
-          <Calendar size={20} className="text-arena-info" />
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-arena-text">
+    <Link
+      href={`/arena/events/${event.id}`}
+      className={cn(
+        "press jb-tier-card flex flex-col justify-between gap-4 p-4",
+        game ? "jb-tier-primary" : "jb-tier-info",
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className={cn(
+            "flex size-10 items-center justify-center rounded-xl border",
+            game
+              ? "border-arena-primary/35 bg-arena-primary/12 text-arena-primary"
+              : "border-arena-info/35 bg-arena-info/12 text-arena-info",
+          )}
+        >
+          <JbIcon name={game ? "ball" : "tactics"} size={20} />
+        </span>
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {event.recurrenceGroupId && <RecurringBadge />}
+          <EventStatusBadge status={event.status} />
+        </div>
+      </div>
+
+      <div className="min-w-0">
+        <h3 className="jb-font-esports truncate text-[16px] font-extrabold italic text-arena-text">
           {event.title}
-        </span>
-        <span className="mt-0.5 block truncate text-[11px] text-arena-text-muted">
+        </h3>
+        <p className="mt-1 truncate text-xs font-medium text-arena-text-muted">
           {formatRowDateTime(event, locale)}
-        </span>
-      </span>
-      <span className="flex shrink-0 items-center gap-1.5">
-        {event.recurrenceGroupId && <RecurringBadge />}
-        <EventStatusBadge status={event.status} />
-      </span>
+        </p>
+        {event.location && (
+          <p className="mt-1.5 flex items-center gap-1 truncate text-[11px] text-arena-text-sec">
+            <MapPin size={11} className="shrink-0 text-arena-text-muted" />
+            <span className="truncate">{event.location}</span>
+          </p>
+        )}
+      </div>
     </Link>
   );
 }
@@ -171,23 +186,23 @@ function HeroCard({
   const hasMultiple = total > 1;
 
   return (
-    <div className="jb-hero-card jb-hero-card--live relative overflow-hidden">
+    <div className="jb-hero-card jb-hero-card--live relative overflow-hidden p-5 sm:p-6">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="grid size-[26px] place-items-center rounded-[7px] bg-arena-primary/[0.13]">
-            <Zap size={13} className="text-arena-primary" strokeWidth={2} />
+          <span className="grid size-7 place-items-center rounded-lg bg-arena-primary/15 text-arena-primary">
+            <Zap size={14} strokeWidth={2.3} />
           </span>
           <span className="jb-kicker text-arena-primary">
             {t("hero.nextMatch")}
           </span>
           <span
-            className="size-[5px] rounded-full bg-arena-primary"
+            className="size-1.5 rounded-full bg-arena-primary"
             style={{ animation: "jb-pulse 2s infinite" }}
           />
         </div>
         <div className="flex items-center gap-2">
           {hasMultiple && (
-            <span className="rounded-lg border border-arena-border bg-arena-bg/35 px-2 py-[5px] text-[10px] font-bold text-arena-text-muted">
+            <span className="jb-stat-value rounded-lg border border-arena-border bg-arena-bg/50 px-2.5 py-1 text-[11px] text-arena-text-sec">
               {position}/{total}
             </span>
           )}
@@ -196,15 +211,15 @@ function HeroCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         {hasMultiple && (
           <button
             aria-label={t("hero.prevEvent")}
-            className="grid size-9 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/45 text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
+            className="press grid size-10 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
             onClick={onPrev}
             type="button"
           >
-            <ChevronLeft size={17} strokeWidth={2.5} />
+            <ChevronLeft size={18} strokeWidth={2.5} />
           </button>
         )}
 
@@ -212,11 +227,11 @@ function HeroCard({
           className="min-w-0 flex-1 text-inherit no-underline"
           href={`/arena/events/${event.id}`}
         >
-          <h2 className="mb-3 truncate text-base font-bold leading-tight text-arena-text md:text-xl">
+          <h2 className="jb-font-esports mb-3 truncate text-xl font-black italic leading-tight text-arena-text md:text-2xl">
             {event.title}
           </h2>
 
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
             {[
               { Icon: Calendar, label: date },
               { Icon: Clock, label: time },
@@ -225,32 +240,34 @@ function HeroCard({
               .filter(item => Boolean(item.label))
               .map(({ Icon, label }) => (
                 <span className="flex items-center gap-1.5" key={label}>
-                  <Icon size={12} className="text-arena-text-muted" />
-                  <span className="text-xs text-arena-text-sec">{label}</span>
+                  <Icon size={13} className="text-arena-primary/80" />
+                  <span className="text-xs font-semibold text-arena-text-sec">
+                    {label}
+                  </span>
                 </span>
               ))}
           </div>
 
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <div className="flex -space-x-1">
-              {confirmed.slice(0, 5).map(p => (
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <div className="flex -space-x-1.5">
+              {confirmed.slice(0, 6).map(p => (
                 <JbAvatar
-                  className="ring-2 ring-[#1B2430]"
+                  className="ring-2 ring-arena-surface-el"
                   id={p.id}
                   key={p.id}
                   name={p.name}
-                  size={28}
+                  size={30}
                 />
               ))}
-              {confirmed.length > 5 && (
-                <span className="grid size-7 place-items-center rounded-full border border-arena-border bg-arena-surface-el text-[10px] font-bold text-arena-text-muted ring-2 ring-[#1B2430]">
-                  +{confirmed.length - 5}
+              {confirmed.length > 6 && (
+                <span className="grid size-[30px] place-items-center rounded-full border border-arena-border bg-arena-surface-el text-[10px] font-bold text-arena-text-muted ring-2 ring-arena-surface-el">
+                  +{confirmed.length - 6}
                 </span>
               )}
             </div>
-            <span className="flex items-center gap-1 text-sm font-semibold text-arena-primary">
+            <span className="jb-font-esports inline-flex items-center gap-1 rounded-xl bg-arena-primary px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-bg shadow-[0_0_18px_rgba(124,255,79,0.22)]">
               {t("hero.view")}
-              <ChevronRight size={14} />
+              <ChevronRight size={14} strokeWidth={2.6} />
             </span>
           </div>
         </Link>
@@ -258,11 +275,11 @@ function HeroCard({
         {hasMultiple && (
           <button
             aria-label={t("hero.nextEvent")}
-            className="grid size-9 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/45 text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
+            className="press grid size-10 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
             onClick={onNext}
             type="button"
           >
-            <ChevronRight size={17} strokeWidth={2.5} />
+            <ChevronRight size={18} strokeWidth={2.5} />
           </button>
         )}
       </div>
@@ -270,98 +287,74 @@ function HeroCard({
   );
 }
 
-function HeroStats({ eventId }: { eventId: number }) {
+function HeroStats({
+  eventId,
+  upcomingCount,
+  pastCount,
+}: {
+  eventId: number;
+  upcomingCount: number;
+  pastCount: number;
+}) {
   const t = useTranslations("arenaEvents");
   const { confirmed, reserves, pending, isLoading } =
     useEventAttendance(eventId);
 
-  const stats = [
-    {
-      l: t("stats.confirmed"),
-      v: isLoading ? "…" : confirmed.length,
-      cls: "text-arena-success",
-    },
-    {
-      l: t("stats.reserves"),
-      v: isLoading ? "…" : reserves.length,
-      cls: "text-arena-warning",
-    },
-    {
-      l: t("stats.pending"),
-      v: isLoading ? "…" : pending.length,
-      cls: "text-arena-text-muted",
-    },
-  ] as const;
-
   return (
-    <div className="jb-stat-grid">
-      {stats.map(s => (
-        <div className="jb-card px-2 py-3 text-center" key={s.l}>
-          <div className={`text-[22px] font-extrabold ${s.cls}`}>{s.v}</div>
-          <div className="mt-0.5 text-[10px] font-semibold text-arena-text-muted">
-            {s.l}
-          </div>
-        </div>
-      ))}
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <ArenaStatTile
+        variant="esports"
+        jbIcon="callup"
+        highlighted={!isLoading}
+        value={isLoading ? "…" : confirmed.length}
+        label={t("stats.confirmed")}
+      />
+      <ArenaStatTile
+        variant="esports"
+        jbIcon="waitlist"
+        tone="warning"
+        value={isLoading ? "…" : reserves.length}
+        label={t("stats.reserves")}
+      />
+      <ArenaStatTile
+        variant="esports"
+        jbIcon="stopwatch"
+        tone="neutral"
+        value={isLoading ? "…" : pending.length}
+        label={t("stats.pending")}
+      />
+      <ArenaStatTile
+        variant="esports"
+        jbIcon="pitch"
+        tone="info"
+        value={upcomingCount}
+        label={t("stats.total")}
+      />
+      <ArenaStatTile
+        variant="esports"
+        jbIcon="trophy"
+        tone="highlight"
+        value={pastCount}
+        label={t("stats.pastCount")}
+      />
     </div>
   );
 }
 
-/**
- * Structural loading placeholder for the events list's initial fetch.
- * Mirrors `DashboardSkeleton`'s `animate-pulse` + `bg-arena-surface-el`
- * convention (established in Task 3) rather than the unused `.jb-skeleton`
- * CSS shimmer, so both skeletons in the app read as one visual language.
- */
 function EventsListSkeleton() {
   return (
-    <div className="jb-dashboard-grid" aria-hidden="true">
-      <section className="jb-stack min-w-0">
-        <div className="h-3 w-28 animate-pulse rounded-full bg-arena-surface-el" />
-        <div className="jb-hero-card">
-          <div className="mb-3 h-4 w-24 animate-pulse rounded-full bg-arena-surface-el" />
-          <div className="mb-3 h-5 w-2/3 animate-pulse rounded-lg bg-arena-surface-el" />
-          <div className="flex flex-wrap gap-3">
-            <div className="h-3 w-16 animate-pulse rounded-full bg-arena-surface-el" />
-            <div className="h-3 w-16 animate-pulse rounded-full bg-arena-surface-el" />
-            <div className="h-3 w-20 animate-pulse rounded-full bg-arena-surface-el" />
-          </div>
-        </div>
-        <div className="jb-stat-grid">
-          {[0, 1, 2].map(i => (
-            <div
-              className="jb-card h-16 animate-pulse"
-              key={`hero-stat-${i}`}
-            />
-          ))}
-        </div>
-      </section>
-
-      <aside className="jb-stack min-w-0">
-        <section>
-          <div className="mb-2 h-3 w-24 animate-pulse rounded-full bg-arena-surface-el" />
-          <div className="jb-stack">
-            {[0, 1].map(i => (
-              <div
-                className="jb-card h-14 animate-pulse"
-                key={`week-row-${i}`}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <div className="mb-2 h-3 w-16 animate-pulse rounded-full bg-arena-surface-el" />
-          <div className="jb-stack">
-            {[0, 1, 2].map(i => (
-              <div
-                className="jb-card h-14 animate-pulse"
-                key={`past-row-${i}`}
-              />
-            ))}
-          </div>
-        </section>
-      </aside>
+    <div className="space-y-5" aria-hidden="true">
+      <div className="jb-hero-card h-44 animate-pulse" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {[0, 1, 2, 3, 4].map(i => (
+          <div className="jb-card h-28 animate-pulse" key={`hero-stat-${i}`} />
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map(i => (
+          <div className="jb-card h-36 animate-pulse" key={`row-${i}`} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -370,6 +363,7 @@ export function EventsList({ upcoming, past }: EventsListProps) {
   const t = useTranslations("arenaEvents");
   const [sheet, setSheet] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [deckTab, setDeckTab] = useState<EventsDeckTab>("thisWeek");
   const queryClient = useQueryClient();
   const { activeTeamId, activeTeamCan } = useTeams();
   const canCreateEvent = activeTeamCan("events.manage");
@@ -385,13 +379,6 @@ export function EventsList({ upcoming, past }: EventsListProps) {
     enabled: Boolean(activeTeamId),
   });
 
-  // Server-rendered snapshot (from the page's initial fetch). Used only
-  // while the client-scoped query hasn't settled yet — either there's no
-  // active team, or its first fetch is still in flight — so switching to
-  // the client query never flashes the list to blank. Once the query
-  // settles (`!eventsLoading`), `events` is trusted as-is, including a
-  // genuinely empty array: that's the real "this team has zero events"
-  // answer, and must not keep showing stale fallback content forever.
   const fallbackEvents = useMemo(
     () => [...upcoming, ...past],
     [upcoming, past],
@@ -446,8 +433,8 @@ export function EventsList({ upcoming, past }: EventsListProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="jb-page-inner">
-          <header className="mb-4 flex w-full shrink-0 items-center justify-between">
+        <div className="jb-page-inner space-y-5 pb-20">
+          <header className="jb-topbar flex-wrap">
             <div>
               <div className="jb-kicker">{t("kicker")}</div>
               <h1 className="jb-title">{t("title")}</h1>
@@ -456,19 +443,24 @@ export function EventsList({ upcoming, past }: EventsListProps) {
             <div className="flex items-center gap-2">
               <Link
                 href="/arena/calendar"
-                className="press flex size-11 items-center justify-center rounded-xl border border-arena-border bg-arena-bg-sec text-arena-text-sec transition-all hover:bg-arena-surface-el"
+                className="press inline-flex h-10 items-center gap-2 rounded-xl border border-arena-border bg-arena-surface px-3.5 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
                 aria-label={t("actions.viewCalendar")}
               >
-                <Calendar size={18} strokeWidth={2} />
+                <Calendar size={15} strokeWidth={2} />
+                <span className="hidden sm:inline">
+                  {t("actions.viewCalendar")}
+                </span>
               </Link>
               {canCreateEvent && (
-                <Button
+                <Cta
+                  variant="primary"
+                  size="sm"
+                  className="h-10"
                   onClick={() => setSheet(true)}
-                  className="press hidden h-11 items-center gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-black text-[#0B0F14] shadow-[0_0_24px_rgba(124,255,79,0.18)] transition-all hover:bg-arena-primary/95 md:flex"
                 >
-                  <Plus size={13} strokeWidth={3} />
+                  <Plus size={14} strokeWidth={2.8} />
                   <span>{t("actions.create")}</span>
-                </Button>
+                </Cta>
               )}
             </div>
           </header>
@@ -484,125 +476,118 @@ export function EventsList({ upcoming, past }: EventsListProps) {
               isRetrying={eventsRefetching}
             />
           ) : (
-            <div className="jb-dashboard-grid min-w-0">
-              <section className="jb-stack min-w-0 w-full">
-                <div className="jb-section-label">
-                  {t("sections.upcomingEvents")}
+            <>
+              {featured ? (
+                <>
+                  <HeroCard
+                    event={featured}
+                    position={safeIndex + 1}
+                    total={total}
+                    onPrev={() => goTo(-1)}
+                    onNext={() => goTo(1)}
+                  />
+                  <HeroStats
+                    eventId={featured.id}
+                    upcomingCount={visibleUpcoming.length}
+                    pastCount={visiblePast.length}
+                  />
+                </>
+              ) : (
+                <ArenaEmptyState
+                  icon={Calendar}
+                  title={t("empty.title")}
+                  description={
+                    canCreateEvent
+                      ? t("empty.subtitle")
+                      : t("hero.noEventsMemberDescription")
+                  }
+                  action={
+                    canCreateEvent ? (
+                      <Cta
+                        variant="primary"
+                        size="sm"
+                        onClick={() => setSheet(true)}
+                      >
+                        <Plus size={14} />
+                        {t("actions.createEvent")}
+                      </Cta>
+                    ) : (
+                      <Link href="/arena/calendar" className="jb-action">
+                        <Calendar size={14} />
+                        {t("actions.viewCalendar")}
+                      </Link>
+                    )
+                  }
+                />
+              )}
+
+              {/* Lower Esports Tabbed Schedule Deck */}
+              <section className="jb-esports-panel">
+                <div
+                  role="tablist"
+                  className="flex items-center justify-center gap-2 overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none"
+                >
+                  {(
+                    [
+                      {
+                        id: "thisWeek",
+                        label: `${t("tabs.thisWeek")} (${weekEvents.length})`,
+                      },
+                      {
+                        id: "past",
+                        label: `${t("tabs.past")} (${visiblePast.length})`,
+                      },
+                    ] as const
+                  ).map(tab => {
+                    const active = deckTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        data-active={active}
+                        onClick={() => setDeckTab(tab.id)}
+                        className={cn(
+                          "jb-tab-underline px-5 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
+                          active
+                            ? "text-arena-text"
+                            : "text-arena-text-muted hover:text-arena-text-sec",
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {featured ? (
-                  <>
-                    <HeroCard
-                      event={featured}
-                      position={safeIndex + 1}
-                      total={total}
-                      onPrev={() => goTo(-1)}
-                      onNext={() => goTo(1)}
-                    />
-                    <HeroStats eventId={featured.id} />
-                  </>
-                ) : (
-                  <ArenaEmptyState
-                    icon={Calendar}
-                    title={t("empty.title")}
-                    description={
-                      canCreateEvent
-                        ? t("empty.subtitle")
-                        : t("hero.noEventsMemberDescription")
-                    }
-                    action={
-                      canCreateEvent ? (
-                        <Cta
-                          variant="primary"
-                          size="sm"
-                          onClick={() => setSheet(true)}
-                        >
-                          <Plus size={14} />
-                          {t("actions.createEvent")}
-                        </Cta>
-                      ) : (
-                        <Link href="/arena/calendar" className="jb-action">
-                          <Calendar size={14} />
-                          {t("actions.viewCalendar")}
-                        </Link>
-                      )
-                    }
-                  />
-                )}
-
-                {canCreateEvent && (
-                  <Cta
-                    variant="primary"
-                    size="md"
-                    fullWidth
-                    className="md:hidden"
-                    onClick={() => setSheet(true)}
-                  >
-                    <Plus size={16} strokeWidth={2.5} />
-                    {t("actions.createEvent")}
-                  </Cta>
-                )}
-              </section>
-
-              {/* "Esta semana" and "Anteriores" always render, independently
-                  of whether "Próximos" has an active/featured event — an
-                  empty upcoming section must never hide the team's history. */}
-              <aside className="jb-stack min-w-0 w-full">
-                <section>
-                  <div className="jb-section-label">
-                    {t("sections.thisWeek")}
-                  </div>
-                  <div className="jb-stack">
-                    {weekEvents.length > 0 ? (
-                      weekEvents.map((event, i) => (
-                        <motion.div
-                          key={event.id}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{
-                            duration: 0.18,
-                            delay: i * 0.03,
-                            ease: [0.4, 0, 0.2, 1],
-                          }}
-                        >
-                          <EventRowItem event={event} />
-                        </motion.div>
-                      ))
+                <div className="p-4 sm:p-6">
+                  {deckTab === "thisWeek" ? (
+                    weekEvents.length > 0 ? (
+                      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                        {weekEvents.map(event => (
+                          <EventTierCard key={event.id} event={event} />
+                        ))}
+                      </div>
                     ) : (
-                      <div className="jb-card px-4 py-6 text-center text-sm text-arena-text-muted">
+                      <div className="jb-card px-4 py-10 text-center text-sm text-arena-text-muted">
                         {t("sections.noWeekEvents")}
                       </div>
-                    )}
-                  </div>
-                </section>
-
-                <section>
-                  <div className="jb-section-label">{t("sections.past")}</div>
-                  <div className="jb-stack">
-                    {visiblePast.length > 0 ? (
-                      visiblePast.slice(0, 6).map((event, i) => (
-                        <motion.div
-                          key={event.id}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{
-                            duration: 0.18,
-                            delay: i * 0.03,
-                            ease: [0.4, 0, 0.2, 1],
-                          }}
-                        >
-                          <EventRowItem event={event} />
-                        </motion.div>
-                      ))
-                    ) : (
-                      <div className="jb-card px-4 py-6 text-center text-sm text-arena-text-muted">
-                        {t("empty.noPast")}
-                      </div>
-                    )}
-                  </div>
-                </section>
-              </aside>
-            </div>
+                    )
+                  ) : visiblePast.length > 0 ? (
+                    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                      {visiblePast.slice(0, 12).map(event => (
+                        <EventTierCard key={event.id} event={event} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="jb-card px-4 py-10 text-center text-sm text-arena-text-muted">
+                      {t("empty.noPast")}
+                    </div>
+                  )}
+                </div>
+              </section>
+            </>
           )}
         </div>
       </motion.div>

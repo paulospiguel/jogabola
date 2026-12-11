@@ -157,23 +157,29 @@ export function PaymentsListTab({
         </ButtonGroup>
       </div>
 
-      <div className="grid gap-3 mt-2">
+      <div className="grid gap-3 mt-2 sm:grid-cols-2 lg:grid-cols-3">
         {paymentsViewState.status === "loading" ? (
-          <PaymentsListSkeleton />
+          <div className="sm:col-span-2 lg:col-span-3">
+            <PaymentsListSkeleton />
+          </div>
         ) : paymentsViewState.status === "error" ? (
-          <ArenaQueryError
-            title={t("empty.errorTitle")}
-            description={t("empty.errorDescription")}
-            retryLabel={t("actions.retry")}
-            onRetry={paymentsState.refetch}
-            isRetrying={paymentsState.isFetching}
-          />
+          <div className="sm:col-span-2 lg:col-span-3">
+            <ArenaQueryError
+              title={t("empty.errorTitle")}
+              description={t("empty.errorDescription")}
+              retryLabel={t("actions.retry")}
+              onRetry={paymentsState.refetch}
+              isRetrying={paymentsState.isFetching}
+            />
+          </div>
         ) : filteredPayments.length === 0 ? (
-          <ArenaEmptyState
-            icon={Wallet}
-            title={t("noPayments")}
-            description={t("noPaymentsSub")}
-          />
+          <div className="sm:col-span-2 lg:col-span-3">
+            <ArenaEmptyState
+              icon={Wallet}
+              title={t("noPayments")}
+              description={t("noPaymentsSub")}
+            />
+          </div>
         ) : (
           filteredPayments.map(payment => {
             const isValidating =
@@ -184,11 +190,19 @@ export function PaymentsListTab({
               payment.status === PAYMENT_OVERVIEW_STATUS.PENDING;
             const isRefused =
               payment.status === PAYMENT_OVERVIEW_STATUS.REFUSED;
+            const tierCls = isConfirmed
+              ? "jb-tier-success"
+              : isValidating
+                ? "jb-tier-warning"
+                : "jb-tier-danger";
 
             return (
               <div
                 key={payment.id}
-                className="jb-card group relative overflow-hidden p-3.5 transition-all hover:border-arena-primary/30"
+                className={cn(
+                  "jb-tier-card group relative flex flex-col justify-between overflow-hidden p-4",
+                  tierCls,
+                )}
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3">
@@ -200,7 +214,7 @@ export function PaymentsListTab({
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="truncate text-xs font-bold text-arena-text">
+                        <span className="jb-font-esports truncate text-sm font-extrabold text-arena-text">
                           {payment.player.name}
                         </span>
                       </div>
@@ -210,7 +224,7 @@ export function PaymentsListTab({
                     </div>
 
                     <div className="text-right">
-                      <strong className="font-sora text-base font-black text-arena-primary">
+                      <strong className="jb-stat-value text-lg text-arena-primary">
                         {payment.amount}
                       </strong>
                       <p className="text-[9px] text-arena-text-muted mt-0.5">

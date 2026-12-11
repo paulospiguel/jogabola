@@ -1,0 +1,33 @@
+{
+  "name": "@jogabola/avatar-factory",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.5.0",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "pnpm check && vite build",
+    "check": "tsc -p playground/tsconfig.json --noEmit",
+    "test": "python3 -m unittest discover -s tests && playwright test",
+    "factory": "python3 -m factory"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.5.0",
+    "use-intl": "4.13.2",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@playwright/test": "1.61.0",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.187.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "typescript": "5.9.3",
+    "vite": "8.1.4"
+  }
+}

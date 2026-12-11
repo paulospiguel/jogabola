@@ -439,7 +439,7 @@ export function TacticalPitchCanvas({ className }: TacticalPitchCanvasProps) {
     intersectionObserver.observe(container);
 
     let frameId = 0;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
 
     const updateFrame = (elapsed: number) => {
       for (let i = 0; i < NODE_TRACKS.length; i++) {
@@ -492,7 +492,8 @@ export function TacticalPitchCanvas({ className }: TacticalPitchCanvasProps) {
       const animate = () => {
         frameId = window.requestAnimationFrame(animate);
         if (!isVisible) return;
-        updateFrame(clock.getElapsedTime());
+        timer.update();
+        updateFrame(timer.getElapsed());
       };
       frameId = window.requestAnimationFrame(animate);
     }

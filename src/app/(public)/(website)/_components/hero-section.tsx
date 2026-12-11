@@ -12,6 +12,7 @@ import {
   Wallet,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -79,17 +80,7 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-arena-primary/40 bg-arena-bg/75 px-4 py-2 backdrop-blur-xl">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-2 animate-[pulseDot_1.8s_ease-in-out_infinite] rounded-full bg-arena-primary" />
-                <span className="relative inline-flex size-2 rounded-full bg-arena-primary" />
-              </span>
-              <span className="text-[11px] font-extrabold tracking-[0.14em] text-arena-primary uppercase">
-                {t("badge")}
-              </span>
-            </div>
-
-            <h1 className="mt-7 font-sora text-[42px] leading-[0.96] font-extrabold tracking-tight text-arena-text sm:text-6xl lg:text-[74px]">
+            <h1 className="font-sora text-[42px] leading-[0.96] font-extrabold tracking-tight text-arena-text sm:text-6xl lg:text-[74px]">
               <span>{t("headline.line1")} </span>
               <span className="italic" style={strokeTextStyle()}>
                 {t("headline.stroke")}
@@ -126,12 +117,12 @@ export function HeroSection() {
                 className="press inline-flex h-13 items-center rounded-full border border-arena-border bg-arena-bg/70 px-6 text-sm font-bold text-arena-text backdrop-blur-xl transition-colors hover:border-arena-primary/45 hover:bg-arena-surface"
               />
 
-              <a
-                href="#planos"
+              <Link
+                href="/pricing"
                 className="press inline-flex h-13 items-center px-3 text-sm font-bold text-arena-text-sec transition-colors hover:text-arena-primary"
               >
                 {t("plansAnchor")}
-              </a>
+              </Link>
             </div>
 
             <div className="mt-10 grid grid-cols-2 gap-3 border-t border-arena-border/80 pt-6 sm:grid-cols-4">
@@ -158,12 +149,26 @@ export function HeroSection() {
             }}
             className="relative"
           >
+            <div className="relative ml-auto aspect-[4/5] w-[72%] max-w-[420px] overflow-hidden rounded-[22px] border border-arena-border">
+              <Image
+                src="/images/website/jb-hero-capitao-homem-4x5.webp"
+                alt={t("photoAlt")}
+                fill
+                priority
+                sizes="(min-width: 1024px) 420px, 72vw"
+                className="object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-linear-to-t from-[#06090D]/70 via-transparent to-transparent"
+              />
+            </div>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-4 rounded-[28px] bg-[radial-gradient(circle_at_80%_20%,rgba(124,255,79,0.22),transparent_55%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.16),transparent_55%)] blur-2xl"
             />
 
-            <div className="jb-hero-card jb-hero-card--live relative overflow-hidden rounded-[22px] p-5 md:p-6">
+            <div className="jb-hero-card jb-hero-card--live relative -mt-[22%] w-full sm:w-[86%] overflow-hidden rounded-[22px] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55)] md:p-6">
               {/* Top command bar */}
               <div className="flex items-center justify-between gap-3 border-b border-arena-border/80 pb-4">
                 <div>

@@ -63,7 +63,13 @@ export function UserMenu({
           <Button
             type="button"
             variant="ghost"
-            className="flex h-auto w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm hover:bg-arena-surface/60 focus-visible:ring-0"
+            aria-label={collapsed ? name : undefined}
+            className={cn(
+              "flex h-auto items-center rounded-[12px] text-sm hover:bg-arena-surface/60 focus-visible:ring-0",
+              collapsed
+                ? "size-10 justify-center gap-0 p-0"
+                : "w-full justify-start gap-3 px-2.5 py-2",
+            )}
           >
             <JbAvatar
               id={id}
@@ -88,7 +94,7 @@ export function UserMenu({
 
       <DropdownMenuContent
         side={onlyAvatar ? "bottom" : "right"}
-        align="end"
+        align={onlyAvatar ? "end" : "start"}
         sideOffset={8}
         className="w-52 bg-arena-bg-sec border-arena-border text-arena-text"
       >

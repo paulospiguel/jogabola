@@ -13,6 +13,8 @@ interface JbAvatarProps {
   image?: string | null;
   /** Mostra o selo de verificado flutuante no canto do avatar. */
   verified?: boolean | null;
+  /** "neutral" uses a dark crest fill that sits on tier-colored cards. */
+  fallbackStyle?: "colored" | "neutral";
 }
 
 export function JbAvatar({
@@ -22,6 +24,7 @@ export function JbAvatar({
   className,
   image,
   verified,
+  fallbackStyle = "colored",
 }: JbAvatarProps) {
   const col = avatarColor(id);
   const ini = initials(name);
@@ -58,8 +61,11 @@ export function JbAvatar({
       )}
       <AvatarFallback
         style={{
-          background: `${col}22`,
-          color: col,
+          background:
+            fallbackStyle === "neutral"
+              ? "radial-gradient(circle at 35% 25%, #243041 0%, #151C26 65%, #0B0F14 100%)"
+              : `${col}22`,
+          color: fallbackStyle === "neutral" ? "#F5F7FA" : col,
           fontSize: size * 0.34,
           fontWeight: 700,
         }}

@@ -35,6 +35,7 @@ vi.mock("@/lib/team-authz", () => ({
   can: mocks.can,
   getTeamAccess: mocks.getTeamAccess,
   isTeamOwner: mocks.isTeamOwner,
+  isTeamArchived: vi.fn().mockResolvedValue(false),
   canViewTeam: vi.fn(),
   getAccessibleTeamIds: vi.fn(),
 }));

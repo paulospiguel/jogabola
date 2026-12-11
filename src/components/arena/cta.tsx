@@ -13,9 +13,10 @@ interface CtaProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<CtaVariant, string> = {
-  primary: "bg-arena-primary text-arena-bg hover:bg-arena-primary/90",
+  primary:
+    "bg-arena-primary text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.22)] hover:bg-arena-primary/90",
   secondary:
-    "bg-arena-surface text-arena-text-sec border border-arena-border hover:bg-arena-surface-el",
+    "bg-arena-surface text-arena-text-sec border border-arena-border hover:border-arena-primary/35 hover:bg-arena-surface-el hover:text-arena-text",
   danger: "bg-arena-danger text-white hover:bg-arena-danger/90",
   ghost: "bg-transparent text-arena-text-muted hover:text-arena-text",
 };
@@ -42,7 +43,7 @@ export const Cta = forwardRef<HTMLButtonElement, CtaProps>(function Cta(
       ref={ref}
       type="button"
       className={cn(
-        "inline-flex items-center justify-center font-bold transition-transform duration-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50",
+        "jb-font-esports inline-flex items-center justify-center gap-1.5 font-extrabold tracking-wide transition-all duration-120 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50",
         variantStyles[variant],
         sizeStyles[size],
         fullWidth && "w-full",

@@ -15,6 +15,14 @@ O Compose usa uma base PostgreSQL local persistente e não carrega automaticamen
 
 Na primeira execução, `db:local-setup` aplica as migrações quando o schema `public` está vazio. Nas execuções seguintes verifica as colunas necessárias ao arranque. O comando aceita apenas hosts locais. As bases existentes são migradas explicitamente com `pnpm db:migration`.
 
+Para ter um plantel de demonstração (14 atletas, auto-avaliações, 10 convocatórias), com a stack a correr:
+
+```bash
+docker compose exec app pnpm db:seed:demo
+```
+
+Entra com `capitao.demo@jogabola.test` e lê o código no Mailpit. O script recusa hosts que não sejam locais e repõe os dados de demonstração em cada execução.
+
 Para parar a aplicação sem apagar os dados:
 
 ```bash

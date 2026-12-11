@@ -55,11 +55,7 @@ export function FinalCtaSection() {
         transition={{ duration: 0.5 }}
         className="relative z-10 mx-auto max-w-5xl text-center"
       >
-        <div className="inline-flex rounded-full border border-arena-primary/35 bg-arena-primary/10 px-4 py-2 text-[11px] font-extrabold tracking-[0.14em] text-arena-primary uppercase">
-          {t("badge")}
-        </div>
-
-        <h2 className="mx-auto mt-7 max-w-4xl font-sora text-4xl leading-[0.98] font-extrabold tracking-tight text-arena-text sm:text-6xl lg:text-[84px]">
+        <h2 className="mx-auto max-w-4xl font-sora text-4xl leading-[0.98] font-extrabold tracking-tight text-arena-text sm:text-6xl lg:text-[84px]">
           {t("headline")}{" "}
           <span className="text-arena-primary">{t("headlineAccent")}</span>
         </h2>
@@ -113,7 +109,7 @@ export function FinalCtaSection() {
           />
           <Button
             type="submit"
-            className="press h-12 rounded-xl border border-arena-primary/35 bg-arena-surface px-5 text-xs font-extrabold tracking-wider text-arena-primary uppercase hover:bg-arena-primary hover:text-[#0B0F14]"
+            className="press h-12 rounded-xl border border-arena-primary/35 bg-arena-surface px-5 text-sm font-bold text-arena-primary hover:bg-arena-primary hover:text-[#0B0F14]"
           >
             {t("cta")}
           </Button>

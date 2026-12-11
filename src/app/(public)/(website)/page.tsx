@@ -1,13 +1,11 @@
 "use client";
 
 import { motion, useScroll, useSpring } from "framer-motion";
-import { EvolutionSection } from "./_components/evolution-section";
 import { FinalCtaSection } from "./_components/final-cta-section";
-import { GuardrailsSection } from "./_components/guardrails-section";
 import { HeroSection } from "./_components/hero-section";
 import { ImpactSection } from "./_components/impact-section";
 import { MarqueeTicker } from "./_components/marquee-ticker";
-import { PlansSection } from "./_components/plans-section";
+import { PlansTeaserSection } from "./_components/plans-teaser-section";
 import { ProductShowcaseSection } from "./_components/product-showcase-section";
 
 export default function Home() {
@@ -31,9 +29,7 @@ export default function Home() {
       <MarqueeTicker />
       <ImpactSection />
       <ProductShowcaseSection />
-      <EvolutionSection />
-      <PlansSection />
-      <GuardrailsSection />
+      <PlansTeaserSection />
       <FinalCtaSection />
     </main>
   );

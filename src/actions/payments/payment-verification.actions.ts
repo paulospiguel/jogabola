@@ -2,7 +2,14 @@
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { paymentPrechecks, paymentProofs, payments } from "@/db/schema";
+import {
+  matchReservations,
+  matchSessions,
+  paymentPrechecks,
+  paymentProofs,
+  payments,
+  teams,
+} from "@/db/schema";
 import { withAction } from "@/lib/action-helpers";
 import { canActOnReservation } from "@/lib/reservation-access";
 import { verifyPaymentProofSchema } from "@/schemas/payments.schema";
@@ -31,6 +38,21 @@ export const verifyPaymentProof = withAction(
       !(await canActOnReservation(payment.matchReservationId, guestAccessToken))
     ) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+
+    const [sessionRow] = await db
+      .select({ archivedAt: teams.archivedAt })
+      .from(matchReservations)
+      .innerJoin(
+        matchSessions,
+        eq(matchSessions.id, matchReservations.matchSessionId),
+      )
+      .innerJoin(teams, eq(teams.id, matchSessions.teamId))
+      .where(eq(matchReservations.id, payment.matchReservationId))
+      .limit(1);
+
+    if (sessionRow?.archivedAt != null) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
     // Security: client-supplied AI hints must never auto-approve a payment.

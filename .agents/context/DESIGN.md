@@ -46,7 +46,8 @@
 
 | Família | Uso |
 |---|---|
-| **Sora** (700–800) | Headings, números grandes, branding |
+| **Exo 2** (500–900, normal + italic) | Headings desportivos (`.jb-title`, `.jb-font-esports`), métricas em destaque (`.jb-stat-value`), tabs e breadcrumbs |
+| **Sora** (700–800) | Fallback display e branding |
 | **Inter** (400–700) | Corpo, UI, dados tabulares |
 
 **Escala (mobile e desktop):**
@@ -107,8 +108,9 @@
 - Pattern: `bg = color@1A`, `border = color@33`, `color = color`, `radius=4`, micro+uppercase
 
 ### Avatares
-- `radius=50%`, `bg = aColor(id)`, iniciais em uppercase, weight 800
-- Tamanhos: 22 / 28 / 32 / 34 / 46 / 80 px
+- `radius=50%`, fill sólido em `aColor(id)` (gradiente subtil para profundidade), iniciais em uppercase, weight 800, tinta preta/branca escolhida por luminância para contraste
+- Selo opcional no canto superior direito (`badge`): `verified` (selo dourado com check), staff/owner (escudo verde com glifo por cargo — apito, táticas, cartão, secretária, plantel e coroa)
+- Tamanhos: 22 / 28 / 32 / 34 / 46 / 80 px; selo escala a ~42% do avatar (mín. 15px)
 
 ### Tabs
 - Pill (segmented): `bg=surface` + active = `bg=primary`, `color=#0B0F14`
@@ -249,6 +251,10 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 | `<ScoreBar>` | `arena/score-bar.tsx` | |
 | `<TeamSwitcher>` | `arena/team-switcher.tsx` | |
 | `<UserMenu>` | `arena/user-menu.tsx` | |
+| `<ArenaPlayerCard>` | `arena/player-card.tsx` | Card de jogador em banner retrato (`.jb-player-banner-frame`) com corte hexagonal, OVR em destaque, avatar com selo, nome em duas linhas e três estatísticas hexagonais (`.jb-hex`) |
+| `<ArenaStatTile>` | `arena/stat-tile.tsx` | Tile de estatística (`emblem` para faixas de stats, `esports` para grelhas de perfil com variante `highlighted` em `arena-primary`) |
+| `<EsportsBreadcrumb>` | `arena/esports-breadcrumb.tsx` | Barra de navegação com botão `<` em `arena-primary` e segmentos angulados (`.jb-crumb-clip`) |
+| `<DesktopTopBar>` | `arena/desktop-top-bar.tsx` | Barra superior desktop com seletor de equipa, tabs horizontais com sublinhado neon, notificações e atalhos rápidos |
 
 ---
 

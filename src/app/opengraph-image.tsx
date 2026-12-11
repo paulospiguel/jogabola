@@ -24,6 +24,7 @@ export default function OpengraphImage() {
         backgroundColor: "#06090D",
       }}
     >
+      {/* biome-ignore lint/performance/noImgElement: ImageResponse only supports img */}
       <img
         src={backgroundSrc}
         alt=""

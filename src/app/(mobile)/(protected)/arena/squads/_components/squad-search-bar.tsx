@@ -14,8 +14,8 @@ export function SquadSearchBar({
 }: SquadSearchBarProps) {
   const t = useTranslations("arenaSquad");
   return (
-    <div className="shrink-0 px-4 pt-4 pb-3">
-      <div className="flex h-11 items-center gap-2.5 rounded-[14px] border border-arena-border bg-arena-surface px-3.5">
+    <div className="shrink-0">
+      <div className="flex h-10 items-center gap-2.5 rounded-xl border border-arena-border bg-arena-bg/75 px-3.5 transition-colors focus-within:border-arena-primary/50">
         <Search
           size={15}
           className="shrink-0 text-arena-text-muted"

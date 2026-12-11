@@ -1,17 +1,94 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { accountTransferRequests, user } from "@/db/schema";
+import { accountTransferRequests, clubs, teams, user } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
+
+export interface AccountDeletionBlockers {
+  activeTeams: { id: number; name: string }[];
+  activeClubs: { id: number; name: string }[];
+}
+
+export const getAccountDeletionBlockers = withAuthAction(
+  z.object({}).optional(),
+  async (
+    authUser,
+  ): Promise<{ success: true; data: AccountDeletionBlockers }> => {
+    const [activeTeams, activeClubs] = await Promise.all([
+      db
+        .select({ id: teams.id, name: teams.name })
+        .from(teams)
+        .where(and(eq(teams.ownerId, authUser.id), isNull(teams.archivedAt))),
+      db
+        .select({ id: clubs.id, name: clubs.name })
+        .from(clubs)
+        .where(and(eq(clubs.ownerId, authUser.id), isNull(clubs.archivedAt))),
+    ]);
+
+    return {
+      success: true,
+      data: { activeTeams, activeClubs },
+    };
+  },
+);
 
 export const deleteAccount = withAuthAction(z.object({}), async authUser => {
   try {
-    await db.delete(user).where(eq(user.id, authUser.id));
-    revalidatePath("/arena");
-    return { success: true, data: null };
+    const outcome = await db.transaction(async tx => {
+      // Lock the user row first to serialize with concurrent transfer accepts
+      // or team/club reactivations that also take user row locks.
+      await tx
+        .select({ id: user.id })
+        .from(user)
+        .where(eq(user.id, authUser.id))
+        .for("no key update");
+
+      const [activeTeams, activeClubs] = await Promise.all([
+        tx
+          .select({ id: teams.id, name: teams.name })
+          .from(teams)
+          .where(and(eq(teams.ownerId, authUser.id), isNull(teams.archivedAt))),
+        tx
+          .select({ id: clubs.id, name: clubs.name })
+          .from(clubs)
+          .where(and(eq(clubs.ownerId, authUser.id), isNull(clubs.archivedAt))),
+      ]);
+
+      if (activeTeams.length > 0 || activeClubs.length > 0) {
+        return {
+          success: false as const,
+          error: { code: "ACCOUNT_HAS_ACTIVE_OWNED_SPACES" },
+        };
+      }
+
+      // Already-archived spaces keep competitive, session, and payment
+      // history intact after the owner removes their personal account.
+      await Promise.all([
+        tx
+          .update(teams)
+          .set({ ownerId: null, updatedAt: new Date() })
+          .where(
+            and(eq(teams.ownerId, authUser.id), isNotNull(teams.archivedAt)),
+          ),
+        tx
+          .update(clubs)
+          .set({ ownerId: null, updatedAt: new Date() })
+          .where(
+            and(eq(clubs.ownerId, authUser.id), isNotNull(clubs.archivedAt)),
+          ),
+      ]);
+
+      await tx.delete(user).where(eq(user.id, authUser.id));
+      return { success: true as const, data: null };
+    });
+
+    if (outcome.success) {
+      revalidatePath("/arena");
+    }
+    return outcome;
   } catch (err) {
     console.error("[account] delete error:", err);
     return { success: false, error: { code: "DELETE_FAILED" } };

@@ -6,7 +6,7 @@ import { db } from "@/db/client";
 import { matchSessions, user as userTable } from "@/db/schema";
 import { eventNotices } from "@/db/schema/notices";
 import { getAuthUser } from "@/lib/action-helpers";
-import { can } from "@/lib/team-authz";
+import { can, isTeamArchived } from "@/lib/team-authz";
 
 // eslint-disable-next-line server-auth-actions
 // eslint-disable-next-line react-doctor/server-auth-actions
@@ -54,6 +54,9 @@ export async function createEventNotice(input: {
 
     const canManage = await can(user.id, event.teamId, "communication.manage");
     if (!canManage) return { success: false as const, error: "Sem permissão" };
+    if (await isTeamArchived(event.teamId)) {
+      return { success: false as const, error: "Equipa arquivada" };
+    }
 
     const [notice] = await db
       .insert(eventNotices)
@@ -87,12 +90,16 @@ export async function deleteEventNotice(noticeId: number) {
     if (!notice)
       return { success: false as const, error: "Aviso não encontrado" };
 
+    const event = await db.query.matchSessions.findFirst({
+      where: eq(matchSessions.id, notice.matchSessionId),
+      columns: { teamId: true },
+    });
+    if (event && (await isTeamArchived(event.teamId))) {
+      return { success: false as const, error: "Equipa arquivada" };
+    }
+
     if (notice.authorId !== user.id) {
       // Also allow team owner to delete
-      const event = await db.query.matchSessions.findFirst({
-        where: eq(matchSessions.id, notice.matchSessionId),
-        columns: { teamId: true },
-      });
       const canManage = event
         ? await can(user.id, event.teamId, "communication.manage")
         : false;

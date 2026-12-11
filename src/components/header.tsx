@@ -75,7 +75,7 @@ export default function Header() {
           <div className="flex items-center space-x-2">
             <Logo
               size="small"
-              isAnimate
+              variant="white"
               href={logoHref}
               className="h-11 w-16 shrink-0 md:h-12 md:w-20"
             />
@@ -356,10 +356,10 @@ const Navbar = ({
 };
 
 const HOME_ANCHORS = [
-  { href: "#impacto", key: "impact" },
-  { href: "#produto", key: "product" },
-  { href: "#evolucao", key: "evolution" },
-  { href: "#planos", key: "plans" },
+  { href: "/#impacto", key: "impact" },
+  { href: "/#produto", key: "product" },
+  { href: "/ia", key: "evolution" },
+  { href: "/pricing", key: "plans" },
 ] as const;
 
 const HomeAnchorNav = ({

@@ -183,11 +183,14 @@ async function resolveForRecipient(
   let planTier: string | null = null;
   if (mode === "accept") {
     const [team] = await tx
-      .select({ ownerId: teams.ownerId })
+      .select({ ownerId: teams.ownerId, archivedAt: teams.archivedAt })
       .from(teams)
       .where(eq(teams.id, found.teamId))
       .for("no key update");
     if (!team) return { kind: "failure", failure: fail("TRANSFER_NOT_FOUND") };
+    if (team.archivedAt != null) {
+      return { kind: "failure", failure: fail("TEAM_ARCHIVED") };
+    }
     ownerId = team.ownerId;
 
     const [recipient] = await tx
@@ -271,7 +274,7 @@ async function acceptTransfer(
       const [{ teamCount }] = await tx
         .select({ teamCount: sql<number>`count(*)::int` })
         .from(teams)
-        .where(eq(teams.ownerId, userId));
+        .where(and(eq(teams.ownerId, userId), isNull(teams.archivedAt)));
       if (!canCreateTeam(normalizePlanTier(resolved.planTier), teamCount)) {
         return fail("TEAM_LIMIT_REACHED");
       }
@@ -485,11 +488,12 @@ export const requestOwnershipTransfer = withAuthAction(
     try {
       created = await db.transaction(async tx => {
         const [locked] = await tx
-          .select({ ownerId: teams.ownerId })
+          .select({ ownerId: teams.ownerId, archivedAt: teams.archivedAt })
           .from(teams)
           .where(eq(teams.id, data.teamId))
           .for("no key update");
         if (locked?.ownerId !== user.id) return fail("FORBIDDEN");
+        if (locked.archivedAt != null) return fail("TEAM_ARCHIVED");
 
         const [pending] = await tx
           .select()
@@ -573,11 +577,12 @@ export const cancelOwnershipTransfer = withAuthAction(
     const outcome = await db.transaction(
       async (tx): Promise<ActionResult<{ cancelled: true }>> => {
         const [locked] = await tx
-          .select({ ownerId: teams.ownerId })
+          .select({ ownerId: teams.ownerId, archivedAt: teams.archivedAt })
           .from(teams)
           .where(eq(teams.id, data.teamId))
           .for("no key update");
         if (locked?.ownerId !== user.id) return fail("FORBIDDEN");
+        if (locked.archivedAt != null) return fail("TEAM_ARCHIVED");
 
         const [pending] = await tx
           .select()

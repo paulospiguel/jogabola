@@ -1,4 +1,5 @@
 export * from "./attendance";
+export * from "./club-ownership-transfers";
 export * from "./clubs";
 export * from "./event-messages";
 export * from "./fines";
@@ -8,6 +9,7 @@ export * from "./match-sessions";
 export * from "./notices";
 export * from "./notifications";
 export * from "./payments";
+export * from "./player-profiles";
 export * from "./player-ratings";
 export * from "./team-ownership-transfers";
 export * from "./team-payment-settings";

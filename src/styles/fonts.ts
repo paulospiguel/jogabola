@@ -1,6 +1,7 @@
 import {
   Bebas_Neue,
   Concert_One,
+  Exo_2,
   Fira_Sans,
   Inter,
   Sora,
@@ -35,6 +36,21 @@ const sora = Sora({
   variable: "--font-sora",
 });
 
-export const fonts = [consertOne, inter, fontBody, firaSans, bebasNeue, sora]
+const exo2 = Exo_2({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800", "900"],
+  style: ["normal", "italic"],
+  variable: "--font-exo2",
+});
+
+export const fonts = [
+  consertOne,
+  inter,
+  fontBody,
+  firaSans,
+  bebasNeue,
+  sora,
+  exo2,
+]
   .map(font => font.variable)
   .join(" ");

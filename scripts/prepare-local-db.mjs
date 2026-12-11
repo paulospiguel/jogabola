@@ -37,7 +37,11 @@ const sql = postgres(databaseUrl, {
 
 const requiredColumns = [
   "account_transfer_requests.user_id",
+  "club_audit_events.club_id",
   "club_members.role",
+  "club_ownership_transfers.club_id",
+  "clubs.archived_at",
+  "clubs.owner_id",
   "event_messages.deleted_at",
   "event_messages.censored_at",
   "guest_event_otp.attempts",
@@ -47,6 +51,7 @@ const requiredColumns = [
   "passkey.aaguid",
   "player_ratings.overall",
   "team_payment_settings.team_id",
+  "teams.archived_at",
   "teams.club_id",
   "user.plan_tier",
 ];

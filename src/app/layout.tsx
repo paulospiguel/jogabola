@@ -62,7 +62,7 @@ export default async function RootLayout({
           <Providers>{children}</Providers>
         </NextIntlClientProvider>
         <Script id="sw-registration" strategy="afterInteractive">
-          {`if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }`}
+          {`if ('serviceWorker' in navigator && location.hostname !== 'localhost') { navigator.serviceWorker.register('/sw.js').catch(function () {}); }`}
         </Script>
       </body>
     </html>

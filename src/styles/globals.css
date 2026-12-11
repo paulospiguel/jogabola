@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
-@import "./accessibility.css";
+@import "./accessibility.css" layer(base);
 
 @plugin "tailwindcss-animate";
 
@@ -301,12 +301,6 @@
     background-color: var(--background) !important;
   }
 
-  /* Icon minimum sizes */
-  svg {
-    min-width: 20px;
-    min-height: 20px;
-  }
-
   /* Plain links by default; underline is opt-in */
   a {
     text-decoration: none;
@@ -319,6 +313,17 @@
     color: var(--color-arena-text);
     min-height: 100vh;
     position: relative;
+  }
+
+  /* Allow Arena micro-icons (< 20px) and flex labels to follow Tailwind sizing
+     instead of legacy base svg/accessibility.css overrides. */
+  .jb-arena svg {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .jb-arena label {
+    margin-bottom: 0;
   }
 
   .jb-arena::before {
@@ -367,7 +372,7 @@
   }
 
   .jb-page-inner {
-    width: min(100%, 1180px);
+    width: min(100%, 1280px);
     margin-inline: auto;
   }
 
@@ -376,40 +381,297 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
 
   .jb-kicker {
     color: var(--color-arena-text-muted);
+    font-family: var(--font-exo2), var(--font-inter), sans-serif;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
   .jb-title {
     color: var(--color-arena-text);
-    font-family: var(--font-sora), var(--font-inter), sans-serif;
-    font-size: 22px;
+    font-family: var(--font-exo2), var(--font-sora), sans-serif;
+    font-size: 24px;
     font-weight: 800;
-    letter-spacing: 0;
-    line-height: 1.1;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+
+  .jb-font-esports {
+    font-family: var(--font-exo2), var(--font-sora), sans-serif;
+  }
+
+  .jb-stat-value {
+    font-family: var(--font-exo2), var(--font-sora), sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    line-height: 1;
   }
 
   .jb-section-label {
     color: var(--color-arena-text-muted);
+    font-family: var(--font-exo2), var(--font-inter), sans-serif;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    padding: 12px 0 6px;
+    padding: 12px 0 8px;
   }
 
   .jb-panel,
   .jb-card {
-    background: var(--color-arena-surface);
+    background: linear-gradient(
+      180deg,
+      rgba(21, 28, 38, 0.96) 0%,
+      rgba(17, 24, 39, 0.92) 100%
+    );
     border: 1px solid var(--color-arena-border);
-    border-radius: 14px;
+    border-radius: 16px;
+  }
+
+  /* Esports tabbed showcase panel (inspired by reference dashboard lower deck) */
+  .jb-esports-panel {
+    background: linear-gradient(
+      180deg,
+      rgba(17, 24, 39, 0.92) 0%,
+      rgba(11, 15, 20, 0.96) 100%
+    );
+    border: 1px solid var(--color-arena-border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  /* Signature tiered item/player card with colored top rim & ambient top aura */
+  .jb-tier-card {
+    --jb-tier: var(--color-arena-border);
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid
+      color-mix(in srgb, var(--jb-tier) 34%, var(--color-arena-border));
+    background:
+      radial-gradient(
+        ellipse 88% 46% at 50% 0%,
+        color-mix(in srgb, var(--jb-tier) 19%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(
+        180deg,
+        var(--color-arena-surface) 0%,
+        rgba(11, 15, 20, 0.96) 100%
+      );
+    transition:
+      transform 140ms ease,
+      border-color 160ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .jb-tier-card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 4%,
+      var(--jb-tier) 50%,
+      transparent 96%
+    );
+    opacity: 0.95;
+  }
+
+  .jb-tier-card:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--jb-tier) 65%,
+      var(--color-arena-border)
+    );
+    box-shadow: 0 10px 30px -14px
+      color-mix(in srgb, var(--jb-tier) 38%, transparent);
+  }
+
+  .jb-tier-primary {
+    --jb-tier: var(--color-arena-primary);
+  }
+
+  .jb-tier-info {
+    --jb-tier: var(--color-arena-info);
+  }
+
+  .jb-tier-highlight {
+    --jb-tier: var(--color-arena-highlight);
+  }
+
+  .jb-tier-warning {
+    --jb-tier: var(--color-arena-warning);
+  }
+
+  .jb-tier-danger {
+    --jb-tier: var(--color-arena-danger);
+  }
+
+  .jb-tier-success {
+    --jb-tier: var(--color-arena-success);
+  }
+
+  .jb-tier-neutral {
+    --jb-tier: var(--color-arena-text-sec);
+  }
+
+  /* Portrait player shield banner (fixed 16px crest/tail chamfer prevents
+     any text clipping at any viewport width; unclipped outer wrapper carries
+     hover drop-shadow and keyboard focus glow). */
+  .jb-player-banner-wrap {
+    --jb-tier: var(--color-arena-border);
+    position: relative;
+    transition:
+      transform 140ms ease,
+      filter 180ms ease;
+  }
+
+  .jb-player-banner-wrap:hover {
+    filter: drop-shadow(
+      0 14px 24px color-mix(in srgb, var(--jb-tier) 26%, transparent)
+    );
+  }
+
+  .jb-player-banner-wrap:has(:focus-visible) {
+    filter: drop-shadow(1.5px 0 0 var(--color-arena-primary))
+      drop-shadow(-1.5px 0 0 var(--color-arena-primary))
+      drop-shadow(0 1.5px 0 var(--color-arena-primary))
+      drop-shadow(0 -1.5px 0 var(--color-arena-primary))
+      drop-shadow(0 0 12px rgba(124, 255, 79, 0.45));
+  }
+
+  .jb-player-banner-wrap:has(:focus-visible) .jb-player-banner-frame {
+    background: var(--color-arena-primary);
+  }
+
+  .jb-player-banner-frame {
+    --jb-banner-clip: polygon(
+      50% 0%,
+      100% 16px,
+      100% calc(100% - 16px),
+      50% 100%,
+      0% calc(100% - 16px),
+      0% 16px
+    );
+    position: relative;
+    height: 100%;
+    clip-path: var(--jb-banner-clip);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--jb-tier) 86%, var(--color-arena-text)) 0%,
+      color-mix(in srgb, var(--jb-tier) 56%, var(--color-arena-border)) 52%,
+      color-mix(in srgb, var(--jb-tier) 34%, var(--color-arena-border)) 100%
+    );
+    padding: 1.5px;
+  }
+
+  .jb-player-banner {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    clip-path: var(--jb-banner-clip);
+    background: linear-gradient(
+      180deg,
+      var(--color-arena-surface) 0%,
+      var(--color-arena-bg) 100%
+    );
+  }
+
+  .jb-player-banner-visual {
+    background:
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--jb-tier) 24%, transparent) 0 44%,
+        transparent 44.3%
+      ),
+      radial-gradient(
+        ellipse 78% 72% at 50% 82%,
+        color-mix(in srgb, var(--jb-tier) 24%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        var(--color-arena-surface-el) 0%,
+        var(--color-arena-surface) 88%,
+        var(--color-arena-bg) 100%
+      );
+  }
+
+  .jb-player-avatar-ring {
+    border: 1.5px solid
+      color-mix(in srgb, var(--jb-tier) 48%, var(--color-arena-border));
+    background: radial-gradient(
+      circle at 50% 35%,
+      color-mix(in srgb, var(--jb-tier) 16%, var(--color-arena-bg)),
+      var(--color-arena-bg) 75%
+    );
+    box-shadow:
+      0 10px 24px -6px rgba(0, 0, 0, 0.65),
+      0 0 22px -6px color-mix(in srgb, var(--jb-tier) 32%, transparent);
+  }
+
+  .jb-hex {
+    clip-path: polygon(50% 0%, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jb-player-banner-wrap {
+      transition: none;
+    }
+  }
+
+  /* Esports angled breadcrumb clip */
+  .jb-crumb-clip {
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  /* Esports bottom-glow horizontal underline tab */
+  .jb-tab-underline {
+    position: relative;
+    font-family: var(--font-exo2), var(--font-inter), sans-serif;
+    font-weight: 700;
+    transition: color 150ms ease;
+  }
+
+  .jb-tab-underline::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 99px;
+    background: var(--color-arena-primary);
+    box-shadow: 0 0 12px rgba(124, 255, 79, 0.55);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition:
+      opacity 160ms ease,
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .jb-tab-underline[data-active="true"] {
+    color: var(--color-arena-text);
+  }
+
+  .jb-tab-underline[data-active="true"]::after {
+    opacity: 1;
+    transform: scaleX(1);
   }
 
   .jb-hero-card {
@@ -709,6 +971,8 @@
 
 @theme inline {
   --font-sora: var(--font-sora);
+  --font-exo2: var(--font-exo2);
+  --font-esports: var(--font-exo2), var(--font-sora), sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -770,37 +1034,6 @@
   inherits: false;
 }
 
-/* JogaBola v2 animations */
-@keyframes slideUp {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes badgePop {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(1.35);
-  }
-  70% {
-    transform: scale(0.9);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
 @keyframes pulse {
   0%,
   100% {
@@ -819,5 +1052,16 @@
 @media (prefers-reduced-motion: reduce) {
   .jb-screen-fade {
     animation: none;
+  }
+}
+
+@keyframes jb-bar-grow {
+  from {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  to {
+    transform: scaleX(1);
+    transform-origin: left center;
   }
 }

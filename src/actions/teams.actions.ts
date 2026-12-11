@@ -7,6 +7,7 @@ import { db } from "@/db/client";
 import {
   playerRatings,
   players,
+  profile as profileTable,
   session,
   teamMembers,
   teamStaff,
@@ -17,15 +18,25 @@ import { withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { sendEmail } from "@/lib/email";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
+import { hasRosterCapacity } from "@/lib/plan-usage";
+import { extractAthleteProfileDetails } from "@/lib/profile-details";
 import { insertRosterMember } from "@/lib/roster";
 import { isStaffTitle, type StaffTitle } from "@/lib/staff-permissions";
-import { can, canViewTeam, getTeamAccess, isTeamOwner } from "@/lib/team-authz";
+import {
+  can,
+  canViewTeam,
+  getTeamAccess,
+  isTeamArchived,
+  isTeamOwner,
+} from "@/lib/team-authz";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
+import type { PreferredFoot } from "@/schemas/profile.schema";
 import {
   addPlayerToRosterSchema,
   createTeamSchema,
   removePlayerFromRosterSchema,
 } from "@/schemas/teams.schema";
+import type { PlayerSkillSnapshot } from "@/types/teams";
 
 export interface SquadMember {
   id: string;
@@ -36,6 +47,7 @@ export interface SquadMember {
   role: string;
   status: "confirmed" | "reserve" | "pending" | "refused" | "new";
   isVerified: boolean | null;
+  nationality?: string | null;
   createdAt: Date | null;
   /** Stats reais ainda não disponíveis — null até Fase 2 */
   goals: number | null;
@@ -44,6 +56,8 @@ export interface SquadMember {
   games: number | null;
   /** Overall da auto-avaliação (1–10), null se o atleta ainda não se avaliou. */
   selfRating: number | null;
+  /** Self-assessed attributes (1–10); null until the athlete rates themselves. */
+  skills: PlayerSkillSnapshot | null;
 }
 
 /** Roster row as listed in the Plantel, with the member's staff title. */
@@ -53,9 +67,26 @@ export interface SquadListMember extends SquadMember {
 }
 
 /** Athlete profile plus the target's team role (owner / staff title). */
+export interface AthleteSkills {
+  finishing: number;
+  defense: number;
+  passing: number;
+  pace: number;
+  physical: number;
+  technique: number;
+  goalkeeping: number | null;
+  secondaryPosition: string | null;
+}
+
 export interface AthleteProfile extends SquadMember {
   isTeamOwner: boolean;
   staffTitle: StaffTitle | null;
+  bio?: string | null;
+  birthDate?: string | null;
+  preferredFoot?: PreferredFoot | null;
+  shirtNumber?: number | null;
+  /** Self-assessed skills (1–10); null until the athlete rates themselves. */
+  skills: AthleteSkills | null;
 }
 
 function escapeHtml(value: string) {
@@ -81,7 +112,7 @@ export const createTeam = withAuthAction(
     const [{ teamCount }] = await db
       .select({ teamCount: sql<number>`count(*)::int` })
       .from(teams)
-      .where(eq(teams.ownerId, user.id));
+      .where(and(eq(teams.ownerId, user.id), isNull(teams.archivedAt)));
 
     if (!canCreateTeam(planTier, teamCount)) {
       return { success: false, error: { code: "PLAN_LIMIT_REACHED" } };
@@ -140,6 +171,14 @@ export const addPlayerToRoster = withAuthAction(
 
     if (!(await can(user.id, teamId, "roster.manage"))) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+
+    if (await isTeamArchived(teamId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
+    }
+
+    if (!(await hasRosterCapacity(teamId))) {
+      return { success: false, error: { code: "PLAYER_LIMIT_REACHED" } };
     }
 
     // 1. Check if user already exists in the platform
@@ -241,6 +280,9 @@ export const switchActiveTeam = withAuthAction(
     if (!canAccessTeam) {
       return { success: false, error: { code: "TEAM_NOT_FOUND" } };
     }
+    if (await isTeamArchived(teamId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
+    }
 
     await db
       .update(session)
@@ -259,6 +301,10 @@ export const removePlayerFromRoster = withAuthAction(
   async (user, { teamId, playerId }) => {
     if (!(await can(user.id, teamId, "roster.manage"))) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+
+    if (await isTeamArchived(teamId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
     // Only the owner removes the owner or a staff member from the roster
@@ -336,6 +382,7 @@ export const getTeamSquad = withAuthAction(
         role: teamMembers.role,
         status: teamMembers.status,
         isVerified: userTable.emailVerified,
+        nationality: userTable.locale,
         createdAt: userTable.createdAt,
       })
       .from(teamMembers)
@@ -352,6 +399,7 @@ export const getTeamSquad = withAuthAction(
         role: sql<string>`'player'`,
         status: sql<string>`'new'`,
         isVerified: sql<boolean>`false`,
+        nationality: sql<string | null>`'pt'`,
         createdAt: players.createdAt,
       })
       .from(players)
@@ -359,25 +407,49 @@ export const getTeamSquad = withAuthAction(
 
     const squad = [...registeredMembers, ...invitedPlayers];
 
-    // Auto-avaliação (overall + posição principal) dos membros registados.
+    // Auto-avaliação (overall + posição principal) e ficha personalizada dos membros registados.
     const memberIds = registeredMembers.map(m => m.id);
-    const ratingRows = memberIds.length
-      ? await db
-          .select({
-            userId: playerRatings.userId,
-            overall: playerRatings.overall,
-            primaryPosition: playerRatings.primaryPosition,
-          })
-          .from(playerRatings)
-          .where(inArray(playerRatings.userId, memberIds))
-      : [];
+    const [ratingRows, staffRows, profileRows] = await Promise.all([
+      memberIds.length
+        ? db
+            .select({
+              userId: playerRatings.userId,
+              overall: playerRatings.overall,
+              primaryPosition: playerRatings.primaryPosition,
+              finishing: playerRatings.finishing,
+              defense: playerRatings.defense,
+              passing: playerRatings.passing,
+              pace: playerRatings.pace,
+              physical: playerRatings.physical,
+              technique: playerRatings.technique,
+              goalkeeping: playerRatings.goalkeeping,
+            })
+            .from(playerRatings)
+            .where(inArray(playerRatings.userId, memberIds))
+        : Promise.resolve([]),
+      db
+        .select({ userId: teamStaff.userId, title: teamStaff.title })
+        .from(teamStaff)
+        .where(eq(teamStaff.teamId, teamId)),
+      memberIds.length
+        ? Promise.resolve(
+            db
+              .select({
+                userId: profileTable.userId,
+                customFields: profileTable.customFields,
+              })
+              .from(profileTable)
+              .where(inArray(profileTable.userId, memberIds)),
+          ).catch(() => [])
+        : Promise.resolve([]),
+    ]);
     const ratingMap = new Map(ratingRows.map(r => [r.userId, r]));
-
-    // Staff titles for the badge: one query per team, no per-member lookup.
-    const staffRows = await db
-      .select({ userId: teamStaff.userId, title: teamStaff.title })
-      .from(teamStaff)
-      .where(eq(teamStaff.teamId, teamId));
+    const profileDetailsMap = new Map(
+      profileRows.map(r => [
+        r.userId,
+        extractAthleteProfileDetails(r.customFields),
+      ]),
+    );
     const staffTitleMap = new Map<string, StaffTitle>(
       staffRows.map(row => [
         row.userId,
@@ -390,10 +462,23 @@ export const getTeamSquad = withAuthAction(
     // Fase 2. Por agora retornamos null para não mostrar valores falsos na UI.
     const formattedSquad = squad.map(member => {
       const selfAssessment = ratingMap.get(member.id);
+      const details = profileDetailsMap.get(member.id);
       return {
         ...member,
+        nationality: details?.nationality ?? member.nationality ?? null,
         position: member.position ?? selfAssessment?.primaryPosition ?? null,
         selfRating: selfAssessment?.overall ?? null,
+        skills: selfAssessment
+          ? {
+              finishing: selfAssessment.finishing,
+              defense: selfAssessment.defense,
+              passing: selfAssessment.passing,
+              pace: selfAssessment.pace,
+              physical: selfAssessment.physical,
+              technique: selfAssessment.technique,
+              goalkeeping: selfAssessment.goalkeeping,
+            }
+          : null,
         staffTitle: registeredIds.has(member.id)
           ? (staffTitleMap.get(member.id) ?? null)
           : null,
@@ -426,6 +511,7 @@ export const getAthleteProfile = withAuthAction(
         role: teamMembers.role,
         status: teamMembers.status,
         isVerified: userTable.emailVerified,
+        nationality: userTable.locale,
         createdAt: userTable.createdAt,
       })
       .from(teamMembers)
@@ -436,28 +522,64 @@ export const getAthleteProfile = withAuthAction(
       .limit(1);
 
     if (athlete) {
-      const [selfAssessment, targetAccess] = await Promise.all([
+      const [selfAssessment, targetAccess, profileRow] = await Promise.all([
         db
           .select({
             overall: playerRatings.overall,
             primaryPosition: playerRatings.primaryPosition,
+            secondaryPosition: playerRatings.secondaryPosition,
+            finishing: playerRatings.finishing,
+            defense: playerRatings.defense,
+            passing: playerRatings.passing,
+            pace: playerRatings.pace,
+            physical: playerRatings.physical,
+            technique: playerRatings.technique,
+            goalkeeping: playerRatings.goalkeeping,
           })
           .from(playerRatings)
           .where(eq(playerRatings.userId, playerId))
           .limit(1)
           .then(rows => rows[0]),
         getTeamAccess(playerId, teamId),
+        Promise.resolve(
+          db
+            .select({ customFields: profileTable.customFields })
+            .from(profileTable)
+            .where(eq(profileTable.userId, playerId))
+            .limit(1),
+        )
+          .then(rows => rows[0])
+          .catch(() => undefined),
       ]);
+
+      const details = extractAthleteProfileDetails(profileRow?.customFields);
 
       return {
         success: true,
         data: {
           ...athlete,
+          nationality: details.nationality ?? athlete.nationality ?? null,
+          bio: details.bio ?? null,
+          birthDate: details.birthDate ?? null,
+          preferredFoot: details.preferredFoot ?? null,
+          shirtNumber: details.shirtNumber ?? null,
           isTeamOwner: targetAccess.isOwner,
           staffTitle: targetAccess.staff?.title ?? null,
           isVerified: true,
           position: athlete.position ?? selfAssessment?.primaryPosition ?? null,
           selfRating: selfAssessment?.overall ?? null,
+          skills: selfAssessment
+            ? {
+                finishing: selfAssessment.finishing,
+                defense: selfAssessment.defense,
+                passing: selfAssessment.passing,
+                pace: selfAssessment.pace,
+                physical: selfAssessment.physical,
+                technique: selfAssessment.technique,
+                goalkeeping: selfAssessment.goalkeeping,
+                secondaryPosition: selfAssessment.secondaryPosition,
+              }
+            : null,
           // Stats reais serão calculados na Fase 2 — não mostrar valores falsos
           rating: null,
           goals: null,
@@ -505,6 +627,7 @@ export const getAthleteProfile = withAuthAction(
         games: null,
         isTeamOwner: false,
         staffTitle: null,
+        skills: null,
       } as AthleteProfile,
     };
   },
@@ -522,7 +645,7 @@ export const getUserPlanTier = withAuthAction(z.any(), async user => {
   const [{ teamCount }] = await db
     .select({ teamCount: sql<number>`count(*)::int` })
     .from(teams)
-    .where(eq(teams.ownerId, user.id));
+    .where(and(eq(teams.ownerId, user.id), isNull(teams.archivedAt)));
 
   return {
     success: true,
@@ -544,6 +667,10 @@ export const sendRosterPlayerEmail = withAuthAction(
   async (user, { teamId, playerId, subject, message }) => {
     if (!(await can(user.id, teamId, "roster.manage"))) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+
+    if (await isTeamArchived(teamId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
     const [registered] = await db

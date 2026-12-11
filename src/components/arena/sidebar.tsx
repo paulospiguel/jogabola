@@ -1,256 +1,172 @@
 "use client";
 
 import {
-  Bell,
-  Calendar,
   ChevronsLeft,
   ChevronsRight,
-  Flag,
   Lock,
   type LucideIcon,
-  ScanLine,
-  Shield,
-  ShieldCheck,
-  Timer,
-  Users,
-  Wallet,
 } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Fragment } from "react";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { RELEASE } from "@/constants/app";
-import { useUnreadNotificationsCount } from "@/hooks/use-notifications";
 import { useTeams } from "@/hooks/use-teams";
-import { FEATURES } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import { Logo } from "../logo";
+import { getSidebarGroups, isSidebarItemActive } from "./sidebar-items";
 import { useTeamGate } from "./team-gate-context";
-import { TeamSwitcher } from "./team-switcher";
-import { UserMenu } from "./user-menu";
-
-const STAFF_ITEM = {
-  href: "/arena/staff",
-  icon: ShieldCheck,
-  labelKey: "staff",
-  requiresTeam: true,
-};
-
-const ITEMS = [
-  { href: "/arena", icon: Shield, labelKey: "dashboard", requiresTeam: false },
-  {
-    href: "/arena/events",
-    icon: Calendar,
-    labelKey: "events",
-    requiresTeam: true,
-  },
-  {
-    href: "/arena/squads",
-    icon: Users,
-    labelKey: "squads",
-    requiresTeam: true,
-  },
-  STAFF_ITEM,
-  ...(FEATURES.clubCalendar
-    ? [
-        {
-          href: "/arena/club",
-          icon: Flag,
-          labelKey: "club",
-          requiresTeam: true,
-        },
-      ]
-    : []),
-  {
-    href: "/arena/notifications",
-    icon: Bell,
-    labelKey: "notifications",
-    requiresTeam: true,
-  },
-  {
-    href: "/arena/payments",
-    icon: Wallet,
-    labelKey: "payments",
-    requiresTeam: true,
-  },
-  {
-    href: "/arena/simulator",
-    icon: ScanLine,
-    labelKey: "simulator",
-    requiresTeam: false,
-  },
-  {
-    href: "/timer",
-    icon: Timer,
-    labelKey: "timer",
-    requiresTeam: false,
-  },
-];
 
 export function ArenaSidebar() {
   const pathname = usePathname();
   const { state, toggleSidebar } = useSidebar();
   const t = useTranslations("arenaNav");
   const { requireTeam, hasTeam, role } = useTeamGate();
-  const { unreadCount } = useUnreadNotificationsCount();
-
   const { activeTeam } = useTeams();
 
+  const collapsed = state === "collapsed";
   const isCaptainWithoutTeam = role === "captain" && !hasTeam;
   // Presentation only: the staff page re-checks access server-side.
   const showStaff = Boolean(
     activeTeam && (activeTeam.isOwner || activeTeam.staffTitle !== null),
   );
-  const items = showStaff
-    ? ITEMS
-    : ITEMS.filter(item => item.href !== STAFF_ITEM.href);
+  const groups = getSidebarGroups({ showStaff });
 
   return (
-    <Sidebar collapsible="icon" className="border-arena-border border-r">
-      <SidebarHeader className="flex flex-col items-center gap-3 border-arena-border border-b px-2 py-5 group-data-[collapsible=icon]:px-0">
-        <div className="relative flex h-12 w-full items-center justify-center group-data-[collapsible=icon]:h-8">
+    <Sidebar
+      collapsible="icon"
+      className="border-arena-border/80 border-r bg-arena-bg-sec"
+    >
+      <SidebarHeader className="flex flex-col items-center justify-center border-arena-border/80 border-b px-3 py-4 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3.5">
+        <div className="relative flex h-11 w-full items-center justify-center group-data-[collapsible=icon]:h-9">
           <Logo
             variant="white"
             size="small"
             href="/arena"
-            isBeta={RELEASE.IS_BETA && state !== "collapsed"}
+            isBeta={RELEASE.IS_BETA && !collapsed}
             className={cn(
               "transition-all duration-300",
-              state === "collapsed" ? "w-8 h-8" : "scale-100",
+              collapsed ? "size-8" : "scale-100",
             )}
           />
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-4 group-data-[collapsible=icon]:px-0">
-        <TeamSwitcher />
+      <SidebarContent className="gap-1.5 px-2 py-3 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3">
+        {groups.map((group, groupIndex) => (
+          <Fragment key={group.id}>
+            {groupIndex > 0 && (
+              <SidebarSeparator className="my-1 hidden bg-arena-border/60 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:block group-data-[collapsible=icon]:w-8" />
+            )}
+            <SidebarGroup className="py-1 group-data-[collapsible=icon]:p-0">
+              <SidebarGroupLabel className="h-7 px-3 text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
+                {t(group.labelKey)}
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu className="gap-1 group-data-[collapsible=icon]:gap-2">
+                  {group.items.map(item => {
+                    const isActive = isSidebarItemActive(item.href, pathname);
+                    const isLocked = isCaptainWithoutTeam && item.requiresTeam;
+                    const Icon = item.icon;
 
-        <SidebarGroup className="group-data-[collapsible=icon]:p-0">
-          <SidebarGroupContent>
-            <SidebarMenu className="gap-1.5 group-data-[collapsible=icon]:gap-2">
-              {items.map(item => {
-                const isActive =
-                  pathname === item.href ||
-                  (item.href !== "/arena" && pathname.startsWith(item.href));
-                const isLocked = isCaptainWithoutTeam && item.requiresTeam;
-                const Icon = item.icon;
-
-                return (
-                  <SidebarMenuItem
-                    key={item.href}
-                    className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
-                  >
-                    <SidebarMenuButton
-                      asChild={!isLocked}
-                      isActive={isActive && !isLocked}
-                      tooltip={
-                        isLocked
-                          ? t("teamSwitcher.createTeam")
-                          : t(item.labelKey)
-                      }
-                      className={cn(
-                        "h-11 rounded-[10px] transition-all duration-200",
-                        isLocked
-                          ? "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-arena-text-sec"
-                          : isActive
-                            ? "bg-arena-primary/10 text-arena-primary hover:bg-arena-primary/15 hover:text-arena-primary"
-                            : "text-arena-text-sec hover:bg-arena-surface/60 hover:text-arena-text",
-                        "group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center",
-                      )}
-                      onClick={isLocked ? () => requireTeam() : undefined}
-                    >
-                      {isLocked ? (
-                        <span className="flex items-center gap-3 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:justify-center">
-                          <Icon className="size-[18px] shrink-0 stroke-[1.8px]" />
-                          <span
-                            className={cn(
-                              "flex flex-1 items-center justify-between font-semibold transition-opacity duration-200",
-                              state === "collapsed"
-                                ? "opacity-0 w-0"
-                                : "opacity-100",
-                            )}
-                          >
-                            {t(item.labelKey)}
-                            <Lock size={5} className="opacity-60 ml-2" />
-                          </span>
-                        </span>
-                      ) : (
-                        <Link
-                          href={item.href}
-                          className="flex items-center gap-3 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:justify-center w-full"
+                    return (
+                      <SidebarMenuItem
+                        key={item.href}
+                        className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
+                      >
+                        <SidebarMenuButton
+                          asChild={!isLocked}
+                          isActive={isActive && !isLocked}
+                          tooltip={
+                            isLocked
+                              ? t("teamSwitcher.createTeam")
+                              : t(item.labelKey)
+                          }
+                          className={cn(
+                            "h-11 rounded-[12px] px-3 transition-all duration-200",
+                            isLocked
+                              ? "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-arena-text-sec"
+                              : isActive
+                                ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-bg group-data-[collapsible=icon]:shadow-[0_0_20px_rgba(124,255,79,0.32)] group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-bg"
+                                : "text-arena-text-sec hover:bg-arena-surface/80 hover:text-arena-text",
+                            "group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!",
+                          )}
+                          onClick={isLocked ? () => requireTeam() : undefined}
                         >
-                          <SidebarNavLinkContent
-                            icon={Icon}
-                            isActive={isActive}
-                            label={t(item.labelKey)}
-                            collapsed={state === "collapsed"}
-                            showDot={
-                              item.href === "/arena/notifications" &&
-                              unreadCount > 0 &&
-                              state === "collapsed"
-                            }
-                            badgeCount={
-                              item.href === "/arena/notifications"
-                                ? unreadCount
-                                : 0
-                            }
-                          />
-                        </Link>
-                      )}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                          {isLocked ? (
+                            <span className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
+                              <Icon className="size-[18px] shrink-0 stroke-[1.8px]" />
+                              {!collapsed && (
+                                <span className="flex flex-1 items-center justify-between font-semibold">
+                                  {t(item.labelKey)}
+                                  <Lock className="ml-2 size-3.5 shrink-0 opacity-60" />
+                                </span>
+                              )}
+                            </span>
+                          ) : (
+                            <Link
+                              href={item.href}
+                              className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
+                            >
+                              <SidebarNavLinkContent
+                                icon={Icon}
+                                isActive={isActive}
+                                label={t(item.labelKey)}
+                                collapsed={collapsed}
+                              />
+                            </Link>
+                          )}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </Fragment>
+        ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-arena-border border-t p-2 group-data-[collapsible=icon]:p-0">
+      <SidebarFooter className="border-arena-border/80 border-t px-2 py-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3">
         <SidebarMenu>
           <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
             <SidebarMenuButton
               size="lg"
-              className="text-arena-text-sec hover:bg-arena-surface/60 hover:text-arena-text group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center"
+              tooltip={collapsed ? t("expand") : undefined}
+              aria-label={collapsed ? t("expand") : t("collapse")}
+              className="h-11 rounded-[12px] px-2.5 text-arena-text-sec hover:bg-arena-surface/60 hover:text-arena-text group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!"
               onClick={toggleSidebar}
             >
-              <div
-                title={state === "collapsed" ? t("expand") : t("collapse")}
-                className="flex aspect-square size-8 items-center justify-center rounded-lg bg-arena-surface-el text-arena-primary group-data-[collapsible=icon]:size-7"
-              >
-                {state === "collapsed" ? (
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-surface-el text-arena-primary">
+                {collapsed ? (
                   <ChevronsRight className="size-4" />
                 ) : (
                   <ChevronsLeft className="size-4" />
                 )}
               </div>
-              <div
-                className={cn(
-                  "grid flex-1 text-left text-sm leading-tight transition-opacity duration-200",
-                  state === "collapsed" ? "opacity-0 w-0" : "opacity-100",
-                )}
-              >
-                <span className="truncate font-semibold">
-                  {state === "collapsed" ? t("expand") : t("collapse")}
-                </span>
-              </div>
+              {!collapsed && (
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">
+                    {t("collapse")}
+                  </span>
+                </div>
+              )}
             </SidebarMenuButton>
-          </SidebarMenuItem>
-
-          <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
-            <UserMenu collapsed={state === "collapsed"} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
@@ -264,15 +180,11 @@ function SidebarNavLinkContent({
   isActive,
   label,
   collapsed,
-  showDot,
-  badgeCount,
 }: {
   icon: LucideIcon;
   isActive: boolean;
   label: string;
   collapsed: boolean;
-  showDot: boolean;
-  badgeCount: number;
 }) {
   const { pending } = useLinkStatus();
 
@@ -286,23 +198,12 @@ function SidebarNavLinkContent({
             pending && "animate-pulse text-arena-primary",
           )}
         />
-        {showDot && (
-          <span className="absolute -top-1 -right-1 flex h-2 w-2 rounded-full bg-arena-primary shadow-[0_0_6px_rgba(124,255,79,0.5)] animate-pulse" />
-        )}
       </div>
-      <span
-        className={cn(
-          "font-semibold transition-opacity duration-200 flex flex-1 items-center justify-between",
-          collapsed ? "opacity-0 w-0 pointer-events-none" : "opacity-100",
-        )}
-      >
-        <span>{label}</span>
-        {badgeCount > 0 && (
-          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-arena-primary px-1.5 text-[10px] font-black text-arena-bg shadow-[0_0_8px_rgba(124,255,79,0.3)] animate-pulse ml-2 shrink-0">
-            {badgeCount}
-          </span>
-        )}
-      </span>
+      {!collapsed && (
+        <span className="flex flex-1 items-center justify-between truncate font-semibold">
+          {label}
+        </span>
+      )}
     </>
   );
 }

@@ -11,7 +11,10 @@ export function MarqueeTicker() {
   ).flat();
 
   return (
-    <div className="overflow-hidden border-y border-arena-border bg-[#06090D] py-5">
+    <div
+      aria-hidden="true"
+      className="overflow-hidden border-y border-arena-border bg-[#06090D] py-5"
+    >
       <div className="flex w-max gap-10 whitespace-nowrap animate-[marqueeScroll_38s_linear_infinite] motion-reduce:animate-none">
         {repeated.map(({ item, repeatIndex }, index) => (
           <div

@@ -133,8 +133,8 @@ export function ProofReviewSheet({
             name={payment.player.name}
             image={payment.player.image ?? null}
             size={42}
-            className="shrink-0"
             verified={payment.player.isVerified}
+            className="shrink-0"
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">

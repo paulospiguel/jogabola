@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Flag, Plus, Settings2 } from "lucide-react";
+import { Archive, CalendarDays, Flag, Plus, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,9 +11,11 @@ import { CLUB_LINK_BUTTON_CLASS } from "./club-ui";
 /** Club header with role badge and the calendar / settings sub-navigation. */
 export function ClubShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("arenaClubCalendar");
+  const tLifecycle = useTranslations("clubLifecycle");
   const pathname = usePathname();
   const { club, canCreateFixtures } = useClub();
   const base = `/arena/club/${club.id}`;
+  const isArchived = club.archivedAt !== null;
 
   const tabs = [
     { href: base, label: t("nav.calendar"), icon: CalendarDays },
@@ -46,7 +48,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
               <h1 className="jb-title line-clamp-2 break-words">{club.name}</h1>
             </div>
           </div>
-          {canCreateFixtures && (
+          {canCreateFixtures && !isArchived && (
             <Link
               href={`${base}/fixtures/new`}
               className={cn(
@@ -60,9 +62,27 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
           )}
         </header>
 
+        {isArchived && (
+          <div className="mb-4 flex items-start gap-3 rounded-2xl border border-arena-warning/35 bg-arena-warning/10 px-4 py-3 text-xs text-arena-text-sec">
+            <Archive
+              size={16}
+              className="mt-0.5 shrink-0 text-arena-warning"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-bold text-arena-text">
+                {tLifecycle("shellArchivedBanner.title")}
+              </p>
+              <p className="mt-0.5">
+                {tLifecycle("shellArchivedBanner.description")}
+              </p>
+            </div>
+          </div>
+        )}
+
         <nav
           aria-label={t("nav.label")}
-          className="mb-4 flex gap-1 border-arena-border border-b"
+          className="mb-5 flex gap-2 border-b border-dashed border-arena-border/80"
         >
           {tabs.map(tab => {
             const active =
@@ -74,15 +94,21 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={tab.href}
                 href={tab.href}
+                data-active={active}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "btn-press -mb-px flex h-11 items-center gap-1.5 border-b-2 px-3 text-[13px] font-semibold transition-colors duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-arena-primary",
+                  "jb-tab-underline btn-press flex h-11 items-center gap-1.5 px-4 text-[13px] tracking-wide transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-arena-primary",
                   active
-                    ? "border-arena-primary text-arena-primary"
-                    : "border-transparent text-arena-text-muted hover:text-arena-text",
+                    ? "text-arena-text"
+                    : "text-arena-text-muted hover:text-arena-text-sec",
                 )}
               >
-                <Icon size={15} strokeWidth={1.9} aria-hidden="true" />
+                <Icon
+                  size={15}
+                  strokeWidth={1.9}
+                  className={cn(active && "text-arena-primary")}
+                  aria-hidden="true"
+                />
                 {tab.label}
               </Link>
             );

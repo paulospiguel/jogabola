@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "jb-003",
+  "version": "0.2.0",
+  "template": "feminine",
+  "profile": "football-reference",
+  "provider": "local-import",
+  "reference": "jb-003.png",
+  "source": "../source/body-feminine.glb",
+  "hair": "../source/hair-feminine-short.glb",
+  "sourceForward": "-Y",
+  "heightMeters": 1.7,
+  "sourceLicense": "CC0-1.0",
+  "appearance": {
+    "skinColor": "#B77C56",
+    "hairColor": "#33231A",
+    "kitColor": "#0D0D0D",
+    "trimColor": "#7CFF00",
+    "hairStyle": "ponytail",
+    "jawScale": 0.95,
+    "torsoScale": 0.99
+  }
+}

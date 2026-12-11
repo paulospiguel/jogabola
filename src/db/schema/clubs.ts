@@ -15,19 +15,32 @@ import { user } from "./users";
 export const CLUB_MEMBER_ROLES = ["admin", "member"] as const;
 export type ClubMemberRole = (typeof CLUB_MEMBER_ROLES)[number];
 
-export const clubs = pgTable("clubs", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  createdBy: text("created_by").references(() => user.id, {
-    onDelete: "set null",
-  }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const clubs = pgTable(
+  "clubs",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    ownerId: text("owner_id").references(() => user.id, {
+      onDelete: "restrict",
+    }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  table => [
+    check(
+      "clubs_owner_or_archived_check",
+      sql`${table.ownerId} IS NOT NULL OR ${table.archivedAt} IS NOT NULL`,
+    ),
+  ],
+);
 
 export const clubMembers = pgTable(
   "club_members",

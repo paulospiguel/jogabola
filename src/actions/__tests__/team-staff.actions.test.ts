@@ -87,7 +87,12 @@ vi.mock("@/lib/team-authz", () => ({
   isTeamOwner: vi.fn(),
   canViewTeam: vi.fn(),
   getAccessibleTeamIds: vi.fn(),
+  isTeamArchived: vi.fn(async () => false),
 }));
+
+const { isTeamArchived: mockedIsTeamArchived } = await import(
+  "@/lib/team-authz"
+);
 vi.mock("@/lib/email", () => ({ sendEmail: vi.fn() }));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
 
@@ -416,6 +421,19 @@ describe("setMyAthleteStatus", () => {
     const result = await setMyAthleteStatus({ teamId: 7, isAthlete: false });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("blocks changes when the team is archived", async () => {
+    accessFor({ actor: ownerAccess });
+    vi.mocked(mockedIsTeamArchived).mockResolvedValueOnce(true);
+
+    const result = await setMyAthleteStatus({ teamId: 7, isAthlete: true });
+
+    expect(result).toEqual({
+      success: false,
+      error: { code: "TEAM_ARCHIVED" },
+    });
     expect(mocks.transaction).not.toHaveBeenCalled();
   });
 });

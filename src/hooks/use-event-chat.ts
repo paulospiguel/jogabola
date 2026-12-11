@@ -40,6 +40,62 @@ function toTime(iso: string, locale: string): string {
   });
 }
 
+export function subscribeToEventChat(
+  eventId: number,
+  onMessage: (message: ChatMessage) => void,
+): () => void {
+  let disposed = false;
+
+  const client = new Ably.Realtime({
+    authUrl: `/api/ably/token?eventId=${eventId}`,
+    echoMessages: false,
+  });
+  const channel = client.channels.get(eventChannelName(eventId));
+
+  const handler = (msg: Ably.Message) => {
+    onMessage(msg.data as ChatMessage);
+  };
+
+  // Ably v2 subscribe() implicitly calls attach() and returns a Promise that
+  // rejects with "Connection closed" if client.close() runs while attaching.
+  try {
+    Promise.resolve(channel.subscribe(EVENT_CHAT_MESSAGE_EVENT, handler)).catch(
+      error => {
+        if (disposed) return;
+        console.error(
+          "event-chat: failed to subscribe to realtime channel",
+          classifyErrorSafely(error),
+        );
+      },
+    );
+  } catch (error) {
+    if (!disposed) {
+      console.error(
+        "event-chat: failed to subscribe to realtime channel",
+        classifyErrorSafely(error),
+      );
+    }
+  }
+
+  return () => {
+    disposed = true;
+    try {
+      channel.unsubscribe(EVENT_CHAT_MESSAGE_EVENT, handler);
+      Promise.resolve(client.close()).catch(error => {
+        console.error(
+          "event-chat: failed to close realtime client",
+          classifyErrorSafely(error),
+        );
+      });
+    } catch (error) {
+      console.error(
+        "event-chat: failed to close realtime client",
+        classifyErrorSafely(error),
+      );
+    }
+  };
+}
+
 export function useEventDetailChat({
   eventId,
   currentUserId,
@@ -63,35 +119,7 @@ export function useEventDetailChat({
   // Subscribe to the Ably channel for real-time delivery.
   useEffect(() => {
     if (!canChat) return;
-
-    const client = new Ably.Realtime({
-      authUrl: `/api/ably/token?eventId=${eventId}`,
-      echoMessages: false,
-    });
-    const channel = client.channels.get(eventChannelName(eventId));
-
-    const handler = (msg: Ably.Message) => {
-      appendMessage(msg.data as ChatMessage);
-    };
-
-    channel.subscribe(EVENT_CHAT_MESSAGE_EVENT, handler);
-
-    return () => {
-      channel.unsubscribe(EVENT_CHAT_MESSAGE_EVENT, handler);
-      try {
-        Promise.resolve(client.close()).catch(error => {
-          console.error(
-            "event-chat: failed to close realtime client",
-            classifyErrorSafely(error),
-          );
-        });
-      } catch (error) {
-        console.error(
-          "event-chat: failed to close realtime client",
-          classifyErrorSafely(error),
-        );
-      }
-    };
+    return subscribeToEventChat(eventId, appendMessage);
   }, [canChat, eventId, appendMessage]);
 
   // Refresh history when the tab opens (covers messages missed while closed).

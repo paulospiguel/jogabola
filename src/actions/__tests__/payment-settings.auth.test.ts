@@ -26,6 +26,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/team-authz", () => ({
   can: mocks.can,
   canViewTeam: mocks.canViewTeam,
+  isTeamArchived: vi.fn().mockResolvedValue(false),
   isTeamOwner: mocks.isTeamOwner,
 }));
 

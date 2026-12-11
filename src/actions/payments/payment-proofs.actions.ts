@@ -33,6 +33,22 @@ const requestPaymentProofSchema = z.object({
   paymentId: z.number().int().positive(),
 });
 
+async function isReservationTeamArchived(
+  matchReservationId: number,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ archivedAt: teams.archivedAt })
+    .from(matchReservations)
+    .innerJoin(
+      matchSessions,
+      eq(matchSessions.id, matchReservations.matchSessionId),
+    )
+    .innerJoin(teams, eq(teams.id, matchSessions.teamId))
+    .where(eq(matchReservations.id, matchReservationId))
+    .limit(1);
+  return row?.archivedAt != null;
+}
+
 export const submitPaymentProof = withAction(
   submitPaymentProofSchema,
   async data => {
@@ -50,6 +66,9 @@ export const submitPaymentProof = withAction(
       ))
     ) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+    if (await isReservationTeamArchived(payment.matchReservationId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
     const { guestAccessToken: _, ...proofData } = data;
@@ -100,7 +119,7 @@ export const submitPaymentProof = withAction(
             ),
           );
         const managerIds = new Set([
-          paymentRow.ownerId,
+          ...(paymentRow.ownerId ? [paymentRow.ownerId] : []),
           ...paymentStaff.map(row => row.userId),
         ]);
         await Promise.all(
@@ -206,6 +225,9 @@ export const requestPresignedUrl = withAction(
     ) {
       return { success: false, error: { code: "FORBIDDEN" } };
     }
+    if (await isReservationTeamArchived(paymentRow.matchReservationId)) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
+    }
 
     // Auth check: guests are allowed
     const session = await auth.api.getSession({ headers: await headers() });
@@ -249,6 +271,7 @@ export const requestPaymentProof = withAuthAction(
         amountCents: payments.amountCents,
         currency: payments.currency,
         teamId: matchSessions.teamId,
+        archivedAt: teams.archivedAt,
         eventId: matchSessions.id,
         eventTitle: matchSessions.title,
         eventStartsAt: matchSessions.startsAt,
@@ -264,12 +287,17 @@ export const requestPaymentProof = withAuthAction(
         matchSessions,
         eq(matchReservations.matchSessionId, matchSessions.id),
       )
+      .innerJoin(teams, eq(teams.id, matchSessions.teamId))
       .innerJoin(user, eq(matchReservations.playerId, user.id))
       .where(eq(payments.id, paymentId))
       .limit(1);
 
     if (!paymentRow) {
       return { success: false, error: { code: "PAYMENT_NOT_FOUND" } };
+    }
+
+    if (paymentRow.archivedAt != null) {
+      return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
     const canAccessTeam = await can(

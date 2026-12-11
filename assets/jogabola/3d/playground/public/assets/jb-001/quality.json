@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "rig": {
+    "id": "jogabola-humanoid",
+    "version": 1
+  },
+  "errors": [],
+  "warnings": [],
+  "triangles": 23295,
+  "primitives": 13,
+  "bytes": 1692416,
+  "joints": 65,
+  "textures": [
+    {
+      "name": "T_Superhero_Male_Normal",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "T_Superhero_Male_Roughness",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "T_Hair_1_Normal",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "T_Eye_Normal",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "T_Eye_Brown",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "T_Hair_1_Normal",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "materials": [
+    "Boots",
+    "BootsTrim",
+    "Jersey",
+    "JerseyTrim",
+    "MI_Eyes",
+    "MI_Hair_1",
+    "MI_Hair_1.001",
+    "Shorts",
+    "ShortsTrim",
+    "Skin",
+    "Socks",
+    "SocksTrim"
+  ],
+  "modules": {
+    "body": [
+      "body"
+    ],
+    "boots": [
+      "boots"
+    ],
+    "accessories": [
+      "Eyebrows"
+    ],
+    "eyes": [
+      "Eyes"
+    ],
+    "hair": [
+      "hair"
+    ],
+    "head": [
+      "head"
+    ],
+    "jersey": [
+      "jersey"
+    ],
+    "shorts": [
+      "shorts"
+    ],
+    "socks": [
+      "socks"
+    ]
+  },
+  "bounds": [
+    -0.9080503640468788,
+    -1.4598637304017744e-7,
+    -0.15600717078627985,
+    0.9080502391105038,
+    1.8200007125352917,
+    0.15600682238760466
+  ],
+  "morphs": [
+    "BodyBuild",
+    "JawWidth"
+  ],
+  "animations": [
+    "KitIdle"
+  ],
+  "khronos": {
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 16,
+    "numHints": 0,
+    "messages": [
+      {
+        "code": "UNUSED_MESH_TANGENT",
+        "message": "Tangents are not used because the material has no normal texture.",
+        "severity": 2,
+        "pointer": "/meshes/1/primitives/0/attributes/TANGENT"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/1/primitives/0/attributes/TEXCOORD_0"
+      },
+      {
+        "code": "UNUSED_MESH_TANGENT",
+        "message": "Tangents are not used because the material has no normal texture.",
+        "severity": 2,
+        "pointer": "/meshes/1/primitives/1/attributes/TANGENT"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/1/primitives/1/attributes/TEXCOORD_0"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/2/primitives/0/attributes/TEXCOORD_1"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/2/primitives/0/attributes/TEXCOORD_2"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/2/primitives/0/attributes/TEXCOORD_3"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/3/primitives/0/attributes/TEXCOORD_1"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/3/primitives/0/attributes/TEXCOORD_2"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/3/primitives/0/attributes/TEXCOORD_3"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/6/primitives/0/attributes/TEXCOORD_0"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/6/primitives/1/attributes/TEXCOORD_0"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/7/primitives/0/attributes/TEXCOORD_0"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/7/primitives/1/attributes/TEXCOORD_0"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/8/primitives/0/attributes/TEXCOORD_0"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/8/primitives/1/attributes/TEXCOORD_0"
+      }
+    ],
+    "truncated": false
+  },
+  "manualReview": [
+    "anatomy",
+    "deformation",
+    "modular-fit",
+    "mobile-device"
+  ]
+}

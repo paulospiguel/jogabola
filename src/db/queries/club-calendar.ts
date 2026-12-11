@@ -64,6 +64,8 @@ export interface ClubSummary {
   id: number;
   name: string;
   role: ClubMemberRole;
+  isOwner: boolean;
+  archivedAt: string | null;
   /** Teams in this club whose registered owner is the caller. */
   ownedTeams: { id: number; name: string }[];
 }
@@ -149,9 +151,16 @@ async function requireClubAdmin(
   clubId: number,
   missingCode: (typeof E)[keyof typeof E] = E.CLUB_NOT_FOUND,
 ): Promise<void> {
+  // Lock club row before clubMembers to match club-lifecycle / club-transfer lock order.
+  const [club] = await tx
+    .select({ archivedAt: clubs.archivedAt })
+    .from(clubs)
+    .where(eq(clubs.id, clubId))
+    .for("share");
   const membership = await lockMembership(tx, userId, clubId);
-  if (!membership) throw new ClubCalendarError(missingCode);
+  if (!club || !membership) throw new ClubCalendarError(missingCode);
   if (membership.role !== "admin") throw new ClubCalendarError(E.FORBIDDEN);
+  if (club.archivedAt != null) throw new ClubCalendarError(E.CLUB_ARCHIVED);
 }
 
 /**
@@ -192,7 +201,12 @@ async function lockOwnedTeam(
   strength: "share" | "update",
 ): Promise<{ id: number; clubId: number | null }> {
   const [team] = await tx
-    .select({ id: teams.id, ownerId: teams.ownerId, clubId: teams.clubId })
+    .select({
+      id: teams.id,
+      ownerId: teams.ownerId,
+      clubId: teams.clubId,
+      archivedAt: teams.archivedAt,
+    })
     .from(teams)
     .where(eq(teams.id, teamId))
     .for(strength);
@@ -201,6 +215,7 @@ async function lockOwnedTeam(
     const linked = await hasTeamLink(tx, userId, teamId);
     throw new ClubCalendarError(linked ? E.FORBIDDEN : E.TEAM_NOT_FOUND);
   }
+  if (team.archivedAt != null) throw new ClubCalendarError(E.TEAM_ARCHIVED);
   return { id: team.id, clubId: team.clubId };
 }
 
@@ -231,7 +246,7 @@ export function createClubWithTeam(
       }
       const [club] = await tx
         .insert(clubs)
-        .values({ name: input.name, createdBy: userId })
+        .values({ name: input.name, ownerId: userId, createdBy: userId })
         .returning({ id: clubs.id, name: clubs.name });
       await tx
         .insert(clubMembers)
@@ -278,25 +293,46 @@ export function attachTeamToClub(
 export async function listMyClubs(
   db: ClubCalendarDb,
   userId: string,
+  options: { includeArchived?: boolean } = {},
 ): Promise<ActionResult<ClubSummary[]>> {
   const memberships = await db
-    .select({ id: clubs.id, name: clubs.name, role: clubMembers.role })
+    .select({
+      id: clubs.id,
+      name: clubs.name,
+      ownerId: clubs.ownerId,
+      archivedAt: clubs.archivedAt,
+      role: clubMembers.role,
+    })
     .from(clubMembers)
     .innerJoin(clubs, eq(clubs.id, clubMembers.clubId))
-    .where(eq(clubMembers.userId, userId))
+    .where(
+      options.includeArchived
+        ? eq(clubMembers.userId, userId)
+        : and(eq(clubMembers.userId, userId), isNull(clubs.archivedAt)),
+    )
     .orderBy(asc(clubs.name), asc(clubs.id));
   const clubIds = memberships.map(club => club.id);
   const owned = clubIds.length
     ? await db
         .select({ id: teams.id, name: teams.name, clubId: teams.clubId })
         .from(teams)
-        .where(and(eq(teams.ownerId, userId), inArray(teams.clubId, clubIds)))
+        .where(
+          and(
+            eq(teams.ownerId, userId),
+            inArray(teams.clubId, clubIds),
+            isNull(teams.archivedAt),
+          ),
+        )
         .orderBy(asc(teams.name))
     : [];
   return {
     success: true,
     data: memberships.map(club => ({
-      ...club,
+      id: club.id,
+      name: club.name,
+      role: club.role,
+      isOwner: club.ownerId === userId,
+      archivedAt: club.archivedAt ? club.archivedAt.toISOString() : null,
       ownedTeams: owned
         .filter(team => team.clubId === club.id)
         .map(({ id, name }) => ({ id, name })),
@@ -304,7 +340,7 @@ export async function listMyClubs(
   };
 }
 
-/** Teams the caller owns that are not yet attached to any club. */
+/** Teams the caller owns that are active and not yet attached to any club. */
 export async function listAttachableTeams(
   db: ClubCalendarDb,
   userId: string,
@@ -312,7 +348,13 @@ export async function listAttachableTeams(
   const rows = await db
     .select({ id: teams.id, name: teams.name })
     .from(teams)
-    .where(and(eq(teams.ownerId, userId), isNull(teams.clubId)))
+    .where(
+      and(
+        eq(teams.ownerId, userId),
+        isNull(teams.clubId),
+        isNull(teams.archivedAt),
+      ),
+    )
     .orderBy(asc(teams.name));
   return { success: true, data: rows };
 }
@@ -698,8 +740,16 @@ export function createFixture(
       if (team.clubId === null) {
         throw new ClubCalendarError(E.TEAM_NOT_IN_CLUB);
       }
+      const [clubRow] = await tx
+        .select({ archivedAt: clubs.archivedAt })
+        .from(clubs)
+        .where(eq(clubs.id, team.clubId))
+        .for("share");
       if (!(await lockMembership(tx, userId, team.clubId))) {
         throw new ClubCalendarError(E.FORBIDDEN);
+      }
+      if (clubRow?.archivedAt != null) {
+        throw new ClubCalendarError(E.CLUB_ARCHIVED);
       }
       const [fixture] = await tx
         .insert(fixtures)
@@ -736,9 +786,12 @@ async function lockFixtureForOwner(
       teamId: fixtures.teamId,
       clubId: fixtures.clubId,
       ownerId: teams.ownerId,
+      teamArchivedAt: teams.archivedAt,
+      clubArchivedAt: clubs.archivedAt,
     })
     .from(fixtures)
     .innerJoin(teams, eq(teams.id, fixtures.teamId))
+    .innerJoin(clubs, eq(clubs.id, fixtures.clubId))
     .where(eq(fixtures.id, fixtureId))
     .for("share");
   if (!fixture) throw new ClubCalendarError(E.FIXTURE_NOT_FOUND);
@@ -749,6 +802,12 @@ async function lockFixtureForOwner(
   if (fixture.ownerId !== userId) {
     const linked = await hasTeamLink(tx, userId, fixture.teamId);
     throw new ClubCalendarError(linked ? E.FORBIDDEN : E.FIXTURE_NOT_FOUND);
+  }
+  if (fixture.clubArchivedAt != null) {
+    throw new ClubCalendarError(E.CLUB_ARCHIVED);
+  }
+  if (fixture.teamArchivedAt != null) {
+    throw new ClubCalendarError(E.TEAM_ARCHIVED);
   }
   return { id: fixture.id, teamId: fixture.teamId };
 }

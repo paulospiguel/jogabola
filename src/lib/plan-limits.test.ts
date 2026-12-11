@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { PLAN_LIMITS, PLAN_ORDER, PLAN_PRICING } from "@/constants/plans";
-import { canCreateTeam, normalizePlanTier } from "./plan-limits";
+import {
+  canAddPlayerToTeam,
+  canCreateTeam,
+  findEventLimitOverflow,
+  monthKey,
+  normalizePlanTier,
+} from "./plan-limits";
 
 describe("plan-limits", () => {
   it("exposes the 5 progressive club plan tiers in order", () => {
@@ -41,5 +47,64 @@ describe("plan-limits", () => {
     expect(PLAN_LIMITS.champion.includesVirtualStaff).toBe(true);
     expect(PLAN_PRICING.champion.isContactOnly).toBe(true);
     expect(PLAN_PRICING.free.monthlyEur).toBe(0);
+  });
+
+  it("caps athletes per team by plan", () => {
+    expect(canAddPlayerToTeam("free", 24)).toBe(true);
+    expect(canAddPlayerToTeam("free", 25)).toBe(false);
+    expect(canAddPlayerToTeam("basic", 34)).toBe(true);
+    expect(canAddPlayerToTeam("basic", 35)).toBe(false);
+    expect(canAddPlayerToTeam("pro", 100)).toBe(false);
+    expect(canAddPlayerToTeam("champion", 500)).toBe(true);
+  });
+
+  it("keys months in UTC", () => {
+    expect(monthKey(new Date("2026-11-30T23:30:00Z"))).toBe("2026-11");
+    expect(monthKey(new Date("2026-12-01T00:00:00Z"))).toBe("2026-12");
+  });
+
+  it("finds the first month whose events would exceed the plan", () => {
+    const existing = [
+      ...Array.from({ length: 9 }, () => new Date("2026-11-10T20:00:00Z")),
+    ];
+    expect(
+      findEventLimitOverflow("free", existing, [
+        new Date("2026-11-28T20:00:00Z"),
+      ]),
+    ).toBeNull();
+    expect(
+      findEventLimitOverflow("free", existing, [
+        new Date("2026-11-28T20:00:00Z"),
+        new Date("2026-11-29T20:00:00Z"),
+      ]),
+    ).toBe("2026-11");
+    expect(
+      findEventLimitOverflow("free", existing, [
+        new Date("2026-12-05T20:00:00Z"),
+      ]),
+    ).toBeNull();
+    expect(
+      findEventLimitOverflow(
+        "basic",
+        existing,
+        Array.from({ length: 21 }, () => new Date("2026-11-20T20:00:00Z")),
+      ),
+    ).toBeNull();
+  });
+
+  it("counts a weekly recurrence against each month separately", () => {
+    const weekly = Array.from(
+      { length: 11 },
+      (_, i) => new Date(Date.UTC(2027, 0, 3 + i * 7, 20)),
+    );
+    // Jan has 5 Sundays, Feb 4, Mar 2 → never more than 10 in one month.
+    expect(findEventLimitOverflow("free", [], weekly)).toBeNull();
+    expect(
+      findEventLimitOverflow(
+        "free",
+        Array.from({ length: 7 }, () => new Date(Date.UTC(2027, 0, 1))),
+        weekly,
+      ),
+    ).toBe("2027-01");
   });
 });

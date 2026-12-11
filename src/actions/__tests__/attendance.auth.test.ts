@@ -21,6 +21,7 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/team-authz", () => ({
   can: mocks.can,
+  isTeamArchived: vi.fn().mockResolvedValue(false),
 }));
 vi.mock("@/lib/event-roster-access", () => ({
   userBelongsToTeamRoster: vi.fn(),
@@ -28,6 +29,7 @@ vi.mock("@/lib/event-roster-access", () => ({
 vi.mock("@/lib/fines", () => ({ hasPendingFines: vi.fn() }));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
 
+const { isTeamArchived } = await import("@/lib/team-authz");
 const { managerBlockParticipant, managerRemoveParticipant, upsertAttendance } =
   await import("@/actions/attendance.actions");
 
@@ -57,6 +59,7 @@ describe("attendance authorization", () => {
       session: {},
       user: { id: "user-1", name: "User", email: "user@example.com" },
     });
+    mocks.matchSessionFindFirst.mockResolvedValue({ teamId: 2 });
     const returning = vi.fn().mockResolvedValue([{ id: 10 }]);
     const onConflictDoUpdate = vi.fn(() => ({ returning }));
     const values = vi.fn(() => ({ onConflictDoUpdate }));
@@ -124,5 +127,26 @@ describe("attendance authorization", () => {
     expect(result.success).toBe(false);
     expect(result.error).toContain("Sem permissão");
     expect(mocks.can).toHaveBeenCalledWith("user-1", 2, "attendance.manage");
+  });
+
+  it("blocks upsertAttendance when the team is archived", async () => {
+    mocks.getSession.mockResolvedValue({
+      session: {},
+      user: { id: "user-1", name: "User", email: "user@example.com" },
+    });
+    mocks.matchSessionFindFirst.mockResolvedValue({ teamId: 2 });
+    vi.mocked(isTeamArchived).mockResolvedValueOnce(true);
+
+    const result = await upsertAttendance({
+      matchSessionId: 4,
+      playerId: "user-1",
+      status: "available",
+    });
+
+    expect(result).toEqual({
+      success: false,
+      error: { code: "TEAM_ARCHIVED" },
+    });
+    expect(mocks.insert).not.toHaveBeenCalled();
   });
 });

@@ -27,7 +27,8 @@ export function ClubProvider({
       value={{
         club,
         isAdmin: club.role === "admin",
-        canCreateFixtures: club.ownedTeams.length > 0,
+        canCreateFixtures:
+          club.ownedTeams.length > 0 && club.archivedAt === null,
       }}
     >
       <ClubTeamWatcher />

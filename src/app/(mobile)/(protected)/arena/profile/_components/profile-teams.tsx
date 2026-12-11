@@ -8,8 +8,8 @@ import {
   ChevronRight,
   Shield,
   Shirt,
-  Sliders,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { setMyAthleteStatus } from "@/actions/team-staff.actions";
@@ -41,8 +41,9 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
   const t = useTranslations("profilePage");
   const tSquad = useTranslations("arenaSquad");
   const tStaff = useTranslations("teamStaff");
+  const router = useRouter();
   const { toast } = useToast();
-  const { refetch } = useTeams();
+  const { refetch, setActiveTeamId } = useTeams();
   const queryClient = useQueryClient();
   const [expandedId, setExpandedId] = useState<number | null>(null);
   // Optimistic athlete status per team, rolled back on error.
@@ -95,6 +96,11 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
 
   const toggleExpand = (id: number) => {
     setExpandedId(prev => (prev === id ? null : id));
+  };
+
+  const openTeamRoute = (teamId: number, href: string) => {
+    setActiveTeamId(teamId);
+    router.push(href);
   };
 
   if (teams.length === 0) {
@@ -239,21 +245,18 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
                     <div className="p-3.5 flex items-center gap-2">
                       <Button
                         className="flex-1 bg-arena-surface border border-arena-primary/30 text-arena-primary font-bold hover:bg-arena-primary/10 h-10 rounded-xl text-xs gap-1.5 transition-all"
+                        onClick={() => openTeamRoute(team.id, "/arena/squads")}
                         variant="outline"
                       >
                         <Shield className="w-3.5 h-3.5" strokeWidth={2.2} />
-                        {t("dashboard.viewRound")}
-                      </Button>
-                      <Button className="flex-1 bg-arena-bg-sec border border-arena-border text-arena-text font-bold hover:bg-arena-surface-el h-10 rounded-xl text-xs gap-1.5 transition-all">
-                        <Calendar className="w-3.5 h-3.5 text-arena-text-sec" />
-                        {t("dashboard.events")}
+                        {t("dashboard.openSquad")}
                       </Button>
                       <Button
-                        size="icon"
-                        variant="outline"
-                        className="w-10 h-10 bg-arena-bg-sec border border-arena-border rounded-xl hover:bg-arena-surface-el flex items-center justify-center shrink-0"
+                        className="flex-1 bg-arena-bg-sec border border-arena-border text-arena-text font-bold hover:bg-arena-surface-el h-10 rounded-xl text-xs gap-1.5 transition-all"
+                        onClick={() => openTeamRoute(team.id, "/arena/events")}
                       >
-                        <Sliders className="w-4 h-4 text-arena-text-sec" />
+                        <Calendar className="w-3.5 h-3.5 text-arena-text-sec" />
+                        {t("dashboard.events")}
                       </Button>
                     </div>
                   </motion.div>

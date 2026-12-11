@@ -162,7 +162,16 @@
     "info": {
       "role": "Position",
       "joined": "Member since",
-      "contact": "Contact"
+      "contact": "Contact",
+      "age": "Age",
+      "ageValue": "{age} yrs",
+      "foot": "Preferred foot",
+      "shirt": "Shirt #",
+      "feet": {
+        "right": "Right",
+        "left": "Left",
+        "both": "Both"
+      }
     },
     "analysis": {
       "title": "Performance Analysis",
@@ -210,6 +219,52 @@
       "confirmed": "Confirmed",
       "refused": "Declined",
       "reserve": "Reserve"
+    },
+    "viewer": {
+      "label": "3D model of {name}. Drag to rotate 360 degrees.",
+      "hint": "Drag to rotate",
+      "front": "Front",
+      "side": "Side",
+      "back": "Back",
+      "unavailable": "Your device does not support the 3D viewer."
+    },
+    "identity": {
+      "memberSince": "In the squad since {date}",
+      "overall": "Overall"
+    },
+    "attributes": {
+      "title": "Attributes",
+      "selfAssessed": "Self-assessed",
+      "emptyTitle": "No attributes yet",
+      "emptyOwn": "Rate your 6 skills in one minute so the Secretary and the team balancer know you.",
+      "emptyOther": "This athlete hasn't completed a self-assessment yet.",
+      "cta": "Start self-assessment"
+    },
+    "presence": {
+      "title": "Attendance",
+      "rate": "Attendance rate",
+      "form": "Last 5",
+      "confirmed": "Present",
+      "reserve": "Reserve",
+      "refused": "Missed",
+      "footnote": "Based on {total, plural, =0 {no call-ups} one {# call-up} other {# call-ups}} in this squad."
+    },
+    "performance": {
+      "title": "Match performance",
+      "soon": "Soon",
+      "description": "Goals, assists and per-match rating arrive with result tracking. No made-up numbers until then."
+    },
+    "breadcrumb": {
+      "arena": "Arena",
+      "squad": "Squad"
+    },
+    "status": {
+      "verified": "Active"
+    },
+    "radar": {
+      "physical": "Physical & Attack",
+      "technical": "Technical & Play",
+      "overallChart": "Match Attributes"
     }
   },
   "arenaAddPlayer": {
@@ -237,8 +292,10 @@
       "PLAYER_ALREADY_IN_TEAM": "This player is already in the squad.",
       "PLAYER_ALREADY_INVITED_TO_TEAM": "This player has already been invited to this team.",
       "PLAYER_ALREADY_INVITED_ELSEWHERE": "This email already has a pending invite to another team.",
+      "PLAYER_LIMIT_REACHED": "This team has reached the athlete limit on its current plan. Remove someone or request access to a higher plan.",
       "VALIDATION_ERROR": "Check the player's details and try again.",
-      "UNKNOWN_ERROR": "Couldn't add the player. Try again."
+      "UNKNOWN_ERROR": "Couldn't add the player. Try again.",
+      "TEAM_ARCHIVED": "This team is archived and cannot accept new players."
     }
   },
   "arenaCalendar": {
@@ -316,7 +373,9 @@
       "RANGE_TOO_LONG": "The range can't be longer than 90 days.",
       "VALIDATION_RECURRENCE_END_REQUIRED": "Choose when the event stops repeating.",
       "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE": "An event can't be both recurring and a date range at the same time.",
-      "PAYOUT_RECONFIGURE_REQUIRED": "First confirm the team's payment details in Payments. Until then, MB WAY can't be turned on."
+      "PAYOUT_RECONFIGURE_REQUIRED": "First confirm the team's payment details in Payments. Until then, MB WAY can't be turned on.",
+      "EVENT_LIMIT_REACHED": "The team owner's plan has reached its monthly event limit. Cancel an event or request access to a higher plan.",
+      "TEAM_ARCHIVED": "This team is archived and cannot create or edit events."
     },
     "info": "After creating the event, you can add players and manage the squad call from the event page.",
     "access": {
@@ -544,16 +603,27 @@
       "rankings": "Rankings",
       "rankingsSub": "League · Top Scorers",
       "historical": "History",
-      "historicalSub": "Seasons · Results"
+      "historicalSub": "Seasons · Results",
+      "simulatorSub": "3D Pitch · Tactics"
     },
     "stats": {
       "confirmed": "Confirmed",
       "new": "New",
       "pending": "Pending",
-      "reserves": "Reserves"
+      "reserves": "Reserves",
+      "squad": "Squad",
+      "upcoming": "Upcoming",
+      "sectionTitle": "Team statistics",
+      "sectionSub": "Active call-up and squad overview.",
+      "verified": "Verified"
     },
     "add-player": "Add Player",
-    "create-event": "Create Event"
+    "create-event": "Create Event",
+    "tabs": {
+      "squad": "Squad",
+      "week": "This week",
+      "discover": "Explore"
+    }
   },
   "arenaEventDetail": {
     "actions": {
@@ -747,7 +817,9 @@
     "stats": {
       "confirmed": "Confirmed",
       "reserves": "Reserves",
-      "pending": "Pending"
+      "pending": "Pending",
+      "total": "Scheduled",
+      "pastCount": "Completed"
     },
     "sections": {
       "past": "Past",
@@ -780,7 +852,12 @@
     "eventDeleted": "Event successfully deleted",
     "deleteError": "Error deleting event",
     "cancelWarningTitle": "Cancel Event",
-    "cancelWarningDesc": "The event will be marked as cancelled. Spots will be unavailable and payments can be managed."
+    "cancelWarningDesc": "The event will be marked as cancelled. Spots will be unavailable and payments can be managed.",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "thisWeek": "This week",
+      "past": "Past"
+    }
   },
   "matchSimulator": {
     "playerCard": {
@@ -895,7 +972,13 @@
       "lockedToTeam": "Event team"
     },
     "teams": "Teams",
-    "staff": "Staff"
+    "staff": "Staff",
+    "groups": {
+      "operations": "Operations",
+      "management": "Management",
+      "tools": "Tools"
+    },
+    "team": "Team profile"
   },
   "arenaPage": {
     "activeTeams": {
@@ -1308,7 +1391,11 @@
       "clearSearch": "Clear search"
     },
     "stats": {
-      "playerCount": "{count} Player{count, plural, =1 {} other {s}}"
+      "playerCount": "{count} Player{count, plural, =1 {} other {s}}",
+      "avgOvr": "Avg OVR",
+      "confirmed": "Confirmed",
+      "reserves": "Reserves",
+      "total": "Squad"
     },
     "title": "Squad",
     "loading": "Loading squad...",
@@ -1318,7 +1405,8 @@
       "MID": "Midfielder",
       "FWD": "Forward",
       "SUB": "Substitute",
-      "NA": "Not defined"
+      "NA": "Not defined",
+      "all": "All positions"
     },
     "notValidated": "Unvalidated Player",
     "notValidatedDesc": "This player has not yet created their Jogabola account. The complete profile and statistics will be available after validation.",
@@ -1328,6 +1416,27 @@
       "subtitle": "Add your first player to start managing call-ups.",
       "errorTitle": "We couldn't load the roster",
       "errorDescription": "Check your connection and try again."
+    },
+    "card": {
+      "viewProfile": "View profile",
+      "gamesShort": "GMS",
+      "goalsShort": "GLS",
+      "assistsShort": "AST",
+      "positionShort": "POS",
+      "attrs": {
+        "finishing": "FIN",
+        "defense": "DEF",
+        "passing": "PAS",
+        "pace": "PAC",
+        "physical": "PHY",
+        "technique": "TEC",
+        "goalkeeping": "GK"
+      }
+    },
+    "view": {
+      "cards": "Cards",
+      "list": "List",
+      "label": "View mode"
     }
   },
   "common": {
@@ -1636,7 +1745,7 @@
     "fanZone": "Fan Zone",
     "home": "Home",
     "howItWorks": "How it works",
-    "launchJourney": "Launch journey",
+    "launchJourney": "Start free",
     "new": "New",
     "palco": "Stage",
     "plans": "Plans",
@@ -1784,6 +1893,7 @@
       "badgeConfirmed": "14 confirmed",
       "badgePaid": "11/14 players",
       "primaryCta": "Start for free",
+      "photoAlt": "Captain of an amateur team by the pitch fence, checking attendance on his phone while the group warms up in bibs",
       "plansAnchor": "View plans →",
       "proofStrip": [
         "€0 to get started",
@@ -2083,10 +2193,17 @@
       "goToArena": "Open my Arena",
       "championCta": "Talk about Champion"
     },
+    "plansTeaser": {
+      "title": "Start free. Pay only when you grow.",
+      "subtitle": "A plan for every stage, from the Thursday kickabout to a club with several squads.",
+      "perMonth": "/month",
+      "limits": "{teams} teams · {players} athletes per team",
+      "cta": "Compare every plan"
+    },
     "nav": {
       "impact": "Impact",
       "product": "Product",
-      "evolution": "Evolution",
+      "evolution": "AI Secretary",
       "plans": "Plans"
     },
     "impact": {
@@ -2094,6 +2211,7 @@
       "titlePrefix": "A tight budget shouldn't mean",
       "titleAccent": "amateur chaos.",
       "subtitle": "Pick your current setup and see what modern technology unlocks when you run a team without full-time admin staff.",
+      "photoAlt": "Four friends arriving at the floodlit artificial pitch and greeting each other before the match",
       "selectorAriaLabel": "Select team or club profile",
       "startCta": "Try free with my team",
       "profiles": {
@@ -2460,22 +2578,22 @@
       "subtitle": "AI Club OS is engineered with operational discipline for real clubs: no black boxes, no accidental broadcasts, and no surprise bills.",
       "items": [
         {
-          "tag": "01 · Human Review",
+          "tag": "Human Review",
           "title": "You approve before anything sends",
           "description": "The Secretary drafts messages and summarizes replies, but nothing reaches your squad without your review. Ambiguous replies ask for clarification."
         },
         {
-          "tag": "02 · Security",
+          "tag": "Security",
           "title": "Strict club-level isolation",
           "description": "Every read and action verifies session, role, and scope on the server. Private club data is never visible to another organization — on every plan."
         },
         {
-          "tag": "03 · Predictability",
+          "tag": "Predictability",
           "title": "Hard quotas & instant revocation",
           "description": "Each virtual agent has its own identity, audit log, and spending cap. Pause or revoke access in one tap at any time."
         },
         {
-          "tag": "04 · Continuity",
+          "tag": "Continuity",
           "title": "History preserved forever",
           "description": "Evolve from a casual Free-tier group into a structured club without losing past call-ups, goals, payments, or attendance streaks."
         }
@@ -2635,17 +2753,17 @@
     "community": "Community",
     "contact": "Contact",
     "ecosystem": "Ecosystem",
-    "features": "Features",
     "home": "Home",
     "howItWorks": "How it works",
     "marketplace": "Marketplace",
-    "pricing": "Pricing",
     "privacy": "Privacy",
     "privacyAndTerms": "Privacy and Terms",
-    "roadmap": "Roadmap",
     "team": "Team",
     "terms": "Terms",
-    "timer": "Timer"
+    "timer": "Timer",
+    "features": "Features",
+    "pricing": "Pricing",
+    "roadmap": "Roadmap"
   },
   "meta": {
     "description": "The best place to find your crew and play soccer.",
@@ -3005,7 +3123,9 @@
       "activities": "Activities",
       "overview": "Overview",
       "settings": "Settings",
-      "teams": "My teams"
+      "teams": "My teams",
+      "security": "Settings & Security",
+      "account": "Account"
     },
     "dashboard": {
       "games": "Games",
@@ -3021,7 +3141,8 @@
       "wins": "wins",
       "season": "season",
       "viewRound": "View Round",
-      "events": "Events"
+      "events": "Events",
+      "openSquad": "View Squad"
     },
     "menu": {
       "notifications": "Notifications",
@@ -3060,7 +3181,24 @@
       "phone": "PHONE",
       "verified": "Verified",
       "verifiedAthlete": "Verified athlete",
-      "verifiedAthleteDesc": "Email confirmed and approved by manager"
+      "verifiedAthleteDesc": "Email confirmed and approved by manager",
+      "changePhoto": "Upload photo",
+      "removePhoto": "Remove",
+      "uploadingPhoto": "Uploading photo...",
+      "photoError": "Could not process image. Try PNG or JPG up to 5 MB.",
+      "bio": "BIO / ABOUT",
+      "bioPlaceholder": "E.g. Central midfielder, available Tue & Thu...",
+      "nationality": "NATIONALITY",
+      "birthDate": "DATE OF BIRTH",
+      "yearsOld": "{age} yrs",
+      "preferredFoot": "PREFERRED FOOT",
+      "footRight": "Right",
+      "footLeft": "Left",
+      "footBoth": "Both",
+      "shirtNumber": "SHIRT NUMBER",
+      "shirtPlaceholder": "E.g. 10",
+      "phonePlaceholder": "+44 7700 900077",
+      "sportSection": "ATHLETE PROFILE"
     },
     "securitySheet": {
       "title": "Security",
@@ -3078,7 +3216,23 @@
         "description": "Set up an additional PIN code for extra account protection."
       }
     },
-    "athleteToggle": "I'm an athlete in this team"
+    "athleteToggle": "I'm an athlete in this team",
+    "statsSection": {
+      "title": "Statistics",
+      "subtitle": "Summary of your teams, rating and security.",
+      "teams": "Teams",
+      "athletes": "Athletes",
+      "overall": "OVR Rating",
+      "position": "Position",
+      "passkeys": "Passkeys",
+      "account": "Account"
+    },
+    "pushCard": {
+      "title": "Notifications",
+      "on": "On",
+      "off": "Off",
+      "settingsLink": "Preferences"
+    }
   },
   "searchResults": {
     "back": "Back",
@@ -3338,6 +3492,15 @@
         "description": "This will permanently delete your account and remove your data from our servers.",
         "cancel": "Cancel",
         "action": "Delete Permanently"
+      },
+      "blocked": {
+        "title": "You still own active spaces",
+        "description": "To protect competitive and financial history, transfer ownership or close (delete if empty, archive if it has history) these spaces before deleting your account:",
+        "checking": "Checking teams and clubs you own...",
+        "teams": "Active teams",
+        "clubs": "Active clubs",
+        "manageTeams": "Open team profile",
+        "manageClubs": "Open clubs"
       }
     },
     "transfer": {
@@ -3352,7 +3515,12 @@
         "cancel": "Cancel",
         "action": "Send Request"
       },
-      "success": "Transfer request sent! Please check the new email to confirm."
+      "success": "Transfer request sent! Please check the new email to confirm.",
+      "pending": {
+        "title": "Pending transfer request",
+        "description": "Request sent to",
+        "expiresAt": "Expires on {date}"
+      }
     }
   },
   "validation": {
@@ -4338,7 +4506,8 @@
       "CANNOT_MODIFY_OWNER": "The team owner cannot be changed.",
       "NOT_STAFF": "This person is no longer part of the staff.",
       "VALIDATION_ERROR": "The submitted data is not valid.",
-      "UNKNOWN_ERROR": "Something went wrong. Please try again."
+      "UNKNOWN_ERROR": "Something went wrong. Please try again.",
+      "TEAM_ARCHIVED": "This team is archived and staff changes are disabled."
     },
     "page": {
       "title": "Staff",
@@ -4469,7 +4638,9 @@
       "UNAUTHORIZED": "Your session has ended. Sign in again.",
       "UNKNOWN": "Something went wrong. Try again.",
       "RECIPIENT_NOT_ELIGIBLE": "During the testing phase, only accounts with JogaBola access can receive a team.",
-      "EMAIL_SEND_FAILED": "We couldn't send the email. The request was cancelled; try again."
+      "EMAIL_SEND_FAILED": "We couldn't send the email. The request was cancelled; try again.",
+      "TEAM_ARCHIVED": "This team is archived and cannot be transferred.",
+      "CLUB_ARCHIVED": "This club is archived and cannot be transferred."
     }
   },
   "arenaClubCalendar": {
@@ -4495,7 +4666,9 @@
       "MATCH_SESSION_NOT_FOUND": "Call-up not found for this team.",
       "FIXTURE_ALREADY_LINKED": "This match is already linked to a call-up.",
       "MATCH_SESSION_ALREADY_LINKED": "This call-up is already linked to another match.",
-      "UNKNOWN_ERROR": "Could not complete the operation. Please try again."
+      "UNKNOWN_ERROR": "Could not complete the operation. Please try again.",
+      "CLUB_ARCHIVED": "This club is archived and read-only.",
+      "TEAM_ARCHIVED": "This team is archived and cannot be modified."
     },
     "kicker": "Club",
     "nav": {
@@ -4705,6 +4878,314 @@
       "cancel": "Cancel",
       "save": "Save",
       "saving": "Saving…"
+    }
+  },
+  "teamProfile": {
+    "kicker": "Team",
+    "subtitle": "Identity, ownership transfer, and safe team closure.",
+    "scope": {
+      "clubTeam": "Club team",
+      "recreational": "Recreational team"
+    },
+    "status": {
+      "archivedBadge": "Archived"
+    },
+    "empty": {
+      "title": "You do not have an active team yet",
+      "description": "Create or join a team from the dashboard to manage its profile.",
+      "cta": "Go to dashboard",
+      "archivedShortcut": "Archived teams"
+    },
+    "archivedBanner": {
+      "title": "Team archived (read-only)",
+      "description": "Archived on {date}. Match, attendance, and payment history is preserved; new events or roster/staff changes are blocked."
+    },
+    "details": {
+      "title": "Team profile",
+      "ownerHint": "You can update the main details of your team.",
+      "readOnlyHint": "Only the team owner can edit team details.",
+      "fields": {
+        "name": "Team name",
+        "location": "Location",
+        "category": "Category / division",
+        "homeGround": "Home ground",
+        "description": "Description"
+      },
+      "placeholders": {
+        "location": "e.g. Lisbon",
+        "category": "e.g. 7-a-side · Amateur",
+        "homeGround": "e.g. Municipal Pitch",
+        "description": "Notes on schedule, playing style, or group rules..."
+      }
+    },
+    "closure": {
+      "title": "Close team",
+      "emptyDescription": "This team has no competitive fixtures, match sessions, or payments recorded. You can permanently delete it.",
+      "historyProtectedDescription": "This team has recorded history ({fixtures} competitive fixtures, {sessions} match sessions, and {payments} payments). Permanent deletion is blocked; use Archive to keep all records intact.",
+      "historyGuarantee": "Archiving keeps competition data, player stats, and payment proofs intact in read-only mode and frees up your plan active team quota.",
+      "confirmNameLabel": "Type “{name}” to confirm permanent deletion",
+      "blockersTitle": "Resolve these items before archiving",
+      "futureEventsBlocker": "{count} active upcoming match session(s)",
+      "pendingPaymentsBlocker": "{count} payment proof(s) awaiting validation",
+      "resolveEvents": "View events",
+      "resolvePayments": "Review payments"
+    },
+    "archivedSection": {
+      "title": "Archived teams"
+    },
+    "actions": {
+      "save": "Save changes",
+      "archive": "Archive team",
+      "reactivate": "Reactivate team",
+      "reactivateShort": "Reactivate",
+      "viewReadOnly": "View",
+      "deletePermanently": "Delete permanently"
+    },
+    "feedback": {
+      "saved": "Team profile updated.",
+      "archived": "Team archived with history preserved.",
+      "reactivated": "Team reactivated.",
+      "deleted": "Team permanently deleted."
+    },
+    "errors": {
+      "TEAM_NAME_ALREADY_EXISTS": "A team with this name already exists.",
+      "TEAM_NAME_MISMATCH": "The typed name does not match the team name.",
+      "TEAM_HAS_HISTORY": "This team has history and cannot be permanently deleted.",
+      "TEAM_HAS_FUTURE_EVENTS": "Cancel active upcoming sessions before archiving.",
+      "TEAM_HAS_PENDING_PAYMENTS": "Validate or reject pending payment proofs before archiving.",
+      "TEAM_LIMIT_REACHED": "You have reached your plan active team limit.",
+      "TEAM_ARCHIVED": "This team is already archived.",
+      "UNKNOWN": "Could not complete the operation.",
+      "TEAM_HAS_PENDING_PAYMENT_REVIEWS": "Review pending payment proofs before archiving.",
+      "TEAM_NOT_ARCHIVED": "This team is not archived.",
+      "TEAM_NOT_FOUND": "Team not found.",
+      "FORBIDDEN": "You do not have permission for this action.",
+      "VALIDATION_ERROR": "Check the submitted fields and try again.",
+      "UNAUTHORIZED": "You must be signed in."
+    }
+  },
+  "clubLifecycle": {
+    "kicker": "Structural management",
+    "title": "Club profile & ownership",
+    "subtitle": "View club ownership, transfer the club, or close it safely while protecting competition history.",
+    "ownerLabel": "Club owner",
+    "archivedNoOwner": "Previous account deleted (archive preserved)",
+    "nameLabel": "Club name",
+    "ownerOnlyHint": "Only the club owner can rename, transfer, or close the club.",
+    "shellArchivedBanner": {
+      "title": "Club archived (read-only)",
+      "description": "Seasons, opponents, and new competitive fixtures are locked to preserve history. Recreational team sessions remain independent."
+    },
+    "actions": {
+      "save": "Save name",
+      "archive": "Archive club",
+      "reactivate": "Reactivate club",
+      "deletePermanently": "Delete permanently"
+    },
+    "closure": {
+      "title": "Close club",
+      "emptyDescription": "This club is empty (0 attached teams and 0 competitive fixtures). You can permanently delete it.",
+      "historyProtectedDescription": "This club has {teams} attached team(s) and {fixtures} competitive fixture(s). Permanent deletion is blocked; archive the club to preserve seasons, opponents, and fixtures in read-only mode.",
+      "historyGuarantee": "Archiving preserves all fixtures, seasons, and opponents in read-only mode without interrupting recreational team sessions.",
+      "archivedTitle": "Club archived",
+      "archivedDescription": "You can reactivate this club at any time to resume competitive seasons and fixtures.",
+      "confirmNameLabel": "Type “{name}” to confirm permanent deletion"
+    },
+    "transfer": {
+      "title": "Transfer club",
+      "subtitle": "Transfer club ownership to a member or email address. Owner only.",
+      "cta": "Transfer club",
+      "viewPending": "View pending request",
+      "pendingSummary": "Pending request to {recipient} · expires on {date}",
+      "description": "Choose the new owner for {club}.",
+      "submit": "Send transfer request",
+      "emailLabel": "New owner email",
+      "emailPlaceholder": "name@example.com",
+      "warning": "Once accepted, the recipient becomes club owner and admin, and you will lose owner privileges.",
+      "confirmLabel": "Type “{club}” to confirm",
+      "modes": {
+        "member": "Member",
+        "email": "Email"
+      },
+      "emptyCandidates": {
+        "title": "No other club members",
+        "description": "Use the Email tab to send the transfer invite to another user."
+      },
+      "pending": {
+        "title": "Pending transfer",
+        "expiresAt": "Expires on {date}",
+        "cancel": "Cancel request"
+      },
+      "toast": {
+        "requested": "Transfer request sent to {recipient}.",
+        "cancelled": "Transfer request cancelled."
+      },
+      "errors": {
+        "CLUB_NAME_MISMATCH": "The typed name does not match the club name.",
+        "CLUB_ARCHIVED": "An archived club cannot be transferred.",
+        "CLUB_NOT_FOUND": "Club not found.",
+        "FORBIDDEN": "Only the current owner can transfer the club.",
+        "TRANSFER_ALREADY_PENDING": "There is already a pending transfer request.",
+        "TRANSFER_NOT_FOUND": "Transfer request not found.",
+        "TRANSFER_EXPIRED": "This transfer request has expired.",
+        "TRANSFER_NOT_FOR_YOU": "This request was sent to a different account.",
+        "EMAIL_NOT_VERIFIED": "Verify your email before accepting the club.",
+        "CANNOT_TRANSFER_TO_SELF": "You are already the owner of this club.",
+        "RECIPIENT_NOT_MEMBER": "The recipient does not belong to this club.",
+        "RECIPIENT_NOT_ELIGIBLE": "This recipient cannot receive ownership.",
+        "EMAIL_SEND_FAILED": "Could not send the transfer email.",
+        "VALIDATION_ERROR": "Check your input and try again.",
+        "UNAUTHORIZED": "You must be signed in.",
+        "UNKNOWN": "Could not complete the transfer."
+      }
+    },
+    "incoming": {
+      "title": "Club ownership invite",
+      "subtitle": "Sent by {from} · expires on {date}",
+      "accept": "Accept club",
+      "decline": "Decline",
+      "accepted": "You are now the club owner.",
+      "declined": "Request declined."
+    },
+    "archivedSection": {
+      "title": "Archived clubs",
+      "manage": "Manage / Reactivate",
+      "view": "View"
+    },
+    "landing": {
+      "pendingTitle": "Transfer {club}",
+      "pendingBody": "{from} wants to transfer ownership of {club} to you. Accepting makes you owner and admin.",
+      "expiresAt": "Request expires on {date}",
+      "accept": "Accept club ownership",
+      "decline": "Decline request",
+      "acceptedTitle": "Ownership accepted",
+      "acceptedBody": "You are now the owner of {club}.",
+      "openClub": "Open club profile",
+      "declinedTitle": "Request declined",
+      "declinedBody": "Club ownership remained with the current owner.",
+      "backArena": "Back to dashboard",
+      "errorTitle": "Could not load transfer request",
+      "switchAccount": "Sign in with another account",
+      "statuses": {
+        "accepted": "This transfer request has already been accepted.",
+        "cancelled": "This transfer request was cancelled.",
+        "expired": "This transfer request has expired."
+      }
+    },
+    "feedback": {
+      "saved": "Club name updated.",
+      "archived": "Club archived with history preserved.",
+      "reactivated": "Club reactivated.",
+      "deleted": "Club permanently deleted."
+    },
+    "errors": {
+      "CLUB_NAME_MISMATCH": "The typed name does not match the club name.",
+      "CLUB_HAS_HISTORY": "This club has teams or fixtures and cannot be permanently deleted.",
+      "CLUB_ARCHIVED": "This club is already archived.",
+      "UNKNOWN": "Could not complete the operation.",
+      "CLUB_HAS_TEAMS_OR_FIXTURES": "This club has teams or fixtures and cannot be permanently deleted.",
+      "CLUB_NOT_ARCHIVED": "This club is not archived.",
+      "CLUB_NOT_FOUND": "Club not found.",
+      "FORBIDDEN": "You do not have permission for this action.",
+      "VALIDATION_ERROR": "Check the submitted fields and try again.",
+      "UNAUTHORIZED": "You must be signed in."
+    }
+  },
+  "playerProfile": {
+    "abbr": {
+      "pace": "PAC",
+      "finishing": "SHO",
+      "passing": "PAS",
+      "technique": "TEC",
+      "defense": "DEF",
+      "physical": "PHY"
+    },
+    "card": {
+      "overall": "Overall",
+      "noRating": "Not rated yet",
+      "selfAssessed": "Self-assessed",
+      "openToTeams": "Open to teams"
+    },
+    "foot": {
+      "right": "Right-footed",
+      "left": "Left-footed",
+      "both": "Two-footed"
+    },
+    "age": "{age} years old",
+    "followers": "{count, plural, one {follower} other {followers}}",
+    "following": "following",
+    "actions": {
+      "follow": "Follow",
+      "unfollow": "Following",
+      "followError": "Could not update. Try again.",
+      "share": "Share",
+      "copied": "Link copied",
+      "instagram": "Instagram",
+      "edit": "Edit profile"
+    },
+    "preview": "Only you can see this page. Publish your profile to share it.",
+    "about": "About",
+    "skills": "Skills",
+    "history": {
+      "title": "Career",
+      "verified": "Verified on JogaBola",
+      "declared": "Added by the player",
+      "matches": "{count, plural, =0 {On the roster} one {# confirmed match} other {# confirmed matches}}",
+      "since": "Since {year}",
+      "present": "present",
+      "emptyTitle": "No career history yet",
+      "emptySub": "Matches and teams will show up here."
+    },
+    "cta": {
+      "title": "Do you play too?",
+      "sub": "Create your player card and show teams what you can do.",
+      "button": "Create my card"
+    },
+    "meta": {
+      "description": "See {name}'s player card on JogaBola."
+    },
+    "entry": {
+      "title": "Player profile",
+      "sub": "Your public card to share and gain followers.",
+      "cta": "Manage"
+    },
+    "settings": {
+      "title": "Your player profile",
+      "sub": "Choose what teams and other players see.",
+      "back": "Back",
+      "publish": "Public profile",
+      "publishSub": "Anyone with the link can see it. Email and phone never show.",
+      "handle": "Profile link",
+      "handleHint": "3 to 30 lowercase letters, numbers or hyphens.",
+      "city": "Town or city",
+      "instagram": "Instagram",
+      "openToTeams": "Open to team invites",
+      "showHistory": "Show JogaBola teams and matches",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Profile saved",
+      "view": "View profile",
+      "completeTitle": "Make your card stronger",
+      "completeRating": "Rate your skills",
+      "completeDetails": "Photo, bio and date of birth"
+    },
+    "career": {
+      "title": "Previous teams",
+      "team": "Team name",
+      "start": "From",
+      "end": "To (empty = present)",
+      "add": "Add",
+      "remove": "Remove {team}"
+    },
+    "errors": {
+      "BIRTH_DATE_REQUIRED": "Add your date of birth before publishing.",
+      "UNDERAGE": "Public profiles are only available from age 18.",
+      "HANDLE_TAKEN": "That link is already taken.",
+      "INVALID_HANDLE": "Invalid link.",
+      "INVALID_INSTAGRAM": "Invalid Instagram username.",
+      "CAREER_LIMIT": "You reached the team limit.",
+      "INVALID_CAREER": "Check the name and years.",
+      "generic": "Could not save. Try again."
     }
   },
   "avatar3d": {

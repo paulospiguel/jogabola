@@ -2,29 +2,18 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import {
-  ArrowLeftRight,
-  ChevronRight,
-  Clock,
-  ShieldCheck,
-  Users2,
-} from "lucide-react";
+import { ChevronRight, ShieldCheck, Users2 } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import {
   getTeamStaff,
   type TeamStaffEntry,
 } from "@/actions/team-staff.actions";
-import {
-  getPendingTransfer,
-  type PendingTransfer,
-} from "@/actions/team-transfer.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { StaffBadge } from "@/components/arena/verified-badge";
 import { invalidateStaffChange, permissionLabelKey } from "@/lib/staff-ui";
-import type { OwnerTransferData } from "@/lib/transfer-ui";
 import { cn } from "@/lib/utils";
 import {
   type StaffRow,
@@ -32,15 +21,12 @@ import {
   toStaffRows,
 } from "../_utils/staff-view";
 import { StaffMemberSheet } from "./staff-member-sheet";
-import { TransferTeamSheet } from "./transfer-team-sheet";
 
 interface StaffListProps {
   teamId: number;
   viewerId: string;
   viewerIsOwner: boolean;
   initialStaff: TeamStaffEntry[];
-  /** Owner-only transfer data; null for staff viewers. */
-  transfer: OwnerTransferData | null;
 }
 
 export function StaffList({
@@ -48,7 +34,6 @@ export function StaffList({
   viewerId,
   viewerIsOwner,
   initialStaff,
-  transfer,
 }: StaffListProps) {
   const t = useTranslations("teamStaff");
   const queryClient = useQueryClient();
@@ -76,7 +61,7 @@ export function StaffList({
 
   return (
     <motion.div
-      className="mx-auto h-full max-w-screen-lg"
+      className="jb-page"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
@@ -91,18 +76,18 @@ export function StaffList({
           </p>
         </header>
 
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.08em] text-arena-text-muted">
+        <p className="jb-kicker mb-3">
           {t("page.count", { count: rows.length })}
         </p>
 
-        <ul className="grid gap-2 md:grid-cols-2">
+        <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((row, index) => (
             <motion.li
               key={row.userId}
-              initial={{ opacity: 0, y: 5 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 0.15,
+                duration: 0.16,
                 delay: index * 0.03,
                 ease: [0.4, 0, 0.2, 1],
               }}
@@ -115,10 +100,6 @@ export function StaffList({
             </motion.li>
           ))}
         </ul>
-
-        {viewerIsOwner && transfer && (
-          <TransferTeamEntry teamId={teamId} transfer={transfer} />
-        )}
 
         {!hasStaff && (
           <ArenaEmptyState
@@ -149,92 +130,6 @@ export function StaffList({
         />
       )}
     </motion.div>
-  );
-}
-
-const transferQueryKey = (teamId: number) =>
-  ["team-transfer-pending", teamId] as const;
-
-/** Owner entry for "Transferir equipa", with the pending request summary. */
-function TransferTeamEntry({
-  teamId,
-  transfer,
-}: {
-  teamId: number;
-  transfer: OwnerTransferData;
-}) {
-  const t = useTranslations("teamTransfer");
-  const format = useFormatter();
-  const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-
-  const { data: pending } = useQuery({
-    queryKey: transferQueryKey(teamId),
-    queryFn: async (): Promise<PendingTransfer | null> => {
-      const result = await getPendingTransfer({ teamId });
-      if (!result.success) throw new Error(result.error.code);
-      return result.data;
-    },
-    initialData: transfer.initialPending,
-    staleTime: 30_000,
-  });
-
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: transferQueryKey(teamId) });
-  };
-
-  return (
-    <section className="mt-6 rounded-[14px] border border-arena-border bg-arena-surface p-4">
-      <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-arena-highlight/25 bg-arena-highlight/10 text-arena-highlight">
-          <ArrowLeftRight size={18} strokeWidth={2.2} aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[14px] font-bold text-arena-text">
-            {t("entry.title")}
-          </h2>
-          {pending ? (
-            <p className="mt-0.5 flex items-start gap-1 text-[12px] text-arena-text-sec">
-              <Clock
-                aria-hidden="true"
-                className="mt-[3px] shrink-0"
-                size={11}
-                strokeWidth={2}
-              />
-              {t("entry.pendingSub", {
-                recipient: pending.toName ?? pending.toEmail ?? "",
-                date: format.dateTime(new Date(pending.expiresAt), {
-                  dateStyle: "long",
-                }),
-              })}
-            </p>
-          ) : (
-            <p className="mt-0.5 text-[12px] text-arena-text-muted">
-              {t("entry.sub")}
-            </p>
-          )}
-        </div>
-      </div>
-      <button
-        className="press btn-press mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface-el px-4 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/30 hover:bg-arena-primary/5 md:w-auto"
-        onClick={() => setOpen(true)}
-        type="button"
-      >
-        <ArrowLeftRight size={14} strokeWidth={2.2} aria-hidden="true" />
-        {pending ? t("entry.view") : t("entry.cta")}
-      </button>
-
-      {open && (
-        <TransferTeamSheet
-          candidates={transfer.candidates}
-          onChanged={refresh}
-          onClose={() => setOpen(false)}
-          pending={pending}
-          teamId={teamId}
-          teamName={transfer.teamName}
-        />
-      )}
-    </section>
   );
 }
 
@@ -287,18 +182,17 @@ function StaffRowItem({
     </>
   );
 
-  const baseClass =
-    "flex w-full items-center gap-3 rounded-[14px] border border-arena-border bg-arena-surface px-3 py-3.5 text-left";
+  const baseClass = cn(
+    "jb-tier-card flex h-full w-full items-center gap-3.5 p-4 text-left",
+    row.isOwner ? "jb-tier-highlight" : "jb-tier-info",
+  );
 
   if (!row.editable) return <div className={baseClass}>{content}</div>;
 
   return (
     <button
       aria-label={t("list.editAria", { name: row.name })}
-      className={cn(
-        baseClass,
-        "press transition-all duration-150 hover:border-arena-primary/30 hover:bg-arena-primary/5",
-      )}
+      className={cn(baseClass, "press")}
       onClick={onEdit}
       type="button"
     >

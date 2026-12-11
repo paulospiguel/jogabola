@@ -64,6 +64,7 @@ describe("labels and errors", () => {
 
   it("maps known codes and falls back to UNKNOWN_ERROR", () => {
     expect(staffErrorKey("NOT_STAFF")).toBe("errors.NOT_STAFF");
+    expect(staffErrorKey("TEAM_ARCHIVED")).toBe("errors.TEAM_ARCHIVED");
     expect(staffErrorKey("BOOM")).toBe("errors.UNKNOWN_ERROR");
     expect(staffErrorKey(undefined)).toBe("errors.UNKNOWN_ERROR");
   });
@@ -126,6 +127,7 @@ describe("canDo", () => {
 describe("addPlayerErrorKey", () => {
   it("maps known codes and falls back to UNKNOWN_ERROR", () => {
     expect(addPlayerErrorKey("FORBIDDEN")).toBe("errors.FORBIDDEN");
+    expect(addPlayerErrorKey("TEAM_ARCHIVED")).toBe("errors.TEAM_ARCHIVED");
     expect(addPlayerErrorKey("SOMETHING")).toBe("errors.UNKNOWN_ERROR");
     expect(addPlayerErrorKey(undefined)).toBe("errors.UNKNOWN_ERROR");
   });

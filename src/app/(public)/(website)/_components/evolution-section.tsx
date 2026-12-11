@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -103,7 +104,7 @@ export function EvolutionSection() {
   };
 
   return (
-    <SectionShell id="evolucao" number="03" label={t("kicker")}>
+    <SectionShell id="evolucao" label={t("kicker")}>
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-6">
         <SectionHeading>
           {t("titlePrefix")}{" "}
@@ -403,19 +404,19 @@ export function EvolutionSection() {
                   <button
                     type="button"
                     onClick={() => handleSelectStage(activeStage + 1)}
-                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-arena-primary/40 bg-arena-primary/12 px-5 py-2 text-xs font-extrabold tracking-wider text-arena-primary uppercase hover:bg-arena-primary/20 sm:w-auto"
+                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-arena-primary/40 bg-arena-primary/12 px-5 py-2 text-sm font-bold text-arena-primary hover:bg-arena-primary/20 sm:w-auto"
                   >
                     {t("nextStageCta")}
                     <ArrowRight className="size-4" />
                   </button>
                 ) : (
-                  <a
-                    href="#planos"
-                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-arena-primary px-5 py-2 text-xs font-extrabold tracking-wider text-arena-bg uppercase hover:bg-arena-primary/90 sm:w-auto"
+                  <Link
+                    href="/pricing"
+                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-arena-primary px-5 py-2 text-sm font-bold text-arena-bg hover:bg-arena-primary/90 sm:w-auto"
                   >
                     {t("comparePlansCta")}
                     <ArrowRight className="size-4" />
-                  </a>
+                  </Link>
                 )}
               </div>
             </div>

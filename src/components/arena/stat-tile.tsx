@@ -1,0 +1,188 @@
+import type { LucideIcon } from "lucide-react";
+import { JbIcon, type JbIconName } from "@/components/icons/jb/jb-icon";
+import { cn } from "@/lib/utils";
+
+export type StatTileTone =
+  | "primary"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger"
+  | "highlight"
+  | "neutral";
+
+export interface ArenaStatTileProps {
+  label: string;
+  value: string | number;
+  sublabel?: string;
+  icon?: LucideIcon;
+  jbIcon?: JbIconName;
+  tone?: StatTileTone;
+  /** "emblem" mirrors the centered icon-top gaming stats strip; "esports" mirrors the bottom-aligned big-italic profile metric cards. */
+  variant?: "emblem" | "esports";
+  /** Solid neon-lime spotlight card (Image 2 "Endurance" highlight card). */
+  highlighted?: boolean;
+  className?: string;
+}
+
+const TONE_ICON_STYLES: Record<StatTileTone, string> = {
+  primary: "border-arena-primary/30 bg-arena-primary/12 text-arena-primary",
+  info: "border-arena-info/30 bg-arena-info/12 text-arena-info",
+  success: "border-arena-success/30 bg-arena-success/12 text-arena-success",
+  warning: "border-arena-warning/30 bg-arena-warning/12 text-arena-warning",
+  danger: "border-arena-danger/30 bg-arena-danger/12 text-arena-danger",
+  highlight:
+    "border-arena-highlight/30 bg-arena-highlight/12 text-arena-highlight",
+  neutral: "border-arena-border bg-arena-surface-el text-arena-text-sec",
+};
+
+const TONE_VALUE_STYLES: Record<StatTileTone, string> = {
+  primary: "text-arena-primary",
+  info: "text-arena-info",
+  success: "text-arena-success",
+  warning: "text-arena-warning",
+  danger: "text-arena-danger",
+  highlight: "text-arena-highlight",
+  neutral: "text-arena-text",
+};
+
+export function ArenaStatTile({
+  label,
+  value,
+  sublabel,
+  icon: Icon,
+  jbIcon,
+  tone = "neutral",
+  variant = "esports",
+  highlighted = false,
+  className,
+}: ArenaStatTileProps) {
+  const renderIcon = (size: number, iconClassName?: string) => {
+    if (jbIcon) {
+      return <JbIcon name={jbIcon} size={size} className={iconClassName} />;
+    }
+    if (Icon) {
+      return <Icon size={size} strokeWidth={2} className={iconClassName} />;
+    }
+    return null;
+  };
+
+  if (variant === "emblem") {
+    return (
+      <div
+        className={cn(
+          "relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-[16px] border px-3 py-4 text-center transition-colors",
+          highlighted
+            ? "border-arena-primary bg-arena-primary text-arena-bg shadow-[0_0_28px_rgba(124,255,79,0.22)]"
+            : "border-arena-border bg-arena-surface/95 hover:border-arena-primary/35",
+          className,
+        )}
+      >
+        {!highlighted && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-[radial-gradient(ellipse_70%_70%_at_50%_0%,rgba(245,247,250,0.05),transparent_75%)]"
+          />
+        )}
+        {(jbIcon || Icon) && (
+          <div
+            className={cn(
+              "mb-2.5 flex size-10 items-center justify-center rounded-xl border",
+              highlighted
+                ? "border-arena-bg/20 bg-arena-bg/12 text-arena-bg"
+                : TONE_ICON_STYLES[tone],
+            )}
+          >
+            {renderIcon(20)}
+          </div>
+        )}
+        <div
+          className={cn(
+            "jb-stat-value max-w-full truncate text-[22px] sm:text-[24px]",
+            highlighted ? "text-arena-bg" : TONE_VALUE_STYLES[tone],
+          )}
+        >
+          {value}
+        </div>
+        <div
+          className={cn(
+            "mt-1.5 max-w-full truncate text-[11px] font-semibold tracking-wide",
+            highlighted ? "text-arena-bg/80" : "text-arena-text-muted",
+          )}
+        >
+          {label}
+        </div>
+        {sublabel && (
+          <div
+            className={cn(
+              "mt-0.5 max-w-full truncate text-[10px] font-medium",
+              highlighted ? "text-arena-bg/70" : "text-arena-text-muted/80",
+            )}
+          >
+            {sublabel}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "relative flex min-h-[112px] min-w-0 flex-col justify-between overflow-hidden rounded-[16px] border p-3.5 transition-all duration-150 sm:min-h-[124px] sm:p-4",
+        highlighted
+          ? "border-arena-primary bg-arena-primary text-arena-bg shadow-[0_8px_28px_rgba(124,255,79,0.22)]"
+          : "border-arena-border bg-arena-surface/95 hover:border-arena-primary/35 hover:bg-arena-surface-el/80",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        {jbIcon || Icon ? (
+          <span
+            className={cn(
+              "inline-flex size-7 shrink-0 items-center justify-center rounded-lg",
+              highlighted
+                ? "bg-arena-bg/12 text-arena-bg"
+                : tone === "neutral"
+                  ? "text-arena-primary"
+                  : TONE_VALUE_STYLES[tone],
+            )}
+          >
+            {renderIcon(16)}
+          </span>
+        ) : (
+          <span />
+        )}
+        {sublabel && (
+          <span
+            className={cn(
+              "truncate text-[10px] font-bold uppercase tracking-wider",
+              highlighted ? "text-arena-bg/75" : "text-arena-text-muted",
+            )}
+          >
+            {sublabel}
+          </span>
+        )}
+      </div>
+
+      <div className="mt-3 min-w-0">
+        <div
+          className={cn(
+            "jb-stat-value truncate text-[26px] sm:text-[30px]",
+            highlighted ? "text-arena-bg" : TONE_VALUE_STYLES[tone],
+          )}
+        >
+          {value}
+        </div>
+        <div
+          className={cn(
+            "mt-1 truncate text-[12px] font-semibold italic",
+            highlighted ? "text-arena-bg/85" : "text-arena-text-muted",
+          )}
+        >
+          {label}
+        </div>
+      </div>
+    </div>
+  );
+}

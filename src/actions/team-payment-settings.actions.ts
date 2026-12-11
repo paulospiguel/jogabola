@@ -3,14 +3,19 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
+import { upsertTeamPaymentSettingsForUser } from "@/db/queries/match-sessions";
 import { teamPaymentSettings } from "@/db/schema";
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import {
-  decidePayoutUpdate,
   type MaskedPayoutSettings,
   maskPayoutSettings,
 } from "@/lib/payout-reconfigure";
-import { can, canViewTeam, isTeamOwner } from "@/lib/team-authz";
+import {
+  can,
+  canViewTeam,
+  isTeamArchived,
+  isTeamOwner,
+} from "@/lib/team-authz";
 import { upsertTeamPaymentSettingsSchema } from "@/schemas/payments.schema";
 import type { TeamPaymentConfig } from "@/types/payments";
 
@@ -18,50 +23,12 @@ type PaymentSettingsRow = typeof teamPaymentSettings.$inferSelect;
 
 export const upsertTeamPaymentSettings = withAuthAction(
   upsertTeamPaymentSettingsSchema,
-  async (user, data) => {
-    const canManage = await can(user.id, data.teamId, "payments.manage");
-    if (!canManage) {
-      return { success: false, error: { code: "FORBIDDEN" } };
-    }
-
-    const existing = await db.query.teamPaymentSettings.findFirst({
-      where: eq(teamPaymentSettings.teamId, data.teamId),
-    });
-
-    if (existing) {
-      // After a transfer, only the new owner can re-enable online methods,
-      // and only with fresh details (ADR 0006).
-      const flagged = existing.payoutReconfigureRequiredAt != null;
-      const decision = decidePayoutUpdate({
-        flagged,
-        isOwner: flagged ? await isTeamOwner(user.id, data.teamId) : false,
-        payload: data,
-      });
-      if (!decision.allowed) {
-        return {
-          success: false,
-          error: { code: "PAYOUT_RECONFIGURE_REQUIRED" },
-        };
-      }
-
-      const [updated] = await db
-        .update(teamPaymentSettings)
-        .set({
-          ...decision.payload,
-          ...(decision.clearFlag && { payoutReconfigureRequiredAt: null }),
-          updatedAt: new Date(),
-        })
-        .where(eq(teamPaymentSettings.teamId, data.teamId))
-        .returning();
-      return { success: true as const, data: maskPayoutSettings(updated) };
-    }
-
-    const [created] = await db
-      .insert(teamPaymentSettings)
-      .values(data)
-      .returning();
-    return { success: true as const, data: maskPayoutSettings(created) };
-  },
+  async (user, data) =>
+    upsertTeamPaymentSettingsForUser(db, user.id, data, {
+      can,
+      isTeamOwner,
+      isTeamArchived,
+    }),
 );
 
 export const getTeamPaymentSettings = withAuthAction(

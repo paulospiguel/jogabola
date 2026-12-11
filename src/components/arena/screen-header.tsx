@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
 
 interface ScreenHeaderProps {
   title: string;
@@ -11,23 +11,30 @@ interface ScreenHeaderProps {
   right?: React.ReactNode;
 }
 
-export function ScreenHeader({ title, right }: ScreenHeaderProps) {
+export function ScreenHeader({ title, backHref, right }: ScreenHeaderProps) {
   const router = useRouter();
   const t = useTranslations("common");
 
+  const backClass =
+    "press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_14px_rgba(124,255,79,0.26)] transition-colors hover:bg-arena-primary/90";
+
   return (
-    <div className="sticky top-0 z-40 flex shrink-0 items-center gap-2.5 border-arena-border border-b bg-arena-bg px-5 pt-3 pb-2.5">
-      <Button
-        className="size-8 min-h-0 min-w-0 p-0 text-arena-text-sec hover:bg-transparent hover:text-arena-text"
-        onClick={() => router.back()}
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t("back")}
-      >
-        <ArrowLeft size={20} />
-      </Button>
-      <span className="flex-1 text-[17px] font-bold text-arena-text">
+    <div className="sticky top-0 z-40 flex shrink-0 items-center gap-3 border-arena-border/80 border-b bg-arena-bg/92 px-5 pt-3 pb-2.5 backdrop-blur-md">
+      {backHref ? (
+        <Link href={backHref} aria-label={t("back")} className={backClass}>
+          <ChevronLeft size={18} strokeWidth={2.8} />
+        </Link>
+      ) : (
+        <button
+          className={backClass}
+          onClick={() => router.back()}
+          type="button"
+          aria-label={t("back")}
+        >
+          <ChevronLeft size={18} strokeWidth={2.8} />
+        </button>
+      )}
+      <span className="jb-font-esports flex-1 truncate text-[18px] font-extrabold italic tracking-tight text-arena-text">
         {title}
       </span>
       {right}

@@ -13,7 +13,11 @@ import {
   type StaffPermission,
   type StaffTitle,
 } from "@/lib/staff-permissions";
-import { getTeamAccess, type TeamAccess } from "@/lib/team-authz";
+import {
+  getTeamAccess,
+  isTeamArchived,
+  type TeamAccess,
+} from "@/lib/team-authz";
 import {
   demoteStaffSchema,
   getTeamStaffSchema,
@@ -53,20 +57,22 @@ function refreshArena() {
 
 /**
  * Re-reads `teams.owner_id` inside the mutation's transaction with a share
- * lock, so an ownership transfer that commits after the pre-check cannot let
- * the former owner finish an in-flight staff change.
+ * lock, so an ownership transfer or archive that commits after the pre-check
+ * cannot let the former owner finish an in-flight staff change.
  */
-async function stillOwner(
+async function checkActiveOwner(
   tx: DbExecutor,
   teamId: number,
   userId: string,
-): Promise<boolean> {
+): Promise<Failure | null> {
   const [team] = await tx
-    .select({ ownerId: teams.ownerId })
+    .select({ ownerId: teams.ownerId, archivedAt: teams.archivedAt })
     .from(teams)
     .where(eq(teams.id, teamId))
     .for("share");
-  return team?.ownerId === userId;
+  if (team?.ownerId !== userId) return fail("FORBIDDEN");
+  if (team.archivedAt != null) return fail("TEAM_ARCHIVED");
+  return null;
 }
 
 const sameList = (a: readonly string[], b: readonly string[]) =>
@@ -79,6 +85,7 @@ export const setMyAthleteStatus = withAuthAction(
     const access = await getTeamAccess(user.id, data.teamId);
     if (!access.teamExists) return fail("TEAM_NOT_FOUND");
     if (!access.isOwner && access.staff === null) return fail("FORBIDDEN");
+    if (await isTeamArchived(data.teamId)) return fail("TEAM_ARCHIVED");
 
     await db.transaction(async tx => {
       if (data.isAthlete) {
@@ -142,9 +149,8 @@ export const promoteToStaff = withAuthAction(
     if (!target.isAthlete) return fail("NOT_AN_ATHLETE");
 
     const result = await db.transaction(async tx => {
-      if (!(await stillOwner(tx, data.teamId, user.id))) {
-        return fail("FORBIDDEN");
-      }
+      const inactive = await checkActiveOwner(tx, data.teamId, user.id);
+      if (inactive) return inactive;
       const inserted = await tx
         .insert(teamStaff)
         .values({
@@ -185,9 +191,8 @@ export const updateStaffMember = withAuthAction(
     if (target.isOwner) return fail("CANNOT_MODIFY_OWNER");
 
     const result = await db.transaction(async tx => {
-      if (!(await stillOwner(tx, data.teamId, user.id))) {
-        return fail("FORBIDDEN");
-      }
+      const inactive = await checkActiveOwner(tx, data.teamId, user.id);
+      if (inactive) return inactive;
       const [current] = await tx
         .select({ title: teamStaff.title, permissions: teamStaff.permissions })
         .from(teamStaff)
@@ -262,9 +267,8 @@ export const demoteStaff = withAuthAction(
     if (target.isOwner) return fail("CANNOT_MODIFY_OWNER");
 
     const result = await db.transaction(async tx => {
-      if (!(await stillOwner(tx, data.teamId, user.id))) {
-        return fail("FORBIDDEN");
-      }
+      const inactive = await checkActiveOwner(tx, data.teamId, user.id);
+      if (inactive) return inactive;
       const [removed] = await tx
         .delete(teamStaff)
         .where(
@@ -302,6 +306,7 @@ export const getTeamStaff = withAuthAction(
     const access = await getTeamAccess(user.id, data.teamId);
     if (!access.teamExists) return fail("TEAM_NOT_FOUND");
     if (!access.isOwner && access.staff === null) return fail("FORBIDDEN");
+    if (await isTeamArchived(data.teamId)) return fail("TEAM_ARCHIVED");
 
     const [owner] = await db
       .select({

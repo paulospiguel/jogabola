@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { StaffTitle } from "@/lib/staff-permissions";
+import type { PlayerSkillSnapshot } from "@/types/teams";
 import { useTeams } from "./use-teams";
 
 export interface SquadPlayer {
@@ -18,7 +19,10 @@ export interface SquadPlayer {
   selfRating: number | null;
   highlight?: boolean;
   isVerified?: boolean;
+  nationality?: string | null;
   image?: string | null;
+  /** Self-assessed attributes (1–10); null until the athlete rates themselves. */
+  skills?: PlayerSkillSnapshot | null;
   /** Staff title when this athlete is also team staff. */
   staffTitle?: StaffTitle | null;
 }

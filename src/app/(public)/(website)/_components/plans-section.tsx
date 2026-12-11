@@ -34,7 +34,7 @@ const PLAN_ICONS: Record<PlanTier, typeof Zap> = {
   champion: Crown,
 };
 
-function formatPriceEur(value: number): string {
+export function formatPriceEur(value: number): string {
   if (value === 0) return "0€";
   return `${value.toFixed(2).replace(".", ",")}€`;
 }
@@ -318,7 +318,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
         </div>
         <Link
           href="/contact"
-          className="press inline-flex shrink-0 items-center gap-1.5 text-xs font-extrabold tracking-wider text-arena-primary uppercase hover:underline"
+          className="press inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-arena-primary hover:underline"
         >
           {t("note.cta")}
           <ArrowRight className="size-4" />
@@ -336,7 +336,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
   }
 
   return (
-    <SectionShell id="planos" number="04" label={t("eyebrow")}>
+    <SectionShell id="planos" label={t("eyebrow")}>
       {content}
     </SectionShell>
   );

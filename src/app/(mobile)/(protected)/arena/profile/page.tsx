@@ -1,9 +1,10 @@
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { getMyRating } from "@/actions/player-ratings.actions";
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
 import { getCachedSession } from "@/lib/get-session";
+import { extractAthleteProfileDetails } from "@/lib/profile-details";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
 import { ProfileContainer } from "./_components/profile-container";
 
@@ -46,16 +47,47 @@ export default async function ArenaProfilePage() {
     memberCount: countByTeam.get(m.id) ?? 0,
   }));
 
-  // Fetch registered passkey count from the database
-  const passkeysCount = await db
-    .select()
-    .from(schema.passkey)
-    .where(eq(schema.passkey.userId, session.user.id))
-    .then(res => res.length)
-    .catch(() => 0);
+  const [passkeysCount, myRating, userPrefs, profileRow, pendingTransfer] =
+    await Promise.all([
+      db
+        .select()
+        .from(schema.passkey)
+        .where(eq(schema.passkey.userId, session.user.id))
+        .then(res => res.length)
+        .catch(() => 0),
+      getMyRating().catch(() => null),
+      db.query.user
+        .findFirst({
+          where: eq(schema.user.id, session.user.id),
+          columns: { locale: true },
+        })
+        .catch(() => null),
+      db.query.profile
+        .findFirst({
+          where: eq(schema.profile.userId, session.user.id),
+          columns: { customFields: true },
+        })
+        .catch(() => null),
+      db.query.accountTransferRequests
+        .findFirst({
+          where: and(
+            eq(schema.accountTransferRequests.userId, session.user.id),
+            eq(schema.accountTransferRequests.status, "pending"),
+          ),
+          columns: {
+            id: true,
+            newEmail: true,
+            createdAt: true,
+            expiresAt: true,
+          },
+          orderBy: [desc(schema.accountTransferRequests.createdAt)],
+        })
+        .then(row => row ?? null)
+        .catch(() => null),
+    ]);
 
-  // Athlete self-assessment (drives AI team balancing)
-  const myRating = await getMyRating().catch(() => null);
+  const details = extractAthleteProfileDetails(profileRow?.customFields);
+
   const rating = myRating
     ? {
         overall: myRating.overall,
@@ -73,10 +105,18 @@ export default async function ArenaProfilePage() {
             email: session.user.email,
             image: session.user.image || null,
             emailVerified: Boolean(session.user.emailVerified),
+            phone: details.phone ?? undefined,
+            bio: details.bio ?? null,
+            nationality:
+              details.nationality ?? userPrefs?.locale?.toLowerCase() ?? "pt",
+            birthDate: details.birthDate ?? null,
+            preferredFoot: details.preferredFoot ?? null,
+            shirtNumber: details.shirtNumber ?? null,
           }}
           realTeams={realTeams}
           passkeysCount={passkeysCount}
           rating={rating}
+          pendingTransfer={pendingTransfer}
         />
       </div>
     </div>
