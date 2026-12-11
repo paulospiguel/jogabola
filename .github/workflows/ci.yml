@@ -75,3 +75,43 @@ jobs:
       - uses: millionco/react-doctor@v2
         # Advisory by default. To gate, set `blocking: error` (or `warning`).
         # Reference: https://www.react.doctor/ci
+
+  # Deploy via Vercel CLI, only after `verify` is green. The native Vercel Git
+  # deploy is disabled in vercel.json so it no longer runs ahead of CI.
+  # Needs repo secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID;
+  # without them (or on fork PRs) the steps are skipped.
+  deploy:
+    name: deploy
+    needs: verify
+    if: github.event_name != 'workflow_dispatch' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && 'Production' || 'Preview' }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ENV: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && 'production' || 'preview' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Deploy to Vercel
+        id: deploy
+        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != ''
+        run: |
+          pnpm dlx vercel@latest pull --yes --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN"
+          PROD=""; [ "$VERCEL_ENV" = "production" ] && PROD="--prod"
+          pnpm dlx vercel@latest build $PROD --token="$VERCEL_TOKEN"
+          URL=$(pnpm dlx vercel@latest deploy --prebuilt $PROD --token="$VERCEL_TOKEN")
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Deployed ($VERCEL_ENV): $URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Skipped (Vercel secrets not configured)
+        if: env.VERCEL_TOKEN == '' || env.VERCEL_ORG_ID == '' || env.VERCEL_PROJECT_ID == ''
+        run: echo "::warning::Vercel secrets not set; deploy skipped."
