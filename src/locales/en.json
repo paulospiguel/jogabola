@@ -226,7 +226,8 @@
       "front": "Front",
       "side": "Side",
       "back": "Back",
-      "unavailable": "Your device does not support the 3D viewer."
+      "unavailable": "Your device does not support the 3D viewer.",
+      "customize": "Customize"
     },
     "identity": {
       "memberSince": "In the squad since {date}",
@@ -5208,13 +5209,23 @@
     "skinLabel": "Skin tone",
     "hairLabel": "Hair",
     "bodyLabel": "Body",
+    "muscleLabel": "Muscular build",
+    "muscle": "Muscle definition",
     "kitLabel": "Kit",
     "kitShow": "Show kit",
     "beard": "Beard",
     "height": "Height",
     "belly": "Belly (waist circumference)",
     "bulk": "Overall build",
+    "saved": "Avatar saved to your profile.",
+    "saveError": "Could not save your avatar. Please try again.",
     "unsupported": "This device can't display the 3D avatar.",
+    "musclePresets": {
+      "slim": "Slim",
+      "athletic": "Athletic",
+      "muscular": "Muscular",
+      "power": "Powerful"
+    },
     "gender": {
       "male": "Male",
       "female": "Female"
@@ -5255,6 +5266,16 @@
       "base3": "Base 3",
       "base4": "Base 4",
       "base5": "Base 5"
+    },
+    "zoom": {
+      "reset": "Reset zoom",
+      "resetAria": "Reset full avatar view",
+      "zones": {
+        "head": "Face",
+        "torso": "Jersey",
+        "legs": "Shorts & socks",
+        "boots": "Boots"
+      }
     }
   },
   "teamSettings": {

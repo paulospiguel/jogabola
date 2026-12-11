@@ -1,8 +1,12 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence } from "framer-motion";
 import { Calendar, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { saveUserAvatarConfig } from "@/actions/profile.actions";
 import type { AthleteProfile } from "@/actions/teams.actions";
 import { EsportsBreadcrumb } from "@/components/arena/esports-breadcrumb";
 import {
@@ -16,8 +20,16 @@ import {
   StaffBadge,
   VerifiedBadge,
 } from "@/components/arena/verified-badge";
+import {
+  type AvatarConfig,
+  defaultAvatarConfigFromSeed,
+  loadAvatarConfig,
+  saveAvatarConfig,
+} from "@/components/avatar3d/avatar-config";
+import { AvatarEditorSheet } from "@/components/avatar3d/avatar-editor-sheet";
 import { JbIcon } from "@/components/icons/jb/jb-icon";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
+import { useToast } from "@/hooks/use-toast-custom";
 import { calculateAgeFromBirthDate } from "@/lib/profile-details";
 import type { StaffAction as StaffActionType } from "@/lib/staff-ui";
 import { AthleteHistoryRow } from "./athlete-history-row";
@@ -57,7 +69,39 @@ export function AthleteProfileView({
   const t = useTranslations();
   const tr = (key: string, values?: Record<string, string | number>) =>
     t(`arenaAthleteProfile.${key}`, values);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [editingAvatar, setEditingAvatar] = useState(false);
+  const [localAvatarConfig, setLocalAvatarConfig] =
+    useState<AvatarConfig | null>(athlete.avatarConfig ?? null);
   const staffTitle = athlete.staffTitle ?? null;
+
+  useEffect(() => {
+    if (athlete.avatarConfig) {
+      setLocalAvatarConfig(athlete.avatarConfig);
+      return;
+    }
+    if (isSelf) {
+      const cached = loadAvatarConfig(athlete.id.toString());
+      if (cached) {
+        setLocalAvatarConfig(cached);
+        return;
+      }
+    }
+    setLocalAvatarConfig(null);
+  }, [athlete.avatarConfig, athlete.id, isSelf]);
+
+  const handleSaveAvatar = async (config: AvatarConfig) => {
+    setLocalAvatarConfig(config);
+    saveAvatarConfig(athlete.id.toString(), config);
+    const result = await saveUserAvatarConfig(config);
+    if (result.success) {
+      toast.success(t("avatar3d.saved"));
+      queryClient.invalidateQueries({ queryKey: ["athlete-profile"] });
+    } else {
+      toast.error(t("avatar3d.saveError"));
+    }
+  };
 
   const skills = athlete.skills;
   const skillLabel = (key: string) =>
@@ -113,6 +157,7 @@ export function AthleteProfileView({
     hint: tr("viewer.hint"),
     viewer: tr("viewer.label", { name: athlete.name }),
     unavailable: tr("viewer.unavailable"),
+    customize: isSelf ? tr("viewer.customize") : undefined,
   };
 
   // Presence metrics for the highlighted 6-card esports strip
@@ -165,7 +210,9 @@ export function AthleteProfileView({
                 name={athlete.name}
                 goalkeeper={isGoalkeeper}
                 shirtNumber={athlete.shirtNumber ?? null}
+                avatarConfig={localAvatarConfig}
                 labels={viewerLabels}
+                onCustomize={isSelf ? () => setEditingAvatar(true) : undefined}
                 className="aspect-[4/5] w-full border-arena-border/70 bg-arena-bg/40"
               />
             </div>
@@ -471,6 +518,22 @@ export function AthleteProfileView({
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {isSelf && editingAvatar && (
+          <AvatarEditorSheet
+            initial={
+              localAvatarConfig ??
+              defaultAvatarConfigFromSeed(athlete.id.toString())
+            }
+            playerName={athlete.name}
+            shirtNumber={athlete.shirtNumber ?? null}
+            goalkeeper={isGoalkeeper}
+            onSave={handleSaveAvatar}
+            onClose={() => setEditingAvatar(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

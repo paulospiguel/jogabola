@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Hourglass, Mail, ShieldCheck, Star } from "lucide-react";
+import { Crown, Hourglass, Mail, ShieldCheck, Star } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbIcon, type JbIconName } from "@/components/icons/jb/jb-icon";
@@ -79,8 +79,13 @@ const POSITION_META: Record<
   },
 };
 
-function resolvePlayerTier(player: ArenaPlayerCardData): string {
-  if (hasTeamHighlight(player)) {
+/** Only the team owner and staff wear the gold frame. */
+export function isGoldLeadershipCard(player: ArenaPlayerCardData): boolean {
+  return hasTeamHighlight(player);
+}
+
+export function resolvePlayerTier(player: ArenaPlayerCardData): string {
+  if (isGoldLeadershipCard(player)) {
     return "jb-tier-highlight";
   }
   if (player.position && POSITION_META[player.position]) {
@@ -233,6 +238,8 @@ export function ArenaPlayerCard<
   const tBadges = useTranslations("arenaBadges");
   const tCommon = useTranslations("common");
 
+  const isOwner = Boolean(player.isTeamOwner || player.role === "owner");
+  const isGoldCard = isGoldLeadershipCard(player);
   const tierClass = resolvePlayerTier(player);
   const posMeta = player.position ? POSITION_META[player.position] : null;
   const statusPill = resolveStatusPill(player.status);
@@ -242,6 +249,11 @@ export function ArenaPlayerCard<
     player.position && tCommon.has(`positions.${player.position}`)
       ? tCommon(`positions.${player.position}`)
       : player.position;
+  const leadershipBadgeLabel = isOwner
+    ? tStaff("owner")
+    : player.staffTitle
+      ? tStaff(`titles.${player.staffTitle}`)
+      : null;
   const isTopPick = player.highlight || (ovrValue != null && ovrValue >= 8);
 
   const skillKeys =
@@ -311,6 +323,7 @@ export function ArenaPlayerCard<
       className={cn(
         "jb-player-banner-wrap group mx-auto w-full max-w-[260px]",
         tierClass,
+        isGoldCard && "jb-player-banner-gold",
         className,
       )}
     >
@@ -365,7 +378,7 @@ export function ArenaPlayerCard<
                 <NationalityFlag
                   nationality={player.nationality}
                   size={20}
-                  className="pointer-events-none absolute -bottom-0.5 -left-0.5 z-10 ring-2 ring-arena-bg"
+                  className="pointer-events-none absolute -bottom-1 -left-1 z-10 shadow-none ring-0"
                 />
               </div>
             </div>
@@ -431,17 +444,24 @@ export function ArenaPlayerCard<
                   <span className="truncate">{positionLabel}</span>
                 </span>
               )}
-              {player.staffTitle && (
-                <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border border-arena-info/35 bg-arena-info/14 px-2 py-0.5 text-[9.5px] leading-tight font-extrabold tracking-wider text-arena-info uppercase">
-                  <ShieldCheck
-                    size={11}
-                    strokeWidth={2.3}
-                    className="shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">
-                    {tStaff(`titles.${player.staffTitle}`)}
-                  </span>
+              {leadershipBadgeLabel && (
+                <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border border-arena-highlight/45 bg-arena-highlight/15 px-2 py-0.5 text-[9.5px] leading-tight font-extrabold tracking-wider text-arena-highlight uppercase">
+                  {isOwner ? (
+                    <Crown
+                      size={11}
+                      strokeWidth={2.3}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ShieldCheck
+                      size={11}
+                      strokeWidth={2.3}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="truncate">{leadershipBadgeLabel}</span>
                 </span>
               )}
               {!player.isVerified && (

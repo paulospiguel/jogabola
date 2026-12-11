@@ -1,3 +1,7 @@
+import {
+  type AvatarConfig,
+  sanitizeAvatarConfig,
+} from "@/components/avatar3d/avatar-config";
 import { PREFERRED_FEET, type PreferredFoot } from "@/schemas/profile.schema";
 
 export interface AthleteProfileDetails {
@@ -7,6 +11,7 @@ export interface AthleteProfileDetails {
   birthDate?: string | null;
   preferredFoot?: PreferredFoot | null;
   shirtNumber?: number | null;
+  avatarConfig?: AvatarConfig | null;
 }
 
 export const PROFILE_COUNTRY_CODES = [
@@ -64,6 +69,8 @@ export function extractAthleteProfileDetails(
       ? rawBirthDate
       : null;
 
+  const avatarConfig = sanitizeAvatarConfig(customFields.avatarConfig);
+
   return {
     phone: typeof customFields.phone === "string" ? customFields.phone : null,
     bio: typeof customFields.bio === "string" ? customFields.bio : null,
@@ -71,6 +78,7 @@ export function extractAthleteProfileDetails(
     birthDate,
     preferredFoot,
     shirtNumber,
+    avatarConfig,
   };
 }
 

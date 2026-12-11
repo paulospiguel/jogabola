@@ -1,4 +1,11 @@
 import { z } from "zod";
+import {
+  AVATAR_GENDERS,
+  HAIR_COLORS,
+  HEIGHT_RANGE,
+  KITS,
+  SKIN_TONES,
+} from "@/components/avatar3d/avatar-config";
 
 export const PREFERRED_FEET = ["right", "left", "both"] as const;
 export type PreferredFoot = (typeof PREFERRED_FEET)[number];
@@ -46,4 +53,38 @@ export const requestAvatarUploadSchema = z.object({
     .int()
     .positive()
     .max(2 * 1024 * 1024),
+});
+
+const skinIds = SKIN_TONES.map(s => s.id) as [
+  (typeof SKIN_TONES)[number]["id"],
+  ...(typeof SKIN_TONES)[number]["id"][],
+];
+const hairColorIds = HAIR_COLORS.map(c => c.id) as [
+  (typeof HAIR_COLORS)[number]["id"],
+  ...(typeof HAIR_COLORS)[number]["id"][],
+];
+const kitIds = KITS.map(k => k.id) as [
+  (typeof KITS)[number]["id"],
+  ...(typeof KITS)[number]["id"][],
+];
+
+export const saveAvatarConfigSchema = z.object({
+  gender: z.enum(AVATAR_GENDERS),
+  skin: z.enum(skinIds),
+  hair: z.enum([
+    "none",
+    "Buzzed",
+    "SimpleParted",
+    "Long",
+    "Buns",
+    "BuzzedFemale",
+  ]),
+  hairColor: z.enum(hairColorIds),
+  beard: z.boolean(),
+  kit: z.enum(kitIds),
+  kitOn: z.boolean(),
+  height: z.number().min(HEIGHT_RANGE.min).max(HEIGHT_RANGE.max),
+  muscle: z.number().min(0).max(1),
+  belly: z.number().min(0).max(1),
+  bulk: z.number().min(0).max(1),
 });

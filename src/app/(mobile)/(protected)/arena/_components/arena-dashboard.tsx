@@ -542,7 +542,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                 />
                 <ArenaStatTile
                   variant="emblem"
-                  jbIcon="waitlist"
+                  jbIcon="reserves"
                   tone="warning"
                   value={
                     !activeEvent

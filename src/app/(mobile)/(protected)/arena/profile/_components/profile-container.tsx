@@ -1,7 +1,9 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { saveUserAvatarConfig } from "@/actions/profile.actions";
 import {
   type AvatarConfig,
   DEFAULT_AVATAR_CONFIG,
@@ -9,6 +11,7 @@ import {
   saveAvatarConfig,
 } from "@/components/avatar3d/avatar-config";
 import { AvatarEditorSheet } from "@/components/avatar3d/avatar-editor-sheet";
+import { useToast } from "@/hooks/use-toast-custom";
 import type { PreferredFoot } from "@/schemas/profile.schema";
 import { DangerZone, type PendingTransfer } from "./danger-zone";
 import { ProfileEditSheet } from "./profile-edit-sheet";
@@ -40,6 +43,7 @@ interface ProfileContainerProps {
     birthDate?: string | null;
     preferredFoot?: PreferredFoot | null;
     shirtNumber?: number | null;
+    avatarConfig?: AvatarConfig | null;
   };
   realTeams: Array<{
     id: number;
@@ -64,14 +68,31 @@ export function ProfileContainer({
   rating,
   pendingTransfer,
 }: ProfileContainerProps) {
+  const tAvatar = useTranslations("avatar3d");
+  const { toast } = useToast();
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
-  // Avatar is stored per user in the browser for now; syncing it to the
-  // account (so it follows the player across devices) is the next step.
-  const [avatarConfig, setAvatarConfig] = useState<AvatarConfig | null>(null);
+  const [avatarConfig, setAvatarConfig] = useState<AvatarConfig | null>(
+    user.avatarConfig ?? null,
+  );
 
   useEffect(() => {
+    if (user.avatarConfig) {
+      setAvatarConfig(user.avatarConfig);
+      return;
+    }
     setAvatarConfig(loadAvatarConfig(user.id));
-  }, [user.id]);
+  }, [user.avatarConfig, user.id]);
+
+  const handleSaveAvatar = async (config: AvatarConfig) => {
+    setAvatarConfig(config);
+    saveAvatarConfig(user.id, config);
+    const result = await saveUserAvatarConfig(config);
+    if (result.success) {
+      toast.success(tAvatar("saved"));
+    } else {
+      toast.error(tAvatar("saveError"));
+    }
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-[480px] flex-col gap-6 px-1 py-4 md:max-w-[1040px]">
@@ -82,6 +103,7 @@ export function ProfileContainer({
             name={user.name}
             image={user.image}
             verified={user.emailVerified}
+            shirtNumber={user.shirtNumber ?? null}
             avatarConfig={avatarConfig}
             onEditAvatar={() => setActiveSheet("avatar")}
           />
@@ -107,10 +129,9 @@ export function ProfileContainer({
         {activeSheet === "avatar" && (
           <AvatarEditorSheet
             initial={avatarConfig ?? DEFAULT_AVATAR_CONFIG}
-            onSave={config => {
-              setAvatarConfig(config);
-              saveAvatarConfig(user.id, config);
-            }}
+            playerName={user.name}
+            shirtNumber={user.shirtNumber ?? null}
+            onSave={handleSaveAvatar}
             onClose={() => setActiveSheet(null)}
           />
         )}

@@ -6,13 +6,15 @@ import { useState } from "react";
 import { JbAvatar } from "@/components/arena/avatar";
 import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { Avatar3D } from "@/components/avatar3d/avatar-3d";
-import type { AvatarConfig } from "@/components/avatar3d/avatar-config";
+import { type AvatarConfig, KITS } from "@/components/avatar3d/avatar-config";
+import type { KitAppearance } from "@/components/avatar3d/build-humanoid";
 
 interface ProfileAvatarPanelProps {
   userId: string;
   name: string;
   image: string | null;
   verified: boolean;
+  shirtNumber?: number | null;
   avatarConfig: AvatarConfig | null;
   onEditAvatar: () => void;
 }
@@ -26,18 +28,32 @@ export function ProfileAvatarPanel({
   name,
   image,
   verified,
+  shirtNumber = null,
   avatarConfig,
   onEditAvatar,
 }: ProfileAvatarPanelProps) {
   const tAvatar = useTranslations("avatar3d");
   const [avatarFailed, setAvatarFailed] = useState(false);
   const show3d = avatarConfig !== null && !avatarFailed;
+  const kitOverride: KitAppearance | undefined = avatarConfig
+    ? (() => {
+        const base = KITS.find(k => k.id === avatarConfig.kit) ?? KITS[0];
+        return {
+          shirt: base.shirt,
+          shorts: base.shorts,
+          socks: base.socks,
+          name,
+          number: shirtNumber,
+        };
+      })()
+    : undefined;
 
   return (
     <div className="relative h-[340px] w-full overflow-hidden rounded-3xl border border-arena-border bg-[radial-gradient(120%_90%_at_50%_20%,#14233a_0%,#0B0F14_70%)] md:h-[480px]">
       {show3d ? (
         <Avatar3D
           config={avatarConfig}
+          kitOverride={kitOverride}
           className="h-full w-full"
           onUnsupported={() => setAvatarFailed(true)}
         />

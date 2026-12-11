@@ -5,21 +5,21 @@ export const AVATAR_GENDERS = ["male", "female"] as const;
 export type AvatarGender = (typeof AVATAR_GENDERS)[number];
 
 export const SKIN_TONES = [
-  { id: "s1", rgb: [1.1, 1.0, 0.96], hex: "#f1c9a5" },
-  { id: "s2", rgb: [0.95, 0.82, 0.74], hex: "#e0ac86" },
-  { id: "s3", rgb: [0.78, 0.6, 0.48], hex: "#c68a5f" },
-  { id: "s4", rgb: [0.55, 0.38, 0.3], hex: "#9a6642" },
-  { id: "s5", rgb: [0.34, 0.22, 0.18], hex: "#6b4128" },
-  { id: "s6", rgb: [0.2, 0.13, 0.11], hex: "#40261a" },
+  { id: "s1", rgb: [1.14, 1.05, 1.02], hex: "#f4d2b8" },
+  { id: "s2", rgb: [0.98, 0.85, 0.76], hex: "#e0ac86" },
+  { id: "s3", rgb: [0.78, 0.58, 0.44], hex: "#c68a5f" },
+  { id: "s4", rgb: [0.54, 0.36, 0.25], hex: "#9a6642" },
+  { id: "s5", rgb: [0.34, 0.21, 0.14], hex: "#6b4128" },
+  { id: "s6", rgb: [0.19, 0.12, 0.08], hex: "#40261a" },
 ] as const;
 export type SkinId = (typeof SKIN_TONES)[number]["id"];
 
 export const HAIR_COLORS = [
-  { id: "h1", rgb: [0.07, 0.065, 0.065], hex: "#2a2523" },
-  { id: "h2", rgb: [0.7, 0.55, 0.45], hex: "#6b4a34" },
-  { id: "h3", rgb: [1.9, 1.5, 0.75], hex: "#c9a14a" },
-  { id: "h4", rgb: [1.8, 0.8, 0.45], hex: "#b5532a" },
-  { id: "h5", rgb: [1.3, 1.3, 1.35], hex: "#b9bcc2" },
+  { id: "h1", rgb: [0.06, 0.055, 0.055], hex: "#2a2523" },
+  { id: "h2", rgb: [0.36, 0.21, 0.13], hex: "#6b4a34" },
+  { id: "h3", rgb: [1.15, 0.88, 0.42], hex: "#c9a14a" },
+  { id: "h4", rgb: [0.95, 0.36, 0.16], hex: "#b5532a" },
+  { id: "h5", rgb: [0.85, 0.86, 0.9], hex: "#b9bcc2" },
 ] as const;
 export type HairColorId = (typeof HAIR_COLORS)[number]["id"];
 
@@ -40,6 +40,16 @@ export type KitId = (typeof KITS)[number]["id"];
 
 export const HEIGHT_RANGE = { min: 0.9, max: 1.08, base: 178 } as const;
 
+export const MUSCLE_PRESETS = [
+  { id: "slim", value: 0.1 },
+  { id: "athletic", value: 0.4 },
+  { id: "muscular", value: 0.72 },
+  { id: "power", value: 1.0 },
+] as const;
+export type MusclePresetId = (typeof MUSCLE_PRESETS)[number]["id"];
+
+export const DEFAULT_MUSCLE = 0.4;
+
 export interface AvatarConfig {
   gender: AvatarGender;
   skin: SkinId;
@@ -50,6 +60,8 @@ export interface AvatarConfig {
   kitOn: boolean;
   /** Height multiplier (HEIGHT_RANGE). */
   height: number;
+  /** 0..1, muscular definition and athletic V-taper volume. */
+  muscle: number;
   /** 0..1, abdominal circumference. */
   belly: number;
   /** 0..1, overall body bulk. */
@@ -71,6 +83,7 @@ export const AVATAR_PRESETS: ReadonlyArray<{
       kit: "k2",
       kitOn: true,
       height: 1,
+      muscle: 0.4,
       belly: 0,
       bulk: 0,
     },
@@ -86,6 +99,7 @@ export const AVATAR_PRESETS: ReadonlyArray<{
       kit: "k1",
       kitOn: true,
       height: 1,
+      muscle: 0.55,
       belly: 0,
       bulk: 0,
     },
@@ -101,6 +115,7 @@ export const AVATAR_PRESETS: ReadonlyArray<{
       kit: "k3",
       kitOn: true,
       height: 1,
+      muscle: 0.7,
       belly: 0,
       bulk: 0,
     },
@@ -116,6 +131,7 @@ export const AVATAR_PRESETS: ReadonlyArray<{
       kit: "k4",
       kitOn: true,
       height: 1,
+      muscle: 0.35,
       belly: 0,
       bulk: 0,
     },
@@ -131,6 +147,7 @@ export const AVATAR_PRESETS: ReadonlyArray<{
       kit: "k1",
       kitOn: true,
       height: 1,
+      muscle: 0.45,
       belly: 0,
       bulk: 0,
     },
@@ -153,6 +170,44 @@ function pick<T extends string>(
     (allowed as readonly string[]).includes(value)
     ? (value as T)
     : fallback;
+}
+
+/** Stable 32-bit FNV-1a hash so uncustomized players always look the same. */
+export function hashAvatarSeed(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** Deterministic realistic default derived from player id until customized. */
+export function defaultAvatarConfigFromSeed(seed: string): AvatarConfig {
+  const h = hashAvatarSeed(seed);
+  const skin = SKIN_TONES[h % SKIN_TONES.length].id;
+  const maleHairOptions: readonly HairStyleId[] = [
+    "SimpleParted",
+    "Buzzed",
+    "none",
+  ];
+  const hair = maleHairOptions[(h >>> 4) % maleHairOptions.length];
+  const hairColor = HAIR_COLORS[(h >>> 8) % HAIR_COLORS.length].id;
+  const beard = ((h >>> 12) & 3) === 0;
+  const muscle = MUSCLE_PRESETS[(h >>> 14) % MUSCLE_PRESETS.length].value;
+  return {
+    gender: "male",
+    skin,
+    hair,
+    hairColor,
+    beard,
+    kit: "k1",
+    kitOn: true,
+    height: 1,
+    muscle,
+    belly: 0,
+    bulk: 0,
+  };
 }
 
 /** Validates untrusted data (storage, API). Returns null when not an object. */
@@ -186,6 +241,7 @@ export function sanitizeAvatarConfig(input: unknown): AvatarConfig | null {
     ),
     kitOn: raw.kitOn !== false,
     height: clamp(raw.height, HEIGHT_RANGE.min, HEIGHT_RANGE.max, 1),
+    muscle: clamp(raw.muscle, 0, 1, DEFAULT_MUSCLE),
     belly: clamp(raw.belly, 0, 1, 0),
     bulk: clamp(raw.bulk, 0, 1, 0),
   };

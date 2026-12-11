@@ -1,8 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -14,12 +14,17 @@ import {
   HAIR_STYLES,
   HEIGHT_RANGE,
   KITS,
+  MUSCLE_PRESETS,
   SKIN_TONES,
 } from "./avatar-config";
+import type { KitAppearance } from "./build-humanoid";
 
 interface AvatarEditorSheetProps {
   initial: AvatarConfig;
-  onSave: (config: AvatarConfig) => void;
+  playerName?: string;
+  shirtNumber?: number | null;
+  goalkeeper?: boolean;
+  onSave: (config: AvatarConfig) => void | Promise<void>;
   onClose: () => void;
 }
 
@@ -55,10 +60,10 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "press min-h-[40px] rounded-full border px-3.5 text-[13px] font-medium backdrop-blur",
+        "press min-h-[40px] rounded-full border px-3.5 text-[13px] font-medium backdrop-blur transition-colors",
         active
-          ? "border-arena-primary text-arena-primary bg-arena-primary/10"
-          : "border-arena-border text-arena-text-sec bg-arena-surface-el",
+          ? "border-arena-primary bg-arena-primary/10 text-arena-primary"
+          : "border-arena-border bg-arena-surface-el text-arena-text-sec hover:text-arena-text",
       )}
     >
       {children}
@@ -116,7 +121,7 @@ function Slider({
     <label className="flex flex-col gap-1 text-[13px] text-arena-text-sec">
       <span className="flex justify-between">
         {label}
-        <b className="text-arena-text">{display}</b>
+        <b className="tabular-nums text-arena-text">{display}</b>
       </span>
       <input
         type="range"
@@ -125,7 +130,7 @@ function Slider({
         step={step}
         value={value}
         onChange={e => onChange(Number(e.target.value))}
-        className="h-7 w-full accent-[#7CFF4F]"
+        className="h-7 w-full accent-arena-primary"
       />
     </label>
   );
@@ -133,6 +138,9 @@ function Slider({
 
 export function AvatarEditorSheet({
   initial,
+  playerName,
+  shirtNumber,
+  goalkeeper = false,
   onSave,
   onClose,
 }: AvatarEditorSheetProps) {
@@ -140,6 +148,8 @@ export function AvatarEditorSheet({
   const [cfg, setCfg] = useState<AvatarConfig>(initial);
   const [view, setView] = useState<"full" | "face">("full");
   const [unsupported, setUnsupported] = useState(false);
+  const [saving, setSaving] = useState(false);
+
   const patch = (p: Partial<AvatarConfig>) => setCfg(c => ({ ...c, ...p }));
 
   const setGender = (gender: AvatarConfig["gender"]) => {
@@ -147,9 +157,46 @@ export function AvatarEditorSheet({
     patch({ gender, hair: HAIR_STYLES[gender][0], beard: false });
   };
 
+  const previewKit = useMemo<KitAppearance | undefined>(() => {
+    if (!playerName && shirtNumber == null && !goalkeeper) return undefined;
+    const base = KITS.find(k => k.id === cfg.kit) ?? KITS[0];
+    return {
+      shirt: base.shirt,
+      shorts: base.shorts,
+      socks: base.socks,
+      goalkeeper,
+      name: playerName,
+      number: shirtNumber ?? null,
+    };
+  }, [cfg.kit, goalkeeper, playerName, shirtNumber]);
+
+  const activeMusclePreset = useMemo(() => {
+    let best: (typeof MUSCLE_PRESETS)[number] = MUSCLE_PRESETS[0];
+    let bestDist = Infinity;
+    for (const preset of MUSCLE_PRESETS) {
+      const dist = Math.abs(preset.value - cfg.muscle);
+      if (dist < bestDist) {
+        best = preset;
+        bestDist = dist;
+      }
+    }
+    return bestDist <= 0.14 ? best.id : null;
+  }, [cfg.muscle]);
+
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await onSave(cfg);
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <BottomSheet title={t("title")} onClose={onClose} noPad>
-      <div className="flex max-h-[80vh] flex-col gap-5 overflow-y-auto px-5 py-4">
+      <div className="flex max-h-[82vh] flex-col gap-5 overflow-y-auto px-5 py-4">
         <div className="relative h-[300px] w-full shrink-0 overflow-hidden rounded-2xl border border-arena-border bg-[radial-gradient(120%_90%_at_50%_20%,#14233a_0%,#0B0F14_70%)]">
           {unsupported ? (
             <p className="flex h-full items-center justify-center px-6 text-center text-sm text-arena-text-sec">
@@ -158,6 +205,7 @@ export function AvatarEditorSheet({
           ) : (
             <Avatar3D
               config={cfg}
+              kitOverride={previewKit}
               view={view}
               autoRotate={view === "full"}
               className="h-full w-full"
@@ -173,27 +221,6 @@ export function AvatarEditorSheet({
             </Chip>
           </div>
         </div>
-
-        <Section title={t("presets")}>
-          <div className="grid grid-cols-2 gap-2">
-            {AVATAR_PRESETS.map(p => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setCfg(p.config)}
-                className="press rounded-xl border border-arena-border bg-arena-surface-el p-2.5 text-left"
-              >
-                <b className="block text-[13px] text-arena-text">
-                  {t(`presetNames.${p.id}`)}
-                </b>
-                <span className="text-[11px] text-arena-text-sec">
-                  {t(`gender.${p.config.gender}`)} ·{" "}
-                  {t(`skin.${p.config.skin}`)}
-                </span>
-              </button>
-            ))}
-          </div>
-        </Section>
 
         <Section title={t("genderLabel")}>
           <div className="flex flex-wrap gap-2">
@@ -221,6 +248,29 @@ export function AvatarEditorSheet({
               />
             ))}
           </div>
+        </Section>
+
+        <Section title={t("muscleLabel")}>
+          <div className="flex flex-wrap gap-2">
+            {MUSCLE_PRESETS.map(preset => (
+              <Chip
+                key={preset.id}
+                active={activeMusclePreset === preset.id}
+                onClick={() => patch({ muscle: preset.value })}
+              >
+                {t(`musclePresets.${preset.id}`)}
+              </Chip>
+            ))}
+          </div>
+          <Slider
+            label={t("muscle")}
+            value={cfg.muscle}
+            display={`${Math.round(cfg.muscle * 100)}%`}
+            min={0}
+            max={1}
+            step={0.01}
+            onChange={muscle => patch({ muscle })}
+          />
         </Section>
 
         <Section title={t("hairLabel")}>
@@ -312,15 +362,38 @@ export function AvatarEditorSheet({
           </div>
         </Section>
 
+        <Section title={t("presets")}>
+          <div className="grid grid-cols-2 gap-2">
+            {AVATAR_PRESETS.map(p => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setCfg(p.config)}
+                className="press rounded-xl border border-arena-border bg-arena-surface-el p-2.5 text-left transition-colors hover:border-arena-primary/40"
+              >
+                <b className="block text-[13px] text-arena-text">
+                  {t(`presetNames.${p.id}`)}
+                </b>
+                <span className="text-[11px] text-arena-text-sec">
+                  {t(`gender.${p.config.gender}`)} ·{" "}
+                  {t(`skin.${p.config.skin}`)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </Section>
+
         <Button
           type="button"
-          onClick={() => {
-            onSave(cfg);
-            onClose();
-          }}
-          className="press h-11 w-full gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-[#0B0F14] hover:bg-arena-primary/90"
+          disabled={saving}
+          onClick={handleSave}
+          className="press h-11 w-full gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-arena-bg hover:bg-arena-primary/90"
         >
-          <Check className="h-4 w-4" strokeWidth={2.5} />
+          {saving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Check className="h-4 w-4" strokeWidth={2.5} />
+          )}
           {t("save")}
         </Button>
       </div>

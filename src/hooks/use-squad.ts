@@ -23,9 +23,10 @@ export interface SquadPlayer {
   image?: string | null;
   /** Self-assessed attributes (1–10); null until the athlete rates themselves. */
   skills?: PlayerSkillSnapshot | null;
+  /** Whether this athlete is also the team owner. */
+  isTeamOwner?: boolean;
   /** Staff title when this athlete is also team staff. */
   staffTitle?: StaffTitle | null;
-  isTeamOwner?: boolean;
   isTeamStaff?: boolean;
   isTeamMember?: boolean;
 }

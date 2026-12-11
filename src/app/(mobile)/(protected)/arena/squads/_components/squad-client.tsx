@@ -256,7 +256,7 @@ export function SquadClient({ userId }: { userId: string }) {
             />
             <ArenaStatTile
               variant="esports"
-              jbIcon="waitlist"
+              jbIcon="reserves"
               tone="warning"
               value={squadStats.reserves}
               label={t("stats.reserves")}
