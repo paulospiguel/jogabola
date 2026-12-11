@@ -16,6 +16,7 @@ import {
   type PaymentOverviewStatus,
 } from "@/constants/payments";
 import type { Payment } from "@/hooks/use-payments";
+import { athleteProfileHref } from "@/lib/athlete-slug";
 import { cn } from "@/lib/utils";
 
 type TranslationFn = (
@@ -94,7 +95,7 @@ export function PaymentDetailSidebar({
               variant="outline"
               className="rounded-[12px] border-arena-border bg-arena-surface text-arena-text hover:border-arena-primary/40 hover:bg-arena-primary/10 hover:text-arena-primary"
             >
-              <Link href={`/arena/squads/player/${payment.player.id}`}>
+              <Link href={athleteProfileHref(payment.player)}>
                 <User className="mr-2" size={16} />
                 {t("table.viewProfile")}
               </Link>
@@ -104,7 +105,7 @@ export function PaymentDetailSidebar({
               variant="ghost"
               className="rounded-[12px] text-arena-text-muted hover:bg-arena-surface-el hover:text-arena-text"
             >
-              <Link href={`/arena/squads/player/${payment.player.id}#history`}>
+              <Link href={athleteProfileHref(payment.player, "#history")}>
                 <History className="mr-2" size={16} />
                 {t("detail.history")}
               </Link>

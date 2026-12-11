@@ -25,19 +25,21 @@ export function useAthleteProfile(playerId: string | string[]) {
     enabled: !!id && !!activeTeamId,
   });
 
+  // The route param may be a slug; history needs the resolved athlete id.
+  const resolvedId = profile?.id;
   const { data: history, isLoading: historyLoading } = useQuery({
-    queryKey: ["athlete-history", id, activeTeamId],
+    queryKey: ["athlete-history", resolvedId, activeTeamId],
     queryFn: async () => {
-      if (!id || !activeTeamId) return [];
-      const response = await getPlayerHistory(id, activeTeamId);
+      if (!resolvedId || !activeTeamId) return [];
+      const response = await getPlayerHistory(resolvedId, activeTeamId);
       return response.success ? response.data : [];
     },
-    enabled: !!id && !!activeTeamId,
+    enabled: !!resolvedId && !!activeTeamId,
   });
 
   return {
     profile,
     history,
-    isLoading: profileLoading || historyLoading,
+    isLoading: profileLoading || (!!profile && historyLoading),
   };
 }
