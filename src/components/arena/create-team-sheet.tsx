@@ -43,6 +43,57 @@ const inputClass =
   "h-11 rounded-xl border-arena-border bg-arena-surface text-sm text-arena-text placeholder:text-arena-text-muted/70 focus-visible:ring-arena-primary/40 focus-visible:border-arena-primary/50";
 const labelClass = "mb-1 text-xs font-semibold text-arena-text-sec";
 
+function LocalImagePreview({ file, label }: { file: File; label: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let bitmap: ImageBitmap | null = null;
+    if (typeof createImageBitmap !== "function") return;
+
+    void createImageBitmap(file)
+      .then(result => {
+        if (cancelled) {
+          result.close();
+          return;
+        }
+        bitmap = result;
+        const canvas = canvasRef.current;
+        const ctx = canvas?.getContext("2d");
+        if (!canvas || !ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const scale = Math.max(
+          canvas.width / result.width,
+          canvas.height / result.height,
+        );
+        const drawWidth = result.width * scale;
+        const drawHeight = result.height * scale;
+        const dx = (canvas.width - drawWidth) / 2;
+        const dy = (canvas.height - drawHeight) / 2;
+        ctx.drawImage(result, dx, dy, drawWidth, drawHeight);
+      })
+      .catch(() => {
+        // Ignore decode errors; server validation handles unsupported files.
+      });
+
+    return () => {
+      cancelled = true;
+      bitmap?.close();
+    };
+  }, [file]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={96}
+      height={96}
+      role="img"
+      aria-label={label}
+      className="h-full w-full"
+    />
+  );
+}
+
 export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
   const t = useTranslations("arenaCreateTeam");
   const tLogo = useTranslations("teamSettings.logo");
@@ -67,16 +118,9 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
     homeGround: "",
   });
   const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [createdTeamId, setCreatedTeamId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
-    };
-  }, [logoPreviewUrl]);
 
   const set = (k: Exclude<keyof FormState, "categoryIds">, v: string) =>
     setForm(f => ({ ...f, [k]: v }));
@@ -105,16 +149,12 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
       return;
     }
 
-    if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
     setError(null);
     setLogoFile(file);
-    setLogoPreviewUrl(URL.createObjectURL(file));
   };
 
   const handleClearLogo = () => {
-    if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
     setLogoFile(null);
-    setLogoPreviewUrl(null);
   };
 
   const generateSlug = (name: string) => {
@@ -237,13 +277,11 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
         {/* Optional Team Logo */}
         <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-surface/70 p-3">
           <div className="flex min-w-0 items-center gap-3">
-            {logoPreviewUrl ? (
+            {logoFile ? (
               <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-arena-border bg-arena-surface-el">
-                {/* biome-ignore lint/performance/noImgElement: local object URL preview before upload */}
-                <img
-                  src={logoPreviewUrl}
-                  alt={form.name || tLogo("title")}
-                  className="h-full w-full object-cover"
+                <LocalImagePreview
+                  file={logoFile}
+                  label={form.name || tLogo("title")}
                 />
               </div>
             ) : (
@@ -281,9 +319,9 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
               className="press inline-flex h-9 items-center gap-1.5 rounded-lg border border-arena-primary/35 bg-arena-primary/10 px-3 text-xs font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
             >
               <ImagePlus size={14} strokeWidth={2.1} />
-              {logoPreviewUrl ? tLogo("changeCta") : tLogo("uploadCta")}
+              {logoFile ? tLogo("changeCta") : tLogo("uploadCta")}
             </button>
-            {logoPreviewUrl && (
+            {logoFile && (
               <button
                 type="button"
                 disabled={saving}
