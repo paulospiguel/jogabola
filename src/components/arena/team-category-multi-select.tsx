@@ -182,7 +182,7 @@ export function TeamCategoryMultiSelect({
                     if (createError) setCreateError(null);
                   }}
                   onKeyDown={e => {
-                    if (e.key === "Enter") {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                       e.preventDefault();
                       void handleCreate();
                     }
