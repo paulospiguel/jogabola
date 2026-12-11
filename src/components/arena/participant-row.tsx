@@ -36,6 +36,7 @@ import {
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import type { Participant } from "@/hooks/use-event-attendance";
+import { athleteProfileHref } from "@/lib/athlete-slug";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "@/types/payments";
 import { JbAvatar } from "./avatar";
@@ -121,7 +122,7 @@ export function ParticipantRow({
   const shouldShowFree = showPayment && isFreeEvent;
   const profileHref = String(participant.id).startsWith("guest-")
     ? null
-    : `/arena/squads/player/${participant.id}`;
+    : athleteProfileHref(participant);
 
   async function handleStatusChange(
     newStatus:

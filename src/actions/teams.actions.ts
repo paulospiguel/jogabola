@@ -16,6 +16,7 @@ import {
 } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
+import { matchesAthleteParam } from "@/lib/athlete-slug";
 import { sendEmail } from "@/lib/email";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
 import { hasRosterCapacity } from "@/lib/plan-usage";
@@ -495,11 +496,22 @@ export const getTeamSquad = withAuthAction(
 
 export const getAthleteProfile = withAuthAction(
   z.object({ playerId: z.string(), teamId: z.number() }),
-  async (user, { playerId, teamId }) => {
+  async (user, { playerId: playerParam, teamId }) => {
     const canAccessTeam = await canViewTeam(user.id, teamId);
     if (!canAccessTeam) {
       return { success: false, error: { code: "TEAM_NOT_FOUND" } };
     }
+
+    // The route carries a slug (`andre-pinto-1k9x2ab`) or, for old links, the raw id.
+    const roster = await db
+      .select({ playerId: teamMembers.playerId })
+      .from(teamMembers)
+      .where(eq(teamMembers.teamId, teamId));
+    const playerId =
+      roster.find(member => member.playerId === playerParam)?.playerId ??
+      roster.find(member => matchesAthleteParam(playerParam, member.playerId))
+        ?.playerId ??
+      playerParam;
 
     const [athlete] = await db
       .select({

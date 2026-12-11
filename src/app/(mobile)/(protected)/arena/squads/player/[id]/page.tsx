@@ -2,11 +2,13 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 import Loading from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { useAthleteProfile } from "@/hooks/use-athlete-profile";
 import { useTeams } from "@/hooks/use-teams";
 import useUser from "@/hooks/use-user";
+import { athleteSlug } from "@/lib/athlete-slug";
 import { canRemoveFromRoster, getStaffAction } from "@/lib/staff-ui";
 import { AthleteProfileView } from "./_components/athlete-profile-view";
 
@@ -23,6 +25,16 @@ export default function AthleteProfilePage() {
   } = useAthleteProfile(id as string);
 
   const tr = (key: string) => t(`arenaAthleteProfile.${key}`);
+
+  // Old links (raw id) and renamed athletes land on the canonical slug.
+  const canonicalSlug = athlete ? athleteSlug(athlete.name, athlete.id) : null;
+  useEffect(() => {
+    if (canonicalSlug && canonicalSlug !== id) {
+      router.replace(
+        `/arena/squads/player/${canonicalSlug}${window.location.hash}`,
+      );
+    }
+  }, [canonicalSlug, id, router]);
 
   if (isLoading) {
     return (

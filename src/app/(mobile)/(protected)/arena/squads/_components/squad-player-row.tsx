@@ -10,6 +10,7 @@ import {
 } from "@/components/arena/verified-badge";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { SquadPlayer } from "@/hooks/use-squad";
+import { athleteProfileHref } from "@/lib/athlete-slug";
 
 interface SquadPlayerRowProps {
   player: SquadPlayer;
@@ -43,7 +44,7 @@ export function SquadPlayerRow({
       className="relative flex items-center gap-2 rounded-[14px] border border-arena-border bg-arena-surface px-3 py-3 transition-all duration-150 hover:border-arena-primary/35 hover:bg-arena-surface-el/70"
     >
       <Link
-        href={`/arena/squads/player/${player.id}`}
+        href={athleteProfileHref(player)}
         className="press flex min-w-0 flex-1 items-center gap-3"
       >
         <JbAvatar

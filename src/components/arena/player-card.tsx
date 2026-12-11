@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbIcon, type JbIconName } from "@/components/icons/jb/jb-icon";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
+import { athleteProfileHref } from "@/lib/athlete-slug";
 import type { StaffTitle } from "@/lib/staff-permissions";
 import { cn } from "@/lib/utils";
 import type { PlayerSkillSnapshot } from "@/types/teams";
@@ -466,7 +467,7 @@ export function ArenaPlayerCard<
 
           {/* Full-card link sits under the mail button (z-20). */}
           <Link
-            href={`/arena/squads/player/${player.id}`}
+            href={athleteProfileHref(player)}
             aria-label={`${tSquad("card.viewProfile")}: ${player.name}`}
             className="absolute inset-0 z-10 focus-visible:outline-none"
           />
