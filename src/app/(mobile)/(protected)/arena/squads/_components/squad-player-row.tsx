@@ -11,6 +11,8 @@ import {
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { SquadPlayer } from "@/hooks/use-squad";
 import { athleteProfileHref } from "@/lib/athlete-slug";
+import { hasTeamHighlight } from "@/lib/attendance-sorting";
+import { cn } from "@/lib/utils";
 
 interface SquadPlayerRowProps {
   player: SquadPlayer;
@@ -41,7 +43,12 @@ export function SquadPlayerRow({
         delay: reduceMotion ? 0 : index * 0.025,
         ease: [0.4, 0, 0.2, 1],
       }}
-      className="relative flex items-center gap-2 rounded-[14px] border border-arena-border bg-arena-surface px-3 py-3 transition-all duration-150 hover:border-arena-primary/35 hover:bg-arena-surface-el/70"
+      className={cn(
+        "relative flex items-center gap-2 rounded-[14px] border bg-arena-surface px-3 py-3 transition-all duration-150 hover:bg-arena-surface-el/70",
+        hasTeamHighlight(player)
+          ? "border-arena-highlight/70 bg-arena-highlight/[0.04] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-arena-highlight)_40%,transparent)] hover:border-arena-highlight"
+          : "border-arena-border hover:border-arena-primary/35",
+      )}
     >
       <Link
         href={athleteProfileHref(player)}

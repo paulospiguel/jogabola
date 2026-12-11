@@ -6,14 +6,16 @@ import {
   Calendar,
   ChevronDown,
   ChevronRight,
+  Settings2,
   Shield,
   Shirt,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { setMyAthleteStatus } from "@/actions/team-staff.actions";
-import { avatarColor } from "@/components/arena/tokens";
+import { TeamBadge } from "@/components/arena/team-badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useTeams } from "@/hooks/use-teams";
@@ -26,6 +28,7 @@ interface TeamEntry {
   name: string;
   slug: string;
   location: string | null;
+  logoUrl: string | null;
   role: string;
   isAthlete: boolean;
   isOwnerOrStaff: boolean;
@@ -133,7 +136,6 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
 
       <div className="flex flex-col gap-2.5">
         {teams.map(team => {
-          const color = avatarColor(team.id);
           const expanded = expandedId === team.id;
           const isAthlete = athleteOverrides[team.id] ?? team.isAthlete;
           const memberCount =
@@ -156,19 +158,12 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
                 className="w-full flex items-center justify-between p-3.5 text-left transition-colors active:bg-arena-surface-el/40"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center"
-                    style={{
-                      backgroundColor: `${color}15`,
-                      border: `1px solid ${color}35`,
-                    }}
-                  >
-                    <Shield
-                      className="w-5 h-5"
-                      style={{ color }}
-                      strokeWidth={1.8}
-                    />
-                  </div>
+                  <TeamBadge
+                    teamId={team.id}
+                    name={team.name}
+                    logoUrl={team.logoUrl}
+                    size="md"
+                  />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="font-bold text-sm text-arena-text truncate">
@@ -258,6 +253,23 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
                         <Calendar className="w-3.5 h-3.5 text-arena-text-sec" />
                         {t("dashboard.events")}
                       </Button>
+                      {team.isOwnerOrStaff && (
+                        <Button
+                          asChild
+                          size="icon"
+                          variant="outline"
+                          className="press w-10 h-10 bg-arena-bg-sec border border-arena-border rounded-xl hover:bg-arena-surface-el flex items-center justify-center shrink-0"
+                        >
+                          <Link
+                            href={`/arena/team?teamId=${team.id}`}
+                            aria-label={t("dashboard.teamSettingsAria", {
+                              name: team.name,
+                            })}
+                          >
+                            <Settings2 className="w-4 h-4 text-arena-text-sec" />
+                          </Link>
+                        </Button>
+                      )}
                     </div>
                   </motion.div>
                 )}

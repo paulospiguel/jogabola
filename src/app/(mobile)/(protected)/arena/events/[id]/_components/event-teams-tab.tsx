@@ -17,6 +17,7 @@ import {
 import { JbAvatar } from "@/components/arena/avatar";
 import { type Guest, GuestsSheet } from "@/components/arena/guests-sheet";
 import { Button } from "@/components/ui/button";
+import { hasTeamHighlight } from "@/lib/attendance-sorting";
 import { cn } from "@/lib/utils";
 
 type Format = "5vs5" | "7vs7" | "11vs11";
@@ -194,7 +195,11 @@ export function EventTeamsTab({
           {roster.map((player, idx) => (
             <div
               key={player.id}
-              className="flex items-center justify-between p-3.5 gap-3"
+              className={cn(
+                "flex items-center justify-between gap-3 p-3.5",
+                hasTeamHighlight(player) &&
+                  "border-l-2 border-l-arena-highlight bg-arena-highlight/[0.04]",
+              )}
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <span className="w-4 shrink-0 text-center text-[10px] font-bold text-arena-text-muted">

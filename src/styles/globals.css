@@ -578,6 +578,25 @@
     padding: 1.5px;
   }
 
+  .jb-player-banner-wrap.jb-tier-highlight .jb-player-banner-frame {
+    background: linear-gradient(
+      180deg,
+      var(--color-arena-highlight) 0%,
+      color-mix(
+          in srgb,
+          var(--color-arena-highlight) 78%,
+          var(--color-arena-border)
+        )
+        55%,
+      color-mix(
+          in srgb,
+          var(--color-arena-highlight) 58%,
+          var(--color-arena-border)
+        )
+        100%
+    );
+  }
+
   .jb-player-banner {
     position: relative;
     display: flex;

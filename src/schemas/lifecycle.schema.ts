@@ -10,6 +10,7 @@ export const updateTeamProfileSchema = z.object({
   location: z.string().trim().max(120).optional().nullable(),
   description: z.string().trim().max(400).optional().nullable(),
   category: z.string().trim().max(60).optional().nullable(),
+  categoryIds: z.array(z.number().int().positive()).max(15).optional(),
   homeGround: z.string().trim().max(120).optional().nullable(),
 });
 

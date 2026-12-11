@@ -68,12 +68,24 @@ export function BottomSheet({
       if (openDialogs.item(openDialogs.length - 1) !== dialog) return;
 
       if (event.key === "Escape") {
+        // Let an open Radix popper (e.g. category multi-select) handle Escape first.
+        if (document.querySelector("[data-radix-popper-content-wrapper]")) {
+          return;
+        }
         event.preventDefault();
         onCloseRef.current();
         return;
       }
 
       if (event.key !== "Tab") return;
+
+      const activeElement =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      if (activeElement?.closest("[data-radix-popper-content-wrapper]")) {
+        return;
+      }
 
       const focusableElements = Array.from(
         dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
@@ -85,10 +97,6 @@ export function BottomSheet({
         return;
       }
 
-      const activeElement =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
       const target = getWrappedFocusTarget(
         focusableElements,
         activeElement,
@@ -118,6 +126,9 @@ export function BottomSheet({
       className="fixed inset-0 z-[9999] flex flex-col justify-end bg-[#04070A]/75 backdrop-blur-sm animate-[fadeIn_.15s_ease] sm:justify-center sm:items-center sm:p-6"
       onKeyDown={event => {
         if (event.key !== "Escape") return;
+        if (document.querySelector("[data-radix-popper-content-wrapper]")) {
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         onCloseRef.current();

@@ -7,6 +7,7 @@ import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { SquadPlayer } from "@/hooks/use-squad";
 import { useSquad } from "@/hooks/use-squad";
 import { useTeams } from "@/hooks/use-teams";
+import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
 import type { SquadFilterKey } from "../_components/squad-filter-pills";
 
 export interface RosterGroup {
@@ -156,14 +157,16 @@ export function useSquadClientState() {
 
   const filteredPlayers = useMemo(
     () =>
-      players.filter(player => {
-        const normalizedSearch = search.toLowerCase();
-        const matchSearch =
-          player.name.toLowerCase().includes(normalizedSearch) ||
-          (player.position ?? "").toLowerCase().includes(normalizedSearch) ||
-          (player.email ?? "").toLowerCase().includes(normalizedSearch);
-        return matchSearch && matchesFilter(player, filter);
-      }),
+      sortByTeamMemberFirst(
+        players.filter(player => {
+          const normalizedSearch = search.toLowerCase();
+          const matchSearch =
+            player.name.toLowerCase().includes(normalizedSearch) ||
+            (player.position ?? "").toLowerCase().includes(normalizedSearch) ||
+            (player.email ?? "").toLowerCase().includes(normalizedSearch);
+          return matchSearch && matchesFilter(player, filter);
+        }),
+      ),
     [players, search, filter],
   );
 

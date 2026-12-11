@@ -1,6 +1,6 @@
 "use server";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { db } from "@/db/client";
@@ -10,10 +10,18 @@ import {
   matchSessions,
   payments,
   players,
+  teamMembers,
+  teamStaff,
+  teams,
   user,
 } from "@/db/schema";
 import { getAuthUser, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
+import {
+  isParticipantTeamMember,
+  sortByTeamMemberFirst,
+  type TeamMembershipLookup,
+} from "@/lib/attendance-sorting";
 import { auth } from "@/lib/auth";
 import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
 import { hasPendingFines } from "@/lib/fines";
@@ -67,35 +75,88 @@ export async function getAttendanceForMatchSession(matchSessionId: number) {
   return { success: true as const, data: rows };
 }
 
+async function loadEventTeamMembership(
+  eventId: number,
+): Promise<TeamMembershipLookup> {
+  const empty: TeamMembershipLookup = {
+    ownerId: null,
+    staffIds: new Set(),
+    memberIds: new Set(),
+    rosterEmails: new Set(),
+  };
+
+  const event = await db.query.matchSessions.findFirst({
+    columns: { teamId: true },
+    where: eq(matchSessions.id, eventId),
+  });
+  if (!event) return empty;
+
+  const [teamRow, memberRows, staffRows, playerRows] = await Promise.all([
+    db.query.teams.findFirst({
+      columns: { ownerId: true },
+      where: eq(teams.id, event.teamId),
+    }),
+    db
+      .select({ playerId: teamMembers.playerId })
+      .from(teamMembers)
+      .where(eq(teamMembers.teamId, event.teamId)),
+    db
+      .select({ userId: teamStaff.userId })
+      .from(teamStaff)
+      .where(eq(teamStaff.teamId, event.teamId)),
+    db
+      .select({ email: players.email })
+      .from(players)
+      .where(eq(players.teamId, event.teamId)),
+  ]);
+
+  return {
+    ownerId: teamRow?.ownerId ?? null,
+    staffIds: new Set(staffRows.map(row => row.userId)),
+    memberIds: new Set(memberRows.map(row => row.playerId)),
+    rosterEmails: new Set(
+      playerRows
+        .map(row => row.email?.trim().toLowerCase())
+        .filter((email): email is string => Boolean(email)),
+    ),
+  };
+}
+
 export async function getEventAttendanceWithUsers(eventId: number) {
   const userAuth = await getAuthUser();
   if (!userAuth) return { success: false as const, error: "UNAUTHORIZED" };
 
-  const records = await db
-    .select({
-      id: attendance.id,
-      status: attendance.status,
-      guestName: attendance.guestName,
-      user: {
-        id: user.id,
-        name: user.name,
-        image: user.image,
-        emailVerified: user.emailVerified,
-      },
-      paymentStatus: payments.status,
-      paymentMethod: payments.method,
-    })
-    .from(attendance)
-    .leftJoin(user, eq(attendance.playerId, user.id))
-    .leftJoin(
-      matchReservations,
-      and(
-        eq(matchReservations.matchSessionId, eventId),
-        eq(matchReservations.playerId, attendance.playerId),
-      ),
-    )
-    .leftJoin(payments, eq(payments.matchReservationId, matchReservations.id))
-    .where(eq(attendance.matchSessionId, eventId));
+  const [records, membership] = await Promise.all([
+    db
+      .select({
+        id: attendance.id,
+        status: attendance.status,
+        guestName: attendance.guestName,
+        guestEmail: attendance.guestEmail,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+          emailVerified: user.emailVerified,
+        },
+        paymentStatus: payments.status,
+        paymentMethod: payments.method,
+      })
+      .from(attendance)
+      .leftJoin(user, eq(attendance.playerId, user.id))
+      .leftJoin(
+        matchReservations,
+        and(
+          eq(matchReservations.matchSessionId, eventId),
+          eq(matchReservations.playerId, attendance.playerId),
+        ),
+      )
+      .leftJoin(payments, eq(payments.matchReservationId, matchReservations.id))
+      .where(eq(attendance.matchSessionId, eventId))
+      .orderBy(asc(attendance.createdAt), asc(attendance.id)),
+    loadEventTeamMembership(eventId),
+  ]);
 
   const confirmed = [];
   const reserves = [];
@@ -128,6 +189,17 @@ export async function getEventAttendanceWithUsers(eventId: number) {
     const name = r.guestName || r.user?.name || "Desconhecido";
     const role = "Jogador";
     const id = r.user?.id || `guest-${r.id}`;
+    const participantUserId = r.user?.id;
+    const isTeamOwner = Boolean(
+      participantUserId && membership.ownerId === participantUserId,
+    );
+    const isTeamStaff = Boolean(
+      participantUserId && membership.staffIds.has(participantUserId),
+    );
+    const isTeamMember = isParticipantTeamMember(
+      { userId: participantUserId, email: r.guestEmail ?? r.user?.email },
+      membership,
+    );
 
     const participant = {
       id,
@@ -136,6 +208,9 @@ export async function getEventAttendanceWithUsers(eventId: number) {
       status: r.status,
       image: r.user?.image ?? null,
       verified: r.user?.emailVerified ?? false,
+      isTeamOwner,
+      isTeamStaff,
+      isTeamMember,
       paymentStatus: r.paymentStatus ?? null,
       paymentMethod: r.paymentMethod ?? null,
     };
@@ -149,7 +224,14 @@ export async function getEventAttendanceWithUsers(eventId: number) {
     }
   }
 
-  return { success: true as const, data: { confirmed, reserves, pending } };
+  return {
+    success: true as const,
+    data: {
+      confirmed: sortByTeamMemberFirst(confirmed),
+      reserves: sortByTeamMemberFirst(reserves),
+      pending: sortByTeamMemberFirst(pending),
+    },
+  };
 }
 
 export interface EventRosterEntry {
@@ -158,6 +240,9 @@ export interface EventRosterEntry {
   pos: string;
   status: "PAID" | "REVIEW" | "PENDING" | "RESERVE";
   verified: boolean;
+  isTeamOwner: boolean;
+  isTeamStaff: boolean;
+  isTeamMember: boolean;
   star: boolean;
 }
 
@@ -176,29 +261,35 @@ export async function getEventRoster(eventId: number) {
   const userAuth = await getAuthUser();
   if (!userAuth) return { success: false as const, error: "UNAUTHORIZED" };
 
-  const records = await db
-    .select({
-      attendanceId: attendance.id,
-      attendanceStatus: attendance.status,
-      guestName: attendance.guestName,
-      userId: user.id,
-      userName: user.name,
-      verified: user.emailVerified,
-      position: players.position,
-      paymentStatus: payments.status,
-    })
-    .from(attendance)
-    .leftJoin(user, eq(attendance.playerId, user.id))
-    .leftJoin(players, eq(players.userId, attendance.playerId))
-    .leftJoin(
-      matchReservations,
-      and(
-        eq(matchReservations.matchSessionId, eventId),
-        eq(matchReservations.playerId, attendance.playerId),
-      ),
-    )
-    .leftJoin(payments, eq(payments.matchReservationId, matchReservations.id))
-    .where(eq(attendance.matchSessionId, eventId));
+  const [records, membership] = await Promise.all([
+    db
+      .select({
+        attendanceId: attendance.id,
+        attendanceStatus: attendance.status,
+        guestName: attendance.guestName,
+        guestEmail: attendance.guestEmail,
+        userId: user.id,
+        userName: user.name,
+        userEmail: user.email,
+        verified: user.emailVerified,
+        position: players.position,
+        paymentStatus: payments.status,
+      })
+      .from(attendance)
+      .leftJoin(user, eq(attendance.playerId, user.id))
+      .leftJoin(players, eq(players.userId, attendance.playerId))
+      .leftJoin(
+        matchReservations,
+        and(
+          eq(matchReservations.matchSessionId, eventId),
+          eq(matchReservations.playerId, attendance.playerId),
+        ),
+      )
+      .leftJoin(payments, eq(payments.matchReservationId, matchReservations.id))
+      .where(eq(attendance.matchSessionId, eventId))
+      .orderBy(asc(attendance.createdAt), asc(attendance.id)),
+    loadEventTeamMembership(eventId),
+  ]);
 
   const main: EventRosterEntry[] = [];
   const reserves: EventRosterEntry[] = [];
@@ -227,6 +318,13 @@ export async function getEventRoster(eventId: number) {
   }
 
   for (const r of uniqueRecords.values()) {
+    const isTeamOwner = Boolean(r.userId && membership.ownerId === r.userId);
+    const isTeamStaff = Boolean(r.userId && membership.staffIds.has(r.userId));
+    const isTeamMember = isParticipantTeamMember(
+      { userId: r.userId, email: r.guestEmail ?? r.userEmail },
+      membership,
+    );
+
     const entry: EventRosterEntry = {
       id: r.userId || `guest-${r.attendanceId}`,
       name: r.guestName || r.userName || "Desconhecido",
@@ -236,6 +334,9 @@ export async function getEventRoster(eventId: number) {
           ? "RESERVE"
           : mapPaymentToEventStatus(r.paymentStatus),
       verified: r.verified ?? false,
+      isTeamOwner,
+      isTeamStaff,
+      isTeamMember,
       star: false,
     };
 
@@ -246,7 +347,13 @@ export async function getEventRoster(eventId: number) {
     }
   }
 
-  return { success: true as const, data: { main, reserves } };
+  return {
+    success: true as const,
+    data: {
+      main: sortByTeamMemberFirst(main),
+      reserves: sortByTeamMemberFirst(reserves),
+    },
+  };
 }
 
 export async function confirmUserAttendance(eventId: number) {

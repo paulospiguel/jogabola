@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { playerRatings, players, teamMembers, teamStaff } from "@/db/schema";
+import {
+  playerRatings,
+  players,
+  teamMembers,
+  teamStaff,
+  teams,
+} from "@/db/schema";
 
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -106,5 +112,37 @@ describe("getTeamSquad staff titles", () => {
     const result = await getTeamSquad({ teamId: 7 });
 
     expect(result.success && result.data[0].staffTitle).toBe("other");
+  });
+
+  it("marks registered team members as isTeamMember=true and highlights only owner/staff", async () => {
+    mocks.rowsByTable.set(teams, [{ ownerId: "owner-1" }]);
+    mocks.rowsByTable.set(teamMembers, [
+      member("member-1"),
+      member("coach-1"),
+      member("owner-1"),
+    ]);
+    mocks.rowsByTable.set(players, [
+      { ...member("guest-1"), isVerified: false },
+    ]);
+    mocks.rowsByTable.set(playerRatings, []);
+    mocks.rowsByTable.set(teamStaff, [{ userId: "coach-1", title: "coach" }]);
+
+    const result = await getTeamSquad({ teamId: 7 });
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(
+      result.data.map(row => [
+        row.id,
+        row.isTeamMember,
+        row.isTeamOwner,
+        row.isTeamStaff,
+      ]),
+    ).toEqual([
+      ["coach-1", true, false, true],
+      ["owner-1", true, true, false],
+      ["member-1", true, false, false],
+      ["guest-1", false, false, false],
+    ]);
   });
 });

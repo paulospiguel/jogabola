@@ -22,6 +22,7 @@ export const teams = pgTable(
     description: text("description"),
     category: text("category"),
     homeGround: text("home_ground"),
+    logoUrl: text("logo_url"),
     // Optional club scope (ADR 0004). Null for existing teams.
     clubId: integer("club_id").references(() => clubs.id, {
       onDelete: "restrict",

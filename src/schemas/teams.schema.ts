@@ -9,6 +9,7 @@ export const createTeamSchema = z.object({
   location: z.string().optional().default(""),
   description: z.string().optional().default(""),
   category: z.string().optional().default(""),
+  categoryIds: z.array(z.number().int().positive()).max(15).optional(),
   homeGround: z.string().optional().default(""),
 });
 

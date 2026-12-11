@@ -8,6 +8,8 @@ import {
 } from "@/actions/team-lifecycle.actions";
 import { getTeamStaff } from "@/actions/team-staff.actions";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { db } from "@/db/client";
+import { loadTeamCategoriesAndDiscovery } from "@/db/queries/team-settings";
 import { getAuthUser } from "@/lib/action-helpers";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
 import { loadOwnerTransferData } from "@/lib/team-transfer-candidates";
@@ -64,7 +66,10 @@ export default async function ArenaTeamProfilePage({
     );
   }
 
-  const statusResult = await getTeamLifecycleStatus({ teamId: targetTeamId });
+  const [statusResult, teamExtras] = await Promise.all([
+    getTeamLifecycleStatus({ teamId: targetTeamId }),
+    loadTeamCategoriesAndDiscovery(db, targetTeamId),
+  ]);
   if (!statusResult.success) notFound();
 
   const status = statusResult.data;
@@ -90,6 +95,9 @@ export default async function ArenaTeamProfilePage({
     <TeamProfileView
       key={status.team.id}
       archivedTeams={archivedTeams}
+      initialCategories={teamExtras.categories}
+      initialDiscovery={teamExtras.discovery}
+      initialSelectedCategoryIds={teamExtras.selectedCategoryIds}
       initialStatus={status}
       transfer={transferData}
     />
