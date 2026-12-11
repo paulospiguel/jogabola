@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches:
       - master
@@ -51,3 +52,26 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://localhost:3000
           NEXTAUTH_URL: http://localhost:3000
           RESEND_API_KEY: re_ci_only_build_key
+
+  # Advisory scan (never fails the check). Runs only after `verify` is green, so
+  # it does not spend time on a PR whose lint, types, tests or build are broken.
+  # Docs: https://www.react.doctor/ci
+  react-doctor:
+    name: react-doctor
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+    steps:
+      # fetch-depth: 0 gives React Doctor the merge base with the target branch,
+      # so PR runs report only the issues the PR introduces.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: millionco/react-doctor@v2
+        # Advisory by default. To gate, set `blocking: error` (or `warning`).
+        # Reference: https://www.react.doctor/ci
