@@ -1,18 +1,30 @@
 "use client";
 
-import { Check, Loader2, Shield } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, ImagePlus, Loader2, Shield, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  listTeamCategories,
+  type TeamCategoryOption,
+} from "@/actions/team-settings.actions";
 import { createTeam } from "@/actions/teams.actions";
 import { FREE_PLAN_LIMITS } from "@/constants/plans";
 import { useTeams } from "@/hooks/use-teams";
+import { useToast } from "@/hooks/use-toast-custom";
 import { authClient } from "@/lib/auth-client";
+import {
+  uploadTeamLogoFile,
+  validateTeamLogoFile,
+} from "@/lib/team-logo-upload";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { AthletePromptStep } from "./athlete-prompt-step";
 import { BottomSheet } from "./bottom-sheet";
+import { TeamBadge } from "./team-badge";
+import { TeamCategoryMultiSelect } from "./team-category-multi-select";
 
 interface CreateTeamSheetProps {
   onClose: () => void;
@@ -23,7 +35,7 @@ interface FormState {
   slug: string;
   location: string;
   description: string;
-  category: string;
+  categoryIds: number[];
   homeGround: string;
 }
 
@@ -33,21 +45,77 @@ const labelClass = "mb-1 text-xs font-semibold text-arena-text-sec";
 
 export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
   const t = useTranslations("arenaCreateTeam");
+  const tLogo = useTranslations("teamSettings.logo");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { myTeams, refetch, setActiveTeamId } = useTeams();
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const { data: categories = [] } = useQuery<TeamCategoryOption[]>({
+    queryKey: ["team-categories"],
+    queryFn: async () => {
+      const res = await listTeamCategories({});
+      return res.success ? res.data : [];
+    },
+    staleTime: 60_000,
+  });
   const [form, setForm] = useState<FormState>({
     name: "",
     slug: "",
     location: "",
     description: "",
-    category: "",
+    categoryIds: [],
     homeGround: "",
   });
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [createdTeamId, setCreatedTeamId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const set = (k: keyof FormState, v: string) =>
+  useEffect(() => {
+    return () => {
+      if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
+    };
+  }, [logoPreviewUrl]);
+
+  const set = (k: Exclude<keyof FormState, "categoryIds">, v: string) =>
     setForm(f => ({ ...f, [k]: v }));
+
+  const handleCategoryCreated = (created: TeamCategoryOption) => {
+    queryClient.setQueryData<TeamCategoryOption[]>(
+      ["team-categories"],
+      prev => {
+        const list = prev ?? [];
+        if (list.some(item => item.id === created.id)) return list;
+        return [...list, created].sort(
+          (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+        );
+      },
+    );
+  };
+
+  const handleLogoFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const validation = validateTeamLogoFile(file);
+    if (!validation.ok) {
+      setError(tLogo(`errors.${validation.reason}`));
+      return;
+    }
+
+    if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
+    setError(null);
+    setLogoFile(file);
+    setLogoPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleClearLogo = () => {
+    if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
+    setLogoFile(null);
+    setLogoPreviewUrl(null);
+  };
 
   const generateSlug = (name: string) => {
     return name
@@ -76,7 +144,7 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
       slug: form.slug.trim(),
       location: form.location.trim(),
       description: form.description.trim(),
-      category: form.category.trim(),
+      categoryIds: form.categoryIds,
       homeGround: form.homeGround.trim(),
     });
 
@@ -103,6 +171,20 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
     }
 
     if (result.data) {
+      if (logoFile) {
+        try {
+          const uploadResult = await uploadTeamLogoFile(
+            result.data.id,
+            logoFile,
+          );
+          if (!uploadResult.success) {
+            toast.error(tLogo(`errors.${uploadResult.reason}`));
+          }
+        } catch {
+          toast.error(tLogo("errors.uploadFailed"));
+        }
+      }
+
       setCreatedTeamId(result.data.id);
       await refetch();
       // Force refresh the session cookie/data on the client
@@ -152,6 +234,69 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
   return (
     <BottomSheet onClose={onClose} noPad title={t("title")}>
       <div className="min-h-0 flex-1 overflow-auto px-5 pb-8 pt-4">
+        {/* Optional Team Logo */}
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-surface/70 p-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {logoPreviewUrl ? (
+              <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-arena-border bg-arena-surface-el">
+                {/* biome-ignore lint/performance/noImgElement: local object URL preview before upload */}
+                <img
+                  src={logoPreviewUrl}
+                  alt={form.name || tLogo("title")}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <TeamBadge
+                teamId={1}
+                name={form.name || "JB"}
+                size="md"
+                className="size-12 rounded-xl"
+              />
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-arena-text">
+                {tLogo("title")}
+              </p>
+              <p className="truncate text-[11px] text-arena-text-muted">
+                {tLogo("formatsHint")}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleLogoFileSelect}
+              className="sr-only"
+              aria-label={tLogo("uploadAria")}
+              disabled={saving}
+            />
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => logoInputRef.current?.click()}
+              className="press inline-flex h-9 items-center gap-1.5 rounded-lg border border-arena-primary/35 bg-arena-primary/10 px-3 text-xs font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
+            >
+              <ImagePlus size={14} strokeWidth={2.1} />
+              {logoPreviewUrl ? tLogo("changeCta") : tLogo("uploadCta")}
+            </button>
+            {logoPreviewUrl && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleClearLogo}
+                aria-label={tLogo("removeAria")}
+                className="press flex size-9 items-center justify-center rounded-lg border border-arena-border bg-arena-surface-el text-arena-text-sec hover:border-arena-danger/40 hover:text-arena-danger"
+              >
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Team Name */}
         <div className="mb-4">
           <Label className={labelClass} htmlFor="team-name">
@@ -194,17 +339,17 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
           />
         </div>
 
-        {/* Category */}
+        {/* Categories (multi-select from DB) */}
         <div className="mb-4">
           <Label className={labelClass} htmlFor="team-category">
             {t("labels.category")}
           </Label>
-          <Input
-            className={inputClass}
+          <TeamCategoryMultiSelect
             id="team-category"
-            onChange={e => set("category", e.target.value)}
-            placeholder={t("placeholders.category")}
-            value={form.category}
+            categories={categories}
+            selectedIds={form.categoryIds}
+            onChange={categoryIds => setForm(f => ({ ...f, categoryIds }))}
+            onCategoryCreated={handleCategoryCreated}
           />
         </div>
 

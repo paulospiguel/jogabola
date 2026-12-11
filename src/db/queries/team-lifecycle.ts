@@ -1,5 +1,6 @@
 import {
   and,
+  asc,
   count,
   eq,
   gt,
@@ -19,6 +20,8 @@ import {
   matchSessions,
   payments,
   session as sessionTable,
+  teamCategories,
+  teamCategoryAssignments,
   teamStaffEvents,
   teams,
   user as userTable,
@@ -50,6 +53,7 @@ export interface TeamLifecycleStatusDto {
     description: string | null;
     category: string | null;
     homeGround: string | null;
+    logoUrl: string | null;
     clubId: number | null;
     clubName: string | null;
     ownerId: string | null;
@@ -157,6 +161,7 @@ export async function getTeamLifecycleStatus(
       description: teams.description,
       category: teams.category,
       homeGround: teams.homeGround,
+      logoUrl: teams.logoUrl,
       clubId: teams.clubId,
       clubName: clubs.name,
       ownerId: teams.ownerId,
@@ -202,6 +207,7 @@ export async function getTeamLifecycleStatus(
     data: {
       team: {
         ...teamRow,
+        logoUrl: teamRow.logoUrl ?? null,
         archivedAt: teamRow.archivedAt
           ? teamRow.archivedAt.toISOString()
           : null,
@@ -259,18 +265,59 @@ export async function updateTeamProfile(
       }
     }
 
+    let nextCategorySummary = input.category?.trim() || null;
+    let uniqueCategoryIds: number[] | null = null;
+
+    if (input.categoryIds !== undefined) {
+      uniqueCategoryIds = Array.from(new Set(input.categoryIds));
+      const matchedCategories = uniqueCategoryIds.length
+        ? await tx
+            .select({
+              id: teamCategories.id,
+              name: teamCategories.name,
+              sortOrder: teamCategories.sortOrder,
+            })
+            .from(teamCategories)
+            .where(inArray(teamCategories.id, uniqueCategoryIds))
+            .orderBy(asc(teamCategories.sortOrder), asc(teamCategories.name))
+        : [];
+
+      if (matchedCategories.length !== uniqueCategoryIds.length) {
+        return { success: false, error: { code: "INVALID_CATEGORY" } };
+      }
+
+      nextCategorySummary = matchedCategories.length
+        ? matchedCategories.map(c => c.name).join(", ")
+        : null;
+    }
+
     const [updated] = await tx
       .update(teams)
       .set({
         name: nextName,
         location: input.location?.trim() || null,
         description: input.description?.trim() || null,
-        category: input.category?.trim() || null,
+        category: nextCategorySummary,
         homeGround: input.homeGround?.trim() || null,
         updatedAt: new Date(),
       })
       .where(eq(teams.id, input.teamId))
       .returning({ id: teams.id, name: teams.name });
+
+    if (uniqueCategoryIds !== null) {
+      await tx
+        .delete(teamCategoryAssignments)
+        .where(eq(teamCategoryAssignments.teamId, input.teamId));
+
+      if (uniqueCategoryIds.length > 0) {
+        await tx.insert(teamCategoryAssignments).values(
+          uniqueCategoryIds.map(categoryId => ({
+            teamId: input.teamId,
+            categoryId,
+          })),
+        );
+      }
+    }
 
     return { success: true, data: updated };
   });

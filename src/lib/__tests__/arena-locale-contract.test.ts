@@ -20,6 +20,9 @@ const IN_SCOPE_NAMESPACES = [
   "arenaSquad",
   "arenaPayments",
   "profilePage",
+  "settingsPage",
+  "teamProfile",
+  "teamSettings",
 ] as const;
 
 const LOCALES = ["pt", "en", "es", "fr"] as const;

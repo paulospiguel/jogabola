@@ -9,6 +9,8 @@ import {
   players,
   profile as profileTable,
   session,
+  teamCategories,
+  teamCategoryAssignments,
   teamMembers,
   teamStaff,
   teams,
@@ -17,6 +19,7 @@ import {
 import { withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { matchesAthleteParam } from "@/lib/athlete-slug";
+import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
 import { sendEmail } from "@/lib/email";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
 import { hasRosterCapacity } from "@/lib/plan-usage";
@@ -59,6 +62,9 @@ export interface SquadMember {
   selfRating: number | null;
   /** Self-assessed attributes (1–10); null until the athlete rates themselves. */
   skills: PlayerSkillSnapshot | null;
+  isTeamOwner?: boolean;
+  isTeamStaff?: boolean;
+  isTeamMember?: boolean;
 }
 
 /** Roster row as listed in the Plantel, with the member's staff title. */
@@ -135,10 +141,43 @@ export const createTeam = withAuthAction(
       return { success: false, error: { code: "TEAM_SLUG_ALREADY_EXISTS" } };
     }
 
+    const { categoryIds, ...teamFields } = data;
+    const uniqueCategoryIds = categoryIds
+      ? Array.from(new Set(categoryIds))
+      : [];
+
+    const matchedCategories = uniqueCategoryIds.length
+      ? await db
+          .select({ id: teamCategories.id, name: teamCategories.name })
+          .from(teamCategories)
+          .where(inArray(teamCategories.id, uniqueCategoryIds))
+      : [];
+
+    if (matchedCategories.length !== uniqueCategoryIds.length) {
+      return { success: false, error: { code: "INVALID_CATEGORY" } };
+    }
+
+    const categorySummary = matchedCategories.length
+      ? matchedCategories.map(c => c.name).join(", ")
+      : teamFields.category.trim() || null;
+
     const [team] = await db
       .insert(teams)
-      .values({ ...data, ownerId: user.id })
+      .values({
+        ...teamFields,
+        category: categorySummary,
+        ownerId: user.id,
+      })
       .returning();
+
+    if (uniqueCategoryIds.length > 0) {
+      await db.insert(teamCategoryAssignments).values(
+        uniqueCategoryIds.map(categoryId => ({
+          teamId: team.id,
+          categoryId,
+        })),
+      );
+    }
 
     // Ownership lives in `teams.owner_id`; the owner joins the roster only
     // by opting in (`setMyAthleteStatus`).
@@ -410,7 +449,11 @@ export const getTeamSquad = withAuthAction(
 
     // Auto-avaliação (overall + posição principal) e ficha personalizada dos membros registados.
     const memberIds = registeredMembers.map(m => m.id);
-    const [ratingRows, staffRows, profileRows] = await Promise.all([
+    const [teamRows, ratingRows, staffRows, profileRows] = await Promise.all([
+      db
+        .select({ ownerId: teams.ownerId })
+        .from(teams)
+        .where(eq(teams.id, teamId)),
       memberIds.length
         ? db
             .select({
@@ -457,6 +500,7 @@ export const getTeamSquad = withAuthAction(
         isStaffTitle(row.title) ? row.title : "other",
       ]),
     );
+    const ownerId = teamRows[0]?.ownerId ?? null;
     const registeredIds = new Set(memberIds);
 
     // Stats reais de jogo (goals/assists/rating/games) serão calculados na
@@ -464,6 +508,11 @@ export const getTeamSquad = withAuthAction(
     const formattedSquad = squad.map(member => {
       const selfAssessment = ratingMap.get(member.id);
       const details = profileDetailsMap.get(member.id);
+      const staffTitle = registeredIds.has(member.id)
+        ? (staffTitleMap.get(member.id) ?? null)
+        : null;
+      const isTeamOwner = Boolean(ownerId && member.id === ownerId);
+      const isTeamStaff = staffTitle !== null;
       return {
         ...member,
         nationality: details?.nationality ?? member.nationality ?? null,
@@ -480,9 +529,11 @@ export const getTeamSquad = withAuthAction(
               goalkeeping: selfAssessment.goalkeeping,
             }
           : null,
-        staffTitle: registeredIds.has(member.id)
-          ? (staffTitleMap.get(member.id) ?? null)
-          : null,
+        staffTitle,
+        isTeamOwner,
+        isTeamStaff,
+        isTeamMember:
+          isTeamOwner || isTeamStaff || registeredIds.has(member.id),
         goals: null,
         assists: null,
         rating: null,
@@ -490,7 +541,10 @@ export const getTeamSquad = withAuthAction(
       };
     });
 
-    return { success: true, data: formattedSquad as SquadListMember[] };
+    return {
+      success: true,
+      data: sortByTeamMemberFirst(formattedSquad) as SquadListMember[],
+    };
   },
 );
 

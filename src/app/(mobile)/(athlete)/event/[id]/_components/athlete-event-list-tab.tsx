@@ -10,6 +10,7 @@ import {
 } from "@/components/arena/participant-row";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { Participant } from "@/hooks/use-event-attendance";
+import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
 
 interface AthleteEventListTabProps {
   eventId: number;
@@ -84,7 +85,7 @@ export function AthleteEventListTab({
                 </span>
               </div>
               <div className="flex flex-col">
-                {[
+                {sortByTeamMemberFirst([
                   ...reserves.map(p => ({
                     ...p,
                     status: ATTENDANCE_STATUS.RESERVE,
@@ -93,7 +94,7 @@ export function AthleteEventListTab({
                     ...p,
                     status: ATTENDANCE_STATUS.PENDING,
                   })),
-                ].map((p, i, arr) => (
+                ]).map((p, i, arr) => (
                   <ParticipantRow
                     key={p.id}
                     participant={p}

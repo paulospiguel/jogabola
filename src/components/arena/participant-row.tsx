@@ -37,6 +37,7 @@ import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import type { Participant } from "@/hooks/use-event-attendance";
 import { athleteProfileHref } from "@/lib/athlete-slug";
+import { hasTeamHighlight } from "@/lib/attendance-sorting";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "@/types/payments";
 import { JbAvatar } from "./avatar";
@@ -241,6 +242,8 @@ export function ParticipantRow({
         className={cn(
           "flex items-center gap-3 border border-arena-border bg-arena-surface px-3.5 py-3 transition-opacity",
           POSITION_CLASS[position],
+          hasTeamHighlight(participant) &&
+            "border-arena-highlight/70 bg-arena-highlight/[0.04] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-arena-highlight)_40%,transparent)]",
           (dimmed || loading) && "opacity-70",
         )}
       >

@@ -11,6 +11,9 @@ export interface Participant {
   status?: string;
   image?: string | null;
   verified?: boolean;
+  isTeamOwner?: boolean;
+  isTeamStaff?: boolean;
+  isTeamMember?: boolean;
   paymentStatus?: string | null;
   paymentMethod?: string | null;
 }
