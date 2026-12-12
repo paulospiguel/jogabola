@@ -2180,7 +2180,11 @@
       "subtitle": "Um plano para cada fase, do jogo de quinta-feira ao clube com vários plantéis.",
       "perMonth": "/mês",
       "limits": "{teams} equipas · {players} atletas por equipa",
-      "cta": "Comparar todos os planos"
+      "cta": "Comparar todos os planos",
+      "selectorAriaLabel": "Selecionar plano para ver detalhes",
+      "selected": "A ver detalhes",
+      "seeDetails": "Ver detalhes",
+      "mostChosen": "Mais escolhido"
     },
     "nav": {
       "impact": "Impacto",
