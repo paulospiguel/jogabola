@@ -306,7 +306,7 @@ export function EventChatTab({
                   </div>
                   <span
                     className={cn(
-                      "text-[8px] text-arena-text-muted mt-0.5 px-1.5",
+                      "text-[10px] text-arena-text-muted mt-0.5 px-1.5",
                       msg.self ? "text-right" : "text-left",
                     )}
                   >
@@ -322,6 +322,7 @@ export function EventChatTab({
         {/* Fixed input bar at bottom */}
         <div className="shrink-0 px-4 pb-4 pt-2 border-t border-arena-border/30 flex items-center gap-2 bg-arena-bg">
           <Input
+            aria-label={t("interactive.chatPlaceholder")}
             placeholder={t("interactive.chatPlaceholder")}
             value={inputMessage}
             onChange={e => onInputChange(e.target.value)}
@@ -331,14 +332,16 @@ export function EventChatTab({
                 onSend();
               }
             }}
-            className="flex-1 bg-arena-surface-el border-arena-border text-arena-text h-10 rounded-xl px-3.5 text-xs"
+            className="flex-1 bg-arena-surface-el border-arena-border text-arena-text h-11 rounded-xl px-3.5 text-xs"
           />
           <Button
+            type="button"
+            aria-label={t("interactive.sendMessage")}
             onClick={onSend}
             disabled={sending || !inputMessage.trim()}
-            className="w-10 h-10 bg-arena-primary hover:bg-arena-primary/90 text-[#0B0F14] flex items-center justify-center shrink-0 rounded-xl disabled:opacity-50 transition-all active:scale-95"
+            className="w-11 h-11 bg-arena-primary hover:bg-arena-primary/90 text-[#0B0F14] flex items-center justify-center shrink-0 rounded-xl disabled:opacity-50 transition-all active:scale-95"
           >
-            <Send className="w-4.5 h-4.5" />
+            <Send aria-hidden="true" className="w-4.5 h-4.5" />
           </Button>
         </div>
       </div>

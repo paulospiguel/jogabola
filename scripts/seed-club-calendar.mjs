@@ -123,7 +123,13 @@ try {
 
     // 4. Clubs and memberships (ADR 0005: synthetic membership rows).
     const club = async (name, createdBy) =>
-      (await tx`INSERT INTO clubs (name, created_by) VALUES (${name}, ${createdBy}) RETURNING id`)[0].id;
+      (
+        await tx`
+          INSERT INTO clubs (name, created_by, owner_id)
+          VALUES (${name}, ${createdBy}, ${createdBy})
+          RETURNING id
+        `
+      )[0].id;
     const clubA = await club("Clube Desportivo da Tapada", USERS.captainA.id);
     const clubB = await club("Restelo Futebol Clube", USERS.captainB.id);
     await tx`UPDATE teams SET club_id = ${clubA} WHERE id IN ${tx([teamA, teamA2])}`;

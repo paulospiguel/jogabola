@@ -482,6 +482,24 @@ describe("getTeamStaff", () => {
       isAthlete: false,
     });
   });
+
+  it("allows reading staff when the team is archived", async () => {
+    accessFor({ actor: ownerAccess });
+    vi.mocked(mockedIsTeamArchived).mockResolvedValueOnce(true);
+    mocks.results.select.push(
+      [{ userId: "actor", name: "Actor", image: null }],
+      [],
+      [{ playerId: "actor" }],
+    );
+
+    const result = await getTeamStaff({ teamId: 7 });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).toHaveLength(1);
+      expect(result.data[0]?.userId).toBe("actor");
+    }
+  });
 });
 
 describe("staff mutations after an ownership transfer", () => {

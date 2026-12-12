@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Fingerprint, Loader2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { requestAuthSignInOTP } from "@/actions/auth-otp.actions";
@@ -41,17 +41,34 @@ function defaultNameFromEmail(email: string, fallback: string) {
 
 function getAuthOtpErrorMessage(
   t: ReturnType<typeof useTranslations>,
-  result: { error?: string; errorCode?: string },
+  translation: ReturnType<typeof useTranslations>,
+  result: { error?: string; errorCode?: string; retryAfterSeconds?: number },
   fallback: string,
 ) {
   if (result.errorCode && EMAIL_ERROR_CODES.has(result.errorCode)) {
     return t(`messages.email.${result.errorCode}`);
   }
 
+  if (result.errorCode === "OTP_COOLDOWN" && result.retryAfterSeconds) {
+    return translation("athleteRsvp.resendIn", {
+      seconds: result.retryAfterSeconds,
+    });
+  }
+
+  if (result.errorCode === "OTP_LOCKED") {
+    return translation("athleteRsvp.errors.otpLocked");
+  }
+
+  if (result.errorCode === "RATE_LIMITED") {
+    return result.retryAfterSeconds
+      ? t("messages.rateLimited", { seconds: result.retryAfterSeconds })
+      : t("messages.rateLimitedGeneric");
+  }
+
   return result.error || fallback;
 }
 
-export default function LoginPage() {
+function LoginPageContent() {
   const t = useTranslations("authPage");
   const translation = useTranslations();
 
@@ -69,6 +86,7 @@ export default function LoginPage() {
 
   const [step, setStep] = useState<AuthStep>("email");
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
   const [socialLoading, setSocialLoading] = useState<
     "google" | "passkey" | null
   >(null);
@@ -96,6 +114,14 @@ export default function LoginPage() {
     if (!data?.user?.id) return;
     router.push(callbackURL);
   }, [callbackURL, data?.user?.id, router]);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => {
+      setCooldown(prev => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   const conditionalPasskeyArmed = useRef(false);
 
@@ -154,9 +180,13 @@ export default function LoginPage() {
       const result = await requestAuthSignInOTP(email);
 
       if (!result.success) {
+        if (result.errorCode === "OTP_COOLDOWN" && result.retryAfterSeconds) {
+          setCooldown(result.retryAfterSeconds);
+        }
         throw new Error(
           getAuthOtpErrorMessage(
             t,
+            translation,
             result,
             t("messages.loginErrorDescription"),
           ),
@@ -164,6 +194,7 @@ export default function LoginPage() {
       }
 
       setCollectedEmail(email);
+      setCooldown(60);
       codeForm.reset({ code: "" });
       setStep("code");
       setTimeout(() => codeInputRef.current?.focus(), 100);
@@ -292,7 +323,7 @@ export default function LoginPage() {
             className="mb-2 text-arena-primary"
             size="medium"
           />
-          <p className="text-sm font-medium tracking-wide text-arena-text-sec/80">
+          <p className="text-sm font-medium tracking-wide text-arena-text-sec">
             {translation(APP.COMPANY.SLOGAN)}
           </p>
         </motion.div>
@@ -305,7 +336,7 @@ export default function LoginPage() {
         >
           <Link
             aria-label={t("back")}
-            className="absolute top-5 right-5 z-20 flex h-9 w-9 items-center justify-center rounded-xl bg-arena-bg-sec/50 text-arena-text-sec transition-all hover:bg-arena-bg-sec hover:text-arena-text border border-arena-border"
+            className="absolute top-4 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-xl border border-arena-border bg-arena-bg-sec/50 text-arena-text-sec transition-all hover:bg-arena-bg-sec hover:text-arena-text"
             href="/"
           >
             <X className="h-4.5 w-4.5" />
@@ -323,9 +354,9 @@ export default function LoginPage() {
                   transition={{ duration: 0.2 }}
                 >
                   <div className="space-y-2">
-                    <h2 className="text-2xl font-bold tracking-tight text-arena-text">
+                    <h1 className="text-2xl font-bold tracking-tight text-arena-text">
                       {isRegisterMode ? t("registerTitle") : t("title")}
-                    </h2>
+                    </h1>
                     <p className="text-sm text-arena-text-muted">
                       {isRegisterMode
                         ? t("registerSubtitle")
@@ -355,7 +386,7 @@ export default function LoginPage() {
                   </div>
 
                   <button
-                    className="press flex w-full items-center justify-center gap-1.5 text-xs font-bold tracking-wider text-arena-text-muted uppercase transition-colors hover:text-arena-primary disabled:cursor-not-allowed disabled:opacity-60"
+                    className="press flex min-h-11 w-full items-center justify-center gap-1.5 py-2.5 text-xs font-bold tracking-wider text-arena-text-muted uppercase transition-colors hover:text-arena-primary disabled:cursor-not-allowed disabled:opacity-60"
                     disabled={loading || socialLoading !== null}
                     onClick={handlePasskeyLogin}
                     type="button"
@@ -391,14 +422,15 @@ export default function LoginPage() {
                         <input
                           {...emailForm.register("email")}
                           autoComplete="username webauthn"
-                          className="h-[52px] w-full rounded-2xl border border-arena-border bg-arena-bg-sec/50 px-5 text-sm tracking-wide text-arena-text placeholder:text-arena-text-muted transition-all focus:border-arena-primary focus:bg-arena-bg-sec focus:ring-4 focus:ring-arena-primary/10 outline-none"
+                          className="h-[52px] w-full rounded-2xl border border-arena-border bg-arena-bg-sec/50 pr-14 pl-5 text-sm tracking-wide text-arena-text placeholder:text-arena-text-muted transition-all focus:border-arena-primary focus:bg-arena-bg-sec focus:ring-4 focus:ring-arena-primary/10 outline-none"
                           id="email"
                           placeholder={t("emailPlaceholder")}
                           type="email"
                         />
-                        <div className="absolute inset-y-0 right-3 flex items-center">
+                        <div className="absolute inset-y-0 right-1.5 flex items-center">
                           <button
-                            className="flex h-9 w-9 items-center justify-center rounded-xl bg-arena-primary text-arena-bg shadow-[0_0_15px_rgba(124,255,79,0.3)] transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+                            aria-label={t("sendCode")}
+                            className="flex h-11 w-11 items-center justify-center rounded-xl bg-arena-primary text-arena-bg shadow-[0_0_15px_rgba(124,255,79,0.3)] transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
                             disabled={loading}
                             type="submit"
                           >
@@ -436,9 +468,9 @@ export default function LoginPage() {
                       <ArrowLeft className="h-3.5 w-3.5" />
                       {t("changeEmail")}
                     </button>
-                    <h2 className="text-2xl font-bold tracking-tight text-arena-text">
+                    <h1 className="text-2xl font-bold tracking-tight text-arena-text">
                       {t("verifyEmail")}
-                    </h2>
+                    </h1>
                     <p className="text-sm text-arena-text-muted">
                       {t("codeSentTo")}{" "}
                       <span className="text-arena-text-sec font-semibold">
@@ -453,10 +485,14 @@ export default function LoginPage() {
                   >
                     <div className="space-y-3">
                       <div className="relative group">
+                        <label className="sr-only" htmlFor="otp-code">
+                          {t("codeLabel")}
+                        </label>
                         <input
                           {...codeForm.register("code")}
                           autoComplete="one-time-code"
-                          className="h-[64px] w-full rounded-2xl border border-arena-border bg-arena-bg-sec/50 px-5 text-center font-mono text-3xl tracking-[0.4em] text-arena-primary placeholder:text-arena-text-muted/30 transition-all focus:border-arena-primary focus:bg-arena-bg-sec focus:ring-4 focus:ring-arena-primary/10 outline-none"
+                          className="h-[64px] w-full rounded-2xl border border-arena-border bg-arena-bg-sec/50 px-5 text-center font-mono text-3xl tracking-[0.4em] text-arena-primary placeholder:text-arena-text-muted transition-all focus:border-arena-primary focus:bg-arena-bg-sec focus:ring-4 focus:ring-arena-primary/10 outline-none"
+                          id="otp-code"
                           inputMode="numeric"
                           maxLength={6}
                           placeholder="000000"
@@ -492,12 +528,16 @@ export default function LoginPage() {
 
                     <div className="text-center">
                       <button
-                        className="text-xs font-bold uppercase tracking-widest text-arena-text-muted hover:text-arena-text transition-colors underline underline-offset-4"
-                        disabled={loading}
+                        className="text-xs font-bold uppercase tracking-widest text-arena-text-muted hover:text-arena-text transition-colors underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline"
+                        disabled={loading || cooldown > 0}
                         onClick={() => requestCode({ email: collectedEmail })}
                         type="button"
                       >
-                        {t("messages.codeSentTitle")}
+                        {cooldown > 0
+                          ? translation("athleteRsvp.resendIn", {
+                              seconds: cooldown,
+                            })
+                          : translation("athleteRsvp.resendCode")}
                       </button>
                     </div>
                   </form>
@@ -532,7 +572,7 @@ export default function LoginPage() {
 
         <motion.p
           animate={{ opacity: 1 }}
-          className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-arena-text-muted/40"
+          className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-arena-text-muted"
           initial={{ opacity: 0 }}
           transition={{ duration: 1, delay: 0.5 }}
         >
@@ -540,5 +580,13 @@ export default function LoginPage() {
         </motion.p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-arena-bg" />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

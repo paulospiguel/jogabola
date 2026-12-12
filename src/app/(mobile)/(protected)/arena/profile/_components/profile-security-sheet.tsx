@@ -83,7 +83,7 @@ export function ProfileSecuritySheet({
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="font-extrabold text-sm text-arena-text">
-                        iPhone — Face ID
+                        {t("securitySheet.passkeyDeviceName")}
                       </span>
                       <div className="w-3.5 h-3.5 rounded-full bg-arena-primary/20 flex items-center justify-center">
                         <CheckCircle2
@@ -93,7 +93,10 @@ export function ProfileSecuritySheet({
                       </div>
                     </div>
                     <span className="text-xs text-arena-text-muted block mt-0.5">
-                      {t("securitySheet.addedOn", { date: "12 Abr" })} ·{" "}
+                      {t("securitySheet.addedOn", {
+                        date: t("securitySheet.sampleAddedDate"),
+                      })}{" "}
+                      ·{" "}
                       <span className="text-arena-primary font-medium">
                         {t("securitySheet.deviceActive")}
                       </span>
@@ -158,10 +161,10 @@ export function ProfileSecuritySheet({
                 </div>
                 <div>
                   <span className="font-extrabold text-sm text-arena-text block">
-                    iPhone (Safari)
+                    {t("securitySheet.sessionDeviceName")}
                   </span>
                   <span className="text-xs text-arena-text-muted block mt-0.5">
-                    Lisboa, Portugal · 192.168.1.10
+                    {t("securitySheet.sessionLocation", { ip: "192.168.1.10" })}
                   </span>
                 </div>
               </div>

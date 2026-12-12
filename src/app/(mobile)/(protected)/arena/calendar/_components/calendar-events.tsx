@@ -25,11 +25,13 @@ import { CalendarYearView } from "./calendar-year-view";
 interface CalendarEventsProps {
   initialEvents: SessionRow[];
   initialWeekStart: string;
+  hideHeader?: boolean;
 }
 
 export function CalendarEvents({
   initialEvents,
   initialWeekStart,
+  hideHeader = false,
 }: CalendarEventsProps) {
   const t = useTranslations("arenaCalendar");
   const tNav = useTranslations("arenaNav");
@@ -65,22 +67,24 @@ export function CalendarEvents({
   };
 
   return (
-    <div className="jb-page">
-      <div className="jb-page-inner">
+    <div className={hideHeader ? "min-w-0" : "jb-page"}>
+      <div className={hideHeader ? "min-w-0" : "jb-page-inner"}>
         {/* Header */}
-        <header className="jb-topbar">
-          <div>
-            <div className="jb-kicker">{t("hero.eyebrow")}</div>
-            <h1 className="jb-title">{t("hero.title")}</h1>
-          </div>
-          <Link
-            href="/arena/simulator"
-            className="press inline-flex min-h-11 items-center gap-2 rounded-lg border border-arena-border px-3 text-sm font-semibold"
-          >
-            <ScanLine size={16} aria-hidden="true" />
-            {tNav("simulator")}
-          </Link>
-        </header>
+        {!hideHeader && (
+          <header className="jb-topbar">
+            <div>
+              <div className="jb-kicker">{t("hero.eyebrow")}</div>
+              <h1 className="jb-title">{t("hero.title")}</h1>
+            </div>
+            <Link
+              href="/arena/simulator"
+              className="press inline-flex min-h-11 items-center gap-2 rounded-lg border border-arena-border px-3 text-sm font-semibold"
+            >
+              <ScanLine size={16} aria-hidden="true" />
+              {tNav("simulator")}
+            </Link>
+          </header>
+        )}
 
         <CalendarControls
           ariaLabel={t("views.ariaLabel")}

@@ -53,7 +53,7 @@ export function HistoricalClient() {
                         {s.year}
                       </span>
                       {s.champion && (
-                        <span className="flex items-center gap-1 rounded-[4px] border border-arena-highlight/44 bg-arena-highlight/20 px-1.5 py-px text-[9px] font-extrabold text-arena-highlight">
+                        <span className="flex items-center gap-1 rounded-[4px] border border-arena-highlight/44 bg-arena-highlight/20 px-1.5 py-px text-[10px] font-extrabold text-arena-highlight">
                           🏆 {t("champion")}
                         </span>
                       )}
@@ -118,7 +118,7 @@ export function HistoricalClient() {
                         >
                           {stat.value}
                         </span>
-                        <span className="mt-0.5 text-[9px] font-semibold text-arena-text-muted">
+                        <span className="mt-0.5 text-[10px] font-semibold text-arena-text-muted">
                           {stat.label}
                         </span>
                       </div>

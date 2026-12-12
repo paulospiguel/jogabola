@@ -44,7 +44,7 @@ export function AvatarZoomLoupe({
               <ZoomIn size={17} strokeWidth={2.3} />
             )}
           </div>
-          <span className="mt-1.5 rounded-full border border-arena-border/90 bg-arena-bg/90 px-2 py-0.5 text-[9.5px] font-bold tracking-wider whitespace-nowrap text-arena-text uppercase shadow-md backdrop-blur">
+          <span className="mt-1.5 rounded-full border border-arena-border/90 bg-arena-bg/90 px-2 py-0.5 text-[10px] font-bold tracking-wider whitespace-nowrap text-arena-text uppercase shadow-md backdrop-blur">
             {loupe.zoomed ? t("reset") : t(`zones.${loupe.zone}`)}
           </span>
         </div>

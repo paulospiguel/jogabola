@@ -158,7 +158,7 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
           </motion.span>
         </AnimatePresence>
       </div>
-      <span className="text-[9px] font-black tracking-[0.1em] text-arena-text-muted/60 uppercase">
+      <span className="text-[10px] font-black tracking-[0.1em] text-arena-text-muted uppercase">
         {label}
       </span>
     </div>

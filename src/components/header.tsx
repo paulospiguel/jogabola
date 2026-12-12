@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { UserMenu } from "@/components/arena/user-menu";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,7 +22,6 @@ import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import LanguageSelector from "./language-selector";
 import { Logo } from "./logo";
-import { UserMenu } from "./user-menu";
 
 export default function Header() {
   const { data: session } = useSession();
@@ -71,24 +71,25 @@ export default function Header() {
             : "border-arena-border/40 bg-arena-bg/40 backdrop-blur-md md:border-transparent md:bg-transparent md:backdrop-blur-none",
         )}
       >
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center gap-4 lg:gap-6">
           <div className="flex items-center space-x-2">
             <Logo
               size="small"
               variant="white"
               href={logoHref}
+              priority
               className="h-11 w-16 shrink-0 md:h-12 md:w-20"
             />
           </div>
 
           {isHome ? (
-            <HomeAnchorNav className="hidden md:flex" />
+            <HomeAnchorNav className="hidden lg:flex" />
           ) : (
-            <Navbar className="hidden md:flex" />
+            <Navbar className="hidden lg:flex" />
           )}
         </div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center gap-3 lg:gap-4">
           {!isLoading &&
             buttons.map(button => {
               const key = button.href || button.label;
@@ -98,9 +99,9 @@ export default function Header() {
                     key={key}
                     href={button.href}
                     className={cn(
-                      "hidden rounded-full px-5 py-2.5 no-underline transition-colors duration-300 md:visible md:block",
+                      "hidden rounded-full px-5 py-2.5 whitespace-nowrap no-underline transition-colors duration-300 lg:block",
                       button.variant === "primary"
-                        ? "bg-[#7CFF4F] font-semibold text-black hover:bg-[#6ee847]"
+                        ? "bg-arena-primary font-semibold text-arena-bg hover:bg-arena-primary/90"
                         : "border border-white/10 bg-white/5 font-medium text-white/80 hover:text-white",
                     )}
                   >
@@ -116,7 +117,7 @@ export default function Header() {
                   onClick={button.onClick}
                   variant="ghost"
                   className={cn(
-                    "hidden rounded-full px-5 py-2.5 no-underline transition-colors duration-300 md:visible md:flex",
+                    "hidden rounded-full px-5 py-2.5 whitespace-nowrap no-underline transition-colors duration-300 lg:flex",
                     button.variant === "primary"
                       ? "bg-[#7CFF4F] font-semibold text-black hover:bg-[#6ee847]"
                       : "border border-white/10 bg-white/5 font-medium text-white/80 hover:text-white",
@@ -130,8 +131,10 @@ export default function Header() {
             })}
 
           {session?.user && !isHome && (
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <UserMenu
+                onlyAvatar
+                showDashboardLink
                 user={
                   session.user as {
                     id: string | number;
@@ -144,14 +147,13 @@ export default function Header() {
             </div>
           )}
 
-          <Sheet>
+          <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild>
               <Button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  "rounded-2xl border border-white/8 bg-white/4 p-2 transition-colors duration-300 hover:bg-white/10 md:hidden",
+                  "rounded-2xl border border-white/8 bg-white/4 p-2 transition-colors duration-300 hover:bg-white/10 lg:hidden",
                   "text-text-primary",
                 )}
                 aria-label={t("arena.header.openMenu")}
@@ -165,7 +167,7 @@ export default function Header() {
             >
               <div className="border-border-default flex items-center justify-between border-b pb-4">
                 <SheetTitle className="text-xl font-semibold text-white">
-                  Menu
+                  {t("common.menu")}
                 </SheetTitle>
               </div>
 
@@ -219,7 +221,7 @@ export default function Header() {
                             className={cn(
                               "w-full rounded-full px-4 py-3 text-center text-sm no-underline transition-colors duration-300",
                               button.variant === "primary"
-                                ? "bg-[#7CFF4F] font-semibold text-black hover:bg-[#6ee847]"
+                                ? "bg-arena-primary font-semibold text-arena-bg hover:bg-arena-primary/90"
                                 : "border border-white/10 bg-white/5 text-white hover:bg-white/10",
                             )}
                           >
@@ -257,7 +259,7 @@ export default function Header() {
             </SheetContent>
           </Sheet>
 
-          <div className="hidden md:flex items-center">
+          <div className="hidden lg:flex items-center">
             <LanguageSelector />
           </div>
         </div>
@@ -289,7 +291,8 @@ const Navbar = ({
   return (
     <nav
       className={cn(
-        "flex items-center space-x-6 text-sm transition-colors duration-300 md:flex-row",
+        "flex items-center text-sm transition-colors duration-300",
+        !isMobile && "gap-1 lg:flex-row xl:gap-2",
         colors.default,
         className,
       )}
@@ -334,7 +337,7 @@ const Navbar = ({
             key={key}
             href={href}
             className={cn(
-              "relative flex items-center gap-1 rounded-full px-3 py-2 no-underline transition-colors duration-300",
+              "relative flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 no-underline transition-colors duration-300 xl:px-3",
               isActive && "bg-white/6 text-neon-primary",
               colors.hover,
             )}
@@ -342,7 +345,7 @@ const Navbar = ({
             {item.icon && <item.icon className="h-6 w-6" />}
             {t(item.label)}
             {item.isNew && (
-              <span className="bg-yellow absolute -top-2 -right-5 rounded px-1 text-[10px] font-bold text-black dark:bg-yellow-400 dark:text-slate-900">
+              <span className="absolute -top-2 -right-5 rounded bg-arena-highlight px-1 text-[10px] font-bold text-[#0B0F14]">
                 {t("header.new")}
               </span>
             )}
@@ -375,7 +378,8 @@ const HomeAnchorNav = ({
   return (
     <nav
       className={cn(
-        "flex items-center gap-1 text-sm font-medium text-arena-text-sec md:flex-row",
+        "flex items-center gap-1 text-sm font-medium text-arena-text-sec",
+        !isMobile && "lg:flex-row",
         className,
       )}
     >
@@ -394,7 +398,7 @@ const HomeAnchorNav = ({
           <a
             key={item.href}
             href={item.href}
-            className="press rounded-full px-3.5 py-2 text-arena-text-sec no-underline transition-colors hover:bg-arena-surface/70 hover:text-arena-text"
+            className="press whitespace-nowrap rounded-full px-3.5 py-2 text-arena-text-sec no-underline transition-colors hover:bg-arena-surface/70 hover:text-arena-text"
           >
             {t(item.key)}
           </a>

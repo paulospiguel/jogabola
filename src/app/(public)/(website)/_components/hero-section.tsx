@@ -168,7 +168,7 @@ export function HeroSection() {
               className="pointer-events-none absolute -inset-4 rounded-[28px] bg-[radial-gradient(circle_at_80%_20%,rgba(124,255,79,0.22),transparent_55%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.16),transparent_55%)] blur-2xl"
             />
 
-            <div className="jb-hero-card jb-hero-card--live relative -mt-[22%] w-full sm:w-[86%] overflow-hidden rounded-[22px] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55)] md:p-6">
+            <div className="jb-hero-card jb-hero-card--live relative -mt-[22%] w-full sm:w-[92%] lg:w-[96%] overflow-hidden rounded-[22px] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.55)] sm:p-5 md:p-6">
               {/* Top command bar */}
               <div className="flex items-center justify-between gap-3 border-b border-arena-border/80 pb-4">
                 <div>
@@ -189,7 +189,7 @@ export function HeroSection() {
               <div
                 role="tablist"
                 aria-label={t("commandCard.tabsAriaLabel")}
-                className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-arena-border bg-arena-bg/75 p-1"
+                className="mt-4 grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1.25fr)] gap-1 rounded-xl border border-arena-border bg-arena-bg/75 p-1 sm:gap-1.5"
               >
                 {PREVIEW_TABS.map(({ id, icon: Icon }) => {
                   const selected = activeTab === id;
@@ -201,7 +201,7 @@ export function HeroSection() {
                       aria-selected={selected}
                       onClick={() => setActiveTab(id)}
                       className={cn(
-                        "press relative flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition-colors",
+                        "press relative flex min-h-11 items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-bold transition-colors sm:min-h-10 sm:gap-1.5 sm:px-2.5 sm:text-xs",
                         selected
                           ? "text-[#0B0F14]"
                           : "text-arena-text-sec hover:text-arena-text",
@@ -219,7 +219,7 @@ export function HeroSection() {
                         />
                       )}
                       <Icon className="relative z-10 size-3.5 shrink-0" />
-                      <span className="relative z-10 truncate">
+                      <span className="relative z-10 text-center leading-tight whitespace-nowrap">
                         {t(`commandCard.tabs.${id}`)}
                       </span>
                     </button>

@@ -348,7 +348,7 @@ function LimitTile({ label, value }: { label: string; value: string }) {
       <div className="font-sora text-base font-extrabold text-arena-text tabular-nums">
         {value}
       </div>
-      <div className="mt-0.5 text-[9px] font-bold tracking-wider text-arena-text-muted uppercase">
+      <div className="mt-0.5 text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
         {label}
       </div>
     </div>

@@ -78,7 +78,7 @@ function PaymentStatusBadge({
   return (
     <span
       className={cn(
-        "rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider",
+        "rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider",
         tone === "success" &&
           "border-arena-success/35 bg-arena-success/15 text-arena-success",
         tone === "warning" &&
@@ -157,6 +157,12 @@ export function PaymentsListTab({
         </ButtonGroup>
       </div>
 
+      {filteredPayments.length > 0 && (
+        <p className="mb-3 rounded-xl border border-arena-border/70 bg-arena-surface/50 px-3 py-2 text-[11px] leading-relaxed text-arena-text-sec">
+          {t("riskLegend")}
+        </p>
+      )}
+
       <div className="grid gap-3 mt-2 sm:grid-cols-2 lg:grid-cols-3">
         {paymentsViewState.status === "loading" ? (
           <div className="sm:col-span-2 lg:col-span-3">
@@ -227,7 +233,7 @@ export function PaymentsListTab({
                       <strong className="jb-stat-value text-lg text-arena-primary">
                         {payment.amount}
                       </strong>
-                      <p className="text-[9px] text-arena-text-muted mt-0.5">
+                      <p className="text-[10px] text-arena-text-muted mt-0.5">
                         {t("ago", {
                           time: formatRelativeTime(payment.date, locale),
                         })}
@@ -251,8 +257,15 @@ export function PaymentsListTab({
                       </PaymentStatusBadge>
 
                       <span
+                        title={
+                          payment.score === "low"
+                            ? t("riskTooltip.low")
+                            : payment.score === "medium"
+                              ? t("riskTooltip.medium")
+                              : t("riskTooltip.high")
+                        }
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider border",
+                          "cursor-help rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider border",
                           payment.score === "low"
                             ? "bg-arena-success/10 border-arena-success/30 text-arena-success"
                             : payment.score === "medium"

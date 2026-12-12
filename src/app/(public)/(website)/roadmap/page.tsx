@@ -1,7 +1,6 @@
 import { CheckCircle2, Circle, Clock, Zap } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 type PhaseStatus = "done" | "inProgress" | "planned" | "future";
@@ -60,10 +59,9 @@ export default async function RoadmapPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#080a25] px-4 py-20">
+    <main className="min-h-screen bg-[#080a25] px-4 pt-28 pb-16 sm:pt-32 sm:pb-20">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-16 text-center">
-          <Logo isAnimate href="/" className="mx-auto mb-6" size="medium" />
+        <div className="mb-12 text-center md:mb-16">
           <p className="mb-3 text-xs font-black uppercase tracking-[0.3em] text-neon-primary/80">
             {t("eyebrow")}
           </p>
@@ -188,7 +186,7 @@ export default async function RoadmapPage() {
         <div className="mt-10 text-center">
           <Link
             href="/"
-            className="text-sm text-white/38 transition-colors hover:text-white/65"
+            className="inline-flex min-h-11 items-center px-3 text-sm text-arena-text-muted transition-colors hover:text-arena-text"
           >
             {t("backHome")}
           </Link>

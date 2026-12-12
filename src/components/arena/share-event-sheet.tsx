@@ -97,7 +97,7 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
               style={{ height: 96, width: 96 }}
             />
           </div>
-          <span className="text-[9px] font-black text-arena-text-muted uppercase tracking-widest leading-none">
+          <span className="text-[10px] font-black text-arena-text-muted uppercase tracking-widest leading-none">
             {t("qrCode")}
           </span>
         </div>
@@ -121,7 +121,7 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
               <>
                 <Check
                   className="size-4 text-arena-primary shrink-0"
-                  strokeWidth={3}
+                  strokeWidth={2}
                 />
                 <span>{t("copied")}</span>
               </>

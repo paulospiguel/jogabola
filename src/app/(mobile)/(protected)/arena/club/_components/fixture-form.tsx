@@ -248,14 +248,14 @@ export function FixtureForm({
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="jb-card flex flex-col gap-4 p-4 md:p-5"
+        className="jb-card flex w-full min-w-0 max-w-full flex-col gap-4 p-4 md:p-5"
         aria-describedby={`${baseId}-tz`}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <ClubField id={ids.teamId} label={t("team")} error={errors.teamId}>
             <select
               id={ids.teamId}
-              className={CLUB_INPUT_CLASS}
+              className={cn(CLUB_INPUT_CLASS, "truncate")}
               value={teamId}
               onChange={event => {
                 setTeamId(event.target.value);
@@ -279,7 +279,7 @@ export function FixtureForm({
           >
             <select
               id={ids.seasonId}
-              className={CLUB_INPUT_CLASS}
+              className={cn(CLUB_INPUT_CLASS, "truncate")}
               value={seasonId}
               onChange={event => {
                 setSeasonId(event.target.value);
@@ -305,11 +305,11 @@ export function FixtureForm({
                 : undefined
             }
           >
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+            <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:flex-row">
               <select
                 ref={opponentSelectRef}
                 id={ids.opponentId}
-                className={cn(CLUB_INPUT_CLASS, "min-w-0 flex-1")}
+                className={cn(CLUB_INPUT_CLASS, "min-w-0 flex-1 truncate")}
                 value={opponentId}
                 onChange={event => {
                   setOpponentId(event.target.value);
@@ -340,7 +340,7 @@ export function FixtureForm({
                   onClick={() => setCreatingOpponent(true)}
                   className={cn(
                     CLUB_LINK_BUTTON_CLASS,
-                    "h-11 shrink-0 self-start rounded-[10px] border border-arena-primary/30 bg-arena-primary/5 px-3 text-xs text-arena-primary hover:border-arena-primary/50 sm:self-auto md:h-10",
+                    "h-11 w-full shrink-0 whitespace-nowrap rounded-[10px] border border-arena-primary/30 bg-arena-primary/5 px-3 text-xs text-arena-primary hover:border-arena-primary/50 sm:w-auto md:h-10",
                   )}
                 >
                   <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
@@ -426,7 +426,7 @@ export function FixtureForm({
         >
           <select
             id={ids.matchSessionId}
-            className={CLUB_INPUT_CLASS}
+            className={cn(CLUB_INPUT_CLASS, "truncate")}
             value={matchSessionId}
             disabled={callupsQuery.isLoading}
             onChange={event => {
@@ -456,7 +456,10 @@ export function FixtureForm({
           </select>
         </ClubField>
 
-        <p id={`${baseId}-tz`} className="text-[11px] text-arena-text-muted">
+        <p
+          id={`${baseId}-tz`}
+          className="break-words text-[11px] text-arena-text-muted"
+        >
           {t("timeZoneNote", { zone: CLUB_CALENDAR_TIME_ZONE })}
         </p>
 
@@ -466,7 +469,7 @@ export function FixtureForm({
           <Cta
             variant="secondary"
             size="md"
-            className="btn-press"
+            className="btn-press w-full sm:w-auto"
             onClick={() => router.push(`/arena/club/${club.id}`)}
           >
             {t("cancel")}
@@ -474,7 +477,7 @@ export function FixtureForm({
           <Cta
             type="submit"
             size="md"
-            className="btn-press"
+            className="btn-press w-full sm:w-auto"
             disabled={mutation.isPending}
             aria-busy={mutation.isPending}
           >

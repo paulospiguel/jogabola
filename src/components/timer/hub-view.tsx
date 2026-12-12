@@ -1,9 +1,18 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CircleDot, Plus, Target, Timer, Trash2, Trophy } from "lucide-react";
+import {
+  ArrowLeft,
+  CircleDot,
+  Plus,
+  Target,
+  Timer,
+  Trash2,
+  Trophy,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useReducer, useState } from "react";
 import { useAnalytics } from "@/providers/analytics";
 import { formatMatchDate, uid } from "./format";
@@ -24,20 +33,11 @@ import {
   upsertMatch,
 } from "./use-match-store";
 
-const STATUS_LABEL: Record<
-  Match["state"]["status"],
-  { label: string; cls: string }
-> = {
-  idle: {
-    label: "Por começar",
-    cls: "bg-arena-surface-el text-arena-text-muted",
-  },
-  running: {
-    label: "A decorrer",
-    cls: "bg-arena-primary/15 text-arena-primary",
-  },
-  paused: { label: "Em pausa", cls: "bg-arena-warning/15 text-arena-warning" },
-  ended: { label: "Terminado", cls: "bg-arena-surface-el text-arena-text-sec" },
+const STATUS_CLASS: Record<Match["state"]["status"], string> = {
+  idle: "bg-arena-surface-el text-arena-text-muted",
+  running: "bg-arena-primary/15 text-arena-primary",
+  paused: "bg-arena-warning/15 text-arena-warning",
+  ended: "bg-arena-surface-el text-arena-text-sec",
 };
 
 function MatchCard({
@@ -49,6 +49,10 @@ function MatchCard({
   onOpen: () => void;
   onDelete: () => void;
 }) {
+  const locale = useLocale();
+  const tHub = useTranslations("timer.hub");
+  const tScoreboard = useTranslations("timer.match.scoreboard");
+  const tControls = useTranslations("timer.match.controls");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
@@ -59,7 +63,7 @@ function MatchCard({
   }, [confirmDelete]);
 
   const s = score(match);
-  const st = STATUS_LABEL[match.state.status];
+  const statusCls = STATUS_CLASS[match.state.status];
   return (
     <motion.div
       layout
@@ -79,17 +83,21 @@ function MatchCard({
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-bold text-arena-text">
             {match.teams.A.name}{" "}
-            <span className="text-arena-text-muted">vs</span>{" "}
+            <span className="text-arena-text-muted">{tScoreboard("vs")}</span>{" "}
             {match.teams.B.name}
           </span>
           <span className="mt-1 flex items-center gap-2">
             <span
-              className={`w-fit rounded-full px-2 py-0.5 text-[10px] font-bold ${st.cls}`}
+              className={`w-fit rounded-full px-2 py-0.5 text-[10px] font-bold ${statusCls}`}
             >
-              {st.label}
+              {tHub(`status.${match.state.status}`)}
             </span>
             <span className="text-[10px] text-arena-text-muted">
-              {formatMatchDate(match.createdAt)}
+              {formatMatchDate(match.createdAt, Date.now(), {
+                today: tHub("today"),
+                yesterday: tHub("yesterday"),
+                locale,
+              })}
             </span>
           </span>
         </div>
@@ -100,7 +108,7 @@ function MatchCard({
       <button
         type="button"
         aria-label={
-          confirmDelete ? "Confirmar eliminação do jogo" : "Eliminar jogo"
+          confirmDelete ? tHub("confirmDeleteAria") : tHub("deleteAria")
         }
         onClick={() => {
           if (confirmDelete) {
@@ -116,13 +124,17 @@ function MatchCard({
             : "rounded-lg p-2 text-arena-text-muted opacity-60 hover:text-arena-danger hover:opacity-100"
         }`}
       >
-        {confirmDelete ? "Sim?" : <Trash2 size={16} />}
+        {confirmDelete ? tControls("yes") : <Trash2 size={16} />}
       </button>
     </motion.div>
   );
 }
 
 export function HubView() {
+  const tCommon = useTranslations("common");
+  const tNav = useTranslations("arenaNav");
+  const tHeader = useTranslations("header");
+  const tHub = useTranslations("timer.hub");
   const router = useRouter();
   const searchParams = useSearchParams();
   const openSetupFromUrl = shouldOpenSetup(searchParams);
@@ -175,17 +187,33 @@ export function HubView() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pb-10">
-      <header className="flex items-center justify-between gap-3 pt-6 pb-5">
+      <nav aria-label={tHeader("arena")} className="flex items-center pt-4">
+        <Link
+          href="/arena"
+          className="press inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 py-2 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>
+            {tCommon("back")} · {tHeader("arena")}
+          </span>
+        </Link>
+      </nav>
+
+      <header className="flex items-center justify-between gap-3 pt-3 pb-5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-10 place-items-center rounded-xl bg-arena-primary/15 ring-1 ring-arena-primary/40">
-            <Timer size={20} className="text-arena-primary" />
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-arena-primary/15 ring-1 ring-arena-primary/40">
+            <Timer
+              aria-hidden="true"
+              size={20}
+              className="text-arena-primary"
+            />
           </span>
           <div className="flex min-w-0 flex-col">
             <h1 className="truncate font-sora text-lg font-extrabold leading-none text-arena-text">
-              Cronómetro
+              {tNav("timer")}
             </h1>
             <span className="block max-w-full truncate text-xs text-arena-text-sec">
-              Gestor de jogos &amp; treinos
+              {tHub("subtitle")}
             </span>
           </div>
         </div>
@@ -193,7 +221,7 @@ export function HubView() {
           href="/timer/tournament"
           className="press flex min-h-11 shrink-0 items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 py-2 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
         >
-          <Trophy size={14} /> Torneios
+          <Trophy aria-hidden="true" size={14} /> {tHub("tournaments")}
         </Link>
       </header>
 
@@ -203,21 +231,21 @@ export function HubView() {
         onClick={() => dispatchSetupNavigation({ type: "open" })}
         className="flex items-center justify-center gap-2 rounded-[16px] bg-arena-primary py-4 font-extrabold text-arena-bg shadow-[0_0_32px_rgba(124,255,79,.18)]"
       >
-        <Plus size={20} /> Novo jogo / treino
+        <Plus size={20} /> {tHub("newMatch")}
       </motion.button>
 
       <section className="mt-7 flex flex-col gap-2.5">
         <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
-          Recentes
+          {tHub("recent")}
         </h2>
         {matches.length === 0 ? (
           <div className="rounded-[16px] border border-arena-border border-dashed bg-arena-surface/40 px-4 py-10 text-center">
             <CircleDot size={32} className="mx-auto text-arena-text-muted" />
             <p className="mt-2 text-sm font-semibold text-arena-text">
-              Sem jogos ainda
+              {tHub("emptyTitle")}
             </p>
             <p className="mt-1 text-xs text-arena-text-muted">
-              Cria o primeiro jogo ou treino acima.
+              {tHub("emptyDescription")}
             </p>
           </div>
         ) : (

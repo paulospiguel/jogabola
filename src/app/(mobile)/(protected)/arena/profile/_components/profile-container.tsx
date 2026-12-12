@@ -76,6 +76,25 @@ export function ProfileContainer({
   );
 
   useEffect(() => {
+    const sheet = new URLSearchParams(window.location.search).get("sheet");
+    if (
+      sheet === "notifications" ||
+      sheet === "security" ||
+      sheet === "edit-profile" ||
+      sheet === "avatar"
+    ) {
+      setActiveSheet(sheet);
+    }
+  }, []);
+
+  const handleCloseSheet = () => {
+    setActiveSheet(null);
+    if (window.location.search.includes("sheet=")) {
+      window.history.replaceState(null, "", "/arena/profile");
+    }
+  };
+
+  useEffect(() => {
     if (user.avatarConfig) {
       setAvatarConfig(user.avatarConfig);
       return;
@@ -124,7 +143,7 @@ export function ProfileContainer({
 
       <AnimatePresence>
         {activeSheet === "notifications" && (
-          <ProfileNotificationsSheet onClose={() => setActiveSheet(null)} />
+          <ProfileNotificationsSheet onClose={handleCloseSheet} />
         )}
         {activeSheet === "avatar" && (
           <AvatarEditorSheet
@@ -132,16 +151,16 @@ export function ProfileContainer({
             playerName={user.name}
             shirtNumber={user.shirtNumber ?? null}
             onSave={handleSaveAvatar}
-            onClose={() => setActiveSheet(null)}
+            onClose={handleCloseSheet}
           />
         )}
         {activeSheet === "edit-profile" && (
-          <ProfileEditSheet user={user} onClose={() => setActiveSheet(null)} />
+          <ProfileEditSheet user={user} onClose={handleCloseSheet} />
         )}
         {activeSheet === "security" && (
           <ProfileSecuritySheet
             passkeysCount={passkeysCount}
-            onClose={() => setActiveSheet(null)}
+            onClose={handleCloseSheet}
           />
         )}
       </AnimatePresence>

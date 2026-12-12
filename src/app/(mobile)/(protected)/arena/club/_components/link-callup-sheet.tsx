@@ -117,7 +117,7 @@ export function LinkCallupSheet({
                     : "border-arena-border",
                 )}
               >
-                {active && <Check size={12} strokeWidth={3} />}
+                {active && <Check size={12} strokeWidth={2} />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-arena-text">

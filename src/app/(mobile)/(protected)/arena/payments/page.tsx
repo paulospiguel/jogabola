@@ -78,8 +78,9 @@ export default function PaymentsPage() {
         <header className="jb-topbar flex-wrap">
           <div>
             <div className="jb-kicker">{t("kicker")}</div>
+            <h1 className="jb-title mt-0.5">{t("title")}</h1>
             {metricsReady ? (
-              <strong className="jb-stat-value mt-1 block text-3xl text-arena-text sm:text-4xl">
+              <strong className="jb-stat-value mt-1.5 block text-3xl text-arena-text sm:text-4xl">
                 €{totals.received.toFixed(2).replace(".", ",")}
                 <span className="ml-2 text-xs font-semibold not-italic text-arena-text-muted">
                   / €{totals.expected.toFixed(2).replace(".", ",")}{" "}

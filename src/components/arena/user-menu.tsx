@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Settings, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -19,31 +19,40 @@ import { JbAvatar } from "./avatar";
 interface UserMenuProps {
   collapsed?: boolean;
   onlyAvatar?: boolean;
+  showDashboardLink?: boolean;
   className?: string;
+  user?: {
+    id: string | number;
+    name: string;
+    email: string;
+    image?: string | null;
+  };
 }
 
 export function UserMenu({
   collapsed = false,
   onlyAvatar = false,
+  showDashboardLink = false,
   className,
+  user: userProp,
 }: UserMenuProps) {
   const { data: session } = useSession();
   const router = useRouter();
   const t = useTranslations("arenaNav");
 
-  const name = session?.user?.name ?? "?";
-  const email = session?.user?.email ?? "";
-  const id = session?.user?.id ?? "1";
-  const image = session?.user?.image ?? null;
-
-  const isAuthenticated = !!session?.user;
+  const resolvedUser = userProp ?? session?.user;
+  const name = resolvedUser?.name ?? "?";
+  const email = resolvedUser?.email ?? "";
+  const id = resolvedUser?.id ?? "1";
+  const image = resolvedUser?.image ?? null;
 
   async function handleSignOut() {
     await signOut();
     router.push("/");
+    router.refresh();
   }
 
-  if (!isAuthenticated) {
+  if (!resolvedUser) {
     return null;
   }
 
@@ -52,8 +61,12 @@ export function UserMenu({
       <DropdownMenuTrigger asChild>
         {onlyAvatar ? (
           <button
+            type="button"
+            aria-label={
+              name && name !== "?" ? `${t("profile")} (${name})` : t("profile")
+            }
             className={cn(
-              "outline-none transition-transform hover:scale-105 active:scale-95",
+              "press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full outline-none transition-transform hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-arena-primary",
               className,
             )}
           >
@@ -65,7 +78,7 @@ export function UserMenu({
             variant="ghost"
             aria-label={collapsed ? name : undefined}
             className={cn(
-              "flex h-auto items-center rounded-[12px] text-sm hover:bg-arena-surface/60 focus-visible:ring-0",
+              "press flex h-auto items-center rounded-[12px] text-sm hover:bg-arena-surface/60 focus-visible:ring-0",
               collapsed
                 ? "size-10 justify-center gap-0 p-0"
                 : "w-full justify-start gap-3 px-2.5 py-2",
@@ -104,6 +117,18 @@ export function UserMenu({
         </div>
 
         <DropdownMenuSeparator className="bg-arena-border" />
+
+        {showDashboardLink && (
+          <DropdownMenuItem asChild>
+            <Link
+              href="/arena"
+              className="flex items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
+            >
+              <LayoutDashboard size={15} />
+              {t("dashboard")}
+            </Link>
+          </DropdownMenuItem>
+        )}
 
         <DropdownMenuItem asChild>
           <Link

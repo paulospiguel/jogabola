@@ -181,14 +181,16 @@ function resolveHighlightStatIndex(
 function HexStat({
   value,
   label,
+  title,
   highlight,
 }: {
   value: HexValue;
   label: string;
+  title?: string;
   highlight?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 flex-col items-center">
+    <div className="flex min-w-0 flex-col items-center" title={title}>
       <span
         className={cn(
           "inline-flex",
@@ -213,7 +215,7 @@ function HexStat({
           </span>
         </span>
       </span>
-      <span className="mt-1.5 text-[9.5px] leading-none font-extrabold uppercase tracking-[0.12em] text-arena-text-sec">
+      <span className="mt-1.5 text-[10px] leading-none font-extrabold uppercase tracking-[0.12em] text-arena-text-sec">
         {label}
       </span>
     </div>
@@ -262,48 +264,53 @@ export function ArenaPlayerCard<
   const hasSeasonStats =
     player.games != null || player.goals != null || player.assists != null;
 
-  const stats: Array<{ key: string; label: string; value: HexValue }> =
-    player.skills
-      ? skillKeys.map(key => ({
-          key,
-          label: tSquad(`card.attrs.${key}`),
-          value: player.skills?.[key] ?? "—",
-        }))
-      : hasSeasonStats
-        ? [
-            {
-              key: "games",
-              label: tSquad("card.gamesShort"),
-              value: player.games,
-            },
-            {
-              key: "goals",
-              label: tSquad("card.goalsShort"),
-              value: player.goals,
-            },
-            {
-              key: "assists",
-              label: tSquad("card.assistsShort"),
-              value: player.assists,
-            },
-          ]
-        : [
-            {
-              key: "ovr",
-              label: "OVR",
-              value: formatOvr(ovrValue),
-            },
-            {
-              key: "position",
-              label: tSquad("card.positionShort"),
-              value: player.position ?? "—",
-            },
-            {
-              key: "games",
-              label: tSquad("card.gamesShort"),
-              value: player.games,
-            },
-          ];
+  const stats: Array<{
+    key: string;
+    label: string;
+    title?: string;
+    value: HexValue;
+  }> = player.skills
+    ? skillKeys.map(key => ({
+        key,
+        label: tSquad(`card.attrs.${key}`),
+        value: player.skills?.[key] ?? "—",
+      }))
+    : hasSeasonStats
+      ? [
+          {
+            key: "games",
+            label: tSquad("card.gamesShort"),
+            value: player.games,
+          },
+          {
+            key: "goals",
+            label: tSquad("card.goalsShort"),
+            value: player.goals,
+          },
+          {
+            key: "assists",
+            label: tSquad("card.assistsShort"),
+            value: player.assists,
+          },
+        ]
+      : [
+          {
+            key: "ovr",
+            label: "OVR",
+            title: tSquad("card.ovrTooltip"),
+            value: formatOvr(ovrValue),
+          },
+          {
+            key: "position",
+            label: tSquad("card.positionShort"),
+            value: player.position ?? "—",
+          },
+          {
+            key: "games",
+            label: tSquad("card.gamesShort"),
+            value: player.games,
+          },
+        ];
 
   const highlightIndex = resolveHighlightStatIndex(stats);
 
@@ -341,7 +348,7 @@ export function ArenaPlayerCard<
             <div className="relative z-10 flex items-start justify-between gap-1.5">
               <span
                 className={cn(
-                  "inline-flex max-w-[70%] items-center gap-1 truncate rounded-full border px-2 py-0.5 text-[8.5px] leading-tight font-extrabold tracking-wide uppercase sm:gap-1.5 sm:px-2.5 sm:text-[9.5px] sm:tracking-wider",
+                  "inline-flex max-w-[70%] items-center gap-1 truncate rounded-full border px-2 py-0.5 text-[10px] leading-tight font-extrabold tracking-wide uppercase sm:gap-1.5 sm:px-2.5 sm:tracking-wider",
                   statusPill.cls,
                 )}
               >
@@ -358,9 +365,12 @@ export function ArenaPlayerCard<
                 <span className="jb-stat-value block pr-0.5 text-[20px] leading-none text-arena-text sm:text-[26px]">
                   {formatOvr(ovrValue)}
                 </span>
-                <span className="mt-1 block text-[8.5px] leading-none font-extrabold tracking-[0.16em] text-arena-text-sec uppercase sm:text-[9px]">
+                <abbr
+                  title={tSquad("card.ovrTooltip")}
+                  className="mt-1 block cursor-help text-[10px] leading-none font-extrabold tracking-[0.16em] text-arena-text-sec uppercase no-underline"
+                >
                   OVR
-                </span>
+                </abbr>
               </div>
             </div>
 
@@ -393,9 +403,11 @@ export function ArenaPlayerCard<
                 }}
                 aria-label={tSquad("email.open")}
                 title={tSquad("email.open")}
-                className="press absolute right-1 bottom-2.5 z-20 flex size-7 items-center justify-center rounded-lg border border-arena-border bg-arena-bg/85 text-arena-text-sec backdrop-blur-sm transition-colors hover:border-arena-primary/50 hover:text-arena-primary sm:right-2.5 sm:bottom-3 sm:size-8"
+                className="press group/email absolute right-0 bottom-0.5 z-20 flex size-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary sm:right-2 sm:bottom-2 sm:size-9 sm:min-h-0 sm:min-w-0"
               >
-                <Mail size={13} strokeWidth={2} aria-hidden="true" />
+                <span className="flex size-7 items-center justify-center rounded-lg border border-arena-border bg-arena-bg/85 text-arena-text-sec backdrop-blur-sm transition-colors group-hover/email:border-arena-primary/50 group-hover/email:text-arena-primary sm:size-8">
+                  <Mail size={13} strokeWidth={2} aria-hidden="true" />
+                </span>
               </button>
             )}
           </div>
@@ -429,7 +441,7 @@ export function ArenaPlayerCard<
               {player.position && (
                 <span
                   className={cn(
-                    "inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border px-2 py-0.5 text-[9.5px] leading-tight font-extrabold tracking-wider uppercase",
+                    "inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border px-2 py-0.5 text-[10px] leading-tight font-extrabold tracking-wider uppercase",
                     posMeta?.badgeCls ??
                       "border-arena-border bg-arena-surface-el text-arena-text-sec",
                   )}
@@ -445,7 +457,7 @@ export function ArenaPlayerCard<
                 </span>
               )}
               {leadershipBadgeLabel && (
-                <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border border-arena-highlight/45 bg-arena-highlight/15 px-2 py-0.5 text-[9.5px] leading-tight font-extrabold tracking-wider text-arena-highlight uppercase">
+                <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border border-arena-highlight/45 bg-arena-highlight/15 px-2 py-0.5 text-[10px] leading-tight font-extrabold tracking-wider text-arena-highlight uppercase">
                   {isOwner ? (
                     <Crown
                       size={11}
@@ -465,7 +477,7 @@ export function ArenaPlayerCard<
                 </span>
               )}
               {!player.isVerified && (
-                <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border border-arena-warning/35 bg-arena-warning/14 px-2 py-0.5 text-[9.5px] leading-tight font-extrabold tracking-wider text-arena-warning uppercase">
+                <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[6px] border border-arena-warning/35 bg-arena-warning/14 px-2 py-0.5 text-[10px] leading-tight font-extrabold tracking-wider text-arena-warning uppercase">
                   <Hourglass
                     size={10}
                     strokeWidth={2.2}
@@ -485,6 +497,7 @@ export function ArenaPlayerCard<
                   key={stat.key}
                   value={stat.value}
                   label={stat.label}
+                  title={stat.title}
                   highlight={statIndex === highlightIndex}
                 />
               ))}
@@ -495,7 +508,7 @@ export function ArenaPlayerCard<
           <Link
             href={athleteProfileHref(player)}
             aria-label={`${tSquad("card.viewProfile")}: ${player.name}`}
-            className="absolute inset-0 z-10 focus-visible:outline-none"
+            className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-arena-primary"
           />
         </div>
       </div>

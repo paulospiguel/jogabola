@@ -14,6 +14,7 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -88,6 +89,7 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const steps = useMemo<Step[]>(() => {
@@ -113,27 +115,32 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
 
   function go(next: number) {
     setError(null);
+    setSaved(false);
     setDirection(next > index ? 1 : -1);
     setIndex(Math.max(0, Math.min(steps.length - 1, next)));
   }
 
   function selectPrimary(pos: Position) {
+    setSaved(false);
     setPrimaryPosition(pos);
     if (secondaryPosition === pos) setSecondaryPosition(null);
   }
 
   function toggleSecondary(pos: Position) {
     if (pos === primaryPosition) return;
+    setSaved(false);
     setSecondaryPosition(current => (current === pos ? null : pos));
   }
 
   function setSkill(skill: SkillKey, value: number) {
+    setSaved(false);
     setSkills(current => ({ ...current, [skill]: value }));
   }
 
   async function handleSave() {
     setSaving(true);
     setError(null);
+    setSaved(false);
     try {
       const res = await saveSelfAssessment({
         primaryPosition,
@@ -150,7 +157,7 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
         setError(t("errors.save"));
         return;
       }
-      router.push("/arena/profile");
+      setSaved(true);
       router.refresh();
     } catch {
       setError(t("errors.save"));
@@ -363,6 +370,19 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
       </div>
 
       <AnimatePresence>
+        {saved && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-arena-success/35 bg-arena-success/10 px-4 py-3 text-sm font-semibold text-arena-success"
+          >
+            <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+            <span>{t("actions.saved")}</span>
+          </motion.div>
+        )}
         {error && (
           <motion.p
             initial={{ opacity: 0, y: -4 }}
@@ -378,17 +398,27 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
       {/* Footer */}
       <div className="mt-6 pt-2">
         {step.kind === "review" ? (
-          <Cta
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            fullWidth
-            size="lg"
-            className="gap-2 shadow-[0_0_20px_rgba(124,255,79,0.25)]"
-          >
-            {saving ? t("actions.saving") : t("actions.finish")}
-            {!saving && <Check size={16} strokeWidth={2.5} />}
-          </Cta>
+          saved ? (
+            <Link
+              href="/arena/profile"
+              className="press flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary px-6 text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/90 no-underline"
+            >
+              <ArrowLeft size={16} strokeWidth={2.5} aria-hidden="true" />
+              <span>{t("actions.back")}</span>
+            </Link>
+          ) : (
+            <Cta
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              fullWidth
+              size="lg"
+              className="gap-2 shadow-[0_0_20px_rgba(124,255,79,0.25)]"
+            >
+              {saving ? t("actions.saving") : t("actions.finish")}
+              {!saving && <Check size={16} strokeWidth={2.5} />}
+            </Cta>
+          )
         ) : (
           <Cta
             type="button"

@@ -150,7 +150,7 @@ export function BottomSheet({
             </span>
             {!hideClose && (
               <Button
-                className="size-[30px] min-h-0 min-w-0 rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el"
+                className="size-11 min-h-11 min-w-11 rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el sm:size-9 sm:min-h-9 sm:min-w-9"
                 onClick={onClose}
                 type="button"
                 variant="ghost"

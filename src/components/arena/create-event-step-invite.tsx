@@ -102,7 +102,7 @@ export function CreateEventStepInvite({
                 type="button"
                 onClick={() => onTogglePlayer(player.id)}
                 className={cn(
-                  "flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all hover:bg-arena-surface-el",
+                  "press flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all hover:bg-arena-surface-el",
                   checked
                     ? "border-arena-primary/40 bg-arena-primary/5"
                     : "border-arena-border bg-[#0B0F14]/30",
@@ -121,7 +121,7 @@ export function CreateEventStepInvite({
                     <span className="block text-[13px] font-extrabold text-arena-text leading-none">
                       {player.name}
                     </span>
-                    <span className="block text-[9px] font-black uppercase text-arena-text-muted mt-1 leading-none tracking-widest">
+                    <span className="block text-[10px] font-black uppercase text-arena-text-muted mt-1 leading-none tracking-widest">
                       {displayPos}
                     </span>
                   </div>
@@ -134,7 +134,7 @@ export function CreateEventStepInvite({
                       : "border-arena-border bg-[#0B0F14]",
                   )}
                 >
-                  {checked && <Check size={12} strokeWidth={4} />}
+                  {checked && <Check size={12} strokeWidth={2} />}
                 </div>
               </button>
             );

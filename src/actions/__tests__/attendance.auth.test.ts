@@ -1,16 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  attendanceFindFirst: vi.fn(),
   can: vi.fn(),
   getSession: vi.fn(),
   insert: vi.fn(),
   matchSessionFindFirst: vi.fn(),
+  userBelongsToTeamRoster: vi.fn(),
 }));
 
 vi.mock("@/db/client", () => ({
   db: {
     insert: mocks.insert,
     query: {
+      attendance: { findFirst: mocks.attendanceFindFirst },
       matchSessions: { findFirst: mocks.matchSessionFindFirst },
     },
   },
@@ -24,7 +27,7 @@ vi.mock("@/lib/team-authz", () => ({
   isTeamArchived: vi.fn().mockResolvedValue(false),
 }));
 vi.mock("@/lib/event-roster-access", () => ({
-  userBelongsToTeamRoster: vi.fn(),
+  userBelongsToTeamRoster: mocks.userBelongsToTeamRoster,
 }));
 vi.mock("@/lib/fines", () => ({ hasPendingFines: vi.fn() }));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
@@ -35,6 +38,8 @@ const { managerBlockParticipant, managerRemoveParticipant, upsertAttendance } =
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.attendanceFindFirst.mockResolvedValue(null);
+  mocks.userBelongsToTeamRoster.mockResolvedValue(true);
 });
 
 describe("attendance authorization", () => {
@@ -146,6 +151,74 @@ describe("attendance authorization", () => {
     expect(result).toEqual({
       success: false,
       error: { code: "TEAM_ARCHIVED" },
+    });
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
+  it("blocks upsertAttendance on cancelled or roster-only events for outsiders", async () => {
+    mocks.getSession.mockResolvedValue({
+      session: {},
+      user: { id: "user-1", name: "User", email: "user@example.com" },
+    });
+    mocks.can.mockResolvedValue(false);
+    mocks.matchSessionFindFirst.mockResolvedValue({
+      teamId: 2,
+      status: "cancelled",
+      rosterOnly: false,
+    });
+
+    await expect(
+      upsertAttendance({
+        matchSessionId: 4,
+        playerId: "user-1",
+        status: "available",
+      }),
+    ).resolves.toEqual({
+      success: false,
+      error: { code: "EVENT_CANCELLED" },
+    });
+
+    mocks.matchSessionFindFirst.mockResolvedValue({
+      teamId: 2,
+      status: "scheduled",
+      rosterOnly: true,
+    });
+    mocks.userBelongsToTeamRoster.mockResolvedValue(false);
+
+    await expect(
+      upsertAttendance({
+        matchSessionId: 4,
+        playerId: "user-1",
+        status: "available",
+      }),
+    ).resolves.toEqual({
+      success: false,
+      error: { code: "EVENT_ROSTER_ONLY" },
+    });
+  });
+
+  it("blocks non-managers from using upsertAttendance to bypass confirmed cancellation", async () => {
+    mocks.getSession.mockResolvedValue({
+      session: {},
+      user: { id: "user-1", name: "User", email: "user@example.com" },
+    });
+    mocks.can.mockResolvedValue(false);
+    mocks.matchSessionFindFirst.mockResolvedValue({
+      teamId: 2,
+      status: "scheduled",
+      rosterOnly: false,
+    });
+    mocks.attendanceFindFirst.mockResolvedValue({ status: "confirmed" });
+
+    const result = await upsertAttendance({
+      matchSessionId: 4,
+      playerId: "user-1",
+      status: "unavailable",
+    });
+
+    expect(result).toEqual({
+      success: false,
+      error: { code: "USE_CANCEL_ATTENDANCE" },
     });
     expect(mocks.insert).not.toHaveBeenCalled();
   });

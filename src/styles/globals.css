@@ -309,6 +309,7 @@
 
 @layer components {
   .jb-arena {
+    --color-focus-ring: var(--color-arena-primary);
     background: var(--color-arena-bg);
     color: var(--color-arena-text);
     min-height: 100vh;
@@ -858,6 +859,7 @@
 
   .jb-stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     min-width: 0;
   }

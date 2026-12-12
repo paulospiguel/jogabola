@@ -1,7 +1,6 @@
 "use client";
 
-import { LoginIcon, UserIcon } from "@animateicons/react/lucide";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LogIn, User } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { SubmitBtn } from "./athlete-rsvp-fields";
@@ -30,7 +29,7 @@ export function WelcomeBackStep({
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4 rounded-[16px] border border-arena-primary/20 bg-arena-primary/5 p-4">
         <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-arena-primary/10 text-arena-primary ring-1 ring-arena-primary/20">
-          <UserIcon size={24} color="currentColor" />
+          <User size={24} strokeWidth={1.5} aria-hidden="true" />
         </div>
         <div>
           <p className="text-[15px] font-bold text-arena-text">
@@ -79,7 +78,7 @@ export function ChooseStep({ onGuest, onLogin }: ChooseStepProps) {
         className="group flex items-center gap-4 rounded-[14px] border border-arena-border bg-arena-surface p-4 text-left transition-all hover:border-arena-primary/40 hover:bg-arena-primary/5"
       >
         <div className="flex size-10 shrink-0 items-center justify-center rounded-[11px] border border-arena-primary/30 bg-arena-primary/10 text-arena-primary">
-          <LoginIcon size={20} color="currentColor" />
+          <LogIn size={20} strokeWidth={1.75} aria-hidden="true" />
         </div>
         <div className="flex-1">
           <p className="text-[14px] font-bold text-arena-text">
@@ -101,7 +100,7 @@ export function ChooseStep({ onGuest, onLogin }: ChooseStepProps) {
         className="group flex items-center gap-4 rounded-[14px] border border-arena-border bg-arena-surface p-4 text-left transition-all hover:border-arena-info/40 hover:bg-arena-info/5"
       >
         <div className="flex size-10 shrink-0 items-center justify-center rounded-[11px] border border-arena-info/30 bg-arena-info/10 text-arena-info">
-          <UserIcon size={20} color="currentColor" />
+          <User size={20} strokeWidth={1.75} aria-hidden="true" />
         </div>
         <div className="flex-1">
           <p className="text-[14px] font-bold text-arena-text">

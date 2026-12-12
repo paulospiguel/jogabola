@@ -10,6 +10,36 @@ import {
 export const PREFERRED_FEET = ["right", "left", "both"] as const;
 export type PreferredFoot = (typeof PREFERRED_FEET)[number];
 
+const INTERNAL_AVATAR_PATH_RE = /^\/avatars\/[a-zA-Z0-9._/-]+$/;
+const DATA_IMAGE_BASE64_RE =
+  /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+export function isSafeProfileImageInput(val: string): boolean {
+  const trimmed = val.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("//") || trimmed.includes("..")) return false;
+
+  if (trimmed.startsWith("/avatars/")) {
+    return trimmed.length <= 512 && INTERNAL_AVATAR_PATH_RE.test(trimmed);
+  }
+
+  if (trimmed.startsWith("https://")) {
+    if (trimmed.length > 2048) return false;
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === "https:" && Boolean(parsed.hostname);
+    } catch {
+      return false;
+    }
+  }
+
+  if (trimmed.startsWith("data:image/")) {
+    return trimmed.length <= 280_000 && DATA_IMAGE_BASE64_RE.test(trimmed);
+  }
+
+  return false;
+}
+
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2, {
     message: "VALIDATION_NAME_TOO_SHORT",
@@ -18,14 +48,9 @@ export const updateProfileSchema = z.object({
     .string()
     .trim()
     .max(300_000, { message: "VALIDATION_IMAGE_URL_INVALID" })
-    .refine(
-      val =>
-        val.startsWith("https://") ||
-        val.startsWith("http://") ||
-        val.startsWith("/") ||
-        val.startsWith("data:image/"),
-      { message: "VALIDATION_IMAGE_URL_INVALID" },
-    )
+    .refine(isSafeProfileImageInput, {
+      message: "VALIDATION_IMAGE_URL_INVALID",
+    })
     .nullable()
     .optional(),
   phone: z.string().trim().max(32).optional(),

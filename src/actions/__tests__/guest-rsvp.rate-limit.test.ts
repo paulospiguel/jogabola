@@ -22,6 +22,12 @@ vi.mock("@/db/client", () => ({
   db: {
     delete: vi.fn(() => ({ where: mocks.deleteWhere })),
     insert: mocks.insert,
+    transaction: vi.fn(async (fn: (tx: unknown) => unknown) =>
+      fn({
+        delete: vi.fn(() => ({ where: mocks.deleteWhere })),
+        insert: mocks.insert,
+      }),
+    ),
     query: {
       attendance: { findMany: mocks.attendanceFindMany },
       guestEventOtp: { findFirst: mocks.guestOtpFindFirst },
@@ -46,6 +52,9 @@ vi.mock("@/lib/event-roster-access", () => ({
 }));
 vi.mock("@/lib/fines", () => ({
   hasPendingFines: vi.fn().mockResolvedValue(false),
+}));
+vi.mock("@/lib/event-capacity", () => ({
+  resolveAttendanceStatusForCapacity: vi.fn().mockResolvedValue("confirmed"),
 }));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -104,12 +113,23 @@ describe("guest OTP rate limiting", () => {
     );
 
     expect(result.error).toBe("Código inválido ou expirado");
-    expect(mocks.updateSet).toHaveBeenCalledWith(
-      expect.objectContaining({
-        attempts: 5,
-        lockedUntil: new Date(now.getTime() + 15 * 60_000),
-      }),
+    expect(mocks.updateSet).toHaveBeenCalledTimes(1);
+    const setArg = mocks.updateSet.mock.calls[0]?.[0] as {
+      attempts?: { queryChunks?: unknown[] };
+      lockedUntil?: { queryChunks?: unknown[] };
+    };
+    expect(setArg.attempts?.queryChunks).toBeDefined();
+    expect(setArg.lockedUntil?.queryChunks).toBeDefined();
+    const expectedLockIso = new Date(now.getTime() + 15 * 60_000).toISOString();
+    const hasExpectedLock = (setArg.lockedUntil?.queryChunks ?? []).some(
+      chunk =>
+        chunk === expectedLockIso ||
+        (typeof chunk === "object" &&
+          chunk !== null &&
+          "value" in chunk &&
+          (chunk as { value: unknown }).value === expectedLockIso),
     );
+    expect(hasExpectedLock).toBe(true);
   });
 
   it("rejects a locked OTP without updating attempts", async () => {

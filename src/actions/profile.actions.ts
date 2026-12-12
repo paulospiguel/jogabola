@@ -7,6 +7,7 @@ import { sanitizeAvatarConfig } from "@/components/avatar3d/avatar-config";
 import { db } from "@/db/client";
 import { profile as profileTable, user } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
+import { isAllowedServerProfileImage } from "@/lib/profile-image";
 import { getPresignedUploadUrl, getR2PublicUrl } from "@/lib/s3";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import {
@@ -67,6 +68,30 @@ export const updateUserProfile = withAuthAction(
   updateProfileSchema,
   async (authUser, data) => {
     try {
+      const [currentUser] = await db
+        .select({ image: user.image })
+        .from(user)
+        .where(eq(user.id, authUser.id))
+        .limit(1);
+
+      if (!currentUser) {
+        return { success: false, error: { code: "PROFILE_NOT_FOUND" } };
+      }
+
+      if (
+        data.image !== undefined &&
+        !isAllowedServerProfileImage(
+          data.image,
+          currentUser.image ?? null,
+          authUser.id,
+        )
+      ) {
+        return {
+          success: false,
+          error: { code: "VALIDATION_IMAGE_URL_INVALID" },
+        };
+      }
+
       const userPatch: {
         name: string;
         updatedAt: Date;

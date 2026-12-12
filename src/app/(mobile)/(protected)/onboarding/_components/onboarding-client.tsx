@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Users } from "lucide-react";
+import { Check } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -12,7 +12,6 @@ import {
 } from "@/actions/onboarding.actions";
 import coachIcon from "@/assets/images/jb-coach.png";
 import playerIcon from "@/assets/images/jb-player.png";
-import jbIconReferee from "@/assets/images/jb-referee.png";
 import { Cta } from "@/components/arena/cta";
 import { ProgressBar } from "@/components/arena/progress-bar";
 import { APP } from "@/constants/app";
@@ -28,7 +27,6 @@ interface RoleCardLargeProps {
   title: string;
   description: string;
   selected: boolean;
-  disabled?: boolean;
   onClick: () => void;
 }
 
@@ -37,38 +35,26 @@ function RoleCardLarge({
   title,
   description,
   selected,
-  disabled,
   onClick,
 }: RoleCardLargeProps) {
-  const t = useTranslations("onboarding");
-
   return (
     <motion.button
       type="button"
-      onClick={disabled ? undefined : onClick}
-      disabled={disabled}
-      whileTap={disabled ? undefined : { scale: 0.97 }}
+      onClick={onClick}
+      whileTap={{ scale: 0.97 }}
       transition={{ duration: 0.12, ease: [0.4, 0, 0.2, 1] }}
       className={cn(
-        "group relative w-full overflow-hidden rounded-[18px] border p-4 text-left transition-all duration-300",
-        disabled
-          ? "cursor-not-allowed border-dashed border-arena-border/45 bg-arena-bg/30 opacity-55"
-          : selected
-            ? "cursor-pointer border-arena-primary bg-arena-primary/10 shadow-[0_0_34px_rgba(124,255,79,.14)]"
-            : "cursor-pointer border-arena-border bg-arena-surface/80 hover:border-arena-primary/35 hover:bg-arena-surface-el/80",
+        "group relative w-full cursor-pointer overflow-hidden rounded-[18px] border p-4 text-left transition-all duration-300",
+        selected
+          ? "border-arena-primary bg-arena-primary/10 shadow-[0_0_34px_rgba(124,255,79,.14)]"
+          : "border-arena-border bg-arena-surface/80 hover:border-arena-primary/35 hover:bg-arena-surface-el/80",
       )}
     >
-      {selected && !disabled && (
+      {selected && (
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,rgba(124,255,79,.18),transparent_36%),radial-gradient(circle_at_88%_100%,rgba(56,189,248,.10),transparent_42%)]" />
       )}
 
-      {disabled && (
-        <span className="absolute top-3 right-3 rounded-full border border-arena-border/60 bg-arena-surface/80 px-2 py-0.5 text-[10px] font-bold tracking-[0.14em] text-arena-text-muted uppercase">
-          {t("badge.soon")}
-        </span>
-      )}
-
-      {selected && !disabled && (
+      {selected && (
         <span className="absolute top-3 right-3 flex size-6 items-center justify-center rounded-full bg-arena-primary text-arena-bg">
           <Check size={13} strokeWidth={2.8} />
         </span>
@@ -78,23 +64,16 @@ function RoleCardLarge({
         <div
           className={cn(
             "flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border transition-all duration-300",
-            disabled
-              ? "border-arena-border/40 bg-arena-bg/50"
-              : selected
-                ? "border-arena-primary/45 bg-arena-primary/15 shadow-[0_0_28px_rgba(124,255,79,.18)]"
-                : "border-arena-border bg-arena-bg/65 group-hover:border-arena-primary/35",
+            selected
+              ? "border-arena-primary/45 bg-arena-primary/15 shadow-[0_0_28px_rgba(124,255,79,.18)]"
+              : "border-arena-border bg-arena-bg/65 group-hover:border-arena-primary/35",
           )}
         >
           {icon}
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3
-            className={cn(
-              "font-sora text-[17px] font-extrabold leading-snug transition-colors duration-200",
-              disabled ? "text-arena-text/55" : "text-arena-text",
-            )}
-          >
+          <h3 className="font-sora text-[17px] font-extrabold leading-snug text-arena-text transition-colors duration-200">
             {title}
           </h3>
           <p className="mt-0.5 text-[12px] leading-relaxed text-arena-text-sec">
@@ -103,31 +82,6 @@ function RoleCardLarge({
         </div>
       </div>
     </motion.button>
-  );
-}
-
-interface RoleCardSmallProps {
-  icon: React.ReactNode;
-  title: string;
-}
-
-function RoleCardSmall({ icon, title }: RoleCardSmallProps) {
-  const t = useTranslations("onboarding");
-
-  return (
-    <div className="relative flex cursor-not-allowed flex-col items-center gap-2.5 overflow-hidden rounded-[16px] border border-dashed border-arena-border/45 bg-arena-bg/30 px-3 py-4 opacity-55 transition-opacity">
-      <div className="flex size-12 items-center justify-center overflow-hidden rounded-[12px] border border-arena-border/40 bg-arena-bg/50">
-        {icon}
-      </div>
-
-      <span className="text-[13px] font-semibold text-arena-text/55">
-        {title}
-      </span>
-
-      <span className="rounded-full border border-arena-border/60 bg-arena-surface/80 px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] text-arena-text-muted uppercase">
-        {t("badge.soon")}
-      </span>
-    </div>
   );
 }
 
@@ -149,7 +103,7 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
   const coachIconEl = (
     <Image
       src={coachIcon}
-      alt="Coach"
+      alt=""
       width={56}
       height={56}
       className="h-full w-full object-contain"
@@ -159,24 +113,12 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
   const playerIconEl = (
     <Image
       src={playerIcon}
-      alt="Player"
+      alt=""
       width={56}
       height={56}
       className="h-full w-full object-contain"
     />
   );
-
-  const refereeIconEl = (
-    <Image
-      src={jbIconReferee}
-      alt="Referee"
-      width={48}
-      height={48}
-      className="h-full w-full object-contain"
-    />
-  );
-
-  const fanIconEl = <Users size={24} className="text-arena-text-muted" />;
 
   async function handleRoleConfirm() {
     if (!selected) return;
@@ -203,7 +145,11 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
     let errorMessage = t("errors.unexpected");
 
     try {
-      const result = await saveSurvey({ intentions, context });
+      const result = await saveSurvey({
+        role: selected ?? "captain",
+        intentions,
+        context,
+      });
       if (!result.success) {
         errorMessage = t("errors.surveySave");
         throw new Error("Survey save failed");
@@ -266,7 +212,7 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
                 </p>
               </div>
 
-              <div className="mb-5 flex flex-col gap-3">
+              <div className="mb-7 flex flex-col gap-3">
                 <RoleCardLarge
                   icon={coachIconEl}
                   title={t("roles.coach.title")}
@@ -279,18 +225,9 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
                   icon={playerIconEl}
                   title={t("roles.athlete.title")}
                   description={t("roles.athlete.description")}
-                  selected={false}
-                  disabled
-                  onClick={() => undefined}
+                  selected={selected === "athlete"}
+                  onClick={() => setSelected("athlete")}
                 />
-              </div>
-
-              <div className="mb-7 grid grid-cols-2 gap-3">
-                <RoleCardSmall
-                  icon={refereeIconEl}
-                  title={t("roles.referee.title")}
-                />
-                <RoleCardSmall icon={fanIconEl} title={t("roles.fan.title")} />
               </div>
 
               <Cta
@@ -335,7 +272,7 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mt-4 text-center text-sm text-red-400"
+              className="mt-4 text-center text-sm text-arena-danger"
             >
               {error}
             </motion.p>

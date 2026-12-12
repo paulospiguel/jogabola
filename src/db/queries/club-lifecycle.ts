@@ -43,7 +43,7 @@ export interface ClubLifecycleStatusDto {
   owner: {
     id: string;
     name: string;
-    email: string;
+    email: string | null;
     image: string | null;
   } | null;
   isOwner: boolean;
@@ -181,6 +181,8 @@ export async function getClubLifecycleStatus(
 
   const isArchived = clubRow.archivedAt !== null;
   const isOwner = clubRow.ownerId === userId;
+  const isAdmin = membership.role === "admin";
+  const canViewOwnerEmail = isOwner || isAdmin;
 
   const [facts, ownerRow, memberRows] = await Promise.all([
     collectClubFacts(db, input.clubId, isArchived),
@@ -195,7 +197,14 @@ export async function getClubLifecycleStatus(
           .from(userTable)
           .where(eq(userTable.id, clubRow.ownerId))
           .limit(1)
-          .then(rows => rows[0] ?? null)
+          .then(rows =>
+            rows[0]
+              ? {
+                  ...rows[0],
+                  email: canViewOwnerEmail ? rows[0].email : null,
+                }
+              : null,
+          )
       : Promise.resolve(null),
     isOwner
       ? db

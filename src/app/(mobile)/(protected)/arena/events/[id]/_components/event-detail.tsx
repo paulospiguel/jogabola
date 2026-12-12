@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   cancelUserAttendance,
   confirmUserAttendance,
@@ -24,6 +25,8 @@ import {
 import type { ChatMessage } from "@/actions/event-chat.actions";
 import { EditEventSheet } from "@/components/arena/edit-event-sheet";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
+import { EventNoticeWall } from "@/components/arena/event-notice-wall";
+import { attachDialogFocusTrap } from "@/components/arena/focus-trap";
 import { ShareEventSheet } from "@/components/arena/share-event-sheet";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -53,11 +56,13 @@ interface EventDetailProps {
     paymentRequired?: boolean;
     paymentDeadlineHours?: number | null;
     rosterOnly?: boolean;
+    rosterPriorityHours?: number | null;
     description?: string | null;
     transferRequiresProof?: boolean;
   };
   userId: string;
   canEdit?: boolean;
+  canManageNotices?: boolean;
   mainRoster: EventRosterEntry[];
   canChat: boolean;
   initialChatMessages: ChatMessage[];
@@ -70,12 +75,16 @@ export function EventDetail({
   event,
   userId,
   canEdit = false,
+  canManageNotices = false,
   mainRoster,
   canChat,
   initialChatMessages,
   initialMyStatus,
 }: EventDetailProps) {
   const t = useTranslations("arenaEventDetail");
+  const tEvents = useTranslations("arenaEvents");
+  const tRsvpErrors = useTranslations("athleteRsvp.errors");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
 
@@ -103,7 +112,22 @@ export function EventDetail({
   );
   const [_isEditing, setIsEditing] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const chatDialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== "chat" || !mounted || !chatDialogRef.current) return;
+    return attachDialogFocusTrap({
+      dialog: chatDialogRef.current,
+      onEscape: () => setActiveTab("roster"),
+    });
+  }, [activeTab, mounted]);
 
   const {
     chatEndRef,
@@ -132,14 +156,55 @@ export function EventDetail({
     ? parsedCapacity
     : filledSpots;
 
+  const resolveAttendanceError = (error?: string) => {
+    switch (error) {
+      case "EVENT_NOT_FOUND":
+        return tEvents("eventNotFound");
+      case "EVENT_ROSTER_ONLY":
+        return tRsvpErrors("rosterOnly");
+      case "EVENT_CANCELLED":
+        return tRsvpErrors("eventCancelled");
+      case "EVENT_ROSTER_PRIORITY":
+        return tRsvpErrors("rosterPriority", {
+          hours: event.rosterPriorityHours ?? 0,
+        });
+      case "EVENT_HAS_FINES":
+        return tRsvpErrors("hasFines");
+      case "TEAM_ARCHIVED":
+        return tEvents("errors.TEAM_ARCHIVED");
+      case "UNAUTHORIZED":
+        return tCommon("error");
+      default:
+        return tRsvpErrors("confirmAttendance");
+    }
+  };
+
+  const resolveCancelError = (error?: string) => {
+    switch (error) {
+      case "EVENT_NOT_FOUND":
+        return tEvents("eventNotFound");
+      case "TEAM_ARCHIVED":
+        return tEvents("errors.TEAM_ARCHIVED");
+      case "UNAUTHORIZED":
+        return tCommon("error");
+      default:
+        return tEvents("errorUpdating");
+    }
+  };
+
   const handleConfirmAttendance = async () => {
     setActionLoading(true);
+    setActionError(null);
     try {
       const result = await confirmUserAttendance(event.id);
       if (result.success) {
-        setMyStatus(ATTENDANCE_STATUS.CONFIRMED);
+        setMyStatus(result.status ?? ATTENDANCE_STATUS.CONFIRMED);
         router.refresh();
+      } else {
+        setActionError(resolveAttendanceError(result.error));
       }
+    } catch {
+      setActionError(tRsvpErrors("confirmAttendance"));
     } finally {
       setActionLoading(false);
     }
@@ -147,12 +212,17 @@ export function EventDetail({
 
   const handleCancelAttendance = async () => {
     setActionLoading(true);
+    setActionError(null);
     try {
       const result = await cancelUserAttendance(event.id);
       if (result.success) {
         setMyStatus(null);
         router.refresh();
+      } else {
+        setActionError(resolveCancelError(result.error));
       }
+    } catch {
+      setActionError(tEvents("errorUpdating"));
     } finally {
       setActionLoading(false);
     }
@@ -174,7 +244,9 @@ export function EventDetail({
 
   return (
     <motion.div
-      className={cn("jb-page flex flex-col relative min-h-screen pb-20")}
+      className={cn(
+        "jb-page relative flex min-h-screen flex-col pb-24 md:pb-8",
+      )}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.22 }}
@@ -192,7 +264,7 @@ export function EventDetail({
                   <span className="jb-kicker text-arena-info">
                     {eventTypeLabel}
                   </span>
-                  <span className="rounded border border-arena-info/30 bg-arena-info/15 px-1.5 py-0.5 text-[9px] font-black uppercase leading-none text-arena-info">
+                  <span className="rounded border border-arena-info/30 bg-arena-info/15 px-1.5 py-0.5 text-[10px] font-black uppercase leading-none text-arena-info">
                     {eventRecurrenceLabel}
                   </span>
                 </div>
@@ -202,18 +274,22 @@ export function EventDetail({
 
             <div className="flex shrink-0 gap-2">
               <Button
+                type="button"
+                aria-label={t("tabs.chat")}
                 onClick={() => setActiveTab("chat")}
                 className="press flex size-10 items-center justify-center rounded-xl border border-arena-border bg-arena-surface-el text-arena-text-sec transition-all hover:border-arena-primary/40 hover:bg-arena-surface-el hover:text-arena-primary"
               >
-                <MessageSquare size={16} />
+                <MessageSquare aria-hidden="true" size={16} />
               </Button>
 
               {canEdit && (
                 <Button
+                  type="button"
+                  aria-label={tEvents("editInfo")}
                   onClick={() => setIsEditing(true)}
                   className="press flex size-10 items-center justify-center rounded-xl border border-arena-border bg-arena-surface-el text-arena-text-sec transition-all hover:border-arena-primary/40 hover:bg-arena-surface-el hover:text-arena-primary"
                 >
-                  <Settings2 size={16} />
+                  <Settings2 aria-hidden="true" size={16} />
                 </Button>
               )}
             </div>
@@ -275,8 +351,9 @@ export function EventDetail({
           {/* Tab content */}
           <TabsContent
             value="roster"
-            className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
+            className="flex-1 overflow-y-auto p-4 pb-24 outline-none focus-visible:outline-none focus-visible:ring-0 sm:p-6 md:pb-6"
           >
+            <EventNoticeWall eventId={event.id} isManager={canManageNotices} />
             <EventRosterTab
               eventId={event.id}
               userId={userId}
@@ -288,7 +365,7 @@ export function EventDetail({
 
           <TabsContent
             value="teams"
-            className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
+            className="flex-1 overflow-y-auto p-4 pb-24 outline-none focus-visible:outline-none focus-visible:ring-0 sm:p-6 md:pb-6"
           >
             <EventTeamsTab
               eventId={event.id}
@@ -301,7 +378,7 @@ export function EventDetail({
 
           <TabsContent
             value="location"
-            className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 outline-none focus-visible:ring-0 focus-visible:outline-none"
+            className="flex-1 overflow-y-auto p-4 pb-24 outline-none focus-visible:outline-none focus-visible:ring-0 sm:p-6 md:pb-6"
           >
             <EventLocationTab
               location={event.location}
@@ -317,6 +394,8 @@ export function EventDetail({
         <EventActionBar
           myStatus={myStatus}
           actionLoading={actionLoading}
+          actionError={actionError}
+          onDismissError={() => setActionError(null)}
           onConfirm={handleConfirmAttendance}
           onCancel={handleCancelAttendance}
           onShare={() => setShareOpen(true)}
@@ -340,62 +419,71 @@ export function EventDetail({
         <EditEventSheet event={event} onClose={() => setIsEditing(false)} />
       )}
 
-      <AnimatePresence>
-        {activeTab === "chat" && (
-          <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-[100] bg-arena-bg flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
-          >
-            <style>{`
-              #arena-bottom-nav {
-                display: none !important;
-              }
-            `}</style>
-
-            {/* Custom chat header */}
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-arena-border bg-arena-surface shrink-0">
-              <Button
-                variant="ghost"
-                onClick={() => setActiveTab("roster")}
-                className="w-10 h-10 rounded-full text-arena-text-sec hover:text-arena-text hover:bg-arena-surface-el -ml-2 p-0 flex items-center justify-center shrink-0"
+      {mounted &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {activeTab === "chat" && (
+              <motion.div
+                ref={chatDialogRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-label={t("tabs.chat")}
+                initial={{ y: "100%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "100%" }}
+                transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                className="fixed inset-0 z-[90] flex flex-col bg-arena-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] outline-none"
               >
-                <ChevronLeft size={24} />
-              </Button>
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-[#00f0ff]/10 flex items-center justify-center border border-[#00f0ff]/20 shrink-0">
-                  <MessageSquare className="w-5 h-5 text-[#00f0ff]" />
+                {/* Custom chat header */}
+                <div className="flex shrink-0 items-center gap-3 border-b border-arena-border bg-arena-surface px-4 py-3">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label={tCommon("back")}
+                    onClick={() => setActiveTab("roster")}
+                    className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-0 text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
+                  >
+                    <ChevronLeft aria-hidden="true" size={24} />
+                  </Button>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-arena-info/25 bg-arena-info/10">
+                      <MessageSquare
+                        aria-hidden="true"
+                        className="h-5 w-5 text-arena-info"
+                      />
+                    </div>
+                    <div className="truncate">
+                      <h2 className="truncate text-[15px] font-bold text-arena-text">
+                        {event.title}
+                      </h2>
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-arena-text-sec">
+                        {t("tabs.chat")}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div className="truncate">
-                  <h2 className="text-[15px] font-bold text-arena-text truncate">
-                    {event.title}
-                  </h2>
-                  <p className="text-[11px] text-arena-text-sec font-medium uppercase tracking-wider">
-                    {t("tabs.chat")}
-                  </p>
-                </div>
-              </div>
-            </div>
 
-            <EventChatTab
-              chatMessages={chatMessages}
-              chatEndRef={chatEndRef}
-              inputMessage={inputMessage}
-              onInputChange={setInputMessage}
-              onSend={handleSendMessage}
-              onDeleteMessage={handleDeleteMessage}
-              onCensorMessage={handleCensorMessage}
-              onRequestValidate={() => setActiveTab("roster")}
-              canChat={canChat}
-              isCaptain={canEdit}
-              sending={sending}
-              t={t}
-            />
-          </motion.div>
+                <EventChatTab
+                  chatMessages={chatMessages}
+                  chatEndRef={chatEndRef}
+                  inputMessage={inputMessage}
+                  onInputChange={setInputMessage}
+                  onSend={handleSendMessage}
+                  onDeleteMessage={handleDeleteMessage}
+                  onCensorMessage={handleCensorMessage}
+                  onRequestValidate={() => setActiveTab("roster")}
+                  canChat={canChat}
+                  isCaptain={canEdit}
+                  sending={sending}
+                  t={t}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </motion.div>
   );
 }

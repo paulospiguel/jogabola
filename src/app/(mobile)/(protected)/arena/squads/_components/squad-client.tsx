@@ -48,7 +48,7 @@ const POSITION_FILTERS: readonly {
 function SquadCardsSkeleton() {
   return (
     <div
-      className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-4"
+      className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 xl:grid-cols-4"
       aria-hidden="true"
     >
       {[0, 1, 2, 3, 4, 5, 6, 7].map(i => (
@@ -203,14 +203,14 @@ export function SquadClient({ userId }: { userId: string }) {
       )}
 
       <motion.div
-        className="jb-page"
+        className="jb-page min-w-0 w-full max-w-full overflow-x-hidden"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="jb-page-inner flex flex-col gap-5 px-4 pb-24">
-          <header className="flex w-full shrink-0 items-center justify-between border-b border-arena-border/20 py-4">
-            <h1 className="text-xl font-extrabold text-arena-text tracking-tight">
+        <div className="jb-page-inner flex min-w-0 w-full max-w-full flex-col gap-5 pb-24">
+          <header className="flex w-full min-w-0 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-arena-border/20 py-4">
+            <h1 className="min-w-0 break-words text-xl font-extrabold text-arena-text tracking-tight">
               {t("title")}
             </h1>
 
@@ -239,7 +239,7 @@ export function SquadClient({ userId }: { userId: string }) {
           </header>
 
           {/* ── 4-Tile Esports Squad Summary Strip ── */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">
             <ArenaStatTile
               variant="esports"
               jbIcon="squad"
@@ -267,16 +267,17 @@ export function SquadClient({ userId }: { userId: string }) {
               tone="highlight"
               value={squadStats.avgOvr}
               label={t("stats.avgOvr")}
+              sublabel={t("stats.avgOvrHint")}
             />
           </div>
 
           {/* ── Main Image 1 Tabbed Inventory Panel ── */}
-          <section className="jb-esports-panel">
-            {/* Centered status underline tabs */}
+          <section className="jb-esports-panel w-full min-w-0 max-w-full">
+            {/* Status underline tabs */}
             <div
               role="tablist"
               aria-label={t("title")}
-              className="flex items-center justify-center gap-1 overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none"
+              className="flex w-full min-w-0 max-w-full items-center justify-start gap-1 overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none sm:justify-center"
             >
               {filters.map(({ key, label }) => {
                 const active = filter === key;
@@ -291,7 +292,7 @@ export function SquadClient({ userId }: { userId: string }) {
                     data-active={active}
                     onClick={() => setFilter(key)}
                     className={cn(
-                      "jb-tab-underline px-4 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
+                      "jb-tab-underline shrink-0 px-4 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
                       active
                         ? "text-arena-text"
                         : "text-arena-text-muted hover:text-arena-text-sec",
@@ -307,11 +308,11 @@ export function SquadClient({ userId }: { userId: string }) {
               id="squad-roster-panel"
               role="tabpanel"
               aria-labelledby={`squad-tab-${filter}`}
-              className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[200px_1fr]"
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 p-4 sm:p-6 lg:grid-cols-[200px_minmax(0,1fr)]"
             >
               {/* Left sub-filter rail (Image 1 Drops/Jackpot/Upgrade/Daily bonus sidebar) */}
-              <aside className="flex flex-col gap-4">
-                <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none lg:flex-col lg:overflow-visible lg:pb-0">
+              <aside className="flex w-full min-w-0 max-w-full flex-col gap-4">
+                <div className="flex w-full min-w-0 max-w-full gap-1.5 overflow-x-auto pb-1 scrollbar-none lg:flex-col lg:overflow-visible lg:pb-0">
                   {POSITION_FILTERS.map(({ key, icon }) => {
                     const active = positionFilter === key;
                     const label =
@@ -348,32 +349,32 @@ export function SquadClient({ userId }: { userId: string }) {
                 </div>
 
                 {/* Roster groups quick section (accessible on mobile + desktop) */}
-                <div className="border-t border-dashed border-arena-border/70 pt-3 lg:pt-4">
-                  <div className="mb-2.5 flex items-center justify-between gap-2 px-1 lg:flex-col lg:items-stretch lg:gap-2 lg:px-0">
+                <div className="min-w-0 border-t border-dashed border-arena-border/70 pt-3 lg:pt-4">
+                  <div className="mb-2.5 flex min-w-0 items-center justify-between gap-2 px-1 lg:flex-col lg:items-stretch lg:gap-2 lg:px-0">
                     <span className="min-w-0 truncate text-[10px] font-black uppercase tracking-[0.1em] text-arena-text-sec lg:px-1">
                       {t("groups.title")}
                     </span>
                     <button
                       type="button"
                       onClick={openCreateGroup}
-                      className="press inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-[11px] font-bold text-arena-primary transition-colors hover:bg-arena-primary/10 lg:w-full lg:justify-center lg:border lg:border-arena-primary/25 lg:bg-arena-primary/8 lg:px-3"
+                      className="press inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[11px] font-bold text-arena-primary transition-colors hover:bg-arena-primary/10 sm:min-h-8 lg:w-full lg:justify-center lg:border lg:border-arena-primary/25 lg:bg-arena-primary/8 lg:px-3"
                     >
                       <Plus size={12} className="shrink-0" />
                       <span>{t("groups.new")}</span>
                     </button>
                   </div>
                   {groups.length > 0 && (
-                    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:flex-col lg:space-y-1.5 lg:gap-0 lg:overflow-visible lg:pb-0">
+                    <div className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto pb-1 scrollbar-none lg:flex-col lg:space-y-1.5 lg:gap-0 lg:overflow-visible lg:pb-0">
                       {groups.map(group => (
                         <div
                           key={group.id}
-                          className="flex shrink-0 items-center justify-between gap-2 rounded-xl border border-arena-border/70 bg-arena-bg/60 px-3 py-2"
+                          className="flex min-h-11 max-w-[220px] shrink-0 items-center justify-between gap-2 rounded-xl border border-arena-border/70 bg-arena-bg/60 py-1 pr-1 pl-3 lg:max-w-none lg:shrink"
                         >
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="truncate text-xs font-bold text-arena-text">
                               {group.name}
                             </div>
-                            <div className="text-[10px] text-arena-text-muted">
+                            <div className="truncate text-[10px] text-arena-text-muted">
                               {t("groups.count", {
                                 count: group.playerIds.length,
                               })}
@@ -383,7 +384,7 @@ export function SquadClient({ userId }: { userId: string }) {
                             type="button"
                             aria-label={t("groups.edit")}
                             onClick={() => openEditGroup(group)}
-                            className="press flex size-8 shrink-0 items-center justify-center rounded-lg border border-arena-border bg-arena-surface text-arena-text-muted hover:text-arena-primary"
+                            className="press flex size-11 shrink-0 items-center justify-center rounded-lg border border-arena-border bg-arena-surface text-arena-text-muted hover:text-arena-primary sm:size-8"
                           >
                             <Pencil size={12} />
                           </button>
@@ -395,8 +396,8 @@ export function SquadClient({ userId }: { userId: string }) {
               </aside>
 
               {/* Right: Search + View Switcher + Cards Grid */}
-              <div className="min-w-0 space-y-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="w-full min-w-0 max-w-full space-y-4">
+                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 flex-1">
                     <SquadSearchBar
                       onSearchChange={setSearch}
@@ -405,7 +406,7 @@ export function SquadClient({ userId }: { userId: string }) {
                     />
                   </div>
 
-                  <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                  <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-3 sm:justify-end">
                     <span className="jb-kicker">
                       {t("stats.playerCount", { count: visiblePlayers.length })}
                     </span>
@@ -508,7 +509,7 @@ export function SquadClient({ userId }: { userId: string }) {
                     )}
                   </div>
                 ) : viewMode === "cards" ? (
-                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-4">
+                  <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 xl:grid-cols-4">
                     {visiblePlayers.map((player, index) => (
                       <ArenaPlayerCard
                         key={player.id}

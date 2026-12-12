@@ -1,6 +1,7 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, notInArray } from "drizzle-orm";
+import { PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
 import {
   matchReservations,
@@ -11,12 +12,16 @@ import {
   teams,
 } from "@/db/schema";
 import { withAction } from "@/lib/action-helpers";
+import {
+  isTerminalPaymentStatus,
+  TERMINAL_PAYMENT_STATUSES,
+} from "@/lib/payment-status";
 import { canActOnReservation } from "@/lib/reservation-access";
 import { verifyPaymentProofSchema } from "@/schemas/payments.schema";
 
 export const verifyPaymentProof = withAction(
   verifyPaymentProofSchema,
-  async ({ aiCheck, guestAccessToken, paymentProofId }) => {
+  async ({ guestAccessToken, paymentProofId }) => {
     const [proof] = await db
       .select()
       .from(paymentProofs)
@@ -28,7 +33,7 @@ export const verifyPaymentProof = withAction(
     }
 
     const payment = await db.query.payments.findFirst({
-      columns: { matchReservationId: true },
+      columns: { matchReservationId: true, status: true },
       where: eq(payments.id, proof.paymentId),
     });
     if (!payment) {
@@ -38,6 +43,9 @@ export const verifyPaymentProof = withAction(
       !(await canActOnReservation(payment.matchReservationId, guestAccessToken))
     ) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+    if (isTerminalPaymentStatus(payment.status)) {
+      return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
     }
 
     const [sessionRow] = await db
@@ -55,29 +63,42 @@ export const verifyPaymentProof = withAction(
       return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
-    // Security: client-supplied AI hints must never auto-approve a payment.
-    const nextStatus = "review_required" as const;
+    // Security (AI Club OS Invariant 2): client-supplied AI hints must never be
+    // persisted as AI verification evidence or auto-approve a payment.
+    const sanitizedCheck = {
+      decision: "needs_review" as const,
+      confidence: 0,
+      riskFlags: ["unverified_client_hint"],
+    };
+
+    const updated = await db
+      .update(payments)
+      .set({ status: PAYMENT_STATUS.REVIEW_REQUIRED, updatedAt: new Date() })
+      .where(
+        and(
+          eq(payments.id, proof.paymentId),
+          notInArray(payments.status, [...TERMINAL_PAYMENT_STATUSES]),
+        ),
+      )
+      .returning({ id: payments.id });
+
+    if (updated.length === 0) {
+      return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
+    }
 
     const [precheck] = await db
       .insert(paymentPrechecks)
       .values({
         paymentProofId,
-        decision: aiCheck.decision,
-        confidence: Math.round(aiCheck.confidence * 100),
-        extractedAmount: aiCheck.extractedAmount
-          ? Math.round(aiCheck.extractedAmount * 100)
-          : null,
-        extractedDate: aiCheck.extractedDate,
-        extractedRecipient: aiCheck.extractedRecipient,
-        riskFlags: aiCheck.riskFlags,
-        rawCheck: aiCheck,
+        decision: sanitizedCheck.decision,
+        confidence: sanitizedCheck.confidence,
+        extractedAmount: null,
+        extractedDate: null,
+        extractedRecipient: null,
+        riskFlags: sanitizedCheck.riskFlags,
+        rawCheck: sanitizedCheck,
       })
       .returning();
-
-    await db
-      .update(payments)
-      .set({ status: nextStatus, updatedAt: new Date() })
-      .where(eq(payments.id, proof.paymentId));
 
     return { success: true, data: precheck };
   },

@@ -129,7 +129,7 @@ export function AddPlayerSheet({
             {form.name || t("placeholderName")}
           </p>
           <div className="mt-1 flex">
-            <span className="rounded-[4px] border border-arena-border bg-arena-surface px-2 py-0.5 text-[9px] font-extrabold tracking-wider text-arena-text-muted uppercase">
+            <span className="rounded-[4px] border border-arena-border bg-arena-surface px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-arena-text-muted uppercase">
               {commonTranslations(`positions.${form.position}`)}
             </span>
           </div>

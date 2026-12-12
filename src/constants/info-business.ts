@@ -1,13 +1,13 @@
 import {
-  LuActivity,
-  LuCalendarCheck,
-  LuDribbble,
-  LuHeart,
-  LuMap,
-  LuSmile,
-  LuTrophy,
-  LuUsers,
-} from "react-icons/lu";
+  Activity,
+  CalendarCheck,
+  Dribbble,
+  Heart,
+  Map as MapIcon,
+  Smile,
+  Trophy,
+  Users,
+} from "lucide-react";
 
 export const infoBusiness = {
   name: "business.name",
@@ -21,22 +21,22 @@ export const infoBusiness = {
     {
       title: "business.values.passion.title",
       description: "business.values.passion.description",
-      icon: LuHeart,
+      icon: Heart,
     },
     {
       title: "business.values.accessibility.title",
       description: "business.values.accessibility.description",
-      icon: LuUsers,
+      icon: Users,
     },
     {
       title: "business.values.community.title",
       description: "business.values.community.description",
-      icon: LuSmile,
+      icon: Smile,
     },
     {
       title: "business.values.innovation.title",
       description: "business.values.innovation.description",
-      icon: LuActivity,
+      icon: Activity,
     },
   ],
 
@@ -44,22 +44,22 @@ export const infoBusiness = {
     {
       title: "business.benefits.findNearby.title",
       description: "business.benefits.findNearby.description",
-      icon: LuMap,
+      icon: MapIcon,
     },
     {
       title: "business.benefits.reserveFields.title",
       description: "business.benefits.reserveFields.description",
-      icon: LuCalendarCheck,
+      icon: CalendarCheck,
     },
     {
       title: "business.benefits.joinTournaments.title",
       description: "business.benefits.joinTournaments.description",
-      icon: LuTrophy,
+      icon: Trophy,
     },
     {
       title: "business.benefits.connectPlayers.title",
       description: "business.benefits.connectPlayers.description",
-      icon: LuDribbble,
+      icon: Dribbble,
     },
   ],
 

@@ -306,7 +306,6 @@ export const getTeamStaff = withAuthAction(
     const access = await getTeamAccess(user.id, data.teamId);
     if (!access.teamExists) return fail("TEAM_NOT_FOUND");
     if (!access.isOwner && access.staff === null) return fail("FORBIDDEN");
-    if (await isTeamArchived(data.teamId)) return fail("TEAM_ARCHIVED");
 
     const [owner] = await db
       .select({

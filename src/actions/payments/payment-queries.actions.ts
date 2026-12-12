@@ -15,6 +15,7 @@ import {
 import { withAuthAction } from "@/lib/action-helpers";
 import { auth } from "@/lib/auth";
 import { toUiPaymentStatus } from "@/lib/payment-status";
+import { canActOnReservation } from "@/lib/reservation-access";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { can, canViewTeam } from "@/lib/team-authz";
 
@@ -101,7 +102,10 @@ export const getTeamPayments = withAuthAction(
   },
 );
 
-export async function getPaymentById(paymentId: number): Promise<
+export async function getPaymentById(
+  paymentId: number,
+  guestAccessToken?: string,
+): Promise<
   | {
       success: true;
       data: {
@@ -123,6 +127,10 @@ export async function getPaymentById(paymentId: number): Promise<
   try {
     const session = await auth.api.getSession({ headers: await headers() });
 
+    if (!session?.user?.id && !guestAccessToken) {
+      return { success: false, error: "UNAUTHORIZED" };
+    }
+
     const [row] = await db
       .select({
         id: payments.id,
@@ -132,6 +140,7 @@ export async function getPaymentById(paymentId: number): Promise<
         currency: payments.currency,
         payerName: user.name,
         payerId: matchReservations.playerId,
+        matchReservationId: payments.matchReservationId,
         teamId: teams.id,
         teamName: teams.name,
         eventTitle: matchSessions.title,
@@ -154,18 +163,25 @@ export async function getPaymentById(paymentId: number): Promise<
       .limit(1);
 
     if (!row) {
-      return { success: false, error: "Pagamento não encontrado" };
+      return { success: false, error: "PAYMENT_NOT_FOUND" };
     }
 
-    // If authenticated: must be the payer or someone who manages team payments
     if (session?.user?.id) {
       const userId = session.user.id;
       const isPayer = row.payerId === userId;
       if (!isPayer && !(await can(userId, row.teamId, "payments.manage"))) {
-        return { success: false, error: "Sem permissão" };
+        if (
+          !guestAccessToken ||
+          !(await canActOnReservation(row.matchReservationId, guestAccessToken))
+        ) {
+          return { success: false, error: "FORBIDDEN" };
+        }
       }
+    } else if (
+      !(await canActOnReservation(row.matchReservationId, guestAccessToken))
+    ) {
+      return { success: false, error: "FORBIDDEN" };
     }
-    // No session = guest user; allow (they were redirected here immediately after paying)
 
     return {
       success: true,
@@ -185,7 +201,7 @@ export async function getPaymentById(paymentId: number): Promise<
     };
   } catch (error) {
     console.error("payments:getPaymentById failed", classifyErrorSafely(error));
-    return { success: false, error: "Erro ao carregar pagamento" };
+    return { success: false, error: "PAYMENT_LOAD_FAILED" };
   }
 }
 
@@ -242,6 +258,6 @@ export async function getMyPaymentForEvent(eventId: number): Promise<
     return { success: true, data: row || null };
   } catch (error) {
     console.error("[getMyPaymentForEvent]", error);
-    return { success: false, error: "Erro ao carregar pagamento" };
+    return { success: false, error: "PAYMENT_LOAD_FAILED" };
   }
 }

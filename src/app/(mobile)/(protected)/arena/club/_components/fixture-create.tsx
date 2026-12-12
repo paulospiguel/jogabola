@@ -114,9 +114,9 @@ export function FixtureCreate() {
   return (
     <section
       aria-labelledby="fixture-create-heading"
-      className="mx-auto max-w-3xl"
+      className="mx-auto w-full min-w-0 max-w-3xl"
     >
-      <div className="mb-4 flex items-center gap-2">
+      <div className="mb-4 flex min-w-0 items-center gap-2">
         <Link
           href={calendarHref}
           aria-label={t("backToCalendar")}
@@ -129,7 +129,7 @@ export function FixtureCreate() {
         </Link>
         <h2
           id="fixture-create-heading"
-          className="text-lg font-extrabold text-arena-text"
+          className="min-w-0 flex-1 break-words text-lg font-extrabold text-arena-text"
         >
           {t("title")}
         </h2>

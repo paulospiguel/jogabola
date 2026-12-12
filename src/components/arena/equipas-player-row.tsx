@@ -63,7 +63,7 @@ export function PlayerRow({
             {player.name}
           </span>
           {isGuest && (
-            <span className="shrink-0 rounded px-1 py-px text-[9px] font-bold tracking-wide text-arena-text-muted uppercase">
+            <span className="shrink-0 rounded px-1 py-px text-[10px] font-bold tracking-wide text-arena-text-muted uppercase">
               {t("roles.guest")}
             </span>
           )}

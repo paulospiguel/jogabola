@@ -8,7 +8,7 @@ import type { UserRole } from "@/actions/onboarding.actions";
 import { Cta } from "@/components/arena/cta";
 import { cn } from "@/lib/utils";
 
-const INTENTION_OPTIONS = [
+const CAPTAIN_INTENTION_OPTIONS = [
   "organize_games",
   "payments",
   "grow_team",
@@ -17,7 +17,14 @@ const INTENTION_OPTIONS = [
   "competitions",
 ] as const;
 
-const CONTEXT_OPTIONS = [
+const ATHLETE_INTENTION_OPTIONS = [
+  "stats",
+  "competitions",
+  "payments",
+  "communication",
+] as const;
+
+const CAPTAIN_CONTEXT_OPTIONS = [
   "new_team",
   "casual",
   "league",
@@ -25,8 +32,10 @@ const CONTEXT_OPTIONS = [
   "manual",
 ] as const;
 
-type IntentionSlug = (typeof INTENTION_OPTIONS)[number];
-type ContextSlug = (typeof CONTEXT_OPTIONS)[number];
+const ATHLETE_CONTEXT_OPTIONS = ["casual", "league", "migrated"] as const;
+
+type IntentionSlug = (typeof CAPTAIN_INTENTION_OPTIONS)[number];
+type ContextSlug = (typeof CAPTAIN_CONTEXT_OPTIONS)[number];
 
 interface SurveyStepProps {
   role: UserRole;
@@ -48,7 +57,7 @@ function TagChip({ label, selected, onClick }: TagChipProps) {
       whileTap={{ scale: 0.97 }}
       transition={{ duration: 0.12, ease: [0.4, 0, 0.2, 1] }}
       className={cn(
-        "rounded-[10px] border px-3 py-2.5 text-left text-[12px] font-semibold leading-snug transition-all duration-200",
+        "min-h-11 cursor-pointer rounded-[10px] border px-3 py-2.5 text-left text-[12px] font-semibold leading-snug transition-all duration-200",
         selected
           ? "border-arena-primary bg-arena-primary/10 text-arena-primary shadow-[0_0_22px_rgba(124,255,79,.10)]"
           : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/40 hover:bg-arena-surface-el",
@@ -64,6 +73,11 @@ export function SurveyStep({ role, onSubmit, onSkip }: SurveyStepProps) {
   const [intentions, setIntentions] = useState<string[]>([]);
   const [context, setContext] = useState<ContextSlug | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const intentionOptions =
+    role === "athlete" ? ATHLETE_INTENTION_OPTIONS : CAPTAIN_INTENTION_OPTIONS;
+  const contextOptions =
+    role === "athlete" ? ATHLETE_CONTEXT_OPTIONS : CAPTAIN_CONTEXT_OPTIONS;
 
   function toggleIntention(slug: IntentionSlug) {
     setIntentions(current => {
@@ -90,9 +104,6 @@ export function SurveyStep({ role, onSubmit, onSkip }: SurveyStepProps) {
     <div className="relative w-full max-w-[480px]" data-role={role}>
       <div className="mb-8 flex items-center justify-between px-1">
         <div>
-          <p className="mb-1.5 text-[10px] font-bold tracking-[0.16em] text-arena-text-muted uppercase">
-            {t("eyebrow")}
-          </p>
           <h1 className="font-sora text-[26px] font-extrabold leading-tight text-arena-text">
             {t("header")}
           </h1>
@@ -119,7 +130,7 @@ export function SurveyStep({ role, onSubmit, onSkip }: SurveyStepProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {INTENTION_OPTIONS.map(slug => (
+            {intentionOptions.map(slug => (
               <TagChip
                 key={slug}
                 label={t(`intentions.${slug}`)}
@@ -136,7 +147,7 @@ export function SurveyStep({ role, onSubmit, onSkip }: SurveyStepProps) {
           </h2>
 
           <div className="grid grid-cols-1 gap-2.5">
-            {CONTEXT_OPTIONS.map(slug => (
+            {contextOptions.map(slug => (
               <TagChip
                 key={slug}
                 label={t(`context.${slug}`)}

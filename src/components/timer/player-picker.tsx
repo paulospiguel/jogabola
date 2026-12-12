@@ -74,13 +74,14 @@ export function PlayerPicker({
   teamColor,
   onSelect,
   onAddPlayer,
-  label = "Jogador",
+  label,
   excludeId,
   draft: controlledDraft,
   onDraftChange,
   onSubmitDraft,
 }: PlayerPickerProps) {
   const t = useTranslations("timer.match.playerPicker");
+  const resolvedLabel = label ?? t("defaultLabel");
   const [internalDraft, setInternalDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const draft = controlledDraft ?? internalDraft;
@@ -111,7 +112,7 @@ export function PlayerPicker({
   return (
     <section className="flex flex-col gap-2">
       <span className="text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
-        {label}
+        {resolvedLabel}
       </span>
 
       {visible.length > 0 && (

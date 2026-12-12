@@ -1,7 +1,7 @@
 "use server";
 
-import { randomUUID, timingSafeEqual } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import {
@@ -17,6 +17,7 @@ import {
   sendAttendanceConfirmed,
   sendGuestRsvpOtp,
 } from "@/lib/email";
+import { resolveAttendanceStatusForCapacity } from "@/lib/event-capacity";
 import {
   emailBelongsToTeamRoster,
   normalizeRosterEmail,
@@ -24,7 +25,7 @@ import {
 import { hasPendingFines } from "@/lib/fines";
 
 function generateOTP() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return randomInt(100000, 1000000).toString();
 }
 
 function formatEventDate(d: Date) {
@@ -53,7 +54,8 @@ async function getEventDetails(eventId: number) {
     date: formatEventDate(event.startsAt),
     time: formatEventTime(event.startsAt),
     location: event.location,
-    capacity: event.capacity ?? 14,
+    capacity:
+      event.capacity != null && event.capacity > 0 ? event.capacity : 14,
     status: event.status,
     rosterOnly: event.rosterOnly,
     rosterPriorityHours: event.rosterPriorityHours ?? 0,
@@ -155,24 +157,70 @@ export async function requestGuestOTP(
       return { success: false, error: "OTP_COOLDOWN" };
     }
 
-    const otp = generateOTP();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    const existingAttempts = existingOtp?.attempts ?? 0;
+    const isExistingUnexpired = Boolean(
+      existingOtp?.expiresAt && existingOtp.expiresAt > now,
+    );
 
-    await db
-      .delete(guestEventOtp)
-      .where(
-        and(
-          eq(guestEventOtp.email, normalizedEmail),
-          eq(guestEventOtp.matchSessionId, eventId),
-        ),
+    if (isExistingUnexpired && existingAttempts >= 5) {
+      return { success: false, error: "OTP_LOCKED" };
+    }
+
+    const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
+    let otp: string;
+
+    if (existingOtp && isExistingUnexpired) {
+      otp = existingOtp.otp;
+      await db
+        .update(guestEventOtp)
+        .set({
+          createdAt: now,
+          expiresAt,
+        })
+        .where(
+          and(
+            eq(guestEventOtp.email, normalizedEmail),
+            eq(guestEventOtp.matchSessionId, eventId),
+          ),
+        );
+    } else if (existingOtp) {
+      otp = generateOTP();
+      const lockoutExpired = Boolean(
+        existingOtp.lockedUntil && existingOtp.lockedUntil <= now,
       );
+      const withinAttemptWindow = Boolean(
+        !lockoutExpired &&
+          existingOtp.createdAt &&
+          existingOtp.createdAt > new Date(now.getTime() - 15 * 60_000),
+      );
+      const preservedAttempts = withinAttemptWindow ? existingAttempts : 0;
 
-    await db.insert(guestEventOtp).values({
-      email: normalizedEmail,
-      matchSessionId: eventId,
-      otp,
-      expiresAt,
-    });
+      await db
+        .update(guestEventOtp)
+        .set({
+          otp,
+          attempts: preservedAttempts,
+          lockedUntil: null,
+          createdAt: now,
+          expiresAt,
+        })
+        .where(
+          and(
+            eq(guestEventOtp.email, normalizedEmail),
+            eq(guestEventOtp.matchSessionId, eventId),
+          ),
+        );
+    } else {
+      otp = generateOTP();
+      await db.insert(guestEventOtp).values({
+        email: normalizedEmail,
+        matchSessionId: eventId,
+        otp,
+        attempts: 0,
+        expiresAt,
+        createdAt: now,
+      });
+    }
 
     if (
       !process.env.RESEND_API_KEY &&
@@ -266,11 +314,16 @@ export async function verifyGuestOTP(
     }
 
     const now = new Date();
-    if (record.lockedUntil && record.lockedUntil > now) {
+    if (
+      (record.lockedUntil && record.lockedUntil > now) ||
+      record.attempts >= 5
+    ) {
       return { success: false, error: "OTP_LOCKED" };
     }
     if (record.expiresAt <= now) {
-      await db.delete(guestEventOtp).where(eq(guestEventOtp.id, record.id));
+      if (record.attempts === 0) {
+        await db.delete(guestEventOtp).where(eq(guestEventOtp.id, record.id));
+      }
       return { success: false, error: "Código inválido ou expirado" };
     }
 
@@ -280,13 +333,12 @@ export async function verifyGuestOTP(
       provided.length === expected.length &&
       timingSafeEqual(provided, expected);
     if (!matches) {
-      const attempts = record.attempts + 1;
+      const lockUntilIso = new Date(now.getTime() + 15 * 60_000).toISOString();
       await db
         .update(guestEventOtp)
         .set({
-          attempts,
-          lockedUntil:
-            attempts >= 5 ? new Date(now.getTime() + 15 * 60_000) : null,
+          attempts: sql`${guestEventOtp.attempts} + 1`,
+          lockedUntil: sql`CASE WHEN ${guestEventOtp.attempts} + 1 >= 5 THEN CAST(${lockUntilIso} AS timestamp) ELSE ${guestEventOtp.lockedUntil} END`,
         })
         .where(eq(guestEventOtp.id, record.id));
       return { success: false, error: "Código inválido ou expirado" };
@@ -295,44 +347,62 @@ export async function verifyGuestOTP(
     // Ensure we have a user (Ghost or real)
     const targetUser = await ensureUser(normalizedEmail, name);
 
-    const [_inserted] = await db
-      .insert(attendance)
-      .values({
-        matchSessionId: eventId,
-        playerId: targetUser.id,
-        guestName: name,
-        guestEmail: normalizedEmail,
-        status: "confirmed",
-      })
-      .onConflictDoUpdate({
-        target: [attendance.matchSessionId, attendance.playerId],
-        set: {
+    const guestAccessToken = randomUUID();
+    const { assignedStatus, reservation } = await db.transaction(async tx => {
+      const assignedStatus = await resolveAttendanceStatusForCapacity(
+        tx,
+        eventId,
+        targetUser.id,
+        event.capacity,
+      );
+
+      await tx
+        .insert(attendance)
+        .values({
+          matchSessionId: eventId,
+          playerId: targetUser.id,
           guestName: name,
           guestEmail: normalizedEmail,
-          status: "confirmed",
+          status: assignedStatus,
+        })
+        .onConflictDoUpdate({
+          target: [attendance.matchSessionId, attendance.playerId],
+          set: {
+            guestName: name,
+            guestEmail: normalizedEmail,
+            status: assignedStatus,
+            updatedAt: new Date(),
+          },
+        })
+        .returning({ id: attendance.id });
+
+      // 2. Upsert match_reservation (required for payments)
+      const [reservation] = await tx
+        .insert(matchReservations)
+        .values({
+          matchSessionId: eventId,
+          playerId: targetUser.id,
+          guestAccessToken,
+          status: "reserved_unpaid",
           updatedAt: new Date(),
-        },
-      })
-      .returning({ id: attendance.id });
+        })
+        .onConflictDoUpdate({
+          target: [
+            matchReservations.matchSessionId,
+            matchReservations.playerId,
+          ],
+          set: {
+            guestAccessToken,
+            status: "reserved_unpaid",
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
 
-    // 2. Upsert match_reservation (required for payments)
-    const guestAccessToken = randomUUID();
-    const [reservation] = await db
-      .insert(matchReservations)
-      .values({
-        matchSessionId: eventId,
-        playerId: targetUser.id,
-        guestAccessToken,
-        status: "reserved_unpaid",
-        updatedAt: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: [matchReservations.matchSessionId, matchReservations.playerId],
-        set: { guestAccessToken, updatedAt: new Date() },
-      })
-      .returning();
+      await tx.delete(guestEventOtp).where(eq(guestEventOtp.id, record.id));
 
-    await db.delete(guestEventOtp).where(eq(guestEventOtp.id, record.id));
+      return { assignedStatus, reservation };
+    });
 
     await trackServerEvent(targetUser.id, "guest_rsvp_completed", {
       event_id: eventId,
@@ -371,6 +441,7 @@ export async function verifyGuestOTP(
       success: true,
       reservationId: reservation.id,
       guestAccessToken,
+      status: assignedStatus,
       guestData: {
         id: targetUser.id,
         email: normalizedEmail,

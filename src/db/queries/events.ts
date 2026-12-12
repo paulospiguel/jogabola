@@ -41,12 +41,3 @@ export async function queryEventByIdOrSlug(idOrSlug: number | string) {
     .limit(1);
   return event ?? null;
 }
-
-export async function old_queryEventById(id: number) {
-  const [event] = await db
-    .select()
-    .from(matchSessions)
-    .where(eq(matchSessions.id, id))
-    .limit(1);
-  return event ?? null;
-}

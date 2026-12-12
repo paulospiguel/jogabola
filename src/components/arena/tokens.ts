@@ -6,7 +6,7 @@ export const C = {
   border: "#263244",
   text: "#F5F7FA",
   textSec: "#A7B0BE",
-  textMuted: "#6B7280",
+  textMuted: "#8B94A5",
   primary: "#7CFF4F",
   success: "#22C55E",
   warning: "#F59E0B",

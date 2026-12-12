@@ -1,10 +1,10 @@
 "use client";
 
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { format, type Locale, startOfDay } from "date-fns";
 import { enUS, es, fr, pt } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
@@ -113,7 +113,7 @@ function DrumPicker({
 
   return (
     <div className="flex flex-col items-center gap-1 flex-1">
-      <p className="text-[9px] font-bold text-arena-text-muted uppercase tracking-widest pb-0.5">
+      <p className="text-[10px] font-bold text-arena-text-muted uppercase tracking-widest pb-0.5">
         {label}
       </p>
 
@@ -170,12 +170,13 @@ type EventDatePickerProps = {
 export function EventDatePicker({
   value,
   onChange,
-  placeholder = "Selecionar data & hora",
+  placeholder,
   className,
   id,
 }: EventDatePickerProps) {
   const locale = useLocale();
   const tCommon = useTranslations("common");
+  const resolvedPlaceholder = placeholder ?? tCommon("selectDateTime");
   const dateFnsLocale = LOCALE_MAP[locale] ?? pt;
   const [open, setOpen] = React.useState(false);
   const [tempValue, setTempValue] = React.useState<Date | null>(value ?? null);
@@ -240,7 +241,7 @@ export function EventDatePicker({
         )}
       >
         <CalendarIcon className="size-4 shrink-0 text-arena-text-muted" />
-        <span>{displayLabel ?? placeholder}</span>
+        <span>{displayLabel ?? resolvedPlaceholder}</span>
       </button>
 
       {/* Modal centrado no ecrã via Dialog do Radix */}
@@ -264,7 +265,7 @@ export function EventDatePicker({
             )}
           >
             <DialogPrimitive.Title className="sr-only">
-              Selecionar data e hora
+              {tCommon("selectDateTime")}
             </DialogPrimitive.Title>
 
             {/* Calendário */}
@@ -307,8 +308,8 @@ export function EventDatePicker({
             {/* Seletor de hora — dois drums */}
             <div className="border-t border-arena-border/20 px-4 pt-3 pb-2">
               <div className="flex items-center justify-between mb-2.5">
-                <p className="text-[9px] font-bold text-arena-text-muted uppercase tracking-widest">
-                  Hora
+                <p className="text-[10px] font-bold text-arena-text-muted uppercase tracking-widest">
+                  {tCommon("hour")}
                 </p>
                 <span className="text-[13px] font-black text-arena-primary tabular-nums">
                   {selectedHour}:{selectedMinute}
@@ -320,7 +321,7 @@ export function EventDatePicker({
                   items={HOURS}
                   value={selectedHour}
                   onChange={handleHourChange}
-                  label="Horas"
+                  label={tCommon("hours")}
                 />
                 <div className="flex items-center pb-1">
                   <span className="text-xl font-black text-arena-text-muted select-none">
@@ -331,7 +332,7 @@ export function EventDatePicker({
                   items={MINUTES}
                   value={selectedMinute}
                   onChange={handleMinuteChange}
-                  label="Min"
+                  label={tCommon("minutesShort")}
                 />
               </div>
             </div>

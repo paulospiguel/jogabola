@@ -63,10 +63,11 @@ export function EquipasResultPhase({
           </div>
           <button
             type="button"
+            aria-label={t("result.backToSetup")}
             onClick={onBack}
             className="flex size-9 items-center justify-center rounded-[11px] border border-arena-border bg-arena-surface text-arena-text-sec active:scale-[0.97]"
           >
-            <ArrowLeft size={15} strokeWidth={2} />
+            <ArrowLeft aria-hidden="true" size={15} strokeWidth={2} />
           </button>
         </div>
 
@@ -106,10 +107,16 @@ export function EquipasResultPhase({
             </div>
             <button
               type="button"
+              aria-label={t("result.exitSwapMode")}
               onClick={onToggleSwapMode}
               className="flex items-center"
             >
-              <X size={14} className="text-arena-info" strokeWidth={2} />
+              <X
+                aria-hidden="true"
+                size={14}
+                className="text-arena-info"
+                strokeWidth={2}
+              />
             </button>
           </div>
         )}
@@ -138,13 +145,12 @@ export function EquipasResultPhase({
                     {team.name}
                   </div>
                   <div className="text-[10px] text-arena-text-muted">
-                    {team.players.length} jogador
-                    {team.players.length !== 1 ? "es" : ""}
+                    {t("result.playerCount", { count: team.players.length })}
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[9px] font-bold uppercase tracking-[0.6px] text-arena-text-muted">
+                <div className="text-[10px] font-bold uppercase tracking-[0.6px] text-arena-text-muted">
                   {t("result.avgRating")}
                 </div>
                 <div

@@ -124,7 +124,7 @@ export function RankingsClient() {
                         >
                           <span
                             className={cn(
-                              "text-[8px] font-extrabold",
+                              "text-[10px] font-extrabold",
                               row.own
                                 ? "text-arena-primary"
                                 : "text-arena-text-muted",
@@ -144,7 +144,7 @@ export function RankingsClient() {
                           {row.name}
                         </span>
                         {row.own && (
-                          <span className="shrink-0 rounded-[3px] bg-arena-primary/20 px-1 py-px text-[9px] font-extrabold text-arena-primary">
+                          <span className="shrink-0 rounded-[3px] bg-arena-primary/20 px-1.5 py-0.5 text-[10px] font-extrabold text-arena-primary">
                             {t("table.myTeamBadge")}
                           </span>
                         )}
@@ -210,7 +210,7 @@ export function RankingsClient() {
                       <div className="font-sora text-[18px] font-extrabold text-arena-text">
                         {p.goals}
                       </div>
-                      <div className="text-[9px] text-arena-text-muted">
+                      <div className="text-[10px] text-arena-text-muted">
                         {t("stats.goals")}
                       </div>
                     </div>
@@ -258,7 +258,7 @@ export function RankingsClient() {
                       <div className="jb-stat-value text-[20px] text-arena-primary">
                         {p.assists}
                       </div>
-                      <div className="text-[9px] font-bold uppercase text-arena-text-muted">
+                      <div className="text-[10px] font-bold uppercase text-arena-text-muted">
                         {t("stats.assists")}
                       </div>
                     </div>

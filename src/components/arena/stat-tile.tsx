@@ -114,8 +114,9 @@ export function ArenaStatTile({
         </div>
         {sublabel && (
           <div
+            title={sublabel}
             className={cn(
-              "mt-0.5 max-w-full truncate text-[10px] font-medium",
+              "mt-0.5 max-w-full whitespace-normal text-[10px] leading-tight font-medium",
               highlighted ? "text-arena-bg/70" : "text-arena-text-muted/80",
             )}
           >
@@ -153,16 +154,6 @@ export function ArenaStatTile({
         ) : (
           <span />
         )}
-        {sublabel && (
-          <span
-            className={cn(
-              "truncate text-[10px] font-bold uppercase tracking-wider",
-              highlighted ? "text-arena-bg/75" : "text-arena-text-muted",
-            )}
-          >
-            {sublabel}
-          </span>
-        )}
       </div>
 
       <div className="mt-3 min-w-0">
@@ -182,6 +173,17 @@ export function ArenaStatTile({
         >
           {label}
         </div>
+        {sublabel && (
+          <div
+            title={sublabel}
+            className={cn(
+              "mt-0.5 whitespace-normal text-[10px] leading-tight font-semibold tracking-wide uppercase",
+              highlighted ? "text-arena-bg/75" : "text-arena-text-muted",
+            )}
+          >
+            {sublabel}
+          </div>
+        )}
       </div>
     </div>
   );

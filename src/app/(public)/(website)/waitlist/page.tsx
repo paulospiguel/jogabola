@@ -7,7 +7,6 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import { joinWaitlist } from "@/actions/waitlist.actions";
-import { Logo } from "@/components/logo";
 import { signOut, useSession } from "@/lib/auth-client";
 import { useAnalytics, useAnalyticsConsent } from "@/providers/analytics";
 
@@ -66,12 +65,7 @@ function WaitlistContent() {
         <div className="absolute top-1/2 left-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7CFF4F]/5 blur-[80px]" />
       </div>
 
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        {/* Logo */}
-        <div className="mb-10">
-          <Logo variant="white" size="small" href="/" />
-        </div>
-
+      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 pt-28 pb-16">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -98,12 +92,12 @@ function WaitlistContent() {
                 <h2 className="mb-2 text-xl font-bold text-white">
                   {tWaitlist("successTitle")}
                 </h2>
-                <p className="text-sm text-white/50">
+                <p className="text-sm text-arena-text-sec">
                   {tWaitlist("successDescription")}
                 </p>
                 <Link
                   href="/"
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 transition-colors"
+                  className="mt-6 inline-flex items-center gap-1.5 text-sm text-arena-text-sec hover:text-white transition-colors"
                 >
                   {tWaitlist("backToHome")}
                 </Link>
@@ -117,30 +111,38 @@ function WaitlistContent() {
                 <h1 className="mb-2 text-2xl font-bold tracking-tight text-white">
                   {tWaitlist("arena")}
                 </h1>
-                <p className="mb-6 text-sm leading-relaxed text-white/45">
+                <p className="mb-6 text-sm leading-relaxed text-arena-text-sec">
                   {tWaitlist("description")}
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-3">
                   <div>
+                    <label htmlFor="waitlist-name" className="sr-only">
+                      {tWaitlist("namePlaceholder")}
+                    </label>
                     <input
+                      id="waitlist-name"
                       type="text"
                       placeholder={tWaitlist("namePlaceholder")}
                       value={name}
                       onChange={e => setName(e.target.value)}
                       required
                       minLength={2}
-                      className="h-11 w-full rounded-xl border border-white/15 bg-white/8 px-4 text-sm text-white placeholder-white/30 outline-none transition-all focus:border-white/35 focus:bg-white/12"
+                      className="h-11 w-full rounded-xl border border-white/15 bg-white/8 px-4 text-sm text-white placeholder:text-arena-text-muted outline-none transition-all focus:border-white/35 focus:bg-white/12"
                     />
                   </div>
                   <div>
+                    <label htmlFor="waitlist-email" className="sr-only">
+                      {tWaitlist("emailPlaceholder")}
+                    </label>
                     <input
+                      id="waitlist-email"
                       type="email"
                       placeholder={tWaitlist("emailPlaceholder")}
                       value={email}
                       onChange={e => setEmail(e.target.value)}
                       required
-                      className="h-11 w-full rounded-xl border border-white/15 bg-white/8 px-4 text-sm text-white placeholder-white/30 outline-none transition-all focus:border-white/35 focus:bg-white/12"
+                      className="h-11 w-full rounded-xl border border-white/15 bg-white/8 px-4 text-sm text-white placeholder:text-arena-text-muted outline-none transition-all focus:border-white/35 focus:bg-white/12"
                     />
                   </div>
 
@@ -173,12 +175,12 @@ function WaitlistContent() {
                   </button>
                 </form>
 
-                <p className="mt-4 text-center text-xs text-white/25">
+                <p className="mt-4 text-center text-xs text-arena-text-muted">
                   {session ? (
                     <>
                       {tWaitlist.rich("sessionActive", {
                         email: _chunks => (
-                          <span className="text-white/45 font-semibold">
+                          <span className="text-arena-text-sec font-semibold">
                             {session.user.email}
                           </span>
                         ),
@@ -196,7 +198,7 @@ function WaitlistContent() {
                       {tWaitlist("alreadyHaveAccess")}{" "}
                       <Link
                         href="/auth"
-                        className="text-white/40 underline underline-offset-2 hover:text-white/70 transition-colors"
+                        className="text-arena-text-sec underline underline-offset-2 hover:text-white transition-colors"
                       >
                         {tWaitlist("signIn")}
                       </Link>

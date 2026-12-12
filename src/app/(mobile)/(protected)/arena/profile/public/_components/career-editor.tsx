@@ -3,7 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import {
   addCareerEntry,
   removeCareerEntry,
@@ -24,6 +24,7 @@ interface Props {
 
 export function CareerEditor({ entries }: Props) {
   const t = useTranslations("playerProfile");
+  const id = useId();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -97,19 +98,25 @@ export function CareerEditor({ entries }: Props) {
       ) : null}
 
       <form onSubmit={submit} className="grid grid-cols-2 gap-3">
-        <label className="col-span-2 flex flex-col gap-1.5">
-          <span className="jb-kicker">{t("career.team")}</span>
+        <div className="col-span-2 flex flex-col gap-1.5">
+          <label htmlFor={`${id}-teamName`} className="jb-kicker mb-0!">
+            {t("career.team")}
+          </label>
           <input
+            id={`${id}-teamName`}
             name="teamName"
             className={inputClass}
             minLength={2}
             maxLength={60}
             required
           />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="jb-kicker">{t("career.start")}</span>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-startYear`} className="jb-kicker mb-0!">
+            {t("career.start")}
+          </label>
           <input
+            id={`${id}-startYear`}
             name="startYear"
             type="number"
             inputMode="numeric"
@@ -118,10 +125,13 @@ export function CareerEditor({ entries }: Props) {
             max={currentYear}
             required
           />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="jb-kicker">{t("career.end")}</span>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-endYear`} className="jb-kicker mb-0!">
+            {t("career.end")}
+          </label>
           <input
+            id={`${id}-endYear`}
             name="endYear"
             type="number"
             inputMode="numeric"
@@ -129,7 +139,7 @@ export function CareerEditor({ entries }: Props) {
             min={CAREER_MIN_YEAR}
             max={currentYear}
           />
-        </label>
+        </div>
         <button
           type="submit"
           disabled={isPending}
