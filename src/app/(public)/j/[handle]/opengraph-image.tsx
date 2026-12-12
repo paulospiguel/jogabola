@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { getPublicPlayerProfile } from "@/db/queries/player-profile";
 import { cardAccent } from "./_utils/card-accent";
 
+/** Reads the live profile from the DB: render per request, never at build time. */
+export const dynamic = "force-dynamic";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "JogaBola";
