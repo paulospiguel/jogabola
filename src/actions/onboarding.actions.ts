@@ -8,6 +8,7 @@ import { getAuthUser } from "@/lib/action-helpers";
 export type UserRole = "captain" | "athlete";
 
 export type OnboardingSurveyData = {
+  role?: UserRole;
   intentions: string[];
   context: string;
 };
@@ -28,9 +29,12 @@ export async function saveSurvey(data: OnboardingSurveyData) {
   const authUser = await getAuthUser();
   if (!authUser) return { success: false, error: "UNAUTHORIZED" };
 
+  const resolvedRole: UserRole =
+    data.role === "athlete" ? "athlete" : "captain";
+
   const surveyData = {
     survey_v1: {
-      role: "captain" satisfies UserRole,
+      role: resolvedRole,
       intentions: data.intentions.slice(0, 3),
       context: data.context,
       completedAt: new Date().toISOString(),
@@ -41,7 +45,7 @@ export async function saveSurvey(data: OnboardingSurveyData) {
     .insert(profile)
     .values({
       userId: authUser.id,
-      role: "captain",
+      role: resolvedRole,
       name: authUser.name,
       completed: false,
       customFields: surveyData,
@@ -49,6 +53,7 @@ export async function saveSurvey(data: OnboardingSurveyData) {
     .onConflictDoUpdate({
       target: profile.userId,
       set: {
+        role: resolvedRole,
         customFields: sql`coalesce(${profile.customFields}, '{}'::jsonb) || ${JSON.stringify(surveyData)}::jsonb`,
       },
     });

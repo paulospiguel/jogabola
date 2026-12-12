@@ -103,7 +103,7 @@ export function CalendarMonthView({
                     );
                   })}
                   {overflow > 0 && (
-                    <span className="text-[9px] font-bold text-arena-text-muted">
+                    <span className="text-[10px] font-bold text-arena-text-muted">
                       +{overflow}
                     </span>
                   )}

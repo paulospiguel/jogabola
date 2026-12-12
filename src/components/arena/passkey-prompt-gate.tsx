@@ -92,7 +92,7 @@ export function PasskeyPromptGate({
     return () => clearTimeout(timer);
   }, [mounted, hasPasskey, userId]);
 
-  if (!mounted) return null;
+  if (!mounted || !isOpen) return null;
 
   async function handleRegister() {
     setStatus("adding");
@@ -126,7 +126,7 @@ export function PasskeyPromptGate({
         if (!open) handleSkip();
       }}
     >
-      <DialogContent className="border-arena-border bg-[#0B0F14]/98 max-w-[360px] p-6 sm:rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.8),0_0_20px_rgba(124,255,79,0.08)] outline-none overflow-hidden [&>button]:absolute [&>button]:right-5 [&>button]:top-5 [&>button]:bg-[#151C26]/80 [&>button]:border [&>button]:border-arena-border [&>button]:rounded-xl [&>button]:p-1.5 [&>button]:text-arena-text-sec [&>button]:hover:text-arena-text [&>button]:hover:bg-[#1B2430] [&>button]:transition-all [&>button]:opacity-100">
+      <DialogContent className="border-arena-border bg-[#0B0F14]/98 max-w-[360px] p-6 sm:rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.8),0_0_20px_rgba(124,255,79,0.08)] outline-none overflow-hidden [&>button]:absolute [&>button]:right-3 [&>button]:top-3 [&>button]:flex [&>button]:min-h-11 [&>button]:min-w-11 [&>button]:items-center [&>button]:justify-center [&>button]:bg-[#151C26]/80 [&>button]:border [&>button]:border-arena-border [&>button]:rounded-xl [&>button]:p-1.5 [&>button]:text-arena-text-sec [&>button]:hover:text-arena-text [&>button]:hover:bg-[#1B2430] [&>button]:transition-all [&>button]:opacity-100">
         <DialogHeader className="flex flex-col items-center">
           <div className="flex h-20 w-20 items-center justify-center rounded-[20px] border border-arena-primary/20 bg-arena-primary/5 text-arena-primary mb-5 relative shadow-[inset_0_0_12px_rgba(124,255,79,0.15)]">
             <Fingerprint
@@ -209,7 +209,8 @@ export function PasskeyPromptGate({
           </Button>
 
           <button
-            className="w-full text-center mt-5 text-arena-text-sec hover:text-arena-text text-sm font-semibold transition-colors cursor-pointer outline-none bg-transparent border-none py-1 press btn-press"
+            type="button"
+            className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center border-none bg-transparent py-1 text-center text-sm font-semibold text-arena-text-sec transition-colors hover:text-arena-text focus-visible:outline-2 focus-visible:outline-arena-primary press btn-press"
             disabled={status === "adding" || status === "success"}
             onClick={handleSkip}
           >
@@ -217,7 +218,8 @@ export function PasskeyPromptGate({
           </button>
 
           <button
-            className="w-full text-center mt-1 text-arena-text-muted hover:text-arena-text-sec text-xs font-medium transition-colors cursor-pointer outline-none bg-transparent border-none py-1 press btn-press"
+            type="button"
+            className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-center border-none bg-transparent py-1 text-center text-xs font-medium text-arena-text-muted transition-colors hover:text-arena-text-sec focus-visible:outline-2 focus-visible:outline-arena-primary press btn-press"
             disabled={status === "adding" || status === "success"}
             onClick={handleRefuseForever}
           >

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon } from "@animateicons/react/lucide";
+import { Check } from "lucide-react";
 import type { useTranslations } from "next-intl";
 import { JbBadge } from "@/components/arena/badge";
 import { EventNoticeWall } from "@/components/arena/event-notice-wall";
@@ -16,6 +16,8 @@ interface AthleteEventListTabProps {
   eventId: number;
   userId: string;
   confirmed: Participant[];
+  confirmedCount?: number;
+  isRosterHidden?: boolean;
   reserves: Participant[];
   pending: Participant[];
   priceCents: number;
@@ -27,12 +29,18 @@ export function AthleteEventListTab({
   eventId,
   userId,
   confirmed,
+  confirmedCount,
+  isRosterHidden = false,
   reserves,
   pending,
   priceCents,
   isLoading,
   t,
 }: AthleteEventListTabProps) {
+  const displayConfirmedCount = isRosterHidden
+    ? (confirmedCount ?? confirmed.length)
+    : confirmed.length;
+
   return (
     <div className="px-4 py-4">
       <EventNoticeWall eventId={eventId} isManager={false} />
@@ -47,11 +55,15 @@ export function AthleteEventListTab({
               {t("confirmed")}
             </span>
             <span className="text-[11px] font-bold text-arena-success">
-              {confirmed.length}
+              {displayConfirmedCount}
             </span>
           </div>
           <div className="mb-4 flex flex-col">
-            {confirmed.length === 0 ? (
+            {isRosterHidden && displayConfirmedCount > 0 ? (
+              <div className="rounded-[14px] border border-arena-border bg-arena-surface px-4 py-5 text-center text-[13px] text-arena-text-sec">
+                {t("confirmedSummaryPrivate", { count: displayConfirmedCount })}
+              </div>
+            ) : displayConfirmedCount === 0 ? (
               <div className="rounded-[14px] border border-arena-border bg-arena-surface px-4 py-5 text-center text-[13px] text-arena-text-muted">
                 {t("noOneConfirmed")}
               </div>
@@ -66,7 +78,7 @@ export function AthleteEventListTab({
                   showPayment={priceCents > 0}
                   trailing={
                     <span className="text-arena-success">
-                      <CheckIcon size={15} color="currentColor" />
+                      <Check size={15} strokeWidth={2} aria-hidden="true" />
                     </span>
                   }
                 />

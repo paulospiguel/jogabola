@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { onColor } from "./team-color";
 import type { Team } from "./types";
 
@@ -77,13 +78,17 @@ export function Scoreboard({
   period: number;
   periods: number;
 }) {
+  const t = useTranslations("timer.match.scoreboard");
+
   return (
     <div className="flex items-center rounded-[18px] border border-arena-border bg-arena-surface px-4 py-3">
       <TeamSide team={teamA} value={scoreA} align="left" />
       <div className="flex flex-col items-center px-2">
-        <span className="text-base font-bold text-arena-text-muted">vs</span>
+        <span className="text-base font-bold text-arena-text-muted">
+          {t("vs")}
+        </span>
         <span className="mt-1 rounded-full bg-arena-surface-el px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-text-sec">
-          {periods > 1 ? `Parte ${period}/${periods}` : "Único"}
+          {periods > 1 ? t("period", { period, periods }) : t("single")}
         </span>
       </div>
       <TeamSide team={teamB} value={scoreB} align="right" />

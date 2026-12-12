@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Bolt, ChevronRight, Edit3, Lock, LogOut } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   AlertDialog,
@@ -104,9 +105,9 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
           <ChevronRight size={16} className="text-arena-text-muted" />
         </button>
 
-        <button
-          type="button"
-          className="w-full flex items-center justify-between p-3.5 text-left transition-colors active:bg-arena-surface-el/40"
+        <Link
+          href="/pricing"
+          className="press w-full flex items-center justify-between p-3.5 text-left transition-colors active:bg-arena-surface-el/40 no-underline"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#00f0ff]/10 flex items-center justify-center text-[#00f0ff] border border-[#00f0ff]/20">
@@ -117,7 +118,7 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
                 <span className="font-bold text-sm text-arena-text block">
                   {t("menu.proPlan")}
                 </span>
-                <span className="text-[8px] uppercase tracking-wider font-extrabold px-1 py-0.25 bg-[#00f0ff]/20 text-[#00f0ff] rounded border border-[#00f0ff]/30 leading-none">
+                <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 bg-[#00f0ff]/20 text-[#00f0ff] rounded border border-[#00f0ff]/30 leading-none">
                   PRO
                 </span>
               </div>
@@ -127,7 +128,7 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
             </div>
           </div>
           <ChevronRight size={16} className="text-arena-text-muted" />
-        </button>
+        </Link>
       </div>
 
       <AlertDialog>

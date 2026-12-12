@@ -109,6 +109,7 @@ export function ParticipantRow({
 }: ParticipantRowProps) {
   const t = useTranslations("arenaEventDetail");
   const tSquad = useTranslations("arenaSquad");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
@@ -189,8 +190,12 @@ export function ParticipantRow({
   const managerActions = isManager ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={loading}>
-        <button className="flex h-8 w-8 items-center justify-center rounded-full text-arena-text-muted transition-colors hover:bg-arena-surface-el focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-arena-primary/50 active:scale-95">
-          <MoreVertical size={16} />
+        <button
+          type="button"
+          aria-label={tCommon("actions")}
+          className="-mr-1.5 flex h-11 w-11 items-center justify-center rounded-full text-arena-text-muted transition-colors hover:bg-arena-surface-el focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-arena-primary/50 active:scale-95"
+        >
+          <MoreVertical size={16} aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

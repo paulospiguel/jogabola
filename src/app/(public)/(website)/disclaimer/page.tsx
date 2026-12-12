@@ -3,9 +3,12 @@
 import { motion } from "framer-motion";
 import { ArrowLeft, Info } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 export default function DisclaimerPage() {
+  const t = useTranslations("disclaimerPage");
+
   return (
     <main className="min-h-screen bg-slate-950 pt-32 pb-20">
       <div className="container mx-auto max-w-4xl px-4 md:px-6">
@@ -22,7 +25,7 @@ export default function DisclaimerPage() {
           >
             <Link href="/" className="flex items-center gap-2">
               <ArrowLeft className="h-4 w-4" />
-              Voltar ao Início
+              {t("backToHome")}
             </Link>
           </Button>
 
@@ -30,11 +33,9 @@ export default function DisclaimerPage() {
             <Info className="h-6 w-6" />
           </div>
           <h1 className="text-4xl font-extrabold text-white md:text-5xl lg:text-6xl mb-6">
-            Aviso Legal
+            {t("title")}
           </h1>
-          <p className="text-lg text-gray-400">
-            Isenção de responsabilidade e avisos importantes.
-          </p>
+          <p className="text-lg text-gray-400">{t("subtitle")}</p>
         </motion.div>
 
         <motion.div
@@ -45,38 +46,23 @@ export default function DisclaimerPage() {
         >
           <section className="rounded-3xl border border-white/5 bg-white/5 p-8 backdrop-blur-md">
             <h2 className="text-2xl font-bold text-white mb-4">
-              1. Informações Gerais
+              {t("sections.general.title")}
             </h2>
-            <p>
-              As informações contidas neste serviço são apenas para fins
-              informativos gerais. O JogaBola não assume qualquer
-              responsabilidade por erros ou omissões no conteúdo do serviço.
-            </p>
+            <p>{t("sections.general.body")}</p>
           </section>
 
           <section className="p-4">
             <h2 className="text-2xl font-bold text-white mb-4">
-              2. Riscos da Atividade Física
+              {t("sections.physicalActivity.title")}
             </h2>
-            <p>
-              A prática de desporto envolve riscos inerentes de lesões físicas.
-              Os utilizadores participam em eventos organizados através do
-              JogaBola por sua conta e risco. Recomendamos vivamente a consulta
-              de um profissional de saúde antes de iniciar qualquer atividade
-              física intensa.
-            </p>
+            <p>{t("sections.physicalActivity.body")}</p>
           </section>
 
           <section className="p-4">
             <h2 className="text-2xl font-bold text-white mb-4">
-              3. Links Externos
+              {t("sections.externalLinks.title")}
             </h2>
-            <p>
-              O nosso serviço pode conter links para sites externos que não são
-              fornecidos ou mantidos pelo JogaBola. Não garantimos a precisão,
-              relevância ou integridade de qualquer informação nestes sites
-              externos.
-            </p>
+            <p>{t("sections.externalLinks.body")}</p>
           </section>
         </motion.div>
       </div>

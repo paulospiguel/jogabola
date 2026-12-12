@@ -491,7 +491,6 @@ export const getTeamSquad = withAuthAction(
           ).catch(() => [])
         : Promise.resolve([]),
     ]);
-    const teamOwnerId = teamRows[0]?.ownerId ?? null;
     const ratingMap = new Map(ratingRows.map(r => [r.userId, r]));
     const profileDetailsMap = new Map(
       profileRows.map(r => [

@@ -74,6 +74,13 @@ export function useAthleteEventDetail({
       const filteredConfirmed = current.confirmed.filter(p => p.id !== userId);
       const filteredReserves = current.reserves.filter(p => p.id !== userId);
       const filteredPending = current.pending.filter(p => p.id !== userId);
+      if (status === ATTENDANCE_STATUS.RESERVE) {
+        return {
+          confirmed: filteredConfirmed,
+          reserves: [participant, ...filteredReserves],
+          pending: filteredPending,
+        };
+      }
       return {
         confirmed: [participant, ...filteredConfirmed],
         reserves: filteredReserves,
@@ -96,7 +103,7 @@ export function useAthleteEventDetail({
     setActionLoading(true);
     const res = await confirmUserAttendance(eventId);
     if (res.success) {
-      handleAttendanceSuccess(ATTENDANCE_STATUS.CONFIRMED);
+      handleAttendanceSuccess(res.status ?? ATTENDANCE_STATUS.CONFIRMED);
     } else if (res.error === "EVENT_ROSTER_ONLY") {
       setActionError(t("rosterOnlyError"));
     } else {

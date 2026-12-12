@@ -29,19 +29,30 @@ const PT_MONTHS = [
   "dez",
 ] as const;
 
-export function formatMatchDate(createdAt: number, now = Date.now()): string {
+export function formatMatchDate(
+  createdAt: number,
+  now = Date.now(),
+  options?: { today?: string; yesterday?: string; locale?: string },
+): string {
   const createdDate = new Date(createdAt);
   const today = new Date(now);
   const time = `${String(createdDate.getHours()).padStart(2, "0")}:${String(createdDate.getMinutes()).padStart(2, "0")}`;
 
   if (createdDate.toDateString() === today.toDateString()) {
-    return `hoje · ${time}`;
+    return `${options?.today ?? "hoje"} · ${time}`;
   }
 
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
   if (createdDate.toDateString() === yesterday.toDateString()) {
-    return `ontem · ${time}`;
+    return `${options?.yesterday ?? "ontem"} · ${time}`;
+  }
+
+  if (options?.locale) {
+    return new Intl.DateTimeFormat(options.locale, {
+      day: "numeric",
+      month: "short",
+    }).format(createdDate);
   }
 
   return `${createdDate.getDate()} ${PT_MONTHS[createdDate.getMonth()]}`;

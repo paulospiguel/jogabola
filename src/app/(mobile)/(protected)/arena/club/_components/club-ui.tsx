@@ -10,7 +10,7 @@ import { isNotFoundCode } from "../_utils/club-action-error";
 
 /** Static input styling shared by the club forms (Arena input spec). */
 export const CLUB_INPUT_CLASS =
-  "h-11 w-full rounded-[10px] border border-arena-border bg-arena-surface-el px-3 text-sm font-semibold text-arena-text outline-none transition-colors placeholder:text-arena-text-muted focus-visible:border-arena-primary focus-visible:ring-2 focus-visible:ring-arena-primary/25 aria-[invalid=true]:border-arena-danger md:h-10 [color-scheme:dark]";
+  "h-11 w-full min-w-0 max-w-full rounded-[10px] border border-arena-border bg-arena-surface-el px-3 text-sm font-semibold text-arena-text outline-none transition-colors placeholder:text-arena-text-muted focus-visible:border-arena-primary focus-visible:ring-2 focus-visible:ring-arena-primary/25 aria-[invalid=true]:border-arena-danger md:h-10 [color-scheme:dark]";
 
 export const CLUB_LINK_BUTTON_CLASS =
   "btn-press inline-flex items-center justify-center gap-2 font-bold transition-transform duration-100 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary";
@@ -47,14 +47,14 @@ export function ClubField({
 }: ClubFieldProps) {
   const t = useTranslations("arenaClubCalendar.form");
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex w-full min-w-0 max-w-full flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="flex items-center gap-1.5 px-0.5 text-xs font-bold text-arena-text-sec"
+        className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-0.5 text-xs font-bold text-arena-text-sec"
       >
-        {label}
+        <span className="min-w-0 break-words">{label}</span>
         {optional && (
-          <span className="ml-1 text-[10px] font-semibold text-arena-text-muted">
+          <span className="ml-0.5 shrink-0 text-[10px] font-semibold text-arena-text-muted">
             {t("optional")}
           </span>
         )}
@@ -64,15 +64,20 @@ export function ClubField({
         <p
           id={`${id}-error`}
           role="alert"
-          className="flex items-center gap-1 px-0.5 text-[11px] font-semibold text-arena-danger"
+          className="flex items-start gap-1.5 px-0.5 text-[11px] font-semibold leading-snug text-arena-danger"
         >
-          <AlertCircle size={12} strokeWidth={2.2} aria-hidden="true" />
-          {error}
+          <AlertCircle
+            size={12}
+            strokeWidth={2.2}
+            className="mt-[2px] shrink-0"
+            aria-hidden="true"
+          />
+          <span className="min-w-0 flex-1 break-words">{error}</span>
         </p>
       ) : hint ? (
         <p
           id={`${id}-hint`}
-          className="px-0.5 text-[11px] text-arena-text-muted"
+          className="px-0.5 text-[11px] leading-snug break-words text-arena-text-muted"
         >
           {hint}
         </p>
@@ -94,7 +99,7 @@ export function ClubFormAlert({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-[12px] border border-arena-danger/35 bg-arena-danger/10 px-3 py-2.5 text-xs font-semibold text-arena-danger"
+      className="flex w-full min-w-0 max-w-full items-start gap-2 rounded-[12px] border border-arena-danger/35 bg-arena-danger/10 px-3 py-2.5 text-xs font-semibold text-arena-danger"
     >
       <AlertCircle
         size={14}
@@ -102,7 +107,7 @@ export function ClubFormAlert({ message }: { message: string }) {
         className="mt-px shrink-0"
         aria-hidden="true"
       />
-      <span>{message}</span>
+      <span className="min-w-0 flex-1 break-words">{message}</span>
     </div>
   );
 }

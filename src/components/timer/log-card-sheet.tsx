@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Cta } from "@/components/arena/cta";
@@ -20,6 +21,7 @@ export function LogCardSheet({
   onAddPlayer,
   onClose,
 }: LogCardSheetProps) {
+  const t = useTranslations("timer.match.cardSheet");
   const [player, setPlayer] = useState<string | null>(
     team.players.length === 1 ? team.players[0].id : null,
   );
@@ -38,7 +40,7 @@ export function LogCardSheet({
   const cardHex = card === "yellow" ? "#FACC15" : "#EF4444";
 
   return (
-    <BottomSheet onClose={onClose} title={`Cartão · ${team.name}`}>
+    <BottomSheet onClose={onClose} title={t("title", { team: team.name })}>
       <div className="flex flex-col gap-4 overflow-y-auto">
         {/* Card colour selector */}
         <section className="flex gap-2">
@@ -49,6 +51,7 @@ export function LogCardSheet({
               <motion.button
                 key={c}
                 type="button"
+                aria-pressed={active}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setCard(c)}
                 className="flex flex-1 items-center justify-center gap-2 rounded-[12px] border py-3 font-bold transition-colors"
@@ -61,10 +64,11 @@ export function LogCardSheet({
                 }}
               >
                 <span
+                  aria-hidden="true"
                   className="h-5 w-3.5 rounded-[3px]"
                   style={{ background: hex }}
                 />
-                {c === "yellow" ? "Amarelo" : "Vermelho"}
+                {c === "yellow" ? t("yellow") : t("red")}
               </motion.button>
             );
           })}
@@ -76,7 +80,7 @@ export function LogCardSheet({
           teamColor={cardHex}
           onSelect={setPlayer}
           onAddPlayer={handleAddPlayer}
-          label="Jogador"
+          label={t("player")}
         />
 
         <Cta
@@ -87,7 +91,7 @@ export function LogCardSheet({
             onClose();
           }}
         >
-          Registar cartão
+          {t("register")}
         </Cta>
       </div>
     </BottomSheet>

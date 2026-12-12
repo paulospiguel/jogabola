@@ -1,7 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, CircleDot, Copy, Home, Plus, Share2 } from "lucide-react";
+import {
+  Check,
+  CircleDot,
+  Copy,
+  Home,
+  Plus,
+  RectangleVertical,
+  Share2,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
@@ -10,8 +19,86 @@ import { useAnalytics } from "@/providers/analytics";
 import { formatMinute } from "./format";
 import { encodeResult, resultText } from "./share";
 import { onColor } from "./team-color";
-import type { Match } from "./types";
+import type { Match, TeamSide } from "./types";
 import { score } from "./use-match-store";
+
+interface GroupedGoal {
+  key: string;
+  team: TeamSide;
+  playerId: string;
+  atSecs: number[];
+}
+
+function buildDistinctAbbr(
+  name: string,
+  otherName: string,
+  side: TeamSide,
+): string {
+  const clean = name.trim();
+  const other = otherName.trim();
+  const prefix = clean.slice(0, 3);
+  if (prefix && prefix.toLowerCase() !== other.slice(0, 3).toLowerCase()) {
+    return prefix;
+  }
+
+  // Find the first differing non-space character to disambiguate shared prefixes (e.g. "Equipa 1" vs "Equipa 2").
+  const maxLen = Math.max(clean.length, other.length);
+  for (let idx = 0; idx < maxLen; idx += 1) {
+    const ch = clean[idx];
+    const otherCh = other[idx];
+    if (ch?.toLowerCase() !== otherCh?.toLowerCase()) {
+      if (ch && !/\s/.test(ch)) {
+        const stem = clean.replace(/\s+/g, "").slice(0, 2) || side;
+        return idx < 2 ? clean.slice(0, 3) : `${stem}${ch}`;
+      }
+      break;
+    }
+  }
+
+  const stem = clean.replace(/\s+/g, "").slice(0, 2);
+  return stem ? `${stem}·${side}` : side;
+}
+
+function buildTeamAbbreviations(
+  teamAName: string,
+  teamBName: string,
+): Record<TeamSide, string> {
+  const abbrA = buildDistinctAbbr(teamAName, teamBName, "A");
+  const abbrB = buildDistinctAbbr(teamBName, teamAName, "B");
+  if (abbrA.toLowerCase() !== abbrB.toLowerCase()) {
+    return { A: abbrA, B: abbrB };
+  }
+  const stemA = teamAName.trim().replace(/\s+/g, "").slice(0, 2);
+  const stemB = teamBName.trim().replace(/\s+/g, "").slice(0, 2);
+  return {
+    A: stemA ? `${stemA}·A` : "A",
+    B: stemB ? `${stemB}·B` : "B",
+  };
+}
+
+function groupMatchGoals(match: Match): GroupedGoal[] {
+  const groups = new Map<string, GroupedGoal>();
+  const sortedGoals = [...match.events]
+    .filter(e => e.type === "goal")
+    .sort((a, b) => a.atSec - b.atSec);
+
+  for (const goal of sortedGoals) {
+    const key = `${goal.team}:${goal.playerId}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.atSecs.push(goal.atSec);
+    } else {
+      groups.set(key, {
+        key,
+        team: goal.team,
+        playerId: goal.playerId,
+        atSecs: [goal.atSec],
+      });
+    }
+  }
+
+  return [...groups.values()];
+}
 
 export function SummaryModal({
   match,
@@ -24,6 +111,13 @@ export function SummaryModal({
   onNewGame: () => void;
   onHome: () => void;
 }) {
+  const tGoals = useTranslations("arenaAthleteProfile.stats");
+  const tCards = useTranslations("arenaSquad.view");
+  const tTimeline = useTranslations("timer.match.timeline");
+  const tMatchControls = useTranslations("timer.match.controls");
+  const tSummary = useTranslations("timer.match.summary");
+  const tChampion = useTranslations("Tournament.view.champion");
+  const tCommon = useTranslations("common");
   const s = score(match);
   const { logEvent } = useAnalytics();
   const [copied, setCopied] = useState(false);
@@ -48,7 +142,7 @@ export function SummaryModal({
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "Resultado JogaBola",
+          title: tSummary("shareTitle"),
           text: resultText(match),
           url: shareUrl,
         });
@@ -61,12 +155,21 @@ export function SummaryModal({
     copy();
   }
 
-  const goals = [...match.events]
-    .filter(e => e.type === "goal")
-    .sort((a, b) => a.atSec - b.atSec);
+  const groupedGoals = useMemo(() => groupMatchGoals(match), [match]);
+  const cards = useMemo(
+    () =>
+      [...match.events]
+        .filter(e => e.type === "card")
+        .sort((a, b) => a.atSec - b.atSec),
+    [match.events],
+  );
+  const teamAbbr = useMemo(
+    () => buildTeamAbbreviations(match.teams.A.name, match.teams.B.name),
+    [match.teams.A.name, match.teams.B.name],
+  );
 
   return (
-    <BottomSheet onClose={onClose} title="Fim do jogo">
+    <BottomSheet onClose={onClose} title={tSummary("title")}>
       <div className="flex flex-col gap-4 overflow-y-auto">
         {/* result */}
         <motion.div
@@ -108,69 +211,145 @@ export function SummaryModal({
           </div>
         </motion.div>
 
-        {goals.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            {goals.map(g => {
-              const p = match.teams[g.team].players.find(
-                x => x.id === g.playerId,
-              );
-              return (
-                <div key={g.id} className="flex items-center gap-2 text-sm">
-                  <span className="w-8 font-mono text-xs text-arena-text-muted">
-                    {formatMinute(g.atSec)}
-                  </span>
-                  <CircleDot
-                    size={14}
-                    className="shrink-0 text-arena-text-muted"
-                  />
-                  <span className="font-semibold text-arena-text">
-                    {p?.name ?? "Golo"}
-                  </span>
-                  <span
-                    className="ml-auto text-xs font-bold"
-                    style={{ color: match.teams[g.team].color }}
+        {groupedGoals.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+              {tGoals("goals")}
+            </h3>
+            <div className="flex flex-col gap-1.5">
+              {groupedGoals.map(group => {
+                const player = match.teams[group.team].players.find(
+                  x => x.id === group.playerId,
+                );
+                const isMulti = group.atSecs.length > 1;
+                return (
+                  <div
+                    key={group.key}
+                    className="flex items-center gap-2 text-sm"
                   >
-                    {match.teams[g.team].name.slice(0, 3)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+                    <span className="w-8 shrink-0 font-mono text-xs text-arena-text-muted">
+                      {formatMinute(group.atSecs[0])}
+                    </span>
+                    <CircleDot
+                      aria-hidden="true"
+                      size={14}
+                      className="shrink-0 text-arena-primary"
+                    />
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate font-semibold text-arena-text">
+                        {player?.name ?? tMatchControls("goal")}
+                        {isMulti && (
+                          <span className="ml-1.5 font-bold text-arena-primary">
+                            ×{group.atSecs.length}
+                          </span>
+                        )}
+                      </span>
+                      {isMulti && (
+                        <span className="truncate font-mono text-xs text-arena-text-muted">
+                          {group.atSecs
+                            .map(atSec => formatMinute(atSec))
+                            .join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className="ml-auto shrink-0 text-xs font-bold"
+                      style={{ color: match.teams[group.team].color }}
+                    >
+                      {teamAbbr[group.team]}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {cards.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+              {tCards("cards")}
+            </h3>
+            <div className="flex flex-col gap-1.5">
+              {cards.map(cardEvent => {
+                const player = match.teams[cardEvent.team].players.find(
+                  x => x.id === cardEvent.playerId,
+                );
+                const isRed = cardEvent.card === "red";
+                return (
+                  <div
+                    key={cardEvent.id}
+                    className="flex items-center gap-2 text-sm"
+                  >
+                    <span className="w-8 shrink-0 font-mono text-xs text-arena-text-muted">
+                      {formatMinute(cardEvent.atSec)}
+                    </span>
+                    <RectangleVertical
+                      aria-hidden="true"
+                      size={14}
+                      className={`shrink-0 ${
+                        isRed ? "text-arena-danger" : "text-arena-highlight"
+                      }`}
+                    />
+                    <span className="min-w-0 flex-1 truncate font-semibold text-arena-text">
+                      {player?.name ??
+                        tTimeline("cardForTeam", {
+                          team: match.teams[cardEvent.team].name,
+                        })}
+                    </span>
+                    <span
+                      className="ml-auto shrink-0 text-xs font-bold"
+                      style={{ color: match.teams[cardEvent.team].color }}
+                    >
+                      {teamAbbr[cardEvent.team]}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         {/* share */}
         <div className="flex items-center gap-3 rounded-[16px] border border-arena-border bg-arena-surface p-3">
           {shareUrl && (
-            <div className="rounded-lg bg-arena-surface-el p-1.5">
+            <div className="rounded-lg bg-arena-surface-el p-1.5 text-arena-primary">
               <QRCode
                 value={shareUrl}
                 size={76}
                 bgColor="transparent"
-                fgColor="#7CFF4F"
+                fgColor="currentColor"
               />
             </div>
           )}
           <div className="flex flex-1 flex-col gap-2">
             <Cta size="sm" fullWidth onClick={share}>
-              <Share2 size={15} className="mr-1.5" /> Partilhar
+              <Share2 aria-hidden="true" size={15} className="mr-1.5" />{" "}
+              {tChampion("share")}
             </Cta>
             <Cta size="sm" variant="secondary" fullWidth onClick={copy}>
               {copied ? (
-                <Check size={15} className="mr-1.5 text-arena-primary" />
+                <Check
+                  aria-hidden="true"
+                  size={15}
+                  className="mr-1.5 text-arena-primary"
+                />
               ) : (
-                <Copy size={15} className="mr-1.5" />
+                <Copy aria-hidden="true" size={15} className="mr-1.5" />
               )}
-              {copied ? "Copiado!" : "Copiar resultado"}
+              {copied ? tChampion("copied") : tSummary("copyResult")}
             </Cta>
           </div>
         </div>
 
         <div className="flex gap-2">
           <Cta variant="secondary" className="flex-1" onClick={onHome}>
-            <Home size={16} className="mr-1.5" /> Início
+            <Home aria-hidden="true" size={16} className="mr-1.5" />{" "}
+            {tCommon("home")}
           </Cta>
           <Cta className="flex-1" onClick={onNewGame}>
-            <Plus size={16} className="mr-1.5" /> Novo jogo
+            <Plus aria-hidden="true" size={16} className="mr-1.5" />{" "}
+            {tSummary("newMatch")}
           </Cta>
         </div>
       </div>

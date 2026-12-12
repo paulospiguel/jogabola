@@ -1,12 +1,8 @@
 "use client";
 
-import * as SelectPrimitive from "@radix-ui/react-select";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Select as SelectPrimitive } from "radix-ui";
 import * as React from "react";
-import {
-  LuCheck as Check,
-  LuChevronDown as ChevronDown,
-  LuChevronUp as ChevronUp,
-} from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 
@@ -124,7 +120,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "data-[state=checked]:bg-neon-primary/10 data-[state=checked]:border-neon-primary relative flex w-full cursor-pointer items-center rounded-lg py-2 pr-2 pl-8 text-sm text-white transition-all duration-200 outline-none select-none hover:bg-white/10 focus:bg-white/10 data-disabled:pointer-events-none data-disabled:opacity-50 data-[state=checked]:border-l-2",
+      "data-[state=checked]:bg-arena-primary/15 data-[state=checked]:text-arena-primary relative flex w-full cursor-pointer items-center rounded-lg py-2 pr-2 pl-8 text-sm text-white transition-all duration-200 outline-none select-none hover:bg-white/10 focus:bg-white/10 data-disabled:pointer-events-none data-disabled:opacity-50",
       className,
     )}
     {...props}

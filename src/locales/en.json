@@ -101,6 +101,7 @@
     "emailLabel": "Email Address",
     "emailPlaceholder": "email@example.com",
     "signIn": "Sign In",
+    "sendCode": "Send code",
     "passkeyLogin": "Sign in with Passkey",
     "googleLogin": "Sign in with Google",
     "appleLogin": "Sign in with Apple",
@@ -108,7 +109,7 @@
     "verifyEmail": "Verify your Email",
     "codeSentTo": "We've sent an access code to",
     "codeLabel": "Access Code",
-    "codePlaceholder": "Ex: 123456",
+    "codePlaceholder": "e.g. 123456",
     "validateCode": "Validate Code",
     "changeEmail": "Change Email",
     "terms": "Terms",
@@ -133,7 +134,9 @@
         "RESEND_DEV_DOMAIN_RESTRICTED": "The resend.dev domain only sends to the email that owns the Resend account. Verify your own domain to send codes.",
         "EMAIL_SEND_FAILED": "Could not send the code by email. Check the email or try again."
       },
-      "loginSuccessTransfer": "Opening the transfer request."
+      "loginSuccessTransfer": "Opening the transfer request.",
+      "rateLimited": "Too many requests. Try again in {seconds}s.",
+      "rateLimitedGeneric": "Too many requests. Please wait a moment before trying again."
     },
     "validation": {
       "invalidEmail": "Invalid email",
@@ -281,7 +284,7 @@
     "placeholderName": "Player name",
     "placeholders": {
       "email": "player@email.com",
-      "name": "Ex: Peter Smith",
+      "name": "e.g. Peter Smith",
       "phone": "9XX XXX XXX"
     },
     "success": "{name} added!",
@@ -395,7 +398,7 @@
       "empty": "There are no athletes in the squad yet.",
       "verified": "Verified athlete",
       "manual": "Manually added",
-      "summary": "{count} athlete{count, plural, =1 {} other {s}} pre-invited",
+      "summary": "{count, plural, =1 {# athlete pre-invited} other {# athletes pre-invited}}",
       "clear": "Clear",
       "all": "All"
     },
@@ -431,7 +434,7 @@
       "mbwayPhone": "MBWay Phone Number",
       "transferRequiresProof": "Require proof",
       "transferRequiresProofHint": "Require upload of transfer receipt",
-      "mbwayPhonePlaceholder": "Ex: 912345678"
+      "mbwayPhonePlaceholder": "e.g. 912345678"
     },
     "recurrence": {
       "once": "Once",
@@ -440,13 +443,13 @@
     },
     "noTitle": "No title",
     "placeholders": {
-      "dateTime": "dd/mm/aaaa, hh:mm",
+      "dateTime": "dd/mm/yyyy, hh:mm",
       "selectDateTime": "Select date & time",
-      "location": "Ex: Pitch 5, Bairro Alto",
-      "match": "Ex: FC Bairro Alto vs Benfica B",
-      "time": "Ex: 18h00",
-      "training": "Ex: Technical Training",
-      "date": "Ex: Sat, 26 Apr",
+      "location": "e.g. Pitch 5, Riverside Park",
+      "match": "e.g. Northside FC vs City Rovers",
+      "time": "e.g. 18:00",
+      "training": "e.g. Technical Training",
+      "date": "e.g. Sat, 26 Apr",
       "fee": "€ 0 — free",
       "selectEndDate": "Select date"
     },
@@ -743,9 +746,9 @@
       "carroDesc": "Difficult parking. Paid underground parking at Camões.",
       "chatEmpty": "No messages here yet. Send the first one!",
       "chatPlaceholder": "Type a message for the group...",
-      "chatLockedTitle": "Chat for confirmed & paid players",
-      "chatLockedSub": "Confirm your attendance and complete payment to join the conversation.",
-      "chatLockedCta": "Confirm & pay",
+      "chatLockedTitle": "Chat for confirmed players",
+      "chatLockedSub": "Confirm your attendance to join the conversation.",
+      "chatLockedCta": "Confirm attendance",
       "deleteMessage": "Delete message",
       "censorMessage": "Censor message",
       "uncensorMessage": "Remove censorship",
@@ -753,7 +756,8 @@
       "cancel": "Cancel",
       "squadFull": "Squad Full!",
       "readyToBalance": "Ready to balance teams",
-      "guest": "Guest"
+      "guest": "Guest",
+      "sendMessage": "Send message"
     },
     "types": {
       "training": "Training",
@@ -858,6 +862,9 @@
       "upcoming": "Upcoming",
       "thisWeek": "This week",
       "past": "Past"
+    },
+    "errors": {
+      "TEAM_ARCHIVED": "This team is archived and cannot be edited."
     }
   },
   "matchSimulator": {
@@ -1111,6 +1118,12 @@
       "medium": "Medium Risk",
       "high": "High Risk"
     },
+    "riskLegend": "Verification risk level: Low = details match · Medium = review details · High = possible mismatch",
+    "riskTooltip": {
+      "low": "Low risk: proof details match the expected payment",
+      "medium": "Medium risk: some proof details require manual verification",
+      "high": "High risk: mismatch detected — verify manually before approving"
+    },
     "verifyProof": "View proof",
     "iapro": {
       "premium": "PREMIUM",
@@ -1213,7 +1226,7 @@
         "description": "Manual mobile transfer",
         "phone": "Phone number",
         "name": "Recipient name (optional)",
-        "placeholderName": "Ex: John Doe",
+        "placeholderName": "e.g. John Doe",
         "errorPhone": "Please enter a phone number for MBWay."
       },
       "cash": {
@@ -1227,7 +1240,7 @@
         "description": "Manual payment via IBAN",
         "iban": "IBAN",
         "name": "Account holder name",
-        "placeholderName": "Ex: John Doe",
+        "placeholderName": "e.g. John Doe",
         "errorIban": "Please enter a valid IBAN.",
         "errorName": "Please enter the account holder's name."
       },
@@ -1395,6 +1408,7 @@
     "stats": {
       "playerCount": "{count} Player{count, plural, =1 {} other {s}}",
       "avgOvr": "Avg OVR",
+      "avgOvrHint": "OVR = global average (0–99)",
       "confirmed": "Confirmed",
       "reserves": "Reserves",
       "total": "Squad"
@@ -1421,6 +1435,7 @@
     },
     "card": {
       "viewProfile": "View profile",
+      "ovrTooltip": "OVR (Overall) — player global average rating from 0 to 99",
       "gamesShort": "GMS",
       "goalsShort": "GLS",
       "assistsShort": "AST",
@@ -1537,7 +1552,14 @@
       "MID": "Midfielder",
       "FWD": "Forward",
       "FW": "Forward"
-    }
+    },
+    "percentCompleted": "{percent}% completed",
+    "selectDateTime": "Select date & time",
+    "hours": "Hours",
+    "minutesShort": "Min",
+    "sidebarTitle": "Navigation",
+    "sidebarDescription": "Arena sidebar navigation menu.",
+    "menu": "Menu"
   },
   "company": {
     "name": "JogaBola",
@@ -3221,7 +3243,11 @@
       "twoFactor": {
         "title": "Two-Factor Authentication",
         "description": "Set up an additional PIN code for extra account protection."
-      }
+      },
+      "passkeyDeviceName": "iPhone — Face ID",
+      "sampleAddedDate": "12 Apr",
+      "sessionDeviceName": "iPhone (Safari)",
+      "sessionLocation": "Lisbon, Portugal · {ip}"
     },
     "athleteToggle": "I'm an athlete in this team",
     "statsSection": {
@@ -3348,7 +3374,8 @@
       "playerPicker": {
         "addPlaceholder": "Add player…",
         "addPlayer": "Add player",
-        "emptyPlaceholder": "Player name (optional)"
+        "emptyPlaceholder": "Player name (optional)",
+        "defaultLabel": "Player"
       },
       "timeline": {
         "cardForTeam": "Card · {team}",
@@ -3357,6 +3384,72 @@
         "goalForTeam": "Goal · {team}",
         "removeEvent": "Remove event",
         "removeLatestGoal": "Remove the latest goal from this row"
+      },
+      "cardSheet": {
+        "title": "Card · {team}",
+        "yellow": "Yellow",
+        "red": "Red",
+        "player": "Player",
+        "register": "Log card"
+      },
+      "scoreboard": {
+        "vs": "vs",
+        "period": "Half {period}/{periods}",
+        "single": "Single"
+      },
+      "setup": {
+        "title": "New timer · {step}",
+        "steps": {
+          "type": "Type",
+          "teams": "Teams",
+          "timer": "Clock"
+        },
+        "types": {
+          "match": "Match",
+          "training": "Training"
+        },
+        "defaultTeamA": "Team A",
+        "defaultTeamB": "Team B",
+        "teamNamePlaceholder": "Team name",
+        "teamNameAria": "Team name",
+        "colorAria": "Color {color}",
+        "addPlayerPlaceholder": "Add player...",
+        "addPlayerAria": "Add player to team",
+        "removePlayerAria": "Remove {name}",
+        "stepperDecrease": "Decrease {label}",
+        "stepperIncrease": "Increase {label}",
+        "modes": {
+          "countdown": "Countdown",
+          "countdownHint": "25:00 → 00:00",
+          "countup": "Count up",
+          "countupHint": "00:00 → 25:00"
+        },
+        "periodDuration": "Period duration",
+        "minutesShort": "min",
+        "periodCount": "Number of periods",
+        "soundAndVibration": "Sound & vibration",
+        "back": "Back",
+        "continue": "Continue",
+        "start": "Start"
+      },
+      "view": {
+        "heading": "{teamA} vs {teamB}",
+        "notFoundTitle": "Match not found",
+        "notFoundDescription": "This match was removed or is no longer available on this device.",
+        "backToStart": "Back to start",
+        "eventsTitle": "Match events"
+      },
+      "result": {
+        "heading": "{teamA} {scoreA} - {scoreB} {teamB}",
+        "invalidDescription": "This result link is incomplete or corrupted. Start a new match in the timer.",
+        "assistShort": "(assist {name})",
+        "createMine": "Create my match"
+      },
+      "summary": {
+        "title": "Full time",
+        "shareTitle": "JogaBola Result",
+        "copyResult": "Copy result",
+        "newMatch": "New match"
       }
     },
     "settings": {
@@ -3386,6 +3479,24 @@
       "timerEndSound": "Timer End Sound",
       "timerMode": "Timer Mode",
       "title": "Match Settings"
+    },
+    "hub": {
+      "subtitle": "Pitch timer & live match logger",
+      "tournaments": "Tournaments",
+      "newMatch": "New match / training",
+      "recent": "Recent",
+      "emptyTitle": "No matches recorded yet",
+      "emptyDescription": "Create a match or training session above to start timing.",
+      "today": "today",
+      "yesterday": "yesterday",
+      "deleteAria": "Delete match",
+      "confirmDeleteAria": "Confirm match deletion",
+      "status": {
+        "idle": "Not started",
+        "running": "Running",
+        "paused": "Paused",
+        "ended": "Ended"
+      }
     }
   },
   "timerShared": {
@@ -3735,7 +3846,8 @@
     "payNow": "Pay now",
     "paymentStatus": "Payment",
     "paymentConfirmed": "Confirmed",
-    "paymentPending": "Pending"
+    "paymentPending": "Pending",
+    "confirmedSummaryPrivate": "{count, plural, =1 {# confirmed athlete} other {# confirmed athletes}} · Sign in to view the list."
   },
   "athleteRsvp": {
     "back": "Back",
@@ -3863,7 +3975,13 @@
       "loadPayment": "Error loading payment"
     },
     "namePlaceholder": "Full name",
-    "defaultName": "Athlete"
+    "defaultName": "Athlete",
+    "validation": {
+      "nameRequired": "Enter your name to continue.",
+      "emailRequired": "Enter your email address to receive the code.",
+      "emailInvalid": "Enter a valid email address.",
+      "otpIncomplete": "Enter the full 6-digit code."
+    }
   },
   "contactPage": {
     "backHome": "Back to home",
@@ -3905,7 +4023,7 @@
         "price": "€0",
         "period": "/month",
         "cta": "Start for free",
-        "aiSummary": "",
+        "aiSummary": "No AI Virtual Staff",
         "features": [
           "Up to 3 active teams & 25 athletes per team",
           "10 call-ups per month with automatic waitlist",
@@ -3921,7 +4039,7 @@
         "price": "€4.99",
         "period": "/month",
         "cta": "Request Basic access",
-        "aiSummary": "",
+        "aiSummary": "No AI Virtual Staff",
         "features": [
           "Everything in Free",
           "Receipt validation & pending payment nudges",
@@ -4098,7 +4216,7 @@
     "failed": {
       "title": "Payment failed",
       "subtitle": "Try again or use another method.",
-      "caption": ""
+      "caption": "Payment could not be completed. Try again or choose another method."
     },
     "pending": {
       "title": "Payment pending",
@@ -4134,6 +4252,16 @@
       "formats": "JPEG, PNG, WebP, PDF · max. 2 MB",
       "invalidType": "Unsupported format. Use an image or PDF.",
       "tooLarge": "File too large. Maximum 2 MB."
+    },
+    "loading": "Loading...",
+    "empty": {
+      "title": "You haven't paid yet",
+      "description": "Confirm your attendance and choose a payment method to secure your spot."
+    },
+    "errors": {
+      "unauthorized": "Sign in or use a valid access link to view this payment.",
+      "forbidden": "You do not have permission to view this payment.",
+      "notFound": "Payment not found."
     }
   },
   "videoDemo": {
@@ -4257,7 +4385,10 @@
       "rebalance": "Rebalance",
       "adjust": "Adjust",
       "swapInstructions": "Tap 2 players to swap",
-      "swapPick": "Pick a player to swap with {name}"
+      "swapPick": "Pick a player to swap with {name}",
+      "backToSetup": "Back to team setup",
+      "exitSwapMode": "Cancel player swap",
+      "playerCount": "{count, plural, =1 {# player} other {# players}}"
     }
   },
   "arenaRankings": {
@@ -5395,6 +5526,25 @@
         "matchesHidden": "Matches hidden",
         "athletesActive": "Athletes up to {km} km",
         "athletesHidden": "Recruitment hidden"
+      }
+    }
+  },
+  "disclaimerPage": {
+    "backToHome": "Back to Home",
+    "title": "Legal Disclaimer",
+    "subtitle": "Limitation of liability and important notices.",
+    "sections": {
+      "general": {
+        "title": "1. General Information",
+        "body": "The information provided in this service is for general informational purposes only. JogaBola assumes no responsibility for errors or omissions in the service content."
+      },
+      "physicalActivity": {
+        "title": "2. Risks of Physical Activity",
+        "body": "Practicing sport involves inherent risks of physical injury. Users participate in events organized through JogaBola at their own risk. We strongly recommend consulting a healthcare professional before starting any intense physical activity."
+      },
+      "externalLinks": {
+        "title": "3. External Links",
+        "body": "Our service may contain links to external websites not provided or maintained by JogaBola. We do not guarantee the accuracy, relevance, or completeness of any information on those external sites."
       }
     }
   }

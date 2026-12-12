@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildTopScorerKeys,
   buildTournamentMetadata,
+  formatTournamentPoints,
+  resolveTopScorers,
 } from "./tournament-result";
 import type { TournamentSharedResult } from "./tournament-share";
 
@@ -34,6 +36,24 @@ describe("buildTournamentMetadata", () => {
       title: "Resultado do torneio · JogaBola",
     });
   });
+
+  it("normalizes tied and unfiltered scorers consistently in metadata", () => {
+    expect(
+      buildTournamentMetadata({
+        ...fixture,
+        top: [
+          ["Zé", 2],
+          ["Ana", 2],
+          ["", 5],
+          ["Bruno", 1],
+        ],
+      }),
+    ).toEqual({
+      title: "Leões venceu o Torneio · JogaBola",
+      description:
+        "Melhor marcador: Ana, Zé (2 golos) · 3 equipas · Torneio registado com o Cronómetro JogaBola — sem login.",
+    });
+  });
 });
 
 describe("buildTopScorerKeys", () => {
@@ -46,5 +66,49 @@ describe("buildTopScorerKeys", () => {
         ["Rui", 3],
       ]),
     ).toEqual(["Rui:3:1", "Rui:3:2", "Ana:3:1", "Rui:3:3"]);
+  });
+});
+
+describe("formatTournamentPoints", () => {
+  const ptFormat = (count: number) => (count === 1 ? "1 pt" : `${count} pts`);
+  const icuPtBuggyForZero = (count: number) =>
+    count === 0 || count === 1 ? `${count} pt` : `${count} pts`;
+  const icuEs = (count: number) => (count === 1 ? "1 pto" : `${count} ptos`);
+
+  it("renders zero points using plural form even when locale rules treat 0 as singular", () => {
+    expect(formatTournamentPoints(0, icuPtBuggyForZero)).toBe("0 pts");
+    expect(formatTournamentPoints(0, ptFormat)).toBe("0 pts");
+    expect(formatTournamentPoints(0, icuEs)).toBe("0 ptos");
+  });
+
+  it("preserves singular for 1 point and plural for multiple points", () => {
+    expect(formatTournamentPoints(1, icuPtBuggyForZero)).toBe("1 pt");
+    expect(formatTournamentPoints(6, icuPtBuggyForZero)).toBe("6 pts");
+    expect(formatTournamentPoints(1, icuEs)).toBe("1 pto");
+  });
+});
+
+describe("resolveTopScorers", () => {
+  it("keeps only the highest positive scorers sorted by name", () => {
+    expect(
+      resolveTopScorers([
+        ["Zé", 2],
+        ["Bruno", 1],
+        ["Ana", 2],
+      ]),
+    ).toEqual([
+      ["Ana", 2],
+      ["Zé", 2],
+    ]);
+  });
+
+  it("filters blank names and non-positive goal counts", () => {
+    expect(
+      resolveTopScorers([
+        ["   ", 4],
+        ["Rui", 0],
+        ["Pedro", -1],
+      ]),
+    ).toEqual([]);
   });
 });

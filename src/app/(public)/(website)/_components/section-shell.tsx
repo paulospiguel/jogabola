@@ -50,18 +50,20 @@ export function SectionShell({
 export function SectionHeading({
   children,
   className,
+  as: Tag = "h2",
 }: {
   children: ReactNode;
   className?: string;
+  as?: "h1" | "h2";
 }) {
   return (
-    <h2
+    <Tag
       className={cn(
         "max-w-4xl font-sora text-3xl leading-[1.02] font-extrabold tracking-tight text-arena-text sm:text-5xl lg:text-6xl",
         className,
       )}
     >
       {children}
-    </h2>
+    </Tag>
   );
 }

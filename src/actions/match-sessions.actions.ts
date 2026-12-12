@@ -22,6 +22,7 @@ import {
 } from "@/db/schema";
 import { getAuthUser } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
+import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
 import { hasEventCapacity } from "@/lib/plan-usage";
 import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
@@ -106,12 +107,22 @@ export async function updateEvent(
   return { success: true as const, data: toEventView(result.data) };
 }
 
-// eslint-disable-next-line server-auth-actions
-// eslint-disable-next-line react-doctor/server-auth-actions
 export async function getEvent(eventId: number | string) {
   const eventData = await queryEventByIdOrSlug(eventId);
   if (!eventData) {
     return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
+  }
+  if (eventData.rosterOnly) {
+    const authUser = await getAuthUser();
+    if (!authUser) {
+      return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
+    }
+    const hasAccess =
+      (await canViewTeam(authUser.id, eventData.teamId)) ||
+      (await userBelongsToTeamRoster(eventData.teamId, authUser.id));
+    if (!hasAccess) {
+      return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
+    }
   }
   return { success: true as const, data: toEventView(eventData) };
 }
@@ -122,22 +133,32 @@ export async function getCalendarEvents(
   teamId?: number | string,
 ) {
   const authUser = await getAuthUser();
-  let resolvedTeamId = Number(teamId ?? authUser?.teamId ?? 0) || null;
-
-  if (authUser && !resolvedTeamId) {
-    const activeTeams = await listMyTeamSummaries(authUser.id);
-    resolvedTeamId = activeTeams[0]?.id ?? null;
+  if (!authUser) {
+    return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
-  if (authUser && resolvedTeamId) {
-    const canAccessTeam = await canViewTeam(authUser.id, resolvedTeamId);
-    if (!canAccessTeam) {
+  let resolvedTeamId: number | null = null;
+  if (teamId !== undefined && teamId !== "") {
+    const parsed = Number(teamId);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
       return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
+    }
+    resolvedTeamId = parsed;
+  } else {
+    resolvedTeamId = Number(authUser.teamId ?? 0) || null;
+    if (!resolvedTeamId) {
+      const activeTeams = await listMyTeamSummaries(authUser.id);
+      resolvedTeamId = activeTeams[0]?.id ?? null;
     }
   }
 
-  if (authUser && !resolvedTeamId) {
+  if (!resolvedTeamId) {
     return { success: true as const, data: [] };
+  }
+
+  const canAccessTeam = await canViewTeam(authUser.id, resolvedTeamId);
+  if (!canAccessTeam) {
+    return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
   }
 
   const events = await db
@@ -147,7 +168,7 @@ export async function getCalendarEvents(
       and(
         gte(matchSessions.startsAt, from),
         lt(matchSessions.startsAt, to),
-        ...(resolvedTeamId ? [eq(matchSessions.teamId, resolvedTeamId)] : []),
+        eq(matchSessions.teamId, resolvedTeamId),
       ),
     )
     .orderBy(matchSessions.startsAt);
@@ -167,27 +188,35 @@ export async function getEvents(options?: {
   upcomingOnly?: boolean;
   teamId?: number | string;
 }) {
-  const { limit = 10, upcomingOnly = true, teamId } = options || {};
   const authUser = await getAuthUser();
-  let resolvedTeamId = teamId ?? authUser?.teamId ?? undefined;
-
-  if (authUser && !resolvedTeamId) {
-    const activeTeams = await listMyTeamSummaries(authUser.id);
-    resolvedTeamId = activeTeams[0]?.id;
+  if (!authUser) {
+    return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
-  if (authUser && resolvedTeamId) {
-    const canAccessTeam = await canViewTeam(
-      authUser.id,
-      Number(resolvedTeamId),
-    );
-    if (!canAccessTeam) {
+  const { limit = 10, upcomingOnly = true, teamId } = options || {};
+  let resolvedTeamId: number | null = null;
+
+  if (teamId !== undefined && teamId !== "") {
+    const parsed = Number(teamId);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
       return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
+    }
+    resolvedTeamId = parsed;
+  } else {
+    resolvedTeamId = Number(authUser.teamId ?? 0) || null;
+    if (!resolvedTeamId) {
+      const activeTeams = await listMyTeamSummaries(authUser.id);
+      resolvedTeamId = activeTeams[0]?.id ?? null;
     }
   }
 
-  if (authUser && !resolvedTeamId) {
+  if (!resolvedTeamId) {
     return { success: true as const, data: [] };
+  }
+
+  const canAccessTeam = await canViewTeam(authUser.id, resolvedTeamId);
+  if (!canAccessTeam) {
+    return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
   }
 
   const events = await queryEvents({
@@ -296,6 +325,23 @@ export async function checkEventDeletable(eventId: number) {
   const authUser = await getAuthUser();
   if (!authUser) {
     return { success: false as const, error: { code: "UNAUTHORIZED" } };
+  }
+
+  const existingEvent = await db.query.matchSessions.findFirst({
+    columns: { id: true, teamId: true },
+    where: eq(matchSessions.id, eventId),
+  });
+  if (!existingEvent) {
+    return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
+  }
+
+  const canManage = await can(
+    authUser.id,
+    existingEvent.teamId,
+    "events.manage",
+  );
+  if (!canManage) {
+    return { success: false as const, error: { code: "FORBIDDEN" } };
   }
 
   // Find any payments associated with match reservations for this event

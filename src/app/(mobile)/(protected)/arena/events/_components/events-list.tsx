@@ -1,20 +1,25 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { startOfWeek } from "date-fns";
 import { motion } from "framer-motion";
 import {
   Calendar,
   ChevronLeft,
   ChevronRight,
   Clock,
+  List,
   MapPin,
   Plus,
   Repeat,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarEvents } from "@/app/(mobile)/(protected)/arena/calendar/_components/calendar-events";
+import type { SessionRow } from "@/app/(mobile)/(protected)/arena/calendar/_types/calendar-events";
 import { JbAvatar } from "@/components/arena/avatar";
 import { CreateEventSheet } from "@/components/arena/create-event-sheet";
 import { Cta } from "@/components/arena/cta";
@@ -35,9 +40,13 @@ import { partitionEventsByDate } from "../_utils/events-view";
 interface EventsListProps {
   upcoming: EventView[];
   past: EventView[];
+  initialView?: "list" | "calendar";
+  initialCalendarEvents?: SessionRow[];
+  initialWeekStart?: string;
 }
 
 type EventsDeckTab = "thisWeek" | "past";
+type EventsViewMode = "list" | "calendar";
 
 const STATUS_CONFIG: Record<EventStatus, { label: string; className: string }> =
   {
@@ -359,12 +368,36 @@ function EventsListSkeleton() {
   );
 }
 
-export function EventsList({ upcoming, past }: EventsListProps) {
+export function EventsList({
+  upcoming,
+  past,
+  initialView = "list",
+  initialCalendarEvents = [],
+  initialWeekStart,
+}: EventsListProps) {
   const t = useTranslations("arenaEvents");
+  const tSquad = useTranslations("arenaSquad");
+  const router = useRouter();
   const [sheet, setSheet] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [deckTab, setDeckTab] = useState<EventsDeckTab>("thisWeek");
+  const [view, setView] = useState<EventsViewMode>(initialView);
+  const [fallbackWeekStart] = useState(() =>
+    startOfWeek(new Date(), { weekStartsOn: 1 }).toISOString(),
+  );
+  const resolvedWeekStart = initialWeekStart ?? fallbackWeekStart;
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    setView(initialView);
+  }, [initialView]);
+
+  const switchView = (nextView: EventsViewMode) => {
+    setView(nextView);
+    const nextUrl =
+      nextView === "calendar" ? "/arena/events?view=calendar" : "/arena/events";
+    window.history.replaceState(null, "", nextUrl);
+  };
   const { activeTeamId, activeTeamCan } = useTeams();
   const canCreateEvent = activeTeamCan("events.manage");
   const {
@@ -422,6 +455,7 @@ export function EventsList({ upcoming, past }: EventsListProps) {
           onClose={() => setSheet(false)}
           onCreated={() => {
             void queryClient.invalidateQueries({ queryKey: ["events"] });
+            router.refresh();
           }}
           teamId={activeTeamId ?? undefined}
         />
@@ -441,21 +475,44 @@ export function EventsList({ upcoming, past }: EventsListProps) {
             </div>
 
             <div className="flex items-center gap-2">
-              <Link
-                href="/arena/calendar"
-                className="press inline-flex h-10 items-center gap-2 rounded-xl border border-arena-border bg-arena-surface px-3.5 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
-                aria-label={t("actions.viewCalendar")}
+              <fieldset
+                aria-label={tSquad("view.label")}
+                className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-arena-border bg-arena-surface p-1 md:min-h-10"
               >
-                <Calendar size={15} strokeWidth={2} />
-                <span className="hidden sm:inline">
-                  {t("actions.viewCalendar")}
-                </span>
-              </Link>
+                <button
+                  type="button"
+                  aria-pressed={view === "list"}
+                  onClick={() => switchView("list")}
+                  className={cn(
+                    "press inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors md:min-h-9",
+                    view === "list"
+                      ? "bg-arena-primary text-arena-bg"
+                      : "text-arena-text-sec hover:text-arena-text",
+                  )}
+                >
+                  <List size={14} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{tSquad("view.list")}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={view === "calendar"}
+                  onClick={() => switchView("calendar")}
+                  className={cn(
+                    "press inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors md:min-h-9",
+                    view === "calendar"
+                      ? "bg-arena-primary text-arena-bg"
+                      : "text-arena-text-sec hover:text-arena-text",
+                  )}
+                >
+                  <Calendar size={14} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{t("actions.viewCalendar")}</span>
+                </button>
+              </fieldset>
               {canCreateEvent && (
                 <Cta
                   variant="primary"
                   size="sm"
-                  className="h-10"
+                  className="h-11 md:h-10"
                   onClick={() => setSheet(true)}
                 >
                   <Plus size={14} strokeWidth={2.8} />
@@ -465,7 +522,13 @@ export function EventsList({ upcoming, past }: EventsListProps) {
             </div>
           </header>
 
-          {eventsViewState.status === "loading" ? (
+          {view === "calendar" ? (
+            <CalendarEvents
+              hideHeader
+              initialEvents={initialCalendarEvents}
+              initialWeekStart={resolvedWeekStart}
+            />
+          ) : eventsViewState.status === "loading" ? (
             <EventsListSkeleton />
           ) : eventsViewState.status === "error" ? (
             <ArenaQueryError
@@ -512,10 +575,14 @@ export function EventsList({ upcoming, past }: EventsListProps) {
                         {t("actions.createEvent")}
                       </Cta>
                     ) : (
-                      <Link href="/arena/calendar" className="jb-action">
+                      <button
+                        type="button"
+                        onClick={() => switchView("calendar")}
+                        className="jb-action press"
+                      >
                         <Calendar size={14} />
                         {t("actions.viewCalendar")}
-                      </Link>
+                      </button>
                     )
                   }
                 />

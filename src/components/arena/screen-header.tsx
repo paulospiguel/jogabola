@@ -16,7 +16,7 @@ export function ScreenHeader({ title, backHref, right }: ScreenHeaderProps) {
   const t = useTranslations("common");
 
   const backClass =
-    "press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_14px_rgba(124,255,79,0.26)] transition-colors hover:bg-arena-primary/90";
+    "press flex size-11 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_14px_rgba(124,255,79,0.26)] transition-colors hover:bg-arena-primary/90 sm:size-8";
 
   return (
     <div className="sticky top-0 z-40 flex shrink-0 items-center gap-3 border-arena-border/80 border-b bg-arena-bg/92 px-5 pt-3 pb-2.5 backdrop-blur-md">
@@ -34,9 +34,9 @@ export function ScreenHeader({ title, backHref, right }: ScreenHeaderProps) {
           <ChevronLeft size={18} strokeWidth={2.8} />
         </button>
       )}
-      <span className="jb-font-esports flex-1 truncate text-[18px] font-extrabold italic tracking-tight text-arena-text">
+      <h1 className="jb-font-esports flex-1 truncate text-[18px] font-extrabold italic tracking-tight text-arena-text">
         {title}
-      </span>
+      </h1>
       {right}
     </div>
   );

@@ -282,7 +282,7 @@ export function EquipasSetupPhase({
           <div className="flex-1">
             <div className="flex items-center gap-2 text-[14px] font-bold text-arena-text">
               {t("ai.title")}
-              <span className="rounded-[5px] border border-arena-primary/44 bg-arena-primary/22 px-1.5 py-px text-[9px] font-bold tracking-[0.6px] text-arena-primary uppercase">
+              <span className="rounded-[5px] border border-arena-primary/44 bg-arena-primary/22 px-1.5 py-px text-[10px] font-bold tracking-[0.6px] text-arena-primary uppercase">
                 BETA
               </span>
             </div>

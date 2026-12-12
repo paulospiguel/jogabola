@@ -213,7 +213,7 @@ export function ClubEvolutionMap({
 
                   <span
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-extrabold tracking-widest uppercase",
+                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold tracking-widest uppercase",
                       isCurrentLayer
                         ? layerAccent.pill
                         : isConsolidated
@@ -409,7 +409,7 @@ export function ClubEvolutionMap({
                   </span>
                   <span
                     className={cn(
-                      "rounded-md border px-1.5 py-0.5 text-[9px] font-extrabold tracking-widest uppercase",
+                      "rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tracking-widest uppercase",
                       selectedAccent.pill,
                     )}
                   >

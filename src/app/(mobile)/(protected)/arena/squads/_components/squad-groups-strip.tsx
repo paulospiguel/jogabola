@@ -29,39 +29,39 @@ export function SquadGroupsStrip({
   }
 
   return (
-    <div className="shrink-0 px-4 pb-3">
-      <div className="rounded-[14px] border border-arena-border bg-arena-surface p-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
+    <div className="w-full min-w-0 max-w-full shrink-0 px-4 pb-3">
+      <div className="w-full min-w-0 max-w-full rounded-[14px] border border-arena-border bg-arena-surface p-3">
+        <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
           <span className="min-w-0 truncate text-[10px] font-black uppercase tracking-widest text-arena-text-muted">
             {t("groups.title")}
           </span>
           <button
             type="button"
-            className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-arena-text-sec transition-colors hover:text-arena-primary"
+            className="flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap px-2 text-[11px] text-arena-text-sec transition-colors hover:text-arena-primary"
             onClick={onCreateGroup}
           >
             <Plus size={11} className="shrink-0" />
             <span>{t("groups.new")}</span>
           </button>
         </div>
-        <div className="flex gap-2 overflow-auto pb-0.5">
+        <div className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto pb-0.5 scrollbar-none">
           {groups.map(group => (
             <div
               key={group.id}
-              className="flex shrink-0 items-center gap-2 rounded-[10px] border border-arena-border bg-arena-bg px-2.5 py-2"
+              className="flex min-h-11 max-w-[240px] shrink-0 items-center gap-2 rounded-[10px] border border-arena-border bg-arena-bg py-1 pr-1 pl-2.5"
             >
-              <div>
-                <div className="text-[12px] font-bold text-arena-text">
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[12px] font-bold text-arena-text">
                   {group.name}
                 </div>
-                <div className="text-[10px] text-arena-text-muted">
+                <div className="truncate text-[10px] text-arena-text-muted">
                   {t("groups.count", { count: group.playerIds.length })}
                 </div>
               </div>
               <button
                 type="button"
                 aria-label={t("groups.edit")}
-                className="flex size-6 items-center justify-center rounded-[7px] border border-arena-border bg-arena-surface text-arena-text-muted transition-colors hover:text-arena-primary active:scale-[0.97]"
+                className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[7px] border border-arena-border bg-arena-surface text-arena-text-muted transition-colors hover:text-arena-primary active:scale-[0.97] sm:min-h-8 sm:min-w-8"
                 onClick={() => onEditGroup(group)}
               >
                 <Pencil size={11} />

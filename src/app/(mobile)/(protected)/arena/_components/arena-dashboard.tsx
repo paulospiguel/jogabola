@@ -13,8 +13,10 @@ import {
   MapPin,
   Plus,
   ScanLine,
+  Share2,
   Shield,
   ShieldCheck,
+  Sparkles,
   Timer,
   Trophy,
   Users,
@@ -37,6 +39,7 @@ import {
   deriveQueryViewState,
 } from "@/components/arena/query-state";
 import { ArenaStatTile } from "@/components/arena/stat-tile";
+import { useTeamGate } from "@/components/arena/team-gate-context";
 import { JbIcon } from "@/components/icons/jb/jb-icon";
 import { useDashboardData } from "@/hooks/use-dashboard";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
@@ -150,6 +153,12 @@ function CockpitActionButton({
 export function ArenaDashboard({ userId }: ArenaDashboardProps) {
   const t = useTranslations("arenaDashboard");
   const tNav = useTranslations("arenaNav");
+  const tProfileDash = useTranslations("profilePage.dashboard");
+  const tOnboarding = useTranslations("onboarding");
+  const tPlayerProfile = useTranslations("playerProfile");
+  const tSelfAssessment = useTranslations("arenaSelfAssessment");
+  const tTimer = useTranslations("timer");
+  const { role } = useTeamGate();
   const [sheet, setSheet] = useState<SheetType>(null);
   const [activeEventIndex, setActiveEventIndex] = useState(0);
   const [deckTab, setDeckTab] = useState<DeckTab>("squad");
@@ -228,31 +237,159 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
     ) : null;
 
   if (!activeTeamId || !activeTeam) {
+    const isAthleteWithoutTeam = role === "athlete" && myTeams.length === 0;
+
     return (
       <>
         {createTeamSheet}
-        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-arena-bg px-4 text-arena-text-muted">
-          <PendingTransferCards className="mb-4 w-full max-w-md" />
-          <div className="flex size-16 items-center justify-center rounded-2xl border border-arena-primary/30 bg-arena-primary/10">
-            <Shield className="size-8 text-arena-primary" />
-          </div>
-          <div className="text-center">
-            <h2 className="jb-font-esports text-xl font-extrabold italic text-arena-text">
-              {t("noTeam.title")}
-            </h2>
-            <p className="mt-1 text-sm text-arena-text-muted">
-              {t("noTeam.description")}
-            </p>
-          </div>
-          <Cta
-            onClick={() => setSheet("create-team")}
-            variant="primary"
-            size="md"
+        {isAthleteWithoutTeam ? (
+          <motion.div
+            className="jb-page"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
           >
-            <Plus size={15} />
-            {t("noTeam.cta")}
-          </Cta>
-        </div>
+            <div className="jb-page-inner space-y-5 pb-24">
+              <PendingTransferCards />
+
+              <section className="jb-hero-card relative overflow-hidden p-5 sm:p-6">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-arena-primary/40 bg-arena-primary/12 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,0.16)]">
+                      <Shield className="size-6" strokeWidth={2} />
+                    </div>
+                    <div className="min-w-0">
+                      <h1 className="jb-font-esports text-xl font-black italic tracking-tight text-arena-text md:text-2xl">
+                        {tProfileDash("noTeams")}
+                      </h1>
+                      <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-arena-text-sec">
+                        {tOnboarding("roles.athlete.description")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+                    <Link
+                      href="/arena/profile/public"
+                      className="press inline-flex min-h-11 items-center gap-2 rounded-xl bg-arena-primary px-4 text-sm font-bold text-arena-bg shadow-[0_0_18px_rgba(124,255,79,0.22)] transition-all hover:bg-arena-primary/90"
+                    >
+                      <Share2 size={15} strokeWidth={2.2} />
+                      {tPlayerProfile("entry.title")}
+                    </Link>
+                    <Cta
+                      onClick={() => setSheet("create-team")}
+                      variant="secondary"
+                      size="md"
+                      className="min-h-11"
+                    >
+                      <Plus size={15} />
+                      {t("noTeam.cta")}
+                    </Cta>
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-3">
+                <h2 className="jb-font-esports px-1 text-base font-extrabold italic text-arena-text">
+                  {t("tabs.discover")}
+                </h2>
+
+                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                  <Link
+                    href="/arena/profile/public"
+                    className="press jb-tier-card jb-tier-primary flex min-h-[128px] flex-col justify-between gap-4 p-4"
+                  >
+                    <span className="flex size-11 items-center justify-center rounded-xl border border-arena-primary/35 bg-arena-primary/12 text-arena-primary">
+                      <Share2 size={20} strokeWidth={1.9} />
+                    </span>
+                    <div>
+                      <div className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+                        {tPlayerProfile("settings.publish")}
+                      </div>
+                      <div className="mt-0.5 text-xs text-arena-text-sec">
+                        {tPlayerProfile("entry.sub")}
+                      </div>
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/arena/profile/self-assessment"
+                    className="press jb-tier-card jb-tier-highlight flex min-h-[128px] flex-col justify-between gap-4 p-4"
+                  >
+                    <span className="flex size-11 items-center justify-center rounded-xl border border-arena-highlight/35 bg-arena-highlight/12 text-arena-highlight">
+                      <Sparkles size={20} strokeWidth={1.9} />
+                    </span>
+                    <div>
+                      <div className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+                        {tSelfAssessment("card.title")}
+                      </div>
+                      <div className="mt-0.5 text-xs text-arena-text-sec">
+                        {tSelfAssessment("card.emptySub")}
+                      </div>
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/arena/simulator"
+                    className="press jb-tier-card jb-tier-success flex min-h-[128px] flex-col justify-between gap-4 p-4"
+                  >
+                    <span className="flex size-11 items-center justify-center rounded-xl border border-arena-success/35 bg-arena-success/12 text-arena-success">
+                      <ScanLine size={20} strokeWidth={1.9} />
+                    </span>
+                    <div>
+                      <div className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+                        {tNav("simulator")}
+                      </div>
+                      <div className="mt-0.5 text-xs text-arena-text-sec">
+                        {t("sections.simulatorSub")}
+                      </div>
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/timer"
+                    className="press jb-tier-card jb-tier-info flex min-h-[128px] flex-col justify-between gap-4 p-4"
+                  >
+                    <span className="flex size-11 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
+                      <Timer size={20} strokeWidth={1.9} />
+                    </span>
+                    <div>
+                      <div className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+                        {tNav("timer")}
+                      </div>
+                      <div className="mt-0.5 text-xs text-arena-text-sec">
+                        {tTimer("match.timeline.emptyDescription")}
+                      </div>
+                    </div>
+                  </Link>
+                </div>
+              </section>
+            </div>
+          </motion.div>
+        ) : (
+          <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-arena-bg px-4 text-arena-text-muted">
+            <PendingTransferCards className="mb-4 w-full max-w-md" />
+            <div className="flex size-16 items-center justify-center rounded-2xl border border-arena-primary/30 bg-arena-primary/10">
+              <Shield className="size-8 text-arena-primary" />
+            </div>
+            <div className="text-center">
+              <h1 className="jb-font-esports text-xl font-extrabold italic text-arena-text">
+                {t("noTeam.title")}
+              </h1>
+              <p className="mt-1 text-sm text-arena-text-muted">
+                {t("noTeam.description")}
+              </p>
+            </div>
+            <Cta
+              onClick={() => setSheet("create-team")}
+              variant="primary"
+              size="md"
+            >
+              <Plus size={15} />
+              {t("noTeam.cta")}
+            </Cta>
+          </div>
+        )}
       </>
     );
   }

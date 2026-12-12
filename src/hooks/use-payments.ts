@@ -72,17 +72,41 @@ export function usePayments() {
   };
 }
 
-export function usePayment(paymentId: number | null) {
+const DEFINITIVE_PAYMENT_ERRORS = [
+  "UNAUTHORIZED",
+  "FORBIDDEN",
+  "PAYMENT_NOT_FOUND",
+  "Pagamento não encontrado",
+] as const;
+
+function shouldRetryPaymentQuery(
+  failureCount: number,
+  error: unknown,
+): boolean {
+  if (
+    error instanceof Error &&
+    DEFINITIVE_PAYMENT_ERRORS.some(code => error.message.includes(code))
+  ) {
+    return false;
+  }
+  return failureCount < 1;
+}
+
+export function usePayment(
+  paymentId: number | null,
+  guestAccessToken?: string,
+) {
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["payment", paymentId],
+    queryKey: ["payment", paymentId, guestAccessToken ?? null],
     enabled: !!paymentId,
     refetchOnWindowFocus: true,
+    retry: shouldRetryPaymentQuery,
     queryFn: async () => {
       if (!paymentId) return null;
       const { getPaymentById } = await import(
         "@/actions/payments/payments.actions"
       );
-      const res = await getPaymentById(paymentId);
+      const res = await getPaymentById(paymentId, guestAccessToken);
       if (!res.success) {
         throw new Error(res.error);
       }

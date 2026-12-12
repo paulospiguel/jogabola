@@ -97,6 +97,11 @@ export function ArenaSidebar() {
                               ? t("teamSwitcher.createTeam")
                               : t(item.labelKey)
                           }
+                          aria-label={
+                            isLocked && collapsed
+                              ? t("teamSwitcher.createTeam")
+                              : undefined
+                          }
                           className={cn(
                             "h-11 rounded-[12px] px-3 transition-all duration-200",
                             isLocked
@@ -121,6 +126,7 @@ export function ArenaSidebar() {
                           ) : (
                             <Link
                               href={item.href}
+                              aria-label={t(item.labelKey)}
                               className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
                             >
                               <SidebarNavLinkContent

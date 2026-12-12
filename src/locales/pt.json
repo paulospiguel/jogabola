@@ -101,6 +101,7 @@
     "emailLabel": "Endereço de Email",
     "emailPlaceholder": "email@exemplo.com",
     "signIn": "Entrar",
+    "sendCode": "Enviar código",
     "passkeyLogin": "Entrar com Passkey",
     "googleLogin": "Entrar com Google",
     "appleLogin": "Entrar com Apple",
@@ -133,7 +134,9 @@
         "RESEND_DEV_DOMAIN_RESTRICTED": "O domínio resend.dev só envia para o email titular da conta Resend. Verifica um domínio próprio para enviar códigos.",
         "EMAIL_SEND_FAILED": "Não foi possível enviar o código por email. Confirma o email ou tenta novamente."
       },
-      "loginSuccessTransfer": "A abrir o pedido de transferência."
+      "loginSuccessTransfer": "A abrir o pedido de transferência.",
+      "rateLimited": "Muitos pedidos seguidos. Tenta novamente em {seconds}s.",
+      "rateLimitedGeneric": "Muitos pedidos seguidos. Aguarda um momento antes de tentar outra vez."
     },
     "validation": {
       "invalidEmail": "Email inválido",
@@ -395,7 +398,7 @@
       "empty": "Ainda não há atletas no plantel.",
       "verified": "Atleta verificado",
       "manual": "Adicionado manualmente",
-      "summary": "{count} atleta{count, plural, =1 {} other {s}} pré-convocado{count, plural, =1 {} other {s}}",
+      "summary": "{count, plural, =1 {# atleta pré-convocado} other {# atletas pré-convocados}}",
       "clear": "Limpar",
       "all": "Todos"
     },
@@ -743,9 +746,9 @@
       "carroDesc": "Estacionamento difícil. Parque subterrâneo Camões pago.",
       "chatEmpty": "Nenhuma mensagem por aqui. Envia a primeira!",
       "chatPlaceholder": "Escreve uma mensagem para o grupo...",
-      "chatLockedTitle": "Chat reservado a confirmados e pagos",
-      "chatLockedSub": "Confirma presença e conclui o pagamento para entrar na conversa.",
-      "chatLockedCta": "Confirmar e pagar",
+      "chatLockedTitle": "Chat para atletas confirmados",
+      "chatLockedSub": "Confirma a tua presença para entrar na conversa.",
+      "chatLockedCta": "Confirmar presença",
       "deleteMessage": "Apagar mensagem",
       "censorMessage": "Censurar mensagem",
       "uncensorMessage": "Remover censura",
@@ -753,7 +756,8 @@
       "cancel": "Cancelar",
       "squadFull": "Lotação Completa!",
       "readyToBalance": "Pronto para equilibrar as equipas",
-      "guest": "Convidado"
+      "guest": "Convidado",
+      "sendMessage": "Enviar mensagem"
     },
     "types": {
       "training": "Treino",
@@ -858,6 +862,9 @@
       "upcoming": "Próximos",
       "thisWeek": "Esta semana",
       "past": "Anteriores"
+    },
+    "errors": {
+      "TEAM_ARCHIVED": "Esta equipa está arquivada e não aceita alterações."
     }
   },
   "matchSimulator": {
@@ -1110,6 +1117,12 @@
       "low": "Risco Baixo",
       "medium": "Risco Médio",
       "high": "Risco Alto"
+    },
+    "riskLegend": "Nível de risco na verificação: Baixo = dados conferem · Médio = rever detalhes · Alto = possível divergência",
+    "riskTooltip": {
+      "low": "Risco baixo: os dados do comprovativo conferem com o pagamento",
+      "medium": "Risco médio: alguns dados do comprovativo exigem conferência manual",
+      "high": "Risco alto: divergência detetada — confirma manualmente antes de aprovar"
     },
     "verifyProof": "Ver comprovativo",
     "iapro": {
@@ -1395,6 +1408,7 @@
     "stats": {
       "playerCount": "{count} Jogador{count, plural, =1 {} other {es}}",
       "avgOvr": "Média OVR",
+      "avgOvrHint": "OVR = média global (0–99)",
       "confirmed": "Confirmados",
       "reserves": "Reservas",
       "total": "Plantel"
@@ -1421,8 +1435,9 @@
     },
     "card": {
       "viewProfile": "Ver perfil",
+      "ovrTooltip": "OVR (Overall) — média global do atleta de 0 a 99",
       "gamesShort": "JOG",
-      "goalsShort": "GOL",
+      "goalsShort": "GOLO",
       "assistsShort": "AST",
       "positionShort": "POS",
       "attrs": {
@@ -1537,7 +1552,14 @@
       "MID": "Médio",
       "FWD": "Avançado",
       "FW": "Avançado"
-    }
+    },
+    "percentCompleted": "{percent}% concluído",
+    "selectDateTime": "Selecionar data & hora",
+    "hours": "Horas",
+    "minutesShort": "Min",
+    "sidebarTitle": "Navegação",
+    "sidebarDescription": "Menu lateral de navegação da Arena.",
+    "menu": "Menu"
   },
   "company": {
     "description": "Encontra a tua equipa ideal ou cria a tua própria, gere os teus atletas e participa em ligas lendárias!",
@@ -3063,9 +3085,9 @@
       "updatedTitle": "Perfil atualizado"
     },
     "fields": {
-      "email": "E-mail",
-      "emailReadOnly": "O e-mail é gerido pela autenticação.",
-      "emailStatus": "Estado do e-mail",
+      "email": "Email",
+      "emailReadOnly": "O email é gerido pela autenticação.",
+      "emailStatus": "Estado do email",
       "image": "URL da fotografia",
       "memberSince": "Membro desde",
       "name": "Nome"
@@ -3201,7 +3223,11 @@
       "twoFactor": {
         "title": "Autenticação de Dois Fatores",
         "description": "Configura um código PIN adicional de verificação para reforçares a proteção da tua conta."
-      }
+      },
+      "passkeyDeviceName": "iPhone — Face ID",
+      "sampleAddedDate": "12 Abr",
+      "sessionDeviceName": "iPhone (Safari)",
+      "sessionLocation": "Lisboa, Portugal · {ip}"
     },
     "athleteToggle": "Sou atleta nesta equipa",
     "statsSection": {
@@ -3328,7 +3354,8 @@
       "playerPicker": {
         "addPlaceholder": "Adicionar jogador…",
         "addPlayer": "Adicionar jogador",
-        "emptyPlaceholder": "Nome do jogador (opcional)"
+        "emptyPlaceholder": "Nome do jogador (opcional)",
+        "defaultLabel": "Jogador"
       },
       "timeline": {
         "cardForTeam": "Cartão · {team}",
@@ -3337,6 +3364,72 @@
         "goalForTeam": "Golo · {team}",
         "removeEvent": "Remover lance",
         "removeLatestGoal": "Remover o último golo desta linha"
+      },
+      "cardSheet": {
+        "title": "Cartão · {team}",
+        "yellow": "Amarelo",
+        "red": "Vermelho",
+        "player": "Jogador",
+        "register": "Registar cartão"
+      },
+      "scoreboard": {
+        "vs": "vs",
+        "period": "Parte {period}/{periods}",
+        "single": "Único"
+      },
+      "setup": {
+        "title": "Novo cronómetro · {step}",
+        "steps": {
+          "type": "Tipo",
+          "teams": "Equipas",
+          "timer": "Tempo"
+        },
+        "types": {
+          "match": "Jogo",
+          "training": "Treino"
+        },
+        "defaultTeamA": "Equipa A",
+        "defaultTeamB": "Equipa B",
+        "teamNamePlaceholder": "Nome da equipa",
+        "teamNameAria": "Nome da equipa",
+        "colorAria": "Cor {color}",
+        "addPlayerPlaceholder": "Adicionar jogador...",
+        "addPlayerAria": "Adicionar jogador à equipa",
+        "removePlayerAria": "Remover {name}",
+        "stepperDecrease": "Diminuir {label}",
+        "stepperIncrease": "Aumentar {label}",
+        "modes": {
+          "countdown": "Contagem decrescente",
+          "countdownHint": "25:00 → 00:00",
+          "countup": "Cronómetro progressivo",
+          "countupHint": "00:00 → 25:00"
+        },
+        "periodDuration": "Duração da parte",
+        "minutesShort": "min",
+        "periodCount": "Número de partes",
+        "soundAndVibration": "Som e vibração",
+        "back": "Voltar",
+        "continue": "Continuar",
+        "start": "Começar"
+      },
+      "view": {
+        "heading": "{teamA} vs {teamB}",
+        "notFoundTitle": "Jogo não encontrado",
+        "notFoundDescription": "Este jogo foi removido ou já não está disponível neste dispositivo.",
+        "backToStart": "Voltar ao início",
+        "eventsTitle": "Lances do jogo"
+      },
+      "result": {
+        "heading": "{teamA} {scoreA} - {scoreB} {teamB}",
+        "invalidDescription": "O link deste resultado está incompleto ou corrompido. Inicia um novo jogo no cronómetro.",
+        "assistShort": "(assist. {name})",
+        "createMine": "Criar o meu jogo"
+      },
+      "summary": {
+        "title": "Fim do jogo",
+        "shareTitle": "Resultado JogaBola",
+        "copyResult": "Copiar resultado",
+        "newMatch": "Novo jogo"
       }
     },
     "settings": {
@@ -3366,6 +3459,24 @@
       "timerEndSound": "Som de Fim",
       "timerMode": "Modo do Cronómetro",
       "title": "Definições do Jogo"
+    },
+    "hub": {
+      "subtitle": "Cronómetro e registo de jogo em campo",
+      "tournaments": "Torneios",
+      "newMatch": "Novo jogo / treino",
+      "recent": "Recentes",
+      "emptyTitle": "Ainda não há jogos registados",
+      "emptyDescription": "Cria um jogo ou treino acima para começar a cronometrar.",
+      "today": "hoje",
+      "yesterday": "ontem",
+      "deleteAria": "Eliminar jogo",
+      "confirmDeleteAria": "Confirmar eliminação do jogo",
+      "status": {
+        "idle": "Por começar",
+        "running": "A decorrer",
+        "paused": "Em pausa",
+        "ended": "Terminado"
+      }
     }
   },
   "timerShared": {
@@ -3715,7 +3826,8 @@
     "payNow": "Pagar agora",
     "paymentStatus": "Pagamento",
     "paymentConfirmed": "Confirmado",
-    "paymentPending": "Pendente"
+    "paymentPending": "Pendente",
+    "confirmedSummaryPrivate": "{count, plural, =1 {# atleta confirmado} other {# atletas confirmados}} · Entra na tua conta para ver a lista."
   },
   "athleteRsvp": {
     "back": "Voltar",
@@ -3843,7 +3955,13 @@
       "loadPayment": "Erro ao carregar o pagamento"
     },
     "namePlaceholder": "Nome completo",
-    "defaultName": "Atleta"
+    "defaultName": "Atleta",
+    "validation": {
+      "nameRequired": "Indica o teu nome para continuar.",
+      "emailRequired": "Indica o teu email para receberes o código.",
+      "emailInvalid": "Introduz um endereço de email válido.",
+      "otpIncomplete": "Introduz o código completo de 6 dígitos."
+    }
   },
   "contactPage": {
     "backHome": "Voltar ao início",
@@ -3885,7 +4003,7 @@
         "price": "0€",
         "period": "/mês",
         "cta": "Começar grátis",
-        "aiSummary": "",
+        "aiSummary": "Sem Staff Virtual IA",
         "features": [
           "Até 3 equipas ativas e 25 atletas por equipa",
           "10 convocatórias por mês com lista de espera",
@@ -3901,7 +4019,7 @@
         "price": "4,99€",
         "period": "/mês",
         "cta": "Pedir acesso ao Básico",
-        "aiSummary": "",
+        "aiSummary": "Sem Staff Virtual IA",
         "features": [
           "Tudo do plano Grátis",
           "Validação de comprovativos e alertas de pendentes",
@@ -4098,7 +4216,7 @@
     "failed": {
       "title": "Pagamento falhou",
       "subtitle": "Tenta novamente ou usa outro método.",
-      "caption": ""
+      "caption": "Não foi possível concluir o pagamento. Tenta novamente ou escolhe outro método."
     },
     "pending": {
       "title": "Pagamento pendente",
@@ -4134,6 +4252,16 @@
       "formats": "JPEG, PNG, WebP, PDF · máx. 2 MB",
       "invalidType": "Formato não suportado. Usa imagem ou PDF.",
       "tooLarge": "Ficheiro demasiado grande. Máximo 2 MB."
+    },
+    "loading": "A carregar...",
+    "empty": {
+      "title": "Ainda não pagaste",
+      "description": "Confirma a presença e escolhe o método de pagamento para garantir a tua vaga."
+    },
+    "errors": {
+      "unauthorized": "Precisas de iniciar sessão ou de um link de acesso válido para ver este pagamento.",
+      "forbidden": "Não tens permissão para consultar este pagamento.",
+      "notFound": "Pagamento não encontrado."
     }
   },
   "videoDemo": {
@@ -4178,7 +4306,7 @@
   },
   "passkeyPrompt": {
     "title": "Ativar Passkey",
-    "description": "Entra de forma instantânea da próxima vez — sem esperar por códigos no e-mail.",
+    "description": "Entra de forma instantânea da próxima vez — sem esperar por códigos no email.",
     "feature1Title": "Entrada num toque",
     "feature1Sub": "FaceID, TouchID ou PIN",
     "feature2Title": "Mais seguro",
@@ -4257,7 +4385,10 @@
       "rebalance": "Reequilibrar",
       "adjust": "Ajustar",
       "swapInstructions": "Toca em 2 jogadores para trocar",
-      "swapPick": "Escolhe jogador para trocar com {name}"
+      "swapPick": "Escolhe jogador para trocar com {name}",
+      "backToSetup": "Voltar à configuração das equipas",
+      "exitSwapMode": "Cancelar troca de jogadores",
+      "playerCount": "{count, plural, =1 {# jogador} other {# jogadores}}"
     }
   },
   "arenaRankings": {
@@ -5395,6 +5526,25 @@
         "matchesHidden": "Jogos ocultos",
         "athletesActive": "Atletas até {km} km",
         "athletesHidden": "Recrutamento oculto"
+      }
+    }
+  },
+  "disclaimerPage": {
+    "backToHome": "Voltar ao Início",
+    "title": "Aviso Legal",
+    "subtitle": "Isenção de responsabilidade e avisos importantes.",
+    "sections": {
+      "general": {
+        "title": "1. Informações Gerais",
+        "body": "As informações contidas neste serviço são apenas para fins informativos gerais. O JogaBola não assume qualquer responsabilidade por erros ou omissões no conteúdo do serviço."
+      },
+      "physicalActivity": {
+        "title": "2. Riscos da Atividade Física",
+        "body": "A prática de desporto envolve riscos inerentes de lesões físicas. Os utilizadores participam em eventos organizados através do JogaBola por sua conta e risco. Recomendamos vivamente a consulta de um profissional de saúde antes de iniciar qualquer atividade física intensa."
+      },
+      "externalLinks": {
+        "title": "3. Links Externos",
+        "body": "O nosso serviço pode conter links para sites externos que não são fornecidos ou mantidos pelo JogaBola. Não garantimos a precisão, relevância ou integridade de qualquer informação nestes sites externos."
       }
     }
   }

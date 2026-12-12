@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { formatClock } from "./format";
 import type { TimerMode } from "./types";
 
@@ -29,6 +30,7 @@ export function TimerRing({
   running,
   urgent,
 }: TimerRingProps) {
+  const tNav = useTranslations("arenaNav");
   const reduce = useReducedMotion();
   const accent = inStoppage
     ? "var(--color-arena-warning)"
@@ -41,6 +43,7 @@ export function TimerRing({
       style={{ width: SIZE, height: SIZE, perspective: 800 }}
     >
       <motion.div
+        initial={false}
         className="relative h-full w-full"
         style={{ transformStyle: "preserve-3d" }}
         animate={
@@ -67,7 +70,7 @@ export function TimerRing({
             filter: `drop-shadow(0 0 26px ${inStoppage ? "rgba(245,158,11,.35)" : "rgba(124,255,79,.28)"})`,
           }}
         >
-          <title>Cronómetro</title>
+          <title>{tNav("timer")}</title>
           <circle
             cx={SIZE / 2}
             cy={SIZE / 2}
@@ -77,6 +80,7 @@ export function TimerRing({
             strokeWidth={STROKE}
           />
           <motion.circle
+            initial={false}
             cx={SIZE / 2}
             cy={SIZE / 2}
             r={R}
@@ -96,6 +100,7 @@ export function TimerRing({
           style={{ transform: "translateZ(40px)" }}
         >
           <motion.div
+            initial={false}
             className="font-sora font-extrabold tabular-nums tracking-tight text-arena-text"
             style={{ fontSize: 58, lineHeight: 1 }}
             animate={
@@ -112,7 +117,7 @@ export function TimerRing({
           </motion.div>
           {inStoppage && (
             <motion.div
-              initial={{ opacity: 0, y: 6 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               className="mt-1 rounded-full bg-arena-warning/15 px-3 py-1 font-mono text-xs font-bold text-arena-warning"
             >

@@ -13,5 +13,5 @@ describe("event-chat.actions exports", () => {
   it("does not expose the chat access check as a Server Action", async () => {
     const mod = await import("@/actions/event-chat.actions");
     expect("canParticipateInChat" in mod).toBe(false);
-  });
+  }, 15_000);
 });

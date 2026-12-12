@@ -38,7 +38,11 @@ interface EvolutionStage {
 
 const AUTO_STEP_MS = 4500;
 
-export function EvolutionSection() {
+export function EvolutionSection({
+  headingAs = "h2",
+}: {
+  headingAs?: "h1" | "h2";
+}) {
   const t = useTranslations("homePage.evolution");
   const stages = t.raw("stages") as EvolutionStage[];
   const [activeStage, setActiveStage] = useState(0);
@@ -106,7 +110,7 @@ export function EvolutionSection() {
   return (
     <SectionShell id="evolucao" label={t("kicker")}>
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-6">
-        <SectionHeading>
+        <SectionHeading as={headingAs}>
           {t("titlePrefix")}{" "}
           <span className="text-arena-primary">{t("titleAccent")}</span>
         </SectionHeading>

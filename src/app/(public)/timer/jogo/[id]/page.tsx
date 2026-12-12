@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { MatchView } from "@/components/timer/match-view";
 
 export default async function MatchPage({
@@ -6,5 +7,9 @@ export default async function MatchPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <MatchView id={id} />;
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-arena-bg" />}>
+      <MatchView id={id} />
+    </Suspense>
+  );
 }

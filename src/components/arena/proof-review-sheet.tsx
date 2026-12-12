@@ -181,7 +181,7 @@ export function ProofReviewSheet({
                     ? t("ia.mediumTitle")
                     : t("ia.highTitle")}
               </span>
-              <span className="block text-[10px] opacity-75 mt-1 truncate leading-none">
+              <span className="mt-1 block text-[11px] leading-snug text-arena-text-sec">
                 {payment.score === "low"
                   ? t("ia.lowDesc")
                   : payment.score === "medium"
@@ -191,8 +191,15 @@ export function ProofReviewSheet({
             </div>
           </div>
           <span
+            title={
+              payment.score === "low"
+                ? t("ia.lowDesc")
+                : payment.score === "medium"
+                  ? t("ia.mediumDesc")
+                  : t("ia.highDesc")
+            }
             className={cn(
-              "rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider border shrink-0",
+              "rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider border shrink-0",
               payment.score === "low"
                 ? "bg-[#7CFF4F]/10 border-[#7CFF4F]/30 text-[#7CFF4F]"
                 : payment.score === "medium"
@@ -236,10 +243,8 @@ export function ProofReviewSheet({
                     stroke="currentColor"
                     strokeWidth="1.5"
                     className="size-10 text-arena-text-sec/60"
-                    role="img"
-                    aria-label="file-icon"
+                    aria-hidden="true"
                   >
-                    <title>{t("documentTitle")}</title>
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"

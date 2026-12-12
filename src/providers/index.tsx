@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 import CookieConsent from "@/components/cookie-consent";
 import { Toaster } from "@/components/ui/toaster";
@@ -13,20 +14,22 @@ type ProviderProps = {
 
 export function Providers({ children }: ProviderProps) {
   return (
-    <QueryClientProvider>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="dark"
-        forcedTheme="dark"
-        enableSystem={false}
-        disableTransitionOnChange
-      >
-        <AnalyticsProvider>
-          {children}
-          <CookieConsent />
-        </AnalyticsProvider>
-        <Toaster />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          forcedTheme="dark"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          <AnalyticsProvider>
+            {children}
+            <CookieConsent />
+          </AnalyticsProvider>
+          <Toaster />
+        </ThemeProvider>
+      </QueryClientProvider>
+    </MotionConfig>
   );
 }

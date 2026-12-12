@@ -71,10 +71,10 @@ export function CalendarControls({
             type="button"
             onClick={() => navigate("prev")}
             disabled={isPending}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
             aria-label={prevLabel}
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={18} aria-hidden="true" />
           </button>
           <div className="flex flex-col items-center gap-0.5">
             <span className="text-[13px] font-bold text-arena-text">
@@ -88,10 +88,10 @@ export function CalendarControls({
             type="button"
             onClick={() => navigate("next")}
             disabled={isPending}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
             aria-label={nextLabel}
           >
-            <ChevronRight size={18} />
+            <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
       )}

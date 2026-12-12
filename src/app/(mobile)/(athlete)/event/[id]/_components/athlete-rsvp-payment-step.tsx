@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon } from "@animateicons/react/lucide";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PaymentMethodCard } from "@/components/arena/payment-method-card";
 import type { TeamPaymentConfig } from "@/types/payments";
@@ -31,7 +31,7 @@ export function RsvpPaymentStep({
       <div className="flex flex-col gap-1.5 rounded-[12px] border border-arena-primary/20 bg-arena-primary/5 p-3.5">
         <div className="flex items-center gap-2">
           <div className="flex size-7 items-center justify-center rounded-full bg-arena-primary text-arena-bg">
-            <CheckIcon size={14} color="currentColor" />
+            <Check size={14} strokeWidth={2} aria-hidden="true" />
           </div>
           <p className="text-[13px] font-bold text-arena-text">
             {t("paymentReservedTitle")}

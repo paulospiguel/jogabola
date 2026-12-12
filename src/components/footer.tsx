@@ -83,7 +83,7 @@ export default function Footer({ className }: FooterProps) {
             <div className="flex items-center gap-3">
               <Logo variant="white" className="h-16 w-28" href={logoHref} />
             </div>
-            <p className="max-w-sm text-base leading-8 text-white/62">
+            <p className="max-w-sm text-base leading-8 text-arena-text-sec">
               {t("description")}
             </p>
             <div className="flex gap-4">
@@ -93,7 +93,7 @@ export default function Footer({ className }: FooterProps) {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/8 bg-white/4 text-white/55 transition-colors duration-300 hover:border-neon-primary/25 hover:text-neon-primary active:scale-95"
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/8 bg-white/4 text-arena-text-sec transition-colors duration-300 hover:border-neon-primary/25 hover:text-neon-primary active:scale-95"
                   aria-label={social.label}
                 >
                   <social.icon className="h-6 w-6" />
@@ -105,15 +105,15 @@ export default function Footer({ className }: FooterProps) {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             {footerLinks.map(column => (
               <div key={column.title} className="space-y-8">
-                <h4 className="text-xs font-bold tracking-[0.2em] text-white/38 uppercase">
+                <h2 className="text-xs font-bold tracking-[0.2em] text-arena-text-muted uppercase">
                   {column.title}
-                </h4>
+                </h2>
                 <ul className="space-y-4">
                   {column.links.map(link => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-sm font-medium text-white/58 transition-colors hover:text-white"
+                        className="text-sm font-medium text-arena-text-sec transition-colors hover:text-white"
                       >
                         {link.label}
                       </Link>
@@ -126,14 +126,14 @@ export default function Footer({ className }: FooterProps) {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-8 border-t border-white/8 pt-10 md:flex-row">
-          <p className="text-sm font-medium text-white/40">
+          <p className="text-sm font-medium text-arena-text-muted">
             {t("copyright", {
               year: currentYear,
               company: translation(APP.COMPANY.NAME),
             })}
           </p>
           <div className="flex items-center gap-8">
-            <span className="flex items-center gap-3 text-[10px] font-black tracking-[0.25em] text-white/36 uppercase">
+            <span className="flex items-center gap-3 text-[10px] font-black tracking-[0.25em] text-arena-text-muted uppercase">
               <span className="relative flex h-3 w-3">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-neon-primary opacity-75" />
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-neon-primary" />

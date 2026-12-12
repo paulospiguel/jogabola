@@ -1,10 +1,11 @@
 "use client";
 
-import { CheckIcon, MapPinIcon } from "@animateicons/react/lucide";
 import {
   Banknote,
   Calendar,
+  Check,
   Clock,
+  MapPin,
   Share as ShareIcon,
   Trophy,
 } from "lucide-react";
@@ -25,7 +26,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Progress } from "@/components/ui/progress";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { EVENT_STATUS } from "@/constants/event-status";
-import { PAYMENT_STATUS } from "@/constants/payments";
+import { isSettledPaymentStatus } from "@/lib/payment-status";
 import { cn, formatDate, formatTime } from "@/lib/utils";
 import { CountdownTimer } from "./countdown-timer";
 
@@ -134,13 +135,18 @@ function EventShareButton({ eventTitle, t }: { eventTitle: string; t: T }) {
     <button
       type="button"
       onClick={handleShare}
-      className="flex size-9 items-center justify-center rounded-xl text-arena-text-muted transition-colors hover:text-arena-text"
+      className="flex size-11 items-center justify-center rounded-xl text-arena-text-muted transition-colors hover:text-arena-text"
       aria-label={t("share")}
     >
       {copied ? (
-        <CheckIcon size={18} color="var(--color-arena-primary)" />
+        <Check
+          size={18}
+          strokeWidth={2}
+          className="text-arena-primary"
+          aria-hidden="true"
+        />
       ) : (
-        <ShareIcon size={18} color="currentColor" />
+        <ShareIcon size={18} color="currentColor" aria-hidden="true" />
       )}
     </button>
   );
@@ -309,7 +315,7 @@ export function AthleteEventHero({
 
         <div className="col-span-2 flex items-center gap-3 rounded-[12px] border border-arena-border/60 bg-arena-surface/70 px-3.5 py-3">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-arena-border bg-arena-bg text-arena-info">
-            <MapPinIcon size={14} color="currentColor" />
+            <MapPin size={14} strokeWidth={2} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-arena-text-muted">
@@ -375,7 +381,7 @@ export function AthleteEventHero({
         <div className="mt-4 flex flex-col rounded-[16px] border border-arena-border bg-arena-surface p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-arena-success/20 text-arena-success">
-              <CheckIcon size={20} color="currentColor" />
+              <Check size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="flex-1">
               <p className="text-[14px] font-bold text-arena-success">
@@ -402,9 +408,9 @@ export function AthleteEventHero({
               <span className="text-[12px] font-bold text-arena-text-muted">
                 {t("price.free")}
               </span>
-            ) : myPaymentStatus === PAYMENT_STATUS.PAID ? (
+            ) : isSettledPaymentStatus(myPaymentStatus) ? (
               <span className="flex items-center gap-1 rounded-md bg-arena-success/15 px-2 py-0.5 text-[11px] font-bold text-arena-success">
-                <CheckIcon size={12} color="currentColor" />
+                <Check size={12} strokeWidth={2} aria-hidden="true" />
                 {t("paymentConfirmed") ?? "Confirmado"}
               </span>
             ) : (

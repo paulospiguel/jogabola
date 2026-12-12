@@ -4,8 +4,10 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { db } from "@/db/client";
+import { queryEventByIdOrSlug } from "@/db/queries/events";
 import {
   attendance,
+  fines,
   matchReservations,
   matchSessions,
   payments,
@@ -23,10 +25,17 @@ import {
   type TeamMembershipLookup,
 } from "@/lib/attendance-sorting";
 import { auth } from "@/lib/auth";
+import { resolveAttendanceStatusForCapacity } from "@/lib/event-capacity";
 import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
 import { hasPendingFines } from "@/lib/fines";
+import {
+  isReviewPaymentStatus,
+  isSettledPaymentStatus,
+  isTerminalPaymentStatus,
+  paymentStatusPriority,
+} from "@/lib/payment-status";
 import { classifyErrorSafely } from "@/lib/safe-error";
-import { can, isTeamArchived } from "@/lib/team-authz";
+import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
 import { upsertAttendanceSchema } from "@/schemas/attendance.schema";
 
 function isCancelledEventStatus(status: string | null | undefined) {
@@ -37,7 +46,7 @@ export const upsertAttendance = withAuthAction(
   upsertAttendanceSchema,
   async (currentUser, data) => {
     const event = await db.query.matchSessions.findFirst({
-      columns: { teamId: true },
+      columns: { teamId: true, status: true, rosterOnly: true },
       where: eq(matchSessions.id, data.matchSessionId),
     });
     if (!event) {
@@ -46,11 +55,44 @@ export const upsertAttendance = withAuthAction(
     if (await isTeamArchived(event.teamId)) {
       return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
-    if (
-      data.playerId !== currentUser.id &&
-      !(await can(currentUser.id, event.teamId, "attendance.manage"))
-    ) {
+    if (isCancelledEventStatus(event.status)) {
+      return { success: false, error: { code: "EVENT_CANCELLED" } };
+    }
+
+    const isSelf = data.playerId === currentUser.id;
+    const canManage = await can(
+      currentUser.id,
+      event.teamId,
+      "attendance.manage",
+    );
+    if (!isSelf && !canManage) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+    if (!canManage && event.rosterOnly) {
+      const isRoster = await userBelongsToTeamRoster(
+        event.teamId,
+        currentUser.id,
+      );
+      if (!isRoster) {
+        return { success: false, error: { code: "EVENT_ROSTER_ONLY" } };
+      }
+    }
+    if (!canManage) {
+      const attendanceQuery = (
+        db.query as { attendance?: typeof db.query.attendance }
+      ).attendance;
+      const existing = attendanceQuery
+        ? await attendanceQuery.findFirst({
+            columns: { status: true },
+            where: and(
+              eq(attendance.matchSessionId, data.matchSessionId),
+              eq(attendance.playerId, data.playerId),
+            ),
+          })
+        : null;
+      if (existing?.status === "confirmed" || existing?.status === "reserve") {
+        return { success: false, error: { code: "USE_CANCEL_ATTENDANCE" } };
+      }
     }
     const [row] = await db
       .insert(attendance)
@@ -64,50 +106,26 @@ export const upsertAttendance = withAuthAction(
   },
 );
 
-export async function getAttendanceForMatchSession(matchSessionId: number) {
-  const userAuth = await getAuthUser();
-  if (!userAuth) return { success: false as const, error: "UNAUTHORIZED" };
-
-  const rows = await db
-    .select()
-    .from(attendance)
-    .where(eq(attendance.matchSessionId, matchSessionId));
-  return { success: true as const, data: rows };
-}
-
 async function loadEventTeamMembership(
-  eventId: number,
+  teamId: number,
 ): Promise<TeamMembershipLookup> {
-  const empty: TeamMembershipLookup = {
-    ownerId: null,
-    staffIds: new Set(),
-    memberIds: new Set(),
-    rosterEmails: new Set(),
-  };
-
-  const event = await db.query.matchSessions.findFirst({
-    columns: { teamId: true },
-    where: eq(matchSessions.id, eventId),
-  });
-  if (!event) return empty;
-
   const [teamRow, memberRows, staffRows, playerRows] = await Promise.all([
     db.query.teams.findFirst({
       columns: { ownerId: true },
-      where: eq(teams.id, event.teamId),
+      where: eq(teams.id, teamId),
     }),
     db
       .select({ playerId: teamMembers.playerId })
       .from(teamMembers)
-      .where(eq(teamMembers.teamId, event.teamId)),
+      .where(eq(teamMembers.teamId, teamId)),
     db
       .select({ userId: teamStaff.userId })
       .from(teamStaff)
-      .where(eq(teamStaff.teamId, event.teamId)),
+      .where(eq(teamStaff.teamId, teamId)),
     db
       .select({ email: players.email })
       .from(players)
-      .where(eq(players.teamId, event.teamId)),
+      .where(eq(players.teamId, teamId)),
   ]);
 
   return {
@@ -125,6 +143,21 @@ async function loadEventTeamMembership(
 export async function getEventAttendanceWithUsers(eventId: number) {
   const userAuth = await getAuthUser();
   if (!userAuth) return { success: false as const, error: "UNAUTHORIZED" };
+
+  const event = await db.query.matchSessions.findFirst({
+    columns: { id: true, teamId: true },
+    where: eq(matchSessions.id, eventId),
+  });
+  if (!event) {
+    return { success: false as const, error: "EVENT_NOT_FOUND" };
+  }
+
+  const hasAccess =
+    (await canViewTeam(userAuth.id, event.teamId)) ||
+    (await userBelongsToTeamRoster(event.teamId, userAuth.id));
+  if (!hasAccess) {
+    return { success: false as const, error: "FORBIDDEN" };
+  }
 
   const [records, membership] = await Promise.all([
     db
@@ -155,7 +188,7 @@ export async function getEventAttendanceWithUsers(eventId: number) {
       .leftJoin(payments, eq(payments.matchReservationId, matchReservations.id))
       .where(eq(attendance.matchSessionId, eventId))
       .orderBy(asc(attendance.createdAt), asc(attendance.id)),
-    loadEventTeamMembership(eventId),
+    loadEventTeamMembership(event.teamId),
   ]);
 
   const confirmed = [];
@@ -167,21 +200,11 @@ export async function getEventAttendanceWithUsers(eventId: number) {
     const existing = uniqueRecords.get(r.id);
     if (!existing) {
       uniqueRecords.set(r.id, r);
-    } else {
-      const priority = {
-        paid: 3,
-        in_review: 2,
-        review: 2,
-        pending: 1,
-        rejected: 0,
-        refunded: -1,
-      };
-      const pNew = priority[r.paymentStatus as keyof typeof priority] ?? -2;
-      const pOld =
-        priority[existing.paymentStatus as keyof typeof priority] ?? -2;
-      if (pNew > pOld) {
-        uniqueRecords.set(r.id, r);
-      }
+    } else if (
+      paymentStatusPriority(r.paymentStatus) >
+      paymentStatusPriority(existing.paymentStatus)
+    ) {
+      uniqueRecords.set(r.id, r);
     }
   }
 
@@ -249,9 +272,8 @@ export interface EventRosterEntry {
 function mapPaymentToEventStatus(
   paymentStatus: string | null,
 ): "PAID" | "REVIEW" | "PENDING" {
-  if (paymentStatus === "paid") return "PAID";
-  if (paymentStatus === "in_review" || paymentStatus === "review")
-    return "REVIEW";
+  if (isSettledPaymentStatus(paymentStatus)) return "PAID";
+  if (isReviewPaymentStatus(paymentStatus)) return "REVIEW";
   return "PENDING";
 }
 
@@ -260,6 +282,21 @@ function mapPaymentToEventStatus(
 export async function getEventRoster(eventId: number) {
   const userAuth = await getAuthUser();
   if (!userAuth) return { success: false as const, error: "UNAUTHORIZED" };
+
+  const event = await db.query.matchSessions.findFirst({
+    columns: { id: true, teamId: true },
+    where: eq(matchSessions.id, eventId),
+  });
+  if (!event) {
+    return { success: false as const, error: "EVENT_NOT_FOUND" };
+  }
+
+  const hasAccess =
+    (await canViewTeam(userAuth.id, event.teamId)) ||
+    (await userBelongsToTeamRoster(event.teamId, userAuth.id));
+  if (!hasAccess) {
+    return { success: false as const, error: "FORBIDDEN" };
+  }
 
   const [records, membership] = await Promise.all([
     db
@@ -288,7 +325,7 @@ export async function getEventRoster(eventId: number) {
       .leftJoin(payments, eq(payments.matchReservationId, matchReservations.id))
       .where(eq(attendance.matchSessionId, eventId))
       .orderBy(asc(attendance.createdAt), asc(attendance.id)),
-    loadEventTeamMembership(eventId),
+    loadEventTeamMembership(event.teamId),
   ]);
 
   const main: EventRosterEntry[] = [];
@@ -299,21 +336,11 @@ export async function getEventRoster(eventId: number) {
     const existing = uniqueRecords.get(r.attendanceId);
     if (!existing) {
       uniqueRecords.set(r.attendanceId, r);
-    } else {
-      const priority = {
-        paid: 3,
-        in_review: 2,
-        review: 2,
-        pending: 1,
-        rejected: 0,
-        refunded: -1,
-      };
-      const pNew = priority[r.paymentStatus as keyof typeof priority] ?? -2;
-      const pOld =
-        priority[existing.paymentStatus as keyof typeof priority] ?? -2;
-      if (pNew > pOld) {
-        uniqueRecords.set(r.attendanceId, r);
-      }
+    } else if (
+      paymentStatusPriority(r.paymentStatus) >
+      paymentStatusPriority(existing.paymentStatus)
+    ) {
+      uniqueRecords.set(r.attendanceId, r);
     }
   }
 
@@ -372,12 +399,13 @@ export async function confirmUserAttendance(eventId: number) {
         teamId: true,
         startsAt: true,
         rosterPriorityHours: true,
+        capacity: true,
       },
       where: eq(matchSessions.id, eventId),
     });
 
     if (!event) {
-      return { success: false as const, error: "Evento não encontrado" };
+      return { success: false as const, error: "EVENT_NOT_FOUND" };
     }
 
     if (await isTeamArchived(event.teamId)) {
@@ -410,34 +438,48 @@ export async function confirmUserAttendance(eventId: number) {
       return { success: false as const, error: "EVENT_HAS_FINES" };
     }
 
-    // 1. Upsert attendance
-    await db
-      .insert(attendance)
-      .values({
-        matchSessionId: eventId,
-        playerId: userId,
-        status: "confirmed",
-        updatedAt: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: [attendance.matchSessionId, attendance.playerId],
-        set: { status: "confirmed", updatedAt: new Date() },
-      });
+    const { assignedStatus, reservation } = await db.transaction(async tx => {
+      const assignedStatus = await resolveAttendanceStatusForCapacity(
+        tx,
+        eventId,
+        userId,
+        event.capacity,
+      );
 
-    // 2. Upsert match_reservation (required for payments)
-    const [reservation] = await db
-      .insert(matchReservations)
-      .values({
-        matchSessionId: eventId,
-        playerId: userId,
-        status: "reserved_unpaid",
-        updatedAt: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: [matchReservations.matchSessionId, matchReservations.playerId],
-        set: { updatedAt: new Date() },
-      })
-      .returning();
+      // 1. Upsert attendance
+      await tx
+        .insert(attendance)
+        .values({
+          matchSessionId: eventId,
+          playerId: userId,
+          status: assignedStatus,
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: [attendance.matchSessionId, attendance.playerId],
+          set: { status: assignedStatus, updatedAt: new Date() },
+        });
+
+      // 2. Upsert match_reservation (required for payments)
+      const [reservation] = await tx
+        .insert(matchReservations)
+        .values({
+          matchSessionId: eventId,
+          playerId: userId,
+          status: "reserved_unpaid",
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: [
+            matchReservations.matchSessionId,
+            matchReservations.playerId,
+          ],
+          set: { status: "reserved_unpaid", updatedAt: new Date() },
+        })
+        .returning();
+
+      return { assignedStatus, reservation };
+    });
 
     await trackServerEvent(userId, "attendance_confirmed", {
       event_id: eventId,
@@ -445,13 +487,17 @@ export async function confirmUserAttendance(eventId: number) {
 
     revalidatePath(`/event/${eventId}`);
     revalidatePath(`/arena/events/${eventId}`);
-    return { success: true as const, reservationId: reservation.id };
+    return {
+      success: true as const,
+      reservationId: reservation.id,
+      status: assignedStatus,
+    };
   } catch (error) {
     console.error(
       "attendance:confirmUserAttendance failed",
       classifyErrorSafely(error),
     );
-    return { success: false as const, error: "Erro ao confirmar presença" };
+    return { success: false as const, error: "CONFIRM_ATTENDANCE_FAILED" };
   }
 }
 
@@ -461,54 +507,123 @@ export async function cancelUserAttendance(eventId: number) {
     return { success: false as const, error: "UNAUTHORIZED" };
   }
 
+  const userId = session.user.id;
+
   try {
-    const event = await db.query.matchSessions.findFirst({
-      columns: { teamId: true, startsAt: true, priceCents: true },
-      where: eq(matchSessions.id, eventId),
+    const txResult = await db.transaction(async tx => {
+      const event = await tx.query.matchSessions.findFirst({
+        columns: {
+          teamId: true,
+          startsAt: true,
+          priceCents: true,
+          currency: true,
+        },
+        where: eq(matchSessions.id, eventId),
+      });
+
+      if (!event) {
+        return { error: "EVENT_NOT_FOUND" as const };
+      }
+
+      if (await isTeamArchived(event.teamId)) {
+        return { error: "TEAM_ARCHIVED" as const };
+      }
+
+      const deleted = await tx
+        .delete(attendance)
+        .where(
+          and(
+            eq(attendance.matchSessionId, eventId),
+            eq(attendance.playerId, userId),
+          ),
+        )
+        .returning({ id: attendance.id, status: attendance.status });
+
+      if (deleted.length === 0) {
+        return { earlyReturn: true as const };
+      }
+
+      const hoursUntilEvent =
+        (new Date(event.startsAt).getTime() - Date.now()) / (1000 * 60 * 60);
+      const isLateCancellation =
+        deleted[0].status === "confirmed" &&
+        hoursUntilEvent > 0 &&
+        hoursUntilEvent < 24;
+
+      if (isLateCancellation) {
+        const [existingFine] = await tx
+          .select({ id: fines.id })
+          .from(fines)
+          .where(
+            and(
+              eq(fines.playerId, userId),
+              eq(fines.matchSessionId, eventId),
+              eq(fines.reason, "late_cancellation"),
+            ),
+          )
+          .limit(1);
+
+        if (!existingFine) {
+          await tx.insert(fines).values({
+            playerId: userId,
+            matchSessionId: eventId,
+            amountCents: event.priceCents || 500, // Default 5 EUR fine if price is 0
+            currency: event.currency ?? "EUR",
+            reason: "late_cancellation",
+            status: "pending",
+          });
+        }
+      }
+
+      const [reservation] = await tx
+        .select({ id: matchReservations.id })
+        .from(matchReservations)
+        .where(
+          and(
+            eq(matchReservations.matchSessionId, eventId),
+            eq(matchReservations.playerId, userId),
+          ),
+        )
+        .limit(1);
+
+      if (reservation) {
+        const [existingPayment] = await tx
+          .select({ id: payments.id, status: payments.status })
+          .from(payments)
+          .where(eq(payments.matchReservationId, reservation.id))
+          .limit(1);
+
+        const hasProtectedPayment =
+          existingPayment &&
+          (isTerminalPaymentStatus(existingPayment.status) ||
+            isReviewPaymentStatus(existingPayment.status));
+
+        if (!hasProtectedPayment) {
+          await tx
+            .update(matchReservations)
+            .set({
+              status: "cancelled",
+              guestAccessToken: null,
+              updatedAt: new Date(),
+            })
+            .where(eq(matchReservations.id, reservation.id));
+        }
+      }
+
+      return { earlyReturn: false as const, isLateCancellation };
     });
 
-    if (event && (await isTeamArchived(event.teamId))) {
-      return { success: false as const, error: "TEAM_ARCHIVED" };
+    if ("error" in txResult && txResult.error) {
+      return { success: false as const, error: txResult.error };
     }
 
-    if (event) {
-      const startsAt = new Date(event.startsAt);
-      const hoursUntilEvent =
-        (startsAt.getTime() - Date.now()) / (1000 * 60 * 60);
-
-      // Late cancellation: less than 24 hours before the event
-      if (hoursUntilEvent > 0 && hoursUntilEvent < 24) {
-        const { fines } = await import("@/db/schema/fines");
-        await db.insert(fines).values({
-          playerId: session.user.id,
-          matchSessionId: eventId,
-          amountCents: event.priceCents || 500, // Default 5 EUR fine if price is 0
-          currency: "EUR",
-          reason: "late_cancellation",
-          status: "pending",
-        });
-      }
+    if (txResult.earlyReturn) {
+      return { success: true as const };
     }
 
-    let isLateCancellation = false;
-    if (event) {
-      const hoursUntil =
-        (new Date(event.startsAt).getTime() - Date.now()) / (1000 * 60 * 60);
-      isLateCancellation = hoursUntil > 0 && hoursUntil < 24;
-    }
-
-    await db
-      .delete(attendance)
-      .where(
-        and(
-          eq(attendance.matchSessionId, eventId),
-          eq(attendance.playerId, session.user.id),
-        ),
-      );
-
-    await trackServerEvent(session.user.id, "attendance_cancelled", {
+    await trackServerEvent(userId, "attendance_cancelled", {
       event_id: eventId,
-      is_late_cancellation: isLateCancellation,
+      is_late_cancellation: txResult.isLateCancellation,
     });
 
     revalidatePath(`/event/${eventId}`);
@@ -519,8 +634,81 @@ export async function cancelUserAttendance(eventId: number) {
       "attendance:cancelUserAttendance failed",
       classifyErrorSafely(error),
     );
-    return { success: false as const, error: "Erro ao cancelar presença" };
+    return { success: false as const, error: "CANCEL_ATTENDANCE_FAILED" };
   }
+}
+
+export interface PublicEventAvailability {
+  eventId: number;
+  confirmedCount: number;
+  reserveCount: number;
+  pendingCount: number;
+  capacity: number;
+  isFull: boolean;
+  status: string;
+  rosterOnly: boolean;
+}
+
+/**
+ * Public aggregate availability for an event (no participant PII).
+ * Roster-only events are hidden from unauthenticated callers and non-members.
+ */
+export async function getPublicEventAvailability(
+  eventIdOrSlug: number | string,
+) {
+  const event = await queryEventByIdOrSlug(eventIdOrSlug);
+  if (!event) {
+    return { success: false as const, error: "EVENT_NOT_FOUND" };
+  }
+
+  if (event.rosterOnly) {
+    const userAuth = await getAuthUser();
+    if (!userAuth) {
+      return { success: false as const, error: "EVENT_NOT_FOUND" };
+    }
+    const hasAccess =
+      (await canViewTeam(userAuth.id, event.teamId)) ||
+      (await userBelongsToTeamRoster(event.teamId, userAuth.id));
+    if (!hasAccess) {
+      return { success: false as const, error: "EVENT_NOT_FOUND" };
+    }
+  }
+
+  const rows = await db
+    .select({ status: attendance.status })
+    .from(attendance)
+    .where(eq(attendance.matchSessionId, event.id));
+
+  let confirmedCount = 0;
+  let reserveCount = 0;
+  let pendingCount = 0;
+
+  for (const row of rows) {
+    if (row.status === "confirmed") {
+      confirmedCount += 1;
+    } else if (row.status === "reserve") {
+      reserveCount += 1;
+    } else if (row.status === "pending") {
+      pendingCount += 1;
+    }
+  }
+
+  const capacity =
+    event.capacity != null && event.capacity > 0 ? event.capacity : 14;
+
+  return {
+    success: true as const,
+    data: {
+      eventId: event.id,
+      confirmedCount,
+      reserveCount,
+      pendingCount,
+      capacity,
+      isFull: confirmedCount >= capacity,
+      status: event.status,
+      rosterOnly: event.rosterOnly ?? false,
+    } satisfies PublicEventAvailability,
+  };
 }
 
 export async function getUserEventAttendanceStatus(
@@ -531,6 +719,16 @@ export async function getUserEventAttendanceStatus(
   if (!userAuth) return null;
 
   if (!userId) return null;
+
+  if (userId !== userAuth.id) {
+    const event = await db.query.matchSessions.findFirst({
+      columns: { teamId: true },
+      where: eq(matchSessions.id, eventId),
+    });
+    if (!event || !(await canViewTeam(userAuth.id, event.teamId))) {
+      return null;
+    }
+  }
 
   const record = await db.query.attendance.findFirst({
     where: and(
@@ -545,6 +743,11 @@ export async function getUserEventAttendanceStatus(
 export async function getPlayerHistory(playerId: string, teamId: number) {
   const userAuth = await getAuthUser();
   if (!userAuth) return { success: false as const, error: "UNAUTHORIZED" };
+
+  const hasAccess = await canViewTeam(userAuth.id, teamId);
+  if (!hasAccess) {
+    return { success: false as const, error: "FORBIDDEN" };
+  }
 
   try {
     // 1. Find the player (registered or guest)
@@ -613,7 +816,7 @@ export async function managerUpdateParticipantStatus(
     });
 
     if (!event) {
-      return { success: false as const, error: "Evento não encontrado" };
+      return { success: false as const, error: "EVENT_NOT_FOUND" };
     }
 
     if (await isTeamArchived(event.teamId)) {
@@ -675,7 +878,7 @@ export async function managerRemoveParticipant(
     });
 
     if (!event) {
-      return { success: false as const, error: "Evento não encontrado" };
+      return { success: false as const, error: "EVENT_NOT_FOUND" };
     }
 
     if (await isTeamArchived(event.teamId)) {
@@ -730,7 +933,7 @@ export async function managerBlockParticipant(
     });
 
     if (!event) {
-      return { success: false as const, error: "Evento não encontrado" };
+      return { success: false as const, error: "EVENT_NOT_FOUND" };
     }
 
     if (await isTeamArchived(event.teamId)) {

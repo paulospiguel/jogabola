@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, notInArray, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { PAYMENT_STATUS } from "@/constants/payments";
@@ -20,6 +20,10 @@ import { trackServerEvent } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth";
 import { sendPaymentProofRequest } from "@/lib/email";
 import { notifyPaymentValidationRequired } from "@/lib/notifications";
+import {
+  isTerminalPaymentStatus,
+  TERMINAL_PAYMENT_STATUSES,
+} from "@/lib/payment-status";
 import { canActOnReservation } from "@/lib/reservation-access";
 import { getPresignedUploadUrl, getR2PublicUrl } from "@/lib/s3";
 import { classifyErrorSafely } from "@/lib/safe-error";
@@ -53,7 +57,7 @@ export const submitPaymentProof = withAction(
   submitPaymentProofSchema,
   async data => {
     const payment = await db.query.payments.findFirst({
-      columns: { matchReservationId: true },
+      columns: { matchReservationId: true, status: true },
       where: eq(payments.id, data.paymentId),
     });
     if (!payment) {
@@ -67,19 +71,33 @@ export const submitPaymentProof = withAction(
     ) {
       return { success: false, error: { code: "FORBIDDEN" } };
     }
+    if (isTerminalPaymentStatus(payment.status)) {
+      return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
+    }
     if (await isReservationTeamArchived(payment.matchReservationId)) {
       return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
     const { guestAccessToken: _, ...proofData } = data;
+    const updatedPayment = await db
+      .update(payments)
+      .set({ status: PAYMENT_STATUS.PAID_UNVERIFIED, updatedAt: new Date() })
+      .where(
+        and(
+          eq(payments.id, data.paymentId),
+          notInArray(payments.status, [...TERMINAL_PAYMENT_STATUSES]),
+        ),
+      )
+      .returning({ id: payments.id });
+
+    if (updatedPayment.length === 0) {
+      return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
+    }
+
     const [proof] = await db
       .insert(paymentProofs)
       .values(proofData)
       .returning();
-    await db
-      .update(payments)
-      .set({ status: PAYMENT_STATUS.PAID_UNVERIFIED, updatedAt: new Date() })
-      .where(eq(payments.id, data.paymentId));
 
     // Notify team manager that proof needs validation
     try {
@@ -203,7 +221,7 @@ export const requestPresignedUrl = withAction(
     }
 
     const paymentRow = await db.query.payments.findFirst({
-      columns: { id: true, matchReservationId: true },
+      columns: { id: true, matchReservationId: true, status: true },
       where: eq(payments.id, paymentId),
     });
 
@@ -224,6 +242,9 @@ export const requestPresignedUrl = withAction(
       ))
     ) {
       return { success: false, error: { code: "FORBIDDEN" } };
+    }
+    if (isTerminalPaymentStatus(paymentRow.status)) {
+      return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
     }
     if (await isReservationTeamArchived(paymentRow.matchReservationId)) {
       return { success: false, error: { code: "TEAM_ARCHIVED" } };

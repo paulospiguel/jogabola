@@ -19,7 +19,7 @@ export function SquadFilterPills({
   onFilterChange,
 }: SquadFilterPillsProps) {
   return (
-    <div className="flex shrink-0 gap-2 overflow-x-auto px-4 pb-3 scrollbar-none">
+    <div className="flex w-full min-w-0 max-w-full shrink-0 gap-2 overflow-x-auto px-4 pb-3 scrollbar-none">
       {filters.map(({ key, label }) => (
         <button
           key={key}

@@ -1,8 +1,8 @@
 "use client";
 
-import * as SliderPrimitive from "@radix-ui/react-slider";
 import { MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Slider as SliderPrimitive } from "radix-ui";
 import {
   TEAM_DISCOVERY_MAX_RADIUS_KM,
   TEAM_DISCOVERY_MIN_RADIUS_KM,

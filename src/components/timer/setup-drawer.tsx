@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, Target, Trophy, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Cta } from "@/components/arena/cta";
@@ -27,9 +28,9 @@ interface SetupDrawerProps {
   ) => void;
 }
 
-function blankTeam(side: "A" | "B"): Team {
+function blankTeam(side: "A" | "B", name: string): Team {
   return {
-    name: side === "A" ? "Equipa A" : "Equipa B",
+    name,
     color: defaultTeamColor(side),
     players: [],
   };
@@ -44,6 +45,7 @@ function TeamEditor({
   saved: SavedTeam[];
   onChange: (t: Team) => void;
 }) {
+  const t = useTranslations("timer.match.setup");
   const [draft, setDraft] = useState("");
 
   function addPlayer() {
@@ -67,7 +69,8 @@ function TeamEditor({
           value={team.name}
           onChange={e => onChange({ ...team, name: e.target.value })}
           className="h-10 flex-1 rounded-[10px] border border-arena-border bg-arena-surface-el px-3 text-sm font-semibold text-arena-text outline-none focus:border-arena-primary"
-          placeholder="Nome da equipa"
+          placeholder={t("teamNamePlaceholder")}
+          aria-label={t("teamNameAria")}
         />
       </div>
 
@@ -76,7 +79,8 @@ function TeamEditor({
           <button
             key={c}
             type="button"
-            aria-label={`Cor ${c}`}
+            aria-label={t("colorAria", { color: c })}
+            aria-pressed={team.color === c}
             onClick={() => onChange({ ...team, color: c })}
             className="size-7 rounded-full ring-2 ring-offset-2 ring-offset-arena-surface transition"
             style={{
@@ -120,13 +124,13 @@ function TeamEditor({
             }
           }}
           className="h-10 flex-1 rounded-[10px] border border-arena-border bg-arena-surface-el px-3 text-sm text-arena-text outline-none focus:border-arena-primary"
-          placeholder="Adicionar jogador"
+          placeholder={t("addPlayerPlaceholder")}
         />
         <button
           type="button"
           onClick={addPlayer}
           className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-arena-primary text-arena-bg"
-          aria-label="Adicionar jogador"
+          aria-label={t("addPlayerAria")}
         >
           <Plus size={18} />
         </button>
@@ -142,7 +146,7 @@ function TeamEditor({
               {p.name}
               <button
                 type="button"
-                aria-label={`Remover ${p.name}`}
+                aria-label={t("removePlayerAria", { name: p.name })}
                 onClick={() =>
                   onChange({
                     ...team,
@@ -178,13 +182,15 @@ export function Stepper({
   step: number;
   onChange: (v: number) => void;
 }) {
+  const t = useTranslations("timer.match.setup");
+
   return (
     <div className="flex items-center justify-between rounded-[12px] border border-arena-border bg-arena-surface px-3 py-2.5">
       <span className="text-sm font-semibold text-arena-text">{label}</span>
       <div className="flex items-center gap-3">
         <button
           type="button"
-          aria-label={`${label}: −`}
+          aria-label={t("stepperDecrease", { label })}
           onClick={() => onChange(Math.max(min, value - step))}
           className="press grid size-8 place-items-center rounded-lg border border-arena-border bg-arena-surface-el text-arena-text-sec"
         >
@@ -200,7 +206,7 @@ export function Stepper({
         </span>
         <button
           type="button"
-          aria-label={`${label}: +`}
+          aria-label={t("stepperIncrease", { label })}
           onClick={() => onChange(Math.min(max, value + step))}
           className="press grid size-8 place-items-center rounded-lg border border-arena-border bg-arena-surface-el text-arena-text-sec"
         >
@@ -212,17 +218,22 @@ export function Stepper({
 }
 
 export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
+  const t = useTranslations("timer.match.setup");
   const [step, setStep] = useState(0);
   const [type, setType] = useState<MatchType>("jogo");
-  const [teamA, setTeamA] = useState<Team>(() => blankTeam("A"));
-  const [teamB, setTeamB] = useState<Team>(() => blankTeam("B"));
+  const [teamA, setTeamA] = useState<Team>(() =>
+    blankTeam("A", t("defaultTeamA")),
+  );
+  const [teamB, setTeamB] = useState<Team>(() =>
+    blankTeam("B", t("defaultTeamB")),
+  );
   const [mode, setMode] = useState<TimerMode>("down");
   const [minutes, setMinutes] = useState(25);
   const [periods, setPeriods] = useState(2);
   const [sound, setSound] = useState(true);
   const saved = loadTeams();
 
-  const titles = ["Tipo", "Equipas", "Cronómetro"];
+  const titles = [t("steps.type"), t("steps.teams"), t("steps.timer")];
 
   function finish() {
     onCreate(type, teamA, teamB, {
@@ -234,13 +245,13 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
   }
 
   return (
-    <BottomSheet onClose={onClose} title={`Novo · ${titles[step]}`}>
+    <BottomSheet onClose={onClose} title={t("title", { step: titles[step] })}>
       <div className="flex flex-col gap-4 overflow-y-auto pb-1">
         {/* step dots */}
         <div className="flex justify-center gap-1.5">
-          {titles.map((t, i) => (
+          {titles.map((label, i) => (
             <span
-              key={t}
+              key={label}
               className="h-1.5 rounded-full transition-all"
               style={{
                 width: i === step ? 22 : 8,
@@ -266,6 +277,7 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
                 <button
                   key={tp}
                   type="button"
+                  aria-pressed={type === tp}
                   onClick={() => setType(tp)}
                   className="flex flex-col items-center gap-2 rounded-[16px] border p-5 transition-colors"
                   style={{
@@ -286,8 +298,8 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
                       <Target size={28} />
                     )}
                   </span>
-                  <span className="text-sm font-bold text-arena-text capitalize">
-                    {tp}
+                  <span className="text-sm font-bold text-arena-text">
+                    {tp === "jogo" ? t("types.match") : t("types.training")}
                   </span>
                 </button>
               ))}
@@ -318,13 +330,14 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    ["down", "Regressivo", "45 → 0"],
-                    ["up", "Cronológico", "0 → 45"],
+                    ["down", t("modes.countdown"), t("modes.countdownHint")],
+                    ["up", t("modes.countup"), t("modes.countupHint")],
                   ] as const
                 ).map(([m, label, hint]) => (
                   <button
                     key={m}
                     type="button"
+                    aria-pressed={mode === m}
                     onClick={() => setMode(m)}
                     className="flex flex-col gap-0.5 rounded-[14px] border p-3 text-left transition-colors"
                     style={{
@@ -349,16 +362,16 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
               </div>
 
               <Stepper
-                label="Duração da parte"
+                label={t("periodDuration")}
                 value={minutes}
-                suffix="min"
+                suffix={t("minutesShort")}
                 min={1}
                 max={120}
                 step={1}
                 onChange={setMinutes}
               />
               <Stepper
-                label="Número de partes"
+                label={t("periodCount")}
                 value={periods}
                 min={1}
                 max={6}
@@ -368,11 +381,12 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
 
               <button
                 type="button"
+                aria-pressed={sound}
                 onClick={() => setSound(s => !s)}
                 className="flex items-center justify-between rounded-[12px] border border-arena-border bg-arena-surface px-3 py-2.5"
               >
                 <span className="text-sm font-semibold text-arena-text">
-                  Som + vibração
+                  {t("soundAndVibration")}
                 </span>
                 <span
                   className="relative h-6 w-11 rounded-full transition-colors"
@@ -399,16 +413,16 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
               onClick={() => setStep(s => s - 1)}
               className="flex-1"
             >
-              Voltar
+              {t("back")}
             </Cta>
           )}
           {step < 2 ? (
             <Cta onClick={() => setStep(s => s + 1)} className="flex-1">
-              Continuar
+              {t("continue")}
             </Cta>
           ) : (
             <Cta onClick={finish} className="flex-1">
-              Começar
+              {t("start")}
             </Cta>
           )}
         </div>

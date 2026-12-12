@@ -217,7 +217,7 @@ export function EventTeamsTab({
                   <span className="font-bold text-sm text-arena-text truncate block">
                     {player.name}
                   </span>
-                  <span className="text-[9px] uppercase tracking-wider font-extrabold text-arena-text-muted mt-0.5 block truncate">
+                  <span className="text-[10px] uppercase tracking-wider font-extrabold text-arena-text-muted mt-0.5 block truncate">
                     {player.pos}
                   </span>
                 </div>
@@ -247,12 +247,12 @@ export function EventTeamsTab({
                     <span className="font-bold text-sm text-arena-text truncate">
                       {guest.name}
                     </span>
-                    <span className="text-[8px] font-extrabold uppercase px-1.5 py-0.25 bg-arena-primary/15 text-arena-primary rounded border border-arena-primary/20 leading-none shrink-0">
+                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.25 bg-arena-primary/15 text-arena-primary rounded border border-arena-primary/20 leading-none shrink-0">
                       {t("interactive.guest")}
                     </span>
                   </div>
                   <span
-                    className="text-[9px] uppercase tracking-wider font-extrabold mt-0.5 block font-bold"
+                    className="text-[10px] uppercase tracking-wider font-extrabold mt-0.5 block font-bold"
                     style={{ color: guest.levelColor }}
                   >
                     {guest.levelLabel}
@@ -314,7 +314,7 @@ export function EventTeamsTab({
               <span className="font-extrabold text-sm text-arena-text truncate block">
                 {t("interactive.aiBalancerBeta")}
               </span>
-              <span className="text-[8px] uppercase tracking-wider font-extrabold px-1.5 py-0.25 bg-arena-primary/20 text-arena-primary rounded border border-arena-primary/30 leading-none shrink-0">
+              <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.25 bg-arena-primary/20 text-arena-primary rounded border border-arena-primary/30 leading-none shrink-0">
                 BETA
               </span>
             </div>

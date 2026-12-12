@@ -133,55 +133,55 @@ export default function CookieConsent() {
           exit={{ y: 50, opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
           layout
-          className="fixed bottom-6 left-1/2 z-50 w-full max-w-2xl -translate-x-1/2 px-4"
+          className="fixed bottom-3 left-1/2 z-50 w-full max-w-xl -translate-x-1/2 px-3 sm:bottom-5 sm:max-w-2xl sm:px-4"
         >
-          <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-bg-sec/95 p-6 shadow-[0_32px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl md:p-8">
+          <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-bg-sec/95 p-4 shadow-[0_32px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-5">
             <motion.div
               layout
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
             >
               {!isCustomizing ? (
-                // Vista 1: Banner de Consentimento Geral (Simplificado)
-                <div className="space-y-5">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-arena-primary/10 text-arena-primary">
-                      <Cookie className="h-6 w-6" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h3 className="font-sora text-base font-bold text-arena-text tracking-wide">
+                // Vista 1: Banner de Consentimento Geral (Compacto)
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-arena-primary/10 text-arena-primary">
+                        <Cookie className="size-4 sm:size-5" />
+                      </div>
+                      <h2 className="font-sora text-sm font-bold tracking-wide text-arena-text sm:text-base">
                         {t("title")}
-                      </h3>
-                      <p className="text-sm text-arena-text-sec leading-relaxed">
-                        {t("description")}{" "}
-                        <a
-                          href="/privacy"
-                          className="text-arena-primary hover:text-arena-primary/80 font-semibold underline underline-offset-4 transition-colors"
-                        >
-                          {t("privacyPolicy")}
-                        </a>
-                        .
-                      </p>
+                      </h2>
                     </div>
+                    <p className="text-xs leading-snug text-arena-text-sec sm:text-sm sm:leading-relaxed">
+                      {t("description")}{" "}
+                      <a
+                        href="/privacy"
+                        className="font-semibold text-arena-primary underline underline-offset-4 transition-colors hover:text-arena-primary/80"
+                      >
+                        {t("privacyPolicy")}
+                      </a>
+                      .
+                    </p>
                   </div>
 
-                  <div className="flex flex-col gap-2.5 pt-3 border-t border-arena-border/50 sm:flex-row sm:items-center sm:justify-end">
+                  <div className="grid grid-cols-2 gap-2 border-t border-arena-border/50 pt-3 sm:flex sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
                     <Button
                       variant="outline"
                       onClick={handleDecline}
-                      className="w-full sm:w-auto rounded-xl border border-arena-border bg-arena-surface-el px-6 font-bold text-arena-text transition-all hover:bg-arena-surface active:scale-[0.97]"
+                      className="h-10 min-h-[44px] w-full rounded-xl border border-arena-border bg-arena-surface-el px-3 text-xs font-bold text-arena-text transition-all hover:bg-arena-surface active:scale-[0.97] sm:w-auto sm:px-5 sm:text-sm"
                     >
                       {t("rejectAll")}
                     </Button>
                     <Button
                       variant="outline"
                       onClick={() => setIsCustomizing(true)}
-                      className="w-full sm:w-auto rounded-xl border border-arena-border/60 bg-transparent px-6 font-bold text-arena-text-sec transition-all hover:bg-arena-surface hover:text-arena-text active:scale-[0.97]"
+                      className="h-10 min-h-[44px] w-full rounded-xl border border-arena-border/60 bg-transparent px-3 text-xs font-bold text-arena-text-sec transition-all hover:bg-arena-surface hover:text-arena-text active:scale-[0.97] sm:w-auto sm:px-5 sm:text-sm"
                     >
                       {t("customize")}
                     </Button>
                     <Button
                       onClick={handleAcceptAll}
-                      className="w-full sm:w-auto rounded-xl bg-arena-primary hover:bg-arena-primary/90 px-8 font-black text-arena-bg shadow-lg shadow-arena-primary/20 transition-all hover:shadow-arena-primary/30 active:scale-[0.97]"
+                      className="col-span-2 h-10 min-h-[44px] w-full rounded-xl bg-arena-primary px-6 text-xs font-black text-arena-bg shadow-lg shadow-arena-primary/20 transition-all hover:bg-arena-primary/90 hover:shadow-arena-primary/30 active:scale-[0.97] sm:w-auto sm:px-7 sm:text-sm"
                     >
                       {t("acceptAll")}
                     </Button>
@@ -189,33 +189,35 @@ export default function CookieConsent() {
                 </div>
               ) : (
                 // Vista 2: Painel de Definições Granular (Personalizado)
-                <div className="space-y-5">
+                <div className="space-y-4 sm:space-y-5">
                   <div className="flex items-center gap-3">
                     <button
+                      type="button"
                       onClick={() => setIsCustomizing(false)}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec hover:text-arena-text hover:bg-arena-surface-el transition-all active:scale-95"
+                      aria-label={t("back")}
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec transition-all hover:bg-arena-surface-el hover:text-arena-text active:scale-95"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
-                    <h3 className="font-sora text-lg font-bold text-arena-text tracking-wide">
+                    <h2 className="font-sora text-base font-bold tracking-wide text-arena-text sm:text-lg">
                       {t("title")}
-                    </h3>
+                    </h2>
                   </div>
 
                   {/* Lista de Categorias de Cookies */}
-                  <div className="space-y-3.5 max-h-[300px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-arena-border">
+                  <div className="scrollbar-thin scrollbar-thumb-arena-border max-h-[45vh] space-y-3 overflow-y-auto pr-1 sm:max-h-[300px] sm:space-y-3.5">
                     {/* Estritamente Necessários */}
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-4 transition-colors hover:bg-arena-surface-el">
+                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-3.5 transition-colors hover:bg-arena-surface-el sm:p-4">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-sora text-sm font-bold text-arena-text">
                             {t("categories.necessary.title")}
                           </span>
-                          <span className="rounded-md bg-arena-primary/15 px-2 py-0.5 text-[9px] font-bold text-arena-primary uppercase tracking-wider">
+                          <span className="rounded-md bg-arena-primary/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-arena-primary uppercase">
                             {t("alwaysActive")}
                           </span>
                         </div>
-                        <p className="text-xs text-arena-text-sec leading-relaxed">
+                        <p className="text-xs leading-relaxed text-arena-text-sec">
                           {t("categories.necessary.description")}
                         </p>
                       </div>
@@ -223,12 +225,12 @@ export default function CookieConsent() {
                     </div>
 
                     {/* Funcionais e Preferências */}
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-4 transition-colors hover:bg-arena-surface-el">
+                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-3.5 transition-colors hover:bg-arena-surface-el sm:p-4">
                       <div className="space-y-1">
                         <span className="font-sora text-sm font-bold text-arena-text">
                           {t("categories.functional.title")}
                         </span>
-                        <p className="text-xs text-arena-text-sec leading-relaxed">
+                        <p className="text-xs leading-relaxed text-arena-text-sec">
                           {t("categories.functional.description")}
                         </p>
                       </div>
@@ -240,12 +242,12 @@ export default function CookieConsent() {
                     </div>
 
                     {/* Estatísticas de Desempenho */}
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-4 transition-colors hover:bg-arena-surface-el">
+                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-3.5 transition-colors hover:bg-arena-surface-el sm:p-4">
                       <div className="space-y-1">
                         <span className="font-sora text-sm font-bold text-arena-text">
                           {t("categories.analytics.title")}
                         </span>
-                        <p className="text-xs text-arena-text-sec leading-relaxed">
+                        <p className="text-xs leading-relaxed text-arena-text-sec">
                           {t("categories.analytics.description")}
                         </p>
                       </div>
@@ -257,12 +259,12 @@ export default function CookieConsent() {
                     </div>
 
                     {/* Marketing e Publicidade */}
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-4 transition-colors hover:bg-arena-surface-el">
+                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-3.5 transition-colors hover:bg-arena-surface-el sm:p-4">
                       <div className="space-y-1">
                         <span className="font-sora text-sm font-bold text-arena-text">
                           {t("categories.marketing.title")}
                         </span>
-                        <p className="text-xs text-arena-text-sec leading-relaxed">
+                        <p className="text-xs leading-relaxed text-arena-text-sec">
                           {t("categories.marketing.description")}
                         </p>
                       </div>
@@ -275,26 +277,26 @@ export default function CookieConsent() {
                   </div>
 
                   {/* Rodapé da Configuração */}
-                  <div className="flex flex-col gap-2.5 pt-3 border-t border-arena-border/50 sm:flex-row sm:items-center sm:justify-end">
+                  <div className="grid grid-cols-2 gap-2 border-t border-arena-border/50 pt-3 sm:flex sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
                     <Button
                       variant="outline"
                       onClick={handleDecline}
-                      className="w-full sm:w-auto rounded-xl border border-arena-border bg-arena-surface-el px-6 font-bold text-arena-text transition-all hover:bg-arena-surface active:scale-[0.97]"
+                      className="h-10 min-h-[44px] w-full rounded-xl border border-arena-border bg-arena-surface-el px-3 text-xs font-bold text-arena-text transition-all hover:bg-arena-surface active:scale-[0.97] sm:w-auto sm:px-5 sm:text-sm"
                     >
                       {t("rejectAll")}
                     </Button>
                     <Button
-                      variant="outline"
-                      onClick={handleSavePreferences}
-                      className="w-full sm:w-auto rounded-xl border border-arena-border/60 bg-transparent px-6 font-bold text-arena-text-sec transition-all hover:bg-arena-surface hover:text-arena-text active:scale-[0.97]"
-                    >
-                      {t("savePreferences")}
-                    </Button>
-                    <Button
                       onClick={handleAcceptAll}
-                      className="w-full sm:w-auto rounded-xl bg-arena-primary hover:bg-arena-primary/90 px-8 font-black text-arena-bg shadow-lg shadow-arena-primary/20 transition-all hover:shadow-arena-primary/30 active:scale-[0.97]"
+                      className="h-10 min-h-[44px] w-full rounded-xl bg-arena-primary px-3 text-xs font-black text-arena-bg shadow-lg shadow-arena-primary/20 transition-all hover:bg-arena-primary/90 hover:shadow-arena-primary/30 active:scale-[0.97] sm:order-3 sm:w-auto sm:px-7 sm:text-sm"
                     >
                       {t("acceptAll")}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleSavePreferences}
+                      className="col-span-2 h-10 min-h-[44px] w-full rounded-xl border border-arena-border/60 bg-transparent px-4 text-xs font-bold text-arena-text-sec transition-all hover:bg-arena-surface hover:text-arena-text active:scale-[0.97] sm:order-2 sm:w-auto sm:px-5 sm:text-sm"
+                    >
+                      {t("savePreferences")}
                     </Button>
                   </div>
                 </div>

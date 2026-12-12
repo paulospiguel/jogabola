@@ -10,12 +10,12 @@ import { Button } from "@/components/ui/button";
 const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
   <div className="relative h-full w-full">
     <svg
-      viewBox="0 0 400 300"
+      viewBox="0 0 460 300"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className="h-full w-full"
+      aria-hidden="true"
     >
-      <title>Tactical Diagram</title>
       <circle
         cx="200"
         cy="150"
@@ -78,7 +78,7 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
         transition={{ delay: 1.5 }}
       />
 
-      <g className="translate-x-[350px] translate-y-[100px]">
+      <g transform="translate(350 100)">
         <motion.circle
           r="40"
           stroke="#ef4444"

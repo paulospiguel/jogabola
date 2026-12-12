@@ -9,16 +9,24 @@ import {
   Loader2,
   Upload,
   X,
+  XCircle,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { submitPaymentProof } from "@/actions/payments/payments.actions";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { usePayment } from "@/hooks/use-payments";
 import { useProofUpload } from "@/hooks/use-proof-upload";
+import {
+  getPaymentErrorTranslationKey,
+  isReviewPaymentStatus,
+  isSettledPaymentStatus,
+  isTerminalPaymentStatus,
+  resolvePaymentIntlLocale,
+} from "@/lib/payment-status";
 import { cn } from "@/lib/utils";
 import { PaymentStatusChangeAnimation } from "../../../../_components/payment-status-change-animation";
 
@@ -38,8 +46,12 @@ function formatMethod(
   return t("methods.unknown");
 }
 
-function formatCurrency(amountCents: number, currency: string) {
-  return new Intl.NumberFormat("pt-PT", {
+function formatCurrency(
+  amountCents: number,
+  currency: string,
+  intlLocale: string,
+) {
+  return new Intl.NumberFormat(intlLocale, {
     style: "currency",
     currency: currency || "EUR",
   }).format(amountCents / 100);
@@ -66,6 +78,7 @@ function getStatusConfig(status: string): StatusConfig {
   switch (status) {
     case PAYMENT_STATUS.PAID:
     case PAYMENT_STATUS.APPROVED:
+    case PAYMENT_STATUS.CREDITED:
       return {
         Icon: Check,
         iconBg: "bg-arena-success/15",
@@ -75,6 +88,7 @@ function getStatusConfig(status: string): StatusConfig {
         captionKey: "paid.caption",
       };
     case PAYMENT_STATUS.PAID_UNVERIFIED:
+    case PAYMENT_STATUS.REVIEW_REQUIRED:
       return {
         Icon: Clock,
         iconBg: "bg-arena-warning/15",
@@ -308,33 +322,43 @@ export function PaymentResultClient({
   paymentId,
   eventId,
 }: PaymentResultClientProps) {
+  const locale = useLocale();
+  const intlLocale = resolvePaymentIntlLocale(locale);
   const t = useTranslations("paymentResult");
+  const tCommon = useTranslations("common");
   const guestAccessToken =
     useSearchParams().get("guestAccessToken") ?? undefined;
   const tRsvp = useTranslations("athleteRsvp.paymentMethodCard");
-  const { payment, isLoading, error, refetch } = usePayment(paymentId);
+  const { payment, isLoading, error, refetch } = usePayment(
+    paymentId,
+    guestAccessToken,
+  );
   const eventSlug = payment?.eventSlug;
   const [proofUploaded, setProofUploaded] = useState(false);
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-arena-bg">
+      <output className="flex min-h-screen flex-col items-center justify-center bg-arena-bg">
         <div className="size-10 animate-spin rounded-full border-2 border-arena-primary/30 border-t-arena-primary" />
-      </div>
+        <span className="sr-only">{tCommon("loading")}</span>
+      </output>
     );
   }
 
   if (error || !payment) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-arena-bg px-5">
-        <p className="text-center text-sm text-arena-text-muted">
-          {error instanceof Error ? error.message : t("loadError")}
-        </p>
+        <div className="flex size-16 items-center justify-center rounded-full border border-arena-danger/30 bg-arena-danger/10 text-arena-danger">
+          <XCircle size={28} aria-hidden="true" />
+        </div>
+        <h1 className="text-center text-lg font-bold text-arena-text">
+          {t(getPaymentErrorTranslationKey(error))}
+        </h1>
         <Link
           href={`/event/${eventSlug || eventId}`}
-          className="flex items-center gap-1.5 text-sm font-medium text-arena-primary"
+          className="press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-4 text-sm font-semibold text-arena-primary transition-colors hover:bg-arena-surface-el"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={16} aria-hidden="true" />
           {t("backToEvent")}
         </Link>
       </div>
@@ -347,11 +371,13 @@ export function PaymentResultClient({
   const formattedCurrency = formatCurrency(
     payment.amountCents,
     payment.currency,
+    intlLocale,
   );
 
   // Show upload section when payment is pending (mbway/transfer) and proof not yet uploaded
   const showUpload =
     !proofUploaded &&
+    !isTerminalPaymentStatus(status) &&
     (status === PAYMENT_STATUS.PENDING ||
       status === PAYMENT_STATUS.PAID_UNVERIFIED) &&
     (payment.method === "mbway" ||
@@ -359,7 +385,7 @@ export function PaymentResultClient({
 
   let caption = t(captionKey);
   if (payment.method === "transfer") {
-    if (status === PAYMENT_STATUS.PAID_UNVERIFIED || proofUploaded) {
+    if (isReviewPaymentStatus(status) || proofUploaded) {
       caption = payment.transferRequiresProof
         ? tRsvp("methods.transfer.waitingMsg")
         : tRsvp("methods.transfer.waitingMsgNoProof");
@@ -458,8 +484,7 @@ export function PaymentResultClient({
             <span
               className={cn(
                 "text-[16px] font-bold",
-                status === PAYMENT_STATUS.PAID ||
-                  status === PAYMENT_STATUS.APPROVED
+                isSettledPaymentStatus(status)
                   ? "text-arena-primary"
                   : "text-arena-warning",
               )}

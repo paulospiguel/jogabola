@@ -68,19 +68,21 @@ export function ClubSettings() {
   const canManageCatalog = isAdmin && !isArchived;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex w-full min-w-0 max-w-full flex-col gap-4">
       {!isAdmin && (
         <p
           role="note"
-          className="flex items-start gap-2 rounded-[12px] border border-arena-border bg-arena-surface px-3 py-2.5 text-xs text-arena-text-sec"
+          className="flex min-w-0 max-w-full items-start gap-2 rounded-[12px] border border-arena-border bg-arena-surface px-3 py-2.5 text-xs text-arena-text-sec"
         >
           <Lock size={14} className="mt-px shrink-0" aria-hidden="true" />
-          {t("readOnlyNotice")}
+          <span className="min-w-0 flex-1 break-words">
+            {t("readOnlyNotice")}
+          </span>
         </p>
       )}
 
       <SegmentedControl
-        buttonClassName="h-11 md:h-9"
+        buttonClassName="h-11 md:h-9 shrink-0 whitespace-nowrap"
         ariaLabel={t("tabsLabel")}
         value={tab}
         onChange={setTab}
@@ -88,10 +90,10 @@ export function ClubSettings() {
           { id: "seasons", label: t("seasonsTab"), icon: CalendarRange },
           { id: "opponents", label: t("opponentsTab"), icon: Swords },
         ]}
-        className="self-start md:hidden"
+        className="max-w-full self-start overflow-x-auto scrollbar-none md:hidden"
       />
 
-      <div className="grid gap-5 md:grid-cols-2 md:items-start">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 md:items-start">
         <CatalogPanel
           kind="seasons"
           clubId={club.id}
@@ -135,7 +137,10 @@ export function ClubSettings() {
         />
       </div>
 
-      <ClubLifecyclePanel clubId={club.id} />
+      {/* Constrain child ClubLifecyclePanel cards and flex inputs against narrow mobile viewports */}
+      <div className="w-full min-w-0 max-w-full [&_.jb-card]:min-w-0 [&_.relative]:min-w-0 [&_input]:min-w-0">
+        <ClubLifecyclePanel clubId={club.id} />
+      </div>
 
       {editing?.kind === "season" && (
         <SeasonFormSheet
