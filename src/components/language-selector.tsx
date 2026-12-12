@@ -84,11 +84,7 @@ function LanguageFlag({
   );
 }
 
-export default function LanguageSelector({
-  onlyIcon = false,
-}: {
-  onlyIcon?: boolean;
-}) {
+export default function LanguageSelector() {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const [isPending, startTransition] = useTransition();
@@ -118,26 +114,10 @@ export default function LanguageSelector({
         <button
           type="button"
           disabled={isPending}
-          className={cn(
-            "group relative inline-flex h-11 min-w-11 items-center justify-center gap-2 overflow-hidden rounded-full border border-arena-primary/25 bg-arena-bg/55 px-4 text-sm font-extrabold text-arena-text shadow-[0_0_28px_rgba(124,255,79,.12)] backdrop-blur-xl transition-all hover:border-arena-primary/55 hover:bg-arena-primary/10 hover:shadow-[0_0_34px_rgba(124,255,79,.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#06090D] disabled:cursor-not-allowed disabled:opacity-60",
-            onlyIcon ? "w-11 px-0" : "min-w-[88px]",
-          )}
+          className="press inline-flex size-11 items-center justify-center rounded-full text-2xl leading-none transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 disabled:cursor-not-allowed disabled:opacity-60"
           aria-label={t("locales.placeholder")}
         >
-          <span className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(124,255,79,.18),transparent_42%),radial-gradient(circle_at_90%_90%,rgba(56,189,248,.14),transparent_45%)] opacity-80 transition-opacity group-hover:opacity-100" />
-          <Globe
-            className="relative size-5 text-arena-primary"
-            strokeWidth={2.4}
-          />
-          {!onlyIcon && (
-            <span className="relative flex items-center gap-2 text-[13px] leading-snug tracking-[0.12em]">
-              <LanguageFlag
-                language={LANGUAGES[locale]}
-                className="text-base leading-none"
-              />
-              <span>{LANGUAGES[locale]?.code}</span>
-            </span>
-          )}
+          <LanguageFlag language={LANGUAGES[locale]} className="text-2xl" />
         </button>
       </DialogTrigger>
 
