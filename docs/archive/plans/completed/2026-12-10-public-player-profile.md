@@ -1,6 +1,6 @@
 # Perfil público do jogador
 
-Decisão: [ADR 0008](../../adr/0008-public-player-profile.md).
+Decisão: [ADR 0008](../../../adr/0008-public-player-profile.md).
 
 ## Entrega
 

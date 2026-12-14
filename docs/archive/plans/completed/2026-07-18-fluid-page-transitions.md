@@ -1,6 +1,6 @@
 # Fluid Page Transitions Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Eliminar a sensação de "clique morto" na navegação — feedback instantâneo (skeleton + indicador pending + fade) e menos latência server-side por navegação.
 
@@ -42,7 +42,7 @@ O maior ganho de UX: com `loading.tsx` por segmento, o clique troca o ecrã imed
 
 Notas de semântica do App Router: um `loading.tsx` embrulha o `page.tsx` do seu segmento **e** os segmentos abaixo sem boundary próprio. `arena/loading.tsx` (DashboardSkeleton) cobre o dashboard; as rotas filhas principais recebem skeleton genérico próprio para não mostrarem o skeleton do dashboard. `rankings`, `historical` e `payments` são client pages síncronas — navegação já é instantânea, não precisam de `loading.tsx` (o `arena/loading.tsx` cobre o pior caso).
 
-- [ ] **Step 1: Criar o skeleton genérico**
+- [x] **Step 1: Criar o skeleton genérico**
 
 `src/components/arena/arena-page-skeleton.tsx`:
 
@@ -84,7 +84,7 @@ export function ArenaPageSkeleton() {
 }
 ```
 
-- [ ] **Step 2: Criar `arena/loading.tsx` com o DashboardSkeleton existente**
+- [x] **Step 2: Criar `arena/loading.tsx` com o DashboardSkeleton existente**
 
 `src/app/(mobile)/(protected)/arena/loading.tsx`:
 
@@ -96,7 +96,7 @@ export default function Loading() {
 }
 ```
 
-- [ ] **Step 3: Criar os `loading.tsx` genéricos**
+- [x] **Step 3: Criar os `loading.tsx` genéricos**
 
 Conteúdo idêntico para **todos** estes ficheiros (`events/loading.tsx`, `events/[id]/loading.tsx`, `calendar/loading.tsx`, `squads/loading.tsx`, `squads/player/[id]/loading.tsx`, `profile/loading.tsx`, `settings/loading.tsx`, `notifications/loading.tsx`, `payments/[id]/loading.tsx` e `(athlete)/event/[id]/loading.tsx`):
 
@@ -108,17 +108,17 @@ export default function Loading() {
 }
 ```
 
-- [ ] **Step 4: Verificar tipos e lint**
+- [x] **Step 4: Verificar tipos e lint**
 
 Run: `pnpm ts-check && pnpm lint`
 Expected: exit 0 (warnings pré-existentes OK, zero erros novos)
 
-- [ ] **Step 5: Verificar no browser**
+- [x] **Step 5: Verificar no browser**
 
 Run: arrancar dev server (launch.json / `pnpm dev`), navegar `/arena` → `/arena/events` → `/arena/profile` com DevTools Network throttling "Fast 4G".
 Expected: skeleton aparece imediatamente ao clicar; sidebar/bottom-nav ficam montados; sem layout jump grosseiro quando o conteúdo real chega.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/components/arena/arena-page-skeleton.tsx "src/app/(mobile)/(protected)/arena" "src/app/(mobile)/(athlete)/event"
@@ -139,7 +139,7 @@ Feedback no próprio link enquanto a rota carrega — cobre o intervalo antes do
 - Consumes: `useLinkStatus` de `next/link` (Next 16; só funciona em componente renderizado **dentro** de `<Link>`).
 - Produces: nada consumido por outras tasks.
 
-- [ ] **Step 1: Bottom nav — extrair conteúdo do Link para componente com `useLinkStatus`**
+- [x] **Step 1: Bottom nav — extrair conteúdo do Link para componente com `useLinkStatus`**
 
 Em `src/components/arena/bottom-nav.tsx`, alterar o import de Link:
 
@@ -207,7 +207,7 @@ Substituir o corpo do `<Link>` (o bloco `<Icon …/><span …>{t(item.labelKey)}
 
 (A variável local `const Icon = item.icon;` continua a ser usada no ramo `isLocked`; manter.)
 
-- [ ] **Step 2: Sidebar — mesmo padrão**
+- [x] **Step 2: Sidebar — mesmo padrão**
 
 Em `src/components/arena/sidebar.tsx`, alterar import: `import Link, { useLinkStatus } from "next/link";`
 
@@ -289,17 +289,17 @@ Substituir o conteúdo do ramo não-locked (linhas ~151–185, o `<Link …>…<
 
 (Confere que `LucideIcon` está importado como type no topo do sidebar — se não, acrescenta `import type { LucideIcon } from "lucide-react";`.)
 
-- [ ] **Step 3: Verificar testes existentes de nav**
+- [x] **Step 3: Verificar testes existentes de nav**
 
 Run: `pnpm test`
 Expected: PASS (386+ testes; `bottom-nav.test.ts` e `logout-navigation.test.ts` intactos — só testam lógica pura, não JSX)
 
-- [ ] **Step 4: Verificar no browser**
+- [x] **Step 4: Verificar no browser**
 
 Com throttling "Fast 4G": clicar num tab do bottom nav / item da sidebar.
 Expected: ícone pulsa e ganha cor primary imediatamente; ao chegar a rota, estado active normal.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/components/arena/bottom-nav.tsx src/components/arena/sidebar.tsx
@@ -331,7 +331,7 @@ Hoje uma navegação SSR para `/arena/*` faz `auth.api.getSession` 3× ((protect
 - Consumes: `auth` de `@/lib/auth`, `headers` de `next/headers`.
 - Produces: `getCachedSession(): Promise<Awaited<ReturnType<typeof auth.api.getSession>>>` — mesmo retorno de `auth.api.getSession`, memoizado por request.
 
-- [ ] **Step 1: Criar o helper**
+- [x] **Step 1: Criar o helper**
 
 `src/lib/get-session.ts`:
 
@@ -349,7 +349,7 @@ export const getCachedSession = cache(async () =>
 );
 ```
 
-- [ ] **Step 2: Substituir todos os callers**
+- [x] **Step 2: Substituir todos os callers**
 
 Padrão A (maioria dos ficheiros — `arena/layout.tsx`, `arena/page.tsx`, `squads/page.tsx`, `profile/page.tsx`, `self-assessment/page.tsx`, `settings/page.tsx`, `notifications/page.tsx`, `events/[id]/page.tsx`, `onboarding/layout.tsx`, `onboarding/page.tsx`, `(athlete)/event/[id]/page.tsx`):
 
@@ -377,17 +377,17 @@ const session = await auth.api.getSession({ headers: headerStore });
 const session = await getCachedSession();
 ```
 
-- [ ] **Step 3: Confirmar que não sobrou nenhum caller direto na árvore app**
+- [x] **Step 3: Confirmar que não sobrou nenhum caller direto na árvore app**
 
 Run: `grep -rn "auth.api.getSession" src/app`
 Expected: sem resultados
 
-- [ ] **Step 4: Verificar**
+- [x] **Step 4: Verificar**
 
 Run: `pnpm ts-check && pnpm lint && pnpm test && pnpm build`
 Expected: tudo exit 0
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/lib/get-session.ts src/app
@@ -407,7 +407,7 @@ git commit -m "perf(auth): dedupe session lookup per request with React cache"
 - Consumes: `getCachedSession` da Task 3 (já aplicado neste ficheiro), `db` de `@/db/client`.
 - Produces: nada consumido por outras tasks.
 
-- [ ] **Step 1: Substituir os dois blocos sequenciais**
+- [x] **Step 1: Substituir os dois blocos sequenciais**
 
 Substituir (após Task 3 o ficheiro já usa `getCachedSession`):
 
@@ -456,12 +456,12 @@ const hasPasskey = Boolean(passkeyRecord);
 
 (O guard `if (!user) redirect("/auth")` acima garante `user.id` definido — os checks `user?.id` deixam de ser precisos.)
 
-- [ ] **Step 2: Verificar**
+- [x] **Step 2: Verificar**
 
 Run: `pnpm ts-check && pnpm lint`
 Expected: exit 0
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add "src/app/(mobile)/(protected)/arena/layout.tsx"
@@ -482,7 +482,7 @@ Quando o cache de 5 min expira, `isTesterEmail` bloqueia a navegação à espera
 - Consumes: nada de outras tasks.
 - Produces: `createTesterChecker(fetchTesterEmails: () => Promise<Set<string>>, ttlMs?: number): (email: string) => Promise<boolean>`; `isTesterEmail(email: string): Promise<boolean>` mantém a assinatura pública atual.
 
-- [ ] **Step 1: Escrever os testes (falham primeiro)**
+- [x] **Step 1: Escrever os testes (falham primeiro)**
 
 `src/lib/notion.test.ts`:
 
@@ -534,12 +534,12 @@ describe("createTesterChecker", () => {
 });
 ```
 
-- [ ] **Step 2: Correr e ver falhar**
+- [x] **Step 2: Correr e ver falhar**
 
 Run: `pnpm vitest run src/lib/notion.test.ts`
 Expected: FAIL — `createTesterChecker` is not exported
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Em `src/lib/notion.ts`, substituir o bloco do cache (`let testerCache …` até ao fim de `isTesterEmail`) por:
 
@@ -614,17 +614,17 @@ export const isTesterEmail = createTesterChecker(fetchTesterEmails);
 
 (`addToWaitlist` e os helpers `getNotionClient`/`getWaitlistDataSourceId` ficam como estão. O fallback de erro `NODE_ENV !== "production"` preserva o comportamento atual em cold-cache.)
 
-- [ ] **Step 4: Correr testes**
+- [x] **Step 4: Correr testes**
 
 Run: `pnpm vitest run src/lib/notion.test.ts`
 Expected: PASS (3 testes)
 
-- [ ] **Step 5: Suite completa + tipos**
+- [x] **Step 5: Suite completa + tipos**
 
 Run: `pnpm test && pnpm ts-check`
 Expected: exit 0
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/lib/notion.ts src/lib/notion.test.ts
@@ -645,7 +645,7 @@ DESIGN.md pede "fade entre ecrãs". `template.tsx` remonta a cada navegação de
 - Consumes: keyframes `fadeIn` já definidos em `src/styles/globals.css`.
 - Produces: classe utilitária `.jb-screen-fade`.
 
-- [ ] **Step 1: Criar o template**
+- [x] **Step 1: Criar o template**
 
 `src/app/(mobile)/(protected)/arena/template.tsx`:
 
@@ -659,7 +659,7 @@ export default function ArenaTemplate({
 }
 ```
 
-- [ ] **Step 2: Adicionar a classe ao globals.css (append no fim)**
+- [x] **Step 2: Adicionar a classe ao globals.css (append no fim)**
 
 ```css
 /* Screen-to-screen fade for arena route changes (template.tsx) */
@@ -674,17 +674,17 @@ export default function ArenaTemplate({
 }
 ```
 
-- [ ] **Step 3: Verificar no browser**
+- [x] **Step 3: Verificar no browser**
 
 Navegar entre tabs da arena.
 Expected: novo ecrã entra com fade curto (~180 ms); skeletons da Task 1 também fazem fade; sidebar/bottom-nav não piscam. Confirmar que estado de página não é perdido de forma inesperada (template remonta children a cada navegação — comportamento pretendido para tabs; se alguma rota interna sofrer com o remount, mover o template para mais fundo em vez de o remover).
 
-- [ ] **Step 4: Verificação final completa**
+- [x] **Step 4: Verificação final completa**
 
 Run: `pnpm lint && pnpm ts-check && pnpm test && pnpm build`
 Expected: tudo exit 0
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add "src/app/(mobile)/(protected)/arena/template.tsx" src/styles/globals.css
