@@ -32,8 +32,10 @@ export function AiBalancerModal({
   const [isGenerating, setIsGenerating] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  onCloseRef.current = onClose;
-  isGeneratingRef.current = isGenerating;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    isGeneratingRef.current = isGenerating;
+  }, [onClose, isGenerating]);
 
   useEffect(() => {
     setMounted(true);
