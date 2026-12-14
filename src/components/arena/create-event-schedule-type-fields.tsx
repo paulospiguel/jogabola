@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import type { useTranslations } from "next-intl";
 import { EventDatePicker } from "@/components/ui/event-date-picker";
 import { cn } from "@/lib/utils";
@@ -145,12 +146,24 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
             >
               {t("labels.repeatUntil")}
             </Label>
-            <EventDatePicker
-              id="event-recurrence-end-date-picker"
-              value={form.recurrenceEndDate}
-              onChange={date => set("recurrenceEndDate", date)}
-              placeholder={t("placeholders.selectEndDate")}
-            />
+            <div className="relative flex items-center">
+              <EventDatePicker
+                id="event-recurrence-end-date-picker"
+                value={form.recurrenceEndDate}
+                onChange={date => set("recurrenceEndDate", date)}
+                placeholder={t("placeholders.indeterminate")}
+              />
+              {form.recurrenceEndDate && (
+                <button
+                  type="button"
+                  onClick={() => set("recurrenceEndDate", null)}
+                  aria-label={t("invite.clear")}
+                  className="press absolute right-2.5 flex size-7 items-center justify-center rounded-lg text-arena-text-muted hover:bg-arena-surface-el hover:text-arena-text transition-colors"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </>
       )}

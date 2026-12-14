@@ -353,9 +353,23 @@
     "createEventTitle": "Criação de evento",
     "actions": {
       "back": "Voltar",
+      "cancel": "Cancelar",
       "continue": "Continuar",
       "create": "Criar Evento",
       "close": "Fechar"
+    },
+    "cover": {
+      "add": "Adicionar capa horizontal do evento",
+      "hint": "Foto do campo ou imagem do jogo (JPG, PNG, WebP · máx. 5 MB)",
+      "change": "Alterar",
+      "remove": "Remover capa",
+      "uploadAria": "Selecionar imagem de capa do evento",
+      "previewAlt": "Pré-visualização da capa do evento",
+      "errors": {
+        "invalidType": "Formato inválido. Usa JPG, PNG ou WebP.",
+        "tooLarge": "A imagem é demasiado grande (máximo 5 MB).",
+        "uploadFailed": "Não foi possível enviar a imagem. Tenta novamente."
+      }
     },
     "convocar": {
       "preview": "Pré-visualização",
@@ -451,14 +465,16 @@
       "training": "Ex: Treino Técnico",
       "date": "Ex: Sáb, 26 Abr",
       "fee": "€ 0 — grátis",
-      "selectEndDate": "Selecionar data"
+      "selectEndDate": "Selecionar data",
+      "indeterminate": "Indeterminado"
     },
     "confirm": {
       "noDate": "Sem data definida",
       "noTime": "Sem hora definida",
       "noPlayers": "Sem atletas convocados ainda.",
       "rangeSummary": "{start} → {end}",
-      "recurringSummary": "{frequency}, até {end} · {count, plural, =1 {# jogo} other {# jogos}} serão criados"
+      "recurringSummary": "{frequency}, até {end} · {count, plural, =1 {# jogo} other {# jogos}} serão criados",
+      "recurringIndeterminateSummary": "{frequency}, indeterminado"
     },
     "playersCount": "{count} jogadores",
     "steps": ["Tipo de evento", "Detalhes", "Convocar", "Confirmar"],

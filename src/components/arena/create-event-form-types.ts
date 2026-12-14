@@ -3,6 +3,7 @@ export type ScheduleType = "fixed" | "range" | "recurring";
 export interface CreateEventFormState {
   type: "game" | "training" | "challenge" | "other";
   title: string;
+  coverImageUrl: string | null;
   startDate: Date | null;
   location: string;
   maxPlayers: string;

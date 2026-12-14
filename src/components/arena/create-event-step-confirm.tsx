@@ -22,6 +22,7 @@ interface CreateEventStepConfirmProps {
     CreateEventFormState,
     | "type"
     | "title"
+    | "coverImageUrl"
     | "startDate"
     | "location"
     | "scheduleType"
@@ -45,12 +46,11 @@ function getScheduleSummary(
     return t("confirm.rangeSummary", { start, end });
   }
 
-  if (
-    form.scheduleType === "recurring" &&
-    form.startDate &&
-    form.recurrenceEndDate
-  ) {
+  if (form.scheduleType === "recurring" && form.startDate) {
     const frequency = t(`recurrence.${form.recurrence}`);
+    if (!form.recurrenceEndDate) {
+      return t("confirm.recurringIndeterminateSummary", { frequency });
+    }
     const end = format(form.recurrenceEndDate, "d MMM", { locale: pt });
     const result = generateRecurringOccurrences({
       start: form.startDate,
@@ -76,70 +76,84 @@ export function CreateEventStepConfirm({
   return (
     <div className="flex flex-col gap-4">
       {/* Event briefing card */}
-      <div className="rounded-2xl border border-arena-border bg-[#0B0F14]/40 p-4 flex flex-col gap-3 min-w-0">
-        <div className="flex items-center">
-          <span
-            className={cn(
-              "size-7 rounded-lg flex items-center justify-center shrink-0",
-              form.type === "game" ? "bg-arena-primary/10" : "bg-[#00D8F6]/10",
-            )}
-          >
-            {form.type === "game" ? (
-              <Shield size={12} className="text-arena-primary" />
-            ) : (
-              <Compass size={12} className="text-[#00D8F6]" />
-            )}
-          </span>
-          <span
-            className={cn(
-              "text-[10px] font-black uppercase tracking-widest ml-2",
-              form.type === "game" ? "text-arena-primary" : "text-[#00D8F6]",
-            )}
-          >
-            {form.type === "game"
-              ? t("types.game.label")
-              : t("types.training.label")}
-          </span>
-        </div>
+      <div className="rounded-2xl border border-arena-border bg-[#0B0F14]/40 overflow-hidden flex flex-col min-w-0">
+        {form.coverImageUrl && (
+          <div className="h-24 w-full overflow-hidden border-b border-arena-border/40">
+            {/* biome-ignore lint/performance/noImgElement: dynamic user-uploaded R2 cover */}
+            <img
+              src={form.coverImageUrl}
+              alt={t("cover.previewAlt")}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        )}
+        <div className="p-4 flex flex-col gap-3">
+          <div className="flex items-center">
+            <span
+              className={cn(
+                "size-7 rounded-lg flex items-center justify-center shrink-0",
+                form.type === "game"
+                  ? "bg-arena-primary/10"
+                  : "bg-[#00D8F6]/10",
+              )}
+            >
+              {form.type === "game" ? (
+                <Shield size={12} className="text-arena-primary" />
+              ) : (
+                <Compass size={12} className="text-[#00D8F6]" />
+              )}
+            </span>
+            <span
+              className={cn(
+                "text-[10px] font-black uppercase tracking-widest ml-2",
+                form.type === "game" ? "text-arena-primary" : "text-[#00D8F6]",
+              )}
+            >
+              {form.type === "game"
+                ? t("types.game.label")
+                : t("types.training.label")}
+            </span>
+          </div>
 
-        <div className="text-sm font-extrabold text-arena-text leading-none mt-0.5">
-          {form.title ||
-            (form.type === "game"
-              ? t("placeholders.match")
-              : t("placeholders.training"))}
-        </div>
+          <div className="text-sm font-extrabold text-arena-text leading-none mt-0.5">
+            {form.title ||
+              (form.type === "game"
+                ? t("placeholders.match")
+                : t("placeholders.training"))}
+          </div>
 
-        <div className="flex flex-col gap-2 border-t border-arena-border/30 pt-3 mt-0.5">
-          <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
-            <Calendar size={12} className="text-arena-text-muted" />
-            <span>
-              {form.startDate
-                ? format(form.startDate, "EEE, d MMM", { locale: pt })
-                    .replace(/^\w/, c => c.toUpperCase())
-                    .replace(".", "")
-                : t("confirm.noDate")}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
-            <Clock size={12} className="text-arena-text-muted" />
-            <span>
-              {form.startDate
-                ? format(form.startDate, "HH'h'mm")
-                : t("confirm.noTime")}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
-            <MapPin size={12} className="text-arena-text-muted" />
-            <span className="truncate">
-              {form.location || t("placeholders.location")}
-            </span>
-          </div>
-          {scheduleSummary && (
-            <div className="flex items-center gap-2 text-[11px] text-arena-primary font-semibold">
-              <Repeat size={12} className="text-arena-primary" />
-              <span>{scheduleSummary}</span>
+          <div className="flex flex-col gap-2 border-t border-arena-border/30 pt-3 mt-0.5">
+            <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
+              <Calendar size={12} className="text-arena-text-muted" />
+              <span>
+                {form.startDate
+                  ? format(form.startDate, "EEE, d MMM", { locale: pt })
+                      .replace(/^\w/, c => c.toUpperCase())
+                      .replace(".", "")
+                  : t("confirm.noDate")}
+              </span>
             </div>
-          )}
+            <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
+              <Clock size={12} className="text-arena-text-muted" />
+              <span>
+                {form.startDate
+                  ? format(form.startDate, "HH'h'mm")
+                  : t("confirm.noTime")}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
+              <MapPin size={12} className="text-arena-text-muted" />
+              <span className="truncate">
+                {form.location || t("placeholders.location")}
+              </span>
+            </div>
+            {scheduleSummary && (
+              <div className="flex items-center gap-2 text-[11px] text-arena-primary font-semibold">
+                <Repeat size={12} className="text-arena-primary" />
+                <span>{scheduleSummary}</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

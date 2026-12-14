@@ -29,6 +29,7 @@ export type EventView = {
   organizer: string | null;
   language: string | null;
   images: string[];
+  coverImageUrl?: string | null;
   status: EventStatus;
   recurrence: string;
   recurrenceGroupId: string | null;

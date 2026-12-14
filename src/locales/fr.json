@@ -353,9 +353,23 @@
     "createEventTitle": "Création d'événement",
     "actions": {
       "back": "Retour",
+      "cancel": "Annuler",
       "continue": "Continuer",
       "create": "Créer l'événement",
       "close": "Fermer"
+    },
+    "cover": {
+      "add": "Ajouter une couverture horizontale",
+      "hint": "Photo du terrain ou image de l'événement (JPG, PNG, WebP · max 5 Mo)",
+      "change": "Modifier",
+      "remove": "Supprimer la couverture",
+      "uploadAria": "Sélectionner l'image de couverture de l'événement",
+      "previewAlt": "Aperçu de la couverture de l'événement",
+      "errors": {
+        "invalidType": "Format invalide. Utilisez JPG, PNG ou WebP.",
+        "tooLarge": "L'image est trop volumineuse (maximum 5 Mo).",
+        "uploadFailed": "Impossible d'envoyer l'image. Veuillez réessayer."
+      }
     },
     "convocar": {
       "preview": "Aperçu",
@@ -451,14 +465,16 @@
       "training": "Ex : Entraînement technique",
       "date": "Ex : Sam, 26 Avr",
       "fee": "€ 0 — gratuit",
-      "selectEndDate": "Sélectionner une date"
+      "selectEndDate": "Sélectionner une date",
+      "indeterminate": "Indéterminée"
     },
     "confirm": {
       "noDate": "Aucune date définie",
       "noTime": "Aucune heure définie",
       "noPlayers": "Aucun athlète convoqué pour le moment.",
       "rangeSummary": "{start} → {end}",
-      "recurringSummary": "{frequency}, jusqu'à {end} · {count, plural, =1 {# match sera créé} other {# matchs seront créés}}"
+      "recurringSummary": "{frequency}, jusqu'à {end} · {count, plural, =1 {# match sera créé} other {# matchs seront créés}}",
+      "recurringIndeterminateSummary": "{frequency}, indéterminée"
     },
     "playersCount": "{count} joueurs",
     "steps": ["Type d'événement", "Détails", "Convoquer", "Confirmer"],

@@ -42,6 +42,7 @@ export type UpsertTeamPaymentSettingsInput = z.infer<
 export type CreateMatchSessionInput = {
   title: string;
   description?: string;
+  coverImageUrl?: string | null;
   type: "game" | "training" | "challenge";
   location: string;
   startDate: Date;
@@ -71,6 +72,7 @@ export type CreateMatchSessionInput = {
 
 export type UpdateMatchSessionInput = {
   title?: string;
+  coverImageUrl?: string | null;
   status?: EventStatus;
   startDate?: Date;
   endDate?: Date;
@@ -268,24 +270,22 @@ export async function createMatchSessionsWithPayout(
         error: { code: "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE" },
       };
     }
-    if (!input.recurrenceEndDate) {
-      return {
-        success: false,
-        error: { code: "VALIDATION_RECURRENCE_END_REQUIRED" },
-      };
+    if (input.recurrenceEndDate) {
+      const occurrences = generateRecurringOccurrences({
+        start: input.startDate,
+        frequency: input.recurrenceFrequency,
+        endDate: input.recurrenceEndDate,
+      });
+      if (!occurrences.success) {
+        return {
+          success: false,
+          error: { code: `RECURRENCE_${occurrences.error}` },
+        };
+      }
+      occurrenceDates = occurrences.occurrences;
+    } else {
+      occurrenceDates = [input.startDate];
     }
-    const occurrences = generateRecurringOccurrences({
-      start: input.startDate,
-      frequency: input.recurrenceFrequency,
-      endDate: input.recurrenceEndDate,
-    });
-    if (!occurrences.success) {
-      return {
-        success: false,
-        error: { code: `RECURRENCE_${occurrences.error}` },
-      };
-    }
-    occurrenceDates = occurrences.occurrences;
   } else {
     if (input.endDate) {
       const rangeCheck = validateEventRange(input.startDate, input.endDate);
@@ -348,6 +348,7 @@ export async function createMatchSessionsWithPayout(
       const baseValues = {
         teamId,
         title: input.title,
+        coverImageUrl: input.coverImageUrl ?? null,
         location: input.location,
         capacity: input.maxParticipants
           ? Number.parseInt(input.maxParticipants, 10)
@@ -362,6 +363,9 @@ export async function createMatchSessionsWithPayout(
       };
 
       const recurrenceFrequency = input.recurrenceFrequency;
+      const recurrenceGroupId = recurrenceFrequency
+        ? crypto.randomUUID()
+        : null;
       const events = recurrenceFrequency
         ? await tx
             .insert(matchSessions)
@@ -371,7 +375,7 @@ export async function createMatchSessionsWithPayout(
                 slug: buildEventSlug(input.title, startsAt),
                 startsAt,
                 recurrence: recurrenceFrequency,
-                recurrenceGroupId: crypto.randomUUID(),
+                recurrenceGroupId,
               })),
             )
             .returning()
@@ -488,6 +492,9 @@ export async function updateMatchSessionWithPayout(
         .update(matchSessions)
         .set({
           ...(input.title !== undefined && { title: input.title }),
+          ...(input.coverImageUrl !== undefined && {
+            coverImageUrl: input.coverImageUrl,
+          }),
           ...(input.status && { status: input.status }),
           ...(input.startDate && { startsAt: input.startDate }),
           ...(input.endDate && { endsAt: input.endDate }),

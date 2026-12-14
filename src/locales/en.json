@@ -353,9 +353,23 @@
     "createEventTitle": "Create event",
     "actions": {
       "back": "Back",
+      "cancel": "Cancel",
       "continue": "Continue",
       "create": "Create Event",
       "close": "Close"
+    },
+    "cover": {
+      "add": "Add horizontal event cover",
+      "hint": "Pitch photo or event image (JPG, PNG, WebP · max 5 MB)",
+      "change": "Change",
+      "remove": "Remove cover",
+      "uploadAria": "Select event cover image",
+      "previewAlt": "Event cover preview",
+      "errors": {
+        "invalidType": "Invalid format. Use JPG, PNG, or WebP.",
+        "tooLarge": "Image is too large (max 5 MB).",
+        "uploadFailed": "Could not upload image. Please try again."
+      }
     },
     "convocar": {
       "preview": "Preview",
@@ -451,14 +465,16 @@
       "training": "e.g. Technical Training",
       "date": "e.g. Sat, 26 Apr",
       "fee": "€ 0 — free",
-      "selectEndDate": "Select date"
+      "selectEndDate": "Select date",
+      "indeterminate": "Indeterminate"
     },
     "confirm": {
       "noDate": "No date set",
       "noTime": "No time set",
       "noPlayers": "No players called up yet.",
       "rangeSummary": "{start} → {end}",
-      "recurringSummary": "{frequency}, until {end} · {count, plural, =1 {# match} other {# matches}} will be created"
+      "recurringSummary": "{frequency}, until {end} · {count, plural, =1 {# match} other {# matches}} will be created",
+      "recurringIndeterminateSummary": "{frequency}, indeterminate"
     },
     "playersCount": "{count} players",
     "steps": ["Event Type", "Details", "Invite", "Confirm"],

@@ -7,6 +7,16 @@ function requireEnv(key: string): string {
   return value;
 }
 
+export function isR2Configured(): boolean {
+  return Boolean(
+    process.env.R2_ENDPOINT?.trim() &&
+      process.env.R2_ACCESS_KEY_ID?.trim() &&
+      process.env.R2_SECRET_ACCESS_KEY?.trim() &&
+      process.env.R2_BUCKET_NAME?.trim() &&
+      process.env.R2_PUBLIC_URL?.trim(),
+  );
+}
+
 function normalizeBaseUrl(value: string) {
   return value.replace(/\/+$/, "");
 }

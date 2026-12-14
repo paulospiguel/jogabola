@@ -20,6 +20,7 @@ export const matchSessions = pgTable(
       .references(() => teams.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     slug: text("slug").unique(),
+    coverImageUrl: text("cover_image_url"),
     location: text("location").notNull(),
     startsAt: timestamp("starts_at").notNull(),
     endsAt: timestamp("ends_at"),

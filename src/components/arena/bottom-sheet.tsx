@@ -22,6 +22,7 @@ interface BottomSheetProps {
   title?: string;
   noPad?: boolean;
   hideClose?: boolean;
+  closeOnOutsideClick?: boolean;
   /**
    * Element focused when the sheet opens (e.g. the first form field).
    * Without it the dialog container takes focus. Either way, focus returns
@@ -36,6 +37,7 @@ export function BottomSheet({
   title,
   noPad,
   hideClose,
+  closeOnOutsideClick = true,
   initialFocusRef,
   children,
 }: BottomSheetProps) {
@@ -134,7 +136,7 @@ export function BottomSheet({
         onCloseRef.current();
       }}
       onClick={e => {
-        if (e.target === e.currentTarget) onClose();
+        if (closeOnOutsideClick && e.target === e.currentTarget) onClose();
       }}
       tabIndex={-1}
     >

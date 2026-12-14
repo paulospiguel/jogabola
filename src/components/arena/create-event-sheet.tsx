@@ -1,13 +1,15 @@
 "use client";
 
 import Lottie from "lottie-react";
-import { Loader2 } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import SuccessAnimation from "@/assets/lottie/Success.json";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { useCreateEventForm } from "@/hooks/use-create-event-form";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
+import { CreateEventCoverPicker } from "./create-event-cover-picker";
 import { CreateEventStepConfirm } from "./create-event-step-confirm";
 import { CreateEventStepDetails } from "./create-event-step-details";
 import { CreateEventStepInvite } from "./create-event-step-invite";
@@ -26,6 +28,7 @@ export function CreateEventSheet({
 }: CreateEventSheetProps) {
   const t = useTranslations("arenaCreateEvent");
   const STEP_TITLES = t.raw("steps") as string[];
+  const [coverUploading, setCoverUploading] = useState(false);
 
   const {
     step,
@@ -53,7 +56,7 @@ export function CreateEventSheet({
 
   if (done) {
     return (
-      <BottomSheet onClose={onClose}>
+      <BottomSheet onClose={onClose} closeOnOutsideClick={false}>
         <div className="flex flex-col gap-5 px-5 pt-10 pb-8 items-center text-center">
           <div className="relative flex items-center justify-center size-28 my-3 shrink-0">
             <Lottie
@@ -90,8 +93,8 @@ export function CreateEventSheet({
   }
 
   return (
-    <BottomSheet onClose={onClose} noPad>
-      {/* Step indicator */}
+    <BottomSheet onClose={onClose} noPad closeOnOutsideClick={false}>
+      {/* Step indicator & close button */}
       <div className="shrink-0 px-5 border-b border-arena-border/20">
         <div className="flex gap-2.5 py-4">
           {[0, 1, 2, 3].map(s => (
@@ -106,13 +109,32 @@ export function CreateEventSheet({
             />
           ))}
         </div>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <p className="text-[15px] font-black text-arena-text">
             {STEP_TITLES[step] || t("createEventTitle")}
           </p>
-          <span className="text-[11px] font-bold text-arena-text-muted">
-            {step + 1} / 4
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="text-[11px] font-bold text-arena-text-muted">
+              {step + 1} / 4
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("actions.close")}
+              className="press flex size-8 items-center justify-center rounded-lg border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors"
+            >
+              <X size={14} strokeWidth={2} />
+            </button>
+          </div>
+        </div>
+        <div className="pb-3.5">
+          <CreateEventCoverPicker
+            value={form.coverImageUrl}
+            teamId={teamId}
+            onChange={url => set("coverImageUrl", url)}
+            onUploadingChange={setCoverUploading}
+            t={t}
+          />
         </div>
       </div>
 
@@ -166,26 +188,24 @@ export function CreateEventSheet({
 
       {/* Navigation buttons */}
       <div className="flex shrink-0 gap-2.5 px-5 pt-3 pb-5 border-t border-arena-border/10">
-        {step > 0 && (
-          <Button
-            className="press h-12 flex-1 rounded-xl border border-arena-border bg-[#0B0F14]/30 text-xs font-bold text-arena-text-sec hover:bg-arena-surface-el transition-all"
-            onClick={() => setStep(s => s - 1)}
-            type="button"
-            variant="outline"
-          >
-            {t("actions.back")}
-          </Button>
-        )}
+        <Button
+          className="press h-12 flex-1 rounded-xl border border-arena-border bg-[#0B0F14]/30 text-xs font-bold text-arena-text-sec hover:bg-arena-surface-el transition-all"
+          onClick={step > 0 ? () => setStep(s => s - 1) : onClose}
+          type="button"
+          variant="outline"
+        >
+          {step > 0 ? t("actions.back") : t("actions.cancel")}
+        </Button>
         <Button
           className={cn(
             "press h-12 flex-[2] rounded-xl text-xs font-black transition-all gap-2",
-            canAdvance
+            canAdvance && !coverUploading
               ? step === 3
                 ? "bg-[#7CFF4F] text-[#0B0F14] hover:bg-[#7CFF4F]/95 shadow-[0_0_24px_rgba(124,255,79,0.22)]"
                 : "bg-arena-primary text-arena-bg hover:bg-arena-primary/95"
               : "cursor-not-allowed bg-arena-border text-arena-text-muted opacity-100",
           )}
-          disabled={!canAdvance || sending}
+          disabled={!canAdvance || sending || coverUploading}
           onClick={step < 3 ? () => setStep(s => s + 1) : handleSend}
           type="button"
         >
