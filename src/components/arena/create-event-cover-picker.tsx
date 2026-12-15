@@ -109,7 +109,7 @@ export function CreateEventCoverPicker({
       />
 
       {displayUrl ? (
-        <div className="group relative h-28 sm:h-32 w-full overflow-hidden rounded-xl border border-arena-border bg-[#0B0F14]/50">
+        <div className="group relative h-28 sm:h-32 w-full overflow-hidden rounded-xl border border-arena-border bg-arena-bg/50">
           {/* biome-ignore lint/performance/noImgElement: dynamic user-uploaded R2 cover or local blob preview */}
           <img
             src={displayUrl}
@@ -149,7 +149,7 @@ export function CreateEventCoverPicker({
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
           className={cn(
-            "press flex h-24 sm:h-28 w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-arena-border/80 bg-[#0B0F14]/35 px-4 text-center transition-colors",
+            "press flex h-24 sm:h-28 w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-arena-border/80 bg-arena-bg/35 px-4 text-center transition-colors",
             "hover:border-arena-primary/50 hover:bg-arena-surface-el/40",
           )}
         >

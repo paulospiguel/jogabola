@@ -23,9 +23,9 @@ const LEVELS: {
   rating: number;
   color: string;
 }[] = [
-  { id: "beginner", rating: 5.5, color: "#F59E0B" },
-  { id: "medium", rating: 7, color: "#38BDF8" },
-  { id: "good", rating: 8.5, color: "#7CFF4F" },
+  { id: "beginner", rating: 5.5, color: "var(--arena-warning)" },
+  { id: "medium", rating: 7, color: "var(--arena-info)" },
+  { id: "good", rating: 8.5, color: "var(--arena-primary)" },
 ];
 
 interface GuestsSheetProps {
@@ -51,7 +51,7 @@ export function GuestsSheet({
       level: "medium",
       rating: 7,
       levelLabel: t("guests.levels.medium.label"),
-      levelColor: "#38BDF8",
+      levelColor: "var(--arena-info)",
     };
   }
 
@@ -150,14 +150,17 @@ export function GuestsSheet({
                       aria-pressed={g.level === lv.id}
                       onClick={() => setLevel(g.id, lv.id)}
                       className={cn(
-                        "min-h-9 rounded-[7px] px-2 py-1.5 text-[10.5px] font-bold transition-all duration-150 active:scale-[0.95] sm:px-2.5",
+                        "press min-h-11 rounded-lg px-2 py-1.5 text-xs font-bold transition-all duration-150 active:scale-[0.95] sm:px-2.5",
                         g.level === lv.id
-                          ? "font-extrabold text-white"
+                          ? "font-extrabold ring-1 ring-current"
                           : "bg-transparent text-arena-text-muted hover:text-arena-text-sec",
                       )}
                       style={
                         g.level === lv.id
-                          ? { background: `${lv.color}33`, color: lv.color }
+                          ? {
+                              background: `color-mix(in srgb, ${lv.color} 8%, transparent)`,
+                              color: lv.color,
+                            }
                           : undefined
                       }
                     >

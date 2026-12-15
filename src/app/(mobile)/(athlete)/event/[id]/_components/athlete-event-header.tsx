@@ -26,8 +26,10 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Progress } from "@/components/ui/progress";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { EVENT_STATUS } from "@/constants/event-status";
+import { personalResponseLabel } from "@/lib/arena-personal-response";
 import { isSettledPaymentStatus } from "@/lib/payment-status";
 import { cn, formatDate, formatTime } from "@/lib/utils";
+import { useArenaTheme } from "@/providers/arena-theme";
 import { CountdownTimer } from "./countdown-timer";
 
 type T = ReturnType<typeof useTranslations<"athleteEventPublic">>;
@@ -47,12 +49,12 @@ function AttendanceBar({ confirmed, total, t }: AttendanceBarProps) {
     <div className="rounded-[14px] border border-arena-border bg-arena-surface p-4">
       <Field className="gap-1.5">
         <div className="flex items-center justify-between">
-          <FieldLabel className="text-[11px] font-semibold uppercase tracking-wider text-arena-text-muted">
+          <FieldLabel className="text-[11px] arena-pilot:text-sm font-semibold uppercase tracking-wider text-arena-text-muted">
             {t("slots")}
           </FieldLabel>
           <FieldDescription
             className={cn(
-              "text-[12px] font-bold",
+              "text-[12px] arena-pilot:text-base font-bold",
               isFull
                 ? "text-arena-danger"
                 : isAlmostFull
@@ -75,7 +77,7 @@ function AttendanceBar({ confirmed, total, t }: AttendanceBarProps) {
           )}
         />
         {isFull && (
-          <p className="mt-0.5 text-center text-[11px] font-semibold text-arena-danger">
+          <p className="mt-0.5 text-center text-[11px] arena-pilot:text-sm font-semibold text-arena-danger">
             {t("slotsFull")}
           </p>
         )}
@@ -107,7 +109,7 @@ function StatusBadge({ status, t }: { status: string; t: T }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] arena-pilot:text-sm font-bold uppercase tracking-wider",
         s.color,
       )}
     >
@@ -184,6 +186,7 @@ export function AthleteEventHeader({
 }
 
 interface AthleteEventHeroProps {
+  teamName?: string;
   event: {
     id: number;
     title: string;
@@ -206,6 +209,7 @@ interface AthleteEventHeroProps {
 }
 
 export function AthleteEventHero({
+  teamName,
   event,
   confirmedCount,
   myStatus,
@@ -215,6 +219,7 @@ export function AthleteEventHero({
   onCancel,
   t,
 }: AthleteEventHeroProps) {
+  const { enabled } = useArenaTheme();
   const isGame =
     event.type === "match" ||
     event.type === "game" ||
@@ -228,8 +233,9 @@ export function AthleteEventHero({
     <div
       className="border-b border-arena-border/60 px-4 pb-5 pt-2"
       style={{
-        background:
-          "linear-gradient(170deg, #0d1e30 0%, var(--color-arena-bg) 100%)",
+        background: enabled
+          ? "var(--color-arena-bg)"
+          : "linear-gradient(170deg, #0d1e30 0%, var(--color-arena-bg) 100%)",
       }}
     >
       {/* Title row with share */}
@@ -251,7 +257,7 @@ export function AthleteEventHero({
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <span
               className={cn(
-                "text-[10px] font-bold uppercase tracking-[0.18em]",
+                "text-[10px] arena-pilot:text-sm font-bold uppercase tracking-[0.18em]",
                 isGame ? "text-arena-primary" : "text-arena-info",
               )}
             >
@@ -259,34 +265,50 @@ export function AthleteEventHero({
             </span>
             <StatusBadge status={event.status} t={t} />
           </div>
-          <h1 className="text-[20px] font-extrabold leading-tight tracking-tight text-arena-text">
+          {enabled && teamName && (
+            <p className="text-base font-semibold wrap-anywhere text-arena-text-sec">
+              {teamName}
+            </p>
+          )}
+          <h1
+            className={cn(
+              "text-[20px] font-extrabold leading-tight tracking-tight text-arena-text",
+              enabled && "text-2xl wrap-anywhere",
+            )}
+          >
             {event.title}
           </h1>
         </div>
         <EventShareButton eventTitle={event.title} t={t} />
       </div>
 
-      {/* Countdown */}
-      <div className="mb-5 flex flex-col items-center justify-center rounded-[20px] border border-arena-border/50 bg-arena-surface-el/30 py-4 shadow-inner backdrop-blur-sm">
-        <div className="mb-3 flex items-center gap-2">
-          <div className="size-1.5 animate-pulse rounded-full bg-arena-primary" />
-          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-arena-text-muted">
-            {t("countdown")}
-          </p>
-        </div>
-        <CountdownTimer
-          targetDate={event.startDate}
-          forceZero={isCancelled}
-          concludedLabel={t("countdownEnded")}
-          labels={{
-            days: t("countdownUnits.days"),
-            hours: t("countdownUnits.hours"),
-            minutes: t("countdownUnits.minutes"),
-            seconds: t("countdownUnits.seconds"),
-          }}
-        />
-      </div>
+      {enabled && !isCancelled && (
+        <output className="mb-4 block text-base font-semibold text-arena-text">
+          {t(personalResponseLabel(myStatus))}
+        </output>
+      )}
 
+      {!enabled && (
+        <div className="mb-5 flex flex-col items-center justify-center rounded-[20px] border border-arena-border/50 bg-arena-surface-el/30 py-4 shadow-inner backdrop-blur-sm">
+          <div className="mb-3 flex items-center gap-2">
+            <div className="size-1.5 animate-pulse rounded-full bg-arena-primary" />
+            <p className="text-[10px] arena-pilot:text-sm font-black uppercase tracking-[0.25em] text-arena-text-muted">
+              {t("countdown")}
+            </p>
+          </div>
+          <CountdownTimer
+            targetDate={event.startDate}
+            forceZero={isCancelled}
+            concludedLabel={t("countdownEnded")}
+            labels={{
+              days: t("countdownUnits.days"),
+              hours: t("countdownUnits.hours"),
+              minutes: t("countdownUnits.minutes"),
+              seconds: t("countdownUnits.seconds"),
+            }}
+          />
+        </div>
+      )}
       {/* Info grid */}
       <div className="mb-4 grid grid-cols-2 gap-2">
         <div className="col-span-2 flex items-center gap-3 rounded-[12px] border border-arena-border/60 bg-arena-surface/70 px-3.5 py-3">
@@ -294,10 +316,15 @@ export function AthleteEventHero({
             <Calendar size={14} strokeWidth={2.2} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-arena-text-muted">
+            <p className="text-[11px] arena-pilot:text-sm font-semibold uppercase tracking-wider text-arena-text-muted">
               {t("labels.date")}
             </p>
-            <p className="text-[14px] font-bold text-arena-text">
+            <p
+              className={cn(
+                "font-bold text-arena-text",
+                enabled ? "text-base" : "text-[14px] arena-pilot:text-base",
+              )}
+            >
               {formatDate(event.startDate)}
             </p>
           </div>
@@ -307,7 +334,12 @@ export function AthleteEventHero({
               className="text-arena-text-muted"
               strokeWidth={2.2}
             />
-            <span className="text-[13px] font-bold tabular-nums text-arena-text">
+            <span
+              className={cn(
+                "font-bold tabular-nums text-arena-text",
+                enabled ? "text-lg" : "text-[13px] arena-pilot:text-base",
+              )}
+            >
               {formatTime(event.startDate)}
             </span>
           </div>
@@ -318,10 +350,17 @@ export function AthleteEventHero({
             <MapPin size={14} strokeWidth={2} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-arena-text-muted">
+            <p className="text-[11px] arena-pilot:text-sm font-semibold uppercase tracking-wider text-arena-text-muted">
               {t("labels.location")}
             </p>
-            <p className="truncate text-[14px] font-bold text-arena-text">
+            <p
+              className={cn(
+                "font-bold text-arena-text",
+                enabled
+                  ? "wrap-anywhere text-base"
+                  : "truncate text-[14px] arena-pilot:text-base",
+              )}
+            >
               {event.location}
             </p>
           </div>
@@ -347,12 +386,12 @@ export function AthleteEventHero({
               <Banknote size={14} strokeWidth={2.2} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-arena-text-muted">
+              <p className="text-[11px] arena-pilot:text-sm font-semibold uppercase tracking-wider text-arena-text-muted">
                 {t("labels.price")}
               </p>
               <p
                 className={cn(
-                  "text-[14px] font-extrabold",
+                  "text-[14px] arena-pilot:text-base font-extrabold",
                   event.priceCents > 0
                     ? "text-arena-warning"
                     : "text-arena-success",
@@ -372,7 +411,7 @@ export function AthleteEventHero({
       )}
 
       {isRosterOnly && (
-        <div className="mt-3 rounded-[12px] border border-arena-primary/25 bg-arena-primary/10 px-3.5 py-2.5 text-[12px] font-semibold text-arena-primary">
+        <div className="mt-3 rounded-[12px] border border-arena-primary/25 bg-arena-primary/10 px-3.5 py-2.5 text-[12px] arena-pilot:text-base font-semibold text-arena-primary">
           {t("rosterOnlyNotice")}
         </div>
       )}
@@ -384,10 +423,10 @@ export function AthleteEventHero({
               <Check size={20} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="flex-1">
-              <p className="text-[14px] font-bold text-arena-success">
+              <p className="text-[14px] arena-pilot:text-base font-bold text-arena-success">
                 {t("presenceConfirmed")}
               </p>
-              <p className="text-[12px] text-arena-text-muted">
+              <p className="text-[12px] arena-pilot:text-base text-arena-text-muted">
                 {userName
                   ? t("greetingWithName", { name: userName })
                   : t("onConfirmedList")}
@@ -400,21 +439,21 @@ export function AthleteEventHero({
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
               <Banknote size={14} className="text-arena-text-muted" />
-              <span className="text-[12px] font-semibold text-arena-text-sec">
+              <span className="text-[12px] arena-pilot:text-base font-semibold text-arena-text-sec">
                 {t("paymentStatus") ?? "Pagamento"}
               </span>
             </div>
             {event.priceCents === 0 ? (
-              <span className="text-[12px] font-bold text-arena-text-muted">
+              <span className="text-[12px] arena-pilot:text-base font-bold text-arena-text-muted">
                 {t("price.free")}
               </span>
             ) : isSettledPaymentStatus(myPaymentStatus) ? (
-              <span className="flex items-center gap-1 rounded-md bg-arena-success/15 px-2 py-0.5 text-[11px] font-bold text-arena-success">
+              <span className="flex items-center gap-1 rounded-md bg-arena-success/15 px-2 py-0.5 text-[11px] arena-pilot:text-sm font-bold text-arena-success">
                 <Check size={12} strokeWidth={2} aria-hidden="true" />
                 {t("paymentConfirmed") ?? "Confirmado"}
               </span>
             ) : (
-              <span className="flex items-center gap-1 rounded-md bg-arena-warning/15 px-2 py-0.5 text-[11px] font-bold text-arena-warning">
+              <span className="flex items-center gap-1 rounded-md bg-arena-warning/15 px-2 py-0.5 text-[11px] arena-pilot:text-sm font-bold text-arena-warning">
                 {t("paymentPending") ?? "Pendente"}
               </span>
             )}
@@ -426,7 +465,7 @@ export function AthleteEventHero({
                 <AlertDialogTrigger asChild>
                   <button
                     type="button"
-                    className="w-full rounded-[10px] bg-transparent py-2 text-[12px] font-semibold text-arena-text-muted transition-colors hover:bg-arena-surface-el hover:text-arena-danger"
+                    className="w-full rounded-[10px] bg-transparent py-2 text-[12px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors hover:bg-arena-surface-el hover:text-arena-danger"
                   >
                     {t("cancelPresence")}
                   </button>

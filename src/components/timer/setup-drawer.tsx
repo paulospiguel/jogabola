@@ -129,7 +129,7 @@ function TeamEditor({
         <button
           type="button"
           onClick={addPlayer}
-          className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-arena-primary text-arena-bg"
+          className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-arena-primary text-arena-on-primary"
           aria-label={t("addPlayerAria")}
         >
           <Plus size={18} />
@@ -153,7 +153,7 @@ function TeamEditor({
                     players: team.players.filter(x => x.id !== p.id),
                   })
                 }
-                className="text-arena-text-muted hover:text-arena-danger"
+                className="text-arena-text-sec hover:text-arena-danger"
               >
                 <X size={12} />
               </button>
@@ -199,9 +199,7 @@ export function Stepper({
         <span className="w-14 text-center font-sora text-base font-bold text-arena-text tabular-nums">
           {value}
           {suffix ? (
-            <span className="ml-0.5 text-xs text-arena-text-muted">
-              {suffix}
-            </span>
+            <span className="ml-0.5 text-xs text-arena-text-sec">{suffix}</span>
           ) : null}
         </span>
         <button
@@ -287,7 +285,7 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
                         : "var(--color-arena-border)",
                     background:
                       type === tp
-                        ? "rgba(124,255,79,.12)"
+                        ? "var(--color-arena-surface-el)"
                         : "var(--color-arena-surface)",
                   }}
                 >
@@ -347,14 +345,14 @@ export function SetupDrawer({ onClose, onCreate }: SetupDrawerProps) {
                           : "var(--color-arena-border)",
                       background:
                         mode === m
-                          ? "rgba(124,255,79,.12)"
+                          ? "var(--color-arena-surface-el)"
                           : "var(--color-arena-surface)",
                     }}
                   >
                     <span className="text-sm font-bold text-arena-text">
                       {label}
                     </span>
-                    <span className="font-mono text-xs text-arena-text-muted">
+                    <span className="font-mono text-xs text-arena-text-sec">
                       {hint}
                     </span>
                   </button>

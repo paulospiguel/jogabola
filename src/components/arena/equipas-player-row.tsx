@@ -73,7 +73,7 @@ export function PlayerRow({
       {player.rating > 0 && (
         <span
           className="shrink-0 text-[12px] font-bold"
-          style={{ color: color ?? "#7CFF4F" }}
+          style={{ color: color ?? "var(--arena-primary)" }}
         >
           {player.rating.toFixed(1)}
         </span>

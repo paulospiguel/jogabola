@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useArenaTheme } from "@/providers/arena-theme";
 import { PaymentDetailSidebar } from "../_components/payment-detail-sidebar";
 import { PaymentProofViewer } from "../_components/payment-proof-viewer";
 import { PaymentSummaryCard } from "../_components/payment-summary-card";
@@ -22,6 +23,7 @@ export default function PaymentDetailPage() {
   const router = useRouter();
   const t = useTranslations("arenaPayments");
   const badgeT = useTranslations("arenaBadges");
+  const { enabled } = useArenaTheme();
   const {
     actionDisabled,
     approvePayment,
@@ -85,6 +87,7 @@ export default function PaymentDetailPage() {
             <Button
               variant="ghost"
               size="icon"
+              aria-label={t("actions.back")}
               onClick={() => router.back()}
               className="rounded-full border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-primary/10 hover:text-arena-primary"
             >
@@ -93,11 +96,22 @@ export default function PaymentDetailPage() {
             <div>
               <div className="jb-kicker uppercase">{payment.id}</div>
               <h1 className="jb-title">{t("detail.title")}</h1>
+              {enabled && (
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base wrap-anywhere text-arena-text">
+                  <span>{payment.player.name}</span>
+                  <strong className="text-xl tabular-nums">
+                    {payment.amount}
+                  </strong>
+                  <span className="w-full text-arena-text-sec">
+                    {payment.event.title}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
           {showDecisionActions ? (
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
               {hasFinalDecision && isEditingDecision && (
                 <Button
                   type="button"
@@ -116,7 +130,7 @@ export default function PaymentDetailPage() {
                 onClick={rejectPayment}
                 disabled={actionDisabled || isRejected}
                 variant="outline"
-                className="rounded-[14px] border-arena-danger/35 bg-arena-danger/8 px-5 text-[13px] font-bold text-arena-danger hover:bg-arena-danger/14"
+                className="min-h-11 rounded-[14px] border-arena-danger/35 bg-arena-danger/8 px-5 text-[13px] font-bold text-arena-danger hover:bg-arena-danger/14"
               >
                 {pendingAction === "reject" ? (
                   <Loader2 className="mr-2 animate-spin" size={16} />
@@ -129,7 +143,7 @@ export default function PaymentDetailPage() {
                 type="button"
                 onClick={approvePayment}
                 disabled={actionDisabled || isApproved}
-                className="rounded-[14px] bg-arena-primary px-5 text-[13px] font-bold text-arena-bg hover:bg-arena-primary/90"
+                className="min-h-12 rounded-[14px] bg-arena-primary px-5 text-[13px] font-bold text-arena-on-primary hover:bg-arena-primary/90"
               >
                 {pendingAction === "approve" ? (
                   <Loader2 className="mr-2 animate-spin" size={16} />
@@ -169,7 +183,7 @@ export default function PaymentDetailPage() {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-6">
-            <PaymentSummaryCard payment={payment} t={t} />
+            <PaymentSummaryCard payment={payment} t={t} showPlayer={enabled} />
 
             <section className="jb-card overflow-hidden">
               <div className="border-b border-arena-border bg-arena-surface-el/45 px-6 py-4">

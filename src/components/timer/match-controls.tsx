@@ -138,7 +138,7 @@ export function MatchControls({
             cueTap();
             onToggle();
           }}
-          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[14px] bg-arena-primary font-extrabold text-arena-bg disabled:opacity-40"
+          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[14px] bg-arena-primary font-extrabold text-arena-on-primary disabled:opacity-40"
         >
           {running ? <Pause size={20} /> : <Play size={20} />}
           {running ? t("pause") : status === "idle" ? t("start") : t("resume")}
@@ -195,7 +195,7 @@ export function MatchControls({
             whileTap={{ scale: 0.94 }}
             aria-label={t("restart")}
             onClick={() => setConfirmRestart(true)}
-            className="grid h-14 w-14 place-items-center rounded-[14px] border border-arena-border bg-arena-surface text-arena-text-muted"
+            className="grid h-14 w-14 place-items-center rounded-[14px] border border-arena-border bg-arena-surface text-arena-text-sec"
           >
             <RotateCcw size={18} />
           </motion.button>
@@ -234,7 +234,7 @@ export function MatchControls({
           <button
             type="button"
             onClick={armEnd}
-            className="press flex min-h-11 items-center self-center rounded-md px-3 text-xs font-semibold text-arena-text-muted underline-offset-2 hover:text-arena-text-sec hover:underline"
+            className="press flex min-h-11 items-center self-center rounded-md px-3 text-xs font-semibold text-arena-text-sec underline-offset-2 hover:text-arena-text-sec hover:underline"
           >
             {t("endNow")}
           </button>

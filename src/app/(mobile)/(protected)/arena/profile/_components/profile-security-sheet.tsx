@@ -52,19 +52,19 @@ export function ProfileSecuritySheet({
           <TabsList className="grid grid-cols-3 bg-arena-surface border border-arena-border/80 p-1 rounded-xl h-11">
             <TabsTrigger
               value="passkeys"
-              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-[#0B0F14]"
+              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-arena-on-primary"
             >
               {t("securitySheet.tabs.passkeys")}
             </TabsTrigger>
             <TabsTrigger
               value="sessions"
-              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-[#0B0F14]"
+              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-arena-on-primary"
             >
               {t("securitySheet.tabs.sessions")}
             </TabsTrigger>
             <TabsTrigger
               value="2fa"
-              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-[#0B0F14]"
+              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-arena-on-primary"
             >
               {t("securitySheet.tabs.twoFactor")}
             </TabsTrigger>
@@ -130,7 +130,7 @@ export function ProfileSecuritySheet({
             <Button
               onClick={handleRegisterPasskey}
               disabled={passkeyStatus === "adding"}
-              className="w-full bg-arena-primary text-[#0B0F14] hover:bg-arena-primary/90 font-bold h-11 rounded-xl text-sm transition-all gap-1.5"
+              className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90 font-bold h-11 rounded-xl text-sm transition-all gap-1.5"
             >
               {passkeyStatus === "adding" ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

@@ -59,16 +59,16 @@ export default async function RoadmapPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#080a25] px-4 pt-28 pb-16 sm:pt-32 sm:pb-20">
+    <main className="min-h-screen bg-arena-bg px-4 pt-28 pb-16 text-arena-text sm:pt-32 sm:pb-20">
       <div className="mx-auto max-w-3xl">
         <div className="mb-12 text-center md:mb-16">
-          <p className="mb-3 text-xs font-black uppercase tracking-[0.3em] text-neon-primary/80">
+          <p className="mb-3 text-xs font-black uppercase tracking-[0.3em] text-arena-primary">
             {t("eyebrow")}
           </p>
-          <h1 className="mb-4 text-4xl font-black tracking-tight text-white md:text-5xl">
+          <h1 className="mb-4 text-4xl font-black tracking-tight text-arena-text md:text-5xl">
             {t("title")}
           </h1>
-          <p className="text-lg text-white/55">{t("subtitle")}</p>
+          <p className="text-lg text-arena-text-sec">{t("subtitle")}</p>
         </div>
 
         <div className="mb-12 flex flex-wrap justify-center gap-4">
@@ -77,7 +77,7 @@ export default async function RoadmapPage() {
             return (
               <div key={key} className="flex items-center gap-2">
                 <cfg.icon size={14} className={cfg.color} />
-                <span className="text-xs font-semibold text-white/55">
+                <span className="text-xs font-semibold text-arena-text-sec">
                   {label}
                 </span>
               </div>
@@ -86,7 +86,7 @@ export default async function RoadmapPage() {
         </div>
 
         <div className="relative">
-          <div className="absolute bottom-0 left-[19px] top-0 w-px bg-white/8" />
+          <div className="absolute bottom-0 left-[19px] top-0 w-px bg-arena-border" />
 
           <div className="flex flex-col gap-8">
             {phases.map(phase => {
@@ -109,21 +109,21 @@ export default async function RoadmapPage() {
                     className={cn(
                       "flex-1 rounded-2xl border p-5",
                       phase.status === "inProgress"
-                        ? "border-arena-primary/30 bg-arena-primary/5 shadow-[0_0_30px_rgba(124,255,79,0.05)]"
-                        : "border-white/8 bg-white/2",
+                        ? "border-arena-primary/40 bg-arena-primary/5"
+                        : "border-arena-border bg-arena-surface",
                     )}
                   >
                     <div className="mb-3 flex items-center justify-between gap-4">
                       <div>
                         <span
                           className={cn(
-                            "text-[10px] font-black uppercase tracking-widest",
+                            "text-xs font-black uppercase tracking-widest",
                             cfg.color,
                           )}
                         >
                           {phase.label}
                         </span>
-                        <p className="mt-0.5 text-xs text-white/38">
+                        <p className="mt-0.5 text-xs text-arena-text-sec">
                           {phase.period}
                         </p>
                       </div>
@@ -143,7 +143,7 @@ export default async function RoadmapPage() {
                               "mt-0.5 shrink-0",
                               phase.status === "done"
                                 ? "text-arena-success"
-                                : "text-white/25",
+                                : "text-arena-text-muted",
                             )}
                           >
                             <CheckCircle2 size={13} />
@@ -152,10 +152,10 @@ export default async function RoadmapPage() {
                             className={cn(
                               "text-sm",
                               phase.status === "done"
-                                ? "text-white/65 line-through decoration-white/20"
+                                ? "text-arena-text-sec"
                                 : phase.status === "inProgress"
-                                  ? "font-medium text-white/85"
-                                  : "text-white/40",
+                                  ? "font-medium text-arena-text"
+                                  : "text-arena-text-sec",
                             )}
                           >
                             {item}
@@ -170,14 +170,14 @@ export default async function RoadmapPage() {
           </div>
         </div>
 
-        <div className="mt-20 rounded-3xl border border-white/8 bg-white/2 p-10 text-center">
-          <h2 className="mb-3 text-2xl font-black text-white">
+        <div className="mt-20 rounded-3xl border border-arena-border bg-arena-surface p-8 text-center sm:p-10">
+          <h2 className="mb-3 text-2xl font-black text-arena-text">
             {t("cta.title")}
           </h2>
-          <p className="mb-8 text-white/55">{t("cta.subtitle")}</p>
+          <p className="mb-8 text-arena-text-sec">{t("cta.subtitle")}</p>
           <Link
             href="/waitlist"
-            className="inline-flex h-12 items-center justify-center rounded-2xl bg-neon-primary px-8 text-sm font-bold text-[#080a25] transition-opacity hover:opacity-90"
+            className="press inline-flex h-12 items-center justify-center rounded-2xl bg-arena-primary px-8 text-sm font-bold text-arena-on-primary transition-opacity hover:opacity-90"
           >
             {t("cta.button")}
           </Link>

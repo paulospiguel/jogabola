@@ -43,7 +43,7 @@ export function DesktopTopBar() {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-arena-primary px-1 text-[10px] font-black text-arena-bg shadow-[0_0_10px_rgba(124,255,79,0.45)]"
+              className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-arena-primary px-1 text-[10px] font-black text-arena-on-primary shadow-[0_0_10px_rgba(124,255,79,0.45)] arena-light:shadow-none"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>

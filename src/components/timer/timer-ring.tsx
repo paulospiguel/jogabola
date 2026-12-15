@@ -66,9 +66,6 @@ export function TimerRing({
           width={SIZE}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           className="absolute inset-0"
-          style={{
-            filter: `drop-shadow(0 0 26px ${inStoppage ? "rgba(245,158,11,.35)" : "rgba(124,255,79,.28)"})`,
-          }}
         >
           <title>{tNav("timer")}</title>
           <circle

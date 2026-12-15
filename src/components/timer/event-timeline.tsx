@@ -69,7 +69,7 @@ function TimelineRow({
       style={{ transformOrigin: "top" }}
       className="group flex items-center gap-3 rounded-[14px] border border-arena-border bg-arena-surface px-3 py-2.5"
     >
-      <span className="w-9 shrink-0 font-mono text-sm font-bold text-arena-text-muted">
+      <span className="w-9 shrink-0 font-mono text-sm font-bold text-arena-text-sec">
         {formatMinute(item.latestAtSec)}
       </span>
       {item.kind === "card" ? <CardIcon ev={item.event} /> : <GoalIcon />}
@@ -87,7 +87,7 @@ function TimelineRow({
           )}
         </span>
         {isGroup && (
-          <span className="truncate text-xs text-arena-text-muted">
+          <span className="truncate text-xs text-arena-text-sec">
             {item.atSecs.map(atSec => formatMinute(atSec)).join(" · ")}
           </span>
         )}
@@ -108,7 +108,7 @@ function TimelineRow({
         onClick={() =>
           onRemove(item.kind === "card" ? item.event.id : item.latestEventId)
         }
-        className="press grid size-11 shrink-0 place-items-center rounded-md text-arena-text-muted opacity-40 transition hover:text-arena-danger hover:opacity-100 active:text-arena-danger active:opacity-100 focus-visible:opacity-100"
+        className="press grid size-11 shrink-0 place-items-center rounded-md text-arena-text-sec opacity-40 transition hover:text-arena-danger hover:opacity-100 active:text-arena-danger active:opacity-100 focus-visible:opacity-100"
       >
         <Trash2 size={14} />
       </button>
@@ -132,7 +132,7 @@ export function EventTimeline({
         <p className="text-sm font-semibold text-arena-text-sec">
           {t("emptyTitle")}
         </p>
-        <p className="mt-1 text-xs text-arena-text-muted">
+        <p className="mt-1 text-xs text-arena-text-sec">
           {t("emptyDescription")}
         </p>
       </div>

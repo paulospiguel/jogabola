@@ -1,4 +1,10 @@
 {
+  "ArenaAppearance": {
+    "title": "Apariencia",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
   "arena": {
     "actions": {
       "createTournament": "Crear Torneo",
@@ -91,27 +97,27 @@
     }
   },
   "authPage": {
-    "loginSubtitle": "Usa tu cuenta verificada para acceder rápidamente a tus partidos y estadísticas.",
+    "loginSubtitle": "Entra o crea una cuenta con tu correo. No necesitas contraseña.",
     "builtForChampions": "Creado para Campeones",
     "title": "Iniciar sesión en JogaBola",
-    "registerTitle": "Crear cuenta de atleta",
-    "registerSubtitle": "Usa tu email para crear una cuenta verificada y volver más rápido en próximos partidos.",
+    "registerTitle": "Crea tu cuenta",
+    "registerSubtitle": "Te enviaremos un código para verificar tu correo.",
     "arena": "Arena",
     "event": "evento",
-    "emailLabel": "Dirección de email",
+    "emailLabel": "Correo electrónico",
     "emailPlaceholder": "email@ejemplo.com",
     "signIn": "Iniciar sesión",
-    "sendCode": "Enviar código",
-    "passkeyLogin": "Iniciar sesión con Passkey",
-    "googleLogin": "Entrar con Google",
+    "sendCode": "Enviar código por correo",
+    "passkeyLogin": "Usar clave de acceso",
+    "googleLogin": "Continuar con Google",
     "appleLogin": "Iniciar sesión con Apple",
     "orEmail": "o iniciar sesión con email",
-    "verifyEmail": "Verifica tu email",
-    "codeSentTo": "Hemos enviado un código de acceso a",
-    "codeLabel": "Código de acceso",
+    "verifyEmail": "Confirma tu correo",
+    "codeSentTo": "Enviamos un código a",
+    "codeLabel": "Código de 6 dígitos",
     "codePlaceholder": "Ej: 123456",
-    "validateCode": "Validar código",
-    "changeEmail": "Cambiar email",
+    "validateCode": "Confirmar y entrar",
+    "changeEmail": "Cambiar correo",
     "terms": "Términos",
     "privacy": "Privacidad",
     "termsAgreement": "Al iniciar sesión, aceptas nuestros <terms>Términos de Servicio</terms> y la <privacy>Política de Privacidad</privacy>",
@@ -139,11 +145,12 @@
       "rateLimitedGeneric": "Demasiadas solicitudes seguidas. Espera un momento antes de volver a intentarlo."
     },
     "validation": {
-      "invalidEmail": "Email inválido",
-      "incompleteCode": "Introduce el código completo",
+      "invalidEmail": "Introduce una dirección de correo válida.",
+      "incompleteCode": "Introduce los 6 dígitos del código.",
       "numbersOnly": "Solo números"
     },
-    "defaultName": "Jugador"
+    "defaultName": "Jugador",
+    "or": "o"
   },
   "arenaAthleteProfile": {
     "title": "Perfil del Atleta",
@@ -429,7 +436,8 @@
       "scheduleType": "Tipo de agenda",
       "until": "Hasta",
       "repeatUntil": "Repite hasta",
-      "firstDate": "Primera fecha"
+      "firstDate": "Primera fecha",
+      "optionalFields": "Más opciones"
     },
     "scheduleType": {
       "fixed": "Fecha fija",
@@ -602,6 +610,7 @@
       "nextEvent": "Próximo evento",
       "prevEvent": "Evento anterior",
       "noEvents": "Sin eventos próximos. ¡Crea uno!",
+      "openEvent": "Ver convocatoria",
       "view": "Ver"
     },
     "kicker": "Tu equipo",
@@ -675,7 +684,11 @@
       "main": "Lista Principal ({count})",
       "reserves": "Reservas / Pendientes ({count})",
       "loading": "Cargando plantel...",
-      "emptyConfirmed": "Nadie ha confirmado todavía."
+      "emptyConfirmed": "Nadie ha confirmado todavía.",
+      "total": "{count} participantes",
+      "unanswered": "Sin respuesta · {count}",
+      "unavailable": "No se pudo consultar la lista de participantes.",
+      "noUnanswered": "Todos han respondido."
     },
     "locationMap": {
       "notFound": "Ubicación no encontrada",
@@ -1581,7 +1594,7 @@
     "name": "JogaBola",
     "description": "¡Encuentra tu equipo ideal o crea el tuyo propio, gestiona a tus atletas y participa en ligas legendarias!",
     "legalName": "JogaBola Inc",
-    "slogan": "El mejor lugar para encontrar a tu gente y jugar al fútbol."
+    "slogan": "Gestión de equipos y clubes de fútbol amateur."
   },
   "contact": {
     "bug": "Error",
@@ -1632,7 +1645,8 @@
         "title": "Marketing y Publicidad",
         "description": "Se utilizan para presentarte novedades relevantes y campañas de tu club o socios."
       }
-    }
+    },
+    "shortDescription": "Usamos cookies opcionales para preferencias, estadísticas y marketing."
   },
   "currency": {
     "dollar": "$",
@@ -1732,10 +1746,10 @@
     },
     "contact": "Contacto",
     "copyright": "Derechos de autor © {year} {company}. Todos los derechos reservados.",
-    "description": "¡Encuentra tu equipo ideal o crea el tuyo propio, gestiona a tus atletas y participa en ligas legendarias!",
+    "description": "Del partido entre amigos a la temporada del club, organiza convocatorias, plantillas y pagos en un solo lugar.",
     "faq": "Preguntas frecuentes",
     "links": {
-      "about": "Acerca de",
+      "about": "Para clubes",
       "academy": "Academia",
       "community": "Comunidad",
       "contact": "Contacto",
@@ -2245,8 +2259,8 @@
       "mostChosen": "Más elegido"
     },
     "nav": {
-      "impact": "Impacto",
-      "product": "Producto",
+      "impact": "Para clubes",
+      "product": "Cómo funciona",
       "evolution": "Secretario IA",
       "plans": "Planes"
     },
@@ -3520,6 +3534,11 @@
     "ctaHint": "Convocatorias, estadísticas y rankings — gratis."
   },
   "onboarding": {
+    "pilot": {
+      "step": "Paso {step} de 3",
+      "question": "¿Cómo vas a usar JogaBola?",
+      "captain": "Capitán o entrenador"
+    },
     "badge": {
       "soon": "Próximo",
       "selected": "Seleccionado"
@@ -3795,6 +3814,15 @@
     }
   },
   "athleteEventPublic": {
+    "errors": {
+      "confirmAttendance": "No se pudo confirmar la asistencia. Actualiza la página antes de volver a intentarlo.",
+      "cancelAttendance": "No se pudo cancelar la asistencia. Actualiza la página antes de volver a intentarlo."
+    },
+    "personal": {
+      "waiting": "Estás en la lista de espera.",
+      "absent": "No vas a participar.",
+      "pending": "Aún no has confirmado tu asistencia."
+    },
     "back": "Volver",
     "share": "Compartir",
     "copied": "¡Copiado!",
@@ -4071,13 +4099,13 @@
         "price": "9,99€",
         "period": "/mes",
         "cta": "Pedir acceso al Amateur",
-        "aiSummary": "Incluye Secretario IA inicial (con revisión humana)",
+        "aiSummary": "Secretario IA en fase piloto con revisión humana",
         "features": [
           "Todo lo del plan Básico",
           "Temporadas y partidos competitivos",
           "Secretario IA para disponibilidad y pendientes",
           "Generador equilibrado de equipos y actas de partido",
-          "Co-capitanes y permisos por equipo"
+          "Gestión de personal y permisos por equipo"
         ]
       },
       "pro": {
@@ -5563,5 +5591,250 @@
         "body": "Nuestro servicio puede contener enlaces a sitios externos que no son proporcionados ni mantenidos por JogaBola. No garantizamos la exactitud, relevancia o integridad de la información en dichos sitios."
       }
     }
+  },
+  "homeSecretary": {
+    "pageTitle": "JogaBola | Gestión de equipos y clubes de fútbol amateur",
+    "description": "Organiza convocatorias, confirma la asistencia y controla los pagos de tu equipo de fútbol. Empieza gratis con JogaBola.",
+    "photoAlt": "Jugadores saludándose al llegar al campo.",
+    "pilot": "Secretario IA · Piloto",
+    "title": "¿Quién aún no ha respondido?",
+    "body": "El Secretario prepara solicitudes de disponibilidad y resume las respuestas. Si hay dudas, pide una aclaración. Tú revisas cada mensaje antes del envío.",
+    "cta": "Unirme a la lista de espera",
+    "learn": "Conocer al Secretario",
+    "match": "Partido del sábado",
+    "example": "Ejemplo",
+    "confirmed": "{count} confirmados",
+    "waiting": "{count} sin respuesta",
+    "reply": "Tiago · «Quizá llegue tarde».",
+    "pending": "Asistencia pendiente. El Secretario ha preparado una pregunta para Tiago.",
+    "review": "Ver borrador",
+    "draft": "¡Hola, Tiago! ¿Contamos contigo el sábado? Si es así, ¿a qué hora puedes llegar?",
+    "notice": "Este ejemplo no envía mensajes."
+  },
+  "homeHero": {
+    "badge": "Fútbol amateur",
+    "description": "Crea convocatorias, confirma la asistencia y controla los pagos del equipo.",
+    "primaryCta": "Crear equipo gratis",
+    "goToArena": "Ir a Arena",
+    "secondaryCta": "Ver cómo funciona",
+    "freeLimit": "Gratis: hasta {teams} equipos, {athletes} atletas por equipo y {events} eventos al mes.",
+    "photoAlt": "Organizador de un equipo amateur junto al campo mirando el móvil",
+    "headlineLead": "Menos tiempo organizando.",
+    "headlineHighlight": "Más tiempo para el fútbol.",
+    "demo": {
+      "eyebrow": "DEMOSTRACIÓN INTERACTIVA",
+      "title": "Organiza el próximo partido",
+      "stepsLabel": "Pasos de la demostración",
+      "back": "Anterior",
+      "next": "Siguiente",
+      "done": "Terminar",
+      "steps": {
+        "event": {
+          "label": "PASO 1 · CONVOCATORIA",
+          "title": "Crea el evento",
+          "body": "Sábado, 19:30, campo 2. Abre 14 plazas y comparte la convocatoria con tu equipo."
+        },
+        "attendance": {
+          "label": "PASO 2 · ASISTENCIA",
+          "title": "Sigue las respuestas",
+          "body": "Ya tienes 12 confirmaciones. Faltan las respuestas de Tiago y André.",
+          "result": "2 respuestas pendientes"
+        },
+        "costs": {
+          "label": "PASO 3 · COSTES",
+          "title": "Cierra las cuentas",
+          "body": "Han confirmado los 14 jugadores. El campo cuesta 84 €. Cada uno paga 6 €. Registra quién ha pagado."
+        }
+      },
+      "openLabel": "Ver cómo funciona",
+      "closeModal": "Cerrar"
+    }
+  },
+  "homeProduct": {
+    "kicker": "PRODUCTO · TAREAS DIARIAS",
+    "titlePrefix": "Equipo organizado.",
+    "titleAccent": "El fútbol primero.",
+    "subtitle": "Elige una tarea y descubre cómo funciona.",
+    "tabsAriaLabel": "Elegir una tarea para explorar",
+    "tabs": {
+      "availability": "Convocatoria",
+      "costs": "Gastos",
+      "roster": "Plantilla"
+    },
+    "previewLabel": "EJEMPLO DE EQUIPO",
+    "previewStatus": "Actualizado",
+    "previewFootnote": "Ejemplo ilustrativo. Las decisiones y comunicaciones siguen en manos del equipo.",
+    "tasks": {
+      "availability": {
+        "label": "ASISTENCIA",
+        "title": "Sábado · 19:30 · Campo 2",
+        "description": "Pregunta la disponibilidad del equipo y sigue las respuestas en una sola lista.",
+        "outcome": "Comprueba al instante quién viene, quién no puede y quién aún debe responder.",
+        "rows": [
+          {
+            "name": "Miguel Santos",
+            "detail": "Acaba de responder",
+            "state": "Confirmado"
+          },
+          {
+            "name": "Rui Costa",
+            "detail": "Respuesta recibida",
+            "state": "No puede"
+          },
+          {
+            "name": "André Silva",
+            "detail": "Convocatoria enviada",
+            "state": "Pendiente"
+          }
+        ]
+      },
+      "costs": {
+        "label": "REPARTO DE GASTOS",
+        "title": "Campo · 84,00 €",
+        "description": "Registra el coste del evento y consulta la parte de cada participante.",
+        "outcome": "Sabes cuánto falta y a quién recordar, sin volver a hacer cuentas en el grupo.",
+        "rows": [
+          {
+            "name": "Miguel Santos",
+            "detail": "Parte: 6,00 €",
+            "state": "Pagado"
+          },
+          {
+            "name": "Pedro Lopes",
+            "detail": "Parte: 6,00 €",
+            "state": "Pendiente"
+          },
+          {
+            "name": "João Martins",
+            "detail": "Parte: 6,00 €",
+            "state": "Pendiente"
+          }
+        ]
+      },
+      "roster": {
+        "label": "PLANTILLA",
+        "title": "Os Lobos FC · Sénior",
+        "description": "Mantén jugadores y datos del equipo en un solo lugar, listos para cada evento.",
+        "outcome": "Prepara la lista de convocados sin buscar nombres en conversaciones antiguas.",
+        "rows": [
+          {
+            "name": "Miguel Santos",
+            "detail": "Delantero · 12 partidos",
+            "state": "Activo"
+          },
+          {
+            "name": "Rui Costa",
+            "detail": "Portero · 9 partidos",
+            "state": "Activo"
+          },
+          {
+            "name": "André Silva",
+            "detail": "Centrocampista · 8 partidos",
+            "state": "Activo"
+          }
+        ]
+      }
+    }
+  },
+  "homeAudience": {
+    "kicker": "PARA QUIENES HACEN POSIBLE EL EQUIPO",
+    "titlePrefix": "Del campo",
+    "titleAccent": "a la gestión del club.",
+    "subtitle": "Una herramienta práctica para quienes organizan, entrenan y hacen crecer equipos amateurs.",
+    "photoAlt": "Equipo de fútbol amateur reunido junto al campo antes del partido",
+    "photoCaption": "El partido empieza mucho antes del pitido.",
+    "selectorAriaLabel": "Elegir perfil de equipo",
+    "tabs": {
+      "captain": "Capitanes",
+      "coach": "Entrenadores",
+      "club": "Clubes"
+    },
+    "audiences": {
+      "captain": {
+        "label": "CAPITÁN / ORGANIZADOR",
+        "title": "Menos mensajes que perseguir.",
+        "description": "Organiza el partido semanal y mantén al grupo coordinado sin vivir en WhatsApp.",
+        "benefits": [
+          "Confirma asistencia en una lista",
+          "Reparte los gastos con claridad",
+          "Guarda resultados e historial"
+        ]
+      },
+      "coach": {
+        "label": "ENTRENADOR",
+        "title": "Disponibilidad clara para preparar al equipo.",
+        "description": "Comprueba con quién cuentas y ten convocatorias y plantilla a mano.",
+        "benefits": [
+          "Detecta respuestas pendientes",
+          "Consulta la plantilla en un lugar",
+          "Sigue partidos y temporadas"
+        ]
+      },
+      "club": {
+        "label": "CLUB",
+        "title": "Equipos y temporadas sobre una base común.",
+        "description": "Da estructura a la gestión del club y conserva el recorrido de cada equipo.",
+        "benefits": [
+          "Organiza equipos y categorías",
+          "Centraliza el calendario competitivo",
+          "Conserva el historial del club"
+        ]
+      }
+    },
+    "startCta": "Crear equipo gratis"
+  },
+  "homePlans": {
+    "title": "Empieza gratis. Crece a tu ritmo.",
+    "from": "Desde {price}/mes",
+    "custom": "A medida",
+    "arena": "Abrir Arena",
+    "free": {
+      "title": "Para empezar",
+      "body": "Gestiona hasta {teams} equipos con {players} jugadores por equipo.",
+      "cta": "Crear equipo gratis"
+    },
+    "grow": {
+      "title": "Para crecer",
+      "body": "Más capacidad y herramientas de gestión. Los planes de pago están en acceso anticipado.",
+      "cta": "Comparar planes"
+    },
+    "club": {
+      "title": "Para clubes",
+      "body": "Coordina categorías, cuerpos técnicos y calendarios. Cuéntanos qué necesita tu club.",
+      "cta": "Hablar de mi club"
+    }
+  },
+  "homeFaq": {
+    "eyebrow": "PREGUNTAS FRECUENTES",
+    "title": "Todo claro antes del pitido inicial.",
+    "subtitle": "Respuestas rápidas sobre precios, acceso y gestión de tu equipo.",
+    "q1": {
+      "question": "¿Puedo empezar sin pagar?",
+      "answer": "Sí. Puedes crear un equipo y organizar tus primeros partidos con el plan Gratis."
+    },
+    "q2": {
+      "question": "¿Cuándo conviene cambiar de plan?",
+      "answer": "Cuando necesites más capacidad o funciones. Consulta los límites y el precio mensual o anual en la comparación completa."
+    },
+    "q3": {
+      "question": "¿Qué significa acceso anticipado?",
+      "answer": "Los planes de pago están en acceso anticipado. Solicita el plan que te interesa; confirmaremos disponibilidad y próximos pasos antes de cualquier pago."
+    },
+    "q4": {
+      "question": "¿Ya está disponible el Secretario IA?",
+      "answer": "El Secretario está en fase piloto. Puedes unirte a la lista de espera. Los responsables revisan los mensajes antes de enviarlos."
+    },
+    "q5": {
+      "question": "¿Los jugadores tienen que pagar o crear una cuenta?",
+      "answer": "Los jugadores del equipo pueden usar la aplicación sin comprar un plan. Un invitado puede confirmar asistencia mediante el enlace del evento sin crear una cuenta."
+    }
+  },
+  "homeClosing": {
+    "headline": "El próximo partido",
+    "headlineAccent": "empieza organizado.",
+    "subtitle": "Crea tu equipo, programa el primer partido y comparte la convocatoria.",
+    "startFreeCta": "Crear equipo gratis",
+    "goToArena": "Abrir mi Arena",
+    "championCta": "Hablar de mi club"
   }
 }

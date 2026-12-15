@@ -461,7 +461,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
         <Button
           onClick={handleSave}
           disabled={isPending || isUploading || form.name.trim().length < 2}
-          className="press h-11 w-full gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-[#0B0F14] transition-all hover:bg-arena-primary/90"
+          className="press h-11 w-full gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-arena-on-primary transition-all hover:bg-arena-primary/90"
         >
           {isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />

@@ -85,7 +85,7 @@ export function MatchView({ id }: { id: string }) {
   if (match === null) {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center justify-center px-4 text-center">
-        <div className="grid size-16 place-items-center rounded-full border border-arena-border bg-arena-surface text-arena-text-muted">
+        <div className="grid size-16 place-items-center rounded-full border border-arena-border bg-arena-surface text-arena-text-sec">
           <AlertCircle aria-hidden="true" className="size-8" />
         </div>
         <h1 className="mt-4 font-sora text-xl font-extrabold text-arena-text">
@@ -97,7 +97,7 @@ export function MatchView({ id }: { id: string }) {
         <button
           type="button"
           onClick={() => router.push("/timer")}
-          className="btn-press mt-5 inline-flex min-h-11 items-center rounded-[10px] bg-arena-primary px-5 py-2.5 text-sm font-bold text-arena-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
+          className="btn-press mt-5 inline-flex min-h-11 items-center rounded-[10px] bg-arena-primary px-5 py-2.5 text-sm font-bold text-arena-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
         >
           {tView("backToStart")}
         </button>
@@ -170,15 +170,13 @@ export function MatchView({ id }: { id: string }) {
           <p className="text-sm font-extrabold text-arena-text">
             {t("endedTitle")}
           </p>
-          <p className="text-xs text-arena-text-muted">
-            {t("endedDescription")}
-          </p>
+          <p className="text-xs text-arena-text-sec">{t("endedDescription")}</p>
           {tournamentId ? (
             <button
               type="button"
               disabled={navigating}
               onClick={() => finalizeAndReturn(s.A > s.B ? "A" : "B")}
-              className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-bg disabled:opacity-50"
+              className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-on-primary disabled:opacity-50"
             >
               {navigating ? t("continuing") : t("continueTournament")}
             </button>
@@ -186,7 +184,7 @@ export function MatchView({ id }: { id: string }) {
             <button
               type="button"
               onClick={() => setSummaryOpen(true)}
-              className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-bg"
+              className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-on-primary"
             >
               {t("viewSummary")}
             </button>
@@ -216,7 +214,7 @@ export function MatchView({ id }: { id: string }) {
       />
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+        <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
           {tView("eventsTitle")}
         </h2>
         <EventTimeline match={match} onRemove={actions.removeEvent} />

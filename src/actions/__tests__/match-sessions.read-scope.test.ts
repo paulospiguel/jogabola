@@ -48,7 +48,10 @@ vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/action-helpers", () => ({ getAuthUser: mocks.getAuthUser }));
+vi.mock("@/lib/action-helpers", () => ({
+  withAuthAction: vi.fn(),
+  getAuthUser: mocks.getAuthUser,
+}));
 vi.mock("@/lib/team-authz", () => ({
   can: mocks.can,
   canViewTeam: mocks.canViewTeam,

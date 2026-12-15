@@ -1,209 +1,146 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   Building2,
   CheckCircle2,
-  User,
+  UserRound,
   Users,
-  XCircle,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { SectionHeading, SectionShell } from "./section-shell";
 
-type ClubProfileId = "solo" | "weekly" | "district";
+type AudienceKey = "captain" | "coach" | "club";
 
-interface ProfileData {
-  tabLabel: string;
-  badge: string;
-  headline: string;
-  summary: string;
-  recommendedTier: string;
-  beforeTitle: string;
-  beforeItems: string[];
-  afterTitle: string;
-  afterItems: string[];
-  metrics: {
-    value: string;
-    label: string;
-  }[];
+interface AudienceContent {
+  label: string;
+  title: string;
+  description: string;
+  benefits: string[];
 }
 
-const PROFILE_TABS: readonly {
-  id: ClubProfileId;
-  icon: typeof User;
-}[] = [
-  { id: "solo", icon: User },
-  { id: "weekly", icon: Users },
-  { id: "district", icon: Building2 },
+const AUDIENCES = [
+  { key: "captain", icon: UserRound },
+  { key: "coach", icon: Users },
+  { key: "club", icon: Building2 },
 ] as const;
 
 export function ImpactSection() {
-  const t = useTranslations("homePage.impact");
-  const [selectedProfile, setSelectedProfile] = useState<ClubProfileId>("solo");
-  const profiles = t.raw("profiles") as Record<ClubProfileId, ProfileData>;
-  const active = profiles[selectedProfile];
+  const t = useTranslations("homeAudience");
+  const plans = useTranslations("homePlans");
+  const { data: session } = useSession();
+  const [audience, setAudience] = useState<AudienceKey>("captain");
+  const active = t.raw(`audiences.${audience}`) as AudienceContent;
 
   return (
-    <SectionShell id="impacto" label={t("kicker")}>
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-        <SectionHeading>
+    <SectionShell
+      id="impacto"
+      label={t("kicker")}
+      className="border-t-0 bg-[#f5f8f5] px-5 py-10 lg:py-20 text-[#102e22] sm:px-8 md:px-10 lg:px-16 [&>div]:max-w-[1200px]"
+    >
+      <div className="grid gap-5 lg:grid-cols-[1fr_0.7fr] lg:items-end">
+        <SectionHeading className="text-[#102e22]">
           {t("titlePrefix")}{" "}
-          <span className="text-arena-primary">{t("titleAccent")}</span>
+          <span className="text-[#087a48]">{t("titleAccent")}</span>
         </SectionHeading>
-        <p className="max-w-xl text-base leading-7 text-arena-text-sec">
+        <p className="max-w-xl text-base leading-7 text-[#456253]">
           {t("subtitle")}
         </p>
       </div>
 
-      <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[22px] border border-arena-border sm:aspect-[21/9]">
+      <div className="relative mt-5 h-44 sm:h-auto overflow-hidden rounded-[22px] sm:aspect-[21/7]">
         <Image
           src="/images/website/jb-chegada.webp"
           alt={t("photoAlt")}
           fill
-          sizes="(min-width: 1280px) 1280px, 100vw"
+          sizes="(min-width: 1200px) 1200px, 100vw"
           className="object-cover object-[50%_60%]"
         />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-linear-to-r from-[#102e22]/80 via-[#102e22]/35 to-transparent"
+        />
+        <p className="absolute bottom-5 inset-x-5 max-w-sm font-sora text-xl leading-tight font-bold text-white sm:bottom-7 sm:left-7 sm:text-3xl">
+          {t("photoCaption")}
+        </p>
       </div>
 
-      {/* Interactive Club Archetype Selector */}
-      <div
-        role="tablist"
+      <fieldset
+        className="mt-5 flex flex-wrap gap-2"
         aria-label={t("selectorAriaLabel")}
-        className="mt-10 flex flex-wrap gap-2.5"
       >
-        {PROFILE_TABS.map(({ id, icon: Icon }) => {
-          const isSelected = selectedProfile === id;
+        {AUDIENCES.map(({ key, icon: Icon }) => {
+          const selected = audience === key;
           return (
             <button
-              key={id}
+              key={key}
               type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setSelectedProfile(id)}
+              aria-pressed={selected}
+              onClick={() => setAudience(key)}
               className={cn(
-                "press relative flex min-h-11 items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-bold transition-colors",
-                isSelected
-                  ? "border-arena-primary text-[#0B0F14]"
-                  : "border-arena-border bg-arena-surface/70 text-arena-text-sec hover:border-arena-primary/40 hover:text-arena-text",
+                "press inline-flex min-h-11 items-center gap-2 rounded-full border px-2 sm:px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087a48]",
+                selected
+                  ? "border-[#087a48] bg-[#087a48] text-white"
+                  : "border-[#d8e4da] bg-white/70 text-[#456253] hover:border-[#087a48] hover:text-[#102e22]",
               )}
             >
-              {isSelected && (
-                <motion.span
-                  layoutId="impact-profile-pill"
-                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                  className="absolute inset-0 rounded-full bg-arena-primary"
-                />
-              )}
-              <Icon className="relative z-10 size-4 shrink-0" />
-              <span className="relative z-10">{profiles[id].tabLabel}</span>
+              <Icon aria-hidden="true" className="hidden size-4 sm:block" />
+              {t(`tabs.${key}`)}
             </button>
           );
         })}
+      </fieldset>
+
+      <div className="mt-4 grid gap-5 rounded-[22px] border border-[#d8e4da] bg-white p-5 sm:p-7 md:grid-cols-[0.7fr_1.3fr] md:items-center">
+        <div>
+          <p className="text-xs font-bold tracking-[0.14em] text-[#087a48] uppercase">
+            {active.label}
+          </p>
+          <h3 className="mt-2 font-sora text-2xl leading-tight font-bold text-[#102e22]">
+            {active.title}
+          </h3>
+          <p className="mt-2 text-base leading-6 text-[#456253]">
+            {active.description}
+          </p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {active.benefits.map(benefit => (
+            <div
+              key={benefit}
+              className="flex items-start gap-2.5 rounded-xl bg-[#f2f7f2] p-3 text-sm leading-5 text-[#244b37]"
+            >
+              <CheckCircle2
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-[#087a48]"
+              />
+              <span>{benefit}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* Animated Profile Impact Canvas */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={selectedProfile}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 grid gap-6 lg:grid-cols-12"
-        >
-          {/* Left summary + KPIs */}
-          <div className="flex flex-col justify-between rounded-[20px] border border-arena-border bg-arena-surface/90 p-6 md:p-8 lg:col-span-5">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full border border-arena-info/35 bg-arena-info/12 px-3 py-1 text-[10px] font-extrabold tracking-widest text-arena-info uppercase">
-                  {active.badge}
-                </span>
-                <span className="rounded-full border border-arena-primary/30 bg-arena-primary/10 px-3 py-1 text-[10px] font-extrabold tracking-wider text-arena-primary uppercase">
-                  {active.recommendedTier}
-                </span>
-              </div>
-
-              <h3 className="mt-5 font-sora text-2xl leading-tight font-extrabold text-arena-text md:text-3xl">
-                {active.headline}
-              </h3>
-              <p className="mt-3 text-sm leading-6 text-arena-text-sec md:text-base md:leading-7">
-                {active.summary}
-              </p>
-            </div>
-
-            <div className="mt-8 grid grid-cols-3 gap-2.5 border-t border-arena-border pt-6">
-              {active.metrics.map(metric => (
-                <div
-                  key={metric.label}
-                  className="rounded-xl border border-arena-border bg-arena-bg/70 p-3"
-                >
-                  <div className="font-sora text-xl font-extrabold text-arena-primary tabular-nums md:text-2xl">
-                    {metric.value}
-                  </div>
-                  <div className="mt-1 text-[10px] leading-tight font-bold tracking-wide text-arena-text-muted uppercase">
-                    {metric.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right Before vs After Comparison */}
-          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-            <article className="flex flex-col rounded-[20px] border border-arena-danger/25 bg-arena-surface/70 p-6">
-              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-arena-danger/35 bg-arena-danger/12 px-3 py-1 text-[10px] font-extrabold tracking-widest text-arena-danger uppercase">
-                <XCircle className="size-3.5" />
-                {active.beforeTitle}
-              </div>
-              <ul className="mt-5 space-y-3.5">
-                {active.beforeItems.map(item => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-sm leading-6 text-arena-text-sec"
-                  >
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-arena-danger/70" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-
-            <article className="flex flex-col justify-between rounded-[20px] border border-arena-primary/35 bg-linear-to-b from-arena-primary/10 to-arena-surface/95 p-6">
-              <div>
-                <div className="inline-flex w-fit items-center gap-2 rounded-full border border-arena-primary/40 bg-arena-primary/15 px-3 py-1 text-[10px] font-extrabold tracking-widest text-arena-primary uppercase">
-                  <CheckCircle2 className="size-3.5" />
-                  {active.afterTitle}
-                </div>
-                <ul className="mt-5 space-y-3.5">
-                  {active.afterItems.map(item => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-sm leading-6 text-arena-text"
-                    >
-                      <CheckCircle2 className="mt-1 size-4 shrink-0 text-arena-primary" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <Link
-                href="/auth"
-                className="press mt-6 inline-flex items-center gap-2 text-sm font-bold text-arena-primary hover:underline"
-              >
-                {t("startCta")}
-                <ArrowRight className="size-4" />
-              </Link>
-            </article>
-          </div>
-        </motion.div>
-      </AnimatePresence>
+      <Link
+        href={
+          audience === "club"
+            ? "/contact?plan=champion"
+            : session?.user
+              ? "/arena"
+              : "/auth"
+        }
+        className="press mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#087a48] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087a48]"
+      >
+        {audience === "club"
+          ? plans("club.cta")
+          : session?.user
+            ? plans("arena")
+            : t("startCta")}{" "}
+        <ArrowRight aria-hidden="true" className="hidden size-4 sm:block" />
+      </Link>
     </SectionShell>
   );
 }

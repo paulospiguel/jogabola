@@ -46,7 +46,10 @@ export function AthleteEventRsvpBar({
       }}
     >
       {actionError && (
-        <div className="mb-2 rounded-[12px] border border-arena-danger/25 bg-arena-danger/10 px-3 py-2 text-center text-[12px] font-semibold text-arena-danger">
+        <div
+          role="alert"
+          className="mb-2 rounded-[12px] border border-arena-danger/25 bg-arena-danger/10 px-3 py-2 text-center text-[12px] arena-pilot:text-base font-semibold text-arena-danger"
+        >
           {actionError}
         </div>
       )}
@@ -58,7 +61,7 @@ export function AthleteEventRsvpBar({
               type="button"
               disabled={actionLoading}
               onClick={onResumePayment}
-              className="press flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-arena-primary text-[15px] font-bold text-arena-bg shadow-[0_0_24px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
+              className="press flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-arena-primary text-[15px] arena-pilot:text-base font-bold text-arena-on-primary shadow-[0_0_24px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
             >
               <Banknote size={18} />
               {t("payNow")}
@@ -72,12 +75,12 @@ export function AthleteEventRsvpBar({
             disabled={actionLoading || isCancelled}
             onClick={onConfirm}
             className={cn(
-              "press flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] text-[15px] font-bold transition-all disabled:opacity-60",
+              "press flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] text-[15px] arena-pilot:text-base font-bold transition-all disabled:opacity-60",
               isCancelled
                 ? "border border-arena-danger/30 bg-arena-danger/10 text-arena-danger"
                 : isFull
-                  ? "border border-blue-500 bg-blue-500 text-white hover:bg-blue-600"
-                  : "bg-arena-primary text-arena-bg shadow-[0_0_24px_rgba(124,255,79,0.25)] hover:bg-arena-primary/90",
+                  ? "border border-blue-500 bg-blue-500 text-white hover:bg-blue-600 arena-pilot:border-arena-primary arena-pilot:bg-arena-primary arena-pilot:text-arena-on-primary"
+                  : "bg-arena-primary text-arena-on-primary shadow-[0_0_24px_rgba(124,255,79,0.25)] hover:bg-arena-primary/90",
             )}
           >
             {isCancelled ? (
@@ -93,7 +96,7 @@ export function AthleteEventRsvpBar({
           </button>
 
           {!userId && !isCancelled && (
-            <p className="pt-0.5 text-center text-[12px] text-arena-text-sec">
+            <p className="pt-0.5 text-center text-[12px] arena-pilot:text-base text-arena-text-sec">
               {t("hasAccount")}{" "}
               <Link
                 href={`/auth?callbackURL=/event/${eventSlug || eventId}`}

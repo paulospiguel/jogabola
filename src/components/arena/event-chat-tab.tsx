@@ -135,7 +135,7 @@ export function EventChatTab({
           {onRequestValidate && (
             <Button
               onClick={onRequestValidate}
-              className="mt-1 h-10 rounded-xl bg-arena-primary px-5 text-[13px] font-bold text-arena-bg hover:bg-arena-primary/90"
+              className="mt-1 h-10 rounded-xl bg-arena-primary px-5 text-[13px] font-bold text-arena-on-primary hover:bg-arena-primary/90"
             >
               {t("interactive.chatLockedCta")}
             </Button>
@@ -274,7 +274,7 @@ export function EventChatTab({
                     className={cn(
                       "rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-sm relative",
                       msg.self
-                        ? "bg-arena-primary text-[#0B0F14] font-semibold rounded-tr-none"
+                        ? "bg-arena-primary text-arena-on-primary font-semibold rounded-tr-none"
                         : "bg-arena-surface border border-arena-border text-arena-text rounded-tl-none",
                       msg.censored && !msg.self && "overflow-hidden",
                     )}
@@ -339,7 +339,7 @@ export function EventChatTab({
             aria-label={t("interactive.sendMessage")}
             onClick={onSend}
             disabled={sending || !inputMessage.trim()}
-            className="w-11 h-11 bg-arena-primary hover:bg-arena-primary/90 text-[#0B0F14] flex items-center justify-center shrink-0 rounded-xl disabled:opacity-50 transition-all active:scale-95"
+            className="w-11 h-11 bg-arena-primary hover:bg-arena-primary/90 text-arena-on-primary flex items-center justify-center shrink-0 rounded-xl disabled:opacity-50 transition-all active:scale-95"
           >
             <Send aria-hidden="true" className="w-4.5 h-4.5" />
           </Button>

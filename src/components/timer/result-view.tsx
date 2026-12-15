@@ -46,7 +46,7 @@ export function ResultView({ data }: { data: string | null }) {
   if (!r) {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center justify-center px-4 text-center">
-        <div className="grid size-16 place-items-center rounded-full border border-arena-border bg-arena-surface text-arena-text-muted">
+        <div className="grid size-16 place-items-center rounded-full border border-arena-border bg-arena-surface text-arena-text-sec">
           <AlertCircle aria-hidden="true" className="size-8" />
         </div>
         <h1 className="mt-4 font-sora text-xl font-extrabold text-arena-text">
@@ -57,7 +57,7 @@ export function ResultView({ data }: { data: string | null }) {
         </p>
         <Link
           href="/timer"
-          className="btn-press mt-5 inline-flex min-h-11 items-center rounded-[10px] bg-arena-primary px-5 py-2.5 text-sm font-bold text-arena-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
+          className="btn-press mt-5 inline-flex min-h-11 items-center rounded-[10px] bg-arena-primary px-5 py-2.5 text-sm font-bold text-arena-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
         >
           {tTimerShowcase("ctaLabel")}
         </Link>
@@ -79,7 +79,7 @@ export function ResultView({ data }: { data: string | null }) {
         <span className="grid size-9 place-items-center rounded-xl bg-arena-primary/15 ring-1 ring-arena-primary/40">
           <Timer aria-hidden="true" size={18} className="text-arena-primary" />
         </span>
-        <span className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+        <span className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
           JogaBola ·{" "}
           {r.t === "jogo" ? tSetup("types.match") : tSetup("types.training")}
         </span>
@@ -104,7 +104,7 @@ export function ResultView({ data }: { data: string | null }) {
         </div>
         <span className="font-sora text-5xl font-extrabold tabular-nums text-arena-text">
           {r.sa}
-          <span className="px-1 text-arena-text-muted">-</span>
+          <span className="px-1 text-arena-text-sec">-</span>
           {r.sb}
         </span>
         <div className="flex flex-col items-center gap-1.5">
@@ -122,7 +122,7 @@ export function ResultView({ data }: { data: string | null }) {
 
       {r.g.length > 0 && (
         <section className="flex flex-col gap-1.5 rounded-[16px] border border-arena-border bg-arena-surface p-3">
-          <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
             {tGoals("goals")}
           </h2>
           {r.g.map(([side, min, name, assist], idx) => (
@@ -130,13 +130,13 @@ export function ResultView({ data }: { data: string | null }) {
               key={goalKeys[idx]}
               className="flex items-center gap-2 text-sm"
             >
-              <span className="w-8 font-mono text-xs text-arena-text-muted">
+              <span className="w-8 font-mono text-xs text-arena-text-sec">
                 {formatMinute(min * 60)}
               </span>
               <CircleDot
                 aria-hidden="true"
                 size={14}
-                className="shrink-0 text-arena-text-muted"
+                className="shrink-0 text-arena-text-sec"
               />
               <span className="font-semibold text-arena-text">{name}</span>
               {assist && (
@@ -157,7 +157,7 @@ export function ResultView({ data }: { data: string | null }) {
 
       {r.k.length > 0 && (
         <section className="flex flex-col gap-1.5 rounded-[16px] border border-arena-border bg-arena-surface p-3">
-          <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
             {tCards("cards")}
           </h2>
           {r.k.map(([side, min, name, color], idx) => (
@@ -165,7 +165,7 @@ export function ResultView({ data }: { data: string | null }) {
               key={cardKeys[idx]}
               className="flex items-center gap-2 text-sm"
             >
-              <span className="w-8 font-mono text-xs text-arena-text-muted">
+              <span className="w-8 font-mono text-xs text-arena-text-sec">
                 {formatMinute(min * 60)}
               </span>
               <span
@@ -192,8 +192,8 @@ export function ResultView({ data }: { data: string | null }) {
         onClick={() => logEvent("timer_cta_clicked")}
         className="btn-press mt-2 flex min-h-11 flex-col items-center rounded-[14px] bg-arena-primary px-4 py-3.5 text-center"
       >
-        <span className="font-extrabold text-arena-bg">{t("cta")}</span>
-        <span className="text-xs font-semibold text-arena-bg/70">
+        <span className="font-extrabold text-arena-on-primary">{t("cta")}</span>
+        <span className="text-xs font-semibold text-arena-on-primary/70">
           {t("ctaHint")}
         </span>
       </Link>

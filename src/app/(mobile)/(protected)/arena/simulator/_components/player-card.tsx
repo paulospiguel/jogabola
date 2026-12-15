@@ -44,19 +44,19 @@ export function PlayerCard({
       <dl className="grid flex-1 gap-2 text-sm text-arena-text-sec">
         <div>
           <dt>{t("playerCard.team")}</dt>
-          <dd className="font-medium text-white">
+          <dd className="font-medium text-arena-text">
             {t(player.side === 0 ? "home" : "away")}
           </dd>
         </div>
         <div>
           <dt>{t("position")}</dt>
-          <dd className="font-medium text-white">
+          <dd className="font-medium text-arena-text">
             {t(role === "keeper" ? role : `playerCard.${role}`)}
           </dd>
         </div>
         <div>
           <dt>{t("playerCard.time")}</dt>
-          <dd className="font-medium text-white">{timestamp}</dd>
+          <dd className="font-medium text-arena-text">{timestamp}</dd>
         </div>
       </dl>
     </div>

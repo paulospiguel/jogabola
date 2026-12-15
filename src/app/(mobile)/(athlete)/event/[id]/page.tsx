@@ -1,7 +1,9 @@
 import { notFound, unstable_rethrow } from "next/navigation";
 import { getUserEventAttendanceStatus } from "@/actions/attendance.actions";
 import { getEvent } from "@/actions/match-sessions.actions";
+import { arenaThemeMode } from "@/lib/arena-theme";
 import { getCachedSession } from "@/lib/get-session";
+import { listMyTeamSummaries } from "@/lib/team-summaries";
 import { AthleteEventDetail } from "./_components/athlete-event-detail";
 
 interface Params {
@@ -27,13 +29,17 @@ export default async function AthleteEventPage({ params }: Params) {
       notFound();
     }
 
-    const myStatus = userId
-      ? await getUserEventAttendanceStatus(event.id, userId)
-      : null;
+    const [myStatus, teams] = await Promise.all([
+      userId ? getUserEventAttendanceStatus(event.id, userId) : null,
+      userId && arenaThemeMode(process.env.ARENA_THEME_MODE) === "pilot"
+        ? listMyTeamSummaries(userId)
+        : [],
+    ]);
 
     return (
       <AthleteEventDetail
         event={event}
+        teamName={teams.find(team => team.id === event.teamId)?.name}
         userId={userId}
         userName={userName}
         initialMyStatus={myStatus}

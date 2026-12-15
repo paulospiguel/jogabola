@@ -327,7 +327,7 @@ export function EventTeamsTab({
         <Button
           onClick={handleBalance}
           disabled={balancing || roster.length === 0}
-          className="w-full bg-arena-primary text-[#0B0F14] hover:bg-arena-primary/95 font-bold h-auto py-3 rounded-xl text-sm transition-all gap-1.5 shadow-[0_0_24px_rgba(124,255,79,0.22)] disabled:opacity-60 whitespace-normal text-center"
+          className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95 font-bold h-auto py-3 rounded-xl text-sm transition-all gap-1.5 shadow-[0_0_24px_rgba(124,255,79,0.22)] arena-light:shadow-none disabled:opacity-60 whitespace-normal text-center"
         >
           <Sparkles
             className={cn(

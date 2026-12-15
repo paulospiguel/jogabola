@@ -69,8 +69,8 @@ export function CreateEventStepType({
           className={cn(
             "press flex items-center justify-between rounded-[14px] border p-3.5 text-left transition-all hover:bg-arena-surface-el",
             type === "game"
-              ? "border-arena-primary bg-arena-primary/5 shadow-[0_0_12px_rgba(124,255,79,0.06)]"
-              : "border-arena-border bg-[#0B0F14]/30",
+              ? "border-arena-primary bg-arena-primary/5 shadow-[0_0_12px_rgba(124,255,79,0.06)] arena-light:shadow-none"
+              : "border-arena-border bg-arena-bg/30",
           )}
         >
           <div className="flex items-center gap-3">
@@ -99,8 +99,8 @@ export function CreateEventStepType({
           className={cn(
             "press flex items-center justify-between rounded-[14px] border p-3.5 text-left transition-all hover:bg-arena-surface-el",
             type === "training"
-              ? "border-arena-primary bg-arena-primary/5 shadow-[0_0_12px_rgba(124,255,79,0.06)]"
-              : "border-arena-border bg-[#0B0F14]/30",
+              ? "border-arena-primary bg-arena-primary/5 shadow-[0_0_12px_rgba(124,255,79,0.06)] arena-light:shadow-none"
+              : "border-arena-border bg-arena-bg/30",
           )}
         >
           <div className="flex items-center gap-3">
@@ -118,7 +118,7 @@ export function CreateEventStepType({
             </div>
           </div>
           {type === "training" && (
-            <Check size={16} strokeWidth={2} className="text-[#00D8F6] mr-1" />
+            <Check size={16} strokeWidth={2} className="text-arena-info mr-1" />
           )}
         </button>
 
@@ -128,8 +128,8 @@ export function CreateEventStepType({
           className={cn(
             "press flex items-center justify-between rounded-[14px] border p-3.5 text-left transition-all hover:bg-arena-surface-el",
             type === "other"
-              ? "border-arena-primary bg-arena-primary/5 shadow-[0_0_12px_rgba(124,255,79,0.06)]"
-              : "border-arena-border bg-[#0B0F14]/30",
+              ? "border-arena-primary bg-arena-primary/5 shadow-[0_0_12px_rgba(124,255,79,0.06)] arena-light:shadow-none"
+              : "border-arena-border bg-arena-bg/30",
           )}
         >
           <div className="flex items-center gap-3">
@@ -169,7 +169,7 @@ export function CreateEventStepType({
               : t("placeholders.training")
           }
           value={title}
-          className="h-11 rounded-xl border-arena-border bg-[#0B0F14]/50 text-sm text-arena-text font-semibold placeholder:text-arena-text-muted/60 focus-visible:ring-arena-primary/45"
+          className="h-11 rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold placeholder:text-arena-text-muted/60 focus-visible:ring-arena-primary/45"
         />
       </div>
     </div>

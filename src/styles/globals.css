@@ -5,6 +5,8 @@
 @plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant arena-light (&:is(html[data-arena-theme="light"] *));
+@custom-variant arena-pilot (&:is(html[data-arena-theme] *));
 
 .dark {
   --background: #0b0f14;
@@ -39,6 +41,261 @@
   --sidebar-accent-foreground: var(--color-arena-primary);
   --sidebar-border: var(--color-arena-border);
   --sidebar-ring: var(--color-arena-primary);
+}
+
+/* Arena runtime palette. The attribute is set before hydration and inherited
+   by Radix portals mounted under body. */
+/* Public routes share the light palette, including portalled dialogs. */
+html:not(.dark),
+html[data-arena-theme="light"],
+html[data-arena-theme="dark"] {
+  color-scheme: light;
+  --color-neon-primary: var(--arena-primary);
+  --color-neon-secondary: var(--arena-primary);
+  --color-text-primary: var(--arena-text);
+  --color-text-secondary: var(--arena-text-sec);
+  --color-text-muted: var(--arena-text-muted);
+  --arena-bg: #f5f8f5;
+  --arena-bg-sec: #ffffff;
+  --arena-surface: #ffffff;
+  --arena-surface-el: #eaf1eb;
+  --arena-border: #dce6e0;
+  --arena-control: #63776b;
+  --arena-text: #102e22;
+  --arena-text-sec: #496456;
+  --arena-text-muted: #496456;
+  --arena-primary: #087a48;
+  --arena-primary-foreground: #ffffff;
+  --arena-success: #087a48;
+  --arena-warning: #855400;
+  --arena-danger: #b42318;
+  --arena-info: #075d8a;
+  --arena-highlight: #805b00;
+  --arena-verified: #087a48;
+  --background: var(--arena-bg);
+  --foreground: var(--arena-text);
+  --card: var(--arena-surface);
+  --card-foreground: var(--arena-text);
+  --popover: var(--arena-bg-sec);
+  --popover-foreground: var(--arena-text);
+  --primary: var(--arena-primary);
+  --primary-foreground: var(--arena-primary-foreground);
+  --secondary: var(--arena-surface-el);
+  --secondary-foreground: var(--arena-text);
+  --muted: var(--arena-surface-el);
+  --muted-foreground: var(--arena-text-sec);
+  --accent: var(--arena-surface-el);
+  --accent-foreground: var(--arena-text);
+  --destructive: var(--arena-danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--arena-border);
+  --input: var(--arena-control);
+  --ring: #075d39;
+  --sidebar: var(--arena-bg-sec);
+  --sidebar-foreground: var(--arena-text);
+  --sidebar-primary: var(--arena-primary);
+  --sidebar-primary-foreground: var(--arena-primary-foreground);
+  --sidebar-accent: var(--arena-surface-el);
+  --sidebar-accent-foreground: var(--arena-text);
+  --sidebar-border: var(--arena-border);
+  --sidebar-ring: #075d39;
+}
+
+html.light [role="switch"][data-state="unchecked"] {
+  background-color: var(--arena-control);
+  border-color: var(--arena-control);
+}
+
+html.light [role="switch"][data-state="checked"] {
+  background-color: var(--arena-primary);
+  border-color: var(--arena-primary);
+}
+
+/* Decorative separators and interactive boundaries serve different purposes. */
+html[data-arena-theme]
+:is(input, textarea, select, [role="combobox"]):not(:focus-visible) {
+  border-color: var(--arena-control);
+}
+html[data-arena-theme]
+  :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+html[data-arena-theme="light"] .jb-arena::before,
+html[data-arena-theme="light"] .jb-arena-bg,
+html[data-arena-theme="light"] .jb-tier-card::before {
+  display: none;
+}
+
+html[data-arena-theme="light"]
+  :is(.jb-panel, .jb-card, .jb-esports-panel, .jb-tier-card, .jb-hero-card) {
+  background: var(--arena-surface);
+  border-color: var(--arena-border);
+  box-shadow: 0 2px 6px rgb(16 46 34 / 4%);
+  animation: none;
+}
+html[data-arena-theme="light"] .jb-tier-card:hover {
+  border-color: var(--arena-control);
+  box-shadow: 0 4px 12px rgb(16 46 34 / 7%);
+}
+html[data-arena-theme="light"]
+  :is(.jb-title, .jb-stat-value, .jb-tab-underline, .jb-font-esports) {
+  font-family: var(--font-inter), sans-serif;
+  font-style: normal;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+html[data-arena-theme="light"]
+  [data-slot="sidebar-menu-button"][data-active="true"] {
+  color: var(--arena-primary);
+  background: var(--arena-surface-el);
+  box-shadow: none;
+}
+html[data-arena-theme="light"] .jb-tab-underline::after {
+  box-shadow: none;
+}
+html[data-arena-theme="light"] .jb-tab-underline[data-active="true"] {
+  color: var(--arena-primary);
+}
+html[data-arena-theme="light"]
+  :is(.jb-chip-active, .jb-action:not(.jb-action-primary)) {
+  background: var(--arena-surface-el);
+  border-color: var(--arena-border);
+  color: var(--arena-primary);
+}
+html[data-arena-theme="light"] .jb-action-primary {
+  color: var(--arena-primary-foreground);
+}
+@media (width < 410px) {
+  .jb-team-metrics > div {
+    flex-direction: row;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+  .jb-team-metrics .jb-metric-icon,
+  .jb-team-metrics .jb-metric-label {
+    margin: 0;
+  }
+  .jb-team-metrics .jb-stat-value {
+    order: 1;
+    margin-inline-start: auto;
+  }
+}
+
+html[data-arena-theme="light"] [data-slot="button"],
+html[data-arena-theme="dark"] [data-slot="button"] {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1rem !important;
+}
+
+html[data-arena-theme="light"] .jb-arena-shell,
+html[data-arena-theme="dark"] .jb-arena-shell {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1rem;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+html[data-arena-theme="light"] .jb-page,
+html[data-arena-theme="dark"] .jb-page {
+  padding-inline: 16px;
+}
+
+html[data-arena-theme="light"] .jb-kicker,
+html[data-arena-theme="dark"] .jb-kicker {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+html[data-arena-theme="light"] .jb-title,
+html[data-arena-theme="dark"] .jb-title {
+  font-size: 1.5rem;
+  font-style: normal;
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+
+html[data-arena-theme="light"] .jb-action,
+html[data-arena-theme="dark"] .jb-action {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+html[data-arena-theme="light"] .jb-list-row,
+html[data-arena-theme="dark"] .jb-list-row {
+  min-height: 48px;
+}
+
+html[data-arena-theme="light"] [data-slot="input"],
+html[data-arena-theme="dark"] [data-slot="input"],
+html[data-arena-theme="light"] [data-slot="textarea"],
+html[data-arena-theme="dark"] [data-slot="textarea"],
+html[data-arena-theme="light"] [data-slot="select-trigger"],
+html[data-arena-theme="dark"] [data-slot="select-trigger"] {
+  min-height: 44px;
+  border-color: var(--arena-control);
+  background-color: var(--arena-surface);
+  color: var(--arena-text);
+  font-size: 1rem;
+  backdrop-filter: none;
+}
+
+html[data-arena-theme="light"] [data-slot="input"],
+html[data-arena-theme="dark"] [data-slot="input"],
+html[data-arena-theme="light"] [data-slot="select-trigger"],
+html[data-arena-theme="dark"] [data-slot="select-trigger"] {
+  height: 44px;
+}
+
+html[data-arena-theme="light"] [data-slot="select-content"],
+html[data-arena-theme="dark"] [data-slot="select-content"] {
+  border-color: var(--arena-control);
+  background: var(--arena-bg-sec);
+  color: var(--arena-text);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
+}
+
+html[data-arena-theme="light"] [data-slot="select-item"],
+html[data-arena-theme="dark"] [data-slot="select-item"] {
+  min-height: 44px;
+  color: var(--arena-text);
+  font-size: 1rem;
+}
+
+html[data-arena-theme="light"] [data-slot="select-item"]:hover,
+html[data-arena-theme="dark"] [data-slot="select-item"]:hover,
+html[data-arena-theme="light"] [data-slot="select-item"]:focus,
+html[data-arena-theme="dark"] [data-slot="select-item"]:focus {
+  background: var(--arena-surface-el);
+}
+
+html[data-arena-theme="dark"] {
+  color-scheme: dark;
+  --arena-bg: #0b0f14;
+  --arena-bg-sec: #111827;
+  --arena-surface: #151c26;
+  --arena-surface-el: #1b2430;
+  --arena-border: #303d4e;
+  --arena-control: #8b94a5;
+  --arena-text: #f5f7fa;
+  --arena-text-sec: #a7b0be;
+  --arena-text-muted: #a7b0be;
+  --arena-primary: #7cff4f;
+  --arena-primary-foreground: #0b0f14;
+  --arena-success: #4ade80;
+  --arena-warning: #fbbf24;
+  --arena-danger: #f87171;
+  --arena-info: #7dd3fc;
+  --arena-highlight: #fde047;
+  --arena-verified: #4ade80;
+  --ring: #7cff4f;
+  --sidebar-ring: #7cff4f;
 }
 
 :root {
@@ -117,21 +374,22 @@
   --color-popover-dark: #0b1933;
 
   /* JogaBola Arena v2 */
-  --color-arena-bg: #0b0f14;
-  --color-arena-bg-sec: #111827;
-  --color-arena-surface: #151c26;
-  --color-arena-surface-el: #1b2430;
-  --color-arena-border: #263244;
-  --color-arena-text: #f5f7fa;
-  --color-arena-text-sec: #a7b0be;
-  --color-arena-text-muted: #8b94a5;
-  --color-arena-primary: #7cff4f;
-  --color-arena-success: #22c55e;
-  --color-arena-warning: #f59e0b;
-  --color-arena-danger: #ef4444;
-  --color-arena-info: #38bdf8;
-  --color-arena-highlight: #facc15;
-  --color-arena-verified: #22c55e;
+  --color-arena-bg: var(--arena-bg, #0b0f14);
+  --color-arena-bg-sec: var(--arena-bg-sec, #111827);
+  --color-arena-surface: var(--arena-surface, #151c26);
+  --color-arena-surface-el: var(--arena-surface-el, #1b2430);
+  --color-arena-border: var(--arena-border, #263244);
+  --color-arena-text: var(--arena-text, #f5f7fa);
+  --color-arena-text-sec: var(--arena-text-sec, #a7b0be);
+  --color-arena-text-muted: var(--arena-text-muted, #8b94a5);
+  --color-arena-primary: var(--arena-primary, #7cff4f);
+  --color-arena-on-primary: var(--arena-primary-foreground, #0b0f14);
+  --color-arena-success: var(--arena-success, #22c55e);
+  --color-arena-warning: var(--arena-warning, #f59e0b);
+  --color-arena-danger: var(--arena-danger, #ef4444);
+  --color-arena-info: var(--arena-info, #38bdf8);
+  --color-arena-highlight: var(--arena-highlight, #facc15);
+  --color-arena-verified: var(--arena-verified, #22c55e);
 
   /* user status colors */
   --user-online: #22c55e;
@@ -798,7 +1056,6 @@
   }
 
   .jb-action {
-    min-height: 48px;
     border-radius: 12px;
     border: 1px solid rgba(124, 255, 79, 0.27);
     background: rgba(124, 255, 79, 0.04);

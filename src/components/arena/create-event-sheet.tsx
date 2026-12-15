@@ -73,7 +73,7 @@ export function CreateEventSheet({
               ? t.rich("final.successSent", {
                   count: selectedPlayerIds.length,
                   strongComponent: chunks => (
-                    <span className="font-extrabold text-[#7CFF4F]">
+                    <span className="font-extrabold text-arena-primary">
                       {chunks}
                     </span>
                   ),
@@ -103,7 +103,7 @@ export function CreateEventSheet({
               className={cn(
                 "h-1 rounded-full flex-1 transition-all duration-300",
                 s <= step
-                  ? "bg-[#7CFF4F] shadow-[0_0_8px_rgba(124,255,79,0.3)]"
+                  ? "bg-arena-primary shadow-[0_0_8px_rgba(124,255,79,0.3)] arena-light:shadow-none"
                   : "bg-arena-border/50",
               )}
             />
@@ -189,7 +189,7 @@ export function CreateEventSheet({
       {/* Navigation buttons */}
       <div className="flex shrink-0 gap-2.5 px-5 pt-3 pb-5 border-t border-arena-border/10">
         <Button
-          className="press h-12 flex-1 rounded-xl border border-arena-border bg-[#0B0F14]/30 text-xs font-bold text-arena-text-sec hover:bg-arena-surface-el transition-all"
+          className="press h-12 flex-1 rounded-xl border border-arena-border bg-arena-bg/30 text-xs font-bold text-arena-text-sec hover:bg-arena-surface-el transition-all"
           onClick={step > 0 ? () => setStep(s => s - 1) : onClose}
           type="button"
           variant="outline"
@@ -201,8 +201,8 @@ export function CreateEventSheet({
             "press h-12 flex-[2] rounded-xl text-xs font-black transition-all gap-2",
             canAdvance && !coverUploading
               ? step === 3
-                ? "bg-[#7CFF4F] text-[#0B0F14] hover:bg-[#7CFF4F]/95 shadow-[0_0_24px_rgba(124,255,79,0.22)]"
-                : "bg-arena-primary text-arena-bg hover:bg-arena-primary/95"
+                ? "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95 shadow-[0_0_24px_rgba(124,255,79,0.22)] arena-light:shadow-none"
+                : "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95"
               : "cursor-not-allowed bg-arena-border text-arena-text-muted opacity-100",
           )}
           disabled={!canAdvance || sending || coverUploading}

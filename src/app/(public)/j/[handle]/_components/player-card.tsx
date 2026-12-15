@@ -25,7 +25,7 @@ export async function PlayerCard({ player }: { player: PublicPlayerProfile }) {
 
   return (
     <article
-      className="relative isolate overflow-hidden rounded-[28px] border-2 bg-arena-bg-sec"
+      className="relative isolate overflow-hidden rounded-[28px] border-2 bg-arena-surface"
       style={{
         borderColor: `${accent}66`,
         boxShadow: `0 24px 70px -28px ${accent}80`,
@@ -58,9 +58,9 @@ export async function PlayerCard({ player }: { player: PublicPlayerProfile }) {
             />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-arena-bg-sec via-arena-bg-sec/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-arena-surface via-arena-surface/20 to-transparent" />
 
-        <div className="absolute top-4 left-4 flex flex-col items-center rounded-2xl border border-white/10 bg-arena-bg/80 px-3 py-2.5 backdrop-blur-sm">
+        <div className="absolute top-4 left-4 flex flex-col items-center rounded-2xl border border-arena-border bg-arena-surface/90 px-3 py-2.5 backdrop-blur-sm">
           {rating ? (
             <>
               <span
@@ -70,7 +70,7 @@ export async function PlayerCard({ player }: { player: PublicPlayerProfile }) {
                 {rating.overall.toFixed(1)}
               </span>
               <span className="jb-kicker mt-0.5">{t("card.overall")}</span>
-              <span className="jb-font-esports mt-1.5 border-white/15 border-t pt-1.5 text-[13px] font-extrabold text-arena-text uppercase">
+              <span className="jb-font-esports mt-1.5 border-arena-border border-t pt-1.5 text-[13px] font-extrabold text-arena-text uppercase">
                 {tSelf(`positions.${rating.primaryPosition}.label`).slice(0, 3)}
               </span>
             </>

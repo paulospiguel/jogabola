@@ -18,12 +18,12 @@ const SelectTrigger = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
+    data-slot="select-trigger"
     className={cn(
       "hover:border-neon-primary/50 focus:ring-neon-primary/40 flex h-10 w-full items-center justify-between rounded-full border border-white/8 bg-white/5 px-3 py-2 text-sm text-white backdrop-blur-sm transition-all duration-300 placeholder:text-white/60 hover:bg-white/10 focus:ring-[3px] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
       "focus-within:rounded-full! focus:rounded-full! focus-visible:rounded-full!",
       className,
     )}
-    style={{ borderRadius: "9999px" }}
     {...props}
   >
     {children}
@@ -76,6 +76,7 @@ const SelectContent = React.forwardRef<
   <SelectPrimitive.Portal>
     <SelectPrimitive.Content
       ref={ref}
+      data-slot="select-content"
       className={cn(
         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 relative z-[10000] max-h-96 min-w-32 overflow-hidden rounded-2xl border border-white/8 bg-[#050312]/95 text-white shadow-[0_35px_80px_-45px_rgba(36,255,230,0.8)] backdrop-blur-xl",
         position === "popper" &&
@@ -119,6 +120,7 @@ const SelectItem = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <SelectPrimitive.Item
     ref={ref}
+    data-slot="select-item"
     className={cn(
       "data-[state=checked]:bg-arena-primary/15 data-[state=checked]:text-arena-primary relative flex w-full cursor-pointer items-center rounded-lg py-2 pr-2 pl-8 text-sm text-white transition-all duration-200 outline-none select-none hover:bg-white/10 focus:bg-white/10 data-disabled:pointer-events-none data-disabled:opacity-50",
       className,

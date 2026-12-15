@@ -497,7 +497,7 @@ export function PaymentResultClient({
         {/* Back CTA */}
         <Link
           href={`/event/${eventSlug || eventId}`}
-          className="w-full rounded-[12px] bg-arena-primary py-3.5 text-center font-sora text-[15px] font-semibold text-[#0B0F14] transition-opacity active:opacity-80"
+          className="w-full rounded-[12px] bg-arena-primary py-3.5 text-center font-sora text-[15px] font-semibold text-arena-on-primary transition-opacity active:opacity-80"
         >
           {t("backToEvent")}
         </Link>

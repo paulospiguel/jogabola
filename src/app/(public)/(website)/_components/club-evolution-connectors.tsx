@@ -31,13 +31,13 @@ interface ClubEvolutionConnectorsProps {
   prefersReducedMotion: boolean;
 }
 
-const ACCENT_HEX: Record<EvolutionAccent, string> = {
-  primary: "#7CFF4F",
-  info: "#38BDF8",
-  highlight: "#FACC15",
+const ACCENT_COLORS: Record<EvolutionAccent, string> = {
+  primary: "var(--color-arena-primary)",
+  info: "var(--color-arena-info)",
+  highlight: "var(--color-arena-highlight)",
 };
 
-const LOCKED_STROKE = "#263244";
+const LOCKED_STROKE = "var(--color-arena-border)";
 
 export function ClubEvolutionConnectors({
   containerRef,
@@ -170,7 +170,7 @@ export function ClubEvolutionConnectors({
       {edges.map((edge, idx) => {
         const isHighlighted = highlightedEdgeIds.has(edge.id);
         const strokeColor = edge.unlocked
-          ? ACCENT_HEX[edge.accent]
+          ? ACCENT_COLORS[edge.accent]
           : LOCKED_STROKE;
         const strokeOpacity = edge.unlocked
           ? isHighlighted

@@ -7,9 +7,23 @@ type TranslationFn = (key: string) => string;
 interface PaymentSummaryCardProps {
   payment: Payment;
   t: TranslationFn;
+  showPlayer?: boolean;
 }
 
-export function PaymentSummaryCard({ payment, t }: PaymentSummaryCardProps) {
+export function PaymentSummaryCard({
+  payment,
+  t,
+  showPlayer = false,
+}: PaymentSummaryCardProps) {
+  const rows = [
+    ...(showPlayer ? [[t("table.player"), payment.player.name]] : []),
+    [t("table.amount"), payment.amount],
+    [t("table.event"), payment.event.title],
+    [t("table.status"), payment.status],
+    [t("table.date"), payment.date],
+    [t("table.method"), payment.method],
+    [t("table.risk"), payment.score],
+  ];
   return (
     <section className="jb-card overflow-hidden">
       <div className="border-b border-arena-border bg-arena-surface-el/45 px-6 py-4">
@@ -18,19 +32,14 @@ export function PaymentSummaryCard({ payment, t }: PaymentSummaryCardProps) {
         </h2>
       </div>
       <div className="grid gap-x-10 gap-y-5 p-6 md:grid-cols-2">
-        {[
-          [t("table.amount"), payment.amount],
-          [t("table.event"), payment.event.title],
-          [t("table.status"), payment.status],
-          [t("table.date"), payment.date],
-          [t("table.method"), payment.method],
-          [t("table.risk"), payment.score],
-        ].map(([label, value]) => (
+        {rows.map(([label, value]) => (
           <div
             key={label}
-            className="flex items-center justify-between gap-4 border-b border-arena-border/55 pb-3"
+            className="flex items-center justify-between gap-4 arena-pilot:flex-wrap arena-pilot:gap-2 arena-pilot:wrap-anywhere border-b border-arena-border/55 pb-3"
           >
-            <span className="text-[13px] text-arena-text-muted">{label}</span>
+            <span className="text-[13px] arena-pilot:text-sm text-arena-text-muted">
+              {label}
+            </span>
             {label === t("table.amount") ? (
               <span className="font-sora text-2xl font-extrabold text-arena-primary">
                 {value}

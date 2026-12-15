@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, Cookie } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -135,58 +135,46 @@ export default function CookieConsent() {
           layout
           className="fixed bottom-3 left-1/2 z-50 w-full max-w-xl -translate-x-1/2 px-3 sm:bottom-5 sm:max-w-2xl sm:px-4"
         >
-          <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-bg-sec/95 p-4 shadow-[0_32px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-5">
+          <div className="max-h-[85dvh] overflow-y-auto rounded-2xl border border-arena-border bg-arena-bg-sec p-3 shadow-xl sm:p-4">
             <motion.div
               layout
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
             >
               {!isCustomizing ? (
-                // Vista 1: Banner de Consentimento Geral (Compacto)
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-arena-primary/10 text-arena-primary">
-                        <Cookie className="size-4 sm:size-5" />
-                      </div>
-                      <h2 className="font-sora text-sm font-bold tracking-wide text-arena-text sm:text-base">
-                        {t("title")}
-                      </h2>
-                    </div>
-                    <p className="text-xs leading-snug text-arena-text-sec sm:text-sm sm:leading-relaxed">
-                      {t("description")}{" "}
-                      <a
-                        href="/privacy"
-                        className="font-semibold text-arena-primary underline underline-offset-4 transition-colors hover:text-arena-primary/80"
-                      >
-                        {t("privacyPolicy")}
-                      </a>
-                      .
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 border-t border-arena-border/50 pt-3 sm:flex sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
-                    <Button
-                      variant="outline"
-                      onClick={handleDecline}
-                      className="h-10 min-h-[44px] w-full rounded-xl border border-arena-border bg-arena-surface-el px-3 text-xs font-bold text-arena-text transition-all hover:bg-arena-surface active:scale-[0.97] sm:w-auto sm:px-5 sm:text-sm"
+                <section aria-label={t("title")} className="space-y-2">
+                  <p className="text-sm leading-5 text-arena-text-sec">
+                    {t("shortDescription")}{" "}
+                    <a
+                      href="/privacy"
+                      className="press font-medium underline underline-offset-2"
                     >
-                      {t("rejectAll")}
-                    </Button>
-                    <Button
-                      variant="outline"
+                      {t("privacyPolicy")}
+                    </a>
+                  </p>
+                  <div className="grid grid-cols-[auto_1fr_1fr] items-center gap-1.5">
+                    <button
+                      type="button"
                       onClick={() => setIsCustomizing(true)}
-                      className="h-10 min-h-[44px] w-full rounded-xl border border-arena-border/60 bg-transparent px-3 text-xs font-bold text-arena-text-sec transition-all hover:bg-arena-surface hover:text-arena-text active:scale-[0.97] sm:w-auto sm:px-5 sm:text-sm"
+                      className="press min-h-11 max-w-[34vw] break-words px-0.5 text-sm font-medium text-arena-text-sec underline underline-offset-4"
                     >
                       {t("customize")}
-                    </Button>
-                    <Button
-                      onClick={handleAcceptAll}
-                      className="col-span-2 h-10 min-h-[44px] w-full rounded-xl bg-arena-primary px-6 text-xs font-black text-arena-bg shadow-lg shadow-arena-primary/20 transition-all hover:bg-arena-primary/90 hover:shadow-arena-primary/30 active:scale-[0.97] sm:w-auto sm:px-7 sm:text-sm"
-                    >
-                      {t("acceptAll")}
-                    </Button>
+                    </button>
+                    {(["rejectAll", "acceptAll"] as const).map(choice => (
+                      <button
+                        key={choice}
+                        type="button"
+                        onClick={
+                          choice === "acceptAll"
+                            ? handleAcceptAll
+                            : handleDecline
+                        }
+                        className="press min-h-11 min-w-0 break-words rounded-xl border border-arena-text-muted/60 bg-arena-surface-el px-1 py-1 text-sm font-semibold text-arena-text hover:border-arena-primary"
+                      >
+                        {t(choice)}
+                      </button>
+                    ))}
                   </div>
-                </div>
+                </section>
               ) : (
                 // Vista 2: Painel de Definições Granular (Personalizado)
                 <div className="space-y-4 sm:space-y-5">
@@ -287,7 +275,7 @@ export default function CookieConsent() {
                     </Button>
                     <Button
                       onClick={handleAcceptAll}
-                      className="h-10 min-h-[44px] w-full rounded-xl bg-arena-primary px-3 text-xs font-black text-arena-bg shadow-lg shadow-arena-primary/20 transition-all hover:bg-arena-primary/90 hover:shadow-arena-primary/30 active:scale-[0.97] sm:order-3 sm:w-auto sm:px-7 sm:text-sm"
+                      className="h-10 min-h-[44px] w-full rounded-xl bg-arena-primary px-3 text-xs font-black text-arena-on-primary shadow-lg shadow-arena-primary/20 transition-all hover:bg-arena-primary/90 hover:shadow-arena-primary/30 active:scale-[0.97] sm:order-3 sm:w-auto sm:px-7 sm:text-sm"
                     >
                       {t("acceptAll")}
                     </Button>

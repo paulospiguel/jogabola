@@ -41,10 +41,12 @@ import {
 import { ArenaStatTile } from "@/components/arena/stat-tile";
 import { useTeamGate } from "@/components/arena/team-gate-context";
 import { JbIcon } from "@/components/icons/jb/jb-icon";
+import { useArenaTask } from "@/hooks/use-arena-task";
 import { useDashboardData } from "@/hooks/use-dashboard";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { FEATURES } from "@/lib/features";
 import { cn } from "@/lib/utils";
+import { useArenaTheme } from "@/providers/arena-theme";
 import type { EventStatus } from "@/types/events";
 import {
   buildDashboardViewModel,
@@ -159,6 +161,8 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
   const tSelfAssessment = useTranslations("arenaSelfAssessment");
   const tTimer = useTranslations("timer");
   const { role } = useTeamGate();
+  const { enabled: pilot } = useArenaTheme();
+  const trackDashboard = useArenaTask("dashboard");
   const [sheet, setSheet] = useState<SheetType>(null);
   const [activeEventIndex, setActiveEventIndex] = useState(0);
   const [deckTab, setDeckTab] = useState<DeckTab>("squad");
@@ -255,7 +259,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
               <section className="jb-hero-card relative overflow-hidden p-5 sm:p-6">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-3.5">
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-arena-primary/40 bg-arena-primary/12 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,0.16)]">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-arena-primary/40 arena-light:border-transparent bg-arena-primary/12 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,0.16)] arena-light:shadow-none">
                       <Shield className="size-6" strokeWidth={2} />
                     </div>
                     <div className="min-w-0">
@@ -271,7 +275,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                   <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
                     <Link
                       href="/arena/profile/public"
-                      className="press inline-flex min-h-11 items-center gap-2 rounded-xl bg-arena-primary px-4 text-sm font-bold text-arena-bg shadow-[0_0_18px_rgba(124,255,79,0.22)] transition-all hover:bg-arena-primary/90"
+                      className="press inline-flex min-h-11 items-center gap-2 rounded-xl bg-arena-primary px-4 text-sm font-bold text-arena-on-primary shadow-[0_0_18px_rgba(124,255,79,0.22)] arena-light:shadow-none transition-all hover:bg-arena-primary/90"
                     >
                       <Share2 size={15} strokeWidth={2.2} />
                       {tPlayerProfile("entry.title")}
@@ -419,6 +423,8 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
 
   const weekEvents = carouselEvents.filter(e => e.id !== activeEvent?.id);
   const cockpitActions = viewModel.actions;
+  const showEmptyActions =
+    pilot && eventsViewState.status !== "error" && !activeEvent;
   const verifiedSquadCount = squad.filter(member => member.isVerified).length;
 
   return (
@@ -452,21 +458,21 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
         <div className="jb-page-inner space-y-5 pb-16">
           {/* ── Top Team Command Bar ── */}
           <header className="jb-topbar flex-wrap">
-            <div className="flex items-center gap-3.5">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-arena-primary/40 bg-arena-primary/12 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,0.16)]">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-arena-primary/40 arena-light:border-transparent bg-arena-primary/12 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,0.16)] arena-light:shadow-none">
                 <Shield className="size-6" strokeWidth={2} />
               </div>
               <div>
                 <div className="jb-kicker">{t("kicker")}</div>
-                <h1 className="jb-title">{activeTeam.name}</h1>
+                <h1 className="jb-title wrap-anywhere">{activeTeam.name}</h1>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-auto">
               {showStaff && (
                 <Link
                   href="/arena/staff"
-                  className="press inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
+                  className="press inline-flex min-h-11 justify-center items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 text-sm font-bold text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
                 >
                   <ShieldCheck
                     size={14}
@@ -478,31 +484,41 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
               )}
               <Link
                 href="/timer"
-                className="press inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
+                className="press inline-flex min-h-11 justify-center items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 text-sm font-bold text-arena-text-sec transition-colors hover:border-arena-primary/35 hover:text-arena-primary"
               >
                 <Timer size={14} strokeWidth={2.2} />
                 <span>{t("cockpit.openTimer")}</span>
               </Link>
-              {canAddPlayer && (
-                <Cta
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setSheet("add-player")}
-                >
-                  <Users size={14} />
-                  {t("actions.player")}
-                </Cta>
-              )}
-              {canCreateEvent && (
-                <Cta
-                  variant="primary"
-                  size="sm"
-                  onClick={() => setSheet("create-event")}
-                >
-                  <Plus size={14} strokeWidth={2.6} />
-                  {t("actions.event")}
-                </Cta>
-              )}
+              {canAddPlayer &&
+                !(
+                  showEmptyActions &&
+                  cockpitActions?.secondary.some(
+                    action => action.type === "add-player",
+                  )
+                ) && (
+                  <Cta
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setSheet("add-player")}
+                  >
+                    <Users size={14} />
+                    {t("actions.player")}
+                  </Cta>
+                )}
+              {canCreateEvent &&
+                !(
+                  showEmptyActions &&
+                  cockpitActions?.primary.type === "create-event"
+                ) && (
+                  <Cta
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setSheet("create-event")}
+                  >
+                    <Plus size={14} strokeWidth={2.6} />
+                    {t("actions.event")}
+                  </Cta>
+                )}
             </div>
           </header>
 
@@ -519,8 +535,20 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                 isRetrying={eventsState.isFetching}
               />
             ) : viewModel.showMetrics && activeEvent ? (
-              <div className="jb-hero-card jb-hero-card--live relative overflow-hidden p-5 sm:p-6">
-                <div className="mb-3 flex items-start justify-between gap-3">
+              <div
+                className={
+                  pilot
+                    ? "relative rounded-2xl border border-arena-border bg-arena-surface p-4 sm:p-6"
+                    : "jb-hero-card jb-hero-card--live relative overflow-hidden p-5 sm:p-6"
+                }
+              >
+                <div
+                  className={
+                    pilot
+                      ? "mb-3 flex flex-wrap items-center justify-between gap-2"
+                      : "mb-3 flex items-start justify-between gap-3"
+                  }
+                >
                   <div className="flex items-center gap-2">
                     <span className="grid size-7 place-items-center rounded-lg bg-arena-primary/15 text-arena-primary">
                       <Zap size={14} strokeWidth={2.3} />
@@ -547,7 +575,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                   {hasMultipleEvents && (
                     <button
                       aria-label={t("hero.prevEvent")}
-                      className="press grid size-10 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
+                      className="press grid size-11 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
                       onClick={() => goToEvent(-1)}
                       type="button"
                     >
@@ -556,10 +584,21 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                   )}
 
                   <Link
-                    className="min-w-0 flex-1 text-inherit no-underline"
+                    className={
+                      pilot
+                        ? "press min-w-0 flex-1 wrap-anywhere text-inherit no-underline"
+                        : "min-w-0 flex-1 text-inherit no-underline"
+                    }
+                    onNavigate={() => trackDashboard("first_action")}
                     href={`/arena/events/${activeEvent.id}`}
                   >
-                    <h2 className="jb-font-esports mb-3 truncate text-xl font-black italic tracking-tight text-arena-text md:text-2xl">
+                    <h2
+                      className={
+                        pilot
+                          ? "jb-font-esports mb-3 text-xl font-bold text-arena-text md:text-2xl"
+                          : "jb-font-esports mb-3 truncate text-xl font-black italic tracking-tight text-arena-text md:text-2xl"
+                      }
+                    >
                       {activeEvent.title}
                     </h2>
 
@@ -571,15 +610,33 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                       ].map(({ Icon, label }) => (
                         <span className="flex items-center gap-1.5" key={label}>
                           <Icon size={13} className="text-arena-primary/80" />
-                          <span className="text-xs font-semibold text-arena-text-sec">
+                          <span
+                            className={
+                              pilot
+                                ? "text-base font-semibold tabular-nums text-arena-text-sec"
+                                : "text-xs font-semibold text-arena-text-sec"
+                            }
+                          >
                             {label}
                           </span>
                         </span>
                       ))}
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between gap-3">
-                      <div className="flex -space-x-1.5">
+                    <div
+                      className={
+                        pilot
+                          ? "mt-4 flex flex-wrap items-center justify-between gap-3"
+                          : "mt-5 flex items-center justify-between gap-3"
+                      }
+                    >
+                      <div
+                        className={
+                          pilot
+                            ? "hidden sm:flex sm:-space-x-1.5"
+                            : "flex -space-x-1.5"
+                        }
+                      >
                         {eventConfirmed.slice(0, 6).map(p => (
                           <JbAvatar
                             className="ring-2 ring-arena-surface-el"
@@ -590,8 +647,14 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                           />
                         ))}
                       </div>
-                      <span className="jb-font-esports inline-flex items-center gap-1 rounded-xl bg-arena-primary px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-bg shadow-[0_0_18px_rgba(124,255,79,0.22)]">
-                        {t("hero.view")}
+                      <span
+                        className={
+                          pilot
+                            ? "inline-flex min-h-12 items-center justify-center gap-1 rounded-xl bg-arena-primary px-3 py-2 text-base font-bold text-arena-on-primary"
+                            : "jb-font-esports inline-flex items-center gap-1 rounded-xl bg-arena-primary px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-on-primary shadow-[0_0_18px_rgba(124,255,79,0.22)] arena-light:shadow-none"
+                        }
+                      >
+                        {t(pilot ? "hero.openEvent" : "hero.view")}
                         <ChevronRight size={14} strokeWidth={2.6} />
                       </span>
                     </div>
@@ -600,7 +663,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                   {hasMultipleEvents && (
                     <button
                       aria-label={t("hero.nextEvent")}
-                      className="press grid size-10 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
+                      className="press grid size-11 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
                       onClick={() => goToEvent(1)}
                       type="button"
                     >
@@ -647,62 +710,77 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
 
           {/* ── Middle Esports Statistics Strip (Image 1 6-tile row) ── */}
           <section className="jb-card p-4 sm:p-5">
-            <div className="grid gap-4 lg:grid-cols-[200px_1fr] lg:items-center">
-              <div className="flex items-start gap-3 lg:flex-col lg:gap-2">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-arena-primary/30 bg-arena-primary/12 text-arena-primary">
+            <div className="grid gap-4 lg:grid-cols-[200px_1fr] lg:items-center arena-light:lg:grid-cols-1">
+              <div className="flex items-start gap-3 lg:flex-col lg:gap-2 arena-light:lg:flex-row arena-light:items-center arena-light:lg:gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border arena-light:border-transparent border-arena-primary/30 bg-arena-primary/12 text-arena-primary">
                   <Activity size={19} strokeWidth={2.2} />
                 </span>
                 <div>
                   <h2 className="jb-font-esports text-[17px] font-extrabold italic leading-tight text-arena-text">
                     {t("stats.sectionTitle")}
                   </h2>
-                  <p className="mt-1 text-[12px] leading-relaxed text-arena-text-muted">
-                    {t("stats.sectionSub")}
-                  </p>
+                  {(!pilot || activeEvent) && (
+                    <p className="mt-1 text-[12px] arena-light:text-sm leading-relaxed text-arena-text-muted">
+                      {t("stats.sectionSub")}
+                    </p>
+                  )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
-                <ArenaStatTile
-                  variant="emblem"
-                  jbIcon="callup"
-                  tone="primary"
-                  highlighted={Boolean(activeEvent && !eventAttendanceLoading)}
-                  value={
-                    !activeEvent
-                      ? "—"
-                      : eventAttendanceLoading
-                        ? "…"
-                        : eventConfirmed.length
-                  }
-                  label={t("stats.confirmed")}
-                />
-                <ArenaStatTile
-                  variant="emblem"
-                  jbIcon="reserves"
-                  tone="warning"
-                  value={
-                    !activeEvent
-                      ? "—"
-                      : eventAttendanceLoading
-                        ? "…"
-                        : eventReserves.length
-                  }
-                  label={t("stats.reserves")}
-                />
-                <ArenaStatTile
-                  variant="emblem"
-                  jbIcon="stopwatch"
-                  tone="neutral"
-                  value={
-                    !activeEvent
-                      ? "—"
-                      : eventAttendanceLoading
-                        ? "…"
-                        : eventPending.length
-                  }
-                  label={t("stats.pending")}
-                />
+              <div
+                className={cn(
+                  "grid gap-2.5",
+                  pilot && !activeEvent
+                    ? "grid-cols-1 min-[410px]:grid-cols-3 min-[410px]:[&>div]:px-1 jb-team-metrics"
+                    : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-6",
+                )}
+              >
+                {(!pilot || activeEvent) && (
+                  <>
+                    <ArenaStatTile
+                      variant="emblem"
+                      jbIcon="callup"
+                      tone="primary"
+                      highlighted={Boolean(
+                        activeEvent && !eventAttendanceLoading,
+                      )}
+                      value={
+                        !activeEvent
+                          ? "—"
+                          : eventAttendanceLoading
+                            ? "…"
+                            : eventConfirmed.length
+                      }
+                      label={t("stats.confirmed")}
+                    />
+                    <ArenaStatTile
+                      variant="emblem"
+                      jbIcon="reserves"
+                      tone="warning"
+                      value={
+                        !activeEvent
+                          ? "—"
+                          : eventAttendanceLoading
+                            ? "…"
+                            : eventReserves.length
+                      }
+                      label={t("stats.reserves")}
+                    />
+                    <ArenaStatTile
+                      variant="emblem"
+                      jbIcon="stopwatch"
+                      tone="neutral"
+                      value={
+                        !activeEvent
+                          ? "—"
+                          : eventAttendanceLoading
+                            ? "…"
+                            : eventPending.length
+                      }
+                      label={t("stats.pending")}
+                    />
+                  </>
+                )}
                 <ArenaStatTile
                   variant="emblem"
                   jbIcon="squad"
@@ -733,7 +811,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
             <div
               role="tablist"
               aria-label={t("kicker")}
-              className="flex items-center justify-center gap-2 overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none"
+              className="flex items-center justify-center gap-2 overflow-x-auto border-b border-dashed arena-light:border-solid arena-light:justify-start arena-light:px-2 arena-light:sm:px-5 border-arena-border/80 px-4 pt-2 scrollbar-none"
             >
               {(
                 [
@@ -754,7 +832,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                     data-active={active}
                     onClick={() => setDeckTab(tab.id)}
                     className={cn(
-                      "jb-tab-underline px-5 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
+                      "jb-tab-underline arena-light:px-2 arena-light:sm:px-4 arena-light:text-sm px-5 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
                       active
                         ? "text-arena-text"
                         : "text-arena-text-muted hover:text-arena-text-sec",
@@ -804,7 +882,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                       </div>
                     </>
                   ) : (
-                    <div className="jb-card px-4 py-10 text-center text-sm text-arena-text-muted">
+                    <div className="jb-card arena-light:border-none arena-light:shadow-none! px-4 py-10 text-center text-sm text-arena-text-muted">
                       {t("sections.noSquad")}
                     </div>
                   )}
@@ -867,7 +945,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                       })}
                     </div>
                   ) : (
-                    <div className="jb-card px-4 py-10 text-center text-sm text-arena-text-muted">
+                    <div className="jb-card arena-light:border-none arena-light:shadow-none! px-4 py-10 text-center text-sm text-arena-text-muted">
                       {t("sections.noWeekEvents")}
                     </div>
                   )}

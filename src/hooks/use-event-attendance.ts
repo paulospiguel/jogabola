@@ -67,7 +67,7 @@ export function useEventAttendance(eventId: number) {
         confirmedCount: 0,
         reserveCount: 0,
         pendingCount: 0,
-        isRosterHidden: false,
+        isRosterHidden: true,
       };
     },
     enabled: eventId > 0,

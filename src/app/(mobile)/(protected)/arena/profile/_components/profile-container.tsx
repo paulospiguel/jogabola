@@ -4,6 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { saveUserAvatarConfig } from "@/actions/profile.actions";
+import { ArenaAppearance } from "@/components/arena/arena-appearance";
 import {
   type AvatarConfig,
   DEFAULT_AVATAR_CONFIG,
@@ -136,6 +137,7 @@ export function ProfileContainer({
           <ProfilePublicCard />
           <ProfileSelfAssessmentCard rating={rating} />
           <ProfileTeams teams={realTeams} />
+          <ArenaAppearance />
           <ProfileMenu onOpenSheet={sheet => setActiveSheet(sheet)} />
           <DangerZone pendingTransfer={pendingTransfer} />
         </div>

@@ -151,8 +151,8 @@ export function EventActionBar({
             onClick={onConfirm}
             disabled={actionLoading}
             className={cn(
-              "h-12 flex-1 gap-2 rounded-xl text-sm font-extrabold shadow-[0_0_24px_rgba(124,255,79,0.22)] transition-all",
-              "bg-arena-primary text-arena-bg hover:bg-arena-primary/95",
+              "h-12 flex-1 gap-2 rounded-xl text-sm font-extrabold shadow-[0_0_24px_rgba(124,255,79,0.22)] arena-light:shadow-none transition-all",
+              "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95",
             )}
           >
             {actionLoading ? (

@@ -34,7 +34,7 @@ import {
 } from "./use-match-store";
 
 const STATUS_CLASS: Record<Match["state"]["status"], string> = {
-  idle: "bg-arena-surface-el text-arena-text-muted",
+  idle: "bg-arena-surface-el text-arena-text-sec",
   running: "bg-arena-primary/15 text-arena-primary",
   paused: "bg-arena-warning/15 text-arena-warning",
   ended: "bg-arena-surface-el text-arena-text-sec",
@@ -83,7 +83,7 @@ function MatchCard({
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-bold text-arena-text">
             {match.teams.A.name}{" "}
-            <span className="text-arena-text-muted">{tScoreboard("vs")}</span>{" "}
+            <span className="text-arena-text-sec">{tScoreboard("vs")}</span>{" "}
             {match.teams.B.name}
           </span>
           <span className="mt-1 flex items-center gap-2">
@@ -92,7 +92,7 @@ function MatchCard({
             >
               {tHub(`status.${match.state.status}`)}
             </span>
-            <span className="text-[10px] text-arena-text-muted">
+            <span className="text-[10px] text-arena-text-sec">
               {formatMatchDate(match.createdAt, Date.now(), {
                 today: tHub("today"),
                 yesterday: tHub("yesterday"),
@@ -121,7 +121,7 @@ function MatchCard({
         className={`btn-press min-h-11 min-w-11 shrink-0 transition ${
           confirmDelete
             ? "rounded-lg bg-arena-danger px-2.5 py-2 text-xs font-bold text-white"
-            : "rounded-lg p-2 text-arena-text-muted opacity-60 hover:text-arena-danger hover:opacity-100"
+            : "rounded-lg p-2 text-arena-text-sec opacity-60 hover:text-arena-danger hover:opacity-100"
         }`}
       >
         {confirmDelete ? tControls("yes") : <Trash2 size={16} />}
@@ -199,7 +199,7 @@ export function HubView() {
         </Link>
       </nav>
 
-      <header className="flex items-center justify-between gap-3 pt-3 pb-5">
+      <header className="flex flex-col items-start justify-between gap-3 pt-3 pb-5 min-[380px]:flex-row min-[380px]:items-center">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-arena-primary/15 ring-1 ring-arena-primary/40">
             <Timer
@@ -209,10 +209,10 @@ export function HubView() {
             />
           </span>
           <div className="flex min-w-0 flex-col">
-            <h1 className="truncate font-sora text-lg font-extrabold leading-none text-arena-text">
+            <h1 className="break-words font-sora text-xl font-extrabold leading-none text-arena-text">
               {tNav("timer")}
             </h1>
-            <span className="block max-w-full truncate text-xs text-arena-text-sec">
+            <span className="mt-1 block text-sm leading-5 text-arena-text-sec">
               {tHub("subtitle")}
             </span>
           </div>
@@ -229,22 +229,22 @@ export function HubView() {
         type="button"
         whileTap={{ scale: 0.97 }}
         onClick={() => dispatchSetupNavigation({ type: "open" })}
-        className="flex items-center justify-center gap-2 rounded-[16px] bg-arena-primary py-4 font-extrabold text-arena-bg shadow-[0_0_32px_rgba(124,255,79,.18)]"
+        className="press flex items-center justify-center gap-2 rounded-[16px] bg-arena-primary py-4 font-extrabold text-arena-on-primary"
       >
         <Plus size={20} /> {tHub("newMatch")}
       </motion.button>
 
       <section className="mt-7 flex flex-col gap-2.5">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+        <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
           {tHub("recent")}
         </h2>
         {matches.length === 0 ? (
           <div className="rounded-[16px] border border-arena-border border-dashed bg-arena-surface/40 px-4 py-10 text-center">
-            <CircleDot size={32} className="mx-auto text-arena-text-muted" />
+            <CircleDot size={32} className="mx-auto text-arena-text-sec" />
             <p className="mt-2 text-sm font-semibold text-arena-text">
               {tHub("emptyTitle")}
             </p>
-            <p className="mt-1 text-xs text-arena-text-muted">
+            <p className="mt-1 text-xs text-arena-text-sec">
               {tHub("emptyDescription")}
             </p>
           </div>

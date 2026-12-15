@@ -57,14 +57,7 @@ function WaitlistContent() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0A0A16]">
-      {/* Background glows */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute top-[15%] left-[8%] h-80 w-80 rounded-full bg-[#5D17A9]/22 blur-[90px]" />
-        <div className="absolute right-[5%] bottom-[10%] h-96 w-96 rounded-full bg-[#0B3B78]/18 blur-[110px]" />
-        <div className="absolute top-1/2 left-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7CFF4F]/5 blur-[80px]" />
-      </div>
-
+    <div className="relative min-h-screen overflow-hidden bg-arena-bg text-arena-text">
       <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 pt-28 pb-16">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -74,8 +67,8 @@ function WaitlistContent() {
         >
           {/* Beta badge */}
           <div className="mb-6 flex justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#7CFF4F]/20 bg-[#7CFF4F]/8 px-3 py-1 text-xs font-semibold tracking-widest text-[#7CFF4F] uppercase">
-              <span className="size-1.5 rounded-full bg-[#7CFF4F] animate-pulse" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-arena-primary/30 bg-arena-primary/10 px-3 py-1 text-xs font-semibold tracking-widest text-arena-primary uppercase">
+              <span className="size-1.5 animate-pulse rounded-full bg-arena-primary" />
               {t("comingSoon")}
             </span>
           </div>
@@ -86,10 +79,10 @@ function WaitlistContent() {
                 key="success"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center"
+                className="rounded-2xl border border-arena-border bg-arena-surface p-5 sm:p-8 text-center"
               >
-                <CheckCircle className="mx-auto mb-4 size-12 text-[#7CFF4F]" />
-                <h2 className="mb-2 text-xl font-bold text-white">
+                <CheckCircle className="mx-auto mb-4 size-12 text-arena-primary" />
+                <h2 className="mb-2 text-xl font-bold text-arena-text">
                   {tWaitlist("successTitle")}
                 </h2>
                 <p className="text-sm text-arena-text-sec">
@@ -97,7 +90,7 @@ function WaitlistContent() {
                 </p>
                 <Link
                   href="/"
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm text-arena-text-sec hover:text-white transition-colors"
+                  className="press mt-6 inline-flex items-center gap-1.5 text-sm text-arena-text-sec transition-colors hover:text-arena-primary"
                 >
                   {tWaitlist("backToHome")}
                 </Link>
@@ -106,43 +99,51 @@ function WaitlistContent() {
               <motion.div
                 key="form"
                 exit={{ opacity: 0 }}
-                className="rounded-2xl border border-white/10 bg-white/5 p-8"
+                className="rounded-2xl border border-arena-border bg-arena-surface p-5 sm:p-8"
               >
-                <h1 className="mb-2 text-2xl font-bold tracking-tight text-white">
+                <h1 className="mb-2 font-sora text-2xl font-bold tracking-tight text-arena-text">
                   {tWaitlist("arena")}
                 </h1>
-                <p className="mb-6 text-sm leading-relaxed text-arena-text-sec">
+                <p className="mb-6 text-base leading-relaxed text-arena-text-sec">
                   {tWaitlist("description")}
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-3">
                   <div>
-                    <label htmlFor="waitlist-name" className="sr-only">
+                    <label
+                      htmlFor="waitlist-name"
+                      className="mb-1.5 block text-sm font-semibold text-arena-text"
+                    >
                       {tWaitlist("namePlaceholder")}
                     </label>
                     <input
                       id="waitlist-name"
+                      autoComplete="name"
                       type="text"
                       placeholder={tWaitlist("namePlaceholder")}
                       value={name}
                       onChange={e => setName(e.target.value)}
                       required
                       minLength={2}
-                      className="h-11 w-full rounded-xl border border-white/15 bg-white/8 px-4 text-sm text-white placeholder:text-arena-text-muted outline-none transition-all focus:border-white/35 focus:bg-white/12"
+                      className="h-12 w-full rounded-xl border border-[#758b80] bg-arena-surface px-4 text-base text-arena-text placeholder:text-arena-text-muted outline-none transition-all focus:border-arena-primary/60 focus:ring-2 focus:ring-arena-primary/15"
                     />
                   </div>
                   <div>
-                    <label htmlFor="waitlist-email" className="sr-only">
+                    <label
+                      htmlFor="waitlist-email"
+                      className="mb-1.5 block text-sm font-semibold text-arena-text"
+                    >
                       {tWaitlist("emailPlaceholder")}
                     </label>
                     <input
                       id="waitlist-email"
+                      autoComplete="email"
                       type="email"
                       placeholder={tWaitlist("emailPlaceholder")}
                       value={email}
                       onChange={e => setEmail(e.target.value)}
                       required
-                      className="h-11 w-full rounded-xl border border-white/15 bg-white/8 px-4 text-sm text-white placeholder:text-arena-text-muted outline-none transition-all focus:border-white/35 focus:bg-white/12"
+                      className="h-12 w-full rounded-xl border border-[#758b80] bg-arena-surface px-4 text-base text-arena-text placeholder:text-arena-text-muted outline-none transition-all focus:border-arena-primary/60 focus:ring-2 focus:ring-arena-primary/15"
                     />
                   </div>
 
@@ -152,7 +153,7 @@ function WaitlistContent() {
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="text-xs text-red-400"
+                        className="text-xs text-arena-danger"
                       >
                         {error}
                       </motion.p>
@@ -161,8 +162,10 @@ function WaitlistContent() {
 
                   <button
                     type="submit"
+                    aria-label={tWaitlist("submitBtn")}
+                    aria-busy={loading}
                     disabled={loading}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7CFF4F] text-sm font-semibold text-black transition-all hover:bg-[#7CFF4F]/90 disabled:opacity-60"
+                    className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-arena-primary text-base font-semibold text-arena-on-primary transition-all hover:bg-arena-primary/90 disabled:opacity-60"
                   >
                     {loading ? (
                       <Loader2 className="size-4 animate-spin" />
@@ -188,7 +191,7 @@ function WaitlistContent() {
                       <button
                         type="button"
                         onClick={() => signOut()}
-                        className="text-[#7CFF4F] hover:text-[#7CFF4F]/80 underline underline-offset-2 transition-colors cursor-pointer font-semibold"
+                        className="press cursor-pointer font-semibold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
                       >
                         {tWaitlist("logout")}
                       </button>
@@ -198,7 +201,7 @@ function WaitlistContent() {
                       {tWaitlist("alreadyHaveAccess")}{" "}
                       <Link
                         href="/auth"
-                        className="text-arena-text-sec underline underline-offset-2 hover:text-white transition-colors"
+                        className="press text-arena-text-sec underline underline-offset-2 transition-colors hover:text-arena-primary"
                       >
                         {tWaitlist("signIn")}
                       </Link>
@@ -216,7 +219,7 @@ function WaitlistContent() {
 
 export default function WaitlistPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0A0A16]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-arena-bg" />}>
       <WaitlistContent />
     </Suspense>
   );

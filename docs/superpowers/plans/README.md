@@ -17,6 +17,8 @@ Apenas planos revistos, accionáveis e prontos para execução permanecem neste 
 | Active | 2026-07-17 | Repository and Agent Structure Consolidation — falta o adaptador `.claude/skills` e a verificação final (Task 6) | — | [Plano](2026-07-17-repository-agent-structure.md) |
 | Active | 2026-11-25 | Preparação local e reestruturação AI Club OS — etapas 0–1 validadas, 2 parcial; 3–6 por iniciar | Base local antes das migrações de domínio | [Plano](2026-11-25-ai-club-os.md) |
 | Active | 2026-11-26 | Staff da equipa, Plantel e transferência de propriedade — fases 1–3 implementadas; falta a QA final (Task 11) | ADR 0006; substitui o co-capitão | [Plano](2026-11-26-team-staff-and-roster.md) |
+| Active | 2026-12-14 | Arena — usabilidade, legibilidade e temas claro e escuro | Medição inicial antes do piloto | [Plano](2026-12-14-arena-usabilidade-e-temas.md) |
+| Active | 2026-12-14 | Homepage e primeira convocatória — implementação local validada, falta a medição | Lançamento autorizado | [Plano](2026-12-14-homepage.md) |
 
 ## Completed
 

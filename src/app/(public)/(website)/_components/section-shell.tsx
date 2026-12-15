@@ -38,7 +38,7 @@ export function SectionShell({
       id={id}
       aria-label={label}
       className={cn(
-        "relative scroll-mt-24 overflow-hidden border-t border-arena-border bg-[#06090D] px-5 py-20 md:px-10 lg:px-16 lg:py-28",
+        "relative scroll-mt-24 overflow-hidden border-t border-arena-border bg-arena-bg px-5 py-20 md:px-10 lg:px-16 lg:py-28",
         className,
       )}
     >

@@ -11,6 +11,7 @@ import {
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import type { Participant } from "@/hooks/use-event-attendance";
 import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
+import { useArenaTheme } from "@/providers/arena-theme";
 
 interface AthleteEventListTabProps {
   eventId: number;
@@ -37,6 +38,7 @@ export function AthleteEventListTab({
   isLoading,
   t,
 }: AthleteEventListTabProps) {
+  const { enabled } = useArenaTheme();
   const displayConfirmedCount = isRosterHidden
     ? (confirmedCount ?? confirmed.length)
     : confirmed.length;
@@ -104,7 +106,10 @@ export function AthleteEventListTab({
                   })),
                   ...pending.map(p => ({
                     ...p,
-                    status: ATTENDANCE_STATUS.PENDING,
+                    status:
+                      enabled && p.status !== ATTENDANCE_STATUS.PENDING
+                        ? ("refused" as const)
+                        : ATTENDANCE_STATUS.PENDING,
                   })),
                 ]).map((p, i, arr) => (
                   <ParticipantRow

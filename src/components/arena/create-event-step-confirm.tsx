@@ -76,7 +76,7 @@ export function CreateEventStepConfirm({
   return (
     <div className="flex flex-col gap-4">
       {/* Event briefing card */}
-      <div className="rounded-2xl border border-arena-border bg-[#0B0F14]/40 overflow-hidden flex flex-col min-w-0">
+      <div className="rounded-2xl border border-arena-border bg-arena-bg/40 overflow-hidden flex flex-col min-w-0">
         {form.coverImageUrl && (
           <div className="h-24 w-full overflow-hidden border-b border-arena-border/40">
             {/* biome-ignore lint/performance/noImgElement: dynamic user-uploaded R2 cover */}
@@ -94,19 +94,19 @@ export function CreateEventStepConfirm({
                 "size-7 rounded-lg flex items-center justify-center shrink-0",
                 form.type === "game"
                   ? "bg-arena-primary/10"
-                  : "bg-[#00D8F6]/10",
+                  : "bg-arena-info/10",
               )}
             >
               {form.type === "game" ? (
                 <Shield size={12} className="text-arena-primary" />
               ) : (
-                <Compass size={12} className="text-[#00D8F6]" />
+                <Compass size={12} className="text-arena-info" />
               )}
             </span>
             <span
               className={cn(
                 "text-[10px] font-black uppercase tracking-widest ml-2",
-                form.type === "game" ? "text-arena-primary" : "text-[#00D8F6]",
+                form.type === "game" ? "text-arena-primary" : "text-arena-info",
               )}
             >
               {form.type === "game"
@@ -158,7 +158,7 @@ export function CreateEventStepConfirm({
       </div>
 
       {/* Roster preview */}
-      <div className="rounded-2xl border border-arena-border bg-[#0B0F14]/40 p-4 flex flex-col gap-3 min-w-0">
+      <div className="rounded-2xl border border-arena-border bg-arena-bg/40 p-4 flex flex-col gap-3 min-w-0">
         <span className="text-[11px] font-black tracking-wider uppercase text-arena-text-sec leading-none block">
           {t("final.confirm.rosterTitle")}
         </span>
@@ -178,7 +178,7 @@ export function CreateEventStepConfirm({
                 <div
                   key={player.id}
                   className={cn(
-                    "size-7 rounded-full flex items-center justify-center text-[10px] font-black border-2 border-[#0B0F14]",
+                    "size-7 rounded-full flex items-center justify-center text-[10px] font-black border-2 border-arena-bg",
                     getAvatarColor(initials),
                   )}
                 >
@@ -187,7 +187,7 @@ export function CreateEventStepConfirm({
               );
             })}
           {selectedPlayerIds.length > 10 && (
-            <div className="size-7 rounded-full bg-arena-surface border-2 border-[#0B0F14] flex items-center justify-center text-[10px] font-black text-arena-text-sec">
+            <div className="size-7 rounded-full bg-arena-surface border-2 border-arena-bg flex items-center justify-center text-[10px] font-black text-arena-text-sec">
               +{selectedPlayerIds.length - 10}
             </div>
           )}

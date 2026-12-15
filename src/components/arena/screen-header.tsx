@@ -16,7 +16,7 @@ export function ScreenHeader({ title, backHref, right }: ScreenHeaderProps) {
   const t = useTranslations("common");
 
   const backClass =
-    "press flex size-11 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_14px_rgba(124,255,79,0.26)] transition-colors hover:bg-arena-primary/90 sm:size-8";
+    "press flex size-11 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-on-primary shadow-sm transition-colors hover:bg-arena-primary/90";
 
   return (
     <div className="sticky top-0 z-40 flex shrink-0 items-center gap-3 border-arena-border/80 border-b bg-arena-bg/92 px-5 pt-3 pb-2.5 backdrop-blur-md">

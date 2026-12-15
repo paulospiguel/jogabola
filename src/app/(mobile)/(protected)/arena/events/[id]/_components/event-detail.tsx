@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Calendar,
@@ -32,7 +33,10 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
+import { useTeams } from "@/hooks/use-teams";
+import { personalResponseLabel } from "@/lib/arena-personal-response";
 import { cn, formatTime } from "@/lib/utils";
+import { useArenaTheme } from "@/providers/arena-theme";
 import type { EventStatus } from "@/types/events";
 import { EventActionBar } from "./event-action-bar";
 import { EventLocationTab } from "./event-location-tab";
@@ -71,6 +75,26 @@ interface EventDetailProps {
 
 type Tab = "roster" | "teams" | "location" | "chat";
 
+function PersonalResponse({
+  teamId,
+  status,
+}: {
+  teamId: number;
+  status: string | null;
+}) {
+  const t = useTranslations("athleteEventPublic");
+  const { myTeams } = useTeams();
+  const team = myTeams?.find(item => item.id === teamId);
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-arena-border pt-3 text-base">
+      {team && <span className="font-semibold wrap-anywhere">{team.name}</span>}
+      <output className="font-semibold text-arena-text">
+        {t(personalResponseLabel(status))}
+      </output>
+    </div>
+  );
+}
+
 export function EventDetail({
   event,
   userId,
@@ -81,6 +105,9 @@ export function EventDetail({
   initialChatMessages,
   initialMyStatus,
 }: EventDetailProps) {
+  const { enabled } = useArenaTheme();
+  const queryClient = useQueryClient();
+  const submitting = useRef(false);
   const t = useTranslations("arenaEventDetail");
   const tEvents = useTranslations("arenaEvents");
   const tRsvpErrors = useTranslations("athleteRsvp.errors");
@@ -193,12 +220,17 @@ export function EventDetail({
   };
 
   const handleConfirmAttendance = async () => {
+    if (submitting.current) return;
+    submitting.current = true;
     setActionLoading(true);
     setActionError(null);
     try {
       const result = await confirmUserAttendance(event.id);
       if (result.success) {
         setMyStatus(result.status ?? ATTENDANCE_STATUS.CONFIRMED);
+        void queryClient.invalidateQueries({
+          queryKey: ["event", event.id, "attendance"],
+        });
         router.refresh();
       } else {
         setActionError(resolveAttendanceError(result.error));
@@ -206,17 +238,23 @@ export function EventDetail({
     } catch {
       setActionError(tRsvpErrors("confirmAttendance"));
     } finally {
+      submitting.current = false;
       setActionLoading(false);
     }
   };
 
   const handleCancelAttendance = async () => {
+    if (submitting.current) return;
+    submitting.current = true;
     setActionLoading(true);
     setActionError(null);
     try {
       const result = await cancelUserAttendance(event.id);
       if (result.success) {
         setMyStatus(null);
+        void queryClient.invalidateQueries({
+          queryKey: ["event", event.id, "attendance"],
+        });
         router.refresh();
       } else {
         setActionError(resolveCancelError(result.error));
@@ -224,6 +262,7 @@ export function EventDetail({
     } catch {
       setActionError(tEvents("errorUpdating"));
     } finally {
+      submitting.current = false;
       setActionLoading(false);
     }
   };
@@ -254,7 +293,12 @@ export function EventDetail({
       <div className="jb-page-inner flex flex-1 flex-col gap-5">
         {/* Header Spotlight Card */}
         <div className="jb-tier-card jb-tier-primary p-4 sm:p-6 relative">
-          <div className="flex items-start justify-between gap-3">
+          <div
+            className={cn(
+              "flex items-start justify-between gap-3",
+              enabled && "flex-wrap",
+            )}
+          >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
                 <Compass className="size-5.5" strokeWidth={1.9} />
@@ -264,11 +308,18 @@ export function EventDetail({
                   <span className="jb-kicker text-arena-info">
                     {eventTypeLabel}
                   </span>
-                  <span className="rounded border border-arena-info/30 bg-arena-info/15 px-1.5 py-0.5 text-[10px] font-black uppercase leading-none text-arena-info">
+                  <span className="rounded border border-arena-info/30 bg-arena-info/15 px-1.5 py-0.5 text-[10px] arena-pilot:text-sm font-black uppercase leading-none text-arena-info">
                     {eventRecurrenceLabel}
                   </span>
                 </div>
-                <h1 className="jb-title mt-1 truncate">{event.title}</h1>
+                <h1
+                  className={cn(
+                    "jb-title mt-1",
+                    enabled ? "wrap-anywhere" : "truncate",
+                  )}
+                >
+                  {event.title}
+                </h1>
               </div>
             </div>
 
@@ -295,7 +346,12 @@ export function EventDetail({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-arena-text-sec">
+          <div
+            className={cn(
+              "mt-4 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-arena-text-sec",
+              enabled ? "text-base tabular-nums wrap-anywhere" : "text-xs",
+            )}
+          >
             <div className="flex items-center gap-1.5">
               <Calendar size={13} className="text-arena-primary/80" />
               <span>{formattedDate}</span>
@@ -309,6 +365,10 @@ export function EventDetail({
               <span>{event.location}</span>
             </div>
           </div>
+
+          {enabled && (
+            <PersonalResponse teamId={event.teamId} status={myStatus} />
+          )}
 
           {/* Spots progress bar */}
           <div className="mt-4 rounded-[14px] border border-arena-border/80 bg-arena-bg/60 p-3.5 relative">
@@ -455,10 +515,10 @@ export function EventDetail({
                       />
                     </div>
                     <div className="truncate">
-                      <h2 className="truncate text-[15px] font-bold text-arena-text">
+                      <h2 className="truncate text-[15px] arena-pilot:text-base font-bold text-arena-text">
                         {event.title}
                       </h2>
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-arena-text-sec">
+                      <p className="text-[11px] arena-pilot:text-sm font-medium uppercase tracking-wider text-arena-text-sec">
                         {t("tabs.chat")}
                       </p>
                     </div>

@@ -56,7 +56,7 @@ export function StripeMethodCard({
           type="button"
           onClick={onPay}
           disabled={status === PAYMENT_STATUS.PENDING}
-          className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#6366f1] text-[13px] font-bold text-white shadow-[0_0_20px_rgba(99,102,241,0.25)] transition-all hover:bg-[#5457e8] disabled:opacity-60"
+          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] bg-arena-primary text-sm font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/95 disabled:opacity-60"
         >
           {status === PAYMENT_STATUS.PENDING ? (
             <Loader2 size={16} className="animate-spin" />
@@ -132,7 +132,7 @@ export function MbwayMethodCard({
           type="button"
           onClick={onProofSubmit}
           disabled={status === PAYMENT_STATUS.PENDING}
-          className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-[#ef4444]/40 bg-[#ef4444]/10 text-[13px] font-bold text-[#ef4444] transition-all hover:bg-[#ef4444]/15 disabled:opacity-60"
+          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-danger/40 bg-arena-danger/10 text-[13px] font-bold text-arena-danger transition-all hover:bg-arena-danger/15 disabled:opacity-60"
         >
           {status === PAYMENT_STATUS.PENDING ? (
             <Loader2 size={16} className="animate-spin" />
@@ -200,7 +200,7 @@ export function CashMethodCard({
         <button
           type="button"
           onClick={onConfirmIntent}
-          className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-success/40 bg-arena-success/10 text-[13px] font-bold text-arena-success transition-all hover:bg-arena-success/15"
+          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-success/40 bg-arena-success/10 text-[13px] font-bold text-arena-success transition-all hover:bg-arena-success/15"
         >
           <Banknote size={15} />
           {t("actions.willPayCash")}
@@ -280,7 +280,7 @@ export function TransferMethodCard({
           type="button"
           onClick={onProofSubmit}
           disabled={status === PAYMENT_STATUS.PENDING}
-          className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-primary/40 bg-arena-primary/10 text-[13px] font-bold text-arena-primary transition-all hover:bg-arena-primary/15 disabled:opacity-60 press"
+          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-primary/40 bg-arena-primary/10 text-[13px] font-bold text-arena-primary transition-all hover:bg-arena-primary/15 disabled:opacity-60"
         >
           {status === PAYMENT_STATUS.PENDING ? (
             <Loader2 size={16} className="animate-spin" />

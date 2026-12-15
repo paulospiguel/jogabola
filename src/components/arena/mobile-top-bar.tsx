@@ -44,7 +44,7 @@ export function MobileTopBar() {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-arena-primary px-1 text-[10px] font-black text-arena-bg animate-pulse shadow-[0_0_8px_rgba(124,255,79,0.4)]"
+              className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-arena-primary px-1 text-[10px] font-black text-arena-on-primary animate-pulse shadow-[0_0_8px_rgba(124,255,79,0.4)] arena-light:shadow-none"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>

@@ -1,12 +1,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   cancelUserAttendance,
   confirmUserAttendance,
 } from "@/actions/attendance.actions";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
+import { useArenaTask } from "@/hooks/use-arena-task";
 import type { Participant } from "@/hooks/use-event-attendance";
 
 interface UseAthleteEventDetailOptions {
@@ -35,6 +36,7 @@ export function useAthleteEventDetail({
   t,
   refetch,
 }: UseAthleteEventDetailOptions) {
+  const trackTask = useArenaTask("attendance", eventId);
   const queryClient = useQueryClient();
   const [myStatus, setMyStatus] = useState<string | null>(initialMyStatus);
   const [guestReservationId, setGuestReservationId] = useState<number | null>(
@@ -42,6 +44,7 @@ export function useAthleteEventDetail({
   );
   const [showRsvpSheet, setShowRsvpSheet] = useState(false);
   const [resumePayment, setResumePayment] = useState(false);
+  const submitting = useRef(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState("");
 
@@ -91,7 +94,7 @@ export function useAthleteEventDetail({
   }
 
   async function handleConfirm(isCancelled: boolean) {
-    if (isCancelled) return;
+    if (isCancelled || submitting.current) return;
     setActionError("");
 
     if (!userId || (priceCents && priceCents > 0)) {
@@ -100,22 +103,29 @@ export function useAthleteEventDetail({
       return;
     }
 
+    submitting.current = true;
     setActionLoading(true);
-    const res = await confirmUserAttendance(eventId);
-    if (res.success) {
+    trackTask("first_action");
+    const res = await confirmUserAttendance(eventId).catch(() => null);
+    trackTask(res?.success ? "completed" : "error");
+    if (res?.success) {
       handleAttendanceSuccess(res.status ?? ATTENDANCE_STATUS.CONFIRMED);
-    } else if (res.error === "EVENT_ROSTER_ONLY") {
+    } else if (res?.error === "EVENT_ROSTER_ONLY") {
       setActionError(t("rosterOnlyError"));
     } else {
       setActionError(t("errors.confirmAttendance"));
     }
+    submitting.current = false;
     setActionLoading(false);
   }
 
   async function handleCancel() {
+    if (submitting.current) return;
+    setActionError("");
+    submitting.current = true;
     setActionLoading(true);
-    const res = await cancelUserAttendance(eventId);
-    if (res.success) {
+    const res = await cancelUserAttendance(eventId).catch(() => null);
+    if (res?.success) {
       setMyStatus(null);
       updateAttendanceCache(current => ({
         confirmed: current.confirmed.filter(p => p.id !== userId),
@@ -123,7 +133,10 @@ export function useAthleteEventDetail({
         pending: current.pending.filter(p => p.id !== userId),
       }));
       void refetch();
+    } else {
+      setActionError(t("errors.cancelAttendance"));
     }
+    submitting.current = false;
     setActionLoading(false);
   }
 

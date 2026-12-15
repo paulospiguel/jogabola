@@ -90,7 +90,7 @@ function BottomNavLinkContent({
         className={cn(
           "flex size-8 items-center justify-center rounded-xl transition-all duration-150",
           isActive
-            ? "bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.32)]"
+            ? "bg-arena-primary text-arena-on-primary shadow-[0_0_16px_rgba(124,255,79,0.32)] arena-light:shadow-none"
             : "text-arena-text-muted",
           pending && "animate-pulse",
         )}

@@ -193,7 +193,7 @@ export function SummaryModal({
             </span>
           </div>
           <span className="font-sora text-4xl font-extrabold tabular-nums text-arena-text">
-            {s.A} <span className="text-arena-text-muted">-</span> {s.B}
+            {s.A} <span className="text-arena-text-sec">-</span> {s.B}
           </span>
           <div className="flex flex-col items-center gap-1">
             <span
@@ -213,7 +213,7 @@ export function SummaryModal({
 
         {groupedGoals.length > 0 && (
           <section className="flex flex-col gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
               {tGoals("goals")}
             </h3>
             <div className="flex flex-col gap-1.5">
@@ -227,7 +227,7 @@ export function SummaryModal({
                     key={group.key}
                     className="flex items-center gap-2 text-sm"
                   >
-                    <span className="w-8 shrink-0 font-mono text-xs text-arena-text-muted">
+                    <span className="w-8 shrink-0 font-mono text-xs text-arena-text-sec">
                       {formatMinute(group.atSecs[0])}
                     </span>
                     <CircleDot
@@ -245,7 +245,7 @@ export function SummaryModal({
                         )}
                       </span>
                       {isMulti && (
-                        <span className="truncate font-mono text-xs text-arena-text-muted">
+                        <span className="truncate font-mono text-xs text-arena-text-sec">
                           {group.atSecs
                             .map(atSec => formatMinute(atSec))
                             .join(" · ")}
@@ -267,7 +267,7 @@ export function SummaryModal({
 
         {cards.length > 0 && (
           <section className="flex flex-col gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
               {tCards("cards")}
             </h3>
             <div className="flex flex-col gap-1.5">
@@ -281,7 +281,7 @@ export function SummaryModal({
                     key={cardEvent.id}
                     className="flex items-center gap-2 text-sm"
                   >
-                    <span className="w-8 shrink-0 font-mono text-xs text-arena-text-muted">
+                    <span className="w-8 shrink-0 font-mono text-xs text-arena-text-sec">
                       {formatMinute(cardEvent.atSec)}
                     </span>
                     <RectangleVertical

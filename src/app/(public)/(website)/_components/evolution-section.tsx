@@ -151,10 +151,10 @@ export function EvolutionSection({
                 className={cn(
                   "press relative flex min-h-[76px] min-w-0 flex-col justify-between rounded-2xl border p-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary sm:p-4",
                   isSelected
-                    ? "border-arena-primary bg-arena-surface-el shadow-[0_0_24px_rgba(124,255,79,0.16)]"
+                    ? "border-arena-primary bg-arena-surface "
                     : isCompleted
-                      ? "border-arena-primary/30 bg-arena-surface/85 hover:border-arena-primary/50"
-                      : "border-arena-border bg-arena-surface/55 hover:border-arena-primary/35",
+                      ? "border-arena-primary/30 bg-arena-surface hover:border-arena-primary/50"
+                      : "border-arena-border bg-arena-surface hover:border-arena-primary/35",
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -176,7 +176,7 @@ export function EvolutionSection({
                       · {stage.timeframe}
                     </span>
                   </span>
-                  <span className="hidden rounded-md border border-arena-border bg-arena-bg/80 px-2 py-0.5 text-[10px] font-bold text-arena-text-sec sm:inline-block">
+                  <span className="hidden rounded-md border border-arena-border bg-arena-bg px-2 py-0.5 text-[10px] font-bold text-arena-text-sec sm:inline-block">
                     {stage.tierBadge}
                   </span>
                 </div>
@@ -197,7 +197,7 @@ export function EvolutionSection({
       {/* Interactive Architectural Blueprint + Club Telemetry Panel */}
       <div className="relative mt-6 overflow-hidden rounded-[20px] border border-arena-border bg-arena-bg sm:mt-8 sm:rounded-[24px]">
         {/* Blueprint Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-arena-border bg-arena-bg-sec/80 px-3.5 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-arena-border bg-arena-surface px-3.5 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-arena-primary/35 bg-arena-primary/10 px-2.5 py-1 text-[10px] font-extrabold tracking-[0.12em] text-arena-primary uppercase sm:gap-2 sm:px-3 sm:tracking-[0.14em]">
               <Layers className="size-3.5" />
@@ -272,11 +272,11 @@ export function EvolutionSection({
           />
 
           {/* Right: Live Telemetry + Active Stage Breakdown */}
-          <div className="flex min-w-0 flex-col justify-between bg-arena-bg-sec/35 p-4 sm:p-6 xl:col-span-5 xl:p-7">
+          <div className="flex min-w-0 flex-col justify-between bg-arena-bg p-4 sm:p-6 xl:col-span-5 xl:p-7">
             <div>
               {/* Live Club Capacity Telemetry Strip */}
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-2">
-                <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface/80 p-3">
+                <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface p-3">
                   <p className="text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
                     {t("map.telemetry.teams")}
                   </p>
@@ -291,7 +291,7 @@ export function EvolutionSection({
                   </p>
                 </div>
 
-                <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface/80 p-3">
+                <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface p-3">
                   <p className="text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
                     {t("map.telemetry.athletes")}
                   </p>
@@ -306,7 +306,7 @@ export function EvolutionSection({
                   </p>
                 </div>
 
-                <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface/80 p-3">
+                <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface p-3">
                   <p className="text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
                     {t("map.telemetry.aiWorkflow")}
                   </p>
@@ -377,8 +377,8 @@ export function EvolutionSection({
                           className={cn(
                             "press flex min-h-11 w-full items-start gap-2.5 rounded-xl border p-3 text-left text-xs leading-5 transition-colors",
                             isLinkedSelected
-                              ? "border-arena-primary/45 bg-arena-surface-el text-arena-text"
-                              : "border-arena-border bg-arena-surface/75 text-arena-text-sec hover:border-arena-primary/35 hover:text-arena-text",
+                              ? "border-arena-primary/45 bg-arena-surface text-arena-text"
+                              : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/35 hover:text-arena-text",
                           )}
                         >
                           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-arena-primary" />

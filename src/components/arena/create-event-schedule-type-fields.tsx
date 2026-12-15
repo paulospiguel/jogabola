@@ -81,7 +81,7 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
                 "press rounded-xl border px-2 py-2.5 text-center text-[11px] font-bold transition-all",
                 form.scheduleType === option
                   ? "border-arena-primary bg-arena-primary/10 text-arena-primary"
-                  : "border-arena-border bg-[#0B0F14]/30 text-arena-text-sec hover:bg-arena-surface-el",
+                  : "border-arena-border bg-arena-bg/30 text-arena-text-sec hover:bg-arena-surface-el",
               )}
             >
               {t(`scheduleType.${option}`)}
@@ -124,7 +124,7 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
             >
               <SelectTrigger
                 id="event-recurrence-frequency"
-                className="h-11 w-full rounded-xl border-arena-border bg-[#0B0F14]/50 text-sm text-arena-text font-semibold"
+                className="h-11 w-full rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold"
               >
                 <SelectValue />
               </SelectTrigger>

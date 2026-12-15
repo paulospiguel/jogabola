@@ -49,8 +49,12 @@ export function TournamentHubView() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[720px] flex-col px-4 pb-12 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3 pt-5 pb-6 sm:flex-nowrap sm:pt-8">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <Logo variant="white" size="header" className="shrink-0" />
+        <div className="flex min-w-0 w-full sm:flex-1 items-center gap-3">
+          <Logo
+            variant="default"
+            size="header"
+            className="h-11 w-16 shrink-0"
+          />
           <span
             className="hidden h-7 w-px shrink-0 bg-arena-border sm:block"
             aria-hidden="true"
@@ -59,7 +63,7 @@ export function TournamentHubView() {
             <h1 className="font-sora text-lg leading-tight font-extrabold text-arena-text sm:text-xl">
               {t("title")}
             </h1>
-            <p className="mt-0.5 text-xs leading-snug text-arena-text-sec">
+            <p className="mt-0.5 text-sm leading-snug text-arena-text-sec">
               {t("hub.subtitle")}
             </p>
           </div>
@@ -74,7 +78,7 @@ export function TournamentHubView() {
       <Cta
         onClick={() => setSetupOpen(true)}
         fullWidth
-        className="btn-press gap-2 shadow-[0_0_32px_rgba(124,255,79,.16)] sm:self-end sm:w-auto"
+        className="btn-press gap-2 sm:self-end sm:w-auto"
       >
         <Plus size={20} /> {t("hub.newTournament")}
       </Cta>

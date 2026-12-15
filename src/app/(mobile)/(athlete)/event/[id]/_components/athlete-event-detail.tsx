@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { getEvent } from "@/actions/match-sessions.actions";
+import { ArenaAppearance } from "@/components/arena/arena-appearance";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
 import { LocationMap } from "@/components/arena/location-map";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -26,6 +27,7 @@ type EventData = NonNullable<
 
 interface AthleteEventDetailProps {
   event: EventData;
+  teamName?: string;
   userId: string;
   userName: string;
   initialMyStatus: string | null;
@@ -33,6 +35,7 @@ interface AthleteEventDetailProps {
 
 export function AthleteEventDetail({
   event,
+  teamName,
   userId,
   userName,
   initialMyStatus,
@@ -125,8 +128,12 @@ export function AthleteEventDetail({
 
   return (
     <div className="flex min-h-screen flex-col bg-arena-bg">
+      <div className="flex min-h-11 items-center justify-end px-3 empty:hidden">
+        <ArenaAppearance compact />
+      </div>
       <AthleteEventHero
         event={event}
+        teamName={teamName}
         confirmedCount={confirmedCount}
         myStatus={myStatus}
         myPaymentStatus={myPaymentStatus}
@@ -135,6 +142,15 @@ export function AthleteEventDetail({
         onCancel={handleCancel}
         t={t}
       />
+
+      {actionError && !showRsvpBar && (
+        <p
+          role="alert"
+          className="px-4 py-3 text-base font-semibold text-arena-danger"
+        >
+          {actionError}
+        </p>
+      )}
 
       <Tabs
         value={activeTab}
@@ -147,20 +163,20 @@ export function AthleteEventDetail({
         >
           <TabsTrigger
             value="list"
-            className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
+            className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
           >
             {t("tabs.squad")}
           </TabsTrigger>
           <TabsTrigger
             value="location"
-            className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
+            className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
           >
             {t("tabs.location")}
           </TabsTrigger>
           {userId && event.priceCents > 0 && (
             <TabsTrigger
               value="payment"
-              className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
+              className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
             >
               {t("tabs.payment")}
             </TabsTrigger>
@@ -168,7 +184,7 @@ export function AthleteEventDetail({
           {myStatus === ATTENDANCE_STATUS.CONFIRMED && (
             <TabsTrigger
               value="chat"
-              className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
+              className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
             >
               {t("tabs.chat") ?? "Chat"}
             </TabsTrigger>
@@ -201,10 +217,10 @@ export function AthleteEventDetail({
             <LocationMap location={event.location} />
             {event.description && (
               <div className="mt-4 rounded-[14px] border border-arena-border bg-arena-surface p-4">
-                <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+                <p className="mb-1 text-[10px] arena-pilot:text-sm font-bold uppercase tracking-wider text-arena-text-muted">
                   {t("notes")}
                 </p>
-                <p className="text-[13px] text-arena-text-sec">
+                <p className="text-[13px] arena-pilot:text-base text-arena-text-sec">
                   {event.description}
                 </p>
               </div>

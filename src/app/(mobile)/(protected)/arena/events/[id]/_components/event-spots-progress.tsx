@@ -33,7 +33,7 @@ export function EventSpotsProgress({
       <Progress
         value={percentage}
         id="event-spots-progress"
-        className="h-1.5 bg-arena-border [&_[data-slot=progress-indicator]]:bg-arena-primary [&_[data-slot=progress-indicator]]:shadow-[0_0_12px_rgba(124,255,79,0.3)]"
+        className="h-1.5 bg-arena-border [&_[data-slot=progress-indicator]]:bg-arena-primary [&_[data-slot=progress-indicator]]:shadow-[0_0_12px_rgba(124,255,79,0.3)] arena-light:shadow-none"
       />
     </Field>
   );
