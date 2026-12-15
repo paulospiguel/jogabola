@@ -4,6 +4,13 @@ import {
 } from "@/components/avatar3d/avatar-config";
 import { PREFERRED_FEET, type PreferredFoot } from "@/schemas/profile.schema";
 
+export interface PlayerSocialLinks {
+  tiktok?: string | null;
+  youtube?: string | null;
+  x?: string | null;
+  website?: string | null;
+}
+
 export interface AthleteProfileDetails {
   phone?: string | null;
   bio?: string | null;
@@ -12,6 +19,7 @@ export interface AthleteProfileDetails {
   preferredFoot?: PreferredFoot | null;
   shirtNumber?: number | null;
   avatarConfig?: AvatarConfig | null;
+  socialLinks?: PlayerSocialLinks | null;
 }
 
 export const PROFILE_COUNTRY_CODES = [
@@ -65,11 +73,38 @@ export function extractAthleteProfileDetails(
 
   const rawBirthDate = customFields.birthDate;
   const birthDate =
-    typeof rawBirthDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawBirthDate)
+    typeof rawBirthDate === "string" &&
+    (/^\d{4}-\d{2}-\d{2}$/.test(rawBirthDate) || /^\d{4}$/.test(rawBirthDate))
       ? rawBirthDate
       : null;
 
   const avatarConfig = sanitizeAvatarConfig(customFields.avatarConfig);
+
+  const rawSocials = customFields.socialLinks;
+  const socialLinks: PlayerSocialLinks | null =
+    rawSocials && typeof rawSocials === "object"
+      ? {
+          tiktok:
+            typeof (rawSocials as Record<string, unknown>).tiktok === "string"
+              ? ((rawSocials as Record<string, unknown>).tiktok as string) ||
+                null
+              : null,
+          youtube:
+            typeof (rawSocials as Record<string, unknown>).youtube === "string"
+              ? ((rawSocials as Record<string, unknown>).youtube as string) ||
+                null
+              : null,
+          x:
+            typeof (rawSocials as Record<string, unknown>).x === "string"
+              ? ((rawSocials as Record<string, unknown>).x as string) || null
+              : null,
+          website:
+            typeof (rawSocials as Record<string, unknown>).website === "string"
+              ? ((rawSocials as Record<string, unknown>).website as string) ||
+                null
+              : null,
+        }
+      : null;
 
   return {
     phone: typeof customFields.phone === "string" ? customFields.phone : null,
@@ -79,20 +114,32 @@ export function extractAthleteProfileDetails(
     preferredFoot,
     shirtNumber,
     avatarConfig,
+    socialLinks,
   };
 }
 
 export function calculateAgeFromBirthDate(
   birthDate: string | null | undefined,
 ): number | null {
-  if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+  if (!birthDate) return null;
+
+  const trimmed = birthDate.trim();
+  const today = new Date();
+
+  if (/^\d{4}$/.test(trimmed)) {
+    const year = Number(trimmed);
+    const age = today.getFullYear() - year;
+    if (age < 5 || age > 110) return null;
+    return age;
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
     return null;
   }
 
-  const [y, m, d] = birthDate.split("-").map(Number);
+  const [y, m, d] = trimmed.split("-").map(Number);
   if (!y || !m || !d) return null;
 
-  const today = new Date();
   let age = today.getFullYear() - y;
   const monthDiff = today.getMonth() + 1 - m;
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) {

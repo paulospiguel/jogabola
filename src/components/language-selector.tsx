@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, Globe } from "lucide-react";
+import { Check, ChevronDown, Globe, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { setLocale } from "@/actions/locale.actions";
+import { NationalityFlag } from "@/components/arena/nationality-flag";
 import {
   Dialog,
   DialogContent,
@@ -19,77 +20,50 @@ type Language = {
   nativeName: string;
   name: string;
   code: string;
-  flag: string;
+  countryCode: string;
   flagLabel: string;
 };
 
-const LANGUAGES = {
-  en: {
-    nativeName: "English",
-    name: "locales.en",
-    code: "EN",
-    flag: "england",
-    flagLabel: "England flag",
-  },
+const LANGUAGES: Record<Locale, Language> = {
   pt: {
     nativeName: "Português",
     name: "locales.pt",
     code: "PT",
-    flag: "🇵🇹",
+    countryCode: "pt",
     flagLabel: "Bandeira de Portugal",
+  },
+  en: {
+    nativeName: "English",
+    name: "locales.en",
+    code: "EN",
+    countryCode: "gb",
+    flagLabel: "United Kingdom flag",
   },
   es: {
     nativeName: "Español",
     name: "locales.es",
     code: "ES",
-    flag: "🇪🇸",
+    countryCode: "es",
     flagLabel: "Bandera de España",
   },
   fr: {
     nativeName: "Français",
     name: "locales.fr",
     code: "FR",
-    flag: "🇫🇷",
+    countryCode: "fr",
     flagLabel: "Drapeau de France",
   },
-} as Record<Locale, Language>;
-
-function LanguageFlag({
-  language,
-  className,
-}: {
-  language: Language;
-  className?: string;
-}) {
-  if (language.flag === "england") {
-    return (
-      <span
-        className={cn(
-          "relative inline-block h-[1em] w-[1.42em] overflow-hidden rounded-[0.16em] bg-white align-[-0.12em] shadow-[inset_0_0_0_1px_rgba(0,0,0,.12)]",
-          className,
-        )}
-        role="img"
-        aria-label={language.flagLabel}
-      >
-        <span className="absolute top-1/2 left-0 h-[20%] w-full -translate-y-1/2 bg-[#CE1124]" />
-        <span className="absolute top-0 left-1/2 h-full w-[14%] -translate-x-1/2 bg-[#CE1124]" />
-      </span>
-    );
-  }
-
-  return (
-    <span className={className} role="img" aria-label={language.flagLabel}>
-      {language.flag}
-    </span>
-  );
-}
+};
 
 export default function LanguageSelector() {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const [isPending, startTransition] = useTransition();
+  const [pendingLocale, setPendingLocale] = useState<Locale | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
+
+  const currentLanguage = LANGUAGES[locale] ?? LANGUAGES.pt;
 
   async function onLanguageChange(lang: Locale) {
     if (lang === locale || isPending) {
@@ -97,14 +71,15 @@ export default function LanguageSelector() {
       return;
     }
 
-    const newLocale = lang as Locale;
+    setPendingLocale(lang);
     startTransition(async () => {
-      const result = await setLocale(newLocale);
+      const result = await setLocale(lang);
 
       if (result.success) {
         setIsOpen(false);
         router.refresh();
       }
+      setPendingLocale(null);
     });
   }
 
@@ -114,76 +89,92 @@ export default function LanguageSelector() {
         <button
           type="button"
           disabled={isPending}
-          className="press inline-flex size-11 items-center justify-center rounded-full text-2xl leading-none transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 disabled:cursor-not-allowed disabled:opacity-60"
+          className="press inline-flex h-10 items-center gap-1.5 rounded-full border border-arena-border/80 bg-arena-surface/90 px-2.5 text-xs font-bold text-arena-text shadow-xs transition-colors hover:border-arena-primary/50 hover:bg-arena-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 disabled:cursor-not-allowed disabled:opacity-60"
           aria-label={t("locales.placeholder")}
         >
-          <LanguageFlag language={LANGUAGES[locale]} className="text-2xl" />
+          <NationalityFlag
+            nationality={currentLanguage.countryCode}
+            size={20}
+            className="ring-0 border-0 shadow-none"
+          />
+          <span className="tracking-wider">{currentLanguage.code}</span>
+          <ChevronDown
+            className="size-3.5 text-arena-text-muted"
+            strokeWidth={2.2}
+            aria-hidden="true"
+          />
         </button>
       </DialogTrigger>
 
       <DialogContent
-        overlayClassName="bg-[#06090D]/72 backdrop-blur-xl"
-        className="max-w-[min(92vw,680px)] overflow-hidden rounded-[18px] border border-arena-primary/25 bg-arena-bg px-5 py-12 text-arena-text shadow-[0_0_70px_rgba(124,255,79,.14),0_34px_90px_-46px_rgba(0,0,0,.95)] backdrop-blur-2xl sm:px-12 sm:py-14 [&>button:last-child]:border [&>button:last-child]:border-arena-primary/20 [&>button:last-child]:bg-arena-bg/70 [&>button:last-child]:text-arena-text-sec [&>button:last-child]:hover:bg-arena-primary/10 [&>button:last-child]:hover:text-arena-primary [&>button:last-child]:focus-visible:ring-arena-primary/70"
+        overlayClassName="bg-black/55 backdrop-blur-sm"
+        className="max-w-[min(92vw,440px)] overflow-hidden rounded-3xl border border-arena-border bg-arena-surface p-6 text-arena-text shadow-2xl sm:p-7 [&>button:last-child]:right-4 [&>button:last-child]:top-4 [&>button:last-child]:rounded-full [&>button:last-child]:border [&>button:last-child]:border-arena-border [&>button:last-child]:bg-arena-bg/80 [&>button:last-child]:text-arena-text-sec [&>button:last-child]:hover:border-arena-primary/40 [&>button:last-child]:hover:text-arena-text"
       >
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(124,255,79,.16),transparent_35%),radial-gradient(circle_at_90%_10%,rgba(56,189,248,.12),transparent_38%),radial-gradient(circle_at_50%_120%,rgba(245,158,11,.08),transparent_44%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(38,50,68,.22)_1px,transparent_1px),linear-gradient(90deg,rgba(38,50,68,.22)_1px,transparent_1px)] bg-[size:56px_56px] opacity-45 [mask-image:radial-gradient(circle_at_center,black_25%,transparent_82%)]" />
-
-        <div className="relative">
-          <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full border border-arena-primary/35 bg-arena-primary/10 text-arena-primary shadow-[0_0_28px_rgba(124,255,79,.22)]">
-            <Globe className="size-6" strokeWidth={2.4} />
+        <div className="flex flex-col items-center text-center">
+          <div className="mb-3 flex size-11 items-center justify-center rounded-2xl border border-arena-primary/25 bg-arena-primary/10 text-arena-primary">
+            <Globe className="size-5" strokeWidth={2} aria-hidden="true" />
           </div>
-          <DialogTitle className="text-center font-sora text-4xl font-extrabold leading-none tracking-normal text-arena-text sm:text-5xl">
+          <DialogTitle className="font-sora text-xl font-extrabold tracking-tight text-arena-text sm:text-2xl">
             {t("locales.placeholder")}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            {t("locales.placeholder")}
+          </DialogDescription>
         </div>
-        <DialogDescription className="sr-only">
-          {t("locales.placeholder")}
-        </DialogDescription>
 
-        <div className="relative mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {locales.map(lang => {
             const language = LANGUAGES[lang];
             const isSelected = lang === locale;
+            const isSwitching = isPending && pendingLocale === lang;
 
             return (
               <button
                 key={lang}
                 type="button"
                 disabled={isPending}
+                aria-pressed={isSelected}
                 onClick={() => onLanguageChange(lang)}
                 className={cn(
-                  "group flex min-h-16 w-full items-center justify-between rounded-[10px] border px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 disabled:cursor-not-allowed disabled:opacity-60",
+                  "press group flex min-h-[64px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 disabled:cursor-not-allowed disabled:opacity-60",
                   isSelected
-                    ? "border-arena-primary/55 bg-arena-primary/15 text-arena-text shadow-[0_0_30px_rgba(124,255,79,.16)]"
-                    : "border-arena-border/75 bg-arena-bg/62 text-arena-text-sec hover:border-arena-primary/35 hover:bg-arena-primary/8 hover:text-arena-text",
+                    ? "border-arena-primary/60 bg-arena-primary/10 text-arena-text shadow-xs"
+                    : "border-arena-border/80 bg-arena-bg/60 text-arena-text-sec hover:border-arena-primary/40 hover:bg-arena-bg hover:text-arena-text",
                 )}
               >
-                <span className="flex min-w-0 items-center gap-4">
-                  <span
+                <span className="flex min-w-0 items-center gap-3">
+                  <NationalityFlag
+                    nationality={language.countryCode}
+                    size={30}
                     className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-full border text-xl leading-none",
-                      isSelected
-                        ? "border-arena-primary bg-arena-primary/18 shadow-[0_0_22px_rgba(124,255,79,.18)]"
-                        : "border-arena-border bg-arena-surface group-hover:border-arena-primary/45",
+                      "shrink-0",
+                      isSelected && "ring-2 ring-arena-primary/50",
                     )}
-                  >
-                    <LanguageFlag language={language} className="text-xl" />
-                  </span>
+                  />
                   <span className="min-w-0">
-                    <span className="block truncate text-base font-extrabold leading-snug tracking-normal text-arena-text">
+                    <span className="block truncate text-sm font-extrabold leading-snug text-arena-text">
                       {language.nativeName}
                     </span>
-                    <span className="block truncate text-xs font-semibold leading-snug tracking-normal text-arena-text-muted">
+                    <span className="block truncate text-xs font-medium text-arena-text-muted">
                       {t(language.name)}
                     </span>
                   </span>
                 </span>
-                {isSelected && (
-                  <Check
-                    className="ml-3 size-5 shrink-0 text-arena-primary"
-                    strokeWidth={2.2}
+
+                {isSwitching ? (
+                  <Loader2
+                    className="size-4 shrink-0 animate-spin text-arena-primary"
+                    aria-hidden="true"
                   />
-                )}
+                ) : isSelected ? (
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-arena-primary text-arena-on-primary">
+                    <Check
+                      className="size-3"
+                      strokeWidth={3}
+                      aria-hidden="true"
+                    />
+                  </span>
+                ) : null}
               </button>
             );
           })}

@@ -168,7 +168,11 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
     }
   }
 
-  async function handleSurveySubmit(intentions: string[], context: string) {
+  async function handleSurveySubmit(
+    intentions: string[],
+    context: string,
+    nationality?: string,
+  ) {
     setError(null);
     let errorMessage = t("errors.unexpected");
 
@@ -177,6 +181,7 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
         role: selected ?? "captain",
         intentions,
         context,
+        nationality,
       });
       if (!result.success) {
         errorMessage = t("errors.surveySave");

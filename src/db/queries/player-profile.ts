@@ -166,6 +166,7 @@ export async function getPublicPlayerProfile(
     age: calculateAgeFromBirthDate(details.birthDate),
     city: settings.city,
     instagramHandle: settings.instagramHandle,
+    socialLinks: details.socialLinks ?? null,
     openToTeams: settings.openToTeams,
     rating: rating
       ? {

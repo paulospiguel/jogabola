@@ -1,6 +1,50 @@
 import { and, eq, gte } from "drizzle-orm";
 import { db } from "@/db/client";
-import { matchSessions } from "@/db/schema";
+import { matchSessions, teams, user } from "@/db/schema";
+
+export interface EventOrganizerInfo {
+  teamId: number;
+  teamName: string;
+  teamLogoUrl: string | null;
+  teamLocation: string | null;
+  ownerId: string | null;
+  ownerName: string | null;
+  ownerImage: string | null;
+  ownerVerified: boolean;
+}
+
+export async function queryEventOrganizerByTeamId(
+  teamId: number,
+): Promise<EventOrganizerInfo | null> {
+  const [row] = await db
+    .select({
+      teamId: teams.id,
+      teamName: teams.name,
+      teamLogoUrl: teams.logoUrl,
+      teamLocation: teams.location,
+      ownerId: user.id,
+      ownerName: user.name,
+      ownerImage: user.image,
+      ownerVerified: user.emailVerified,
+    })
+    .from(teams)
+    .leftJoin(user, eq(teams.ownerId, user.id))
+    .where(eq(teams.id, teamId))
+    .limit(1);
+
+  if (!row) return null;
+
+  return {
+    teamId: row.teamId,
+    teamName: row.teamName,
+    teamLogoUrl: row.teamLogoUrl ?? null,
+    teamLocation: row.teamLocation ?? null,
+    ownerId: row.ownerId ?? null,
+    ownerName: row.ownerName ?? null,
+    ownerImage: row.ownerImage ?? null,
+    ownerVerified: Boolean(row.ownerVerified),
+  };
+}
 
 export async function queryEvents(options?: {
   limit?: number;

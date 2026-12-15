@@ -6,6 +6,9 @@ export const CAREER_MIN_YEAR = 1950;
 
 const HANDLE_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,28})[a-z0-9]$/;
 const INSTAGRAM_PATTERN = /^[a-z0-9._]{1,30}$/;
+const TIKTOK_PATTERN = /^[a-z0-9._]{2,24}$/;
+const YOUTUBE_PATTERN = /^[a-z0-9._-]{2,40}$/;
+const X_PATTERN = /^[a-z0-9_]{1,15}$/;
 
 export function isValidHandle(handle: string): boolean {
   return HANDLE_PATTERN.test(handle);
@@ -41,6 +44,60 @@ export function normalizeInstagram(input: string): string | null {
     .replace(/[/?#].*$/, "");
   if (!value) return "";
   return INSTAGRAM_PATTERN.test(value) ? value : null;
+}
+
+export function normalizeTikTok(input: string): string | null {
+  const value = input
+    .trim()
+    .toLowerCase()
+    .replace(/^(https?:\/\/)?(www\.)?tiktok\.com\/@?/, "")
+    .replace(/^@/, "")
+    .replace(/[/?#].*$/, "");
+  if (!value) return "";
+  return TIKTOK_PATTERN.test(value) ? value : null;
+}
+
+export function normalizeYouTube(input: string): string | null {
+  const value = input
+    .trim()
+    .toLowerCase()
+    .replace(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/@?/, "")
+    .replace(/^(c|channel|user)\//, "")
+    .replace(/^@/, "")
+    .replace(/[/?#].*$/, "");
+  if (!value) return "";
+  return YOUTUBE_PATTERN.test(value) ? value : null;
+}
+
+export function normalizeX(input: string): string | null {
+  const value = input
+    .trim()
+    .toLowerCase()
+    .replace(/^(https?:\/\/)?(www\.)?(x\.com|twitter\.com)\//, "")
+    .replace(/^@/, "")
+    .replace(/[/?#].*$/, "");
+  if (!value) return "";
+  return X_PATTERN.test(value) ? value : null;
+}
+
+export function normalizeWebsite(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return null;
+    }
+    if (!parsed.hostname || !parsed.hostname.includes(".")) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
 }
 
 export type PublishBlocker = "BIRTH_DATE_REQUIRED" | "UNDERAGE";

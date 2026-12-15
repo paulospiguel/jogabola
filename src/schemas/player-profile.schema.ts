@@ -3,7 +3,12 @@ import {
   CAREER_MIN_YEAR,
   isValidHandle,
   normalizeInstagram,
+  normalizeTikTok,
+  normalizeWebsite,
+  normalizeX,
+  normalizeYouTube,
 } from "@/lib/player-profile";
+import { isSafeProfileImageInput } from "@/schemas/profile.schema";
 
 export const publicProfileSettingsSchema = z.object({
   handle: z
@@ -19,6 +24,56 @@ export const publicProfileSettingsSchema = z.object({
     .refine(value => normalizeInstagram(value) !== null, {
       message: "INVALID_INSTAGRAM",
     }),
+  tiktok: z
+    .string()
+    .max(100)
+    .refine(value => normalizeTikTok(value) !== null, {
+      message: "INVALID_SOCIAL",
+    })
+    .optional(),
+  youtube: z
+    .string()
+    .max(100)
+    .refine(value => normalizeYouTube(value) !== null, {
+      message: "INVALID_SOCIAL",
+    })
+    .optional(),
+  x: z
+    .string()
+    .max(100)
+    .refine(value => normalizeX(value) !== null, {
+      message: "INVALID_SOCIAL",
+    })
+    .optional(),
+  website: z
+    .string()
+    .max(200)
+    .refine(value => normalizeWebsite(value) !== null, {
+      message: "INVALID_SOCIAL",
+    })
+    .optional(),
+  bio: z.string().trim().max(200).optional(),
+  nationality: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z]{2}$/)
+    .optional()
+    .or(z.literal("")),
+  birthYear: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/)
+    .optional()
+    .or(z.literal("")),
+  image: z
+    .string()
+    .trim()
+    .max(300_000, { message: "VALIDATION_IMAGE_URL_INVALID" })
+    .refine(isSafeProfileImageInput, {
+      message: "VALIDATION_IMAGE_URL_INVALID",
+    })
+    .nullable()
+    .optional(),
   openToTeams: z.boolean(),
   showVerifiedHistory: z.boolean(),
 });

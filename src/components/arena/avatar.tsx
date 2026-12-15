@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 import { avatarColor, initials } from "./tokens";
 import { VerifiedAvatarMark } from "./verified-badge";
 
@@ -28,7 +29,7 @@ export function JbAvatar({
 }: JbAvatarProps) {
   const col = avatarColor(id);
   const ini = initials(name);
-  const [hasError, setHasError] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
 
   const isValidImage =
     image &&
@@ -40,23 +41,24 @@ export function JbAvatar({
       image.startsWith("/") ||
       image.startsWith("data:"));
 
-  const shouldRenderImage = isValidImage && !hasError;
+  const shouldRenderImage = Boolean(isValidImage && failedImage !== image);
 
   const avatar = (
     <Avatar
-      className={className}
+      className={cn("shrink-0", className)}
       style={{
         width: size,
         height: size,
         border: `1.5px solid ${col}44`,
       }}
     >
-      {shouldRenderImage && (
+      {shouldRenderImage && image && (
         <AvatarImage
+          key={image}
           src={image}
           alt={name}
-          className="object-cover"
-          onError={() => setHasError(true)}
+          className="size-full object-cover"
+          onError={() => setFailedImage(image)}
         />
       )}
       <AvatarFallback
@@ -78,7 +80,7 @@ export function JbAvatar({
   if (!verified) return avatar;
 
   return (
-    <span className="relative inline-flex shrink-0">
+    <span className="relative inline-flex shrink-0 leading-none">
       {avatar}
       <VerifiedAvatarMark avatarSize={size} />
     </span>

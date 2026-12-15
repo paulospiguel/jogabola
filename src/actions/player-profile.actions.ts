@@ -1,6 +1,6 @@
 "use server";
 
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import {
@@ -8,14 +8,20 @@ import {
   playerFollows,
   playerPublicProfiles,
   profile,
+  user as userTable,
 } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
 import {
   getPublishBlocker,
   MAX_CAREER_ENTRIES,
   normalizeInstagram,
+  normalizeTikTok,
+  normalizeWebsite,
+  normalizeX,
+  normalizeYouTube,
 } from "@/lib/player-profile";
 import { extractAthleteProfileDetails } from "@/lib/profile-details";
+import { isAllowedServerProfileImage } from "@/lib/profile-image";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import {
   careerEntryIdSchema,
@@ -40,12 +46,56 @@ function isUniqueViolation(error: unknown) {
   return candidate?.code === "23505" || candidate?.cause?.code === "23505";
 }
 
+function resolveEffectiveBirthDate(
+  incomingBirthYear: string | undefined,
+  existingBirthDate: string | null | undefined,
+): string | null {
+  if (incomingBirthYear === undefined) {
+    return existingBirthDate ?? null;
+  }
+  const trimmed = incomingBirthYear.trim();
+  if (!trimmed) return null;
+  if (existingBirthDate?.startsWith(`${trimmed}-`)) {
+    return existingBirthDate;
+  }
+  return `${trimmed}-01-01`;
+}
+
 export const savePublicProfile = withAuthAction(
   publicProfileSettingsSchema,
   async (authUser, data) => {
+    const needsBirthDateLookup = data.isPublic || data.birthYear !== undefined;
+    const existingBirthDate = needsBirthDateLookup
+      ? await getBirthDate(authUser.id)
+      : null;
+    const effectiveBirthDate = resolveEffectiveBirthDate(
+      data.birthYear,
+      existingBirthDate,
+    );
+
     if (data.isPublic) {
-      const blocker = getPublishBlocker(await getBirthDate(authUser.id));
+      const blocker = getPublishBlocker(effectiveBirthDate);
       if (blocker) return { success: false, error: { code: blocker } };
+    }
+
+    if (data.image !== undefined) {
+      const [currentUser] = await db
+        .select({ image: userTable.image })
+        .from(userTable)
+        .where(eq(userTable.id, authUser.id))
+        .limit(1);
+      if (
+        !isAllowedServerProfileImage(
+          data.image,
+          currentUser?.image ?? null,
+          authUser.id,
+        )
+      ) {
+        return {
+          success: false,
+          error: { code: "VALIDATION_IMAGE_URL_INVALID" },
+        };
+      }
     }
 
     const values = {
@@ -66,6 +116,57 @@ export const savePublicProfile = withAuthAction(
           target: playerPublicProfiles.userId,
           set: values,
         });
+
+      if (data.image !== undefined) {
+        await db
+          .update(userTable)
+          .set({ image: data.image, updatedAt: new Date() })
+          .where(eq(userTable.id, authUser.id));
+      }
+
+      const metadataPatch: Record<string, unknown> = {};
+      if (data.bio !== undefined) {
+        metadataPatch.bio = data.bio || null;
+      }
+      if (data.nationality !== undefined) {
+        metadataPatch.nationality = data.nationality
+          ? data.nationality.toLowerCase()
+          : null;
+      }
+      if (data.birthYear !== undefined) {
+        metadataPatch.birthDate = effectiveBirthDate;
+      }
+      if (
+        data.tiktok !== undefined ||
+        data.youtube !== undefined ||
+        data.x !== undefined ||
+        data.website !== undefined
+      ) {
+        metadataPatch.socialLinks = {
+          tiktok: data.tiktok ? normalizeTikTok(data.tiktok) || null : null,
+          youtube: data.youtube ? normalizeYouTube(data.youtube) || null : null,
+          x: data.x ? normalizeX(data.x) || null : null,
+          website: data.website ? normalizeWebsite(data.website) || null : null,
+        };
+      }
+
+      if (Object.keys(metadataPatch).length > 0) {
+        await db
+          .insert(profile)
+          .values({
+            userId: authUser.id,
+            role: "athlete",
+            name: authUser.name,
+            completed: true,
+            customFields: metadataPatch,
+          })
+          .onConflictDoUpdate({
+            target: profile.userId,
+            set: {
+              customFields: sql`coalesce(${profile.customFields}, '{}'::jsonb) || ${JSON.stringify(metadataPatch)}::jsonb`,
+            },
+          });
+      }
     } catch (error) {
       if (isUniqueViolation(error)) {
         return { success: false, error: { code: "HANDLE_TAKEN" } };
@@ -75,6 +176,7 @@ export const savePublicProfile = withAuthAction(
     }
 
     revalidatePath(SETTINGS_PATH);
+    revalidatePath("/arena/profile");
     revalidatePath(`/j/${data.handle}`);
     return { success: true, data: { handle: data.handle } };
   },

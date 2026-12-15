@@ -1,5 +1,6 @@
 "use client";
 
+import { Flag } from "lucide-react";
 import { useState } from "react";
 import { CircleFlag } from "react-circle-flags";
 import { cn } from "@/lib/utils";
@@ -15,13 +16,18 @@ const LOCALE_TO_COUNTRY: Record<string, string> = {
   fr: "fr",
 };
 
-/** Normalizes an ISO-2 country code or app locale (e.g. "pt", "PT", "en") to a lowercase ISO-2 flag code. */
+/**
+ * Normalizes an ISO-2 country code or app locale (e.g. "pt", "PT", "en") to a
+ * lowercase ISO-2 flag code, or returns `null` when nationality is undefined.
+ */
 export function resolveCountryCode(
   nationality?: string | null,
-  fallback = "pt",
-): string {
+  fallback: string | null = null,
+): string | null {
   const raw = (nationality ?? "").trim().toLowerCase();
-  if (!raw) return fallback;
+  if (!raw || raw === "un" || raw === "unknown" || raw === "none") {
+    return fallback;
+  }
   if (LOCALE_TO_COUNTRY[raw]) return LOCALE_TO_COUNTRY[raw];
   if (/^[a-z]{2}$/.test(raw)) return raw;
   const parts = raw.split(/[-_]/);
@@ -44,16 +50,41 @@ interface NationalityFlagProps {
   nationality?: string | null;
   size?: number;
   className?: string;
+  undefinedLabel?: string;
 }
 
 export function NationalityFlag({
   nationality,
   size = 18,
   className,
+  undefinedLabel = "—",
 }: NationalityFlagProps) {
-  const [failed, setFailed] = useState(false);
+  const [failedCode, setFailedCode] = useState<string | null>(null);
   const code = resolveCountryCode(nationality);
+
+  if (!code) {
+    return (
+      <span
+        role="img"
+        aria-label={undefinedLabel}
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-arena-border/80 bg-arena-surface-el text-arena-text-muted shadow-sm",
+          className,
+        )}
+        style={{ width: size, height: size }}
+        title={undefinedLabel}
+      >
+        <Flag
+          size={Math.max(10, Math.round(size * 0.56))}
+          strokeWidth={2}
+          aria-hidden="true"
+        />
+      </span>
+    );
+  }
+
   const label = code.toUpperCase();
+  const hasFailed = failedCode === code;
 
   return (
     <span
@@ -66,7 +97,7 @@ export function NationalityFlag({
       style={{ width: size, height: size }}
       title={label}
     >
-      {failed ? (
+      {hasFailed ? (
         <span
           className="leading-none select-none"
           style={{ fontSize: Math.max(10, Math.round(size * 0.72)) }}
@@ -82,7 +113,7 @@ export function NationalityFlag({
           alt=""
           aria-hidden="true"
           className="size-full object-cover"
-          onError={() => setFailed(true)}
+          onError={() => setFailedCode(code)}
         />
       )}
     </span>
