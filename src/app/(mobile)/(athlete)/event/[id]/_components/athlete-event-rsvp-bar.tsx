@@ -1,7 +1,6 @@
 "use client";
 
-import { CheckIcon, XIcon } from "@animateicons/react/lucide";
-import { Banknote } from "lucide-react";
+import { Banknote, Check, X } from "lucide-react";
 import Link from "next/link";
 import type { useTranslations } from "next-intl";
 
@@ -47,7 +46,10 @@ export function AthleteEventRsvpBar({
       }}
     >
       {actionError && (
-        <div className="mb-2 rounded-[12px] border border-arena-danger/25 bg-arena-danger/10 px-3 py-2 text-center text-[12px] font-semibold text-arena-danger">
+        <div
+          role="alert"
+          className="mb-2 rounded-[12px] border border-arena-danger/25 bg-arena-danger/10 px-3 py-2 text-center text-[12px] arena-pilot:text-base font-semibold text-arena-danger"
+        >
           {actionError}
         </div>
       )}
@@ -59,7 +61,7 @@ export function AthleteEventRsvpBar({
               type="button"
               disabled={actionLoading}
               onClick={onResumePayment}
-              className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-arena-primary text-[15px] font-bold text-arena-bg shadow-[0_0_24px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
+              className="press flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-arena-primary text-[15px] arena-pilot:text-base font-bold text-arena-on-primary shadow-[0_0_24px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
             >
               <Banknote size={18} />
               {t("payNow")}
@@ -73,18 +75,18 @@ export function AthleteEventRsvpBar({
             disabled={actionLoading || isCancelled}
             onClick={onConfirm}
             className={cn(
-              "flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] text-[15px] font-bold transition-all disabled:opacity-60",
+              "press flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] text-[15px] arena-pilot:text-base font-bold transition-all disabled:opacity-60",
               isCancelled
                 ? "border border-arena-danger/30 bg-arena-danger/10 text-arena-danger"
                 : isFull
-                  ? "border border-blue-500 bg-blue-500 text-white hover:bg-blue-600"
-                  : "bg-arena-primary text-arena-bg shadow-[0_0_24px_rgba(124,255,79,0.25)] hover:bg-arena-primary/90",
+                  ? "border border-blue-500 bg-blue-500 text-white hover:bg-blue-600 arena-pilot:border-arena-primary arena-pilot:bg-arena-primary arena-pilot:text-arena-on-primary"
+                  : "bg-arena-primary text-arena-on-primary shadow-[0_0_24px_rgba(124,255,79,0.25)] hover:bg-arena-primary/90",
             )}
           >
             {isCancelled ? (
-              <XIcon size={18} color="currentColor" />
+              <X size={18} strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <CheckIcon size={18} color="currentColor" />
+              <Check size={18} strokeWidth={2} aria-hidden="true" />
             )}
             {isCancelled
               ? t("eventCancelledAction")
@@ -94,25 +96,15 @@ export function AthleteEventRsvpBar({
           </button>
 
           {!userId && !isCancelled && (
-            <div className="rounded-[14px] border border-arena-border bg-arena-surface p-3.5">
-              <p className="mb-2.5 text-center text-[12px] font-semibold text-arena-text-sec">
-                {t("hasAccount")}
-              </p>
-              <div className="flex gap-2">
-                <Link
-                  href={`/auth?callbackURL=/event/${eventSlug || eventId}`}
-                  className="flex h-10 flex-1 items-center justify-center rounded-[10px] border border-arena-border bg-arena-surface-el text-[13px] font-bold text-arena-text-sec no-underline transition-colors hover:bg-arena-surface hover:text-arena-text"
-                >
-                  {t("login")}
-                </Link>
-                <Link
-                  href={`/auth?mode=register&callbackURL=/event/${eventSlug || eventId}`}
-                  className="flex h-10 flex-1 items-center justify-center rounded-[10px] bg-arena-primary text-[13px] font-bold text-arena-bg no-underline transition-colors hover:bg-arena-primary/90"
-                >
-                  {t("register")}
-                </Link>
-              </div>
-            </div>
+            <p className="pt-0.5 text-center text-[12px] arena-pilot:text-base text-arena-text-sec">
+              {t("hasAccount")}{" "}
+              <Link
+                href={`/auth?callbackURL=/event/${eventSlug || eventId}`}
+                className="inline-flex min-h-9 items-center font-bold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
+              >
+                {t("login")}
+              </Link>
+            </p>
           )}
         </div>
       )}

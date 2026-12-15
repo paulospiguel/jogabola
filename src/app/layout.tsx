@@ -4,6 +4,7 @@ import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { MAIN_DOMAIN } from "@/configs";
+import { arenaThemeMode } from "@/lib/arena-theme";
 import { cn, getUserLocale } from "@/lib/utils";
 import { Providers } from "@/providers";
 import { fonts } from "../styles/fonts";
@@ -50,7 +51,7 @@ export default async function RootLayout({
   const locale = await getUserLocale();
 
   return (
-    <html lang={locale} className="dark" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body
         className={cn(
           "min-h-screen bg-arena-bg text-arena-text antialiased",
@@ -59,7 +60,9 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <NextIntlClientProvider messages={dictionary}>
-          <Providers>{children}</Providers>
+          <Providers themeMode={arenaThemeMode(process.env.ARENA_THEME_MODE)}>
+            {children}
+          </Providers>
         </NextIntlClientProvider>
         <Script id="sw-registration" strategy="afterInteractive">
           {`if ('serviceWorker' in navigator && location.hostname !== 'localhost') { navigator.serviceWorker.register('/sw.js').catch(function () {}); }`}

@@ -61,7 +61,11 @@ export default async function ArenaEventDetailPage({ params }: Params) {
   }
 
   // Owner or staff with events.manage can edit/manage the event
-  const canEdit = await can(user.id, event.teamId, "events.manage");
+  const [canEdit, canManageNotices, initialMyStatus] = await Promise.all([
+    can(user.id, event.teamId, "events.manage"),
+    can(user.id, event.teamId, "communication.manage"),
+    getUserEventAttendanceStatus(eventId, user.id),
+  ]);
 
   return (
     <div className="jb-page" style={{ paddingLeft: 0, paddingRight: 0 }}>
@@ -71,12 +75,11 @@ export default async function ArenaEventDetailPage({ params }: Params) {
             event={event}
             userId={user.id}
             canEdit={canEdit}
+            canManageNotices={canManageNotices}
             mainRoster={roster.main}
             canChat={canChat}
             initialChatMessages={initialChatMessages}
-            initialMyStatus={
-              await getUserEventAttendanceStatus(eventId, user.id)
-            }
+            initialMyStatus={initialMyStatus}
           />
         </LockedTeamProvider>
       </div>

@@ -39,7 +39,7 @@ export function GuardrailsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.4, delay: index * 0.07 }}
-              className="group flex flex-col justify-between rounded-[20px] border border-arena-border bg-arena-surface/85 p-6 transition-colors hover:border-arena-primary/40 hover:bg-arena-surface-el"
+              className="group flex flex-col justify-between rounded-[20px] border border-arena-border bg-arena-surface p-6 transition-colors hover:border-arena-primary/40 hover:bg-arena-surface"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">

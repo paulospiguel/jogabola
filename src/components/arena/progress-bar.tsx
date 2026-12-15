@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface ProgressBarProps {
@@ -17,6 +18,7 @@ export function ProgressBar({
   showPercent = true,
   className,
 }: ProgressBarProps) {
+  const t = useTranslations("common");
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
 
   return (
@@ -26,7 +28,7 @@ export function ProgressBar({
           {label && <span className="text-arena-primary">{label}</span>}
           {showPercent && (
             <span className="text-arena-primary">
-              {Math.round(pct)}% concluído
+              {t("percentCompleted", { percent: Math.round(pct) })}
             </span>
           )}
         </div>

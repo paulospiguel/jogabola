@@ -88,3 +88,7 @@ bun.lockb
 
 /plans
 .worktrees
+docs/qa/evidence
+
+# Local dev uploads
+/public/uploads/

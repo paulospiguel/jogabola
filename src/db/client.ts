@@ -15,7 +15,8 @@ const globalForDb = globalThis as {
 
 function getDatabaseSsl(url: string): false | "require" {
   try {
-    const hostname = new URL(url).hostname.toLowerCase();
+    const parsed = new URL(url);
+    const hostname = parsed.hostname.toLowerCase();
     const localHosts = new Set([
       "localhost",
       "127.0.0.1",
@@ -23,7 +24,18 @@ function getDatabaseSsl(url: string): false | "require" {
       "[::1]",
       "postgres",
     ]);
-    return process.env.NODE_ENV !== "production" && localHosts.has(hostname)
+    if (!localHosts.has(hostname)) {
+      return "require";
+    }
+    const sslmode = parsed.searchParams.get("sslmode")?.toLowerCase();
+    if (
+      sslmode === "require" ||
+      sslmode === "verify-full" ||
+      sslmode === "verify-ca"
+    ) {
+      return "require";
+    }
+    return process.env.NODE_ENV !== "production" || sslmode === "disable"
       ? false
       : "require";
   } catch {

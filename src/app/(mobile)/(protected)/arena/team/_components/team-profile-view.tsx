@@ -15,6 +15,7 @@ import {
   Lock,
   Save,
   ShieldAlert,
+  ShieldCheck,
   Trash2,
   Wallet,
 } from "lucide-react";
@@ -46,6 +47,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { TeamLifecycleStatusDto } from "@/db/queries/team-lifecycle";
+import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
 import { type OwnerTransferData, teamNameMatches } from "@/lib/transfer-ui";
 import { cn } from "@/lib/utils";
@@ -105,16 +107,21 @@ export function TeamProfileView({
   transfer,
 }: TeamProfileViewProps) {
   const t = useTranslations("teamProfile");
+  const tNav = useTranslations("arenaNav");
   const tSettings = useTranslations("teamSettings");
   const tTransfer = useTranslations("teamTransfer");
   const format = useFormatter();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { activeTeam } = useTeams();
   const { toast } = useToast();
 
   const [status, setStatus] = useState(initialStatus);
   const { team, isOwner, facts, decision, reactivationDecision } = status;
   const isArchived = team.archivedAt !== null;
+  const canAccessStaff =
+    isOwner ||
+    Boolean(activeTeam?.id === team.id && activeTeam?.staffTitle !== null);
 
   const [logoUrl, setLogoUrl] = useState<string | null>(team.logoUrl);
   const [categories, setCategories] =
@@ -302,15 +309,30 @@ export function TeamProfileView({
             </div>
           </div>
 
-          {team.clubId && team.clubName && (
-            <Link
-              href={`/arena/club/${team.clubId}`}
-              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3.5 text-xs font-bold text-arena-text-sec hover:border-arena-primary/40 hover:text-arena-text"
-            >
-              <Flag size={14} aria-hidden="true" />
-              {team.clubName}
-            </Link>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {canAccessStaff && (
+              <Link
+                href="/arena/staff"
+                className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3.5 text-xs font-bold text-arena-text-sec hover:border-arena-primary/40 hover:text-arena-primary md:min-h-10"
+              >
+                <ShieldCheck
+                  size={14}
+                  aria-hidden="true"
+                  className="text-arena-primary"
+                />
+                {tNav("staff")}
+              </Link>
+            )}
+            {team.clubId && team.clubName && (
+              <Link
+                href={`/arena/club/${team.clubId}`}
+                className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3.5 text-xs font-bold text-arena-text-sec hover:border-arena-primary/40 hover:text-arena-text md:min-h-10"
+              >
+                <Flag size={14} aria-hidden="true" />
+                {team.clubName}
+              </Link>
+            )}
+          </div>
         </header>
 
         {isArchived && team.archivedAt && (

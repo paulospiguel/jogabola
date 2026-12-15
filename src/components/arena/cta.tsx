@@ -14,7 +14,7 @@ interface CtaProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<CtaVariant, string> = {
   primary:
-    "bg-arena-primary text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.22)] hover:bg-arena-primary/90",
+    "bg-arena-primary text-arena-on-primary shadow-[0_0_20px_rgba(124,255,79,0.22)] arena-light:shadow-none hover:bg-arena-primary/90",
   secondary:
     "bg-arena-surface text-arena-text-sec border border-arena-border hover:border-arena-primary/35 hover:bg-arena-surface-el hover:text-arena-text",
   danger: "bg-arena-danger text-white hover:bg-arena-danger/90",
@@ -22,7 +22,7 @@ const variantStyles: Record<CtaVariant, string> = {
 };
 
 const sizeStyles: Record<CtaSize, string> = {
-  sm: "h-9 px-4 text-xs rounded-[10px]",
+  sm: "min-h-11 px-4 text-sm rounded-[10px]",
   md: "h-11 px-5 text-sm rounded-[12px]",
   lg: "h-14 px-6 text-base rounded-[14px]",
 };
@@ -43,7 +43,7 @@ export const Cta = forwardRef<HTMLButtonElement, CtaProps>(function Cta(
       ref={ref}
       type="button"
       className={cn(
-        "jb-font-esports inline-flex items-center justify-center gap-1.5 font-extrabold tracking-wide transition-all duration-120 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50",
+        "press jb-font-esports arena-light:min-h-11 arena-light:text-sm inline-flex items-center justify-center gap-1.5 font-extrabold tracking-wide transition-all duration-120 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50",
         variantStyles[variant],
         sizeStyles[size],
         fullWidth && "w-full",

@@ -1,11 +1,14 @@
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
 import { logAuthErrorSafely } from "@/lib/auth-error-logger";
+import { checkAndRecordOtpRateLimit } from "@/lib/auth-otp-rate-limit";
+import { isAllowedServerProfileImage } from "@/lib/profile-image";
 import { authConfig } from "./auth/config";
 
 const env = authConfig.getEnv();
@@ -78,6 +81,12 @@ export const auth = betterAuth({
       resendStrategy: "reuse",
       async sendVerificationOTP({ email, otp, type }) {
         if (type !== "sign-in") return;
+        const rateLimitResult = await checkAndRecordOtpRateLimit(email);
+        if (!rateLimitResult.allowed) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: rateLimitResult.errorCode,
+          });
+        }
         if (
           !process.env.RESEND_API_KEY &&
           !process.env.SMTP_HOST &&
@@ -112,7 +121,12 @@ export const auth = betterAuth({
           const userTeams = await db
             .select({ id: schema.teams.id })
             .from(schema.teams)
-            .where(eq(schema.teams.ownerId, session.userId))
+            .where(
+              and(
+                eq(schema.teams.ownerId, session.userId),
+                isNull(schema.teams.archivedAt),
+              ),
+            )
             .limit(1);
 
           if (userTeams.length > 0) {
@@ -141,14 +155,36 @@ export const auth = betterAuth({
         },
       },
       update: {
-        before: async user => ({
-          data: {
-            ...user,
-            ...(Object.hasOwn(user, "image")
-              ? { image: normalizeImage(user.image) }
-              : {}),
-          },
-        }),
+        before: async (user, ctx) => {
+          if (!Object.hasOwn(user, "image")) {
+            return { data: user };
+          }
+
+          const rawImage =
+            typeof user.image === "string" || user.image === null
+              ? user.image
+              : undefined;
+          const normalized = normalizeImage(rawImage);
+
+          if (normalized !== null) {
+            const targetUserId =
+              (typeof user.id === "string" && user.id) ||
+              ctx?.context?.session?.user?.id ||
+              "";
+            if (!isAllowedServerProfileImage(normalized, null, targetUserId)) {
+              throw new APIError("BAD_REQUEST", {
+                message: "VALIDATION_IMAGE_URL_INVALID",
+              });
+            }
+          }
+
+          return {
+            data: {
+              ...user,
+              image: normalized,
+            },
+          };
+        },
       },
     },
   },
@@ -164,14 +200,17 @@ export const auth = betterAuth({
       },
       role: {
         type: "string",
+        input: false,
       },
       onboardingCompleted: {
         type: "boolean",
         defaultValue: false,
+        input: false,
       },
       planTier: {
         type: "string",
         defaultValue: "free",
+        input: false,
       },
     },
   },

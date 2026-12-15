@@ -15,6 +15,10 @@ Team member who shows up (or doesn't). Context: quick mobile glance before or af
 **Tertiary — Convidado**
 One-off participant, brought by a regular. No account required. Identified by email. May become a full Atleta over time. Experience must be frictionless: confirm, pay, done.
 
+### Onboarding
+
+Onboarding supports both active account roles: **Capitão / Organizador (`captain`)** and **Atleta / Jogador (`athlete`)**. Unreleased roles (such as Árbitro or Adepto) must not appear as disabled options in the onboarding flow.
+
 ## Product Purpose
 
 JogaBola is the operational backbone for amateur football teams in Portugal — the tool that replaces the chaos of WhatsApp threads, spreadsheet cost splits, and memory-based rosters. It handles convocatórias (match/training events), attendance tracking, payment splitting, stats, rankings, and seasonal history.

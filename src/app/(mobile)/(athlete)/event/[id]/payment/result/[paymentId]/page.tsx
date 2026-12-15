@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { PaymentResultClient } from "./_components/payment-result-client";
 
 interface Props {
@@ -14,5 +15,9 @@ export default async function PaymentResultPage({ params }: Props) {
     notFound();
   }
 
-  return <PaymentResultClient paymentId={paymentIdNum} eventId={eventId} />;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-arena-bg" />}>
+      <PaymentResultClient paymentId={paymentIdNum} eventId={eventId} />
+    </Suspense>
+  );
 }

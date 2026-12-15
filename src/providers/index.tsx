@@ -1,32 +1,31 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 import CookieConsent from "@/components/cookie-consent";
 import { Toaster } from "@/components/ui/toaster";
+import type { ArenaThemeMode } from "@/lib/arena-theme";
 import QueryClientProvider from "@/providers/query-client.provider";
-import { ThemeProvider } from "@/providers/theme.provider";
 import AnalyticsProvider from "./analytics";
+import { ArenaThemeProvider } from "./arena-theme";
 
 type ProviderProps = {
   children: ReactNode;
+  themeMode: ArenaThemeMode;
 };
 
-export function Providers({ children }: ProviderProps) {
+export function Providers({ children, themeMode }: ProviderProps) {
   return (
-    <QueryClientProvider>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="dark"
-        forcedTheme="dark"
-        enableSystem={false}
-        disableTransitionOnChange
-      >
-        <AnalyticsProvider>
-          {children}
-          <CookieConsent />
-        </AnalyticsProvider>
-        <Toaster />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider>
+        <ArenaThemeProvider mode={themeMode}>
+          <AnalyticsProvider>
+            {children}
+            <CookieConsent />
+          </AnalyticsProvider>
+          <Toaster />
+        </ArenaThemeProvider>
+      </QueryClientProvider>
+    </MotionConfig>
   );
 }

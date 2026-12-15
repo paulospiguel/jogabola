@@ -161,7 +161,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           )}
 
           <Button
-            className="press w-full rounded-xl bg-arena-primary font-bold text-[#0B0F14] hover:bg-arena-primary/90"
+            className="press w-full rounded-xl bg-arena-primary font-bold text-arena-on-primary hover:bg-arena-primary/90"
             disabled={isPending}
             onClick={submit}
             type="button"

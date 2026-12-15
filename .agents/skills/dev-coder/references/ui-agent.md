@@ -5,14 +5,16 @@ trigger: supporting_reference
 # UI Agent - JogaBola MVP Arena
 
 Use this reference when implementing or reviewing UI in the JogaBola MVP. The
-current source of truth is the Arena v2 layout: dark operational app, green
+current source of truth is the Arena v2 layout: theme-aware operational app, green
 primary accent, dense mobile-first screens, desktop sidebar, mobile bottom nav.
+
+For the usability pilot, follow the pilot section of .agents/context/DESIGN.md over legacy dimensions and colors below. Verify both themes, 200% zoom and touch targets.
 
 ## Design Direction
 
 - Tone: focused sports operations, not marketing page.
 - Density: compact and scannable; avoid oversized hero sections inside app.
-- Surfaces: dark panels with restrained borders.
+- Surfaces: semantic Arena panels with restrained borders.
 - Accent: lime green for primary actions and active states.
 - Secondary accents: blue/info, yellow/warning, red/danger, green/success.
 - Motion: subtle, short, and useful.
@@ -105,7 +107,7 @@ Inline style is acceptable only for runtime-calculated values:
 - Row: `flex items-center gap-3 px-3.5 py-3`
 - Primary action: `jb-action jb-action-primary` or
   `bg-arena-primary text-arena-bg`
-- Secondary action: border + transparent/dark surface.
+- Secondary action: border + theme-aware surface.
 
 ## Components
 
@@ -129,7 +131,7 @@ primitives.
 - Icon-only buttons need `aria-label`.
 - Use semantic buttons/links, not clickable `div`.
 - Maintain focus visibility.
-- Text contrast should work on dark surfaces.
+- Text contrast should work in both themes.
 - Form labels must use `htmlFor`.
 
 ## Visual QA Checklist

@@ -1,8 +1,10 @@
 "use client";
 
-import { Users } from "lucide-react";
+import { ChevronDown, Users } from "lucide-react";
 import type { useTranslations } from "next-intl";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useArenaTheme } from "@/providers/arena-theme";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import {
@@ -47,26 +49,10 @@ export function CreateEventStepDetails({
   onFeeBlur,
   t,
 }: CreateEventStepDetailsProps) {
-  return (
-    <div className="flex flex-col gap-4">
-      <ScheduleTypeFields form={form} set={set} t={t} />
-
-      <div>
-        <Label
-          className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
-          htmlFor="event-location"
-        >
-          {t("labels.location")}
-        </Label>
-        <Input
-          id="event-location"
-          onChange={e => set("location", e.target.value)}
-          placeholder={t("placeholders.location")}
-          value={form.location}
-          className="h-11 rounded-xl border-arena-border bg-[#0B0F14]/50 text-sm text-arena-text font-semibold focus-visible:ring-arena-primary/45"
-        />
-      </div>
-
+  const { enabled } = useArenaTheme();
+  const [showOptional, setShowOptional] = useState(false);
+  const optionalFields = (
+    <>
       <div>
         <Label
           className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
@@ -81,7 +67,7 @@ export function CreateEventStepDetails({
         >
           <SelectTrigger
             id="event-max-players"
-            className="h-11 w-full rounded-xl border-arena-border bg-[#0B0F14]/50 text-sm text-arena-text font-semibold"
+            className="h-11 w-full rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold"
           >
             <SelectValue />
           </SelectTrigger>
@@ -109,11 +95,11 @@ export function CreateEventStepDetails({
           onBlur={onFeeBlur}
           placeholder={t("placeholders.fee")}
           value={inputFee}
-          className="h-11 rounded-xl border-arena-border bg-[#0B0F14]/50 text-sm text-arena-text font-semibold focus-visible:ring-arena-primary/45"
+          className="h-11 rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold focus-visible:ring-arena-primary/45"
         />
       </div>
 
-      <div className="flex items-center justify-between rounded-xl border border-arena-border bg-[#0B0F14]/30 p-4 transition-all mt-1">
+      <div className="flex items-center justify-between rounded-xl border border-arena-border bg-arena-bg/30 p-4 transition-all mt-1">
         <div className="flex items-start gap-3 min-w-0 flex-1">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-arena-border bg-arena-surface text-arena-text-sec">
             <Users size={15} />
@@ -132,19 +118,68 @@ export function CreateEventStepDetails({
           type="button"
           onClick={() => set("rosterOnly", !form.rosterOnly)}
           className={cn(
-            "w-9 h-5 rounded-full p-0.5 transition-colors duration-200 shrink-0",
+            "w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0",
             form.rosterOnly ? "bg-arena-primary" : "bg-arena-border",
           )}
           aria-label={t("access.togglePrivate")}
+          aria-pressed={form.rosterOnly}
         >
-          <div
+          <span
             className={cn(
-              "w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200",
-              form.rosterOnly ? "translate-x-4" : "translate-x-0",
+              "block size-5 rounded-full bg-white shadow-sm transition-transform duration-200",
+              form.rosterOnly ? "translate-x-5" : "translate-x-0",
             )}
           />
         </button>
       </div>
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ScheduleTypeFields form={form} set={set} t={t} />
+
+      <div>
+        <Label
+          className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
+          htmlFor="event-location"
+        >
+          {t("labels.location")}
+        </Label>
+        <Input
+          id="event-location"
+          onChange={e => set("location", e.target.value)}
+          placeholder={t("placeholders.location")}
+          value={form.location}
+          className="h-11 rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold focus-visible:ring-arena-primary/45"
+        />
+      </div>
+
+      {enabled ? (
+        <section className="rounded-xl border border-arena-border bg-arena-surface px-3">
+          <button
+            type="button"
+            aria-expanded={showOptional}
+            onClick={() => setShowOptional(value => !value)}
+            className="press flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-semibold text-arena-text-sec"
+          >
+            {t("labels.optionalFields")}
+            <ChevronDown
+              size={17}
+              className={cn(
+                "transition-transform",
+                showOptional && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </button>
+          {showOptional && (
+            <div className="flex flex-col gap-4 pb-4">{optionalFields}</div>
+          )}
+        </section>
+      ) : (
+        <div className="flex flex-col gap-4">{optionalFields}</div>
+      )}
     </div>
   );
 }

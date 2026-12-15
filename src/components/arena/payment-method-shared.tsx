@@ -88,7 +88,7 @@ export function StatusPill({ status }: { status: PaymentMethodStatus }) {
         s.cls,
       )}
     >
-      {status === PAYMENT_STATUS.PAID && <Check size={9} strokeWidth={3} />}
+      {status === PAYMENT_STATUS.PAID && <Check size={9} strokeWidth={2} />}
       {status === PAYMENT_STATUS.PENDING && (
         <Loader2 size={9} className="animate-spin" />
       )}

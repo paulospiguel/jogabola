@@ -86,11 +86,12 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
               <button
                 key={cycle}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setBilling(cycle)}
                 className={cn(
-                  "press relative flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition-colors",
+                  "press relative flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold transition-colors",
                   active
-                    ? "text-[#0B0F14]"
+                    ? "text-arena-on-primary"
                     : "text-arena-text-sec hover:text-arena-text",
                 )}
               >
@@ -105,9 +106,9 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
                 {cycle === "annual" && (
                   <span
                     className={cn(
-                      "relative z-10 rounded-full px-2 py-0.5 text-[10px] font-extrabold",
+                      "relative z-10 rounded-full px-1.5 py-0.5 text-xs font-extrabold",
                       active
-                        ? "bg-[#0B0F14]/15 text-[#0B0F14]"
+                        ? "bg-arena-primary/15 text-arena-on-primary"
                         : "bg-arena-primary/15 text-arena-primary",
                     )}
                   >
@@ -121,7 +122,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
       </div>
 
       {/* 4 Self-Serve Progressive Tiers: Grátis · Básico · Amador · Profissional */}
-      <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         {corePlans.map((plan, index) => {
           const Icon = PLAN_ICONS[plan];
           const limits = PLAN_LIMITS[plan];
@@ -143,14 +144,14 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.4, delay: index * 0.06 }}
               className={cn(
-                "relative flex flex-col rounded-[22px] border p-6 transition-all",
+                "relative flex min-w-0 flex-col rounded-[22px] border p-4 sm:p-6 transition-all",
                 featured
-                  ? "border-arena-primary/55 bg-linear-to-b from-arena-primary/12 via-arena-surface to-arena-surface shadow-[0_0_40px_rgba(124,255,79,0.12)]"
-                  : "border-arena-border bg-arena-surface/85 hover:border-arena-primary/35",
+                  ? "border-arena-primary/50 bg-arena-surface"
+                  : "border-arena-border bg-arena-surface hover:border-arena-primary/35",
               )}
             >
               {featured && (
-                <div className="absolute -top-3.5 left-6 rounded-full border border-arena-primary/40 bg-arena-primary px-3.5 py-1 text-[10px] font-extrabold tracking-widest text-[#0B0F14] uppercase">
+                <div className="absolute -top-3.5 left-6 rounded-full border border-arena-primary/40 bg-arena-primary px-3.5 py-1 text-xs font-extrabold tracking-widest text-arena-on-primary uppercase">
                   {t("recommended")}
                 </div>
               )}
@@ -166,7 +167,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
                 >
                   <Icon className="size-5" />
                 </div>
-                <span className="rounded-full border border-arena-border bg-arena-bg/80 px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-arena-text-sec uppercase">
+                <span className="rounded-full border border-arena-border bg-arena-bg px-2.5 py-1 text-xs font-extrabold tracking-wider text-arena-text-sec uppercase">
                   {t(`plans.${plan}.badge`)}
                 </span>
               </div>
@@ -175,12 +176,12 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
                 <h3 className="font-sora text-2xl font-extrabold text-arena-text">
                   {t(`plans.${plan}.name`)}
                 </h3>
-                <p className="mt-2 min-h-[60px] text-xs leading-5 text-arena-text-sec">
+                <p className="mt-2 min-h-[60px] text-sm leading-5 text-arena-text-sec">
                   {t(`plans.${plan}.description`)}
                 </p>
               </div>
 
-              <div className="mt-5 flex items-baseline gap-1.5 border-y border-arena-border/80 py-4">
+              <div className="mt-5 flex flex-wrap items-baseline gap-1.5 border-y border-arena-border/80 py-4">
                 <span className="font-sora text-4xl leading-none font-extrabold text-arena-text tabular-nums">
                   {displayPrice}
                 </span>
@@ -206,7 +207,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
               </div>
 
               {limits.includesVirtualStaff && (
-                <div className="mt-3 flex items-center gap-2 rounded-xl border border-arena-info/30 bg-arena-info/10 px-3 py-2 text-[11px] font-bold text-arena-info">
+                <div className="mt-3 flex items-center gap-2 rounded-xl border border-arena-info/30 bg-arena-info/10 px-3 py-2 text-sm font-bold text-arena-info">
                   <Bot className="size-4 shrink-0" />
                   <span>{t(`plans.${plan}.aiSummary`)}</span>
                 </div>
@@ -216,7 +217,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
                 {features.map(feature => (
                   <li key={feature} className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-arena-primary" />
-                    <span className="text-xs leading-5 text-arena-text-sec">
+                    <span className="text-sm leading-5 text-arena-text-sec">
                       {feature}
                     </span>
                   </li>
@@ -226,10 +227,10 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
               <Button
                 asChild
                 className={cn(
-                  "press h-12 w-full rounded-full text-sm font-extrabold",
+                  "press h-auto min-h-12 w-full whitespace-normal text-center rounded-full text-sm font-extrabold",
                   featured || plan === "free"
-                    ? "bg-arena-primary text-[#0B0F14] hover:bg-arena-primary/90"
-                    : "border border-arena-border bg-arena-bg text-arena-text hover:border-arena-primary/45 hover:bg-arena-surface-el",
+                    ? "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90"
+                    : "border border-arena-border bg-arena-bg text-arena-text hover:border-arena-primary/45 hover:bg-arena-surface",
                 )}
               >
                 <Link href={ctaHref}>
@@ -248,16 +249,11 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.45 }}
-        className="relative mt-6 overflow-hidden rounded-[24px] border border-arena-highlight/45 bg-linear-to-r from-arena-highlight/12 via-arena-surface to-arena-surface p-6 md:p-8"
+        className="relative mt-6 overflow-hidden rounded-[24px] border border-arena-highlight/45 bg-arena-surface p-6 md:p-8"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 -right-12 size-64 rounded-full bg-arena-highlight/15 blur-[80px]"
-        />
-
-        <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+        <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-arena-highlight/40 bg-arena-highlight/15 px-3.5 py-1 text-[10px] font-extrabold tracking-widest text-arena-highlight uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full border border-arena-highlight/40 bg-arena-highlight/15 px-3.5 py-1 text-xs font-extrabold tracking-widest text-arena-highlight uppercase">
               <Crown className="size-3.5" />
               {t("plans.champion.badge")}
             </div>
@@ -267,7 +263,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
             <p className="mt-3 text-sm leading-6 text-arena-text-sec">
               {t("plans.champion.description")}
             </p>
-            <div className="mt-5 flex items-baseline gap-2">
+            <div className="mt-5 flex flex-wrap items-baseline gap-2">
               <span className="font-sora text-2xl font-extrabold text-arena-highlight md:text-3xl">
                 {t("plans.champion.price")}
               </span>
@@ -281,7 +277,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
             {championFeatures.map(feature => (
               <div
                 key={feature}
-                className="flex items-start gap-2.5 rounded-xl border border-arena-border bg-arena-bg/75 p-3 text-xs leading-5 text-arena-text"
+                className="flex items-start gap-2.5 rounded-xl border border-arena-border bg-arena-bg p-3 text-sm leading-5 text-arena-text"
               >
                 <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-arena-highlight" />
                 <span>{feature}</span>
@@ -292,14 +288,14 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
           <div className="flex flex-col gap-3 lg:col-span-2">
             <Button
               asChild
-              className="press h-13 w-full rounded-full bg-arena-highlight px-5 text-sm font-extrabold text-[#0B0F14] shadow-[0_0_28px_rgba(250,204,21,0.3)] hover:bg-arena-highlight/90"
+              className="press h-auto min-h-12 w-full whitespace-normal text-center rounded-full bg-arena-highlight px-5 text-sm font-extrabold text-arena-on-primary  hover:bg-arena-highlight/90"
             >
               <Link href="/contact?plan=champion">
                 {t("plans.champion.cta")}
                 <ArrowRight className="ml-1.5 size-4" />
               </Link>
             </Button>
-            <p className="text-center text-[11px] font-medium text-arena-text-muted">
+            <p className="text-center text-sm font-medium text-arena-text-muted">
               {t("plans.champion.responseHint")}
             </p>
           </div>
@@ -307,12 +303,12 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
       </motion.article>
 
       {/* Transparent Beta & Migration Guarantee */}
-      <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-arena-border bg-arena-surface/65 p-5 md:flex-row md:items-center md:px-7">
+      <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-arena-border bg-arena-surface p-5 md:flex-row md:items-center md:px-7">
         <div>
           <h4 className="font-sora text-base font-extrabold text-arena-text">
             {t("note.title")}
           </h4>
-          <p className="mt-1 text-xs leading-5 text-arena-text-sec md:text-sm">
+          <p className="mt-1 text-sm leading-5 text-arena-text-sec md:text-sm">
             {t("note.description")}
           </p>
         </div>
@@ -344,11 +340,11 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
 
 function LimitTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-arena-border bg-arena-bg/75 p-2.5 text-center">
+    <div className="rounded-xl border border-arena-border bg-arena-bg px-1 py-2.5 text-center">
       <div className="font-sora text-base font-extrabold text-arena-text tabular-nums">
         {value}
       </div>
-      <div className="mt-0.5 text-[9px] font-bold tracking-wider text-arena-text-muted uppercase">
+      <div className="mt-0.5 text-xs font-semibold wrap-anywhere text-arena-text-muted uppercase">
         {label}
       </div>
     </div>

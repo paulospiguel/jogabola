@@ -48,7 +48,7 @@ export function BottomNav() {
                   className="absolute -right-1.5 -bottom-1 text-arena-text-muted"
                 />
               </div>
-              <span className="max-w-full truncate text-[9px] font-medium text-arena-text-muted">
+              <span className="max-w-full truncate text-[10px] font-medium text-arena-text-muted">
                 {t(item.labelKey)}
               </span>
             </button>
@@ -90,7 +90,7 @@ function BottomNavLinkContent({
         className={cn(
           "flex size-8 items-center justify-center rounded-xl transition-all duration-150",
           isActive
-            ? "bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.32)]"
+            ? "bg-arena-primary text-arena-on-primary shadow-[0_0_16px_rgba(124,255,79,0.32)] arena-light:shadow-none"
             : "text-arena-text-muted",
           pending && "animate-pulse",
         )}
@@ -99,7 +99,7 @@ function BottomNavLinkContent({
       </span>
       <span
         className={cn(
-          "jb-font-esports max-w-full truncate text-[9px] tracking-wide",
+          "jb-font-esports max-w-full truncate text-[10px] tracking-wide",
           isActive
             ? "font-extrabold text-arena-primary"
             : "font-semibold text-arena-text-muted",

@@ -97,12 +97,17 @@ export function ArenaSidebar() {
                               ? t("teamSwitcher.createTeam")
                               : t(item.labelKey)
                           }
+                          aria-label={
+                            isLocked && collapsed
+                              ? t("teamSwitcher.createTeam")
+                              : undefined
+                          }
                           className={cn(
                             "h-11 rounded-[12px] px-3 transition-all duration-200",
                             isLocked
                               ? "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-arena-text-sec"
                               : isActive
-                                ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-bg group-data-[collapsible=icon]:shadow-[0_0_20px_rgba(124,255,79,0.32)] group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-bg"
+                                ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-on-primary group-data-[collapsible=icon]:shadow-[0_0_20px_rgba(124,255,79,0.32)] arena-light:shadow-none group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-on-primary"
                                 : "text-arena-text-sec hover:bg-arena-surface/80 hover:text-arena-text",
                             "group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!",
                           )}
@@ -121,6 +126,7 @@ export function ArenaSidebar() {
                           ) : (
                             <Link
                               href={item.href}
+                              aria-label={t(item.labelKey)}
                               className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
                             >
                               <SidebarNavLinkContent

@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import Link from "next/link";
 
 type TranslationFn = (key: string) => string;
 
@@ -31,7 +32,7 @@ export function AiProTab({ t }: AiProTabProps) {
             <h3 className="font-sora text-[17px] font-black text-arena-text">
               {t("iapro.title")}
             </h3>
-            <span className="rounded-full bg-arena-primary px-2 py-0.5 text-[8px] font-black text-arena-bg tracking-widest uppercase">
+            <span className="rounded-full bg-arena-primary px-2 py-0.5 text-[10px] font-black text-arena-bg tracking-widest uppercase">
               {t("iapro.premium")}
             </span>
           </div>
@@ -51,13 +52,13 @@ export function AiProTab({ t }: AiProTabProps) {
         <AiProFeature>{t("iapro.feature3")}</AiProFeature>
       </div>
 
-      <button
-        type="button"
-        className="press mt-8 flex h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-xs font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/95"
+      <Link
+        href="/pricing"
+        className="press mt-8 flex h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-xs font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/95 no-underline"
       >
         <Sparkles className="size-4" />
         {t("iapro.cta")}
-      </button>
+      </Link>
     </div>
   );
 }

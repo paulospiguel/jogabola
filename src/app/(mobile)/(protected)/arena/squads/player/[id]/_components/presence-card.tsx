@@ -13,15 +13,15 @@ interface HistoryItem {
 const FORM_STYLE: Record<string, { cls: string; icon: React.ReactNode }> = {
   [ATTENDANCE_STATUS.CONFIRMED]: {
     cls: "border-arena-success/40 bg-arena-success/15 text-arena-success",
-    icon: <Check size={12} strokeWidth={3} />,
+    icon: <Check size={12} strokeWidth={2} />,
   },
   [ATTENDANCE_STATUS.RESERVE]: {
     cls: "border-arena-warning/40 bg-arena-warning/15 text-arena-warning",
-    icon: <Clock size={12} strokeWidth={3} />,
+    icon: <Clock size={12} strokeWidth={2} />,
   },
   [ATTENDANCE_STATUS.REJECTED]: {
     cls: "border-arena-danger/40 bg-arena-danger/15 text-arena-danger",
-    icon: <X size={12} strokeWidth={3} />,
+    icon: <X size={12} strokeWidth={2} />,
   },
 };
 

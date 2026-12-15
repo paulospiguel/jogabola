@@ -24,7 +24,8 @@ export function PublicProfileForm({ initial, savedHandle }: Props) {
   const router = useRouter();
   const id = useId();
   const [values, setValues] = useState(initial);
-  const [handle, setHandle] = useState(savedHandle);
+  const [savedHandleValue, setSavedHandleValue] = useState(savedHandle);
+  const [savedEnabled, setSavedEnabled] = useState(initial.isPublic);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -40,10 +41,12 @@ export function PublicProfileForm({ initial, savedHandle }: Props) {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
+    setSaved(false);
     startTransition(async () => {
       const result = await savePublicProfile(values);
       if (result.success) {
-        setHandle(result.data.handle);
+        setSavedHandleValue(result.data.handle);
+        setSavedEnabled(values.isPublic);
         setSaved(true);
         router.refresh();
         return;
@@ -96,11 +99,14 @@ export function PublicProfileForm({ initial, savedHandle }: Props) {
           </div>
         ))}
 
-        <label className="flex flex-col gap-1.5">
-          <span className="jb-kicker">{t("settings.handle")}</span>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-handle`} className="jb-kicker mb-0!">
+            {t("settings.handle")}
+          </label>
           <span className="flex items-center gap-2">
             <span className="text-[14px] text-arena-text-muted">/j/</span>
             <input
+              id={`${id}-handle`}
               className={inputClass}
               value={values.handle}
               onChange={e => set("handle", e.target.value.toLowerCase())}
@@ -113,21 +119,27 @@ export function PublicProfileForm({ initial, savedHandle }: Props) {
           <span className="text-[12px] text-arena-text-muted">
             {t("settings.handleHint")}
           </span>
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="jb-kicker">{t("settings.city")}</span>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-city`} className="jb-kicker mb-0!">
+            {t("settings.city")}
+          </label>
           <input
+            id={`${id}-city`}
             className={inputClass}
             value={values.city}
             onChange={e => set("city", e.target.value)}
             maxLength={60}
           />
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="jb-kicker">{t("settings.instagram")}</span>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-instagram`} className="jb-kicker mb-0!">
+            {t("settings.instagram")}
+          </label>
           <input
+            id={`${id}-instagram`}
             className={inputClass}
             value={values.instagram}
             onChange={e => set("instagram", e.target.value)}
@@ -136,7 +148,7 @@ export function PublicProfileForm({ initial, savedHandle }: Props) {
             spellCheck={false}
             maxLength={100}
           />
-        </label>
+        </div>
 
         {error ? (
           <p role="alert" className="text-[13px] text-arena-danger">
@@ -152,9 +164,9 @@ export function PublicProfileForm({ initial, savedHandle }: Props) {
           >
             {isPending ? t("settings.saving") : t("settings.save")}
           </button>
-          {handle ? (
+          {savedEnabled && savedHandleValue ? (
             <Link
-              href={`/j/${handle}`}
+              href={`/j/${savedHandleValue}`}
               className="press flex h-11 items-center gap-2 rounded-xl border border-arena-border px-4 font-bold text-[13px] text-arena-text"
             >
               <ExternalLink aria-hidden="true" className="size-4" />

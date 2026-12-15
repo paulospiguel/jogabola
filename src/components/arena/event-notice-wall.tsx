@@ -2,7 +2,7 @@
 
 import { formatDistanceToNow } from "date-fns";
 import { enUS, es, fr, pt } from "date-fns/locale";
-import { Megaphone, Send, Trash2 } from "lucide-react";
+import { Loader2, Megaphone, Send, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -11,6 +11,17 @@ import {
   getEventNotices,
 } from "@/actions/notices.actions";
 import { JbAvatar } from "@/components/arena/avatar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -44,17 +55,28 @@ export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
   const locale = useLocale() as keyof typeof LOCALE_MAP;
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [showInput, setShowInput] = useState(false);
 
   const loadNotices = useCallback(async () => {
     setLoading(true);
-    const res = await getEventNotices(eventId);
-    if (res.success) {
-      setNotices(res.data as unknown as Notice[]);
+    setLoadError(false);
+    try {
+      const res = await getEventNotices(eventId);
+      if (res.success) {
+        setNotices(res.data as unknown as Notice[]);
+      } else {
+        setLoadError(true);
+      }
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [eventId]);
 
   useEffect(() => {
@@ -64,139 +86,234 @@ export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
   async function handleSend() {
     if (!message.trim()) return;
     setSending(true);
-    const res = await createEventNotice({
-      matchSessionId: eventId,
-      message: message.trim(),
-      type: "info",
-    });
-    if (res.success) {
-      setMessage("");
-      setShowInput(false);
-      loadNotices();
+    setActionError(null);
+    try {
+      const res = await createEventNotice({
+        matchSessionId: eventId,
+        message: message.trim(),
+        type: "info",
+      });
+      if (res.success) {
+        setMessage("");
+        setShowInput(false);
+        await loadNotices();
+      } else {
+        setActionError(res.error || tCommon("error"));
+      }
+    } catch {
+      setActionError(tCommon("error"));
+    } finally {
+      setSending(false);
     }
-    setSending(false);
   }
 
   async function handleDelete(id: number) {
-    if (!confirm(`${t("delete")}?`)) return;
-    const res = await deleteEventNotice(id);
-    if (res.success) {
-      loadNotices();
+    setDeletingId(id);
+    setActionError(null);
+    try {
+      const res = await deleteEventNotice(id);
+      if (res.success) {
+        await loadNotices();
+      } else {
+        setActionError(res.error || tCommon("error"));
+      }
+    } catch {
+      setActionError(tCommon("error"));
+    } finally {
+      setDeletingId(null);
     }
   }
 
-  if (loading && notices.length === 0) return null;
-
   return (
-    <div className="flex flex-col gap-4 mb-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Megaphone size={18} className="text-arena-primary" />
-          <h3 className="text-sm font-bold uppercase tracking-wider text-arena-text">
+    <section className="mb-6 flex flex-col gap-3 rounded-[14px] border border-arena-border/80 bg-arena-surface/40 p-3.5 sm:p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Megaphone
+            aria-hidden="true"
+            size={16}
+            className="shrink-0 text-arena-primary"
+          />
+          <h3 className="truncate text-xs font-bold uppercase tracking-wider text-arena-text">
             {t("title")}
           </h3>
         </div>
         {isManager && !showInput && (
           <Button
+            type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setShowInput(true)}
-            className="h-8 text-xs font-bold text-arena-primary hover:bg-arena-primary/10"
+            onClick={() => {
+              setActionError(null);
+              setShowInput(true);
+            }}
+            className="press h-8 shrink-0 rounded-lg px-2.5 text-xs font-bold text-arena-primary hover:bg-arena-primary/10 hover:text-arena-primary"
           >
             + {t("send")}
           </Button>
         )}
       </div>
 
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-arena-danger/35 bg-arena-danger/10 px-3 py-2 text-xs font-semibold text-arena-danger"
+        >
+          {actionError}
+        </div>
+      )}
+
       {showInput && (
-        <div className="flex flex-col gap-2 rounded-xl border border-arena-primary/30 bg-arena-primary/5 p-3 animate-in fade-in slide-in-from-top-2">
+        <div className="flex flex-col gap-2.5 rounded-xl border border-arena-primary/35 bg-arena-primary/5 p-3">
           <Textarea
             value={message}
             onChange={e => setMessage(e.target.value)}
             placeholder={t("placeholder")}
-            className="min-h-[80px] bg-arena-bg border-arena-border text-sm"
+            disabled={sending}
+            className="min-h-[80px] border-arena-border bg-arena-bg text-sm text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary"
           />
           <div className="flex justify-end gap-2">
             <Button
+              type="button"
               variant="ghost"
               size="sm"
-              onClick={() => setShowInput(false)}
-              className="text-xs"
+              disabled={sending}
+              onClick={() => {
+                setShowInput(false);
+                setActionError(null);
+              }}
+              className="h-9 text-xs text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
             >
               {tCommon("cancel")}
             </Button>
             <Button
+              type="button"
               size="sm"
               disabled={sending || !message.trim()}
               onClick={handleSend}
-              className="bg-arena-primary text-arena-bg font-bold text-xs"
+              className="press h-9 bg-arena-primary text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
             >
-              {sending ? "..." : t("send")}
-              <Send size={14} className="ml-1.5" />
+              {sending ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <>
+                  {t("send")}
+                  <Send size={13} className="ml-1.5" />
+                </>
+              )}
             </Button>
           </div>
         </div>
       )}
 
-      <div className="flex flex-col gap-3">
-        {notices.length === 0 && !showInput && (
-          <p className="text-center py-4 text-xs text-arena-text-muted border border-dashed border-arena-border rounded-xl">
-            {t("empty")}
-          </p>
-        )}
-        {notices.map(notice => (
-          <div
-            key={notice.id}
-            className={cn(
-              "group relative flex flex-col gap-2 rounded-xl border-l-4 p-4 transition-all",
-              "bg-arena-surface border-arena-border",
-              notice.type === "urgent" &&
-                "border-l-arena-danger bg-arena-danger/5",
-              notice.type === "field_change" &&
-                "border-l-arena-warning bg-arena-warning/5",
-              notice.type === "info" && "border-l-arena-info bg-arena-info/5",
-            )}
+      {loading && notices.length === 0 ? (
+        <div className="h-14 animate-pulse rounded-xl border border-arena-border/60 bg-arena-surface/70" />
+      ) : loadError ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-arena-danger/35 bg-arena-danger/10 px-3.5 py-2.5 text-xs text-arena-danger"
+        >
+          <span className="font-semibold">{tCommon("loadError")}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => void loadNotices()}
+            className="h-8 px-2.5 text-xs font-bold text-arena-danger hover:bg-arena-danger/15 hover:text-arena-danger"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <p className="text-[13px] leading-relaxed text-arena-text whitespace-pre-wrap">
+            {tCommon("retry")}
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2.5">
+          {notices.length === 0 && !showInput && (
+            <p className="rounded-xl border border-dashed border-arena-border py-4 text-center text-xs text-arena-text-muted">
+              {t("empty")}
+            </p>
+          )}
+          {notices.map(notice => (
+            <div
+              key={notice.id}
+              className={cn(
+                "group relative flex flex-col gap-2 rounded-xl border p-3.5 transition-colors",
+                "border-arena-border bg-arena-surface",
+                notice.type === "urgent" &&
+                  "border-arena-danger/35 bg-arena-danger/10",
+                notice.type === "field_change" &&
+                  "border-arena-warning/35 bg-arena-warning/10",
+                notice.type === "info" &&
+                  "border-arena-info/35 bg-arena-info/10",
+              )}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-arena-text">
                   {notice.message}
                 </p>
+                {isManager && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <button
+                        type="button"
+                        disabled={deletingId === notice.id}
+                        aria-label={t("delete")}
+                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-arena-text-muted opacity-100 transition-all hover:bg-arena-danger/15 hover:text-arena-danger focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                      >
+                        {deletingId === notice.id ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                          <Trash2 size={14} />
+                        )}
+                      </button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle className="text-arena-text">
+                          {t("delete")}
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="line-clamp-3 text-arena-text-sec">
+                          {notice.message}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter className="flex-row gap-3">
+                        <AlertDialogCancel className="mt-0 flex-1 border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el">
+                          {tCommon("cancel")}
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => void handleDelete(notice.id)}
+                          className="flex-1 bg-arena-danger text-white hover:bg-arena-danger/90"
+                        >
+                          {t("delete")}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
               </div>
-              {isManager && (
-                <button
-                  onClick={() => handleDelete(notice.id)}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-arena-text-muted hover:text-arena-danger"
-                >
-                  <Trash2 size={14} />
-                </button>
-              )}
-            </div>
 
-            <div className="flex items-center justify-between mt-1">
-              <div className="flex items-center gap-2">
-                <JbAvatar
-                  id={notice.author?.name || "A"}
-                  name={notice.author?.name || t("unknownAuthor")}
-                  image={notice.author?.image}
-                  size={20}
-                />
-                <span className="text-[11px] font-medium text-arena-text-sec">
-                  {notice.author?.name}
-                </span>
+              <div className="mt-0.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <JbAvatar
+                    id={notice.author?.name || "A"}
+                    name={notice.author?.name || t("unknownAuthor")}
+                    image={notice.author?.image}
+                    size={20}
+                  />
+                  <span className="truncate text-[11px] font-medium text-arena-text-sec">
+                    {notice.author?.name || t("unknownAuthor")}
+                  </span>
+                </div>
+                {notice.createdAt && (
+                  <span className="shrink-0 text-[10px] text-arena-text-muted">
+                    {formatDistanceToNow(new Date(notice.createdAt), {
+                      addSuffix: true,
+                      locale: LOCALE_MAP[locale] || pt,
+                    })}
+                  </span>
+                )}
               </div>
-              {notice.createdAt && (
-                <span className="text-[10px] text-arena-text-muted">
-                  {formatDistanceToNow(new Date(notice.createdAt), {
-                    addSuffix: true,
-                    locale: LOCALE_MAP[locale] || pt,
-                  })}
-                </span>
-              )}
             </div>
-          </div>
-        ))}
-      </div>
-    </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

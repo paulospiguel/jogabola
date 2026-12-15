@@ -6,12 +6,33 @@ import { db } from "@/db/client";
 import { matchSessions, user as userTable } from "@/db/schema";
 import { eventNotices } from "@/db/schema/notices";
 import { getAuthUser } from "@/lib/action-helpers";
-import { can, isTeamArchived } from "@/lib/team-authz";
+import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
+import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
 
-// eslint-disable-next-line server-auth-actions
-// eslint-disable-next-line react-doctor/server-auth-actions
 export async function getEventNotices(matchSessionId: number) {
   try {
+    const event = await db.query.matchSessions.findFirst({
+      where: eq(matchSessions.id, matchSessionId),
+      columns: { teamId: true, rosterOnly: true },
+    });
+
+    if (!event) {
+      return { success: false as const, error: "EVENT_NOT_FOUND" };
+    }
+
+    if (event.rosterOnly) {
+      const user = await getAuthUser();
+      if (!user) {
+        return { success: false as const, error: "EVENT_NOT_FOUND" };
+      }
+      const hasAccess =
+        (await canViewTeam(user.id, event.teamId)) ||
+        (await userBelongsToTeamRoster(event.teamId, user.id));
+      if (!hasAccess) {
+        return { success: false as const, error: "EVENT_NOT_FOUND" };
+      }
+    }
+
     const rows = await db
       .select({
         id: eventNotices.id,

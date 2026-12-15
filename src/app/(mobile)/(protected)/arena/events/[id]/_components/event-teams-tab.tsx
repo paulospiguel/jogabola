@@ -217,7 +217,7 @@ export function EventTeamsTab({
                   <span className="font-bold text-sm text-arena-text truncate block">
                     {player.name}
                   </span>
-                  <span className="text-[9px] uppercase tracking-wider font-extrabold text-arena-text-muted mt-0.5 block truncate">
+                  <span className="text-[10px] uppercase tracking-wider font-extrabold text-arena-text-muted mt-0.5 block truncate">
                     {player.pos}
                   </span>
                 </div>
@@ -247,12 +247,12 @@ export function EventTeamsTab({
                     <span className="font-bold text-sm text-arena-text truncate">
                       {guest.name}
                     </span>
-                    <span className="text-[8px] font-extrabold uppercase px-1.5 py-0.25 bg-arena-primary/15 text-arena-primary rounded border border-arena-primary/20 leading-none shrink-0">
+                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.25 bg-arena-primary/15 text-arena-primary rounded border border-arena-primary/20 leading-none shrink-0">
                       {t("interactive.guest")}
                     </span>
                   </div>
                   <span
-                    className="text-[9px] uppercase tracking-wider font-extrabold mt-0.5 block font-bold"
+                    className="text-[10px] uppercase tracking-wider font-extrabold mt-0.5 block font-bold"
                     style={{ color: guest.levelColor }}
                   >
                     {guest.levelLabel}
@@ -314,7 +314,7 @@ export function EventTeamsTab({
               <span className="font-extrabold text-sm text-arena-text truncate block">
                 {t("interactive.aiBalancerBeta")}
               </span>
-              <span className="text-[8px] uppercase tracking-wider font-extrabold px-1.5 py-0.25 bg-arena-primary/20 text-arena-primary rounded border border-arena-primary/30 leading-none shrink-0">
+              <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.25 bg-arena-primary/20 text-arena-primary rounded border border-arena-primary/30 leading-none shrink-0">
                 BETA
               </span>
             </div>
@@ -327,7 +327,7 @@ export function EventTeamsTab({
         <Button
           onClick={handleBalance}
           disabled={balancing || roster.length === 0}
-          className="w-full bg-arena-primary text-[#0B0F14] hover:bg-arena-primary/95 font-bold h-auto py-3 rounded-xl text-sm transition-all gap-1.5 shadow-[0_0_24px_rgba(124,255,79,0.22)] disabled:opacity-60 whitespace-normal text-center"
+          className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95 font-bold h-auto py-3 rounded-xl text-sm transition-all gap-1.5 shadow-[0_0_24px_rgba(124,255,79,0.22)] arena-light:shadow-none disabled:opacity-60 whitespace-normal text-center"
         >
           <Sparkles
             className={cn(

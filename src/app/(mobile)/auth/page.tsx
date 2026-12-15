@@ -1,16 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Fingerprint, Loader2, X } from "lucide-react";
+import { ArrowLeft, Fingerprint, Loader2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { requestAuthSignInOTP } from "@/actions/auth-otp.actions";
-import { DotGrid } from "@/components/arena/dot-grid";
+
 import { GoogleIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { APP } from "@/constants/app";
@@ -41,17 +41,34 @@ function defaultNameFromEmail(email: string, fallback: string) {
 
 function getAuthOtpErrorMessage(
   t: ReturnType<typeof useTranslations>,
-  result: { error?: string; errorCode?: string },
+  translation: ReturnType<typeof useTranslations>,
+  result: { error?: string; errorCode?: string; retryAfterSeconds?: number },
   fallback: string,
 ) {
   if (result.errorCode && EMAIL_ERROR_CODES.has(result.errorCode)) {
-    return t(`messages.email.${result.errorCode}`);
+    return t("messages.email.EMAIL_SEND_FAILED");
+  }
+
+  if (result.errorCode === "OTP_COOLDOWN" && result.retryAfterSeconds) {
+    return translation("athleteRsvp.resendIn", {
+      seconds: result.retryAfterSeconds,
+    });
+  }
+
+  if (result.errorCode === "OTP_LOCKED") {
+    return translation("athleteRsvp.errors.otpLocked");
+  }
+
+  if (result.errorCode === "RATE_LIMITED") {
+    return result.retryAfterSeconds
+      ? t("messages.rateLimited", { seconds: result.retryAfterSeconds })
+      : t("messages.rateLimitedGeneric");
   }
 
   return result.error || fallback;
 }
 
-export default function LoginPage() {
+function LoginPageContent() {
   const t = useTranslations("authPage");
   const translation = useTranslations();
 
@@ -69,6 +86,7 @@ export default function LoginPage() {
 
   const [step, setStep] = useState<AuthStep>("email");
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
   const [socialLoading, setSocialLoading] = useState<
     "google" | "passkey" | null
   >(null);
@@ -77,25 +95,31 @@ export default function LoginPage() {
   );
 
   const emailSchema = z.object({
-    email: z.string().email(t("validation.invalidEmail")),
+    email: z.string().trim().email(t("validation.invalidEmail")),
   });
   const codeSchema = z.object({
     code: z
       .string()
       .min(6, t("validation.incompleteCode"))
-      .max(8)
+      .max(6, t("validation.incompleteCode"))
       .regex(/^\d+$/, t("validation.numbersOnly")),
   });
 
   type EmailInput = z.infer<typeof emailSchema>;
   type CodeInput = z.infer<typeof codeSchema>;
 
-  const codeInputRef = useRef<HTMLInputElement | null>(null);
-
   useEffect(() => {
     if (!data?.user?.id) return;
     router.push(callbackURL);
   }, [callbackURL, data?.user?.id, router]);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => {
+      setCooldown(prev => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   const conditionalPasskeyArmed = useRef(false);
 
@@ -103,29 +127,29 @@ export default function LoginPage() {
   useEffect(() => {
     if (conditionalPasskeyArmed.current) return;
     if (typeof window === "undefined") return;
-    const canConditionalUI =
-      window.PublicKeyCredential?.isConditionalMediationAvailable;
-    if (!canConditionalUI) return;
+    if (!window.PublicKeyCredential?.isConditionalMediationAvailable) return;
 
     conditionalPasskeyArmed.current = true;
 
-    canConditionalUI().then(async available => {
-      if (!available) return;
-      try {
-        const result = await signIn.passkey({ autoFill: true });
-        if (result?.data) {
-          trackAuthStarted("passkey");
-          if (analyticsAllowed) {
-            logEvent("login_completed", undefined, { method: "passkey" });
+    window.PublicKeyCredential.isConditionalMediationAvailable()
+      .catch(() => false)
+      .then(async available => {
+        if (!available) return;
+        try {
+          const result = await signIn.passkey({ autoFill: true });
+          if (result?.data) {
+            trackAuthStarted("passkey");
+            if (analyticsAllowed) {
+              logEvent("login_completed", undefined, { method: "passkey" });
+            }
+            window.location.href = callbackURL;
           }
-          window.location.href = callbackURL;
+        } catch {
+          // Conditional requests are routinely cancelled (user types,
+          // navigates, or no matching credential exists). Silent by design —
+          // this is a passive listener, not a user-initiated action.
         }
-      } catch {
-        // Conditional requests are routinely cancelled (user types,
-        // navigates, or no matching credential exists). Silent by design —
-        // this is a passive listener, not a user-initiated action.
-      }
-    });
+      });
   }, []);
 
   const emailForm = useForm<EmailInput>({
@@ -147,6 +171,7 @@ export default function LoginPage() {
   }
 
   async function requestCode(values: EmailInput) {
+    if (socialLoading || loading) return;
     trackAuthStarted("email_otp");
     setLoading(true);
     try {
@@ -154,9 +179,13 @@ export default function LoginPage() {
       const result = await requestAuthSignInOTP(email);
 
       if (!result.success) {
+        if (result.errorCode === "OTP_COOLDOWN" && result.retryAfterSeconds) {
+          setCooldown(result.retryAfterSeconds);
+        }
         throw new Error(
           getAuthOtpErrorMessage(
             t,
+            translation,
             result,
             t("messages.loginErrorDescription"),
           ),
@@ -164,19 +193,27 @@ export default function LoginPage() {
       }
 
       setCollectedEmail(email);
+      setCooldown(60);
       codeForm.reset({ code: "" });
       setStep("code");
-      setTimeout(() => codeInputRef.current?.focus(), 100);
-      toast.success(
-        t("messages.codeSentTitle"),
-        t("messages.codeSentDescription", { email }),
-      );
+      requestAnimationFrame(() => codeForm.setFocus("code"));
+      if (step === "code")
+        toast.success(
+          t("messages.codeSentTitle"),
+          t("messages.codeSentDescription", { email }),
+        );
     } catch (err: unknown) {
       const message =
         err instanceof Error
           ? err.message
           : t("messages.loginErrorDescription");
-      toast.error(t("messages.loginErrorTitle"), message);
+      if (step === "email")
+        emailForm.setError(
+          "email",
+          { type: "server", message },
+          { shouldFocus: true },
+        );
+      else toast.error(t("messages.loginErrorTitle"), message);
     } finally {
       setLoading(false);
     }
@@ -216,7 +253,11 @@ export default function LoginPage() {
         err instanceof Error
           ? err.message
           : t("messages.invalidCodeDescription");
-      toast.error(t("messages.invalidCodeTitle"), message);
+      codeForm.setError(
+        "code",
+        { type: "server", message },
+        { shouldFocus: true },
+      );
       setLoading(false);
     }
   }
@@ -260,258 +301,235 @@ export default function LoginPage() {
     }
   }
 
+  const busy = loading || socialLoading !== null;
+  const inputStyle =
+    "mt-1.5 h-12 w-full rounded-xl border border-[#758b80] bg-white px-3.5 text-base text-[#102e22] placeholder:text-[#596e64] focus:border-[#087a48] focus:ring-2 focus:ring-[#087a48]/20 aria-invalid:border-[#ab2534]";
+  const primaryStyle =
+    "press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#087a48] px-4 py-2 text-base font-bold text-white transition-colors hover:bg-[#09663e] disabled:opacity-70";
+  const textAction =
+    "press flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-[#09663e] hover:underline disabled:text-[#496456]";
+  const errorStyle = "mt-1.5 text-sm font-medium text-[#ab2534]";
+  const emailError = emailForm.formState.errors.email;
+  const codeError = codeForm.formState.errors.code;
+  const titleStyle =
+    "font-sora text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]";
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-arena-bg font-body selection:bg-arena-primary/30 selection:text-arena-primary">
-      {/* Interactive Background */}
-      <div className="absolute inset-0 pointer-events-none opacity-40">
-        <DotGrid
-          baseColor="#263244"
-          activeColor="#7CFF4F"
-          proximity={180}
-          dotSize={2}
-          gap={32}
+    <main className="grid min-h-dvh bg-[#f5f8f5] font-[family-name:var(--font-inter)] text-[#102e22] lg:grid-cols-[minmax(0,0.9fr)_minmax(32rem,1fr)] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#087a48]">
+      <aside
+        className="relative hidden bg-[#0b1814] lg:block"
+        aria-hidden="true"
+      >
+        <Image
+          src="/images/website/jb-hero-capitao-homem-4x5.webp"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 48vw, 0px"
+          className="object-cover object-[60%_center]"
         />
-      </div>
-
-      {/* Radial Overlays for depth */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute top-[-10%] left-[-10%] h-[50%] w-[50%] rounded-full bg-arena-primary/5 blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] h-[50%] w-[50%] rounded-full bg-arena-info/5 blur-[120px]" />
-      </div>
-
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        <motion.div
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8 flex flex-col items-center text-center"
-          initial={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.4 }}
-        >
-          <Logo
-            href="/"
-            isBeta
-            className="mb-2 text-arena-primary"
-            size="medium"
-          />
-          <p className="text-sm font-medium tracking-wide text-arena-text-sec/80">
-            {translation(APP.COMPANY.SLOGAN)}
-          </p>
-        </motion.div>
-
-        <motion.div
-          animate={{ opacity: 1, scale: 1 }}
-          className="relative w-full max-w-[440px] overflow-hidden rounded-[24px] border border-arena-border bg-arena-surface/80 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.6)] backdrop-blur-xl"
-          initial={{ opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-        >
-          <Link
-            aria-label={t("back")}
-            className="absolute top-5 right-5 z-20 flex h-9 w-9 items-center justify-center rounded-xl bg-arena-bg-sec/50 text-arena-text-sec transition-all hover:bg-arena-bg-sec hover:text-arena-text border border-arena-border"
-            href="/"
-          >
-            <X className="h-4.5 w-4.5" />
-          </Link>
-
-          <div className="px-8 pt-10 pb-12">
-            <AnimatePresence mode="wait">
-              {step === "email" ? (
-                <motion.div
-                  animate={{ opacity: 1, x: 0 }}
-                  className="space-y-6"
-                  exit={{ opacity: 0, x: -20 }}
-                  initial={{ opacity: 0, x: 20 }}
-                  key="email-step"
-                  transition={{ duration: 0.2 }}
+        <div className="absolute inset-0 bg-linear-to-t from-[#051810] via-[#051810]/25 to-transparent" />
+        <p className="absolute inset-x-[9%] bottom-[10%] max-w-lg font-sora text-4xl font-extrabold leading-tight tracking-tight text-white xl:text-5xl">
+          {translation("homeHero.headlineLead")}{" "}
+          <span className="block text-[#a3ff82]">
+            {translation("homeHero.headlineHighlight")}
+          </span>
+        </p>
+      </aside>
+      <div className="flex min-w-0 flex-col items-center justify-center px-4 py-4 sm:px-8 sm:py-8">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-3 flex items-center justify-between sm:mb-5">
+            <Link href="/" className={textAction}>
+              <ArrowLeft size={18} aria-hidden />
+              {t("back")}
+            </Link>
+            <Logo href="/" size="small" className="h-14 w-24" />
+          </div>
+          <div className="rounded-3xl border border-[#dce7df] bg-white px-4 py-5 shadow-[0_12px_42px_rgba(16,46,34,0.06)] sm:p-8">
+            {step === "email" ? (
+              <div
+                key="email"
+                className="space-y-4 motion-safe:animate-in motion-safe:fade-in"
+              >
+                <div>
+                  <h1 className={titleStyle}>
+                    {isRegisterMode ? t("registerTitle") : t("title")}
+                  </h1>
+                  <p className="mt-2 text-base leading-6 text-[#496456]">
+                    {isRegisterMode
+                      ? t("registerSubtitle")
+                      : t("loginSubtitle")}
+                  </p>
+                </div>
+                <form
+                  className="space-y-3"
+                  noValidate
+                  onSubmit={emailForm.handleSubmit(requestCode)}
                 >
-                  <div className="space-y-2">
-                    <h2 className="text-2xl font-bold tracking-tight text-arena-text">
-                      {isRegisterMode ? t("registerTitle") : t("title")}
-                    </h2>
-                    <p className="text-sm text-arena-text-muted">
-                      {isRegisterMode
-                        ? t("registerSubtitle")
-                        : t("loginSubtitle")}
-                    </p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <button
-                      className="group relative flex h-14 w-full items-center justify-center rounded-2xl border border-arena-border bg-arena-bg-sec/50 transition-all hover:border-arena-primary/30 hover:bg-arena-surface-el active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                      disabled={loading || socialLoading !== null}
-                      onClick={handleGoogleLogin}
-                      type="button"
+                  <div>
+                    <label
+                      className="block text-sm font-semibold"
+                      htmlFor="email"
                     >
-                      {socialLoading === "google" ? (
-                        <Loader2 className="h-5 w-5 animate-spin text-arena-text-muted" />
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <GoogleIcon className="h-6 w-6" />
-                          <p className="text-sm font-bold tracking-wider uppercase">
-                            {t("googleLogin")}
-                          </p>
-                        </div>
-                      )}
-                      <div className="absolute inset-0 rounded-2xl bg-arena-primary/5 opacity-0 transition-opacity group-hover:opacity-100" />
-                    </button>
+                      {t("emailLabel")}
+                    </label>
+                    <input
+                      {...emailForm.register("email")}
+                      autoComplete="username webauthn"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      aria-invalid={!!emailError}
+                      aria-describedby={emailError ? "email-error" : undefined}
+                      className={inputStyle}
+                      id="email"
+                      placeholder={t("emailPlaceholder")}
+                      type="email"
+                      readOnly={busy}
+                    />
+                    {emailError && (
+                      <p role="alert" id="email-error" className={errorStyle}>
+                        {emailError.message}
+                      </p>
+                    )}
                   </div>
-
                   <button
-                    className="press flex w-full items-center justify-center gap-1.5 text-xs font-bold tracking-wider text-arena-text-muted uppercase transition-colors hover:text-arena-primary disabled:cursor-not-allowed disabled:opacity-60"
-                    disabled={loading || socialLoading !== null}
+                    className={primaryStyle}
+                    disabled={busy}
+                    aria-busy={loading}
+                    type="submit"
+                  >
+                    {t("sendCode")}
+                    {loading && (
+                      <Loader2 className="animate-spin" size={18} aria-hidden />
+                    )}
+                  </button>
+                </form>
+                <div className="flex items-center gap-3 text-sm text-[#496456] before:h-px before:flex-1 before:bg-[#dce7df] after:h-px after:flex-1 after:bg-[#dce7df]">
+                  {t("or")}
+                </div>
+                <div className="space-y-1">
+                  <button
+                    className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#758b80] px-2 py-2 text-base font-semibold transition-colors hover:bg-[#f5f8f5] disabled:opacity-70"
+                    disabled={busy}
+                    aria-busy={socialLoading === "google"}
+                    onClick={handleGoogleLogin}
+                    type="button"
+                  >
+                    {socialLoading === "google" ? (
+                      <Loader2 className="size-5 animate-spin" aria-hidden />
+                    ) : (
+                      <GoogleIcon className="size-5 shrink-0" />
+                    )}
+                    {t("googleLogin")}
+                  </button>
+                  <button
+                    className={`${textAction} w-full`}
+                    disabled={busy}
+                    aria-busy={socialLoading === "passkey"}
                     onClick={handlePasskeyLogin}
                     type="button"
                   >
                     {socialLoading === "passkey" ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="size-5 animate-spin" aria-hidden />
                     ) : (
-                      <Fingerprint className="h-3.5 w-3.5" />
+                      <Fingerprint size={19} aria-hidden />
                     )}
                     {t("passkeyLogin")}
                   </button>
-
-                  <div className="relative flex items-center py-2">
-                    <div className="flex-grow border-t border-arena-border"></div>
-                    <span className="mx-4 flex-shrink text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
-                      {t("orEmail")}
-                    </span>
-                    <div className="flex-grow border-t border-arena-border"></div>
-                  </div>
-
-                  <form
-                    className="space-y-4"
-                    onSubmit={emailForm.handleSubmit(requestCode)}
-                  >
-                    <div className="space-y-2">
-                      <label
-                        className="text-xs font-bold uppercase tracking-widest text-arena-text-sec ml-1"
-                        htmlFor="email"
-                      >
-                        {t("emailLabel")}
-                      </label>
-                      <div className="relative group">
-                        <input
-                          {...emailForm.register("email")}
-                          autoComplete="username webauthn"
-                          className="h-[52px] w-full rounded-2xl border border-arena-border bg-arena-bg-sec/50 px-5 text-sm tracking-wide text-arena-text placeholder:text-arena-text-muted transition-all focus:border-arena-primary focus:bg-arena-bg-sec focus:ring-4 focus:ring-arena-primary/10 outline-none"
-                          id="email"
-                          placeholder={t("emailPlaceholder")}
-                          type="email"
-                        />
-                        <div className="absolute inset-y-0 right-3 flex items-center">
-                          <button
-                            className="flex h-9 w-9 items-center justify-center rounded-xl bg-arena-primary text-arena-bg shadow-[0_0_15px_rgba(124,255,79,0.3)] transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
-                            disabled={loading}
-                            type="submit"
-                          >
-                            {loading ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <ArrowRight className="h-5 w-5" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                      {emailForm.formState.errors.email && (
-                        <p className="ml-1 text-xs font-medium text-arena-danger animate-in fade-in slide-in-from-top-1">
-                          {emailForm.formState.errors.email.message}
-                        </p>
-                      )}
-                    </div>
-                  </form>
-                </motion.div>
-              ) : (
-                <motion.div
-                  animate={{ opacity: 1, x: 0 }}
-                  className="space-y-6"
-                  exit={{ opacity: 0, x: -20 }}
-                  initial={{ opacity: 0, x: 20 }}
-                  key="code-step"
-                  transition={{ duration: 0.2 }}
+                </div>
+              </div>
+            ) : (
+              <div
+                key="code"
+                className="motion-safe:animate-in motion-safe:fade-in"
+              >
+                <h1 className={titleStyle}>{t("verifyEmail")}</h1>
+                <p
+                  className="mt-2 text-base leading-6 text-[#496456]"
+                  id="code-recipient"
                 >
-                  <div className="space-y-2">
-                    <button
-                      className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-arena-primary hover:text-arena-primary/80 transition-colors"
-                      onClick={() => setStep("email")}
-                      type="button"
+                  {t("codeSentTo")}{" "}
+                  <strong className="block break-all font-semibold text-[#102e22]">
+                    {collectedEmail}
+                  </strong>
+                </p>
+                <button
+                  className={textAction}
+                  disabled={loading}
+                  onClick={() => {
+                    setStep("email");
+                    requestAnimationFrame(() => emailForm.setFocus("email"));
+                  }}
+                  type="button"
+                >
+                  <ArrowLeft size={16} aria-hidden />
+                  {t("changeEmail")}
+                </button>
+                <form
+                  className="mt-3 space-y-3"
+                  onSubmit={codeForm.handleSubmit(validateCode)}
+                >
+                  <div>
+                    <label
+                      className="block text-sm font-semibold"
+                      htmlFor="otp-code"
                     >
-                      <ArrowLeft className="h-3.5 w-3.5" />
-                      {t("changeEmail")}
-                    </button>
-                    <h2 className="text-2xl font-bold tracking-tight text-arena-text">
-                      {t("verifyEmail")}
-                    </h2>
-                    <p className="text-sm text-arena-text-muted">
-                      {t("codeSentTo")}{" "}
-                      <span className="text-arena-text-sec font-semibold">
-                        {collectedEmail}
-                      </span>
-                    </p>
+                      {t("codeLabel")}
+                    </label>
+                    <input
+                      {...codeForm.register("code")}
+                      autoComplete="one-time-code"
+                      className={
+                        inputStyle +
+                        " text-center font-mono text-xl tracking-[0.3em]"
+                      }
+                      id="otp-code"
+                      inputMode="numeric"
+                      maxLength={6}
+                      aria-invalid={!!codeError}
+                      aria-describedby={
+                        codeError
+                          ? "code-recipient code-error"
+                          : "code-recipient"
+                      }
+                      type="text"
+                    />
+                    {codeError && (
+                      <p role="alert" id="code-error" className={errorStyle}>
+                        {codeError.message}
+                      </p>
+                    )}
                   </div>
-
-                  <form
-                    className="space-y-6"
-                    onSubmit={codeForm.handleSubmit(validateCode)}
+                  <button
+                    className={primaryStyle}
+                    disabled={loading}
+                    aria-busy={loading}
+                    type="submit"
                   >
-                    <div className="space-y-3">
-                      <div className="relative group">
-                        <input
-                          {...codeForm.register("code")}
-                          autoComplete="one-time-code"
-                          className="h-[64px] w-full rounded-2xl border border-arena-border bg-arena-bg-sec/50 px-5 text-center font-mono text-3xl tracking-[0.4em] text-arena-primary placeholder:text-arena-text-muted/30 transition-all focus:border-arena-primary focus:bg-arena-bg-sec focus:ring-4 focus:ring-arena-primary/10 outline-none"
-                          inputMode="numeric"
-                          maxLength={6}
-                          placeholder="000000"
-                          ref={el => {
-                            codeForm.register("code").ref(el);
-                            codeInputRef.current = el;
-                          }}
-                          type="text"
-                        />
-                      </div>
-                      {codeForm.formState.errors.code ? (
-                        <p className="text-center text-xs font-medium text-arena-danger animate-in fade-in slide-in-from-top-1">
-                          {codeForm.formState.errors.code.message}
-                        </p>
-                      ) : (
-                        <p className="text-center text-[11px] font-bold uppercase tracking-widest text-arena-text-muted">
-                          {t("validation.numbersOnly")}
-                        </p>
-                      )}
-                    </div>
-
-                    <button
-                      className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-arena-primary text-sm font-bold uppercase tracking-widest text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.25)] transition-all hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(124,255,79,0.4)] active:scale-[0.98] disabled:opacity-50 disabled:scale-100"
-                      disabled={loading}
-                      type="submit"
-                    >
-                      {loading ? (
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                      ) : (
-                        t("validateCode")
-                      )}
-                    </button>
-
-                    <div className="text-center">
-                      <button
-                        className="text-xs font-bold uppercase tracking-widest text-arena-text-muted hover:text-arena-text transition-colors underline underline-offset-4"
-                        disabled={loading}
-                        onClick={() => requestCode({ email: collectedEmail })}
-                        type="button"
-                      >
-                        {t("messages.codeSentTitle")}
-                      </button>
-                    </div>
-                  </form>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className="bg-arena-bg-sec/30 border-t border-arena-border px-8 py-6 text-center">
-            <p className="text-[10px] font-medium tracking-wider text-arena-text-muted uppercase leading-relaxed">
+                    {loading && (
+                      <Loader2 className="size-5 animate-spin" aria-hidden />
+                    )}
+                    {t("validateCode")}
+                  </button>
+                  <button
+                    className={`${textAction} w-full`}
+                    disabled={loading || cooldown > 0}
+                    onClick={() => requestCode({ email: collectedEmail })}
+                    type="button"
+                  >
+                    {cooldown > 0
+                      ? translation("athleteRsvp.resendIn", {
+                          seconds: cooldown,
+                        })
+                      : translation("athleteRsvp.resendCode")}
+                  </button>
+                </form>
+              </div>
+            )}
+            <p className="mt-3 border-t border-[#dce7df] pt-4 text-center text-sm leading-5 text-[#496456]">
               {t.rich("termsAgreement", {
                 terms: chunks => (
                   <Link
-                    className="text-arena-text-sec hover:text-arena-primary transition-colors underline underline-offset-2"
+                    className="press font-medium text-[#09663e] underline underline-offset-2"
                     href="/terms"
                   >
                     {chunks}
@@ -519,7 +537,7 @@ export default function LoginPage() {
                 ),
                 privacy: chunks => (
                   <Link
-                    className="text-arena-text-sec hover:text-arena-primary transition-colors underline underline-offset-2"
+                    className="press font-medium text-[#09663e] underline underline-offset-2"
                     href="/privacy"
                   >
                     {chunks}
@@ -528,17 +546,22 @@ export default function LoginPage() {
               })}
             </p>
           </div>
-        </motion.div>
-
-        <motion.p
-          animate={{ opacity: 1 }}
-          className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-arena-text-muted/40"
-          initial={{ opacity: 0 }}
-          transition={{ duration: 1, delay: 0.5 }}
-        >
-          <AppVersion label={t("builtForChampions")} version={APP.VERSION} />
-        </motion.p>
+          <p className="mt-4 text-center text-sm text-[#496456]">
+            <AppVersion
+              label={translation("common.betaLabel")}
+              version={APP.VERSION}
+            />
+          </p>
+        </div>
       </div>
-    </div>
+    </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-[#f5f8f5]" />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

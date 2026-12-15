@@ -10,24 +10,24 @@ import { Button } from "@/components/ui/button";
 const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
   <div className="relative h-full w-full">
     <svg
-      viewBox="0 0 400 300"
+      viewBox="0 0 460 300"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className="h-full w-full"
+      aria-hidden="true"
     >
-      <title>Tactical Diagram</title>
       <circle
         cx="200"
         cy="150"
         r="60"
-        stroke="white"
+        stroke="var(--arena-text)"
         strokeOpacity="0.05"
         strokeWidth="2"
       />
 
       <motion.path
         d="M 50 200 Q 150 180 220 120 T 350 100"
-        stroke="#2563eb"
+        stroke="var(--arena-primary)"
         strokeWidth="3"
         strokeDasharray="8 8"
         initial={{ pathLength: 0, opacity: 0 }}
@@ -39,8 +39,8 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
         cx="50"
         cy="200"
         r="6"
-        fill="#0f172a"
-        stroke="#2563eb"
+        fill="var(--arena-surface)"
+        stroke="var(--arena-primary)"
         strokeWidth="2"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
@@ -58,8 +58,8 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
         cx="220"
         cy="120"
         r="6"
-        fill="#0f172a"
-        stroke="#2563eb"
+        fill="var(--arena-surface)"
+        stroke="var(--arena-primary)"
         strokeWidth="2"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
@@ -70,15 +70,15 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
         cx="300"
         cy="150"
         r="6"
-        fill="#0f172a"
-        stroke="#2563eb"
+        fill="var(--arena-surface)"
+        stroke="var(--arena-primary)"
         strokeWidth="2"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 1.5 }}
       />
 
-      <g className="translate-x-[350px] translate-y-[100px]">
+      <g transform="translate(350 100)">
         <motion.circle
           r="40"
           stroke="#ef4444"
@@ -112,7 +112,7 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
 
 const GridBackground = () => (
   <div className="pointer-events-none absolute inset-0 overflow-hidden">
-    <div className="absolute inset-0 bg-slate-950" />
+    <div className="absolute inset-0 bg-arena-bg" />
     <div
       className="absolute inset-0 opacity-[0.05]"
       style={{
@@ -136,7 +136,7 @@ export default function NotFound() {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8 }}
-          className="overflow-hidden rounded-[40px] border border-white/10 bg-slate-900/60 p-4 backdrop-blur-3xl md:p-8 lg:p-12"
+          className="overflow-hidden rounded-[40px] border border-arena-border bg-arena-surface p-4 backdrop-blur-3xl md:p-8 lg:p-12"
         >
           <div className="grid gap-8 lg:grid-cols-2">
             <motion.div
@@ -145,7 +145,7 @@ export default function NotFound() {
               transition={{ delay: 0.3 }}
               className="mb-8 flex justify-center md:absolute md:top-12 md:right-12 md:z-20"
             >
-              <Logo size="small" variant="white" />
+              <Logo size="small" variant="default" />
             </motion.div>
 
             <div className="flex flex-col justify-center text-left">
@@ -156,7 +156,7 @@ export default function NotFound() {
                 className="mb-8 inline-flex"
               >
                 <div className="rounded-full border border-red-500/20 bg-red-500/10 px-4 py-1">
-                  <span className="text-[10px] font-black tracking-[0.2em] text-red-500 uppercase">
+                  <span className="text-[10px] font-black tracking-[0.2em] text-arena-danger uppercase">
                     {t("warning")}
                   </span>
                 </div>
@@ -166,10 +166,10 @@ export default function NotFound() {
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.3 }}
-                className="mb-4 text-5xl font-black tracking-tighter text-white md:text-7xl lg:text-8xl"
+                className="mb-4 text-4xl font-black tracking-tighter text-arena-text md:text-7xl lg:text-8xl"
               >
                 404 -{" "}
-                <span className="text-neon-primary italic">
+                <span className="text-arena-primary italic">
                   {t("title").split("- ")[1]}
                 </span>
               </motion.h1>
@@ -178,7 +178,7 @@ export default function NotFound() {
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.4 }}
-                className="mb-6 text-xl font-bold tracking-tight text-white md:text-3xl"
+                className="mb-6 text-xl font-bold tracking-tight text-arena-text md:text-3xl"
               >
                 {t("subtitle")}
               </motion.h2>
@@ -187,7 +187,7 @@ export default function NotFound() {
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="mb-12 max-w-lg text-lg leading-relaxed text-gray-400"
+                className="mb-12 max-w-lg text-lg leading-relaxed text-arena-text-sec"
               >
                 {t("description")}
               </motion.p>
@@ -208,17 +208,17 @@ export default function NotFound() {
           >
             <Button
               onClick={() => window.location.reload()}
-              className="group h-16 rounded-2xl bg-neon-primary px-8 text-sm font-black tracking-widest text-white uppercase transition-all hover:bg-neon-primary/80 hover:shadow-[0_0_30px_rgba(37,99,235,0.4)]"
+              className="group h-16 rounded-2xl bg-arena-primary px-8 text-sm font-black tracking-widest text-arena-on-primary uppercase transition-all hover:bg-arena-primary/80 hover:shadow-[0_0_30px_rgba(37,99,235,0.4)]"
             >
               <RefreshCw
                 className="mr-3 transition-transform group-hover:rotate-180"
                 size={18}
               />
               <div className="flex flex-col items-start leading-none">
-                <span className="text-[10px] text-zinc-800 opacity-70">
+                <span className="text-[10px] text-arena-on-primary opacity-70">
                   {t("labelRefresh")}
                 </span>
-                <span className="text-zinc-800">
+                <span className="text-arena-on-primary">
                   {t("refreshButton").includes("(")
                     ? t("refreshButton").split("(")[1].replace(")", "").trim()
                     : t("refreshButton")}
@@ -229,7 +229,7 @@ export default function NotFound() {
             <Button
               variant="secondary"
               asChild
-              className="h-16 rounded-2xl border border-white/5 bg-white/5 px-8 text-sm font-black tracking-widest text-white uppercase transition-all hover:bg-white/10"
+              className="h-16 rounded-2xl border border-arena-border bg-arena-surface-el px-8 text-sm font-black tracking-widest text-arena-text uppercase transition-all hover:bg-arena-bg"
             >
               <Link href="/">
                 <Tv2Icon />

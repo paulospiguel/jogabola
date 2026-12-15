@@ -47,13 +47,23 @@
    ============================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
     scroll-behavior: auto !important;
+  }
+
+  /* Pause decorative infinite animations while keeping .animate-spin progress loaders functional. */
+  .animate-ping,
+  .animate-bounce,
+  .animate-pulse,
+  .animate-trail,
+  .animate-marquee-horizontal,
+  .animate-marquee-vertical,
+  .animate-infinite-scroll {
+    animation: none !important;
+  }
+
+  *:not(.animate-spin) {
+    transition-duration: 0.01ms !important;
   }
 }
 

@@ -51,7 +51,7 @@ export function ProfileSelfAssessmentCard({
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(124,255,79,.16),transparent_42%)]" />
       <div className="relative flex items-center gap-3">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-primary/45 bg-arena-primary/15 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,.18)]">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-primary/45 bg-arena-primary/15 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,.18)] arena-light:shadow-none">
           <Sparkles className="size-5" strokeWidth={1.9} />
         </div>
         <div className="min-w-0 flex-1">

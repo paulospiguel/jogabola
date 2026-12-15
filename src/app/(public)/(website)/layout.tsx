@@ -7,7 +7,7 @@ export default function WebsiteLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen w-full flex-col">
+    <div className="flex min-h-screen w-full flex-col bg-arena-bg font-[family-name:var(--font-inter)] text-arena-text">
       <HeaderHome />
       {children}
       <Footer />

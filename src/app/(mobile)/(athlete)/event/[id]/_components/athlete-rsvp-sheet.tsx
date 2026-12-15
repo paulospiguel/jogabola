@@ -133,6 +133,24 @@ export function AthleteRsvpSheet({
     setError("");
   }
 
+  function getLoginOtpErrorMessage(
+    result: { error?: string; errorCode?: string; retryAfterSeconds?: number },
+    fallback: string,
+  ) {
+    if (result.errorCode === "OTP_COOLDOWN") {
+      return result.retryAfterSeconds
+        ? t("resendIn", { seconds: result.retryAfterSeconds })
+        : t("errors.otpCooldown");
+    }
+    if (
+      result.errorCode === "OTP_LOCKED" ||
+      result.errorCode === "RATE_LIMITED"
+    ) {
+      return t("errors.otpLocked");
+    }
+    return getGuestOtpErrorMessage(t, result, fallback);
+  }
+
   const handleNextAfterRsvp = useCallback(
     (resId?: number) => {
       if (event?.priceCents && event.priceCents > 0) {
@@ -147,7 +165,10 @@ export function AthleteRsvpSheet({
 
   async function handleGuestSendOTP(e?: React.FormEvent) {
     if (e) e.preventDefault();
-    if (!guestName.trim() || !guestEmail.trim()) {
+    if (
+      !guestName.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())
+    ) {
       setError(t("fillNameEmail"));
       return;
     }
@@ -186,7 +207,7 @@ export function AthleteRsvpSheet({
     if (res.success) {
       if (res.guestData) saveGuest(res.guestData);
       setGuestAccessToken(res.guestAccessToken);
-      onSuccess("confirmed", res.reservationId);
+      onSuccess(res.status ?? "confirmed", res.reservationId);
       handleNextAfterRsvp(res.reservationId);
     } else {
       setError(getGuestOtpErrorMessage(t, res, t("invalidCode")));
@@ -204,7 +225,7 @@ export function AthleteRsvpSheet({
     const result = await requestAuthSignInOTP(loginEmail);
     setLoading(false);
     if (!result.success) {
-      setError(getGuestOtpErrorMessage(t, result, t("errors.sendCode")));
+      setError(getLoginOtpErrorMessage(result, t("errors.sendCode")));
     } else {
       setStep("login-otp");
     }
@@ -236,7 +257,7 @@ export function AthleteRsvpSheet({
     const confirm = await confirmUserAttendance(eventId);
     setLoading(false);
     if (confirm.success) {
-      onSuccess("confirmed", confirm.reservationId);
+      onSuccess(confirm.status ?? "confirmed", confirm.reservationId);
       handleNextAfterRsvp(confirm.reservationId);
     } else {
       setError(
@@ -349,9 +370,7 @@ export function AthleteRsvpSheet({
               clearError();
               const result = await requestAuthSignInOTP(loginEmail);
               if (!result.success)
-                setError(
-                  getGuestOtpErrorMessage(t, result, t("errors.resend")),
-                );
+                setError(getLoginOtpErrorMessage(result, t("errors.resend")));
             }}
             onSubmit={handleLoginVerifyOTP}
           />

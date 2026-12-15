@@ -1,9 +1,9 @@
 "use client";
 
-import { CheckIcon, UserIcon } from "@animateicons/react/lucide";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, User } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -16,6 +16,8 @@ import {
   ResendTimer,
   SubmitBtn,
 } from "./athlete-rsvp-fields";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface GuestInfoStepProps {
   guestName: string;
@@ -37,27 +39,84 @@ export function GuestInfoStep({
   onSubmit,
 }: GuestInfoStepProps) {
   const t = useTranslations("athleteRsvp");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmedName = guestName.trim();
+    const trimmedEmail = guestEmail.trim();
+
+    const nextNameError = trimmedName ? null : t("validation.nameRequired");
+    const nextEmailError = !trimmedEmail
+      ? t("validation.emailRequired")
+      : EMAIL_PATTERN.test(trimmedEmail)
+        ? null
+        : t("validation.emailInvalid");
+
+    setNameError(nextNameError);
+    setEmailError(nextEmailError);
+
+    if (nextNameError || nextEmailError) return;
+    onSubmit(e);
+  }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
       <BackButton label={t("back")} onClick={onBack} />
       <p className="text-[13px] text-arena-text-muted">{t("noAccount")}</p>
 
-      <InputGroup className="h-[50px] rounded-[12px] border-arena-border">
-        <InputGroupInput
-          type="text"
-          value={guestName}
-          onChange={e => onNameChange(e.target.value)}
-          placeholder={t("namePlaceholder")}
-          required
-          autoComplete="name"
-        />
-        <InputGroupAddon>
-          <UserIcon size={17} color="currentColor" />
-        </InputGroupAddon>
-      </InputGroup>
+      <div className="flex flex-col gap-1.5">
+        <InputGroup
+          className={`h-[50px] rounded-[12px] ${nameError ? "border-arena-danger" : "border-arena-border"}`}
+        >
+          <InputGroupInput
+            type="text"
+            value={guestName}
+            onChange={e => {
+              onNameChange(e.target.value);
+              if (nameError) setNameError(null);
+            }}
+            placeholder={t("namePlaceholder")}
+            aria-invalid={Boolean(nameError) || undefined}
+            aria-describedby={nameError ? "guest-name-error" : undefined}
+            autoComplete="name"
+          />
+          <InputGroupAddon>
+            <User size={17} strokeWidth={1.75} aria-hidden="true" />
+          </InputGroupAddon>
+        </InputGroup>
+        {nameError && (
+          <p
+            id="guest-name-error"
+            role="alert"
+            className="text-[12px] font-medium text-arena-danger"
+          >
+            {nameError}
+          </p>
+        )}
+      </div>
 
-      <EmailInput value={guestEmail} onChange={onEmailChange} />
+      <div className="flex flex-col gap-1.5">
+        <EmailInput
+          value={guestEmail}
+          onChange={value => {
+            onEmailChange(value);
+            if (emailError) setEmailError(null);
+          }}
+          invalid={Boolean(emailError)}
+          ariaDescribedBy={emailError ? "guest-email-error" : undefined}
+        />
+        {emailError && (
+          <p
+            id="guest-email-error"
+            role="alert"
+            className="text-[12px] font-medium text-arena-danger"
+          >
+            {emailError}
+          </p>
+        )}
+      </div>
 
       <SubmitBtn loading={loading}>
         {t("receivePin")} <ArrowRight size={16} />
@@ -104,17 +163,45 @@ export function GuestOtpStep({
   onResend,
 }: GuestOtpStepProps) {
   const t = useTranslations("athleteRsvp");
+  const [otpError, setOtpError] = useState<string | null>(null);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(guestOtp.trim())) {
+      setOtpError(t("validation.otpIncomplete"));
+      return;
+    }
+    setOtpError(null);
+    onSubmit(e);
+  }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
       <BackButton label={t("back")} onClick={onBack} />
       <p className="text-[13px] text-arena-text-muted">
         {t("codeSentTo")}{" "}
         <span className="font-semibold text-arena-text-sec">{guestEmail}</span>
       </p>
-      <OtpField value={guestOtp} onChange={onOtpChange} />
+      <div className="flex flex-col gap-1.5">
+        <OtpField
+          value={guestOtp}
+          onChange={value => {
+            onOtpChange(value);
+            if (otpError) setOtpError(null);
+          }}
+        />
+        {otpError && (
+          <p
+            id="guest-otp-error"
+            role="alert"
+            className="text-center text-[12px] font-medium text-arena-danger"
+          >
+            {otpError}
+          </p>
+        )}
+      </div>
       <SubmitBtn loading={loading}>
-        <CheckIcon size={18} color="currentColor" />
+        <Check size={18} strokeWidth={2} aria-hidden="true" />
         {t("confirmPresence")}
       </SubmitBtn>
       <ResendTimer

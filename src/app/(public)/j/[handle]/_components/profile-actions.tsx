@@ -98,7 +98,7 @@ export function ProfileActions({
         {isOwner ? (
           <Link
             href="/arena/profile/public"
-            className="press flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-arena-primary px-4 text-[13px] font-black text-arena-bg"
+            className="press flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-arena-primary px-4 text-[13px] font-black text-arena-on-primary"
           >
             <Pencil aria-hidden="true" className="size-4" />
             {t("actions.edit")}
@@ -113,7 +113,7 @@ export function ProfileActions({
               "press flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border px-4 text-[13px] font-black disabled:opacity-60",
               isFollowing
                 ? "border-arena-primary/40 bg-arena-primary/15 text-arena-primary"
-                : "border-arena-primary bg-arena-primary text-arena-bg",
+                : "border-arena-primary bg-arena-primary text-arena-on-primary",
             )}
           >
             {isFollowing ? (

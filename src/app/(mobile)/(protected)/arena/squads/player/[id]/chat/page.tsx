@@ -8,8 +8,11 @@ export default async function AthleteChatComingSoonPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  void params;
-  const t = await getTranslations("arenaAthleteProfile");
+  const { id } = await params;
+  const [t, tCommon] = await Promise.all([
+    getTranslations("arenaAthleteProfile"),
+    getTranslations("common"),
+  ]);
 
   return (
     <div className="jb-page">
@@ -32,9 +35,9 @@ export default async function AthleteChatComingSoonPage({
             variant="outline"
             className="mt-6 rounded-[14px] border-arena-border bg-arena-bg text-arena-text-sec hover:text-arena-primary"
           >
-            <Link href="/arena/squads">
+            <Link href={`/arena/squads/player/${id}`}>
               <ArrowLeft size={16} />
-              {t("actions.back")}
+              {tCommon("back")}
             </Link>
           </Button>
         </section>

@@ -22,6 +22,7 @@ interface BottomSheetProps {
   title?: string;
   noPad?: boolean;
   hideClose?: boolean;
+  closeOnOutsideClick?: boolean;
   /**
    * Element focused when the sheet opens (e.g. the first form field).
    * Without it the dialog container takes focus. Either way, focus returns
@@ -36,6 +37,7 @@ export function BottomSheet({
   title,
   noPad,
   hideClose,
+  closeOnOutsideClick = true,
   initialFocusRef,
   children,
 }: BottomSheetProps) {
@@ -123,7 +125,7 @@ export function BottomSheet({
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
       role="dialog"
-      className="fixed inset-0 z-[9999] flex flex-col justify-end bg-[#04070A]/75 backdrop-blur-sm animate-[fadeIn_.15s_ease] sm:justify-center sm:items-center sm:p-6"
+      className="fixed inset-0 z-[9999] flex flex-col justify-end bg-[#04070A]/75 arena-light:bg-arena-text/30 backdrop-blur-sm animate-[fadeIn_.15s_ease] sm:justify-center sm:items-center sm:p-6"
       onKeyDown={event => {
         if (event.key !== "Escape") return;
         if (document.querySelector("[data-radix-popper-content-wrapper]")) {
@@ -134,11 +136,11 @@ export function BottomSheet({
         onCloseRef.current();
       }}
       onClick={e => {
-        if (e.target === e.currentTarget) onClose();
+        if (closeOnOutsideClick && e.target === e.currentTarget) onClose();
       }}
       tabIndex={-1}
     >
-      <div className="mx-auto flex max-h-[88%] w-full max-w-[480px] flex-col rounded-t-[20px] bg-arena-bg-sec shadow-[0_-8px_40px_rgba(0,0,0,.5)] animate-[slideUp_.22s_cubic-bezier(.16,1,.3,1)_forwards] sm:mb-6 sm:rounded-[20px]">
+      <div className="mx-auto flex max-h-[88%] w-full max-w-[480px] flex-col rounded-t-[20px] bg-arena-bg-sec shadow-[0_-8px_40px_rgba(0,0,0,.5)] arena-light:shadow-xl animate-[slideUp_.22s_cubic-bezier(.16,1,.3,1)_forwards] sm:mb-6 sm:rounded-[20px]">
         <div className="flex justify-center pt-2.5">
           <div className="h-1 w-9 rounded-full bg-arena-border" />
         </div>
@@ -150,7 +152,7 @@ export function BottomSheet({
             </span>
             {!hideClose && (
               <Button
-                className="size-[30px] min-h-0 min-w-0 rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el"
+                className="size-11 min-h-11 min-w-11 rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el sm:size-9 sm:min-h-9 sm:min-w-9"
                 onClick={onClose}
                 type="button"
                 variant="ghost"

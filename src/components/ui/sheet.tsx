@@ -1,10 +1,10 @@
 "use client";
 
-import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Dialog as SheetPrimitive } from "radix-ui";
 import * as React from "react";
-import { LuX as X } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 
@@ -68,7 +68,7 @@ const SheetContent = React.forwardRef<
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none text-slate-700 hover:text-slate-900 dark:text-white/70 dark:hover:text-white">
+        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none text-slate-700 hover:text-slate-900 dark:text-white/70 dark:hover:text-white sm:top-4 sm:right-4 sm:min-h-9 sm:min-w-9">
           <X className="h-4 w-4" />
           <span className="sr-only">{t("close")}</span>
         </SheetPrimitive.Close>

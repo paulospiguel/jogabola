@@ -527,7 +527,21 @@ try {
     ),
     "team_ownership_transfers_one_pending_idx",
   );
+  assert.ok(
+    canonical.indexes.some(
+      index =>
+        index.indexname === "payments_match_reservation_unique" &&
+        /UNIQUE/.test(index.indexdef),
+    ),
+    "payments_match_reservation_unique",
+  );
   await seedArenaData(fresh.sql);
+  await assert.rejects(
+    fresh.sql`
+      INSERT INTO payments (match_reservation_id, amount_cents, method) VALUES (1, 700, 'cash')
+    `,
+    { code: "23505" },
+  );
   await assertOnePendingTransfer(fresh.sql);
   console.info("Fresh database, simultaneous application and journal: passed.");
   await assertClubCalendarConstraints(fresh.sql);
@@ -606,6 +620,12 @@ try {
     INSERT INTO payments (match_reservation_id, amount_cents, method) VALUES (999, 700, 'cash')
   `,
     { code: "23503" },
+  );
+  await assert.rejects(
+    legacy.sql`
+    INSERT INTO payments (match_reservation_id, amount_cents, method) VALUES (1, 700, 'cash')
+  `,
+    { code: "23505" },
   );
   console.info(
     "Historical Arena upgrade, repeat, data, constraints and legacy journal: passed.",

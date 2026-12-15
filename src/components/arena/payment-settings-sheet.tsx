@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Settings2 } from "lucide-react";
+import { AlertTriangle, CreditCard, Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { upsertTeamPaymentSettings } from "@/actions/team-payment-settings.actions";
@@ -38,9 +38,6 @@ export function PaymentSettingsSheet({
   onSaved,
 }: PaymentSettingsSheetProps) {
   const t = useTranslations("arenaPayments.settings");
-  const [stripeEnabled, setStripeEnabled] = useState(
-    initial?.stripeEnabled ?? false,
-  );
   const [mbwayEnabled, setMbwayEnabled] = useState(
     initial?.mbwayEnabled ?? false,
   );
@@ -67,7 +64,6 @@ export function PaymentSettingsSheet({
 
   async function persist(
     overrides?: Partial<{
-      stripeEnabled: boolean;
       mbwayEnabled: boolean;
       mbwayPhone: string;
       mbwayName: string;
@@ -82,7 +78,8 @@ export function PaymentSettingsSheet({
     setError("");
     const res = await upsertTeamPaymentSettings({
       teamId,
-      stripeEnabled: overrides?.stripeEnabled ?? stripeEnabled,
+      // Stripe integration is coming soon and cannot be enabled from team settings yet.
+      stripeEnabled: false,
       mbwayEnabled: overrides?.mbwayEnabled ?? mbwayEnabled,
       mbwayPhone: (overrides?.mbwayPhone ?? mbwayPhone).trim() || undefined,
       mbwayName: (overrides?.mbwayName ?? mbwayName).trim() || undefined,
@@ -109,20 +106,18 @@ export function PaymentSettingsSheet({
   }
 
   async function handleToggle(type: PaymentMethodType, enabled: boolean) {
-    if (type === "stripe") setStripeEnabled(enabled);
+    if (type === "stripe") return;
     if (type === "mbway") setMbwayEnabled(enabled);
     if (type === "cash") setCashEnabled(enabled);
     if (type === "transfer") setTransferEnabled(enabled);
 
     const ok = await persist({
-      stripeEnabled: type === "stripe" ? enabled : stripeEnabled,
       mbwayEnabled: type === "mbway" ? enabled : mbwayEnabled,
       cashEnabled: type === "cash" ? enabled : cashEnabled,
       transferEnabled: type === "transfer" ? enabled : transferEnabled,
     });
     if (!ok) {
       // The server refused: show the toggle as it really is.
-      if (type === "stripe") setStripeEnabled(!enabled);
       if (type === "mbway") setMbwayEnabled(!enabled);
       if (type === "cash") setCashEnabled(!enabled);
       if (type === "transfer") setTransferEnabled(!enabled);
@@ -161,11 +156,6 @@ export function PaymentSettingsSheet({
   };
 
   const methods: PaymentMethodConfig[] = [
-    {
-      type: "stripe",
-      enabled: stripeEnabled,
-      summary: stripeEnabled ? t("stripe.title") : undefined,
-    },
     {
       type: "mbway",
       enabled: mbwayEnabled,
@@ -220,6 +210,28 @@ export function PaymentSettingsSheet({
             onMethodClick={type => setActiveDetail(type)}
             onToggle={handleToggle}
           />
+
+          <div
+            aria-disabled="true"
+            className="flex items-center gap-3 rounded-[12px] border border-arena-border/60 bg-arena-surface/50 p-3.5 opacity-60"
+          >
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[9px] border border-arena-border bg-indigo-500/10 text-indigo-400/70">
+              <CreditCard size={17} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <p className="text-[13px] font-bold text-arena-text/70">
+                  {t("stripe.title")}
+                </p>
+                <span className="rounded-full bg-arena-border px-2 py-0.5 text-[10px] font-bold uppercase text-arena-text-muted">
+                  {t("soon")}
+                </span>
+              </div>
+              <p className="truncate text-[11px] text-arena-text-muted">
+                {t("stripe.description")}
+              </p>
+            </div>
+          </div>
 
           <p className="text-[11px] text-arena-text-muted">
             {saving ? t("saving") : t("help")}

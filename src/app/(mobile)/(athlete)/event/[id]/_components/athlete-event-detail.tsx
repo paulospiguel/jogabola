@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { getEvent } from "@/actions/match-sessions.actions";
+import { ArenaAppearance } from "@/components/arena/arena-appearance";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
 import { LocationMap } from "@/components/arena/location-map";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,6 +12,8 @@ import { EVENT_STATUS } from "@/constants/event-status";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
+import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
+import { cn } from "@/lib/utils";
 import { useAthleteEventDetail } from "../_hooks/use-athlete-event-detail";
 import { AthleteEventHero } from "./athlete-event-header";
 import { AthleteEventListTab } from "./athlete-event-list-tab";
@@ -24,6 +27,7 @@ type EventData = NonNullable<
 
 interface AthleteEventDetailProps {
   event: EventData;
+  teamName?: string;
   userId: string;
   userName: string;
   initialMyStatus: string | null;
@@ -31,6 +35,7 @@ interface AthleteEventDetailProps {
 
 export function AthleteEventDetail({
   event,
+  teamName,
   userId,
   userName,
   initialMyStatus,
@@ -40,8 +45,15 @@ export function AthleteEventDetail({
   const locale = useLocale();
   const [activeTab, setActiveTab] = useState<string>("list");
 
-  const { confirmed, reserves, pending, isLoading, refetch } =
-    useEventAttendance(event.id);
+  const {
+    confirmed,
+    reserves,
+    pending,
+    confirmedCount,
+    isRosterHidden,
+    isLoading,
+    refetch,
+  } = useEventAttendance(event.id);
 
   const {
     myStatus,
@@ -70,9 +82,15 @@ export function AthleteEventDetail({
     event.status === EVENT_STATUS.CANCELLED ||
     String(event.status) === "canceled";
   const total = Number(event.maxParticipants) || 14;
-  const isFull = confirmed.length >= total;
+  const isFull = confirmedCount >= total;
+  const { payment: myPayment } = useMyPaymentForEvent(
+    event.id,
+    Boolean(userId && event.priceCents > 0),
+  );
   const myPaymentStatus =
-    confirmed.find(p => p.id === userId)?.paymentStatus ?? null;
+    myPayment?.status ??
+    confirmed.find(p => p.id === userId)?.paymentStatus ??
+    null;
   const canResumePayment =
     myStatus === ATTENDANCE_STATUS.CONFIRMED &&
     !isCancelled &&
@@ -81,6 +99,7 @@ export function AthleteEventDetail({
     (!myPaymentStatus ||
       myPaymentStatus === PAYMENT_STATUS.PENDING ||
       myPaymentStatus === PAYMENT_STATUS.REJECTED ||
+      myPaymentStatus === PAYMENT_STATUS.FAILED ||
       myPaymentStatus === PAYMENT_STATUS.REFUNDED);
 
   const {
@@ -102,11 +121,20 @@ export function AthleteEventDetail({
     locale,
   });
 
+  const showRsvpBar = !(
+    myStatus === ATTENDANCE_STATUS.CONFIRMED && !canResumePayment
+  );
+  const tabContentPad = showRsvpBar ? "pb-28 sm:pb-32" : "pb-6";
+
   return (
     <div className="flex min-h-screen flex-col bg-arena-bg">
+      <div className="flex min-h-11 items-center justify-end px-3 empty:hidden">
+        <ArenaAppearance compact />
+      </div>
       <AthleteEventHero
         event={event}
-        confirmedCount={confirmed.length}
+        teamName={teamName}
+        confirmedCount={confirmedCount}
         myStatus={myStatus}
         myPaymentStatus={myPaymentStatus}
         userName={userName}
@@ -114,6 +142,15 @@ export function AthleteEventDetail({
         onCancel={handleCancel}
         t={t}
       />
+
+      {actionError && !showRsvpBar && (
+        <p
+          role="alert"
+          className="px-4 py-3 text-base font-semibold text-arena-danger"
+        >
+          {actionError}
+        </p>
+      )}
 
       <Tabs
         value={activeTab}
@@ -126,20 +163,20 @@ export function AthleteEventDetail({
         >
           <TabsTrigger
             value="list"
-            className="flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
+            className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
           >
             {t("tabs.squad")}
           </TabsTrigger>
           <TabsTrigger
             value="location"
-            className="flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
+            className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
           >
             {t("tabs.location")}
           </TabsTrigger>
           {userId && event.priceCents > 0 && (
             <TabsTrigger
               value="payment"
-              className="flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
+              className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
             >
               {t("tabs.payment")}
             </TabsTrigger>
@@ -147,18 +184,23 @@ export function AthleteEventDetail({
           {myStatus === ATTENDANCE_STATUS.CONFIRMED && (
             <TabsTrigger
               value="chat"
-              className="flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
+              className="min-h-11 flex-1 rounded-none border-b-2 border-transparent py-3 text-[13px] arena-pilot:text-base font-semibold text-arena-text-muted transition-colors after:hidden data-[state=active]:border-arena-primary data-[state=active]:bg-transparent data-[state=active]:text-arena-primary dark:data-[state=active]:border-arena-primary dark:data-[state=active]:bg-transparent"
             >
               {t("tabs.chat") ?? "Chat"}
             </TabsTrigger>
           )}
         </TabsList>
 
-        <TabsContent value="list" className="flex-1 overflow-auto pb-5">
+        <TabsContent
+          value="list"
+          className={cn("flex-1 overflow-auto", tabContentPad)}
+        >
           <AthleteEventListTab
             eventId={event.id}
             userId={userId}
             confirmed={confirmed}
+            confirmedCount={confirmedCount}
+            isRosterHidden={isRosterHidden}
             reserves={reserves}
             pending={pending}
             priceCents={event.priceCents}
@@ -167,15 +209,18 @@ export function AthleteEventDetail({
           />
         </TabsContent>
 
-        <TabsContent value="location" className="flex-1 overflow-auto pb-5">
+        <TabsContent
+          value="location"
+          className={cn("flex-1 overflow-auto", tabContentPad)}
+        >
           <div className="px-4 py-4">
             <LocationMap location={event.location} />
             {event.description && (
               <div className="mt-4 rounded-[14px] border border-arena-border bg-arena-surface p-4">
-                <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+                <p className="mb-1 text-[10px] arena-pilot:text-sm font-bold uppercase tracking-wider text-arena-text-muted">
                   {t("notes")}
                 </p>
-                <p className="text-[13px] text-arena-text-sec">
+                <p className="text-[13px] arena-pilot:text-base text-arena-text-sec">
                   {event.description}
                 </p>
               </div>
@@ -184,7 +229,10 @@ export function AthleteEventDetail({
         </TabsContent>
 
         {userId && event.priceCents > 0 && (
-          <TabsContent value="payment" className="flex-1 overflow-auto pb-5">
+          <TabsContent
+            value="payment"
+            className={cn("flex-1 overflow-auto", tabContentPad)}
+          >
             <MyPaymentTab eventId={event.id} />
           </TabsContent>
         )}
@@ -211,7 +259,7 @@ export function AthleteEventDetail({
         )}
       </Tabs>
 
-      {!(myStatus === ATTENDANCE_STATUS.CONFIRMED && !canResumePayment) && (
+      {showRsvpBar && (
         <AthleteEventRsvpBar
           eventSlug={event.slug}
           eventId={event.id}

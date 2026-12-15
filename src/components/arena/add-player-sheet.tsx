@@ -35,7 +35,7 @@ interface FormState {
 
 // Arena-flavoured overrides applied on top of the UI base components
 const inputClass =
-  "h-11 rounded-xl border border-arena-border bg-[#151C26] text-sm text-arena-text placeholder:text-arena-text-muted/65 focus-visible:ring-arena-primary/30 focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-offset-0";
+  "h-11 rounded-xl border border-arena-border bg-arena-surface text-sm text-arena-text placeholder:text-arena-text-muted/65 focus-visible:ring-arena-primary/30 focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-offset-0";
 const labelClass = "mb-1.5 block text-xs font-semibold text-arena-text-sec";
 
 export function AddPlayerSheet({
@@ -108,7 +108,7 @@ export function AddPlayerSheet({
           {t("title")}
         </span>
         <button
-          className="press flex size-[30px] items-center justify-center rounded-full border border-arena-border bg-[#151C26] text-arena-text-sec transition-colors hover:bg-arena-surface-el"
+          className="press flex size-[30px] items-center justify-center rounded-full border border-arena-border bg-arena-surface text-arena-text-sec transition-colors hover:bg-arena-surface-el"
           onClick={onClose}
           type="button"
           aria-label={commonTranslations("close")}
@@ -119,8 +119,8 @@ export function AddPlayerSheet({
 
       {/* ── Player dynamic preview ─────────────────────────────── */}
       <div className="mb-6 flex items-center gap-4 border-b border-arena-border px-5 pb-6">
-        <div className="relative flex size-14 shrink-0 items-center justify-center rounded-full border border-indigo-500/20 bg-gradient-to-br from-[#1E1B4B]/80 to-[#311E63]/80 shadow-[inset_0_2px_8px_rgba(124,58,237,0.2)]">
-          <span className="font-sora text-[22px] font-extrabold text-[#C084FC] drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]">
+        <div className="relative flex size-14 shrink-0 items-center justify-center rounded-full border arena-light:bg-arena-surface-el arena-light:bg-none arena-light:border-transparent arena-light:shadow-none border-indigo-500/20 bg-gradient-to-br from-[#1E1B4B]/80 to-[#311E63]/80 shadow-[inset_0_2px_8px_rgba(124,58,237,0.2)]">
+          <span className="font-sora text-[22px] font-extrabold text-[#C084FC] arena-light:text-arena-primary arena-light:drop-shadow-none drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]">
             ?
           </span>
         </div>
@@ -129,7 +129,7 @@ export function AddPlayerSheet({
             {form.name || t("placeholderName")}
           </p>
           <div className="mt-1 flex">
-            <span className="rounded-[4px] border border-arena-border bg-arena-surface px-2 py-0.5 text-[9px] font-extrabold tracking-wider text-arena-text-muted uppercase">
+            <span className="rounded-[4px] border border-arena-border bg-arena-surface px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-arena-text-muted uppercase">
               {commonTranslations(`positions.${form.position}`)}
             </span>
           </div>
@@ -162,7 +162,7 @@ export function AddPlayerSheet({
             value={form.position}
           >
             <SelectTrigger
-              className="h-11 w-full rounded-xl border border-arena-border bg-[#151C26] px-3 text-sm text-arena-text focus-visible:ring-arena-primary/30 focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-offset-0"
+              className="h-11 w-full rounded-xl border border-arena-border bg-arena-surface px-3 text-sm text-arena-text focus-visible:ring-arena-primary/30 focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-offset-0"
               id="player-position"
             >
               <SelectValue />
@@ -228,8 +228,8 @@ export function AddPlayerSheet({
           className={cn(
             "h-[50px] w-full rounded-[14px] text-[15px] font-bold transition-all",
             canSave
-              ? "bg-arena-primary text-arena-bg hover:bg-arena-primary/95 press"
-              : "cursor-not-allowed border border-[#2F3947]/30 bg-[#232B36] text-[#5A6372] shadow-none opacity-100",
+              ? "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95 press"
+              : "cursor-not-allowed border border-arena-border bg-arena-surface-el text-arena-text-muted shadow-none opacity-100",
           )}
           disabled={!canSave || saving}
           onClick={handleSave}

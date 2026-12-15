@@ -1,46 +1,55 @@
-import {
-  Bebas_Neue,
-  Concert_One,
-  Exo_2,
-  Fira_Sans,
-  Inter,
-  Sora,
-} from "next/font/google";
+import localFont from "next/font/local";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const fontBody = Fira_Sans({
-  subsets: ["latin"],
-  weight: ["400"],
+const inter = localFont({
+  src: "./fonts/inter/Inter.ttf",
+  weight: "100 900",
+  variable: "--font-inter",
+  display: "swap",
+});
+const fontBody = localFont({
+  src: "./fonts/firasans/FiraSans-Regular.ttf",
+  weight: "400",
   variable: "--font-body",
+  display: "swap",
 });
-const consertOne = Concert_One({
-  subsets: ["latin"],
-  weight: ["400"],
+const consertOne = localFont({
+  src: "./fonts/concertone/ConcertOne-Regular.ttf",
+  weight: "400",
   variable: "--font-concert-one",
+  display: "swap",
 });
-const firaSans = Fira_Sans({
-  subsets: ["latin"],
-  weight: ["400"],
+const firaSans = localFont({
+  src: "./fonts/firasans/FiraSans-Regular.ttf",
+  weight: "400",
   variable: "--font-fire-sans",
+  display: "swap",
 });
 
-const bebasNeue = Bebas_Neue({
-  subsets: ["latin"],
-  weight: ["400"],
+const bebasNeue = localFont({
+  src: "./fonts/bebasneue/BebasNeue-Regular.ttf",
+  weight: "400",
   variable: "--font-bebas-neue",
+  display: "swap",
 });
 
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["700", "800"],
+const sora = localFont({
+  src: "./fonts/sora/Sora.ttf",
+  weight: "700 800",
   variable: "--font-sora",
+  display: "swap",
 });
 
-const exo2 = Exo_2({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800", "900"],
-  style: ["normal", "italic"],
+const exo2 = localFont({
+  src: [
+    { path: "./fonts/exo2/Exo2.ttf", weight: "500 900", style: "normal" },
+    {
+      path: "./fonts/exo2/Exo2-Italic.ttf",
+      weight: "500 900",
+      style: "italic",
+    },
+  ],
   variable: "--font-exo2",
+  display: "swap",
 });
 
 export const fonts = [

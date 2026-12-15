@@ -162,7 +162,7 @@ function StaffRowItem({
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <StaffBadge label={titleLabel} />
           {row.isAthlete && (
-            <span className="rounded-[5px] border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-arena-text-muted">
+            <span className="rounded-[5px] border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
               {t("list.athlete")}
             </span>
           )}

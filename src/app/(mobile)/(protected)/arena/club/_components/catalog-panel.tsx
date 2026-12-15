@@ -47,7 +47,7 @@ interface CatalogPanelProps {
 }
 
 const ICON_BUTTON =
-  "btn-press grid size-11 place-items-center rounded-[10px] text-arena-text-muted transition-[transform,color,background-color] active:scale-[0.94] hover:bg-arena-surface-el focus-visible:outline-2 focus-visible:outline-arena-primary md:size-9";
+  "btn-press grid size-11 shrink-0 place-items-center rounded-[10px] text-arena-text-muted transition-[transform,color,background-color] active:scale-[0.94] hover:bg-arena-surface-el focus-visible:outline-2 focus-visible:outline-arena-primary md:size-9";
 
 export function CatalogPanel({
   kind,
@@ -124,7 +124,7 @@ export function CatalogPanel({
   } else {
     body = (
       <motion.ul
-        className="jb-stack"
+        className="jb-stack w-full min-w-0 max-w-full"
         variants={CLUB_STAGGER.container}
         initial={reduceMotion ? false : "initial"}
         animate="animate"
@@ -136,7 +136,7 @@ export function CatalogPanel({
             <motion.li
               key={item.id}
               variants={CLUB_STAGGER.item}
-              className="jb-card flex min-h-14 items-center gap-2 py-1.5 pr-1.5 pl-3.5"
+              className="jb-card flex min-h-14 w-full min-w-0 max-w-full items-center gap-2 py-1.5 pr-1.5 pl-3.5"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ export function CatalogPanel({
                     {item.name}
                   </span>
                   {locked && (
-                    <span className="shrink-0 rounded-[4px] border border-arena-warning/35 bg-arena-warning/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.5px] text-arena-warning">
+                    <span className="shrink-0 rounded-[4px] border border-arena-warning/35 bg-arena-warning/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.5px] text-arena-warning">
                       {tCommon("inUse")}
                     </span>
                   )}
@@ -228,7 +228,9 @@ export function CatalogPanel({
           </button>
         )}
       </div>
-      <div aria-live="polite">{body}</div>
+      <div aria-live="polite" className="min-w-0">
+        {body}
+      </div>
 
       {deleting && (
         <ConfirmSheet

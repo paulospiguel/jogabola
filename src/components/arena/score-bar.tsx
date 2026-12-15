@@ -60,8 +60,8 @@ export function ScoreBar({ score, className }: ScoreBarProps) {
           }}
         >
           <p
-            className="text-[8px] font-bold uppercase leading-none tracking-widest"
-            style={{ color: "rgba(11,15,20,0.6)" }}
+            className="text-[10px] font-bold uppercase leading-none tracking-widest"
+            style={{ color: "rgba(11,15,20,0.75)" }}
           >
             {t("scoreIs")}
           </p>
@@ -73,14 +73,12 @@ export function ScoreBar({ score, className }: ScoreBarProps) {
           </p>
           {/* Arrow */}
           <div
-            className="absolute top-full -translate-x-1/2"
+            aria-hidden="true"
+            className="absolute top-full h-[7px] w-3 -translate-x-1/2"
             style={{
               left: ARROW_LEFT[score],
-              width: 0,
-              height: 0,
-              borderLeft: "6px solid transparent",
-              borderRight: "6px solid transparent",
-              borderTop: `7px solid ${cfg.color}`,
+              backgroundColor: cfg.color,
+              clipPath: "polygon(0 0, 100% 0, 50% 100%)",
             }}
           />
         </div>

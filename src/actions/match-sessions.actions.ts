@@ -1,5 +1,8 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { and, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
@@ -20,12 +23,137 @@ import {
   payments,
   user,
 } from "@/db/schema";
-import { getAuthUser } from "@/lib/action-helpers";
+import { getAuthUser, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
+import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
 import { hasEventCapacity } from "@/lib/plan-usage";
+import {
+  getPresignedUploadUrl,
+  getR2PublicUrl,
+  isR2Configured,
+} from "@/lib/s3";
+import { classifyErrorSafely } from "@/lib/safe-error";
 import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
+import {
+  EVENT_COVER_ALLOWED_TYPES,
+  EVENT_COVER_MAX_SIZE_BYTES,
+  requestEventCoverUploadUrlSchema,
+} from "@/schemas/event-cover.schema";
 import type { EventStatus } from "@/types/events";
+
+const COVER_EXT_BY_TYPE: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+const ALLOWED_COVER_TYPES: ReadonlySet<string> = new Set(
+  EVENT_COVER_ALLOWED_TYPES,
+);
+
+export const requestEventCoverUploadUrl = withAuthAction(
+  requestEventCoverUploadUrlSchema,
+  async (authUser, data) => {
+    if (data.teamId) {
+      if (!(await can(authUser.id, data.teamId, "events.manage"))) {
+        return { success: false, error: { code: "FORBIDDEN" } };
+      }
+      if (await isTeamArchived(data.teamId)) {
+        return { success: false, error: { code: "TEAM_ARCHIVED" } };
+      }
+    }
+
+    const normalized = data.contentType.trim().toLowerCase();
+    const contentType = normalized === "image/jpg" ? "image/jpeg" : normalized;
+    if (!ALLOWED_COVER_TYPES.has(contentType)) {
+      return { success: false, error: { code: "INVALID_FILE_TYPE" } };
+    }
+    if (data.sizeBytes > EVENT_COVER_MAX_SIZE_BYTES) {
+      return { success: false, error: { code: "FILE_TOO_LARGE" } };
+    }
+
+    if (!isR2Configured()) {
+      return { success: false, error: { code: "STORAGE_NOT_CONFIGURED" } };
+    }
+
+    const ext = COVER_EXT_BY_TYPE[contentType] ?? "jpg";
+    const key = `event-covers/${authUser.id}/${randomUUID()}.${ext}`;
+
+    try {
+      const uploadUrl = await getPresignedUploadUrl(key, contentType);
+      const publicUrl = getR2PublicUrl(key);
+      return {
+        success: true as const,
+        data: {
+          uploadUrl,
+          publicUrl,
+          headers: { "Content-Type": contentType },
+        },
+      };
+    } catch (error) {
+      console.error(
+        "matchSessions:requestEventCoverUploadUrl failed",
+        classifyErrorSafely(error),
+      );
+      return { success: false, error: { code: "PRESIGNED_URL_ERROR" } };
+    }
+  },
+);
+
+export async function uploadLocalEventCover(formData: FormData) {
+  const authUser = await getAuthUser();
+  if (!authUser) {
+    return { success: false as const, error: { code: "UNAUTHORIZED" } };
+  }
+
+  if (process.env.NODE_ENV !== "development" || isR2Configured()) {
+    return { success: false as const, error: { code: "FORBIDDEN" } };
+  }
+
+  const rawTeamId = formData.get("teamId");
+  const parsedTeamId =
+    typeof rawTeamId === "string" && rawTeamId.trim().length > 0
+      ? Number(rawTeamId)
+      : undefined;
+  if (parsedTeamId !== undefined) {
+    if (!Number.isInteger(parsedTeamId) || parsedTeamId <= 0) {
+      return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
+    }
+    if (!(await can(authUser.id, parsedTeamId, "events.manage"))) {
+      return { success: false as const, error: { code: "FORBIDDEN" } };
+    }
+    if (await isTeamArchived(parsedTeamId)) {
+      return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
+    }
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return { success: false as const, error: { code: "INVALID_FILE_TYPE" } };
+  }
+
+  const normalized = file.type.trim().toLowerCase();
+  const contentType = normalized === "image/jpg" ? "image/jpeg" : normalized;
+  if (!ALLOWED_COVER_TYPES.has(contentType)) {
+    return { success: false as const, error: { code: "INVALID_FILE_TYPE" } };
+  }
+  if (file.size > EVENT_COVER_MAX_SIZE_BYTES) {
+    return { success: false as const, error: { code: "FILE_TOO_LARGE" } };
+  }
+
+  const ext = COVER_EXT_BY_TYPE[contentType] ?? "jpg";
+  const fileName = `${randomUUID()}.${ext}`;
+  const uploadDir = resolve(process.cwd(), "public/uploads/event-covers");
+  await mkdir(uploadDir, { recursive: true });
+  const buffer = Buffer.from(await file.arrayBuffer());
+  await writeFile(resolve(uploadDir, fileName), buffer);
+
+  return {
+    success: true as const,
+    data: { coverImageUrl: `/uploads/event-covers/${fileName}` },
+  };
+}
 
 function toEventStatus(status: string): EventStatus {
   if (status === "confirmed" || status === "completed") return "confirmed";
@@ -106,12 +234,22 @@ export async function updateEvent(
   return { success: true as const, data: toEventView(result.data) };
 }
 
-// eslint-disable-next-line server-auth-actions
-// eslint-disable-next-line react-doctor/server-auth-actions
 export async function getEvent(eventId: number | string) {
   const eventData = await queryEventByIdOrSlug(eventId);
   if (!eventData) {
     return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
+  }
+  if (eventData.rosterOnly) {
+    const authUser = await getAuthUser();
+    if (!authUser) {
+      return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
+    }
+    const hasAccess =
+      (await canViewTeam(authUser.id, eventData.teamId)) ||
+      (await userBelongsToTeamRoster(eventData.teamId, authUser.id));
+    if (!hasAccess) {
+      return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
+    }
   }
   return { success: true as const, data: toEventView(eventData) };
 }
@@ -122,22 +260,32 @@ export async function getCalendarEvents(
   teamId?: number | string,
 ) {
   const authUser = await getAuthUser();
-  let resolvedTeamId = Number(teamId ?? authUser?.teamId ?? 0) || null;
-
-  if (authUser && !resolvedTeamId) {
-    const activeTeams = await listMyTeamSummaries(authUser.id);
-    resolvedTeamId = activeTeams[0]?.id ?? null;
+  if (!authUser) {
+    return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
-  if (authUser && resolvedTeamId) {
-    const canAccessTeam = await canViewTeam(authUser.id, resolvedTeamId);
-    if (!canAccessTeam) {
+  let resolvedTeamId: number | null = null;
+  if (teamId !== undefined && teamId !== "") {
+    const parsed = Number(teamId);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
       return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
+    }
+    resolvedTeamId = parsed;
+  } else {
+    resolvedTeamId = Number(authUser.teamId ?? 0) || null;
+    if (!resolvedTeamId) {
+      const activeTeams = await listMyTeamSummaries(authUser.id);
+      resolvedTeamId = activeTeams[0]?.id ?? null;
     }
   }
 
-  if (authUser && !resolvedTeamId) {
+  if (!resolvedTeamId) {
     return { success: true as const, data: [] };
+  }
+
+  const canAccessTeam = await canViewTeam(authUser.id, resolvedTeamId);
+  if (!canAccessTeam) {
+    return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
   }
 
   const events = await db
@@ -147,7 +295,7 @@ export async function getCalendarEvents(
       and(
         gte(matchSessions.startsAt, from),
         lt(matchSessions.startsAt, to),
-        ...(resolvedTeamId ? [eq(matchSessions.teamId, resolvedTeamId)] : []),
+        eq(matchSessions.teamId, resolvedTeamId),
       ),
     )
     .orderBy(matchSessions.startsAt);
@@ -167,27 +315,35 @@ export async function getEvents(options?: {
   upcomingOnly?: boolean;
   teamId?: number | string;
 }) {
-  const { limit = 10, upcomingOnly = true, teamId } = options || {};
   const authUser = await getAuthUser();
-  let resolvedTeamId = teamId ?? authUser?.teamId ?? undefined;
-
-  if (authUser && !resolvedTeamId) {
-    const activeTeams = await listMyTeamSummaries(authUser.id);
-    resolvedTeamId = activeTeams[0]?.id;
+  if (!authUser) {
+    return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
-  if (authUser && resolvedTeamId) {
-    const canAccessTeam = await canViewTeam(
-      authUser.id,
-      Number(resolvedTeamId),
-    );
-    if (!canAccessTeam) {
+  const { limit = 10, upcomingOnly = true, teamId } = options || {};
+  let resolvedTeamId: number | null = null;
+
+  if (teamId !== undefined && teamId !== "") {
+    const parsed = Number(teamId);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
       return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
+    }
+    resolvedTeamId = parsed;
+  } else {
+    resolvedTeamId = Number(authUser.teamId ?? 0) || null;
+    if (!resolvedTeamId) {
+      const activeTeams = await listMyTeamSummaries(authUser.id);
+      resolvedTeamId = activeTeams[0]?.id ?? null;
     }
   }
 
-  if (authUser && !resolvedTeamId) {
+  if (!resolvedTeamId) {
     return { success: true as const, data: [] };
+  }
+
+  const canAccessTeam = await canViewTeam(authUser.id, resolvedTeamId);
+  if (!canAccessTeam) {
+    return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
   }
 
   const events = await queryEvents({
@@ -282,7 +438,8 @@ function toEventView(event: typeof matchSessions.$inferSelect) {
     organizerId: "",
     organizer: null,
     language: null,
-    images: [] as string[],
+    images: event.coverImageUrl ? [event.coverImageUrl] : ([] as string[]),
+    coverImageUrl: event.coverImageUrl ?? null,
     status: toEventStatus(event.status),
     recurrence: event.recurrence,
     recurrenceGroupId: event.recurrenceGroupId,
@@ -296,6 +453,23 @@ export async function checkEventDeletable(eventId: number) {
   const authUser = await getAuthUser();
   if (!authUser) {
     return { success: false as const, error: { code: "UNAUTHORIZED" } };
+  }
+
+  const existingEvent = await db.query.matchSessions.findFirst({
+    columns: { id: true, teamId: true },
+    where: eq(matchSessions.id, eventId),
+  });
+  if (!existingEvent) {
+    return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
+  }
+
+  const canManage = await can(
+    authUser.id,
+    existingEvent.teamId,
+    "events.manage",
+  );
+  if (!canManage) {
+    return { success: false as const, error: { code: "FORBIDDEN" } };
   }
 
   // Find any payments associated with match reservations for this event

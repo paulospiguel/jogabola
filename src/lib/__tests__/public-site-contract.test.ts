@@ -24,7 +24,9 @@ describe("public website production contract", () => {
   const homeSectionFiles = [
     "src/app/(public)/(website)/page.tsx",
     "src/app/(public)/(website)/_components/hero-section.tsx",
-    "src/app/(public)/(website)/_components/marquee-ticker.tsx",
+    "src/app/(public)/(website)/_components/secretary-section.tsx",
+    "src/app/(public)/(website)/_components/faq-section.tsx",
+    "src/app/(public)/(website)/_components/plans-teaser-section.tsx",
     "src/app/(public)/(website)/_components/impact-section.tsx",
     "src/app/(public)/(website)/_components/product-showcase-section.tsx",
     "src/app/(public)/(website)/_components/evolution-section.tsx",
@@ -129,5 +131,64 @@ describe("public website production contract", () => {
     expect(auth).toContain('logEvent("auth_started"');
     expect(landing).not.toContain('logEvent("team_created"');
     expect(landing).not.toContain('logEvent("event_created"');
+  });
+});
+
+describe("homepage conversion and translation contract", () => {
+  const base = "src/app/(public)/(website)";
+  const home = readSource(`${base}/page.tsx`);
+  it("shows product and pilot before pricing and keeps the signup path private", () => {
+    expect(home).toMatch(
+      /<HeroSection[\s\S]*<ProductShowcaseSection[\s\S]*<SecretarySection[\s\S]*<ImpactSection[\s\S]*<PlansTeaserSection[\s\S]*<FaqSection[\s\S]*<FinalCtaSection/,
+    );
+    expect(home).not.toMatch(/MarqueeTicker|scrollYProgress/);
+    const closing = readSource(`${base}/_components/final-cta-section.tsx`);
+    expect(closing).not.toMatch(/waitlist\?email|<form/);
+    expect(readSource(`${base}/_components/secretary-section.tsx`)).toContain(
+      'href="/waitlist"',
+    );
+  });
+
+  it("uses the light palette across the home page and its portals", () => {
+    const css = readSource("src/styles/globals.css");
+    expect(css).toMatch(
+      /html:not\(\.dark\),\s*html\[data-arena-theme="light"\]/,
+    );
+    for (const component of ["hero", "secretary", "final-cta"]) {
+      const section = readSource(
+        `${base}/_components/${component}-section.tsx`,
+      );
+      expect(section).not.toMatch(/bg-\[#(?:06090d|103c2d)\]/i);
+      expect(section).toContain("text-arena-on-primary");
+    }
+  });
+
+  function signature(value: unknown): unknown {
+    if (typeof value === "string") {
+      expect(value.trim()).not.toBe("");
+      return value.match(/\{\w+\}/g)?.sort() ?? [];
+    }
+    if (Array.isArray(value)) return value.map(signature);
+    if (!value || typeof value !== "object") throw new Error("Missing message");
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, signature(v)]),
+    );
+  }
+
+  it.each([
+    "homeHero",
+    "homeProduct",
+    "homeSecretary",
+    "homeAudience",
+    "homePlans",
+    "homeFaq",
+    "homeClosing",
+  ])("keeps all keys and placeholders aligned in %s", namespace => {
+    const expected = signature(readLocale("pt")[namespace]);
+    for (const locale of ["en", "es", "fr"]) {
+      expect(signature(readLocale(locale)[namespace]), locale).toEqual(
+        expected,
+      );
+    }
   });
 });

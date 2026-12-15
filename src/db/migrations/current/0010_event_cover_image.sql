@@ -1,0 +1,1 @@
+ALTER TABLE "match_sessions" ADD COLUMN "cover_image_url" text;

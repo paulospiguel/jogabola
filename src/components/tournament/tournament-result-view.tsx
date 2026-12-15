@@ -7,7 +7,11 @@ import { useTranslations } from "next-intl";
 import trophyIcon from "@/assets/images/trophy.svg";
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
-import { buildTopScorerKeys } from "./tournament-result";
+import {
+  buildTopScorerKeys,
+  formatTournamentPoints,
+  resolveTopScorers,
+} from "./tournament-result";
 import { decodeTournamentResult } from "./tournament-share";
 
 interface TournamentResultViewProps {
@@ -40,8 +44,12 @@ export function TournamentResultView({ data }: TournamentResultViewProps) {
     );
   }
 
-  const champion = result.teams.find(team => team.id === result.s[0][0]);
-  const scorerKeys = buildTopScorerKeys(result.top);
+  const championId = result.s[0]?.[0];
+  const champion = championId
+    ? result.teams.find(team => team.id === championId)
+    : undefined;
+  const topScorers = resolveTopScorers(result.top);
+  const scorerKeys = buildTopScorerKeys(topScorers);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 px-4 py-8">
@@ -73,9 +81,9 @@ export function TournamentResultView({ data }: TournamentResultViewProps) {
             return (
               <li
                 key={teamId}
-                className="flex items-center justify-between rounded-[10px] bg-arena-surface-el px-2 py-1.5 text-sm"
+                className="flex items-center justify-between gap-3 rounded-[10px] bg-arena-surface-el px-2.5 py-2 text-sm"
               >
-                <span className="flex min-w-0 items-center gap-1.5 font-bold text-arena-text">
+                <span className="flex min-w-0 flex-1 items-center gap-1.5 font-bold text-arena-text">
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -88,17 +96,21 @@ export function TournamentResultView({ data }: TournamentResultViewProps) {
                     {team?.n ?? t("teamFallback")}
                   </span>
                 </span>
-                <span className="font-sora font-extrabold tabular-nums text-arena-text">
-                  {t("points", { count: points })}
-                </span>
-                <span className="sr-only">
-                  {t("scoreAria", { goalsFor, goalsAgainst })}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="text-xs tabular-nums text-arena-text-sec"
-                >
-                  {t("score", { goalsFor, goalsAgainst })}
+                <span className="flex shrink-0 items-center gap-3">
+                  <span className="font-sora font-extrabold tabular-nums text-arena-text">
+                    {formatTournamentPoints(points, count =>
+                      t("points", { count }),
+                    )}
+                  </span>
+                  <span className="sr-only">
+                    {t("scoreAria", { goalsFor, goalsAgainst })}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="w-9 text-right text-xs tabular-nums text-arena-text-sec"
+                  >
+                    {t("score", { goalsFor, goalsAgainst })}
+                  </span>
                 </span>
               </li>
             );
@@ -106,7 +118,7 @@ export function TournamentResultView({ data }: TournamentResultViewProps) {
         </ol>
       </section>
 
-      {result.top.length > 0 && (
+      {topScorers.length > 0 && (
         <section
           aria-labelledby="tournament-result-top-scorer"
           className="flex flex-col gap-1.5 rounded-[16px] border border-arena-border bg-arena-surface p-3"
@@ -118,7 +130,7 @@ export function TournamentResultView({ data }: TournamentResultViewProps) {
             {t("topScorer")}
           </h2>
           <ul className="flex flex-col gap-1.5">
-            {result.top.map(([name, goals], index) => (
+            {topScorers.map(([name, goals], index) => (
               <li
                 key={scorerKeys[index]}
                 className="flex items-center justify-between text-sm"

@@ -38,7 +38,7 @@ export function SectionShell({
       id={id}
       aria-label={label}
       className={cn(
-        "relative scroll-mt-24 overflow-hidden border-t border-arena-border bg-[#06090D] px-5 py-20 md:px-10 lg:px-16 lg:py-28",
+        "relative scroll-mt-24 overflow-hidden border-t border-arena-border bg-arena-bg px-5 py-20 md:px-10 lg:px-16 lg:py-28",
         className,
       )}
     >
@@ -50,18 +50,20 @@ export function SectionShell({
 export function SectionHeading({
   children,
   className,
+  as: Tag = "h2",
 }: {
   children: ReactNode;
   className?: string;
+  as?: "h1" | "h2";
 }) {
   return (
-    <h2
+    <Tag
       className={cn(
         "max-w-4xl font-sora text-3xl leading-[1.02] font-extrabold tracking-tight text-arena-text sm:text-5xl lg:text-6xl",
         className,
       )}
     >
       {children}
-    </h2>
+    </Tag>
   );
 }

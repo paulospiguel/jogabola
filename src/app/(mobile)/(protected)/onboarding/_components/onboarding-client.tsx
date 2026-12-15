@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Users } from "lucide-react";
+import { Check } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -12,24 +12,27 @@ import {
 } from "@/actions/onboarding.actions";
 import coachIcon from "@/assets/images/jb-coach.png";
 import playerIcon from "@/assets/images/jb-player.png";
-import jbIconReferee from "@/assets/images/jb-referee.png";
+import { ArenaAppearance } from "@/components/arena/arena-appearance";
 import { Cta } from "@/components/arena/cta";
 import { ProgressBar } from "@/components/arena/progress-bar";
 import { APP } from "@/constants/app";
+import { useArenaTask } from "@/hooks/use-arena-task";
 import { cn } from "@/lib/utils";
 import { useAnalytics } from "@/providers/analytics";
+import { useArenaTheme } from "@/providers/arena-theme";
 import { OnboardingMenu } from "./onboarding-menu";
-import { SurveyStep } from "./survey-step";
+import { type SurveyDraft, SurveyStep } from "./survey-step";
 
-type Step = "role" | "survey";
+type Step = "role" | "survey" | "context";
 
 interface RoleCardLargeProps {
   icon: React.ReactNode;
   title: string;
   description: string;
   selected: boolean;
-  disabled?: boolean;
   onClick: () => void;
+  selectedLabel: string;
+  enabled: boolean;
 }
 
 function RoleCardLarge({
@@ -37,40 +40,31 @@ function RoleCardLarge({
   title,
   description,
   selected,
-  disabled,
   onClick,
+  selectedLabel,
+  enabled,
 }: RoleCardLargeProps) {
-  const t = useTranslations("onboarding");
-
   return (
     <motion.button
       type="button"
-      onClick={disabled ? undefined : onClick}
-      disabled={disabled}
-      whileTap={disabled ? undefined : { scale: 0.97 }}
+      aria-pressed={selected}
+      onClick={onClick}
+      whileTap={{ scale: 0.97 }}
       transition={{ duration: 0.12, ease: [0.4, 0, 0.2, 1] }}
       className={cn(
-        "group relative w-full overflow-hidden rounded-[18px] border p-4 text-left transition-all duration-300",
-        disabled
-          ? "cursor-not-allowed border-dashed border-arena-border/45 bg-arena-bg/30 opacity-55"
-          : selected
-            ? "cursor-pointer border-arena-primary bg-arena-primary/10 shadow-[0_0_34px_rgba(124,255,79,.14)]"
-            : "cursor-pointer border-arena-border bg-arena-surface/80 hover:border-arena-primary/35 hover:bg-arena-surface-el/80",
+        "group relative w-full cursor-pointer overflow-hidden rounded-[18px] border p-4 text-left transition-all duration-300",
+        selected
+          ? "border-arena-primary bg-arena-primary/10 shadow-[0_0_34px_rgba(124,255,79,.14)]"
+          : "border-arena-border bg-arena-surface/80 hover:border-arena-primary/35 hover:bg-arena-surface-el/80",
       )}
     >
-      {selected && !disabled && (
+      {selected && (
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,rgba(124,255,79,.18),transparent_36%),radial-gradient(circle_at_88%_100%,rgba(56,189,248,.10),transparent_42%)]" />
       )}
 
-      {disabled && (
-        <span className="absolute top-3 right-3 rounded-full border border-arena-border/60 bg-arena-surface/80 px-2 py-0.5 text-[10px] font-bold tracking-[0.14em] text-arena-text-muted uppercase">
-          {t("badge.soon")}
-        </span>
-      )}
-
-      {selected && !disabled && (
-        <span className="absolute top-3 right-3 flex size-6 items-center justify-center rounded-full bg-arena-primary text-arena-bg">
-          <Check size={13} strokeWidth={2.8} />
+      {selected && (
+        <span className="absolute top-3 right-3 flex size-6 items-center justify-center rounded-full bg-arena-primary text-arena-on-primary">
+          <Check size={13} strokeWidth={2.8} aria-hidden="true" />
         </span>
       )}
 
@@ -78,56 +72,34 @@ function RoleCardLarge({
         <div
           className={cn(
             "flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border transition-all duration-300",
-            disabled
-              ? "border-arena-border/40 bg-arena-bg/50"
-              : selected
-                ? "border-arena-primary/45 bg-arena-primary/15 shadow-[0_0_28px_rgba(124,255,79,.18)]"
-                : "border-arena-border bg-arena-bg/65 group-hover:border-arena-primary/35",
+            selected
+              ? "border-arena-primary/45 bg-arena-primary/15 shadow-[0_0_28px_rgba(124,255,79,.18)]"
+              : "border-arena-border bg-arena-bg/65 group-hover:border-arena-primary/35",
           )}
         >
           {icon}
         </div>
 
-        <div className="min-w-0 flex-1">
-          <h3
-            className={cn(
-              "font-sora text-[17px] font-extrabold leading-snug transition-colors duration-200",
-              disabled ? "text-arena-text/55" : "text-arena-text",
-            )}
-          >
+        <div className={cn("min-w-0 flex-1", enabled && "pr-5 wrap-anywhere")}>
+          <h3 className="font-sora text-[17px] font-extrabold leading-snug text-arena-text transition-colors duration-200">
             {title}
           </h3>
-          <p className="mt-0.5 text-[12px] leading-relaxed text-arena-text-sec">
+          <p
+            className={cn(
+              "mt-0.5 leading-relaxed text-arena-text-sec",
+              enabled ? "text-base" : "text-[12px] arena-pilot:text-base",
+            )}
+          >
             {description}
           </p>
+          {selected && enabled && (
+            <p className="mt-1 text-sm font-semibold text-arena-primary">
+              {selectedLabel}
+            </p>
+          )}
         </div>
       </div>
     </motion.button>
-  );
-}
-
-interface RoleCardSmallProps {
-  icon: React.ReactNode;
-  title: string;
-}
-
-function RoleCardSmall({ icon, title }: RoleCardSmallProps) {
-  const t = useTranslations("onboarding");
-
-  return (
-    <div className="relative flex cursor-not-allowed flex-col items-center gap-2.5 overflow-hidden rounded-[16px] border border-dashed border-arena-border/45 bg-arena-bg/30 px-3 py-4 opacity-55 transition-opacity">
-      <div className="flex size-12 items-center justify-center overflow-hidden rounded-[12px] border border-arena-border/40 bg-arena-bg/50">
-        {icon}
-      </div>
-
-      <span className="text-[13px] font-semibold text-arena-text/55">
-        {title}
-      </span>
-
-      <span className="rounded-full border border-arena-border/60 bg-arena-surface/80 px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] text-arena-text-muted uppercase">
-        {t("badge.soon")}
-      </span>
-    </div>
   );
 }
 
@@ -137,19 +109,26 @@ interface OnboardingClientProps {
 
 export function OnboardingClient({ userName }: OnboardingClientProps) {
   const t = useTranslations("onboarding");
+  const { enabled } = useArenaTheme();
+  const trackTask = useArenaTask("onboarding");
   const { logEvent } = useAnalytics();
   const resolvedName = userName ?? t("defaultName");
   const [step, setStep] = useState<Step>("role");
+  const [drafts, setDrafts] = useState<Record<UserRole, SurveyDraft>>({
+    athlete: { intentions: [], context: null },
+    captain: { intentions: [], context: null },
+  });
   const [selected, setSelected] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const stepNumber = step === "role" ? 1 : step === "survey" ? 2 : 3;
   const APP_NAME = APP.APP_NAME;
 
   const coachIconEl = (
     <Image
       src={coachIcon}
-      alt="Coach"
+      alt=""
       width={56}
       height={56}
       className="h-full w-full object-contain"
@@ -159,39 +138,30 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
   const playerIconEl = (
     <Image
       src={playerIcon}
-      alt="Player"
+      alt=""
       width={56}
       height={56}
       className="h-full w-full object-contain"
     />
   );
 
-  const refereeIconEl = (
-    <Image
-      src={jbIconReferee}
-      alt="Referee"
-      width={48}
-      height={48}
-      className="h-full w-full object-contain"
-    />
-  );
-
-  const fanIconEl = <Users size={24} className="text-arena-text-muted" />;
-
   async function handleRoleConfirm() {
-    if (!selected) return;
+    if (!selected || loading) return;
+    trackTask("first_action");
     setLoading(true);
     setError(null);
 
     try {
       const result = await completeOnboarding(selected);
       if (!result.success) {
+        trackTask("error");
         setError(t("errors.save"));
         return;
       }
       logEvent("onboarding_role_selected", undefined, { role: selected });
       setStep("survey");
     } catch {
+      trackTask("error");
       setError(t("errors.unexpected"));
     } finally {
       setLoading(false);
@@ -203,24 +173,41 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
     let errorMessage = t("errors.unexpected");
 
     try {
-      const result = await saveSurvey({ intentions, context });
+      const result = await saveSurvey({
+        role: selected ?? "captain",
+        intentions,
+        context,
+      });
       if (!result.success) {
         errorMessage = t("errors.surveySave");
         throw new Error("Survey save failed");
       }
+      trackTask("completed");
       window.location.href = "/arena";
     } catch {
+      trackTask("error");
       setError(errorMessage);
       throw new Error("Survey save failed");
     }
   }
 
   function handleSurveySkip() {
+    trackTask("completed");
     window.location.href = "/arena";
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-arena-bg px-4 py-12">
+    <div
+      className={cn(
+        "relative flex min-h-screen items-center justify-center bg-arena-bg px-4 pb-12",
+        enabled ? "flex-col pt-4" : "overflow-hidden pt-12",
+      )}
+    >
+      {enabled && (
+        <div className="relative z-40 mb-5 flex w-full max-w-[480px] justify-end pr-14">
+          <ArenaAppearance compact />
+        </div>
+      )}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(124,255,79,.10),transparent_32%),radial-gradient(circle_at_82%_72%,rgba(56,189,248,.08),transparent_38%)]" />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(38,50,68,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(38,50,68,.18)_1px,transparent_1px)] bg-[size:72px_72px] opacity-40 [mask-image:radial-gradient(circle_at_center,black_25%,transparent_78%)]" />
 
@@ -235,9 +222,17 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
         className="relative w-full max-w-[480px]"
       >
         <div className="mb-6">
+          {enabled && (
+            <p
+              className="mb-2 text-sm font-semibold text-arena-text-sec"
+              aria-live="polite"
+            >
+              {t("pilot.step", { step: stepNumber })}
+            </p>
+          )}
           <ProgressBar
-            value={step === "role" ? 50 : 100}
-            max={100}
+            value={stepNumber}
+            max={enabled ? 3 : 2}
             showPercent={false}
           />
         </div>
@@ -251,46 +246,47 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
               exit={{ opacity: 0, x: -60 }}
               transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
             >
-              <div className="mb-8 px-1">
-                <p className="mb-1.5 text-[10px] font-bold tracking-[0.16em] text-arena-text-muted uppercase">
-                  {t("header.eyebrow")}
-                </p>
-                <h1 className="mb-2 font-sora text-[28px] font-extrabold lowercase leading-none tracking-tight text-arena-text">
-                  {APP_NAME.toLowerCase()}
+              {enabled ? (
+                <h1 className="jb-title mb-5 text-2xl leading-tight text-arena-text">
+                  {t("pilot.question")}
                 </h1>
-                <p className="mb-1 text-[13px] font-semibold text-arena-text">
-                  {t("header.greeting", { name: resolvedName })}
-                </p>
-                <p className="text-[13px] text-arena-text-sec">
-                  {t("header.description")}
-                </p>
-              </div>
+              ) : (
+                <div className="mb-8 px-1">
+                  <p className="mb-1.5 text-[10px] arena-pilot:text-sm font-bold tracking-[0.16em] text-arena-text-muted uppercase">
+                    {t("header.eyebrow")}
+                  </p>
+                  <h1 className="mb-2 font-sora text-[28px] font-extrabold lowercase leading-none tracking-tight text-arena-text">
+                    {APP_NAME.toLowerCase()}
+                  </h1>
+                  <p className="mb-1 text-[13px] arena-pilot:text-base font-semibold text-arena-text">
+                    {t("header.greeting", { name: resolvedName })}
+                  </p>
+                  <p className="text-[13px] arena-pilot:text-base text-arena-text-sec">
+                    {t("header.description")}
+                  </p>
+                </div>
+              )}
 
-              <div className="mb-5 flex flex-col gap-3">
+              <div className="mb-7 flex flex-col gap-3">
                 <RoleCardLarge
                   icon={coachIconEl}
-                  title={t("roles.coach.title")}
+                  title={t(enabled ? "pilot.captain" : "roles.coach.title")}
                   description={t("roles.coach.description")}
                   selected={selected === "captain"}
-                  onClick={() => setSelected("captain")}
+                  onClick={() => !loading && setSelected("captain")}
+                  selectedLabel={t("badge.selected")}
+                  enabled={enabled}
                 />
 
                 <RoleCardLarge
                   icon={playerIconEl}
                   title={t("roles.athlete.title")}
                   description={t("roles.athlete.description")}
-                  selected={false}
-                  disabled
-                  onClick={() => undefined}
+                  selected={selected === "athlete"}
+                  onClick={() => !loading && setSelected("athlete")}
+                  selectedLabel={t("badge.selected")}
+                  enabled={enabled}
                 />
-              </div>
-
-              <div className="mb-7 grid grid-cols-2 gap-3">
-                <RoleCardSmall
-                  icon={refereeIconEl}
-                  title={t("roles.referee.title")}
-                />
-                <RoleCardSmall icon={fanIconEl} title={t("roles.fan.title")} />
               </div>
 
               <Cta
@@ -308,7 +304,14 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
                 {loading ? t("cta.saving") : t("cta.continue")}
               </Cta>
 
-              <p className="mt-5 text-center text-[11px] text-arena-text-muted/60">
+              <p
+                className={cn(
+                  "mt-5 text-center",
+                  enabled
+                    ? "text-sm text-arena-text-sec"
+                    : "text-[11px] arena-pilot:text-sm text-arena-text-muted/60",
+                )}
+              >
                 {t("footer.changeLater")}
               </p>
             </motion.div>
@@ -322,6 +325,25 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
             >
               <SurveyStep
                 role={selected ?? "captain"}
+                question={
+                  enabled
+                    ? step === "survey"
+                      ? "intentions"
+                      : "context"
+                    : "both"
+                }
+                draft={drafts[selected ?? "captain"]}
+                setDraft={draft =>
+                  setDrafts(current => ({
+                    ...current,
+                    [selected ?? "captain"]: draft,
+                  }))
+                }
+                onNext={() => setStep("context")}
+                onBack={() => {
+                  setError(null);
+                  setStep(step === "context" ? "survey" : "role");
+                }}
                 onSubmit={handleSurveySubmit}
                 onSkip={handleSurveySkip}
               />
@@ -335,7 +357,8 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mt-4 text-center text-sm text-red-400"
+              role="alert"
+              className="mt-4 text-center text-sm text-arena-danger"
             >
               {error}
             </motion.p>

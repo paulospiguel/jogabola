@@ -1,7 +1,6 @@
 "use client";
 
-import { CheckIcon } from "@animateicons/react/lucide";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   BackButton,
@@ -70,7 +69,7 @@ export function LoginOtpStep({
       </p>
       <OtpField value={loginOtp} onChange={onLoginOtpChange} />
       <SubmitBtn loading={loading}>
-        <CheckIcon size={18} color="currentColor" />
+        <Check size={18} strokeWidth={2} aria-hidden="true" />
         {t("loginAndConfirm")}
       </SubmitBtn>
       <ResendTimer

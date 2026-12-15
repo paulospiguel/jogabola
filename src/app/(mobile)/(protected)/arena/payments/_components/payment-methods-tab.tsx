@@ -28,11 +28,11 @@ function MethodStatusPill({
   t: TranslationFn;
 }) {
   return active ? (
-    <span className="rounded-full bg-arena-success/15 border border-arena-success/35 px-1.5 py-0.5 text-[8px] font-bold text-arena-success">
+    <span className="rounded-full bg-arena-success/15 border border-arena-success/35 px-2 py-0.5 text-[10px] font-bold text-arena-success">
       {t("statusActive")}
     </span>
   ) : (
-    <span className="rounded-full bg-arena-surface-el px-1.5 py-0.5 text-[8px] font-bold text-arena-text-muted border border-arena-border">
+    <span className="rounded-full bg-arena-surface-el px-2 py-0.5 text-[10px] font-bold text-arena-text-muted border border-arena-border">
       {t("statusInactive")}
     </span>
   );
@@ -115,7 +115,7 @@ export function PaymentMethodsTab({
               <span className="text-xs font-bold text-arena-text">
                 {t("methods.cash")}
               </span>
-              <span className="rounded-full bg-arena-success/15 border border-arena-success/35 px-1.5 py-0.5 text-[8px] font-bold text-arena-success">
+              <span className="rounded-full bg-arena-success/15 border border-arena-success/35 px-2 py-0.5 text-[10px] font-bold text-arena-success">
                 {t("statusActive")}
               </span>
             </div>
@@ -135,7 +135,7 @@ export function PaymentMethodsTab({
               <span className="text-xs font-bold text-arena-text/70">
                 Stripe
               </span>
-              <span className="rounded-full bg-arena-border px-1.5 py-0.5 text-[8px] font-bold text-arena-text-muted">
+              <span className="rounded-full bg-arena-border px-2 py-0.5 text-[10px] font-bold text-arena-text-muted">
                 {t("statusSoon")}
               </span>
             </div>
@@ -153,7 +153,7 @@ export function PaymentMethodsTab({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-arena-text/70">USDC</span>
-              <span className="rounded-full bg-arena-border px-1.5 py-0.5 text-[8px] font-bold text-arena-text-muted">
+              <span className="rounded-full bg-arena-border px-2 py-0.5 text-[10px] font-bold text-arena-text-muted">
                 {t("statusSoon")}
               </span>
             </div>

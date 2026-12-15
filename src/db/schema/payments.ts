@@ -5,28 +5,37 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import type { AiPaymentCheck } from "@/types/payments";
 import { matchReservations } from "./match-sessions";
 import { user } from "./users";
 
-export const payments = pgTable("payments", {
-  id: serial("id").primaryKey(),
-  matchReservationId: integer("match_reservation_id")
-    .notNull()
-    .references(() => matchReservations.id, { onDelete: "cascade" }),
-  amountCents: integer("amount_cents").notNull(),
-  currency: text("currency").notNull().default("EUR"),
-  method: text("method").notNull(),
-  status: text("status").notNull().default("pending"),
-  providerReference: text("provider_reference"),
-  markedByUserId: text("marked_by_user_id").references(() => user.id, {
-    onDelete: "set null",
+export const payments = pgTable(
+  "payments",
+  {
+    id: serial("id").primaryKey(),
+    matchReservationId: integer("match_reservation_id")
+      .notNull()
+      .references(() => matchReservations.id, { onDelete: "cascade" }),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull().default("EUR"),
+    method: text("method").notNull(),
+    status: text("status").notNull().default("pending"),
+    providerReference: text("provider_reference"),
+    markedByUserId: text("marked_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    manualNote: text("manual_note"),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  table => ({
+    matchReservationUnique: uniqueIndex("payments_match_reservation_unique").on(
+      table.matchReservationId,
+    ),
   }),
-  manualNote: text("manual_note"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
+);
 
 export const paymentProofs = pgTable("payment_proofs", {
   id: serial("id").primaryKey(),

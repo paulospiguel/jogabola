@@ -15,10 +15,20 @@ function getCtx(): AudioContext | null {
   return ctx;
 }
 
+function canUseUserActivatedCue(): boolean {
+  return (
+    typeof navigator !== "undefined" &&
+    navigator.userActivation?.hasBeenActive !== false
+  );
+}
+
 function beep(freq: number, durationMs: number, when = 0): void {
   const audio = getCtx();
   if (!audio) return;
-  if (audio.state === "suspended") void audio.resume();
+  if (audio.state === "suspended") {
+    if (!canUseUserActivatedCue()) return;
+    void audio.resume().catch(() => {});
+  }
   const start = audio.currentTime + when;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
@@ -33,7 +43,11 @@ function beep(freq: number, durationMs: number, when = 0): void {
 }
 
 function vibrate(pattern: number | number[]): void {
-  if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+  if (
+    typeof navigator !== "undefined" &&
+    "vibrate" in navigator &&
+    canUseUserActivatedCue()
+  ) {
     try {
       navigator.vibrate(pattern);
     } catch {

@@ -150,7 +150,7 @@ export default async function PublicPlayerPage({ params }: Props) {
                   {verified.map(item => (
                     <li
                       key={item.teamId}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-bg/60 px-4 py-3"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-surface px-4 py-3"
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-bold text-[14px] text-arena-text">
@@ -197,14 +197,14 @@ export default async function PublicPlayerPage({ params }: Props) {
           </section>
 
           {!viewerId ? (
-            <section className="rounded-2xl border border-arena-primary/35 bg-arena-primary/10 p-5">
+            <section className="rounded-2xl border border-arena-primary/35 bg-arena-surface p-5">
               <h2 className="jb-title text-[20px]">{t("cta.title")}</h2>
               <p className="mt-1 mb-4 text-[14px] text-arena-text-sec">
                 {t("cta.sub")}
               </p>
               <Link
                 href="/auth?mode=register&next=%2Farena%2Fprofile%2Fpublic"
-                className="press inline-flex h-11 items-center rounded-xl bg-arena-primary px-5 font-black text-[13px] text-arena-bg"
+                className="press inline-flex h-11 items-center rounded-xl bg-arena-primary px-5 font-black text-[13px] text-arena-on-primary"
               >
                 {t("cta.button")}
               </Link>

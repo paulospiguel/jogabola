@@ -5,6 +5,19 @@
 
 ---
 
+## Continuidade visual
+
+A homepage define a paleta clara para o site, autenticação, cronómetro e perfil público. Usar superfícies brancas sobre fundo verde muito claro, títulos verde escuro, ações verdes com texto branco, contornos discretos e tipografia Inter e Sora. Na aplicação, respeitar a escolha de aparência em todas as rotas, incluindo os diálogos. Ver [ADR 0009](../../docs/adr/0009-arena-appearance.md).
+
+## Piloto de usabilidade Arena
+
+Na aplicação em piloto, Claro e Escuro têm igual prioridade. Sistema acompanha o dispositivo. O [plano de execução](../../docs/superpowers/plans/2026-12-14-arena-usabilidade-e-temas.md) define os pares de cor e testes. As tabelas abaixo documentam a versão anterior para ecrãs ainda por migrar. No piloto prevalecem estas regras.
+
+- Inter 16 px para leitura, dados, campos e ações, 14 px para informação complementar, Exo 2 22–28 px para títulos. Usar rem e permitir ampliação.
+- Uma decisão principal visível por contexto. Estado legível com texto e ícone. Alvos móveis de 44×44 px ou mais e ação principal com altura mínima de 48 px.
+- Contraste mínimo de 4,5:1 no texto e 3:1 em indicadores e limites essenciais. Rever a composição final sobre capas e transparências.
+- Preferir quebrar linhas e adiar informação acessória a reduzir o tamanho das letras. Preservar acesso por teclado, foco e movimento reduzido.
+
 ## 1. Identidade
 
 **Personalidade:** desportiva · noturna · enérgica · funcional
@@ -125,7 +138,7 @@
 
 ## 6. Iconografia
 
-**Sistema:** SVG inline, stroke-based, `strokeWidth=1.7` por defeito (1.5 para tamanhos grandes, 2–2.5 para tamanhos pequenos).
+**Sistema:** SVG inline (`lucide-react`), stroke-based, `strokeWidth=1.75` por defeito (escala por tamanho: `2` em ícones `<= 16px`, `1.75` em `18–22px`, `1.5` em `>= 24px`).
 **Tamanhos:** 10 / 12 / 13 / 14 / 16 / 20 / 24 / 36 px
 
 Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
@@ -151,17 +164,24 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 ## 8. Navegação
 
 ### Mobile
-- **Bottom nav 5 itens:** Equipa · Plantel · Eventos · Cobranças · Perfil — âmbito estritamente operacional de equipa; cada destino tem alvo de toque mínimo 44×44px e microinteração `.press`
+- **Bottom nav 5 itens:** Equipa (`/arena`) · Plantel (`/arena/squads`) · Eventos (`/arena/events`) · Cobranças (`/arena/payments`) · Perfil (`/arena/profile`) — âmbito estritamente operacional de equipa; cada destino tem alvo de toque mínimo 44×44px e microinteração `.press`
 - **Notificações vivem no sino da topbar** (`mobile-top-bar.tsx`), nunca na bottom nav
 - **Cronómetro é contextual, não um slot fixo da bottom nav:** atalho no action bar do detalhe de evento (`event-action-bar.tsx`) e atalho secundário no dashboard quando há evento ativo (`arena-dashboard.tsx`, `.jb-action` → `/timer`)
 - **Header com back arrow** em ecrãs internos (Rankings, Histórico, Player detail)
 - Dashboard tem cards "Descobrir" para Rankings / Histórico / Perfil de Equipa
 
 ### Desktop
-- **Sidebar fixa** colapsável (218px / 62px)
-- 8 secções: Dashboard · Eventos · Plantel · Rankings · Histórico · Equipa · Estatísticas · Definições
-- **Topbar:** título de ecrã + ações (notificações, criar)
+- **Sidebar fixa (`ArenaSidebar`, `sidebar.tsx` / `sidebar-items.ts`)** colapsável em 3 grupos:
+  - **Operação:** Equipa (`/arena`), Eventos (`/arena/events`), Plantel (`/arena/squads`), Cobranças (`/arena/payments`)
+  - **Gestão:** Perfil da equipa (`/arena/team`), Clube (`/arena/club`, quando ativo) e Staff (`/arena/staff`, apenas para dono/staff)
+  - **Ferramentas:** Simulador (`/arena/simulator`)
+- **`DesktopTopBar` (`desktop-top-bar.tsx`):** `TeamSwitcher` à esquerda e barra de utilitários à direita (Notificações `/arena/notifications` com badge de não lidas, atalho Cronómetro `/timer` e `UserMenu`)
 - **Drawer lateral** para notificações e detalhe de jogador
+
+### Consolidação de rotas e preferências
+- **Eventos + Calendário:** a vista `Calendário` vive dentro de `/arena/events` com alternância direta `Lista` / `Calendário` (`?view=calendar`); `/arena/calendar` redireciona para `/arena/events?view=calendar`
+- **Preferências pessoais unificadas:** notificações e idioma ficam centralizados em `/arena/profile` (sheet de preferências, também acessível via `?sheet=notifications`); `/arena/settings` redireciona para `/arena/profile?sheet=notifications`
+- **Separação operacional:** `/arena/team` (identidade e definições da equipa) e `/arena/staff` (permissões e equipa técnica) permanecem rotas e fluxos independentes
 
 ---
 
@@ -254,7 +274,7 @@ Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
 | `<ArenaPlayerCard>` | `arena/player-card.tsx` | Card de jogador em banner retrato (`.jb-player-banner-frame`) com corte hexagonal, OVR em destaque, avatar com selo, nome em duas linhas e três estatísticas hexagonais (`.jb-hex`) |
 | `<ArenaStatTile>` | `arena/stat-tile.tsx` | Tile de estatística (`emblem` para faixas de stats, `esports` para grelhas de perfil com variante `highlighted` em `arena-primary`) |
 | `<EsportsBreadcrumb>` | `arena/esports-breadcrumb.tsx` | Barra de navegação com botão `<` em `arena-primary` e segmentos angulados (`.jb-crumb-clip`) |
-| `<DesktopTopBar>` | `arena/desktop-top-bar.tsx` | Barra superior desktop com seletor de equipa, tabs horizontais com sublinhado neon, notificações e atalhos rápidos |
+| `<DesktopTopBar>` | `arena/desktop-top-bar.tsx` | Barra superior desktop com seletor de equipa, notificações e atalhos rápidos (navegação principal vive na `ArenaSidebar`) |
 
 ---
 
@@ -275,7 +295,7 @@ Checklist para qualquer PR que toque em interface:
 1. Cores só por token `arena-*` (sem hex nem `red-500`); verde-neon só em ação primária/ativo.
 2. A mesma palavra de estado tem sempre a mesma cor.
 3. Texto secundário com contraste ≥ 4,5:1; nada abaixo de 10px.
-4. Ícones só Lucide, traço 1,7, tamanhos 14/16/20/24.
+4. Ícones só Lucide, traço consistente por escala (`2` ≤16px / `1.75` 18–22px / `1.5` ≥24px), tamanhos 14/16/20/24.
 5. Ecrã novo usa `ScreenHeader` (com seta se for interno) e padding lateral padrão.
 6. Botões via `Cta`, etiquetas via `JbBadge`, vazios com ícone + título + sub + CTA.
 7. Estados vazio, a carregar, erro e foco visível existem.

@@ -68,10 +68,9 @@ const ACCENT_STYLES: Record<
   }
 > = {
   primary: {
-    selectedBorder:
-      "border-arena-primary bg-arena-surface-el shadow-[0_0_24px_rgba(124,255,79,0.16)]",
+    selectedBorder: "border-arena-primary bg-arena-surface ",
     activeBorder:
-      "border-arena-primary/35 bg-arena-surface hover:border-arena-primary/65 hover:bg-arena-surface-el",
+      "border-arena-primary/35 bg-arena-surface hover:border-arena-primary/50 hover:bg-arena-surface",
     iconBg: "border-arena-primary/30 bg-arena-primary/12 text-arena-primary",
     pill: "border-arena-primary/35 bg-arena-primary/12 text-arena-primary",
     dot: "bg-arena-primary",
@@ -79,10 +78,9 @@ const ACCENT_STYLES: Record<
     spineIcon: "border-arena-primary/40 bg-arena-primary/12 text-arena-primary",
   },
   info: {
-    selectedBorder:
-      "border-arena-info bg-arena-surface-el shadow-[0_0_24px_rgba(56,189,248,0.16)]",
+    selectedBorder: "border-arena-info bg-arena-surface ",
     activeBorder:
-      "border-arena-info/35 bg-arena-surface hover:border-arena-info/65 hover:bg-arena-surface-el",
+      "border-arena-info/35 bg-arena-surface hover:border-arena-info/65 hover:bg-arena-surface",
     iconBg: "border-arena-info/30 bg-arena-info/12 text-arena-info",
     pill: "border-arena-info/35 bg-arena-info/12 text-arena-info",
     dot: "bg-arena-info",
@@ -90,10 +88,9 @@ const ACCENT_STYLES: Record<
     spineIcon: "border-arena-info/40 bg-arena-info/12 text-arena-info",
   },
   highlight: {
-    selectedBorder:
-      "border-arena-highlight bg-arena-surface-el shadow-[0_0_24px_rgba(250,204,21,0.16)]",
+    selectedBorder: "border-arena-highlight bg-arena-surface ",
     activeBorder:
-      "border-arena-highlight/35 bg-arena-surface hover:border-arena-highlight/65 hover:bg-arena-surface-el",
+      "border-arena-highlight/35 bg-arena-surface hover:border-arena-highlight/65 hover:bg-arena-surface",
     iconBg:
       "border-arena-highlight/30 bg-arena-highlight/12 text-arena-highlight",
     pill: "border-arena-highlight/35 bg-arena-highlight/12 text-arena-highlight",
@@ -194,7 +191,7 @@ export function ClubEvolutionMap({
                     type="button"
                     onClick={() => onSelectStage(layer.stageIndex)}
                     className={cn(
-                      "press inline-flex min-h-8 items-center gap-2 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tracking-[0.14em] uppercase transition-colors sm:min-h-0",
+                      "press inline-flex min-h-11 items-center gap-2 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tracking-[0.14em] uppercase transition-colors ",
                       isCurrentLayer
                         ? "text-arena-text"
                         : isConsolidated
@@ -213,12 +210,12 @@ export function ClubEvolutionMap({
 
                   <span
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-extrabold tracking-widest uppercase",
+                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold tracking-widest uppercase",
                       isCurrentLayer
                         ? layerAccent.pill
                         : isConsolidated
-                          ? "border-arena-border bg-arena-surface/80 text-arena-text-sec"
-                          : "border-arena-border/70 bg-arena-bg/80 text-arena-text-muted",
+                          ? "border-arena-border bg-arena-surface text-arena-text-sec"
+                          : "border-arena-border/70 bg-arena-bg text-arena-text-muted",
                     )}
                   >
                     {isConsolidated && <Check className="size-2.5" />}
@@ -268,7 +265,7 @@ export function ClubEvolutionMap({
                             ? isSelected
                               ? accent.selectedBorder
                               : accent.activeBorder
-                            : "border-dashed border-arena-border/80 bg-arena-bg/75 opacity-60 hover:border-arena-text-muted hover:opacity-85",
+                            : "border-dashed border-arena-border/80 bg-arena-bg opacity-60 hover:border-arena-text-muted hover:opacity-85",
                           !isConnectedToFocus && isUnlocked && !isSelected
                             ? "opacity-80"
                             : "",
@@ -281,7 +278,7 @@ export function ClubEvolutionMap({
                               "flex size-8 items-center justify-center rounded-lg border transition-colors",
                               isUnlocked
                                 ? accent.iconBg
-                                : "border-arena-border bg-arena-surface/50 text-arena-text-muted",
+                                : "border-arena-border bg-arena-surface text-arena-text-muted",
                             )}
                           >
                             <Icon className="size-4" strokeWidth={1.7} />
@@ -333,7 +330,7 @@ export function ClubEvolutionMap({
                               )}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[11px] leading-tight font-medium text-arena-text-muted">
+                          <p className="mt-0.5 text-xs leading-tight font-medium text-arena-text-muted">
                             {t(`nodes.${node.id}.badge`)}
                           </p>
                         </div>
@@ -383,7 +380,7 @@ export function ClubEvolutionMap({
       </div>
 
       {/* Inline Module Inspector Dock */}
-      <div className="relative z-10 border-t border-arena-border bg-arena-bg-sec/85 px-4 py-4 backdrop-blur-md sm:px-6">
+      <div className="relative z-10 border-t border-arena-border bg-arena-surface px-4 py-4 backdrop-blur-md sm:px-6">
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedSpec.id}
@@ -409,7 +406,7 @@ export function ClubEvolutionMap({
                   </span>
                   <span
                     className={cn(
-                      "rounded-md border px-1.5 py-0.5 text-[9px] font-extrabold tracking-widest uppercase",
+                      "rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tracking-widest uppercase",
                       selectedAccent.pill,
                     )}
                   >
@@ -423,7 +420,7 @@ export function ClubEvolutionMap({
               </span>
             </div>
 
-            <p className="text-xs leading-5 text-arena-text-sec">
+            <p className="text-sm leading-5 text-arena-text-sec">
               {t(`nodes.${selectedSpec.id}.summary`)}
             </p>
 
@@ -442,7 +439,7 @@ export function ClubEvolutionMap({
                           key={upId}
                           type="button"
                           onClick={() => handleNodeActivate(upSpec)}
-                          className="press min-h-8 rounded-md border border-arena-border bg-arena-surface px-2.5 py-1 text-[11px] font-semibold text-arena-text-sec transition-colors hover:border-arena-primary/45 hover:text-arena-text sm:min-h-0 sm:px-2 sm:py-0.5 sm:text-[10px]"
+                          className="press min-h-11 rounded-md border border-arena-border bg-arena-surface px-2.5 py-1 text-[11px] font-semibold text-arena-text-sec transition-colors hover:border-arena-primary/45 hover:text-arena-text  sm:px-2 sm:py-0.5 sm:text-[10px]"
                         >
                           {t(`nodes.${upId}.title`)}
                         </button>
@@ -466,7 +463,7 @@ export function ClubEvolutionMap({
                           type="button"
                           onClick={() => handleNodeActivate(downSpec)}
                           className={cn(
-                            "press inline-flex min-h-8 items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors sm:min-h-0 sm:px-2 sm:py-0.5 sm:text-[10px]",
+                            "press inline-flex min-h-11 items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors  sm:px-2 sm:py-0.5 sm:text-[10px]",
                             isLockedDown
                               ? "border-dashed border-arena-border bg-arena-bg text-arena-text-muted hover:border-arena-primary/40 hover:text-arena-text-sec"
                               : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/45 hover:text-arena-text",

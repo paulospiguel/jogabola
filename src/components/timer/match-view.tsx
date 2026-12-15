@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Flag } from "lucide-react";
+import { AlertCircle, ChevronLeft, Flag } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -25,6 +25,9 @@ export function MatchView({ id }: { id: string }) {
   const router = useRouter();
   const tournamentId = useSearchParams().get("tournament");
   const t = useTranslations("Tournament.match");
+  const tCommon = useTranslations("common");
+  const tSetup = useTranslations("timer.match.setup");
+  const tView = useTranslations("timer.match.view");
   const { logEvent } = useAnalytics();
   const { match, now, actions } = useLiveMatch(id);
   useWakeLock(match?.state.status === "running");
@@ -81,16 +84,24 @@ export function MatchView({ id }: { id: string }) {
 
   if (match === null) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center justify-center gap-3 px-4">
-        <p className="text-sm text-arena-text-sec">Jogo não encontrado.</p>
+      <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center justify-center px-4 text-center">
+        <div className="grid size-16 place-items-center rounded-full border border-arena-border bg-arena-surface text-arena-text-sec">
+          <AlertCircle aria-hidden="true" className="size-8" />
+        </div>
+        <h1 className="mt-4 font-sora text-xl font-extrabold text-arena-text">
+          {tView("notFoundTitle")}
+        </h1>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-arena-text-sec">
+          {tView("notFoundDescription")}
+        </p>
         <button
           type="button"
           onClick={() => router.push("/timer")}
-          className="rounded-[10px] bg-arena-primary px-4 py-2 text-sm font-bold text-arena-bg"
+          className="btn-press mt-5 inline-flex min-h-11 items-center rounded-[10px] bg-arena-primary px-5 py-2.5 text-sm font-bold text-arena-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
         >
-          Voltar ao início
+          {tView("backToStart")}
         </button>
-      </div>
+      </main>
     );
   }
 
@@ -104,11 +115,17 @@ export function MatchView({ id }: { id: string }) {
   const isLastPeriod = match.state.period >= match.config.periods;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 px-4 pb-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 px-4 pb-8">
+      <h1 className="sr-only">
+        {tView("heading", {
+          teamA: match.teams.A.name,
+          teamB: match.teams.B.name,
+        })}
+      </h1>
       <header className="flex items-center justify-between pt-5">
         <button
           type="button"
-          aria-label="Voltar"
+          aria-label={tCommon("back")}
           onClick={() =>
             router.push(
               tournamentId ? `/timer/tournament/${tournamentId}` : "/timer",
@@ -118,8 +135,10 @@ export function MatchView({ id }: { id: string }) {
         >
           <ChevronLeft size={18} />
         </button>
-        <span className="rounded-full bg-arena-surface px-3 py-1 text-xs font-bold capitalize text-arena-text-sec">
-          {match.type}
+        <span className="rounded-full bg-arena-surface px-3 py-1 text-xs font-bold text-arena-text-sec">
+          {match.type === "jogo"
+            ? tSetup("types.match")
+            : tSetup("types.training")}
         </span>
         <span className="w-9" />
       </header>
@@ -151,15 +170,13 @@ export function MatchView({ id }: { id: string }) {
           <p className="text-sm font-extrabold text-arena-text">
             {t("endedTitle")}
           </p>
-          <p className="text-xs text-arena-text-muted">
-            {t("endedDescription")}
-          </p>
+          <p className="text-xs text-arena-text-sec">{t("endedDescription")}</p>
           {tournamentId ? (
             <button
               type="button"
               disabled={navigating}
               onClick={() => finalizeAndReturn(s.A > s.B ? "A" : "B")}
-              className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-bg disabled:opacity-50"
+              className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-on-primary disabled:opacity-50"
             >
               {navigating ? t("continuing") : t("continueTournament")}
             </button>
@@ -167,7 +184,7 @@ export function MatchView({ id }: { id: string }) {
             <button
               type="button"
               onClick={() => setSummaryOpen(true)}
-              className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-bg"
+              className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-on-primary"
             >
               {t("viewSummary")}
             </button>
@@ -197,8 +214,8 @@ export function MatchView({ id }: { id: string }) {
       />
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-muted">
-          Lances
+        <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
+          {tView("eventsTitle")}
         </h2>
         <EventTimeline match={match} onRemove={actions.removeEvent} />
       </section>
@@ -248,6 +265,6 @@ export function MatchView({ id }: { id: string }) {
           onChoose={finalizeAndReturn}
         />
       )}
-    </div>
+    </main>
   );
 }

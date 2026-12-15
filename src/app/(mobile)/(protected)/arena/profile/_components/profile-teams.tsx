@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Settings2,
   Shield,
+  ShieldCheck,
   Shirt,
 } from "lucide-react";
 import Link from "next/link";
@@ -42,6 +43,7 @@ interface ProfileTeamsProps {
 
 export function ProfileTeams({ teams }: ProfileTeamsProps) {
   const t = useTranslations("profilePage");
+  const tNav = useTranslations("arenaNav");
   const tSquad = useTranslations("arenaSquad");
   const tStaff = useTranslations("teamStaff");
   const router = useRouter();
@@ -171,7 +173,7 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
                       </span>
                       <span
                         className={cn(
-                          "text-[9px] uppercase font-bold px-1.5 py-0.25 rounded",
+                          "text-[10px] uppercase font-bold px-1.5 py-0.25 rounded",
                           team.role !== "player"
                             ? "bg-arena-primary/15 text-arena-primary border border-arena-primary/20"
                             : "bg-arena-info/15 text-arena-info border border-arena-info/20",
@@ -237,9 +239,9 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
                     transition={{ duration: 0.22, ease: "easeInOut" }}
                     className="overflow-hidden border-t border-arena-border/30"
                   >
-                    <div className="p-3.5 flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 p-3.5">
                       <Button
-                        className="flex-1 bg-arena-surface border border-arena-primary/30 text-arena-primary font-bold hover:bg-arena-primary/10 h-10 rounded-xl text-xs gap-1.5 transition-all"
+                        className="min-h-11 flex-1 rounded-xl border border-arena-primary/30 bg-arena-surface text-xs font-bold text-arena-primary transition-all hover:bg-arena-primary/10 gap-1.5 sm:min-h-10"
                         onClick={() => openTeamRoute(team.id, "/arena/squads")}
                         variant="outline"
                       >
@@ -247,28 +249,43 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
                         {t("dashboard.openSquad")}
                       </Button>
                       <Button
-                        className="flex-1 bg-arena-bg-sec border border-arena-border text-arena-text font-bold hover:bg-arena-surface-el h-10 rounded-xl text-xs gap-1.5 transition-all"
+                        className="min-h-11 flex-1 rounded-xl border border-arena-border bg-arena-bg-sec text-xs font-bold text-arena-text transition-all hover:bg-arena-surface-el gap-1.5 sm:min-h-10"
                         onClick={() => openTeamRoute(team.id, "/arena/events")}
                       >
                         <Calendar className="w-3.5 h-3.5 text-arena-text-sec" />
                         {t("dashboard.events")}
                       </Button>
                       {team.isOwnerOrStaff && (
-                        <Button
-                          asChild
-                          size="icon"
-                          variant="outline"
-                          className="press w-10 h-10 bg-arena-bg-sec border border-arena-border rounded-xl hover:bg-arena-surface-el flex items-center justify-center shrink-0"
-                        >
-                          <Link
-                            href={`/arena/team?teamId=${team.id}`}
-                            aria-label={t("dashboard.teamSettingsAria", {
-                              name: team.name,
-                            })}
+                        <>
+                          <Button
+                            variant="outline"
+                            className="press min-h-11 rounded-xl border border-arena-border bg-arena-bg-sec px-3 text-xs font-bold text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-primary gap-1.5 sm:min-h-10"
+                            onClick={() =>
+                              openTeamRoute(team.id, "/arena/staff")
+                            }
                           >
-                            <Settings2 className="w-4 h-4 text-arena-text-sec" />
-                          </Link>
-                        </Button>
+                            <ShieldCheck
+                              className="h-3.5 w-3.5 text-arena-primary"
+                              aria-hidden="true"
+                            />
+                            {tNav("staff")}
+                          </Button>
+                          <Button
+                            asChild
+                            size="icon"
+                            variant="outline"
+                            className="press flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-bg-sec hover:bg-arena-surface-el sm:h-10 sm:w-10 sm:min-h-10 sm:min-w-10"
+                          >
+                            <Link
+                              href={`/arena/team?teamId=${team.id}`}
+                              aria-label={t("dashboard.teamSettingsAria", {
+                                name: team.name,
+                              })}
+                            >
+                              <Settings2 className="w-4 h-4 text-arena-text-sec" />
+                            </Link>
+                          </Button>
+                        </>
                       )}
                     </div>
                   </motion.div>

@@ -2,9 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-export function useMyPaymentForEvent(eventId: number) {
+export function useMyPaymentForEvent(eventId: number, enabled = true) {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["myPayment", eventId],
+    enabled,
     queryFn: async () => {
       const { getMyPaymentForEvent } = await import(
         "@/actions/payments/payments.actions"

@@ -26,6 +26,7 @@ type LogoProps = {
   variant?: "white" | "default";
   isBeta?: boolean;
   href?: string;
+  priority?: boolean;
 };
 
 const imageColors = {
@@ -40,6 +41,7 @@ export const Logo: React.FC<LogoProps> = ({
   isBeta,
   size = "medium",
   href,
+  priority = false,
 }) => {
   const t = useTranslations();
   const logoSize = sizes[size];
@@ -65,6 +67,8 @@ export const Logo: React.FC<LogoProps> = ({
         src={logotipo}
         alt={t(APP.COMPANY.NAME)}
         fill
+        loading="eager"
+        priority={priority}
         sizes="(max-width: 768px) 40vw, 200px"
         className="object-contain"
       />
@@ -80,20 +84,29 @@ export const Logo: React.FC<LogoProps> = ({
     );
   }
 
+  const headerBetaInline = Boolean(isBeta && size === "header");
+  const linkSizing = headerBetaInline ? "items-center gap-1.5" : logoSize;
+
   return (
     <Link
       href={href}
-      className={cn("press relative flex", logoSize, className)}
+      className={cn("press relative flex", linkSizing, className)}
     >
-      {content}
+      {headerBetaInline ? (
+        <span className={cn("relative block shrink-0", logoSize)}>
+          {content}
+        </span>
+      ) : (
+        content
+      )}
 
       {isBeta && (
         <span
           className={cn(
-            "absolute rounded-full border border-[#7CFF4F]/25 bg-[#7CFF4F]/10 font-bold tracking-widest text-[#7CFF4F] uppercase",
+            "rounded-full border border-arena-primary/25 bg-arena-primary/10 font-bold tracking-widest text-arena-primary uppercase",
             size === "header"
-              ? "-right-2 -top-0.5 px-1.5 py-0.25 text-[8px]"
-              : "-right-4 top-3 px-2 py-0.5 text-[10px]",
+              ? "shrink-0 px-1.5 py-0.5 text-[10px] leading-none"
+              : "absolute -right-4 top-3 px-2 py-0.5 text-[10px]",
           )}
         >
           {t("common.betaLabel")}

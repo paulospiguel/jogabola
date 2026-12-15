@@ -1,9 +1,14 @@
 "use client";
 
 import { Check, Clock, Info, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
+import {
+  getPaymentErrorTranslationKey,
+  isSettledPaymentStatus,
+  resolvePaymentIntlLocale,
+} from "@/lib/payment-status";
 import { cn } from "@/lib/utils";
 import { PaymentStatusChangeAnimation } from "./payment-status-change-animation";
 
@@ -32,6 +37,7 @@ function getStatusConfig(status: string): StatusConfig {
   switch (status) {
     case PAYMENT_STATUS.PAID:
     case PAYMENT_STATUS.APPROVED:
+    case PAYMENT_STATUS.CREDITED:
       return {
         Icon: Check,
         iconBg: "bg-arena-success/15",
@@ -41,6 +47,7 @@ function getStatusConfig(status: string): StatusConfig {
         captionKey: "paid.caption",
       };
     case PAYMENT_STATUS.PAID_UNVERIFIED:
+    case PAYMENT_STATUS.REVIEW_REQUIRED:
       return {
         Icon: Clock,
         iconBg: "bg-arena-warning/15",
@@ -72,8 +79,12 @@ function getStatusConfig(status: string): StatusConfig {
   }
 }
 
-function formatCurrency(amountCents: number, currency: string) {
-  return new Intl.NumberFormat("pt-PT", {
+function formatCurrency(
+  amountCents: number,
+  currency: string,
+  intlLocale: string,
+) {
+  return new Intl.NumberFormat(intlLocale, {
     style: "currency",
     currency: currency || "EUR",
   }).format(amountCents / 100);
@@ -90,21 +101,23 @@ function formatMethod(
 }
 
 export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
+  const locale = useLocale();
+  const intlLocale = resolvePaymentIntlLocale(locale);
   const t = useTranslations("paymentResult");
   const { payment, isLoading, error } = useMyPaymentForEvent(eventId);
 
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center text-arena-text-muted text-sm px-4 py-4">
-        A carregar...
+        {t("loading")}
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex h-32 items-center justify-center text-arena-danger text-sm px-4 py-4">
-        {error instanceof Error ? error.message : t("loadError")}
+      <div className="flex h-32 items-center justify-center text-arena-danger text-sm px-4 py-4 text-center">
+        {t(getPaymentErrorTranslationKey(error))}
       </div>
     );
   }
@@ -116,11 +129,10 @@ export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
           <Info size={24} />
         </div>
         <p className="text-[14px] font-semibold text-arena-text">
-          Ainda não pagaste
+          {t("empty.title")}
         </p>
         <p className="text-[13px] text-arena-text-muted mt-1">
-          Confirma a presença e escolhe o método de pagamento para garantir a
-          tua vaga.
+          {t("empty.description")}
         </p>
       </div>
     );
@@ -132,6 +144,7 @@ export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
   const formattedCurrency = formatCurrency(
     payment.amountCents,
     payment.currency,
+    intlLocale,
   );
 
   return (
@@ -178,7 +191,7 @@ export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
             </span>
             <span className="text-[13px] font-semibold text-arena-text">
               {payment.createdAt
-                ? new Date(payment.createdAt).toLocaleDateString("pt-PT")
+                ? new Date(payment.createdAt).toLocaleDateString(intlLocale)
                 : "—"}
             </span>
           </div>
@@ -190,8 +203,7 @@ export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
             <span
               className={cn(
                 "text-[16px] font-bold",
-                status === PAYMENT_STATUS.PAID ||
-                  status === PAYMENT_STATUS.APPROVED
+                isSettledPaymentStatus(status)
                   ? "text-arena-primary"
                   : "text-arena-warning",
               )}

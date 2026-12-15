@@ -49,7 +49,7 @@ export function ProfileAvatarPanel({
     : undefined;
 
   return (
-    <div className="relative h-[340px] w-full overflow-hidden rounded-3xl border border-arena-border bg-[radial-gradient(120%_90%_at_50%_20%,#14233a_0%,#0B0F14_70%)] md:h-[480px]">
+    <div className="relative h-[340px] w-full overflow-hidden rounded-3xl border border-arena-border bg-[radial-gradient(120%_90%_at_50%_20%,#14233a_0%,#0B0F14_70%)] arena-light:bg-none arena-light:bg-arena-surface md:h-[480px]">
       {show3d ? (
         <Avatar3D
           config={avatarConfig}

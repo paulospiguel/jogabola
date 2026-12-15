@@ -74,13 +74,14 @@ export function PlayerPicker({
   teamColor,
   onSelect,
   onAddPlayer,
-  label = "Jogador",
+  label,
   excludeId,
   draft: controlledDraft,
   onDraftChange,
   onSubmitDraft,
 }: PlayerPickerProps) {
   const t = useTranslations("timer.match.playerPicker");
+  const resolvedLabel = label ?? t("defaultLabel");
   const [internalDraft, setInternalDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const draft = controlledDraft ?? internalDraft;
@@ -110,8 +111,8 @@ export function PlayerPicker({
 
   return (
     <section className="flex flex-col gap-2">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
-        {label}
+      <span className="text-[10px] font-bold uppercase tracking-wide text-arena-text-sec">
+        {resolvedLabel}
       </span>
 
       {visible.length > 0 && (
@@ -143,7 +144,7 @@ export function PlayerPicker({
           placeholder={
             visible.length === 0 ? t("emptyPlaceholder") : t("addPlaceholder")
           }
-          className="h-11 flex-1 rounded-[10px] border border-arena-border bg-arena-surface-el px-3 text-sm text-arena-text outline-none placeholder:text-arena-text-muted focus:border-arena-primary"
+          className="h-11 flex-1 rounded-[10px] border border-arena-border bg-arena-surface-el px-3 text-sm text-arena-text outline-none placeholder:text-arena-text-sec focus:border-arena-primary"
         />
         <motion.button
           type="button"
@@ -151,7 +152,7 @@ export function PlayerPicker({
           disabled={!draft.trim()}
           onClick={commit}
           aria-label={t("addPlayer")}
-          className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-arena-primary text-arena-bg disabled:opacity-40"
+          className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-arena-primary text-arena-on-primary disabled:opacity-40"
         >
           {visible.length === 0 ? <UserPlus size={16} /> : <Plus size={18} />}
         </motion.button>

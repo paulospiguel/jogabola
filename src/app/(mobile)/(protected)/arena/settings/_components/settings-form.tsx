@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Check, Languages, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateUserSettings } from "@/actions/settings.actions";
@@ -48,6 +49,7 @@ interface SettingsFormProps {
 export function SettingsForm({ initialSettings }: SettingsFormProps) {
   const t = useTranslations("settingsPage");
   const tLoc = useTranslations("locales");
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [settings, setSettings] = useState(initialSettings);
   const [message, setMessage] = useState<{
@@ -56,17 +58,19 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
   } | null>(null);
 
   const handleUpdate = async (newSettings: Partial<typeof settings>) => {
+    const previous = settings;
     const updated = { ...settings, ...newSettings };
     setSettings(updated);
 
     startTransition(async () => {
       const result = await updateUserSettings(newSettings);
       if (result.success) {
+        router.refresh();
         setMessage({ type: "success", text: t("messages.success") });
         setTimeout(() => setMessage(null), 3000);
       } else {
         setMessage({ type: "error", text: t("messages.error") });
-        setSettings(settings); // Rollback
+        setSettings(previous); // Rollback
       }
     });
   };

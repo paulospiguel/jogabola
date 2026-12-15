@@ -1,7 +1,6 @@
 "use client";
 
-import { CheckIcon } from "@animateicons/react/lucide";
-import { Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -29,7 +28,7 @@ export function RsvpSuccessStep({
   return (
     <div className="flex flex-col items-center gap-5 py-4 text-center">
       <div className="flex size-16 items-center justify-center rounded-full border border-arena-success/30 bg-arena-success/15 text-arena-success">
-        <CheckIcon size={32} color="currentColor" />
+        <Check size={32} strokeWidth={1.75} aria-hidden="true" />
       </div>
 
       <div>

@@ -164,7 +164,7 @@ export function TeamCategoryMultiSelect({
                           : "border-arena-border bg-arena-bg-sec",
                       )}
                     >
-                      {checked && <Check size={11} strokeWidth={3} />}
+                      {checked && <Check size={11} strokeWidth={2} />}
                     </span>
                   </button>
                 );
@@ -206,7 +206,7 @@ export function TeamCategoryMultiSelect({
                   {creating ? (
                     <Loader2 size={13} className="animate-spin" />
                   ) : (
-                    <Plus size={13} strokeWidth={2.5} />
+                    <Plus size={13} strokeWidth={2} />
                   )}
                   {t("addAction")}
                 </button>
@@ -236,7 +236,7 @@ export function TeamCategoryMultiSelect({
                   aria-label={t("removeAria", { name: formatLabel(category) })}
                   className="rounded p-0.5 text-arena-primary/80 transition-colors hover:bg-arena-primary/20 hover:text-arena-primary"
                 >
-                  <X size={12} strokeWidth={2.5} />
+                  <X size={12} strokeWidth={2} />
                 </button>
               )}
             </span>

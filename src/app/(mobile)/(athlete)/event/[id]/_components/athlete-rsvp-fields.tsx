@@ -1,5 +1,4 @@
-import { LoaderIcon, MailIcon } from "@animateicons/react/lucide";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, Loader2, Mail, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   InputGroup,
@@ -37,23 +36,30 @@ export function BackButton({
 export function EmailInput({
   value,
   onChange,
+  invalid,
+  ariaDescribedBy,
 }: {
   value: string;
   onChange: (value: string) => void;
+  invalid?: boolean;
+  ariaDescribedBy?: string;
 }) {
   return (
-    <InputGroup className="h-[50px] rounded-[12px]  border-arena-border">
+    <InputGroup
+      className={`h-[50px] rounded-[12px] ${invalid ? "border-arena-danger" : "border-arena-border"}`}
+    >
       <InputGroupInput
         type="email"
         value={value}
         onChange={event => onChange(event.target.value)}
         placeholder="email@email.com"
         className="w-full"
-        required
+        aria-invalid={invalid || undefined}
+        aria-describedby={ariaDescribedBy}
         autoComplete="email"
       />
       <InputGroupAddon>
-        <MailIcon size={17} color="currentColor" />
+        <Mail size={17} strokeWidth={1.75} aria-hidden="true" />
       </InputGroupAddon>
     </InputGroup>
   );
@@ -105,9 +111,18 @@ export function SubmitBtn({
       type={onClick ? "button" : "submit"}
       disabled={loading}
       onClick={onClick}
-      className="flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.2)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
+      className="press flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.2)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
     >
-      {loading ? <LoaderIcon size={18} color="currentColor" /> : children}
+      {loading ? (
+        <Loader2
+          size={18}
+          strokeWidth={1.75}
+          className="animate-spin"
+          aria-hidden="true"
+        />
+      ) : (
+        children
+      )}
     </button>
   );
 }
@@ -177,12 +192,17 @@ export function ResendTimer({
           type="button"
           disabled={loading || resending}
           onClick={handleResend}
-          className="flex items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-4 py-2 text-[12px] font-bold text-arena-primary transition-all hover:bg-arena-primary/10 disabled:opacity-50"
+          className="press flex items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-4 py-2 text-[12px] font-bold text-arena-primary transition-all hover:bg-arena-primary/10 disabled:opacity-50"
         >
           {resending ? (
-            <LoaderIcon size={14} color="currentColor" />
+            <Loader2
+              size={14}
+              strokeWidth={2}
+              className="animate-spin"
+              aria-hidden="true"
+            />
           ) : (
-            <RotateCcw size={13} strokeWidth={2.5} />
+            <RotateCcw size={13} strokeWidth={2} />
           )}
           {resendCodeLabel}
         </button>
@@ -216,7 +236,7 @@ export function ResendTimer({
                 style={{ transition: "stroke-dashoffset 0.9s linear" }}
               />
             </svg>
-            <span className="absolute text-[9px] font-bold tabular-nums text-arena-primary">
+            <span className="absolute text-[10px] font-bold tabular-nums text-arena-primary">
               {seconds}
             </span>
           </div>

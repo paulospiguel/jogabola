@@ -181,7 +181,7 @@ export function ProofReviewSheet({
                     ? t("ia.mediumTitle")
                     : t("ia.highTitle")}
               </span>
-              <span className="block text-[10px] opacity-75 mt-1 truncate leading-none">
+              <span className="mt-1 block text-[11px] leading-snug text-arena-text-sec">
                 {payment.score === "low"
                   ? t("ia.lowDesc")
                   : payment.score === "medium"
@@ -191,10 +191,17 @@ export function ProofReviewSheet({
             </div>
           </div>
           <span
-            className={cn(
-              "rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider border shrink-0",
+            title={
               payment.score === "low"
-                ? "bg-[#7CFF4F]/10 border-[#7CFF4F]/30 text-[#7CFF4F]"
+                ? t("ia.lowDesc")
+                : payment.score === "medium"
+                  ? t("ia.mediumDesc")
+                  : t("ia.highDesc")
+            }
+            className={cn(
+              "rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider border shrink-0",
+              payment.score === "low"
+                ? "bg-arena-primary/10 border-arena-primary/30 text-arena-primary"
                 : payment.score === "medium"
                   ? "bg-arena-warning/10 border-arena-warning/30 text-arena-warning"
                   : "bg-arena-danger/10 border-arena-danger/30 text-arena-danger",
@@ -204,11 +211,7 @@ export function ProofReviewSheet({
           </span>
         </div>
 
-        {/* 3. Visualizador do Comprovativo (Com listras diagonais premium) */}
-        <div className="relative flex flex-col items-center justify-center aspect-[4/3] w-full rounded-2xl border-2 border-dashed border-arena-border bg-[#0B0F14]/40 overflow-hidden">
-          {/* Diagonal stripes gradient */}
-          <div className="absolute inset-0 bg-[repeating-linear-gradient(-45deg,#111827,#111827_6px,#151c26_6px,#151c26_12px)] opacity-40" />
-
+        <div className="relative flex flex-col items-center justify-center aspect-[4/3] w-full rounded-2xl border border-arena-border bg-arena-bg overflow-hidden">
           <div className="relative flex flex-col items-center justify-center w-full h-full p-6 text-center">
             {payment.proofUrl ? (
               isImageProof(payment.proofUrl) ? (
@@ -236,10 +239,8 @@ export function ProofReviewSheet({
                     stroke="currentColor"
                     strokeWidth="1.5"
                     className="size-10 text-arena-text-sec/60"
-                    role="img"
-                    aria-label="file-icon"
+                    aria-hidden="true"
                   >
-                    <title>{t("documentTitle")}</title>
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -284,7 +285,7 @@ export function ProofReviewSheet({
               type="button"
               disabled={actionDisabled}
               onClick={() => runStatusAction(PAYMENT_REVIEW_STATUS.APPROVED)}
-              className="press flex h-11 items-center justify-center gap-1.5 rounded-[12px] bg-arena-primary text-xs font-bold text-arena-bg transition-colors hover:bg-arena-primary/95 disabled:opacity-50"
+              className="press flex h-11 items-center justify-center gap-1.5 rounded-[12px] bg-arena-primary text-xs font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/95 disabled:opacity-50"
             >
               {pendingAction === "approve" ? (
                 <Loader2 className="size-3.5 animate-spin" />

@@ -1,10 +1,9 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { getUserEventAttendanceStatus } from "@/actions/attendance.actions";
 import { getEvent } from "@/actions/match-sessions.actions";
-import { Logo } from "@/components/logo";
+import { arenaThemeMode } from "@/lib/arena-theme";
 import { getCachedSession } from "@/lib/get-session";
+import { listMyTeamSummaries } from "@/lib/team-summaries";
 import { AthleteEventDetail } from "./_components/athlete-event-detail";
 
 interface Params {
@@ -13,7 +12,6 @@ interface Params {
 
 export default async function AthleteEventPage({ params }: Params) {
   const { id } = await params;
-  const t = await getTranslations("athleteEventPublic");
   // id can be slug or numeric id
   const eventIdOrSlug = id;
 
@@ -28,46 +26,27 @@ export default async function AthleteEventPage({ params }: Params) {
     const event = eventResult.success ? eventResult.data : null;
 
     if (!event) {
-      return (
-        <div className="flex min-h-screen items-center gap-2 flex-col justify-center bg-arena-bg">
-          <Logo size="medium" className="" />
-          <p className="text-arena-text-muted text-md">{t("eventNotFound")}</p>
-          <Link
-            href="/"
-            className="flex items-center text-arena-primary hover:text-arena-primary/75"
-          >
-            <ArrowLeft className="inline-block mr-1" size={16} />
-            {t("backToHome")}
-          </Link>
-        </div>
-      );
+      notFound();
     }
 
-    const myStatus = userId
-      ? await getUserEventAttendanceStatus(event.id, userId)
-      : null;
+    const [myStatus, teams] = await Promise.all([
+      userId ? getUserEventAttendanceStatus(event.id, userId) : null,
+      userId && arenaThemeMode(process.env.ARENA_THEME_MODE) === "pilot"
+        ? listMyTeamSummaries(userId)
+        : [],
+    ]);
 
     return (
       <AthleteEventDetail
         event={event}
+        teamName={teams.find(team => team.id === event.teamId)?.name}
         userId={userId}
         userName={userName}
         initialMyStatus={myStatus}
       />
     );
-  } catch {
-    return (
-      <div className="flex min-h-screen items-center gap-2 flex-col justify-center bg-arena-bg">
-        <Logo size="medium" className="" />
-        <p className="text-arena-text-muted text-md">{t("eventNotFound")}</p>
-        <Link
-          href="/"
-          className="flex items-center text-arena-primary hover:text-arena-primary/75"
-        >
-          <ArrowLeft className="inline-block mr-1" size={16} />
-          {t("backToHome")}
-        </Link>
-      </div>
-    );
+  } catch (error) {
+    unstable_rethrow(error);
+    notFound();
   }
 }

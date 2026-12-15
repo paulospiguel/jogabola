@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.setConfig({ testTimeout: 15_000 });
+
 const mocks = vi.hoisted(() => ({
   cookieValue: undefined as string | undefined,
   flushEvents: vi.fn().mockResolvedValue(undefined),

@@ -95,7 +95,7 @@ export function TournamentCard({
             </span>
           </span>
           {currentTeams?.length === 2 ? (
-            <span className="mt-1 truncate text-xs text-arena-text-sec">
+            <span className="mt-1 text-xs leading-snug text-arena-text-sec">
               {t("hub.currentPair", {
                 teamA: currentTeams[0],
                 teamB: currentTeams[1],

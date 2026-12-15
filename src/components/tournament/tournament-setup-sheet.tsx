@@ -224,7 +224,7 @@ export function TournamentSetupSheet({ onClose }: TournamentSetupSheetProps) {
           ) : null}
         </AnimatePresence>
 
-        <div className="sticky bottom-0 flex gap-2 bg-arena-bg-sec pt-2">
+        <div className="sticky bottom-0 flex gap-2 bg-arena-surface pt-2">
           {step > 0 ? (
             <Cta
               variant="secondary"

@@ -30,11 +30,13 @@ import {
 type BrowserStatsigClient = ReturnType<typeof useClientAsyncInit>["client"];
 interface AnalyticsContextValue {
   analyticsAllowed: boolean;
+  clientReady: boolean;
   logEvent: AnalyticsLogEvent;
 }
 
 const AnalyticsConsentContext = createContext<AnalyticsContextValue>({
   analyticsAllowed: false,
+  clientReady: false,
   logEvent: () => undefined,
 });
 
@@ -102,6 +104,7 @@ export default function AnalyticsProvider({
   children: React.ReactNode;
 }) {
   const { data: session } = useSession();
+  const [clientReady, setClientReady] = useState(false);
   const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
   const [hasActivatedAnalytics, setHasActivatedAnalytics] = useState(false);
   const consentRef = useRef(false);
@@ -112,6 +115,7 @@ export default function AnalyticsProvider({
   const handleClientChange = useCallback(
     (client: BrowserStatsigClient | null) => {
       analyticsClientRef.current = client;
+      setClientReady(Boolean(client));
     },
     [],
   );
@@ -138,8 +142,13 @@ export default function AnalyticsProvider({
       );
     };
     const syncConsent = () => {
-      commitConsent(getStoredAnalyticsConsent(localStorage));
-      scheduleExpiry();
+      try {
+        commitConsent(getStoredAnalyticsConsent(localStorage));
+        scheduleExpiry();
+      } catch {
+        stopExpiryTimer();
+        commitConsent(false);
+      }
     };
     const syncConsentFromAnotherTab = (event: StorageEvent) => {
       const nextConsent = getAnalyticsConsentFromStorageChange(event);
@@ -148,10 +157,7 @@ export default function AnalyticsProvider({
         scheduleExpiry();
       }
     };
-    const revalidateVisibleConsent = () => {
-      commitConsent(getStoredAnalyticsConsent(localStorage));
-      scheduleExpiry();
-    };
+    const revalidateVisibleConsent = syncConsent;
     const revalidateWhenVisible = () => {
       if (document.visibilityState === "visible") revalidateVisibleConsent();
     };
@@ -171,8 +177,8 @@ export default function AnalyticsProvider({
   }, [commitConsent]);
 
   const contextValue = useMemo(
-    () => ({ analyticsAllowed, logEvent }),
-    [analyticsAllowed, logEvent],
+    () => ({ analyticsAllowed, clientReady, logEvent }),
+    [analyticsAllowed, clientReady, logEvent],
   );
 
   return (

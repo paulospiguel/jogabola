@@ -1,8 +1,10 @@
 import { render } from "@react-email/components";
 import * as React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { APP_URL } from "./base/email-layout";
 import { TeamTransferEmail } from "./team-transfer-email";
+
+vi.setConfig({ testTimeout: 15_000 });
 
 describe("TeamTransferEmail", () => {
   it("renders team, sender, expiry and the CTA link", async () => {

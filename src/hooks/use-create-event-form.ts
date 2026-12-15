@@ -19,6 +19,7 @@ interface UseCreateEventFormOptions {
   eventToEdit?: {
     id: number;
     title: string;
+    coverImageUrl?: string | null;
     type: string;
     location: string;
     startDate: Date | string;
@@ -70,6 +71,7 @@ export function useCreateEventForm({
             ? eventToEdit.type
             : "game",
         title: eventToEdit.title,
+        coverImageUrl: eventToEdit.coverImageUrl ?? null,
         location: eventToEdit.location,
         startDate:
           typeof eventToEdit.startDate === "string"
@@ -98,6 +100,7 @@ export function useCreateEventForm({
     return {
       type: "game",
       title: "",
+      coverImageUrl: null,
       location: "",
       startDate: defaultDate(),
       maxPlayers: "14",
@@ -163,7 +166,7 @@ export function useCreateEventForm({
         ? !!form.endDate &&
           validateEventRange(form.startDate, form.endDate).success
         : form.scheduleType === "recurring"
-          ? !!form.recurrenceEndDate &&
+          ? !form.recurrenceEndDate ||
             generateRecurringOccurrences({
               start: form.startDate,
               frequency: form.recurrence === "monthly" ? "monthly" : "weekly",
@@ -212,6 +215,7 @@ export function useCreateEventForm({
     const result = eventToEdit
       ? await updateEvent(eventToEdit.id, {
           title: form.title || t("noTitle"),
+          coverImageUrl: form.coverImageUrl,
           startDate: form.startDate || new Date(),
           recurrence: form.recurrence,
           location: form.location || "",
@@ -227,6 +231,7 @@ export function useCreateEventForm({
         })
       : await createEvent({
           title: form.title || t("noTitle"),
+          coverImageUrl: form.coverImageUrl,
           type: form.type === "other" ? "challenge" : form.type,
           location: form.location || "",
           startDate: form.startDate || new Date(),

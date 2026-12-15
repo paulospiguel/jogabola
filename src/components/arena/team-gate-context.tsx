@@ -33,7 +33,7 @@ export function TeamGateProvider({
   const [modalOpen, setModalOpen] = useState(false);
 
   function requireTeam() {
-    if (hasTeam || role !== "captain") return true;
+    if (hasTeam) return true;
     setModalOpen(true);
     return false;
   }

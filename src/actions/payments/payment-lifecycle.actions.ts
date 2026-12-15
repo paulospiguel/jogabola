@@ -10,6 +10,7 @@ import { matchReservations, matchSessions, payments, teams } from "@/db/schema";
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth";
+import { isTerminalPaymentStatus } from "@/lib/payment-status";
 import { canActOnReservation } from "@/lib/reservation-access";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { can, isTeamArchived } from "@/lib/team-authz";
@@ -63,6 +64,49 @@ export const createPayment = withAction(createPaymentSchema, async data => {
       ? PAYMENT_STATUS.PAID_UNVERIFIED
       : PAYMENT_STATUS.PENDING;
 
+  const existing = await db.query.payments.findFirst({
+    where: eq(payments.matchReservationId, matchReservationId),
+  });
+
+  if (existing) {
+    if (isTerminalPaymentStatus(existing.status)) {
+      return { success: true, data: existing };
+    }
+    if (
+      existing.status === PAYMENT_STATUS.REJECTED ||
+      existing.status === PAYMENT_STATUS.FAILED
+    ) {
+      const [updated] = await db
+        .update(payments)
+        .set({
+          method,
+          amountCents: matchSessionRow.priceCents,
+          currency: matchSessionRow.currency ?? "EUR",
+          status: initialStatus,
+          updatedAt: new Date(),
+        })
+        .where(eq(payments.id, existing.id))
+        .returning();
+      return { success: true, data: updated ?? existing };
+    }
+    if (
+      existing.status === PAYMENT_STATUS.PENDING &&
+      existing.method !== method
+    ) {
+      const [updated] = await db
+        .update(payments)
+        .set({
+          method,
+          status: initialStatus,
+          updatedAt: new Date(),
+        })
+        .where(eq(payments.id, existing.id))
+        .returning();
+      return { success: true, data: updated ?? existing };
+    }
+    return { success: true, data: existing };
+  }
+
   const [payment] = await db
     .insert(payments)
     .values({
@@ -72,8 +116,20 @@ export const createPayment = withAction(createPaymentSchema, async data => {
       currency: matchSessionRow.currency ?? "EUR",
       status: initialStatus,
     })
+    .onConflictDoNothing({ target: payments.matchReservationId })
     .returning();
-  return { success: true, data: payment };
+
+  if (payment) {
+    return { success: true, data: payment };
+  }
+
+  const concurrent = await db.query.payments.findFirst({
+    where: eq(payments.matchReservationId, matchReservationId),
+  });
+  if (!concurrent) {
+    return { success: false, error: { code: "PAYMENT_CREATE_FAILED" } };
+  }
+  return { success: true, data: concurrent };
 });
 
 export const updatePaymentStatus = withAuthAction(
@@ -190,35 +246,28 @@ export async function markPaymentManually(
       })
       .returning();
 
-    // Check for existing payment
-    const [existingPayment] = await db
-      .select()
-      .from(payments)
-      .where(eq(payments.matchReservationId, reservation.id))
-      .limit(1);
-
-    if (existingPayment) {
-      await db
-        .update(payments)
-        .set({
-          status: "approved",
-          method,
-          markedByUserId: managerId,
-          manualNote: note ?? null,
-          updatedAt: new Date(),
-        })
-        .where(eq(payments.id, existingPayment.id));
-    } else {
-      await db.insert(payments).values({
+    await db
+      .insert(payments)
+      .values({
         matchReservationId: reservation.id,
         amountCents: matchSession.priceCents ?? 0,
         currency: matchSession.currency ?? "EUR",
         method,
-        status: "approved",
+        status: PAYMENT_STATUS.APPROVED,
         markedByUserId: managerId,
         manualNote: note ?? null,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: payments.matchReservationId,
+        set: {
+          status: PAYMENT_STATUS.APPROVED,
+          method,
+          markedByUserId: managerId,
+          manualNote: note ?? null,
+          updatedAt: new Date(),
+        },
       });
-    }
 
     revalidatePath(`/arena/events/${eventId}`);
     revalidatePath(`/event/${eventId}`);
