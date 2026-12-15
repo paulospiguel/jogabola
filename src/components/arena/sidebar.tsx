@@ -52,17 +52,20 @@ export function ArenaSidebar() {
       collapsible="icon"
       className="border-arena-border/80 border-r bg-arena-bg-sec"
     >
-      <SidebarHeader className="flex flex-col items-center justify-center border-arena-border/80 border-b px-3 py-4 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3.5">
-        <div className="relative flex h-11 w-full items-center justify-center group-data-[collapsible=icon]:h-9">
+      {/*
+        The logo fills the sidebar's available width (it never sets it), so
+        collapsing keeps it as large as the rail allows instead of shrinking
+        it to an icon, and it can't push the menu wider.
+      */}
+      <SidebarHeader className="flex min-w-0 flex-col items-center justify-center border-arena-border/80 border-b px-2 py-3 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:py-2.5">
+        <div className="relative flex h-24 w-full min-w-0 items-center justify-center group-data-[collapsible=icon]:h-14">
           <Logo
             variant="white"
             size="small"
             href="/arena"
+            priority
             isBeta={RELEASE.IS_BETA && !collapsed}
-            className={cn(
-              "transition-all duration-300",
-              collapsed ? "size-8" : "scale-100",
-            )}
+            className="h-full w-full max-w-44 min-w-0 transition-all duration-300"
           />
         </div>
       </SidebarHeader>

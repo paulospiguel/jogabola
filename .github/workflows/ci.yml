@@ -14,7 +14,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Only PR runs are cancellable. A cancelled push run could skip the migrate
+  # job, and the next push would no longer see those migration files as changed.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -76,6 +78,73 @@ jobs:
         # Advisory by default. To gate, set `blocking: error` (or `warning`).
         # Reference: https://www.react.doctor/ci
 
+  # Applies pending database migrations before the new code is deployed, so a
+  # release never runs against a schema that is behind (e.g. a missing column).
+  # Runs on master only, and only when migration files changed in the push
+  # (or when triggered manually via workflow_dispatch, which always applies
+  # whatever is pending; use it to catch up a database that is already behind).
+  # Needs the `DATABASE_URL` secret on the Production environment (optionally
+  # `DATABASE_SSL=require` for managed databases); without it the job only warns.
+  # scripts/migrate-db.mjs is idempotent: advisory lock, one transaction, and
+  # only migrations missing from the history are applied.
+  migrate:
+    name: migrate
+    needs: verify
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: Production
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_SSL: ${{ secrets.DATABASE_SSL }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          # Full history so the pushed range (before..sha) can always be diffed.
+          fetch-depth: 0
+      - name: Detect migration changes
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          changed=true
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            reason="manual run"
+          elif [ -z "$BEFORE_SHA" ] || [ "${BEFORE_SHA//0/}" = "" ] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            # New branch or force-push: the previous tip is unknown, so apply
+            # (a no-op when nothing is pending).
+            reason="previous commit unavailable"
+          elif git diff --quiet "$BEFORE_SHA" "$HEAD_SHA" -- src/db/migrations/current scripts/migrate-db.mjs; then
+            changed=false
+            reason="no migration files changed"
+          else
+            reason="migration files changed"
+          fi
+
+          printf 'changed=%s\n' "$changed" >> "$GITHUB_OUTPUT"
+          printf 'Migrations: %s (%s)\n' "$changed" "$reason" >> "$GITHUB_STEP_SUMMARY"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        if: steps.detect.outputs.changed == 'true' && env.DATABASE_URL != ''
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.detect.outputs.changed == 'true' && env.DATABASE_URL != ''
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install locked dependencies
+        if: steps.detect.outputs.changed == 'true' && env.DATABASE_URL != ''
+        run: pnpm install --frozen-lockfile
+      - name: Apply database migrations
+        if: steps.detect.outputs.changed == 'true' && env.DATABASE_URL != ''
+        run: pnpm db:migration
+      - name: Skipped (DATABASE_URL secret not configured)
+        if: steps.detect.outputs.changed == 'true' && env.DATABASE_URL == ''
+        run: echo "::warning::DATABASE_URL secret not set on the Production environment; migrations were NOT applied."
+
   # Deploy via Vercel CLI, only after `verify` is green. The native Vercel Git
   # deploy is disabled in vercel.json so it no longer runs ahead of CI.
   # The build runs on Vercel with the project's protected environment variables.
@@ -83,8 +152,9 @@ jobs:
   # without them (or on fork PRs) the steps are skipped.
   deploy:
     name: deploy
-    needs: verify
-    if: github.event_name != 'workflow_dispatch' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    needs: [verify, migrate]
+    # `migrate` is skipped outside master pushes; a failed migration blocks the deploy.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped') && github.event_name != 'workflow_dispatch' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:

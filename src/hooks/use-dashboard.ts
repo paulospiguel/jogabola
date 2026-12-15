@@ -6,8 +6,15 @@ import { getTeamSquad } from "@/actions/teams.actions";
 import type { PlayerStatus } from "@/constants/player";
 import { useTeams } from "@/hooks/use-teams";
 import type { StaffTitle } from "@/lib/staff-permissions";
+import { withTimeout } from "@/lib/with-timeout";
 import type { EventStatus } from "@/types/events";
 import type { PlayerSkillSnapshot } from "@/types/teams";
+
+/**
+ * Upper bound for each dashboard request. Past it the section falls back to
+ * its error state (with retry) instead of showing the skeleton forever.
+ */
+const DASHBOARD_QUERY_TIMEOUT_MS = 15_000;
 
 export interface DashboardEvent {
   id: number;
@@ -123,7 +130,10 @@ export function useDashboardData() {
     queryKey: ["dashboard", "events", activeTeamId],
     queryFn: async (): Promise<DashboardEvent[]> => {
       if (!activeTeamId) return [];
-      const response = await getEvents({ teamId: activeTeamId });
+      const response = await withTimeout(
+        getEvents({ teamId: activeTeamId }),
+        DASHBOARD_QUERY_TIMEOUT_MS,
+      );
       if (!response.success) throw new Error("Failed to fetch events");
 
       return response.data.map(e => {
@@ -151,18 +161,25 @@ export function useDashboardData() {
     },
     enabled: !!activeTeamId,
     placeholderData: keepPreviousData,
+    // One retry keeps a hung request from holding the skeleton for minutes.
+    retry: 1,
   });
 
   const squadQuery = useQuery({
     queryKey: ["dashboard", "squad", activeTeamId],
     queryFn: async (): Promise<SquadMember[]> => {
       if (!activeTeamId) return [];
-      const response = await getTeamSquad({ teamId: activeTeamId });
+      const response = await withTimeout(
+        getTeamSquad({ teamId: activeTeamId }),
+        DASHBOARD_QUERY_TIMEOUT_MS,
+      );
       if (!response.success) throw new Error("Failed to fetch squad");
       return response.data as SquadMember[];
     },
     enabled: !!activeTeamId,
     placeholderData: keepPreviousData,
+    // One retry keeps a hung request from holding the skeleton for minutes.
+    retry: 1,
   });
 
   const { eventsState, squadState } = deriveDashboardQueryState<

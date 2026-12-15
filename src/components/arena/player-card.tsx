@@ -376,7 +376,8 @@ export function ArenaPlayerCard<
 
             {/* Clean centered avatar spotlight with nationality medallion on bottom-left rim */}
             <div className="relative z-10 mt-3 flex justify-center">
-              <div className="jb-player-avatar-ring relative rounded-full p-1 transition-transform duration-200 group-hover:scale-[1.04]">
+              {/* `flex` (not block): a verified avatar renders an inline-flex wrapper, which in a block parent sits on a text baseline and adds descender space under the photo. */}
+              <div className="jb-player-avatar-ring relative flex items-center justify-center rounded-full p-1 transition-transform duration-200 group-hover:scale-[1.04]">
                 <JbAvatar
                   id={player.id}
                   name={player.name}
