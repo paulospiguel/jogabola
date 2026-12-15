@@ -42,7 +42,11 @@ const sora = localFont({
 const exo2 = localFont({
   src: [
     { path: "./fonts/exo2/Exo2.ttf", weight: "500 900", style: "normal" },
-    { path: "./fonts/exo2/Exo2-Italic.ttf", weight: "500 900", style: "italic" },
+    {
+      path: "./fonts/exo2/Exo2-Italic.ttf",
+      weight: "500 900",
+      style: "italic",
+    },
   ],
   variable: "--font-exo2",
   display: "swap",
