@@ -251,7 +251,8 @@ export function AthleteProfileView({
                     nationality={athlete.nationality}
                     size={16}
                   />
-                  {resolveCountryCode(athlete.nationality).toUpperCase()}
+                  {resolveCountryCode(athlete.nationality)?.toUpperCase() ??
+                    "—"}
                 </span>
               </div>
 

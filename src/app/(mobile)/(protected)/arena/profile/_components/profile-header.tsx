@@ -59,14 +59,13 @@ export function ProfileAvatarPanel({
         />
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-          <div className="size-[96px] rounded-full border-2 border-arena-border bg-arena-bg-sec/50 p-1">
+          <div className="flex size-[96px] items-center justify-center rounded-full border-2 border-arena-border bg-arena-bg-sec/50 p-1">
             <JbAvatar
               id={userId}
               name={name}
               image={image}
               size={84}
               verified={verified}
-              className="overflow-hidden rounded-full"
             />
           </div>
           <p className="max-w-[240px] text-[13px] text-arena-text-sec">

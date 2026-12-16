@@ -2,10 +2,22 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { UserRole } from "@/actions/onboarding.actions";
 import { Cta } from "@/components/arena/cta";
+import { NationalityFlag } from "@/components/arena/nationality-flag";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  getRegionDisplayName,
+  PROFILE_COUNTRY_CODES,
+} from "@/lib/profile-details";
 import { cn } from "@/lib/utils";
 import { toggleSurveyChoice } from "./survey-choices";
 
@@ -41,6 +53,7 @@ type ContextSlug = (typeof CAPTAIN_CONTEXT_OPTIONS)[number];
 export interface SurveyDraft {
   intentions: string[];
   context: ContextSlug | null;
+  nationality?: string;
 }
 
 interface SurveyStepProps {
@@ -50,7 +63,11 @@ interface SurveyStepProps {
   onNext: () => void;
   onBack: () => void;
   role: UserRole;
-  onSubmit: (intentions: string[], context: string) => Promise<void>;
+  onSubmit: (
+    intentions: string[],
+    context: string,
+    nationality?: string,
+  ) => Promise<void>;
   onSkip: () => void;
 }
 
@@ -93,7 +110,8 @@ export function SurveyStep({
   const t = useTranslations("onboarding.survey");
   const common = useTranslations("common");
   const cta = useTranslations("onboarding.cta");
-  const { intentions, context } = draft;
+  const locale = useLocale();
+  const { intentions, context, nationality = "" } = draft;
   const [submitting, setSubmitting] = useState(false);
 
   const intentionOptions =
@@ -108,7 +126,7 @@ export function SurveyStep({
   async function handleSubmit() {
     setSubmitting(true);
     try {
-      await onSubmit(intentions, context ?? "");
+      await onSubmit(intentions, context ?? "", nationality || undefined);
     } catch {
       // Error copy is rendered by the parent onboarding shell.
     } finally {
@@ -172,6 +190,69 @@ export function SurveyStep({
               />
             ))}
           </div>
+        </section>
+
+        <section hidden={question === "intentions"}>
+          <div className="mb-2.5 flex items-end justify-between gap-3">
+            <h2 className="font-sora text-[15px] arena-pilot:text-base font-bold text-arena-text">
+              {t("nationalityLabel")}
+            </h2>
+            <span className="shrink-0 text-[10px] arena-pilot:text-xs font-bold tracking-[0.12em] text-arena-text-muted uppercase">
+              {t("nationalityOptional")}
+            </span>
+          </div>
+          <Select
+            value={nationality || "__none__"}
+            onValueChange={value =>
+              setDraft({
+                ...draft,
+                nationality: value === "__none__" ? "" : value,
+              })
+            }
+          >
+            <SelectTrigger
+              aria-label={t("nationalityLabel")}
+              className="h-11 rounded-xl border-arena-border bg-arena-surface px-3.5 text-arena-text hover:border-arena-primary/40"
+              style={{ borderRadius: "12px" }}
+            >
+              <SelectValue>
+                <span className="flex items-center gap-2.5">
+                  <NationalityFlag
+                    nationality={nationality || null}
+                    undefinedLabel={t("nationalityUndefined")}
+                    size={18}
+                  />
+                  <span className="truncate">
+                    {nationality
+                      ? getRegionDisplayName(nationality, locale)
+                      : t("nationalityUndefined")}
+                  </span>
+                </span>
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="border-arena-border bg-arena-surface text-arena-text">
+              <SelectItem value="__none__">
+                <span className="flex items-center gap-2.5">
+                  <NationalityFlag
+                    nationality={null}
+                    undefinedLabel={t("nationalityUndefined")}
+                    size={18}
+                  />
+                  <span className="text-arena-text-sec">
+                    {t("nationalityUndefined")}
+                  </span>
+                </span>
+              </SelectItem>
+              {PROFILE_COUNTRY_CODES.map(code => (
+                <SelectItem key={code} value={code}>
+                  <span className="flex items-center gap-2.5">
+                    <NationalityFlag nationality={code} size={18} />
+                    <span>{getRegionDisplayName(code, locale)}</span>
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </section>
       </div>
 

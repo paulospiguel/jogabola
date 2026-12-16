@@ -74,7 +74,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
     image: user.image,
     phone: user.phone ?? "",
     bio: user.bio ?? "",
-    nationality: (user.nationality || locale || "pt").toLowerCase(),
+    nationality: user.nationality ? user.nationality.toLowerCase() : "",
     birthDate: user.birthDate ?? "",
     preferredFoot: (user.preferredFoot ?? "") as PreferredFoot | "",
     shirtNumber:
@@ -150,13 +150,14 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
       <div className="flex max-h-[78vh] flex-col gap-5 overflow-y-auto px-5 py-4">
         {/* Avatar & photo controls */}
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-arena-border/80 bg-arena-surface/70 px-4 py-4">
-          <div className="relative rounded-full ring-2 ring-arena-border/80 ring-offset-2 ring-offset-arena-bg">
+          <div className="relative inline-flex leading-none">
             <JbAvatar
               id={user.id}
               name={form.name || user.name}
               image={form.image}
               size={84}
               verified={user.emailVerified}
+              className="ring-2 ring-arena-border/80 ring-offset-2 ring-offset-arena-bg"
             />
             {isUploading && (
               <div className="absolute inset-0 flex items-center justify-center rounded-full bg-arena-bg/75 backdrop-blur-xs">
@@ -265,9 +266,12 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
                 {t("editProfileSheet.nationality")}
               </Label>
               <Select
-                value={form.nationality}
+                value={form.nationality || "__none__"}
                 onValueChange={value =>
-                  setForm(p => ({ ...p, nationality: value }))
+                  setForm(p => ({
+                    ...p,
+                    nationality: value === "__none__" ? "" : value,
+                  }))
                 }
               >
                 <SelectTrigger
@@ -278,16 +282,35 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
                   <SelectValue>
                     <span className="flex items-center gap-2">
                       <NationalityFlag
-                        nationality={form.nationality}
+                        nationality={form.nationality || null}
+                        undefinedLabel={t(
+                          "editProfileSheet.nationalityUndefined",
+                        )}
                         size={16}
                       />
                       <span className="truncate">
-                        {getRegionDisplayName(form.nationality, locale)}
+                        {form.nationality
+                          ? getRegionDisplayName(form.nationality, locale)
+                          : t("editProfileSheet.nationalityUndefined")}
                       </span>
                     </span>
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="border-arena-border bg-arena-surface text-arena-text">
+                  <SelectItem value="__none__">
+                    <span className="flex items-center gap-2">
+                      <NationalityFlag
+                        nationality={null}
+                        undefinedLabel={t(
+                          "editProfileSheet.nationalityUndefined",
+                        )}
+                        size={16}
+                      />
+                      <span className="text-arena-text-sec">
+                        {t("editProfileSheet.nationalityUndefined")}
+                      </span>
+                    </span>
+                  </SelectItem>
                   {PROFILE_COUNTRY_CODES.map(code => (
                     <SelectItem key={code} value={code}>
                       <span className="flex items-center gap-2">

@@ -129,6 +129,8 @@ html[data-arena-theme="light"] .jb-tier-card::before {
 }
 
 html[data-arena-theme="light"]
+  :is(.jb-panel, .jb-card, .jb-esports-panel, .jb-tier-card, .jb-hero-card),
+html.light
   :is(.jb-panel, .jb-card, .jb-esports-panel, .jb-tier-card, .jb-hero-card) {
   background: var(--arena-surface);
   border-color: var(--arena-border);

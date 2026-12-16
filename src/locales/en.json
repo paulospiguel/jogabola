@@ -3257,7 +3257,8 @@
       "shirtNumber": "SHIRT NUMBER",
       "shirtPlaceholder": "E.g. 10",
       "phonePlaceholder": "+44 7700 900077",
-      "sportSection": "ATHLETE PROFILE"
+      "sportSection": "ATHLETE PROFILE",
+      "nationalityUndefined": "Not set"
     },
     "securitySheet": {
       "title": "Security",
@@ -3633,7 +3634,10 @@
         "league": "Team in an organized league",
         "migrated": "I used another app and migrated",
         "manual": "I manage manually (Excel/WhatsApp)"
-      }
+      },
+      "nationalityLabel": "What is your nationality?",
+      "nationalityOptional": "Optional",
+      "nationalityUndefined": "Not set"
     },
     "defaultName": "Player"
   },
@@ -3836,8 +3840,11 @@
     "labels": {
       "date": "Date",
       "location": "Location",
-      "price": "Price"
+      "price": "Price",
+      "organizedBy": "Organized by",
+      "organizer": "Organizer"
     },
+    "coverAlt": "Cover image for {title}",
     "countdown": "COUNTDOWN",
     "countdownEnded": "Already happened",
     "countdownUnits": {
@@ -5291,7 +5298,8 @@
       "overall": "Overall",
       "noRating": "Not rated yet",
       "selfAssessed": "Self-assessed",
-      "openToTeams": "Open to teams"
+      "openToTeams": "Open to teams",
+      "nationalityUndefined": "Nationality not set"
     },
     "foot": {
       "right": "Right-footed",
@@ -5308,7 +5316,9 @@
       "share": "Share",
       "copied": "Link copied",
       "instagram": "Instagram",
-      "edit": "Edit profile"
+      "edit": "Edit profile",
+      "publishNow": "Configure & publish",
+      "addBio": "Add bio"
     },
     "preview": "Only you can see this page. Publish your profile to share it.",
     "about": "About",
@@ -5354,7 +5364,26 @@
       "view": "View profile",
       "completeTitle": "Make your card stronger",
       "completeRating": "Rate your skills",
-      "completeDetails": "Photo, bio and date of birth"
+      "completeDetails": "Photo, bio and date of birth",
+      "shareCardTitle": "Your page link",
+      "statusPublic": "Public",
+      "statusPrivate": "Private",
+      "previewPage": "Preview page",
+      "saveToEnableLink": "Save your profile to enable your link.",
+      "copyLink": "Copy link",
+      "linkCopied": "Copied!",
+      "shareLink": "Share",
+      "photoTitle": "Profile photo",
+      "photoHint": "Shown on your public card and squad.",
+      "birthYear": "Birth year",
+      "birthYearPlaceholder": "e.g. 1995",
+      "birthYearHint": "Set at least your birth year to publish your profile (18+).",
+      "socialsTitle": "Social links",
+      "socialsSub": "Add the social networks you want to display on your page.",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "x": "X (Twitter)",
+      "website": "Website / Link"
     },
     "career": {
       "title": "Previous teams",
@@ -5365,15 +5394,26 @@
       "remove": "Remove {team}"
     },
     "errors": {
-      "BIRTH_DATE_REQUIRED": "Add your date of birth before publishing.",
+      "BIRTH_DATE_REQUIRED": "Enter at least your birth year before publishing.",
       "UNDERAGE": "Public profiles are only available from age 18.",
       "HANDLE_TAKEN": "That link is already taken.",
       "INVALID_HANDLE": "Invalid link.",
       "INVALID_INSTAGRAM": "Invalid Instagram username.",
       "CAREER_LIMIT": "You reached the team limit.",
       "INVALID_CAREER": "Check the name and years.",
-      "generic": "Could not save. Try again."
-    }
+      "generic": "Could not save. Try again.",
+      "INVALID_SOCIAL": "Check the social username or link."
+    },
+    "nav": {
+      "arena": "Back to Arena"
+    },
+    "summary": {
+      "teams": "Teams",
+      "matches": "Matches"
+    },
+    "emptyBioOwner": "Add a short bio so teams and teammates know how you play.",
+    "emptySkillsOwnerTitle": "Unlock your skills radar",
+    "emptySkillsOwnerSub": "Complete your self-assessment to display your overall rating, primary position, and attributes."
   },
   "avatar3d": {
     "title": "Your avatar",

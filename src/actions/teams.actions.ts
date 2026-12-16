@@ -426,7 +426,7 @@ export const getTeamSquad = withAuthAction(
         role: teamMembers.role,
         status: teamMembers.status,
         isVerified: userTable.emailVerified,
-        nationality: userTable.locale,
+        nationality: sql<string | null>`null`,
         createdAt: userTable.createdAt,
       })
       .from(teamMembers)
@@ -443,7 +443,7 @@ export const getTeamSquad = withAuthAction(
         role: sql<string>`'player'`,
         status: sql<string>`'new'`,
         isVerified: sql<boolean>`false`,
-        nationality: sql<string | null>`'pt'`,
+        nationality: sql<string | null>`null`,
         createdAt: players.createdAt,
       })
       .from(players)
@@ -581,7 +581,7 @@ export const getAthleteProfile = withAuthAction(
         role: teamMembers.role,
         status: teamMembers.status,
         isVerified: userTable.emailVerified,
-        nationality: userTable.locale,
+        nationality: sql<string | null>`null`,
         createdAt: userTable.createdAt,
       })
       .from(teamMembers)

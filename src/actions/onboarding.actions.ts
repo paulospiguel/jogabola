@@ -11,6 +11,7 @@ export type OnboardingSurveyData = {
   role?: UserRole;
   intentions: string[];
   context: string;
+  nationality?: string | null;
 };
 
 export async function completeOnboarding(role: UserRole) {
@@ -32,13 +33,20 @@ export async function saveSurvey(data: OnboardingSurveyData) {
   const resolvedRole: UserRole =
     data.role === "athlete" ? "athlete" : "captain";
 
-  const surveyData = {
+  const normalizedNationality =
+    typeof data.nationality === "string" &&
+    /^[a-zA-Z]{2}$/.test(data.nationality.trim())
+      ? data.nationality.trim().toLowerCase()
+      : null;
+
+  const surveyData: Record<string, unknown> = {
     survey_v1: {
       role: resolvedRole,
       intentions: data.intentions.slice(0, 3),
       context: data.context,
       completedAt: new Date().toISOString(),
     },
+    ...(normalizedNationality ? { nationality: normalizedNationality } : {}),
   };
 
   await db

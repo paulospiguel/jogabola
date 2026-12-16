@@ -3257,7 +3257,8 @@
       "shirtNumber": "NUMÉRO DE MAILLOT",
       "shirtPlaceholder": "Ex : 10",
       "phonePlaceholder": "+33 6 12 34 56 78",
-      "sportSection": "FICHE ATHLÈTE"
+      "sportSection": "FICHE ATHLÈTE",
+      "nationalityUndefined": "Non définie"
     },
     "securitySheet": {
       "title": "Sécurité",
@@ -3626,7 +3627,10 @@
         "league": "Équipe dans une ligue organisée",
         "migrated": "J’ai utilisé une autre app et migré",
         "manual": "Je gère manuellement (Excel/WhatsApp)"
-      }
+      },
+      "nationalityLabel": "Quelle est ta nationalité ?",
+      "nationalityOptional": "Optionnel",
+      "nationalityUndefined": "Non définie"
     },
     "menu": {
       "open": "Ouvrir le menu",
@@ -3836,8 +3840,11 @@
     "labels": {
       "date": "Date",
       "location": "Lieu",
-      "price": "Prix"
+      "price": "Prix",
+      "organizedBy": "Organisé par",
+      "organizer": "Organisateur"
     },
+    "coverAlt": "Image de couverture de {title}",
     "countdown": "COMPTE À REBOURS",
     "countdownEnded": "Déjà passé",
     "countdownUnits": {
@@ -5291,7 +5298,8 @@
       "overall": "Général",
       "noRating": "Pas encore noté",
       "selfAssessed": "Auto-évaluation",
-      "openToTeams": "Ouvert aux équipes"
+      "openToTeams": "Ouvert aux équipes",
+      "nationalityUndefined": "Nationalité non définie"
     },
     "foot": {
       "right": "Droitier",
@@ -5308,7 +5316,9 @@
       "share": "Partager",
       "copied": "Lien copié",
       "instagram": "Instagram",
-      "edit": "Modifier le profil"
+      "edit": "Modifier le profil",
+      "publishNow": "Configurer et publier",
+      "addBio": "Ajouter une bio"
     },
     "preview": "Toi seul vois cette page. Publie ton profil pour la partager.",
     "about": "À propos",
@@ -5354,7 +5364,26 @@
       "view": "Voir le profil",
       "completeTitle": "Renforce ta carte",
       "completeRating": "Évaluer mes compétences",
-      "completeDetails": "Photo, bio et date de naissance"
+      "completeDetails": "Photo, bio et date de naissance",
+      "shareCardTitle": "Lien de ta page",
+      "statusPublic": "Public",
+      "statusPrivate": "Privé",
+      "previewPage": "Aperçu de la page",
+      "saveToEnableLink": "Enregistre le profil pour activer ton lien.",
+      "copyLink": "Copier le lien",
+      "linkCopied": "Copié !",
+      "shareLink": "Partager",
+      "photoTitle": "Photo de profil",
+      "photoHint": "Affichée sur ta carte publique et dans ton équipe.",
+      "birthYear": "Année de naissance",
+      "birthYearPlaceholder": "Ex : 1995",
+      "birthYearHint": "Indique au moins ton année de naissance pour publier ton profil (18+).",
+      "socialsTitle": "Réseaux sociaux",
+      "socialsSub": "Ajoute les réseaux que tu souhaites afficher sur ta page.",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "x": "X (Twitter)",
+      "website": "Site web / Lien"
     },
     "career": {
       "title": "Anciennes équipes",
@@ -5365,15 +5394,26 @@
       "remove": "Supprimer {team}"
     },
     "errors": {
-      "BIRTH_DATE_REQUIRED": "Indique ta date de naissance avant de publier.",
+      "BIRTH_DATE_REQUIRED": "Indique au moins ton année de naissance avant de publier.",
       "UNDERAGE": "Le profil public est réservé aux 18 ans et plus.",
       "HANDLE_TAKEN": "Ce lien est déjà pris.",
       "INVALID_HANDLE": "Lien non valide.",
       "INVALID_INSTAGRAM": "Nom d'utilisateur Instagram non valide.",
       "CAREER_LIMIT": "Tu as atteint la limite d'équipes.",
       "INVALID_CAREER": "Vérifie le nom et les années.",
-      "generic": "Enregistrement impossible. Réessaie."
-    }
+      "generic": "Enregistrement impossible. Réessaie.",
+      "INVALID_SOCIAL": "Vérifie le nom d’utilisateur ou le lien du réseau social."
+    },
+    "nav": {
+      "arena": "Retour à l’Arena"
+    },
+    "summary": {
+      "teams": "Équipes",
+      "matches": "Matchs"
+    },
+    "emptyBioOwner": "Ajoute une courte présentation pour que les équipes et coéquipiers sachent comment tu joues.",
+    "emptySkillsOwnerTitle": "Débloque ton radar de compétences",
+    "emptySkillsOwnerSub": "Fais ton auto-évaluation pour afficher ta note globale, ton poste principal et tes attributs."
   },
   "avatar3d": {
     "title": "Ton avatar",

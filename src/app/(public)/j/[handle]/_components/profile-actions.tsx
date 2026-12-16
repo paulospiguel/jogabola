@@ -1,17 +1,29 @@
 "use client";
 
-import { Check, Instagram, Pencil, Share2, UserPlus } from "lucide-react";
+import {
+  AtSign,
+  Check,
+  Globe,
+  Instagram,
+  Music2,
+  Pencil,
+  Share2,
+  UserPlus,
+  Youtube,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { setPlayerFollow } from "@/actions/player-profile.actions";
+import type { PlayerSocialLinks } from "@/lib/profile-details";
 import { cn } from "@/lib/utils";
 
 interface ProfileActionsProps {
   handle: string;
   name: string;
   instagramHandle: string | null;
+  socialLinks?: PlayerSocialLinks | null;
   isOwner: boolean;
   isSignedIn: boolean;
   initialFollowing: boolean;
@@ -26,6 +38,7 @@ export function ProfileActions({
   handle,
   name,
   instagramHandle,
+  socialLinks,
   isOwner,
   isSignedIn,
   initialFollowing,
@@ -76,21 +89,21 @@ export function ProfileActions({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex justify-center gap-8">
-        <p className="flex flex-col items-center">
-          <span className="jb-stat-value text-[24px] text-arena-text">
+    <div className="flex flex-col gap-3 rounded-2xl border border-arena-border bg-arena-surface p-4 shadow-xs">
+      <div className="grid grid-cols-2 divide-x divide-arena-border/70">
+        <p className="flex flex-col items-center py-1">
+          <span className="jb-stat-value text-[24px] leading-tight text-arena-text">
             {followerCount}
           </span>
-          <span className="jb-kicker">
+          <span className="jb-kicker mt-0.5">
             {t("followers", { count: followerCount })}
           </span>
         </p>
-        <p className="flex flex-col items-center">
-          <span className="jb-stat-value text-[24px] text-arena-text">
+        <p className="flex flex-col items-center py-1">
+          <span className="jb-stat-value text-[24px] leading-tight text-arena-text">
             {following}
           </span>
-          <span className="jb-kicker">{t("following")}</span>
+          <span className="jb-kicker mt-0.5">{t("following")}</span>
         </p>
       </div>
 
@@ -125,25 +138,75 @@ export function ProfileActions({
           </button>
         )}
 
-        {instagramHandle ? (
-          <a
-            href={`https://instagram.com/${instagramHandle}`}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className={secondary}
-          >
-            <Instagram aria-hidden="true" className="size-4" />
-            <span className="sr-only sm:not-sr-only">
-              {t("actions.instagram")}
-            </span>
-          </a>
-        ) : null}
-
         <button type="button" onClick={share} className={secondary}>
           <Share2 aria-hidden="true" className="size-4" />
           <span className="sr-only sm:not-sr-only">{t("actions.share")}</span>
         </button>
       </div>
+
+      {(instagramHandle ||
+        socialLinks?.tiktok ||
+        socialLinks?.youtube ||
+        socialLinks?.x ||
+        socialLinks?.website) && (
+        <div className="flex flex-wrap justify-center gap-2">
+          {instagramHandle ? (
+            <a
+              href={`https://instagram.com/${instagramHandle}`}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="press inline-flex h-10 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/50"
+            >
+              <Instagram aria-hidden="true" className="size-3.5" />
+              {t("actions.instagram")}
+            </a>
+          ) : null}
+          {socialLinks?.tiktok ? (
+            <a
+              href={`https://tiktok.com/@${socialLinks.tiktok}`}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="press inline-flex h-10 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/50"
+            >
+              <Music2 aria-hidden="true" className="size-3.5" />
+              {t("settings.tiktok")}
+            </a>
+          ) : null}
+          {socialLinks?.youtube ? (
+            <a
+              href={`https://youtube.com/@${socialLinks.youtube}`}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="press inline-flex h-10 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/50"
+            >
+              <Youtube aria-hidden="true" className="size-3.5" />
+              {t("settings.youtube")}
+            </a>
+          ) : null}
+          {socialLinks?.x ? (
+            <a
+              href={`https://x.com/${socialLinks.x}`}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="press inline-flex h-10 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/50"
+            >
+              <AtSign aria-hidden="true" className="size-3.5" />
+              {t("settings.x")}
+            </a>
+          ) : null}
+          {socialLinks?.website ? (
+            <a
+              href={socialLinks.website}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="press inline-flex h-10 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/50"
+            >
+              <Globe aria-hidden="true" className="size-3.5" />
+              {t("settings.website")}
+            </a>
+          ) : null}
+        </div>
+      )}
 
       <p aria-live="polite" className="text-center text-[12px] empty:hidden">
         {copied ? (

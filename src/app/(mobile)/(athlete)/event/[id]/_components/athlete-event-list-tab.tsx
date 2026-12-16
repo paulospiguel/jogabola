@@ -44,7 +44,7 @@ export function AthleteEventListTab({
     : confirmed.length;
 
   return (
-    <div className="px-4 py-4">
+    <div className="px-4 py-4 sm:px-0">
       <EventNoticeWall eventId={eventId} isManager={false} />
       {isLoading ? (
         <div className="flex h-32 items-center justify-center text-arena-text-muted text-sm">
