@@ -1,0 +1,97 @@
+.rail {
+  padding-block: 1.6em 2em;
+  border-block: 1px solid var(--rule);
+}
+.heading,
+.heading > div {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-inline: 4%;
+  margin-bottom: 1.6em;
+}
+.heading h2 {
+  color: var(--title);
+}
+.heading button {
+  gap: 0.4em;
+  font-weight: 600;
+}
+.heading button:hover {
+  text-decoration: underline;
+}
+.heading .toggle {
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  width: 44px;
+  justify-content: center;
+}
+.window {
+  display: flex;
+  overflow: clip;
+}
+.window ul {
+  display: flex;
+  flex: none;
+  min-width: 100%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  justify-content: space-around;
+}
+.window li {
+  width: min(15em, 68cqw);
+  padding-inline: 1.2em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  text-align: center;
+}
+.window img {
+  width: 100%;
+  height: 4em;
+  object-fit: contain;
+}
+.window b {
+  font-size: 1.45em;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.window span {
+  font-size: 0.875em;
+}
+@keyframes travel {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.window[data-moving="true"] ul {
+  animation: travel linear infinite;
+  animation-duration: inherit;
+}
+.window[data-paused="true"] ul {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .window:hover ul {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail .heading button.toggle,
+  .window ul[aria-hidden] {
+    display: none;
+  }
+  .window[data-moving="true"] ul {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    row-gap: 2em;
+  }
+}
