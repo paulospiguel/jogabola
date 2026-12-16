@@ -132,8 +132,8 @@ html[data-arena-theme="light"]
   :is(.jb-panel, .jb-card, .jb-esports-panel, .jb-tier-card, .jb-hero-card),
 html.light
   :is(.jb-panel, .jb-card, .jb-esports-panel, .jb-tier-card, .jb-hero-card) {
-  background: var(--color-arena-surface);
-  border-color: var(--color-arena-border);
+  background: var(--arena-surface);
+  border-color: var(--arena-border);
   box-shadow: 0 2px 6px rgb(16 46 34 / 4%);
   animation: none;
 }
