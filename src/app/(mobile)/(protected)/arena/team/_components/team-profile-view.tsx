@@ -107,6 +107,7 @@ export function TeamProfileView({
   transfer,
 }: TeamProfileViewProps) {
   const t = useTranslations("teamProfile");
+  const tPage = useTranslations("teamPage");
   const tNav = useTranslations("arenaNav");
   const tSettings = useTranslations("teamSettings");
   const tTransfer = useTranslations("teamTransfer");
@@ -335,6 +336,15 @@ export function TeamProfileView({
           </div>
         </header>
 
+        {isOwner && !isArchived && (
+          <Link
+            className="btn-press inline-flex min-h-11 items-center gap-2 self-start rounded-xl bg-arena-primary px-4 font-bold text-arena-bg"
+            href={`/arena/team/public?teamId=${team.id}`}
+          >
+            <ShieldCheck size={18} />
+            {tPage("title")}
+          </Link>
+        )}
         {isArchived && team.archivedAt && (
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-arena-warning/35 bg-arena-warning/10 p-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">

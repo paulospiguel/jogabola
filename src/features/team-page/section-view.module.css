@@ -1,0 +1,268 @@
+.panel {
+  padding: 1.6em 5% 5em;
+  max-width: 76rem;
+  margin: auto;
+  font-variant-numeric: tabular-nums;
+}
+.panel h1 {
+  margin: 0.35em 0 0.55em;
+  color: var(--title);
+}
+.panel :is(button, a) {
+  gap: 0.5em;
+  justify-content: center;
+  min-width: 44px;
+}
+.panel :is(b, h2, h3) {
+  letter-spacing: -0.02em;
+}
+.panel em {
+  font-style: normal;
+}
+.panel :is(ol, dl) {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.panel :is(li, article) {
+  border-top: 1px solid var(--rule);
+  padding: 1.2em 0.25em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.panel :is(li, article) > :is(b, div) {
+  min-width: 0;
+  flex: 1;
+}
+.panel :is(li, article) > em {
+  max-width: 45%;
+  text-align: right;
+}
+.panel li svg {
+  color: var(--title);
+  flex: none;
+}
+.panel .roster,
+.panel .trophies,
+.panel .figures,
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr));
+  column-gap: 2em;
+}
+.panel .roster li > span,
+.directory article > span,
+.scorers li > span {
+  display: grid;
+  place-items: center;
+  width: 3em;
+  height: 3em;
+  background: var(--club);
+  color: var(--onClub);
+  font-weight: 750;
+  border-radius: 50%;
+  font-size: 0.9em;
+}
+.panel .roster em {
+  font-size: 0.9em;
+}
+.panel .scorers li:first-child > span {
+  background: var(--highlight);
+  color: var(--onHighlight);
+}
+.scorers em,
+.history em,
+.trophies em {
+  font-weight: 750;
+  font-size: 1.25em;
+  color: var(--title);
+}
+.figures > div {
+  border-top: 1px solid var(--rule);
+  padding-block: 1.6em;
+}
+.figures dt {
+  font-weight: 700;
+}
+.figures dd {
+  color: var(--title);
+  font-size: clamp(1.8rem, 4cqw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  border: 1px solid currentColor;
+  border-radius: 0.65em;
+  max-width: 25em;
+  padding: 0 0.9em;
+  margin-bottom: 1.5em;
+}
+.search input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  color: inherit;
+  background: transparent;
+}
+.calendar h2 {
+  margin-block: 1.4em 0.5em;
+}
+.calendar time {
+  display: grid;
+  text-align: center;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--title);
+  width: 3.5em;
+}
+.calendar article > b {
+  flex: none;
+  font-size: 1.3em;
+}
+.calendar span,
+.calendar p {
+  font-size: 0.94em;
+}
+.calendar p {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.directory article > img {
+  width: 5em;
+  height: 4em;
+  object-fit: contain;
+}
+.directory article {
+  flex-wrap: wrap;
+}
+.directory article > div {
+  flex: 1 1 11em;
+}
+.directory a,
+.empty button {
+  padding: 0.5em 1em;
+  color: var(--onClub);
+  background: var(--club);
+  border-radius: 0.5em;
+}
+.empty {
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 1em;
+  justify-items: center;
+  text-align: center;
+  padding: 3em 1em;
+}
+.gallery {
+  gap: 0.9em;
+}
+.gallery button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75em;
+}
+.gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.gallery svg {
+  position: absolute;
+  bottom: 0.6em;
+  right: 0.6em;
+  background: var(--club);
+  color: var(--onClub);
+  padding: 0.4em;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 50%;
+}
+.viewer {
+  background: var(--paper);
+  color: var(--onPaper);
+  margin: auto;
+  border-radius: 1em;
+  padding: 0.6em;
+  max-width: 95vw;
+  max-height: 95dvh;
+}
+.viewer::backdrop {
+  background: rgb(0 0 0 / 0.76);
+}
+.viewer > img {
+  max-height: 72dvh;
+  max-width: 90vw;
+  object-fit: contain;
+}
+.viewer > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.viewer > button {
+  margin-left: auto;
+  display: flex;
+}
+@container club (width < 480px) {
+  .panel .calendar article {
+    gap: 0.65em;
+  }
+  .panel .calendar article > b {
+    font-size: 1em;
+  }
+  .panel .calendar time {
+    width: 2.5em;
+  }
+  .panel .directory a {
+    width: 100%;
+  }
+}
+.panel .viewer > button {
+  display: flex;
+  margin-left: auto;
+}
+.panel .gallery button {
+  padding: 0;
+}
+.panel .directory article > div {
+  flex: 1 1 11em;
+}
+
+.panel.home {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(2em, 5cqw, 4em) 5%;
+  padding: clamp(2em, 5cqw, 4em) 4% 5em;
+}
+.home > section {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+.panel.home h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  color: var(--title);
+  font-size: clamp(1.45rem, 3cqw, 2.4rem);
+  margin-bottom: 0.75em;
+}
+.home h2 svg {
+  flex: none;
+}
+.panel.home .figures {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+  gap: 0 1em;
+}
+@container club (min-width: 760px) {
+  .home > section:is([data-kind="scorers"], [data-kind="trophies"]) {
+    flex-basis: 45%;
+  }
+  .panel.home .trophies {
+    grid-template-columns: 1fr;
+  }
+}
