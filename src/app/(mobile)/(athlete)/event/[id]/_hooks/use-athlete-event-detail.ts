@@ -67,6 +67,8 @@ export function useAthleteEventDetail({
       handleAttendanceSuccess(res.status ?? ATTENDANCE_STATUS.CONFIRMED);
     } else if (res?.error === "EVENT_ROSTER_ONLY") {
       setActionError(t("rosterOnlyError"));
+    } else if (res?.error === "EVENT_ENDED") {
+      setActionError(t("errors.eventEnded"));
     } else {
       setActionError(t("errors.confirmAttendance"));
     }

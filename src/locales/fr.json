@@ -4252,6 +4252,7 @@
       "rosterOnly": "Cet événement est réservé à l'effectif.",
       "rosterPriority": "Seuls les membres de l'effectif peuvent confirmer leur présence jusqu'à {hours}h avant le match.",
       "eventCancelled": "Cet événement est annulé.",
+      "eventEnded": "Cet événement est terminé et n'accepte plus de confirmations.",
       "hasFines": "Vous avez des amendes en attente. Réglez vos dettes pour confirmer votre présence.",
       "processPayment": "Erreur lors du traitement du paiement.",
       "resend": "Erreur lors du renvoi.",

@@ -4252,6 +4252,7 @@
       "rosterOnly": "Este evento está reservado para la plantilla.",
       "rosterPriority": "Solo los miembros de la plantilla pueden confirmar su asistencia hasta {hours}h antes del partido.",
       "eventCancelled": "Este evento está cancelado.",
+      "eventEnded": "Este evento ya ha terminado y no acepta más confirmaciones.",
       "hasFines": "Tienes multas pendientes. Regulariza tu situación para confirmar asistencia.",
       "processPayment": "Error al procesar el pago.",
       "resend": "Error al reenviar.",

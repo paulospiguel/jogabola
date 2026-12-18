@@ -4252,6 +4252,7 @@
       "rosterOnly": "This event is reserved for the squad.",
       "rosterPriority": "Only roster members can confirm attendance until {hours}h before the game.",
       "eventCancelled": "This event is cancelled.",
+      "eventEnded": "This event has already ended and no longer accepts confirmations.",
       "hasFines": "You have pending fines. Settle your debts to confirm attendance.",
       "processPayment": "Error processing payment.",
       "resend": "Error resending.",
