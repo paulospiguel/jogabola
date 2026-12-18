@@ -1,10 +1,11 @@
 "use client";
 
-import { AlertTriangle, CreditCard, Settings2 } from "lucide-react";
+import { AlertTriangle, Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { upsertTeamPaymentSettings } from "@/actions/team-payment-settings.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { PaymentMethodIcon } from "@/components/arena/payment-method-icon";
 import { PaymentMethodDetailSheet } from "./payment-method-detail-sheet";
 import {
   type PaymentMethodConfig,
@@ -213,11 +214,9 @@ export function PaymentSettingsSheet({
 
           <div
             aria-disabled="true"
-            className="flex items-center gap-3 rounded-[12px] border border-arena-border/60 bg-arena-surface/50 p-3.5 opacity-60"
+            className="flex items-center gap-3 rounded-2xl border border-arena-border/60 bg-arena-surface/50 p-3.5 opacity-65"
           >
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[9px] border border-arena-border bg-indigo-500/10 text-indigo-400/70">
-              <CreditCard size={17} />
-            </div>
+            <PaymentMethodIcon method="stripe" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="text-[13px] font-bold text-arena-text/70">

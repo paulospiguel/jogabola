@@ -809,7 +809,60 @@
     "actions": {
       "createEvent": "Criar evento",
       "event": "Evento",
-      "player": "Jogador"
+      "player": "Jogador",
+      "athlete": "Atleta"
+    },
+    "quickActions": {
+      "label": "Ações rápidas"
+    },
+    "pending": {
+      "title": "Pendentes",
+      "responses": "{count, plural, =1 {# resposta por confirmar} other {# respostas por confirmar}}",
+      "payments": "{count, plural, =1 {# pagamento em falta} other {# pagamentos em falta}}"
+    },
+    "panorama": {
+      "gridLabel": "Visão panorâmica da equipa e clube",
+      "confirmedShort": "confirmados",
+      "openCallup": "Abrir convocatória",
+      "squad": {
+        "title": "Plantel",
+        "active": "ativos",
+        "verified": "{count} verificados",
+        "unverified": "{count} por verificar",
+        "sectors": {
+          "gk": "GR",
+          "def": "DEF",
+          "mid": "MED",
+          "fwd": "AVA"
+        }
+      },
+      "payments": {
+        "title": "Cobranças",
+        "received": "recebido",
+        "pending": "{amount} pendente",
+        "awaitingValidation": "{count} por validar",
+        "upToDate": "Em dia",
+        "memberSub": "Consulta os teus pagamentos e comprovativos",
+        "viewOwn": "Ver cobranças"
+      },
+      "club": {
+        "title": "Clube",
+        "activeSeason": "Época ativa",
+        "teamsCount": "{count, plural, =1 {# equipa} other {# equipas}}",
+        "independentTitle": "Equipa independente",
+        "independentSub": "Cria ou liga a um clube",
+        "setupCta": "Abrir clube"
+      },
+      "week": {
+        "title": "Agenda da semana",
+        "empty": "Sem outros eventos agendados.",
+        "viewAll": "Ver tudo"
+      },
+      "notices": {
+        "title": "Avisos e atividade",
+        "emptyNotice": "Sem avisos publicados para o próximo evento.",
+        "unverifiedAthletes": "{count, plural, =1 {# atleta por verificar no plantel} other {# atletas por verificar no plantel}}"
+      }
     },
     "cockpit": {
       "noEventManagerTitle": "Cria a próxima convocatória",
@@ -856,6 +909,7 @@
       "rankingsSub": "Liga · Marcadores",
       "historical": "Histórico",
       "historicalSub": "Épocas · Resultados",
+      "teamProfile": "Perfil da equipa",
       "simulatorSub": "Campo 3D · Tática"
     },
     "stats": {
@@ -1087,9 +1141,25 @@
     "hero": {
       "nextMatch": "Próximo evento",
       "view": "Ver",
+      "manageCallup": "Gerir convocatória",
+      "viewCallup": "Ver convocatória",
       "nextEvent": "Evento seguinte",
       "prevEvent": "Evento anterior",
       "noEventsMemberDescription": "A equipa ainda não tem eventos agendados. Consulta o calendário para novidades."
+    },
+    "weekStrip": {
+      "label": "Semana atual",
+      "todayShort": "Hoje",
+      "dayAriaLabel": "{weekday} {day}, {count} eventos",
+      "noEventsForDay": "Sem eventos agendados para este dia.",
+      "showAll": "Mostrar todos"
+    },
+    "timeline": {
+      "today": "Hoje",
+      "confirmedOf": "{confirmed}/{max} confirmados",
+      "confirmedOnly": "{confirmed} confirmados",
+      "pendingCount": "{count} por confirmar",
+      "viewPast": "Ver passados ({count})"
     },
     "stats": {
       "confirmed": "Confirmados",
@@ -1229,6 +1299,7 @@
   "arenaNav": {
     "simulator": "Simulador",
     "club": "Clube",
+    "arena": "Arena",
     "collapse": "Recolher Menu",
     "dashboard": "Equipa",
     "squads": "Plantel",
@@ -1254,6 +1325,7 @@
     },
     "teams": "Equipas",
     "staff": "Staff",
+    "soon": "Em breve",
     "groups": {
       "operations": "Operação",
       "management": "Gestão",
@@ -1577,7 +1649,19 @@
       "setMethods": "Métodos de Pagamento",
       "autoValidate": "Auto-validação",
       "relevant": "Outras Ações",
-      "retry": "Tentar novamente"
+      "retry": "Tentar novamente",
+      "validate": "Validar",
+      "configureShort": "Configurar"
+    },
+    "summary": {
+      "eyebrow": "Resumo financeiro",
+      "toValidateCount": "{count} por validar",
+      "pendingCount": "{count} pendente{count, plural, =1 {} other {s}}",
+      "paidCount": "{count} pago{count, plural, =1 {} other {s}}"
+    },
+    "sections": {
+      "toValidate": "Por validar",
+      "pendingAndPaid": "Pendentes e pagos"
     },
     "status": {
       "pending": "Pendente",
@@ -1644,7 +1728,8 @@
       "manual": "Adicionados",
       "new": "Novos",
       "pending": "Pendentes",
-      "reserves": "Reservas"
+      "reserves": "Reservas",
+      "clear": "Limpar filtros"
     },
     "subtitle": "Central de atletas recorrentes: gere verificados, adicionados manualmente, listas e comunicação direta.",
     "groups": {
@@ -1697,6 +1782,27 @@
       "NA": "Não definido",
       "all": "Todas as posições"
     },
+    "positionShort": {
+      "GK": "GR",
+      "DEF": "DEF",
+      "MID": "MED",
+      "FWD": "AV"
+    },
+    "sectors": {
+      "GK": "Guarda-redes",
+      "DEF": "Defesas",
+      "MID": "Médios",
+      "FWD": "Avançados",
+      "OTHER": "Sem posição"
+    },
+    "summary": {
+      "athletes": "{count} atleta{count, plural, =1 {} other {s}}",
+      "verified": "{count} verificado{count, plural, =1 {} other {s}}",
+      "pending": "{count} por verificar"
+    },
+    "status": {
+      "pendingVerify": "Por verificar"
+    },
     "notValidated": "Jogador não validado",
     "notValidatedDesc": "Este jogador ainda não criou a sua conta JogaBola. O perfil completo e as estatísticas estarão disponíveis após a validação.",
     "pendingValidation": "Validação em espera",
@@ -1711,7 +1817,9 @@
       "ovrTooltip": "OVR (Overall) — média global do atleta de 1 a 10",
       "gamesShort": "JOG",
       "goalsShort": "GOLO",
+      "goalsAbbr": "GOL",
       "assistsShort": "AST",
+      "noData": "Sem dados",
       "positionShort": "POS",
       "attrs": {
         "finishing": "FIN",
@@ -3323,6 +3431,24 @@
     }
   },
   "profilePage": {
+    "profileCard": {
+      "edit": "Editar",
+      "verified": "Verificado"
+    },
+    "preferences": {
+      "open": "Preferências",
+      "title": "Preferências e conta",
+      "subtitle": "Aparência, notificações, segurança e gestão da conta."
+    },
+    "publicBanner": {
+      "eyebrow": "Perfil público",
+      "title": "A tua credencial de atleta",
+      "subtitle": "Partilha estatísticas e histórico com outras equipas",
+      "cta": "Abrir perfil público"
+    },
+    "selfAssessment": {
+      "updateAttributes": "Atualizar atributos"
+    },
     "actions": {
       "save": "Guardar perfil",
       "saving": "A guardar...",
@@ -5318,6 +5444,25 @@
     }
   },
   "teamProfile": {
+    "overview": {
+      "edit": "Editar",
+      "editSheetTitle": "Editar equipa",
+      "settingsOpen": "Definições da equipa",
+      "settingsTitle": "Definições da equipa",
+      "active": "Ativa",
+      "managementTitle": "Gestão da equipa",
+      "staffTitle": "Equipa técnica (Staff)",
+      "staffSubtitle": "Gerir cargos e permissões",
+      "discoveryTitle": "Descoberta e convites",
+      "discoveryVisible": "Visível · Raio {radius} km",
+      "discoveryPrivate": "Privada · Apenas por convite"
+    },
+    "publicBanner": {
+      "eyebrow": "Página pública",
+      "title": "Personaliza a tua equipa",
+      "subtitle": "Cores, camisola, patrocínios e link partilhável",
+      "cta": "Abrir página pública"
+    },
     "kicker": "Equipa",
     "subtitle": "Identidade, transferência de propriedade e encerramento seguro da equipa.",
     "scope": {

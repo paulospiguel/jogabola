@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, ArrowLeftRight, Check, Flag, Users, X } from "lucide-react";
+import { Archive, ArrowLeftRight, Check, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -12,6 +12,7 @@ import {
   listMyIncomingClubTransfers,
 } from "@/actions/club-transfer.actions";
 import { listMyClubs } from "@/actions/clubs.actions";
+import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { useTeams } from "@/hooks/use-teams";
@@ -134,7 +135,7 @@ export function ClubEntry() {
   } else if (decision.kind === "create") {
     body = (
       <ArenaEmptyState
-        icon={Flag}
+        icon={ClubCrestIcon}
         title={t("createTitle")}
         description={t("createDescription", { team: decision.teamName })}
         className="py-10"

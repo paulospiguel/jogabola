@@ -6,7 +6,7 @@ describe("BOTTOM_NAV_ITEMS", () => {
     expect(BOTTOM_NAV_ITEMS).toHaveLength(5);
   });
 
-  it("keeps Equipa, Plantel, Eventos, Cobranças and Perfil", () => {
+  it("keeps Arena, Plantel, Eventos, Cobranças and Perfil", () => {
     expect(BOTTOM_NAV_ITEMS.map(item => item.href)).toEqual([
       "/arena",
       "/arena/squads",
@@ -14,6 +14,7 @@ describe("BOTTOM_NAV_ITEMS", () => {
       "/arena/payments",
       "/arena/profile",
     ]);
+    expect(BOTTOM_NAV_ITEMS[0].labelKey).toBe("arena");
   });
 
   it("never includes the Cronómetro destination", () => {

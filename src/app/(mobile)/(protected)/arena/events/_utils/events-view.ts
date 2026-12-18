@@ -84,3 +84,83 @@ function collapseUpcomingSeries<E extends EventPartitionInput>(
 
   return collapsed;
 }
+
+export interface WeekStripDay {
+  date: Date;
+  dateKey: string;
+  isToday: boolean;
+  hasEvents: boolean;
+  eventCount: number;
+}
+
+export function toLocalDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Builds the 7-day (Monday–Sunday) strip containing `referenceDate` and marks
+ * which days have at least one non-cancelled event.
+ */
+export function buildWeekStripDays(
+  referenceDate: Date,
+  events: EventPartitionInput[],
+): WeekStripDay[] {
+  const todayKey = toLocalDateKey(referenceDate);
+  const weekday = referenceDate.getDay();
+  const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
+  const monday = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate() + mondayOffset,
+  );
+
+  const countsByDay = new Map<string, number>();
+  for (const event of events) {
+    if (event.status === "cancelled") continue;
+    const key = toLocalDateKey(new Date(event.startDate));
+    countsByDay.set(key, (countsByDay.get(key) ?? 0) + 1);
+  }
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const dayDate = new Date(
+      monday.getFullYear(),
+      monday.getMonth(),
+      monday.getDate() + index,
+    );
+    const dateKey = toLocalDateKey(dayDate);
+    const eventCount = countsByDay.get(dateKey) ?? 0;
+    return {
+      date: dayDate,
+      dateKey,
+      isToday: dateKey === todayKey,
+      hasEvents: eventCount > 0,
+      eventCount,
+    };
+  });
+}
+
+export interface ParticipantProgress {
+  current: number;
+  max: number | null;
+  percent: number;
+}
+
+export function parseParticipantProgress(
+  currentParticipants: string | number,
+  maxParticipants: string | number | null | undefined,
+): ParticipantProgress {
+  const parsedCurrent = Number.parseInt(String(currentParticipants), 10);
+  const current =
+    Number.isFinite(parsedCurrent) && parsedCurrent > 0 ? parsedCurrent : 0;
+  const parsedMax =
+    maxParticipants != null && maxParticipants !== ""
+      ? Number.parseInt(String(maxParticipants), 10)
+      : Number.NaN;
+  const max = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : null;
+  const percent = max ? Math.min(100, Math.round((current / max) * 100)) : 0;
+
+  return { current, max, percent };
+}

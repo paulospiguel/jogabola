@@ -1,9 +1,10 @@
 "use client";
 
-import { Archive, CalendarDays, Flag, Plus, Settings2 } from "lucide-react";
+import { Archive, CalendarDays, Plus, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { cn } from "@/lib/utils";
 import { useClub } from "./club-context";
 import { CLUB_LINK_BUTTON_CLASS } from "./club-ui";
@@ -34,7 +35,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
         <header className="jb-topbar min-w-0 flex-wrap">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <span className="jb-icon-tile border border-arena-primary/40 bg-arena-primary/15 text-arena-primary">
-              <Flag size={20} strokeWidth={1.7} aria-hidden="true" />
+              <ClubCrestIcon size={20} strokeWidth={1.7} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               {/* The role badge sits on the kicker line so it never takes

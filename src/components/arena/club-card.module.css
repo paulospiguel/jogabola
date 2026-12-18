@@ -7,6 +7,14 @@
   line-height: 1;
   --lime: #ceff00;
 }
+.frame[data-variant="owner"] {
+  --lime: #fbbf24;
+  --kit: #92400e;
+}
+.frame[data-variant="staff"] {
+  --lime: #38bdf8;
+  --kit: #075985;
+}
 .front,
 .back {
   aspect-ratio: 500 / 790;
@@ -122,6 +130,66 @@
   display: grid;
   place-items: center;
   font-size: 25cqw;
+}
+.topActions {
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+.avatarRoleBadge {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 15cqw;
+  height: 15cqw;
+  border-radius: 50%;
+  border: 0.9cqw solid #020b22;
+  box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 45%);
+}
+.avatarRoleBadge[data-tone="owner"] {
+  background: #fbbf24;
+  color: #020b22;
+}
+.avatarRoleBadge[data-tone="staff"] {
+  background: #38bdf8;
+  color: #020b22;
+}
+.avatarRoleBadge[data-tone="pending"] {
+  background: #fef3c7;
+  color: #92400e;
+}
+.avatarRoleBadge svg {
+  width: 8.5cqw;
+  height: 8.5cqw;
+}
+.mailBtn {
+  display: grid;
+  place-items: center;
+  width: 10.5cqw;
+  height: 10.5cqw;
+  border-radius: 50%;
+  border: 0.45cqw solid rgb(255 255 255 / 28%);
+  background: rgb(2 11 34 / 68%);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.mailBtn:hover {
+  background: rgb(255 255 255 / 16%);
+  border-color: var(--lime);
+}
+.mailBtn svg {
+  width: 6cqw;
+  height: 6cqw;
 }
 .stub,
 .brand {

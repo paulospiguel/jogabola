@@ -1,12 +1,16 @@
 "use client";
 
-import { Lock, type LucideIcon } from "lucide-react";
+import { Lock } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useDevice } from "@/hooks/use-device";
 import { cn } from "@/lib/utils";
-import { BOTTOM_NAV_ITEMS, isBottomNavItemActive } from "./bottom-nav-items";
+import {
+  BOTTOM_NAV_ITEMS,
+  type BottomNavIconComponent,
+  isBottomNavItemActive,
+} from "./bottom-nav-items";
 import { useTeamGate } from "./team-gate-context";
 
 export function BottomNav() {
@@ -79,7 +83,7 @@ function BottomNavLinkContent({
   isActive,
   label,
 }: {
-  icon: LucideIcon;
+  icon: BottomNavIconComponent;
   isActive: boolean;
   label: string;
 }) {
