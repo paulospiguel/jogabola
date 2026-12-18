@@ -1,5 +1,7 @@
 # JogaBola · Sistema visual
 
+Para continuar as decisões, fases de UI/UX e mockups noutro computador, consulta o [guia de continuidade](../../superpowers/plans/2026-12-18-ui-ux-continuidade.md).
+
 Em `/design-system`, as duas agendas e os três bilhetes usam dados de demonstração e estado local. As capturas em Chromium usam 1536 × 1024 px, as dimensões das referências aprovadas. Seleciona uma imagem para a ver em tamanho real.
 
 | Mockup aprovado | Captura do navegador |
