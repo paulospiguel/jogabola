@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { AvatarConfig } from "@/components/avatar3d/avatar-config";
 import { db } from "@/db/client";
+import { getCredentialAttendance } from "@/db/queries/athlete-credential";
 import {
   playerRatings,
   players,
@@ -70,6 +71,7 @@ export interface SquadMember {
 
 /** Roster row as listed in the Plantel, with the member's team ownership and staff title. */
 export interface SquadListMember extends SquadMember {
+  shirtNumber?: number | null;
   /** Whether this registered athlete is also the team owner. */
   isTeamOwner: boolean;
   /** Staff title when this registered athlete is also team staff. */
@@ -89,6 +91,7 @@ export interface AthleteSkills {
 }
 
 export interface AthleteProfile extends SquadMember {
+  streak?: number | null;
   isTeamOwner: boolean;
   staffTitle: StaffTitle | null;
   bio?: string | null;
@@ -520,6 +523,7 @@ export const getTeamSquad = withAuthAction(
       return {
         ...member,
         nationality: details?.nationality ?? member.nationality ?? null,
+        shirtNumber: details?.shirtNumber ?? null,
         position: member.position ?? selfAssessment?.primaryPosition ?? null,
         selfRating: selfAssessment?.overall ?? null,
         skills: selfAssessment
@@ -592,35 +596,37 @@ export const getAthleteProfile = withAuthAction(
       .limit(1);
 
     if (athlete) {
-      const [selfAssessment, targetAccess, profileRow] = await Promise.all([
-        db
-          .select({
-            overall: playerRatings.overall,
-            primaryPosition: playerRatings.primaryPosition,
-            secondaryPosition: playerRatings.secondaryPosition,
-            finishing: playerRatings.finishing,
-            defense: playerRatings.defense,
-            passing: playerRatings.passing,
-            pace: playerRatings.pace,
-            physical: playerRatings.physical,
-            technique: playerRatings.technique,
-            goalkeeping: playerRatings.goalkeeping,
-          })
-          .from(playerRatings)
-          .where(eq(playerRatings.userId, playerId))
-          .limit(1)
-          .then(rows => rows[0]),
-        getTeamAccess(playerId, teamId),
-        Promise.resolve(
+      const [stats, selfAssessment, targetAccess, profileRow] =
+        await Promise.all([
+          getCredentialAttendance(teamId, { playerId }),
           db
-            .select({ customFields: profileTable.customFields })
-            .from(profileTable)
-            .where(eq(profileTable.userId, playerId))
-            .limit(1),
-        )
-          .then(rows => rows[0])
-          .catch(() => undefined),
-      ]);
+            .select({
+              overall: playerRatings.overall,
+              primaryPosition: playerRatings.primaryPosition,
+              secondaryPosition: playerRatings.secondaryPosition,
+              finishing: playerRatings.finishing,
+              defense: playerRatings.defense,
+              passing: playerRatings.passing,
+              pace: playerRatings.pace,
+              physical: playerRatings.physical,
+              technique: playerRatings.technique,
+              goalkeeping: playerRatings.goalkeeping,
+            })
+            .from(playerRatings)
+            .where(eq(playerRatings.userId, playerId))
+            .limit(1)
+            .then(rows => rows[0]),
+          getTeamAccess(playerId, teamId),
+          Promise.resolve(
+            db
+              .select({ customFields: profileTable.customFields })
+              .from(profileTable)
+              .where(eq(profileTable.userId, playerId))
+              .limit(1),
+          )
+            .then(rows => rows[0])
+            .catch(() => undefined),
+        ]);
 
       const details = extractAthleteProfileDetails(profileRow?.customFields);
 
@@ -655,7 +661,7 @@ export const getAthleteProfile = withAuthAction(
           rating: null,
           goals: null,
           assists: null,
-          games: null,
+          ...stats,
         } as AthleteProfile,
       };
     }
@@ -686,6 +692,10 @@ export const getAthleteProfile = withAuthAction(
       return { success: false, error: { code: "ATHLETE_NOT_FOUND" } };
     }
 
+    const stats = guest.email
+      ? await getCredentialAttendance(teamId, { guestEmail: guest.email })
+      : { games: null, streak: null };
+
     return {
       success: true,
       data: {
@@ -695,7 +705,7 @@ export const getAthleteProfile = withAuthAction(
         rating: null,
         goals: null,
         assists: null,
-        games: null,
+        ...stats,
         isTeamOwner: false,
         staffTitle: null,
         skills: null,

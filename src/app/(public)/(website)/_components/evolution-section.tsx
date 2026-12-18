@@ -108,7 +108,7 @@ export function EvolutionSection({
   };
 
   return (
-    <SectionShell id="evolucao" label={t("kicker")}>
+    <SectionShell id="evolution" label={t("kicker")}>
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-6">
         <SectionHeading as={headingAs}>
           {t("titlePrefix")}{" "}

@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     robots: { index: player.isPublished },
-    alternates: { canonical: `/j/${player.handle}` },
+    alternates: { canonical: `/players/${player.handle}` },
     openGraph: { title, description, type: "profile" },
     twitter: { card: "summary_large_image", title, description },
   };
@@ -131,7 +131,7 @@ export default async function PublicPlayerPage({ params }: Props) {
 
         <div className="grid items-start gap-6 md:grid-cols-[340px_minmax(0,1fr)]">
           {/* Left column: Identity Card + Actions */}
-          <div className="mx-auto flex w-full max-w-sm flex-col gap-4 md:sticky md:top-20">
+          <div className="mx-auto flex w-full max-w-sm flex-col gap-4 md:[@media(min-height:1080px)]:sticky md:top-20">
             <PlayerCard player={player} />
             <ProfileActions
               handle={player.handle}
@@ -139,6 +139,7 @@ export default async function PublicPlayerPage({ params }: Props) {
               instagramHandle={player.instagramHandle}
               socialLinks={player.socialLinks}
               isOwner={player.isOwner}
+              isPublished={player.isPublished}
               isSignedIn={Boolean(viewerId)}
               initialFollowing={player.isFollowing}
               followers={player.followers}
@@ -185,7 +186,7 @@ export default async function PublicPlayerPage({ params }: Props) {
                   <span>{t("card.overall")}</span>
                 </div>
                 <p className="jb-stat-value mt-1.5 text-2xl text-arena-text sm:text-3xl">
-                  {rating ? rating.overall.toFixed(1) : "—"}
+                  {rating ? Math.round(rating.overall * 10) : "—"}
                 </p>
               </div>
             </section>

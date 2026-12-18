@@ -5,14 +5,12 @@ import { startOfWeek } from "date-fns";
 import { motion } from "framer-motion";
 import {
   Calendar,
-  ChevronLeft,
   ChevronRight,
   Clock,
   List,
   MapPin,
   Plus,
   Repeat,
-  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,6 +22,7 @@ import { JbAvatar } from "@/components/arena/avatar";
 import { CreateEventSheet } from "@/components/arena/create-event-sheet";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { EventCarouselHeader } from "@/components/arena/event-carousel-header";
 import {
   ArenaQueryError,
   deriveQueryViewState,
@@ -71,7 +70,7 @@ function EventStatusBadge({ status }: { status: EventStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-lg border px-2 py-[3px] text-[10px] font-bold uppercase leading-none tracking-wider",
+        "inline-flex shrink-0 items-center rounded-lg border px-2 py-[3px] text-xs font-bold uppercase leading-none tracking-wider",
         cfg.className,
       )}
     >
@@ -83,7 +82,7 @@ function EventStatusBadge({ status }: { status: EventStatus }) {
 function RecurringBadge() {
   const t = useTranslations("arenaEvents");
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-arena-primary/30 bg-arena-primary/12 px-2 py-[3px] text-[10px] font-bold uppercase leading-none tracking-wider text-arena-primary">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-arena-primary/30 bg-arena-primary/12 px-2 py-[3px] text-xs font-bold uppercase leading-none tracking-wider text-arena-primary">
       <Repeat size={10} strokeWidth={2.5} />
       {t("badges.recurring")}
     </span>
@@ -192,51 +191,26 @@ function HeroCard({
   const t = useTranslations("arenaEvents");
   const { date, time } = useEventDateParts(event);
   const { confirmed } = useEventAttendance(event.id);
-  const hasMultiple = total > 1;
 
   return (
     <div className="jb-hero-card jb-hero-card--live relative overflow-hidden p-5 sm:p-6">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-arena-primary/15 text-arena-primary">
-            <Zap size={14} strokeWidth={2.3} />
-          </span>
-          <span className="jb-kicker text-arena-primary">
-            {t("hero.nextMatch")}
-          </span>
-          <span
-            className="size-1.5 rounded-full bg-arena-primary"
-            style={{ animation: "jb-pulse 2s infinite" }}
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          {hasMultiple && (
-            <span className="jb-stat-value rounded-lg border border-arena-border bg-arena-bg/50 px-2.5 py-1 text-[11px] text-arena-text-sec">
-              {position}/{total}
-            </span>
-          )}
-          {event.recurrenceGroupId && <RecurringBadge />}
-          <EventStatusBadge status={event.status} />
-        </div>
+      <EventCarouselHeader
+        game={isGameEvent(event)}
+        position={position}
+        total={total}
+        onPrev={onPrev}
+        onNext={onNext}
+      />
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <EventStatusBadge status={event.status} />
+        {event.recurrenceGroupId && <RecurringBadge />}
       </div>
-
-      <div className="flex items-center gap-3">
-        {hasMultiple && (
-          <button
-            aria-label={t("hero.prevEvent")}
-            className="press grid size-10 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
-            onClick={onPrev}
-            type="button"
-          >
-            <ChevronLeft size={18} strokeWidth={2.5} />
-          </button>
-        )}
-
+      <div className="flex">
         <Link
           className="min-w-0 flex-1 text-inherit no-underline"
           href={`/arena/events/${event.id}`}
         >
-          <h2 className="jb-font-esports mb-3 truncate text-xl font-black italic leading-tight text-arena-text md:text-2xl">
+          <h2 className="jb-font-esports mb-3 break-words text-2xl font-extrabold leading-tight text-arena-text md:text-2xl">
             {event.title}
           </h2>
 
@@ -248,16 +222,16 @@ function HeroCard({
             ]
               .filter(item => Boolean(item.label))
               .map(({ Icon, label }) => (
-                <span className="flex items-center gap-1.5" key={label}>
-                  <Icon size={13} className="text-arena-primary/80" />
-                  <span className="text-xs font-semibold text-arena-text-sec">
+                <span className="flex min-w-0 items-center gap-1.5" key={label}>
+                  <Icon size={16} className="shrink-0 text-arena-primary" />
+                  <span className="break-words text-sm font-medium text-arena-text-sec">
                     {label}
                   </span>
                 </span>
               ))}
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex -space-x-1.5">
               {confirmed.slice(0, 6).map(p => (
                 <JbAvatar
@@ -269,28 +243,17 @@ function HeroCard({
                 />
               ))}
               {confirmed.length > 6 && (
-                <span className="grid size-[30px] place-items-center rounded-full border border-arena-border bg-arena-surface-el text-[10px] font-bold text-arena-text-muted ring-2 ring-arena-surface-el">
+                <span className="grid size-[30px] place-items-center rounded-full border border-arena-border bg-arena-surface-el text-xs font-bold text-arena-text-muted ring-2 ring-arena-surface-el">
                   +{confirmed.length - 6}
                 </span>
               )}
             </div>
-            <span className="jb-font-esports inline-flex items-center gap-1 rounded-xl bg-arena-primary px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-bg shadow-[0_0_18px_rgba(124,255,79,0.22)]">
+            <span className="ml-auto inline-flex min-h-11 items-center gap-1 rounded-xl bg-arena-primary px-4 text-sm font-bold text-arena-on-primary">
               {t("hero.view")}
               <ChevronRight size={14} strokeWidth={2.6} />
             </span>
           </div>
         </Link>
-
-        {hasMultiple && (
-          <button
-            aria-label={t("hero.nextEvent")}
-            className="press grid size-10 shrink-0 place-items-center rounded-xl border border-arena-border bg-arena-bg/50 text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
-            onClick={onNext}
-            type="button"
-          >
-            <ChevronRight size={18} strokeWidth={2.5} />
-          </button>
-        )}
       </div>
     </div>
   );
@@ -310,7 +273,7 @@ function HeroStats({
     useEventAttendance(eventId);
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 max-sm:[&>*:last-child]:col-span-2 sm:grid-cols-6 sm:max-lg:[&>*]:col-span-2 sm:max-lg:[&>*:nth-child(n+4)]:col-span-3 lg:grid-cols-5">
       <ArenaStatTile
         variant="esports"
         jbIcon="callup"
@@ -474,7 +437,7 @@ export function EventsList({
               <h1 className="jb-title">{t("title")}</h1>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <fieldset
                 aria-label={tSquad("view.label")}
                 className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-arena-border bg-arena-surface p-1 md:min-h-10"
@@ -486,7 +449,7 @@ export function EventsList({
                   className={cn(
                     "press inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors md:min-h-9",
                     view === "list"
-                      ? "bg-arena-primary text-arena-bg"
+                      ? "bg-arena-primary/10 text-arena-primary"
                       : "text-arena-text-sec hover:text-arena-text",
                   )}
                 >
@@ -500,7 +463,7 @@ export function EventsList({
                   className={cn(
                     "press inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors md:min-h-9",
                     view === "calendar"
-                      ? "bg-arena-primary text-arena-bg"
+                      ? "bg-arena-primary/10 text-arena-primary"
                       : "text-arena-text-sec hover:text-arena-text",
                   )}
                 >
@@ -512,7 +475,7 @@ export function EventsList({
                 <Cta
                   variant="primary"
                   size="sm"
-                  className="h-11 md:h-10"
+                  className="min-h-12"
                   onClick={() => setSheet(true)}
                 >
                   <Plus size={14} strokeWidth={2.8} />

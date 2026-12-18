@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Globe, Loader2 } from "lucide-react";
+import { Check, ChevronDown, Globe, Languages, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -92,10 +92,9 @@ export default function LanguageSelector() {
           className="press inline-flex h-10 items-center gap-1.5 rounded-full border border-arena-border/80 bg-arena-surface/90 px-2.5 text-xs font-bold text-arena-text shadow-xs transition-colors hover:border-arena-primary/50 hover:bg-arena-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 disabled:cursor-not-allowed disabled:opacity-60"
           aria-label={t("locales.placeholder")}
         >
-          <NationalityFlag
-            nationality={currentLanguage.countryCode}
-            size={20}
-            className="ring-0 border-0 shadow-none"
+          <Languages
+            className="size-4 text-arena-text-sec"
+            aria-hidden="true"
           />
           <span className="tracking-wider">{currentLanguage.code}</span>
           <ChevronDown

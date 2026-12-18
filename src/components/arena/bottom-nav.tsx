@@ -22,7 +22,7 @@ export function BottomNav() {
   return (
     <nav
       id="arena-bottom-nav"
-      className="fixed right-0 bottom-0 left-0 z-50 flex h-[74px] items-center justify-around border-arena-border/90 border-t bg-arena-bg-sec/95 px-1 pb-2 backdrop-blur-md"
+      className="fixed right-0 bottom-0 left-0 z-50 flex min-h-[76px] items-center justify-around border-arena-border border-t bg-arena-bg px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       {BOTTOM_NAV_ITEMS.map(item => {
         const isActive = isBottomNavItemActive(item.href, pathname);
@@ -35,7 +35,7 @@ export function BottomNav() {
               key={item.href}
               type="button"
               onClick={() => requireTeam()}
-              className="press relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 opacity-35"
+              className="press relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 opacity-60"
             >
               <div className="relative">
                 <Icon
@@ -48,7 +48,7 @@ export function BottomNav() {
                   className="absolute -right-1.5 -bottom-1 text-arena-text-muted"
                 />
               </div>
-              <span className="max-w-full truncate text-[10px] font-medium text-arena-text-muted">
+              <span className="max-w-full truncate text-[11px] font-medium text-arena-text-muted">
                 {t(item.labelKey)}
               </span>
             </button>
@@ -59,7 +59,8 @@ export function BottomNav() {
           <Link
             key={item.href}
             href={item.href}
-            className="press relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 no-underline"
+            aria-current={isActive ? "page" : undefined}
+            className="press relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 no-underline focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-arena-primary"
           >
             <BottomNavLinkContent
               icon={item.icon}
@@ -85,29 +86,18 @@ function BottomNavLinkContent({
   const { pending } = useLinkStatus();
 
   return (
-    <>
-      <span
-        className={cn(
-          "flex size-8 items-center justify-center rounded-xl transition-all duration-150",
-          isActive
-            ? "bg-arena-primary text-arena-on-primary shadow-[0_0_16px_rgba(124,255,79,0.32)] arena-light:shadow-none"
-            : "text-arena-text-muted",
-          pending && "animate-pulse",
-        )}
-      >
-        <Icon size={18} strokeWidth={isActive ? 2.3 : 1.75} />
-      </span>
-      <span
-        className={cn(
-          "jb-font-esports max-w-full truncate text-[10px] tracking-wide",
-          isActive
-            ? "font-extrabold text-arena-primary"
-            : "font-semibold text-arena-text-muted",
-          pending && "text-arena-primary",
-        )}
-      >
+    <span
+      className={cn(
+        "flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-xl text-arena-text transition-colors",
+        isActive &&
+          "bg-green-100 dark:bg-arena-primary dark:text-arena-on-primary",
+        pending && "animate-pulse",
+      )}
+    >
+      <Icon aria-hidden="true" size={22} strokeWidth={isActive ? 2.4 : 1.9} />
+      <span className="max-w-full truncate text-[clamp(0.625rem,3vw,0.75rem)] font-bold leading-tight tracking-normal">
         {label}
       </span>
-    </>
+    </span>
   );
 }

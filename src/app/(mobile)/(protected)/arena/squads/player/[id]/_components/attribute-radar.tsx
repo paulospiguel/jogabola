@@ -45,13 +45,18 @@ export function AttributeRadar({
   const total = items.length;
   const rings = [0.25, 0.5, 0.75, 1];
 
-  const strokeColor = accent === "info" ? "#38BDF8" : "#7CFF4F";
+  const strokeColor =
+    accent === "info"
+      ? "var(--color-arena-info)"
+      : "var(--color-arena-primary)";
   const fillColor =
-    accent === "info" ? "rgba(56, 189, 248, 0.30)" : "rgba(124, 255, 79, 0.24)";
+    accent === "info"
+      ? "color-mix(in srgb, var(--color-arena-info) 30%, transparent)"
+      : "color-mix(in srgb, var(--color-arena-primary) 24%, transparent)";
   const outerTint =
     accent === "info"
-      ? "rgba(56, 189, 248, 0.035)"
-      : "rgba(124, 255, 79, 0.035)";
+      ? "color-mix(in srgb, var(--color-arena-info) 4%, transparent)"
+      : "color-mix(in srgb, var(--color-arena-primary) 4%, transparent)";
 
   const data = items.map((item, i) =>
     point(i, total, (Math.max(0, Math.min(max, item.value)) / max) * R),
@@ -83,7 +88,7 @@ export function AttributeRadar({
             key={r}
             points={toPoints(items.map((_, i) => point(i, total, R * r)))}
             fill={r === 1 ? outerTint : "none"}
-            stroke="#263244"
+            className="stroke-arena-border"
             strokeWidth={r === 1 ? 1.5 : 1}
           />
         ))}
@@ -96,7 +101,7 @@ export function AttributeRadar({
               y1={CY}
               x2={x}
               y2={y}
-              stroke="#263244"
+              className="stroke-arena-border"
               strokeWidth={1}
               strokeOpacity={0.75}
             />
@@ -123,7 +128,7 @@ export function AttributeRadar({
               cy={y}
               r={3.5}
               fill={strokeColor}
-              stroke="#0B0F14"
+              className="stroke-arena-bg"
               strokeWidth={1.5}
             />
           ))}
@@ -140,13 +145,13 @@ export function AttributeRadar({
                 textAnchor="middle"
                 fontSize={11}
                 fontWeight={800}
-                fill="#A7B0BE"
+                className="fill-arena-text-sec"
                 style={{
                   fontFamily: "var(--font-exo2), var(--font-inter), sans-serif",
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                <tspan fill="#F5F7FA">{item.value}</tspan>/{max}
+                <tspan className="fill-arena-text">{item.value}</tspan>/{max}
               </text>
               <text
                 x={x}
@@ -155,7 +160,7 @@ export function AttributeRadar({
                 fontSize={10}
                 fontWeight={800}
                 fontStyle="italic"
-                fill="#F5F7FA"
+                className="fill-arena-text"
                 style={{
                   fontFamily: "var(--font-exo2), var(--font-inter), sans-serif",
                   letterSpacing: "0.06em",

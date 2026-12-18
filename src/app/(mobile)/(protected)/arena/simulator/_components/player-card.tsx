@@ -11,15 +11,23 @@ export interface PlayerSelection {
   second: number;
 }
 
-function PlayerPortrait({ number, side }: Player) {
+export function PlayerPortrait({
+  number,
+  side,
+  marker = false,
+}: Pick<Player, "number" | "side"> & { marker?: boolean }) {
   const t = useTranslations("matchSimulator");
   const atlas = side === 0 ? homePortraits : awayPortraits;
   const index = number - 1;
   const column = index % 4;
   const row = Math.floor(index / 4);
   return (
-    <div
-      className="aspect-square w-32 shrink-0 rounded-lg border border-white/10 bg-[#193631] bg-size-[400%_400%] bg-no-repeat"
+    <span
+      className={
+        marker
+          ? "block size-full rounded-full bg-size-[400%_400%] bg-no-repeat"
+          : "block aspect-square w-32 shrink-0 rounded-lg border border-white/10 bg-[#193631] bg-size-[400%_400%] bg-no-repeat"
+      }
       role="img"
       aria-label={t("playerCard.portrait", { number })}
       style={{

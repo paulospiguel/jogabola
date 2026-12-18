@@ -9,11 +9,17 @@
 
 A homepage define a paleta clara para o site, autenticação, cronómetro e perfil público. Usar superfícies brancas sobre fundo verde muito claro, títulos verde escuro, ações verdes com texto branco, contornos discretos e tipografia Inter e Sora. Na aplicação, respeitar a escolha de aparência em todas as rotas, incluindo os diálogos. Ver [ADR 0009](../../docs/adr/0009-arena-appearance.md).
 
+## Arena — direção aprovada
+
+A página `/design-system` reúne os componentes e dados de demonstração em ambos os temas. A agenda semanal combina a hierarquia desportiva de Matchday com o calendário da Agenda. O campo esquemático é decorativo. O bilhete ilustrado identifica a resposta individual à convocatória. Usar os estados reais e pedir confirmação antes de libertar uma vaga.
+
+Na Arena, usar os tokens de `src/styles/globals.css`, com branco e verde no tema claro e azul-noite e lima no escuro. A tipografia local usa Barlow Condensed Bold nos títulos e Manrope nos textos e controlos. Estas escolhas substituem as referências anteriores para os componentes migrados.
+
 ## Piloto de usabilidade Arena
 
 Na aplicação em piloto, Claro e Escuro têm igual prioridade. Sistema acompanha o dispositivo. O [plano de execução](../../docs/superpowers/plans/2026-12-14-arena-usabilidade-e-temas.md) define os pares de cor e testes. As tabelas abaixo documentam a versão anterior para ecrãs ainda por migrar. No piloto prevalecem estas regras.
 
-- Inter 16 px para leitura, dados, campos e ações, 14 px para informação complementar, Exo 2 22–28 px para títulos. Usar rem e permitir ampliação.
+- Manrope 16 px para leitura, dados, campos e ações, 14 px para informação complementar, Barlow Condensed Bold 22–32 px para títulos. Usar rem e permitir ampliação.
 - Uma decisão principal visível por contexto. Estado legível com texto e ícone. Alvos móveis de 44×44 px ou mais e ação principal com altura mínima de 48 px.
 - Contraste mínimo de 4,5:1 no texto e 3:1 em indicadores e limites essenciais. Rever a composição final sobre capas e transparências.
 - Preferir quebrar linhas e adiar informação acessória a reduzir o tamanho das letras. Preservar acesso por teclado, foco e movimento reduzido.

@@ -39,6 +39,7 @@ export interface SquadMember {
   id: string | number;
   name: string;
   role: string;
+  shirtNumber?: number | null;
   image?: string | null;
   position?: string | null;
   status: PlayerStatus;
@@ -123,8 +124,14 @@ export function deriveDashboardQueryState<TEvent, TSquad>(
 }
 
 export function useDashboardData() {
-  const { activeTeamId, setActiveTeamId, myTeams, activeTeam, activeTeamCan } =
-    useTeams();
+  const {
+    activeTeamId,
+    setActiveTeamId,
+    myTeams,
+    activeTeam,
+    activeTeamCan,
+    isLoading: teamsLoading,
+  } = useTeams();
 
   const eventsQuery = useQuery({
     queryKey: ["dashboard", "events", activeTeamId],
@@ -222,6 +229,7 @@ export function useDashboardData() {
     myTeams,
     activeTeam,
     activeTeamCan,
+    teamsLoading,
     events: eventsState.data,
     squad: squadState.data,
     eventsState,

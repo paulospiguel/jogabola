@@ -398,7 +398,7 @@ export function PublicProfileForm({ user, initial, savedHandle }: Props) {
             </label>
             <span className="flex items-center gap-2">
               <span className="text-[14px] font-semibold text-arena-text-muted">
-                /j/
+                /players/
               </span>
               <input
                 id={`${id}-handle`}

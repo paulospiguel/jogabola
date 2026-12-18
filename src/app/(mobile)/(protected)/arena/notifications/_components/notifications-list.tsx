@@ -181,20 +181,29 @@ function NotificationRow({
   onMarkAsRead: (id: string) => void;
 }) {
   const { Icon, cls } = resolveNotificationIcon(notification.type);
+  const t = useTranslations("notificationsPage");
   const timeAgo = formatRelativeTime(notification.createdAt, locale);
 
   return (
     <li
+      role={notification.read ? undefined : "button"}
+      tabIndex={notification.read ? undefined : 0}
+      aria-label={
+        notification.read
+          ? undefined
+          : `${notification.title}. ${t("actions.markRead")}`
+      }
       onClick={() => !notification.read && onMarkAsRead(notification.id)}
       onKeyDown={e => {
         if ((e.key === "Enter" || e.key === " ") && !notification.read) {
+          e.preventDefault();
           onMarkAsRead(notification.id);
         }
       }}
       className={cn(
         "press flex items-start gap-3.5 rounded-[14px] border p-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-arena-primary select-none",
         notification.read
-          ? "cursor-default border-arena-border/60 bg-arena-surface/40 opacity-65"
+          ? "cursor-default border-arena-border/60 bg-arena-surface/40"
           : "jb-tier-card jb-tier-primary cursor-pointer",
       )}
     >
@@ -210,13 +219,13 @@ function NotificationRow({
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            "text-[13px] leading-snug",
+            "text-sm leading-snug",
             notification.read ? "text-arena-text-muted" : "text-arena-text",
           )}
         >
           {renderFormattedText(notification.title, notification.read)}
         </p>
-        <span className="mt-1.5 block text-[11px] font-medium text-arena-text-muted/80">
+        <span className="mt-1.5 block text-xs font-medium text-arena-text-muted">
           {timeAgo}
         </span>
       </div>

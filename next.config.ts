@@ -35,6 +35,26 @@ const nextConfig: NextConfig = {
 
   allowedDevOrigins: ["127.0.0.1", "192.168.1.152"],
 
+  async redirects() {
+    // Preserve shared links and QR codes, including the encoded result query.
+    return [
+      { source: "/ia", destination: "/ai" },
+      { source: "/j/:handle", destination: "/players/:handle" },
+      { source: "/equipas/:slug", destination: "/teams/:slug" },
+      { source: "/timer/jogo/:id", destination: "/timer/match/:id" },
+      { source: "/timer/resultado", destination: "/timer/result" },
+      {
+        source: "/timer/tournament/resultado",
+        destination: "/timer/tournament/result",
+      },
+      { source: "/sistema-visual", destination: "/design-system" },
+      {
+        source: "/sistema-visual/cartao",
+        destination: "/design-system/player-card",
+      },
+    ].map(route => ({ ...route, permanent: true }));
+  },
+
   async headers() {
     return [
       {

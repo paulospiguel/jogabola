@@ -4,12 +4,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
-  Check,
   MoreVertical,
   ShieldAlert,
   Trash2,
 } from "lucide-react";
-import Link from "next/link";
+
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import {
@@ -40,7 +39,7 @@ import { athleteProfileHref } from "@/lib/athlete-slug";
 import { hasTeamHighlight } from "@/lib/attendance-sorting";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "@/types/payments";
-import { JbAvatar } from "./avatar";
+import { CompactPlayer } from "./compact-player";
 import { PaymentStatusBadge } from "./payment-status-badge";
 
 type RowPosition = "first" | "middle" | "last" | "only";
@@ -58,13 +57,6 @@ interface ParticipantRowProps {
   isManager?: boolean;
   eventId?: number;
 }
-
-const POSITION_CLASS: Record<RowPosition, string> = {
-  first: "rounded-t-[14px] rounded-b-[4px]",
-  middle: "rounded-[4px] border-t-0",
-  last: "rounded-t-[4px] rounded-b-[14px] border-t-0",
-  only: "rounded-[14px]",
-};
 
 function isPaymentStatus(
   status: Participant["paymentStatus"],
@@ -241,75 +233,57 @@ export function ParticipantRow({
     </DropdownMenu>
   ) : null;
 
+  const confirmed = participant.status === ATTENDANCE_STATUS.CONFIRMED;
+  const role = participant.role.toLowerCase();
+  const positionLabel =
+    participant.position ??
+    (tSquad.has(`roles.${role}`) ? tSquad(`roles.${role}`) : participant.role);
   return (
     <>
       <div
         className={cn(
-          "flex items-center gap-3 border border-arena-border bg-arena-surface px-3.5 py-3 transition-opacity",
-          POSITION_CLASS[position],
-          hasTeamHighlight(participant) &&
-            "border-arena-highlight/70 bg-arena-highlight/[0.04] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-arena-highlight)_40%,transparent)]",
-          (dimmed || loading) && "opacity-70",
+          "relative w-full min-w-0",
+          position !== "first" && position !== "only" && "mt-2",
+          loading && "opacity-70",
         )}
       >
-        {index !== undefined && (
-          <span className="w-5 shrink-0 text-center text-[11px] font-bold text-arena-text-muted">
-            {index + 1}
-          </span>
-        )}
-        <JbAvatar
+        <CompactPlayer
+          href={profileHref}
           name={participant.name}
-          size={32}
-          id={participant.id}
-          verified={participant.verified}
           image={participant.image}
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
-            {profileHref ? (
-              <Link
-                href={profileHref}
-                className="truncate text-[13px] font-semibold text-arena-text transition-colors hover:text-arena-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/60"
-              >
-                {participant.name}
-              </Link>
-            ) : (
-              <div className="truncate text-[13px] font-semibold text-arena-text">
-                {participant.name}
-              </div>
-            )}
-          </div>
-          <div className="truncate text-[10px] text-arena-text-muted">
-            {participant.role
-              ? tSquad.has(`roles.${participant.role.toLowerCase()}`)
-                ? tSquad(`roles.${participant.role.toLowerCase()}`)
-                : participant.role
-              : ""}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {shouldShowPayment ? (
-            <PaymentStatusBadge
-              status={paymentStatus}
-              method={participant.paymentMethod ?? undefined}
-              canViewRejected={participant.id === currentUserId}
-            />
-          ) : shouldShowFree ? (
-            <span className="shrink-0 rounded-full border border-arena-border bg-arena-surface-el px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
-              {t("interactive.free")}
-            </span>
-          ) : (
-            (trailing ?? (
-              <Check
-                size={15}
-                className="shrink-0 text-arena-success"
-                strokeWidth={2.5}
-              />
-            ))
+          number={participant.shirtNumber}
+          position={positionLabel}
+          verified={participant.verified}
+          confirmed={confirmed}
+          highlight={hasTeamHighlight(participant)}
+        >
+          {(index !== undefined ||
+            shouldShowPayment ||
+            shouldShowFree ||
+            managerActions ||
+            dimmed) && (
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/15 bg-arena-surface px-3 py-1 text-arena-text">
+              {index !== undefined && (
+                <span className="mr-auto text-sm font-bold text-arena-text-muted">
+                  {index + 1}
+                </span>
+              )}
+              {!confirmed && trailing}
+              {shouldShowPayment ? (
+                <PaymentStatusBadge
+                  status={paymentStatus}
+                  method={participant.paymentMethod ?? undefined}
+                  canViewRejected={participant.id === currentUserId}
+                />
+              ) : shouldShowFree ? (
+                <span className="rounded-full bg-arena-surface-el px-2.5 py-1 text-xs font-bold uppercase text-arena-text-muted">
+                  {t("interactive.free")}
+                </span>
+              ) : null}
+              {managerActions}
+            </div>
           )}
-          {managerActions}
-        </div>
+        </CompactPlayer>
       </div>
 
       {/* Revoke Presence Dialog */}

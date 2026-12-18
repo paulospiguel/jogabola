@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, Clock } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { MetricCard } from "@/components/arena/metric-card";
 import { PaymentSettingsSheet } from "@/components/arena/payment-settings-sheet";
 import { ProofReviewSheet } from "@/components/arena/proof-review-sheet";
@@ -17,7 +17,7 @@ import {
 } from "./_hooks/use-payments-page-state";
 
 /**
- * Placeholder matching `MetricCard`'s footprint (`min-h-[92px]`,
+ * Placeholder matching `MetricCard`'s footprint (`min-h-20`,
  * `rounded-[14px]`, `border-arena-border`, `bg-arena-surface/70`) so the
  * strip doesn't jump size while its real value is still unknown. Used
  * whenever the payments query hasn't settled with real data yet — during
@@ -27,7 +27,7 @@ import {
 function MetricCardSkeleton() {
   return (
     <div
-      className="flex min-h-[92px] min-w-0 flex-col justify-between rounded-[14px] border border-arena-border bg-arena-surface/70 p-3"
+      className="flex min-h-20 min-w-0 flex-col justify-center items-center gap-2 rounded-[14px] border border-arena-border bg-arena-surface/70 p-2.5"
       aria-hidden="true"
     >
       <div className="h-3 w-16 animate-pulse rounded-full bg-arena-surface-el" />
@@ -38,6 +38,7 @@ function MetricCardSkeleton() {
 
 export default function PaymentsPage() {
   const t = useTranslations("arenaPayments");
+  const format = useFormatter();
   const badgeT = useTranslations("arenaBadges");
   const {
     activeFilter,
@@ -81,9 +82,16 @@ export default function PaymentsPage() {
             <h1 className="jb-title mt-0.5">{t("title")}</h1>
             {metricsReady ? (
               <strong className="jb-stat-value mt-1.5 block text-3xl text-arena-text sm:text-4xl">
-                €{totals.received.toFixed(2).replace(".", ",")}
-                <span className="ml-2 text-xs font-semibold not-italic text-arena-text-muted">
-                  / €{totals.expected.toFixed(2).replace(".", ",")}{" "}
+                {format.number(totals.received, {
+                  style: "currency",
+                  currency: "EUR",
+                })}
+                <span className="ml-2 inline-block text-sm font-semibold not-italic text-arena-text-muted">
+                  /{" "}
+                  {format.number(totals.expected, {
+                    style: "currency",
+                    currency: "EUR",
+                  })}{" "}
                   {t("stats.received")}
                 </span>
               </strong>
@@ -97,27 +105,30 @@ export default function PaymentsPage() {
         </header>
 
         {/* Dynamic Metric Cards Strip */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {metricsReady ? (
             <>
               <MetricCard
-                label={t("stats.toValidate").toUpperCase()}
+                label={t("stats.toValidate")}
                 value={statusCounts.validating}
                 tone="warning"
                 icon={Clock}
+                compact
               />
               <MetricCard
-                label={t("stats.overdue").toUpperCase()}
+                label={t("filters.pending")}
                 value={statusCounts.pending}
-                tone="danger"
+                tone="warning"
                 icon={AlertCircle}
+                compact
               />
               <MetricCard
-                label={t("stats.paid").toUpperCase()}
+                label={t("stats.paid")}
                 value={statusCounts.confirmed}
                 tone="success"
                 highlighted={statusCounts.confirmed > 0}
                 icon={CheckCircleIcon}
+                compact
               />
             </>
           ) : (

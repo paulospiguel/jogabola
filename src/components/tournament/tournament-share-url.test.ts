@@ -36,7 +36,7 @@ describe("buildTournamentShareUrl", () => {
     if (result.ok) {
       const url = new URL(result.url);
       expect(url.origin).toBe("https://jogabola.pt");
-      expect(url.pathname).toBe("/timer/tournament/resultado");
+      expect(url.pathname).toBe("/timer/tournament/result");
       expect(url.searchParams.get("d")).toMatch(/^[A-Za-z0-9_-]+$/);
     }
   });

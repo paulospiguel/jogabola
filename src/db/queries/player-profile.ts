@@ -1,4 +1,4 @@
-import { and, count, desc, eq, lt, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, lt, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   attendance,
@@ -56,7 +56,7 @@ async function getVerifiedHistory(userId: string) {
         and(
           eq(attendance.playerId, userId),
           eq(attendance.status, "confirmed"),
-          ne(matchSessions.status, "cancelled"),
+          notInArray(matchSessions.status, ["cancelled", "canceled"]),
           lt(matchSessions.startsAt, new Date()),
         ),
       )

@@ -52,7 +52,25 @@ const exo2 = localFont({
   display: "swap",
 });
 
+const barlowCondensed = localFont({
+  src: "./fonts/barlow-condensed/barlow-condensed.woff2",
+  weight: "700",
+  variable: "--font-barlow-condensed",
+  display: "swap",
+  preload: false,
+});
+
+const manrope = localFont({
+  src: "./fonts/manrope/manrope.woff2",
+  weight: "200 800",
+  variable: "--font-manrope",
+  display: "swap",
+  preload: false,
+});
+
 export const fonts = [
+  barlowCondensed,
+  manrope,
   consertOne,
   inter,
   fontBody,

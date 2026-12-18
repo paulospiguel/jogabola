@@ -14,6 +14,7 @@ import {
   resolveCountryCode,
 } from "@/components/arena/nationality-flag";
 import { PlayerAvatar360 } from "@/components/arena/player-avatar-360/player-avatar-360";
+import { PlayerCredential } from "@/components/arena/player-credential";
 import { ArenaStatTile } from "@/components/arena/stat-tile";
 import {
   PendingVerificationBadge,
@@ -34,10 +35,15 @@ import { calculateAgeFromBirthDate } from "@/lib/profile-details";
 import type { StaffAction as StaffActionType } from "@/lib/staff-ui";
 import { AthleteHistoryRow } from "./athlete-history-row";
 import { AttributeList } from "./attribute-list";
-import { AttributeRadar, type RadarItem } from "./attribute-radar";
+import type { RadarItem } from "./attribute-radar";
 import { PresenceCard } from "./presence-card";
 import { RemoveFromRosterDialog } from "./remove-from-roster-dialog";
-import { POSITION_ICON, RADAR_SKILLS, SKILL_ICON } from "./skill-meta";
+import {
+  credentialScores,
+  POSITION_ICON,
+  RADAR_SKILLS,
+  SKILL_ICON,
+} from "./skill-meta";
 import { StaffAction } from "./staff-action";
 
 interface HistoryEntry {
@@ -49,6 +55,7 @@ interface HistoryEntry {
 
 export interface AthleteProfileViewProps {
   athlete: AthleteProfile;
+  team?: { name: string; logoUrl?: string | null };
   history: HistoryEntry[];
   isSelf: boolean;
   activeTeamId: number | null;
@@ -59,6 +66,7 @@ export interface AthleteProfileViewProps {
 
 export function AthleteProfileView({
   athlete,
+  team,
   history,
   isSelf,
   activeTeamId,
@@ -200,20 +208,26 @@ export function AthleteProfileView({
           </div>
         )}
 
-        {/* ── Hero Esports Stage (Image 2 3-column showcase) ── */}
-        <section className="relative overflow-hidden rounded-[22px] border border-arena-border/90 bg-[radial-gradient(ellipse_60%_55%_at_18%_40%,rgba(124,255,79,0.09),transparent_68%),radial-gradient(ellipse_55%_55%_at_85%_30%,rgba(56,189,248,0.08),transparent_65%),linear-gradient(180deg,rgba(21,28,38,0.92)_0%,rgba(11,15,20,0.98)_100%)] p-5 sm:p-7">
+        <section className="rounded-[22px] border border-arena-border bg-arena-surface p-3 sm:p-6">
           <div className="grid items-center gap-6 lg:grid-cols-[minmax(280px,340px)_minmax(240px,1fr)] xl:grid-cols-[minmax(290px,340px)_minmax(260px,0.95fr)_minmax(340px,1.05fr)] xl:gap-8">
-            {/* Left: 3D Player Avatar Turntable */}
-            <div className="w-full">
-              <PlayerAvatar360
-                seed={athlete.id.toString()}
-                name={athlete.name}
-                goalkeeper={isGoalkeeper}
-                shirtNumber={athlete.shirtNumber ?? null}
-                avatarConfig={localAvatarConfig}
-                labels={viewerLabels}
-                onCustomize={isSelf ? () => setEditingAvatar(true) : undefined}
-                className="aspect-[4/5] w-full border-arena-border/70 bg-arena-bg/40"
+            <div className="mx-auto w-full max-w-[24rem] min-w-0">
+              <PlayerCredential
+                key={athlete.id}
+                player={{
+                  name: athlete.name,
+                  team: team?.name,
+                  teamLogo: team?.logoUrl,
+                  image: athlete.image,
+                  avatarConfig: localAvatarConfig,
+                  number: athlete.shirtNumber,
+                  nationality: athlete.nationality,
+                  position: positionLabel,
+                  ...credentialScores(athlete.selfRating, skills),
+                  games: athlete.games,
+                  goals: athlete.goals,
+                  assists: athlete.assists,
+                  streak: athlete.streak,
+                }}
               />
             </div>
 
@@ -319,7 +333,7 @@ export function AthleteProfileView({
                   <span className="jb-stat-value text-[20px] text-arena-text">
                     {tr("identity.overall")}{" "}
                     <span className="text-arena-primary">
-                      {athlete.selfRating.toFixed(1)}
+                      {Math.round(athlete.selfRating * 10)}
                     </span>
                   </span>
                 </div>
@@ -364,38 +378,21 @@ export function AthleteProfileView({
               </div>
             </div>
 
-            {/* Right: Hexagonal Radar Chart (Image 2 right column) */}
-            <div className="lg:col-span-2 xl:col-span-1">
-              {skills ? (
-                <div className="rounded-[18px] border border-arena-border/70 bg-arena-bg/50 p-4">
-                  <AttributeRadar
-                    title={tr("radar.overallChart")}
-                    items={radarItems}
-                    accent={isGoalkeeper ? "info" : "primary"}
-                    summary={radarItems
-                      .map(item => `${item.label} ${item.value}`)
-                      .join(", ")}
-                  />
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-3 rounded-[18px] border border-dashed border-arena-border bg-arena-bg/45 px-5 py-10 text-center">
-                  <span className="flex size-12 items-center justify-center rounded-xl border border-arena-border bg-arena-surface-el text-arena-text-muted">
-                    <JbIcon name="tactics" size={24} />
-                  </span>
-                  <p className="jb-font-esports text-[15px] font-bold text-arena-text">
-                    {tr("attributes.emptyTitle")}
-                  </p>
-                  <p className="max-w-xs text-[12px] text-arena-text-muted">
-                    {isSelf
-                      ? tr("attributes.emptyOwn")
-                      : tr("attributes.emptyOther")}
-                  </p>
-                </div>
-              )}
+            <div className="mx-auto w-full max-w-[24rem] lg:col-span-2 xl:col-span-1">
+              <PlayerAvatar360
+                seed={athlete.id.toString()}
+                name={athlete.name}
+                goalkeeper={isGoalkeeper}
+                shirtNumber={athlete.shirtNumber ?? null}
+                avatarConfig={localAvatarConfig}
+                labels={viewerLabels}
+                onCustomize={isSelf ? () => setEditingAvatar(true) : undefined}
+                className="aspect-[4/5] w-full border-arena-border/70 bg-arena-bg/40"
+              />
             </div>
           </div>
 
-          {/* ── Bottom 6-Card Esports Metric Strip (exact match to Image 2!) ── */}
+          {/* ── Bottom 6-Card Esports Metric Strip ── */}
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <ArenaStatTile
               variant="esports"
@@ -403,7 +400,7 @@ export function AthleteProfileView({
               tone="highlight"
               value={
                 athlete.selfRating != null
-                  ? athlete.selfRating.toFixed(1)
+                  ? Math.round(athlete.selfRating * 10)
                   : (athlete.rating ?? "—")
               }
               label={tr("identity.overall")}
@@ -412,7 +409,7 @@ export function AthleteProfileView({
               variant="esports"
               jbIcon="pitch"
               tone="info"
-              value={totalMatches}
+              value={athlete.games ?? "—"}
               label={tr("stats.matches")}
             />
             <ArenaStatTile
@@ -452,6 +449,18 @@ export function AthleteProfileView({
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Left: Detailed Attributes + Presence Card */}
           <div className="space-y-6">
+            {!skills && (
+              <div className="jb-card p-5 text-center">
+                <h2 className="font-display text-lg font-bold">
+                  {tr("attributes.emptyTitle")}
+                </h2>
+                <p className="text-sm text-arena-text-muted">
+                  {isSelf
+                    ? tr("attributes.emptyOwn")
+                    : tr("attributes.emptyOther")}
+                </p>
+              </div>
+            )}
             {skills && (
               <section aria-labelledby="attr-detail-title">
                 <div className="mb-2.5 flex items-baseline justify-between gap-3">

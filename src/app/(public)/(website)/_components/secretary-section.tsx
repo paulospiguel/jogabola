@@ -16,7 +16,7 @@ export function SecretarySection() {
   const { logEvent } = useAnalytics();
   return (
     <section
-      id="secretario"
+      id="secretary"
       aria-labelledby="secretary-title"
       className="border-y border-arena-border bg-[#eaf3eb] px-5 scroll-mt-24 py-10 text-arena-text sm:px-10 lg:px-16 lg:py-24"
     >
@@ -50,7 +50,7 @@ export function SecretarySection() {
               <ArrowRight size={17} className="shrink-0" aria-hidden />
             </Link>
             <Link
-              href="/ia"
+              href="/ai"
               className="press inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
             >
               {t("learn")}

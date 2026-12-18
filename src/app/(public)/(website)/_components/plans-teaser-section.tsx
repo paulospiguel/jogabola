@@ -39,7 +39,7 @@ export function PlansTeaserSection() {
   ] as const;
   return (
     <section
-      id="planos"
+      id="plans"
       aria-labelledby="home-plans-title"
       className="bg-white px-5 scroll-mt-24 py-10 text-[#102e22] md:px-10 lg:px-16 lg:py-20"
     >

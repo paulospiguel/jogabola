@@ -24,7 +24,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ResultadoPage({ searchParams }: Props) {
+export default async function ResultPage({ searchParams }: Props) {
   const { d } = await searchParams;
   return <ResultView data={d ?? null} />;
 }

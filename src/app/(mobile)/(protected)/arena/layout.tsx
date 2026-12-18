@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/arena/bottom-nav";
 import { DesktopTopBar } from "@/components/arena/desktop-top-bar";
-import DotGrid from "@/components/arena/dot-grid";
 import { MobileTopBar } from "@/components/arena/mobile-top-bar";
 import { PasskeyPromptGate } from "@/components/arena/passkey-prompt-gate";
 import { ArenaSidebar } from "@/components/arena/sidebar";
@@ -39,6 +38,12 @@ export default async function ArenaLayout({
     }),
   ]);
 
+  const menuUser = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    image: user.image,
+  };
   const hasTeam = accessibleTeams.length > 0;
   const hasPasskey = Boolean(passkeyRecord);
 
@@ -66,27 +71,12 @@ export default async function ArenaLayout({
           translations={passkeyTranslations}
         />
         <div className="jb-arena flex min-h-screen w-full">
-          <div className="jb-arena-bg" aria-hidden="true">
-            <DotGrid
-              activeColor="#7CFF4F"
-              baseColor="#263244"
-              dotSize={3}
-              gap={26}
-              proximity={130}
-              resistance={760}
-              returnDuration={1.4}
-              shockRadius={230}
-              shockStrength={4.5}
-              speedTrigger={120}
-            />
-          </div>
-
           <ArenaSidebar />
 
-          <MobileTopBar />
+          <MobileTopBar user={menuUser} />
 
           <main className="jb-arena-shell relative flex min-w-0 flex-1 flex-col pt-16 md:pt-0">
-            <DesktopTopBar />
+            <DesktopTopBar user={menuUser} />
             <div className="min-w-0 flex-1">{children}</div>
           </main>
 

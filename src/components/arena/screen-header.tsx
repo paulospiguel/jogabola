@@ -34,7 +34,7 @@ export function ScreenHeader({ title, backHref, right }: ScreenHeaderProps) {
           <ChevronLeft size={18} strokeWidth={2.8} />
         </button>
       )}
-      <h1 className="jb-font-esports flex-1 truncate text-[18px] font-extrabold italic tracking-tight text-arena-text">
+      <h1 className="jb-title min-w-0 flex-1 break-words text-arena-text">
         {title}
       </h1>
       {right}

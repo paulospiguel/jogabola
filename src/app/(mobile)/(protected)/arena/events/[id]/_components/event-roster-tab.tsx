@@ -13,7 +13,7 @@ import { useArenaTask } from "@/hooks/use-arena-task";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
 import { useArenaTheme } from "@/providers/arena-theme";
-import { filterUnanswered } from "./event-roster-utils";
+import { filterUnanswered, waitingBadge } from "./event-roster-utils";
 
 interface EventRosterTabProps {
   eventId: number;
@@ -175,17 +175,7 @@ export function EventRosterTab({
                 showPayment={isManager || priceCents > 0}
                 isFreeEvent={priceCents === 0}
                 dimmed
-                trailing={
-                  <JbBadge
-                    status={
-                      p.status === ATTENDANCE_STATUS.RESERVE
-                        ? "reserve"
-                        : p.status === ATTENDANCE_STATUS.PENDING || !enabled
-                          ? "pending"
-                          : "refused"
-                    }
-                  />
-                }
+                trailing={<JbBadge status={waitingBadge(p.status, enabled)} />}
               />
             ))}
           </div>
