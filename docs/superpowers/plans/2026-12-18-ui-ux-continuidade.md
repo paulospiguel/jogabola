@@ -67,7 +67,7 @@ Validar cada fluxo em tema claro e escuro, tamanhos relevantes e estados de carr
 
 ## Próximas ações recomendadas
 
-1. Fase 3 em curso. A criação usa B-v1 e o detalhe da convocatória usa C-v1. Completar a validação do convite expirado, do organizador fora do plantel e da ligação ao chat.
+1. Fase 3 em curso. A criação usa B-v1 e o detalhe da convocatória usa C-v1. Convite expirado, organizador fora do plantel e ligação ao chat fechados no servidor (ver «Fecho dos três casos pendentes»). Falta a verificação no navegador.
 2. Comparar duas propostas, aprovar o mockup final e implementar o ecrã escolhido.
 3. Validar o percurso e repetir para as restantes interfaces. Concluir a fase 4 antes de iniciar os pagamentos.
 
@@ -95,6 +95,12 @@ No navegador local em PT-PT e tema claro, verificámos o treino preenchido a 396
 Em Docker local, com uma convocatória temporária entretanto removida, foram verificadas a confirmação e a ausência após recarregar, a manutenção e o cancelamento da vaga, a entrada e saída da lista de espera, os três pendentes separados das duas ausências e a revisão do lembrete. O cancelamento passou a verificar a equipa dentro da mesma transação para evitar bloquear a única ligação ao Postgres.
 
 Revistos os temas claro e escuro, larguras de 360, 390 e 1280 px e a navegação com Enter e Escape. A navegação global, as ações de gestão, a capa e os avatares diferem do mockup. Falta a comparação por sobreposição em 2K. A subscrição do canal Ably falhou localmente.
+
+### Fecho dos três casos pendentes · 18 de dezembro
+
+- **Convite expirado:** `confirmUserAttendance`, `requestGuestOTP` e `verifyGuestOTP` rejeitavam apenas eventos cancelados, por isso era possível confirmar presença num evento já terminado. Passam a devolver `EVENT_ENDED` quando `endsAt` (ou `startsAt`, sem `endsAt`) já passou (`src/lib/event-time.ts`, com testes). A mensagem `errors.eventEnded` existe em pt/en/es/fr e aparece nas vistas do atleta e da Arena. Recusar a presença («Não posso») continua permitido.
+- **Organizador fora do plantel:** `canParticipateInChat` aceita o dono e o staff com `events.manage` sem exigir presença confirmada (teste existente), e a página da Arena autoriza pela visibilidade da equipa, não pelo plantel. Na página pública `/event/[id]` o chat continua limitado a presenças confirmadas; o organizador usa a Arena.
+- **Por validar no navegador:** estado de erro ao tentar confirmar um evento terminado, nos dois temas e em 360/390/1280 px; organizador sem presença a abrir o chat na Arena.
 
 ## Subscrições · comparação preliminar da fase 5
 
