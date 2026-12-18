@@ -1,19 +1,22 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   Archive,
   ArchiveRestore,
   ArrowLeftRight,
+  ArrowRight,
   Calendar,
-  CheckCircle2,
+  ChevronRight,
   Clock,
-  Flag,
+  Compass,
   Loader2,
   Lock,
+  Pencil,
   Save,
+  Settings,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -39,6 +42,8 @@ import {
   getPendingTransfer,
   type PendingTransfer,
 } from "@/actions/team-transfer.actions";
+import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { TeamBadge } from "@/components/arena/team-badge";
 import { TeamCategoryMultiSelect } from "@/components/arena/team-category-multi-select";
 import { TransferTeamSheet } from "@/components/arena/transfer-team-sheet";
@@ -74,6 +79,8 @@ interface TeamProfileViewProps {
   transfer: OwnerTransferData | null;
 }
 
+type TeamSheet = "edit" | "discovery" | "settings" | null;
+
 const teamTransferQueryKey = (teamId: number) =>
   ["team-transfer-pending", teamId] as const;
 
@@ -107,7 +114,6 @@ export function TeamProfileView({
   transfer,
 }: TeamProfileViewProps) {
   const t = useTranslations("teamProfile");
-  const tPage = useTranslations("teamPage");
   const tNav = useTranslations("arenaNav");
   const tSettings = useTranslations("teamSettings");
   const tTransfer = useTranslations("teamTransfer");
@@ -124,6 +130,7 @@ export function TeamProfileView({
     isOwner ||
     Boolean(activeTeam?.id === team.id && activeTeam?.staffTitle !== null);
 
+  const [activeSheet, setActiveSheet] = useState<TeamSheet>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(team.logoUrl);
   const [categories, setCategories] =
     useState<TeamCategoryOption[]>(initialCategories);
@@ -192,6 +199,7 @@ export function TeamProfileView({
       if (res.success) {
         toast.success(t("feedback.saved"));
         await refreshStatus();
+        setActiveSheet(null);
       } else {
         toast.error(t(teamProfileErrorKey(res.error.code)));
       }
@@ -208,6 +216,7 @@ export function TeamProfileView({
         setDiscovery(res.data);
         toast.success(tSettings("messages.saved"));
         await refreshStatus();
+        setActiveSheet(null);
       } else {
         toast.error(t(teamProfileErrorKey(res.error.code)));
       }
@@ -220,6 +229,7 @@ export function TeamProfileView({
       if (res.success) {
         toast.success(t("feedback.archived"));
         await refreshStatus();
+        setActiveSheet(null);
       } else {
         toast.error(t(teamProfileErrorKey(res.error.code)));
       }
@@ -267,339 +277,441 @@ export function TeamProfileView({
   const canSubmitDelete =
     decision.canDelete && teamNameMatches(confirmDeleteName, team.name);
 
+  const selectedCategoryNames = categories
+    .filter(c => selectedCategoryIds.includes(c.id))
+    .map(c => c.name);
+  const metaParts = [team.location, ...selectedCategoryNames].filter(Boolean);
+  const metaSummary =
+    metaParts.length > 0
+      ? metaParts.join(" · ")
+      : team.clubId
+        ? t("scope.clubTeam")
+        : t("scope.recreational");
+
+  const isDiscoverable =
+    discovery.discoverableForMatches ||
+    discovery.discoverableForCompetitions ||
+    discovery.discoverableForAthletes;
+  const discoverySummary = isDiscoverable
+    ? t("overview.discoveryVisible", { radius: discovery.matchSearchRadiusKm })
+    : t("overview.discoveryPrivate");
+
   return (
-    <motion.div
-      className="jb-page"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-    >
-      <div className="jb-page-inner flex flex-col gap-6 pb-24">
-        <header className="jb-topbar flex-wrap border-b border-dashed border-arena-border/70 pb-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <TeamBadge
-              teamId={team.id}
-              name={team.name}
-              logoUrl={logoUrl}
-              size="md"
-              className="size-11 rounded-xl"
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="jb-kicker">{t("kicker")}</span>
-                <span
-                  className={cn(
-                    "rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                    team.clubId
-                      ? "border-arena-info/35 bg-arena-info/10 text-arena-info"
-                      : "border-arena-primary/35 bg-arena-primary/10 text-arena-primary",
-                  )}
+    <>
+      <motion.div
+        className="jb-page"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+      >
+        <div className="jb-page-inner mx-auto flex max-w-2xl flex-col gap-5 pb-24 lg:max-w-3xl">
+          {/* Header */}
+          <header className="flex items-center justify-between gap-3">
+            <h1 className="jb-title uppercase tracking-tight">
+              {t("details.title")}
+            </h1>
+
+            <div className="flex items-center gap-2">
+              {isOwner && !isArchived && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSheet("edit")}
+                  className="press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-arena-border bg-arena-surface px-3.5 text-sm font-bold text-arena-text transition-colors hover:border-arena-primary"
                 >
-                  {team.clubId ? t("scope.clubTeam") : t("scope.recreational")}
-                </span>
-                {isArchived && (
-                  <span className="rounded-md border border-arena-warning/40 bg-arena-warning/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-warning">
-                    {t("status.archivedBadge")}
-                  </span>
-                )}
-              </div>
-              <h1 className="jb-title truncate">{team.name}</h1>
-              <p className="mt-0.5 text-[12px] text-arena-text-muted">
-                {t("subtitle")}
-              </p>
-            </div>
-          </div>
+                  <Pencil size={14} strokeWidth={2.1} aria-hidden="true" />
+                  <span>{t("overview.edit")}</span>
+                </button>
+              )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            {canAccessStaff && (
-              <Link
-                href="/arena/staff"
-                className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3.5 text-xs font-bold text-arena-text-sec hover:border-arena-primary/40 hover:text-arena-primary md:min-h-10"
-              >
-                <ShieldCheck
-                  size={14}
+              {(isOwner || archivedTeams.length > 0) && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSheet("settings")}
+                  aria-label={t("overview.settingsOpen")}
+                  title={t("overview.settingsOpen")}
+                  className="press flex size-10 items-center justify-center rounded-full border border-arena-border bg-arena-surface text-arena-text transition-colors hover:border-arena-primary hover:text-arena-primary"
+                >
+                  <Settings size={18} strokeWidth={2} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </header>
+
+          {/* Archived Team Banner */}
+          {isArchived && (
+            <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-500/40 dark:bg-amber-500/10">
+              <div className="flex items-start gap-3">
+                <Lock
+                  size={18}
+                  className="mt-0.5 shrink-0 text-amber-800 dark:text-amber-300"
                   aria-hidden="true"
-                  className="text-arena-primary"
                 />
-                {tNav("staff")}
-              </Link>
-            )}
-            {team.clubId && team.clubName && (
-              <Link
-                href={`/arena/club/${team.clubId}`}
-                className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-3.5 text-xs font-bold text-arena-text-sec hover:border-arena-primary/40 hover:text-arena-text md:min-h-10"
-              >
-                <Flag size={14} aria-hidden="true" />
-                {team.clubName}
-              </Link>
-            )}
-          </div>
-        </header>
-
-        {isOwner && !isArchived && (
-          <Link
-            className="btn-press inline-flex min-h-11 items-center gap-2 self-start rounded-xl bg-arena-primary px-4 font-bold text-arena-bg"
-            href={`/arena/team/public?teamId=${team.id}`}
-          >
-            <ShieldCheck size={18} />
-            {tPage("title")}
-          </Link>
-        )}
-        {isArchived && team.archivedAt && (
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-arena-warning/35 bg-arena-warning/10 p-4 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3">
-              <Archive
-                size={18}
-                className="mt-0.5 shrink-0 text-arena-warning"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="text-sm font-bold text-arena-text">
-                  {t("archivedBanner.title")}
-                </p>
-                <p className="mt-0.5 text-xs text-arena-text-sec">
-                  {t("archivedBanner.description", {
-                    date: format.dateTime(new Date(team.archivedAt), {
-                      dateStyle: "medium",
-                    }),
-                  })}
-                </p>
-                {!reactivationDecision.canReactivate && isOwner && (
-                  <p className="mt-1 text-xs font-semibold text-arena-warning">
-                    {t("errors.TEAM_LIMIT_REACHED")}
-                  </p>
-                )}
-              </div>
-            </div>
-            {isOwner && (
-              <Button
-                type="button"
-                onClick={() => handleReactivate(team.id)}
-                disabled={isReactivating || !reactivationDecision.canReactivate}
-                className="press h-10 shrink-0 gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
-              >
-                {isReactivating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <ArchiveRestore size={14} aria-hidden="true" />
-                )}
-                {t("actions.reactivate")}
-              </Button>
-            )}
-          </div>
-        )}
-
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_0.9fr] lg:items-start">
-          {/* Left column: Logo, Identity & Discovery */}
-          <div className="flex flex-col gap-6">
-            <TeamLogoSection
-              teamId={team.id}
-              teamName={form.name || team.name}
-              logoUrl={logoUrl}
-              canEdit={isOwner && !isArchived}
-              onLogoChange={nextUrl => {
-                setLogoUrl(nextUrl);
-                void refreshStatus();
-              }}
-            />
-
-            {/* Identity & Team Profile Details */}
-            <section className="jb-card flex flex-col gap-4 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-[15px] font-bold text-arena-text">
-                    {t("details.title")}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <h2 className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                    {t("archivedBanner.title")}
                   </h2>
-                  <p className="text-xs text-arena-text-muted">
-                    {isOwner && !isArchived
-                      ? t("details.ownerHint")
-                      : t("details.readOnlyHint")}
+                  <p className="text-xs leading-relaxed text-amber-800/90 dark:text-amber-200/80">
+                    {t("archivedBanner.description", {
+                      date: team.archivedAt
+                        ? format.dateTime(new Date(team.archivedAt), {
+                            dateStyle: "medium",
+                          })
+                        : "—",
+                    })}
                   </p>
                 </div>
-                {(!isOwner || isArchived) && (
-                  <Lock
-                    size={15}
-                    className="text-arena-text-muted"
+              </div>
+              {isOwner && reactivationDecision.canReactivate && (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isReactivating}
+                  onClick={() => handleReactivate(team.id)}
+                  className="press min-h-10 bg-arena-primary text-arena-on-primary"
+                >
+                  {isReactivating ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <ArchiveRestore size={14} />
+                  )}
+                  {t("actions.reactivate")}
+                </Button>
+              )}
+            </section>
+          )}
+
+          {/* 1. Compact White Horizontal Team Identity Card */}
+          <section className="flex items-center gap-4 rounded-2xl border border-arena-border bg-arena-surface p-4 shadow-xs">
+            <div className="relative shrink-0">
+              <TeamBadge
+                teamId={team.id}
+                name={team.name}
+                logoUrl={logoUrl}
+                size="lg"
+                className="size-16 rounded-2xl"
+              />
+              {isOwner && !isArchived && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSheet("edit")}
+                  aria-label={t("overview.edit")}
+                  title={t("overview.edit")}
+                  className="press absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-arena-primary text-arena-on-primary shadow-sm ring-2 ring-arena-surface"
+                >
+                  <Pencil size={12} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <h2 className="truncate text-lg font-bold leading-tight text-arena-text">
+                {team.name}
+              </h2>
+              <p className="truncate text-xs font-medium text-arena-text-sec">
+                {metaSummary}
+              </p>
+              <span
+                className={cn(
+                  "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold",
+                  isArchived
+                    ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                    : "bg-arena-primary/12 text-arena-primary",
+                )}
+              >
+                {isArchived ? t("status.archivedBadge") : t("overview.active")}
+              </span>
+            </div>
+          </section>
+
+          {/* 2. Midnight Editorial Public Team Page Card */}
+          {!isArchived && (
+            <section className="space-y-3 rounded-2xl bg-arena-text p-4 text-arena-bg shadow-sm dark:bg-arena-surface-el dark:text-arena-text">
+              <span className="inline-flex items-center rounded-full bg-arena-bg/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-arena-bg dark:bg-arena-primary/15 dark:text-arena-primary">
+                {t("publicBanner.eyebrow")}
+              </span>
+              <div className="space-y-1">
+                <h2 className="jb-font-esports text-xl font-bold uppercase leading-tight tracking-tight">
+                  {t("publicBanner.title")}
+                </h2>
+                <p className="text-xs leading-relaxed opacity-85">
+                  {t("publicBanner.subtitle")}
+                </p>
+              </div>
+              <Link
+                href={`/arena/team/public?teamId=${team.id}`}
+                className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-arena-primary px-4 text-sm font-bold text-arena-on-primary transition-opacity hover:opacity-95"
+              >
+                <span>{t("publicBanner.cta")}</span>
+                <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
+              </Link>
+            </section>
+          )}
+
+          {/* 3. Compact Team Management List */}
+          <section className="space-y-2.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
+              {t("overview.managementTitle")}
+            </h2>
+
+            <div className="space-y-2.5">
+              {canAccessStaff && (
+                <Link
+                  href="/arena/staff"
+                  className="press flex items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                    <ShieldCheck size={18} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-arena-text">
+                      {t("overview.staffTitle")}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-arena-text-sec">
+                      {t("overview.staffSubtitle")}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    size={17}
+                    strokeWidth={2}
+                    className="shrink-0 text-arena-text-muted"
                     aria-hidden="true"
                   />
-                )}
-              </div>
+                </Link>
+              )}
 
-              <div className="grid gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <Label
-                    htmlFor="team-profile-name"
-                    className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
-                  >
-                    {t("details.fields.name")}
-                  </Label>
+              {!isArchived && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSheet("discovery")}
+                  className="press flex w-full items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 text-left shadow-xs transition-colors hover:border-arena-primary/50"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                    <Compass size={18} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-arena-text">
+                      {t("overview.discoveryTitle")}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-arena-text-sec">
+                      {discoverySummary}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    size={17}
+                    strokeWidth={2}
+                    className="shrink-0 text-arena-text-muted"
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+
+              {team.clubId && (
+                <Link
+                  href={`/arena/club/${team.clubId}`}
+                  className="press flex items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                    <ClubCrestIcon
+                      size={20}
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-arena-text">
+                      {tNav("club")}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-arena-text-sec">
+                      {t("scope.clubTeam")}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    size={17}
+                    strokeWidth={2}
+                    className="shrink-0 text-arena-text-muted"
+                    aria-hidden="true"
+                  />
+                </Link>
+              )}
+            </div>
+          </section>
+        </div>
+      </motion.div>
+
+      <AnimatePresence>
+        {/* Sheet 1: Edit Team Identity & Logo */}
+        {activeSheet === "edit" && (
+          <BottomSheet
+            title={t("overview.editSheetTitle")}
+            onClose={() => setActiveSheet(null)}
+          >
+            <div className="space-y-5 pb-4">
+              <TeamLogoSection
+                canEdit={isOwner && !isArchived}
+                logoUrl={logoUrl}
+                onLogoChange={url => {
+                  setLogoUrl(url);
+                  void refreshStatus();
+                }}
+                teamId={team.id}
+                teamName={team.name}
+              />
+
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="team-name">{t("details.fields.name")}</Label>
                   <Input
-                    id="team-profile-name"
-                    disabled={!isOwner || isArchived}
+                    id="team-name"
                     value={form.name}
                     onChange={e =>
                       setForm(prev => ({ ...prev, name: e.target.value }))
                     }
-                    className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
+                    disabled={!isOwner || isArchived || isSaving}
                   />
                 </div>
 
-                <div className="grid gap-3.5 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <Label
-                      htmlFor="team-profile-location"
-                      className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
-                    >
-                      {t("details.fields.location")}
-                    </Label>
-                    <Input
-                      id="team-profile-location"
-                      disabled={!isOwner || isArchived}
-                      placeholder={t("details.placeholders.location")}
-                      value={form.location}
-                      onChange={e =>
-                        setForm(prev => ({ ...prev, location: e.target.value }))
-                      }
-                      className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <Label
-                      htmlFor="team-profile-ground"
-                      className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
-                    >
-                      {t("details.fields.homeGround")}
-                    </Label>
-                    <Input
-                      id="team-profile-ground"
-                      disabled={!isOwner || isArchived}
-                      placeholder={t("details.placeholders.homeGround")}
-                      value={form.homeGround}
-                      onChange={e =>
-                        setForm(prev => ({
-                          ...prev,
-                          homeGround: e.target.value,
-                        }))
-                      }
-                      className="h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <Label
-                    htmlFor="team-profile-category"
-                    className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
-                  >
-                    {t("details.fields.category")}
+                <div className="space-y-1.5">
+                  <Label htmlFor="team-location">
+                    {t("details.fields.location")}
                   </Label>
-                  <TeamCategoryMultiSelect
-                    id="team-profile-category"
-                    categories={categories}
-                    selectedIds={selectedCategoryIds}
-                    disabled={!isOwner || isArchived}
-                    allowCreate={isOwner && !isArchived}
-                    onChange={setSelectedCategoryIds}
-                    onCategoryCreated={handleCategoryCreated}
+                  <Input
+                    id="team-location"
+                    value={form.location}
+                    placeholder={t("details.placeholders.location")}
+                    onChange={e =>
+                      setForm(prev => ({ ...prev, location: e.target.value }))
+                    }
+                    disabled={!isOwner || isArchived || isSaving}
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <Label
-                    htmlFor="team-profile-description"
-                    className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
-                  >
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label>{t("details.fields.category")}</Label>
+                  <TeamCategoryMultiSelect
+                    categories={categories}
+                    disabled={!isOwner || isArchived || isSaving}
+                    onCategoryCreated={handleCategoryCreated}
+                    onChange={setSelectedCategoryIds}
+                    selectedIds={selectedCategoryIds}
+                  />
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="team-home-ground">
+                    {t("details.fields.homeGround")}
+                  </Label>
+                  <Input
+                    id="team-home-ground"
+                    value={form.homeGround}
+                    placeholder={t("details.placeholders.homeGround")}
+                    onChange={e =>
+                      setForm(prev => ({ ...prev, homeGround: e.target.value }))
+                    }
+                    disabled={!isOwner || isArchived || isSaving}
+                  />
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="team-description">
                     {t("details.fields.description")}
                   </Label>
                   <Textarea
-                    id="team-profile-description"
-                    disabled={!isOwner || isArchived}
+                    id="team-description"
                     rows={3}
-                    maxLength={400}
-                    placeholder={t("details.placeholders.description")}
                     value={form.description}
+                    placeholder={t("details.placeholders.description")}
                     onChange={e =>
                       setForm(prev => ({
                         ...prev,
                         description: e.target.value,
                       }))
                     }
-                    className="rounded-xl border-arena-border bg-arena-surface-el/50 text-sm text-arena-text placeholder:text-arena-text-muted"
+                    disabled={!isOwner || isArchived || isSaving}
                   />
                 </div>
               </div>
 
               {isOwner && !isArchived && (
-                <div className="flex justify-end pt-1">
-                  <Button
-                    type="button"
-                    onClick={handleSaveProfile}
-                    disabled={isSaving || form.name.trim().length < 2}
-                    className="press h-10 gap-1.5 rounded-xl bg-arena-primary px-5 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
-                  >
-                    {isSaving ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Save size={14} aria-hidden="true" />
-                    )}
-                    {t("actions.save")}
-                  </Button>
-                </div>
-              )}
-            </section>
-
-            {/* Discovery & Search Radii */}
-            <TeamDiscoverySection
-              value={discovery}
-              teamLocation={form.location}
-              canEdit={isOwner && !isArchived}
-              onChange={patch => setDiscovery(prev => ({ ...prev, ...patch }))}
-            />
-
-            {isOwner && !isArchived && (
-              <div className="flex justify-end">
                 <Button
                   type="button"
-                  onClick={handleSaveDiscovery}
+                  disabled={isSaving}
+                  onClick={handleSaveProfile}
+                  className="press min-h-12 w-full bg-arena-primary font-bold text-arena-on-primary"
+                >
+                  {isSaving ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <Save size={15} />
+                  )}
+                  {t("actions.save")}
+                </Button>
+              )}
+            </div>
+          </BottomSheet>
+        )}
+
+        {/* Sheet 2: Discovery & Invites */}
+        {activeSheet === "discovery" && (
+          <BottomSheet
+            title={t("overview.discoveryTitle")}
+            onClose={() => setActiveSheet(null)}
+          >
+            <div className="space-y-4 pb-4">
+              <TeamDiscoverySection
+                canEdit={isOwner && !isArchived}
+                value={discovery}
+                teamLocation={form.location}
+                onChange={patch =>
+                  setDiscovery(prev => ({ ...prev, ...patch }))
+                }
+              />
+              {isOwner && !isArchived && (
+                <Button
+                  type="button"
                   disabled={isSavingDiscovery}
-                  className="press h-10 gap-1.5 rounded-xl bg-arena-primary px-5 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
+                  onClick={handleSaveDiscovery}
+                  className="press min-h-12 w-full bg-arena-primary font-bold text-arena-on-primary"
                 >
                   {isSavingDiscovery ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 size={15} className="animate-spin" />
                   ) : (
-                    <Save size={14} aria-hidden="true" />
+                    <Save size={15} />
                   )}
-                  {tSettings("actions.saveDiscovery")}
+                  {t("actions.save")}
                 </Button>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          </BottomSheet>
+        )}
 
-          {/* Ownership Transfer & Safe Closure */}
-          <div className="flex flex-col gap-5">
-            {isOwner && !isArchived && transfer && (
-              <section className="rounded-2xl border border-arena-border bg-arena-surface p-5">
-                <div className="flex items-start gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-arena-highlight/25 bg-arena-highlight/10 text-arena-highlight">
+        {/* Sheet 3: Team Settings (Ownership Transfer, Closure/Archive, Archived Teams) */}
+        {activeSheet === "settings" && (
+          <BottomSheet
+            title={t("overview.settingsTitle")}
+            onClose={() => setActiveSheet(null)}
+          >
+            <div className="space-y-6 pb-4">
+              {isOwner && !isArchived && transfer && (
+                <section className="space-y-3 rounded-2xl border border-arena-border bg-arena-surface p-4">
+                  <div className="flex items-start gap-2.5">
                     <ArrowLeftRight
-                      size={18}
-                      strokeWidth={2.2}
-                      aria-hidden="true"
+                      size={16}
+                      className="mt-0.5 shrink-0 text-arena-primary"
                     />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <h3 className="text-sm font-bold text-arena-text">
+                        {tTransfer("entry.title")}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-arena-text-sec">
+                        {tTransfer("entry.sub")}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-[14px] font-bold text-arena-text">
-                      {tTransfer("entry.title")}
-                    </h2>
-                    {pendingTransfer ? (
-                      <p className="mt-0.5 flex items-start gap-1 text-[12px] text-arena-text-sec">
-                        <Clock
-                          aria-hidden="true"
-                          className="mt-[3px] shrink-0"
-                          size={11}
-                          strokeWidth={2}
-                        />
+
+                  {pendingTransfer ? (
+                    <div className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                      <Clock size={14} className="shrink-0" />
+                      <span className="truncate">
                         {tTransfer("entry.pendingSub", {
                           recipient:
                             pendingTransfer.toName ??
@@ -607,80 +719,92 @@ export function TeamProfileView({
                             "",
                           date: format.dateTime(
                             new Date(pendingTransfer.expiresAt),
-                            { dateStyle: "long" },
+                            { dateStyle: "medium" },
                           ),
                         })}
-                      </p>
-                    ) : (
-                      <p className="mt-0.5 text-[12px] text-arena-text-muted">
-                        {tTransfer("entry.sub")}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <button
-                  className="press btn-press mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface-el px-4 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/30 hover:bg-arena-primary/5"
-                  onClick={() => setTransferSheetOpen(true)}
-                  type="button"
-                >
-                  <ArrowLeftRight
-                    size={14}
-                    strokeWidth={2.2}
-                    aria-hidden="true"
-                  />
-                  {pendingTransfer
-                    ? tTransfer("entry.view")
-                    : tTransfer("entry.cta")}
-                </button>
-              </section>
-            )}
+                      </span>
+                    </div>
+                  ) : null}
 
-            {isOwner && !isArchived && (
-              <section
-                className={cn(
-                  "rounded-2xl border p-5",
-                  decision.canDelete
-                    ? "border-arena-danger/30 bg-arena-danger/5"
-                    : "border-arena-warning/30 bg-arena-surface",
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <div
-                    className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-xl border",
-                      decision.canDelete
-                        ? "border-arena-danger/35 bg-arena-danger/15 text-arena-danger"
-                        : "border-arena-warning/35 bg-arena-warning/15 text-arena-warning",
-                    )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setActiveSheet(null);
+                      setTransferSheetOpen(true);
+                    }}
+                    className="press min-h-10 w-full"
                   >
-                    {decision.canDelete ? (
-                      <Trash2 size={18} aria-hidden="true" />
-                    ) : (
-                      <ShieldAlert size={18} aria-hidden="true" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-[14px] font-bold text-arena-text">
-                      {t("closure.title")}
-                    </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-arena-text-sec">
-                      {decision.canDelete
-                        ? t("closure.emptyDescription")
-                        : t("closure.historyProtectedDescription", {
-                            fixtures: facts.fixturesCount,
-                            sessions: facts.matchSessionsCount,
-                            payments: facts.paymentsCount,
-                          })}
-                    </p>
-                  </div>
-                </div>
+                    <ArrowLeftRight size={14} />
+                    {pendingTransfer
+                      ? tTransfer("entry.view")
+                      : tTransfer("entry.cta")}
+                  </Button>
+                </section>
+              )}
 
-                {decision.canDelete ? (
-                  <div className="mt-4 flex flex-col gap-3">
-                    <div className="flex flex-col gap-1.5">
+              {isOwner && !isArchived && (
+                <section className="space-y-3 rounded-2xl border border-arena-danger/35 bg-arena-danger/[0.03] p-4">
+                  <div className="flex items-start gap-2.5">
+                    <ShieldAlert
+                      size={16}
+                      className="mt-0.5 shrink-0 text-arena-danger"
+                    />
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-arena-text">
+                        {t("closure.title")}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-arena-text-sec">
+                        {decision.canDelete
+                          ? t("closure.emptyDescription")
+                          : t("closure.historyProtectedDescription", {
+                              fixtures: facts.fixturesCount,
+                              sessions: facts.matchSessionsCount,
+                              payments: facts.paymentsCount,
+                            })}
+                      </p>
+                    </div>
+                  </div>
+
+                  {!decision.canArchive && (
+                    <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                      <p className="flex items-center gap-1.5 font-bold">
+                        <AlertTriangle size={14} />
+                        {t("closure.blockersTitle")}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {facts.futureActiveMatchSessionsCount > 0 && (
+                          <Link
+                            href="/arena/events"
+                            className="inline-flex items-center gap-1 underline"
+                          >
+                            <Calendar size={12} />
+                            {t("closure.futureEventsBlocker", {
+                              count: facts.futureActiveMatchSessionsCount,
+                            })}
+                          </Link>
+                        )}
+                        {facts.pendingValidationPaymentsCount > 0 && (
+                          <Link
+                            href="/arena/payments"
+                            className="inline-flex items-center gap-1 underline"
+                          >
+                            <Wallet size={12} />
+                            {t("closure.pendingPaymentsBlocker", {
+                              count: facts.pendingValidationPaymentsCount,
+                            })}
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {decision.canDelete ? (
+                    <div className="space-y-2.5">
                       <Label
                         htmlFor="confirm-delete-team"
-                        className="text-[11px] font-semibold text-arena-text-sec"
+                        className="text-xs text-arena-text-sec"
                       >
                         {t("closure.confirmNameLabel", { name: team.name })}
                       </Label>
@@ -689,168 +813,107 @@ export function TeamProfileView({
                         value={confirmDeleteName}
                         onChange={e => setConfirmDeleteName(e.target.value)}
                         placeholder={team.name}
-                        className="h-10 rounded-xl border-arena-border bg-arena-bg text-sm text-arena-text"
                       />
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={!canSubmitDelete || isDeleting}
-                      onClick={handleDelete}
-                      className="press h-10 w-full gap-1.5 rounded-xl border-arena-danger/45 bg-arena-danger/10 text-xs font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
-                    >
-                      {isDeleting ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Trash2 size={14} aria-hidden="true" />
-                      )}
-                      {t("actions.deletePermanently")}
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="mt-4 flex flex-col gap-3">
-                    <div className="flex items-start gap-2 rounded-xl border border-arena-primary/25 bg-arena-primary/8 px-3 py-2.5 text-xs text-arena-text-sec">
-                      <CheckCircle2
-                        size={14}
-                        className="mt-0.5 shrink-0 text-arena-primary"
-                        aria-hidden="true"
-                      />
-                      <span>{t("closure.historyGuarantee")}</span>
-                    </div>
-
-                    {!decision.canArchive && (
-                      <div className="flex flex-col gap-2 rounded-xl border border-arena-warning/35 bg-arena-warning/10 p-3 text-xs text-arena-text">
-                        <div className="flex items-center gap-1.5 font-bold text-arena-warning">
-                          <AlertTriangle size={14} aria-hidden="true" />
-                          {t("closure.blockersTitle")}
-                        </div>
-                        {facts.futureActiveMatchSessionsCount > 0 && (
-                          <div className="flex items-center justify-between gap-2">
-                            <span>
-                              {t("closure.futureEventsBlocker", {
-                                count: facts.futureActiveMatchSessionsCount,
-                              })}
-                            </span>
-                            <Link
-                              href="/arena/events"
-                              className="inline-flex shrink-0 items-center gap-1 font-bold text-arena-primary hover:underline"
-                            >
-                              <Calendar size={12} aria-hidden="true" />
-                              {t("closure.resolveEvents")}
-                            </Link>
-                          </div>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        disabled={!canSubmitDelete || isDeleting}
+                        onClick={handleDelete}
+                        className="press min-h-11 w-full"
+                      >
+                        {isDeleting ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                          <Trash2 size={14} />
                         )}
-                        {facts.pendingValidationPaymentsCount > 0 && (
-                          <div className="flex items-center justify-between gap-2">
-                            <span>
-                              {t("closure.pendingPaymentsBlocker", {
-                                count: facts.pendingValidationPaymentsCount,
-                              })}
-                            </span>
-                            <Link
-                              href="/arena/payments"
-                              className="inline-flex shrink-0 items-center gap-1 font-bold text-arena-primary hover:underline"
-                            >
-                              <Wallet size={12} aria-hidden="true" />
-                              {t("closure.resolvePayments")}
-                            </Link>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
+                        {t("actions.deletePermanently")}
+                      </Button>
+                    </div>
+                  ) : (
                     <Button
                       type="button"
                       variant="outline"
                       disabled={!decision.canArchive || isArchiving}
                       onClick={handleArchive}
-                      className="press h-10 w-full gap-1.5 rounded-xl border-arena-warning/45 bg-arena-warning/10 text-xs font-bold text-arena-warning hover:bg-arena-warning hover:text-arena-bg"
+                      className="press min-h-11 w-full border-arena-danger/40 text-arena-danger hover:bg-arena-danger/10"
                     >
                       {isArchiving ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 size={14} className="animate-spin" />
                       ) : (
-                        <Archive size={14} aria-hidden="true" />
+                        <Archive size={14} />
                       )}
                       {t("actions.archive")}
                     </Button>
-                  </div>
-                )}
-              </section>
-            )}
-          </div>
-        </div>
+                  )}
+                </section>
+              )}
 
-        {/* Archived teams list */}
-        {archivedTeams.length > 0 && (
-          <section className="rounded-2xl border border-arena-border bg-arena-surface p-5">
-            <div className="mb-3 flex items-center gap-2">
-              <Archive
-                size={16}
-                className="text-arena-text-muted"
-                aria-hidden="true"
-              />
-              <h2 className="text-sm font-bold text-arena-text">
-                {t("archivedSection.title")}
-              </h2>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {archivedTeams.map(item => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-arena-border/80 bg-arena-bg/60 px-3.5 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-arena-text">
-                      {item.name}
-                    </p>
-                    {item.archivedAt && (
-                      <p className="text-[11px] text-arena-text-muted">
-                        {format.dateTime(new Date(item.archivedAt), {
-                          dateStyle: "medium",
-                        })}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <Link
-                      href={`/arena/team?teamId=${item.id}`}
-                      className="btn-press rounded-lg border border-arena-border bg-arena-surface px-2.5 py-1.5 text-[11px] font-semibold text-arena-text-sec hover:text-arena-text"
-                    >
-                      {t("actions.viewReadOnly")}
-                    </Link>
-                    {item.isOwner && (
-                      <button
-                        type="button"
-                        onClick={() => handleReactivate(item.id)}
-                        disabled={isReactivating}
-                        className="press rounded-lg bg-arena-primary/15 px-2.5 py-1.5 text-[11px] font-bold text-arena-primary hover:bg-arena-primary/25"
+              {archivedTeams.length > 0 && (
+                <section className="space-y-2.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
+                    {t("archivedSection.title")}
+                  </h3>
+                  <div className="space-y-2">
+                    {archivedTeams.map(item => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-arena-border bg-arena-surface p-3"
                       >
-                        {t("actions.reactivateShort")}
-                      </button>
-                    )}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-arena-text">
+                            {item.name}
+                          </p>
+                          {item.location && (
+                            <p className="truncate text-xs text-arena-text-muted">
+                              {item.location}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <Link
+                            href={`/arena/team?teamId=${item.id}`}
+                            onClick={() => setActiveSheet(null)}
+                            className="press inline-flex min-h-9 items-center rounded-lg border border-arena-border px-2.5 text-xs font-bold text-arena-text"
+                          >
+                            {t("actions.viewReadOnly")}
+                          </Link>
+                          {item.isOwner && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={isReactivating}
+                              onClick={() => handleReactivate(item.id)}
+                              className="press min-h-9 bg-arena-primary text-xs text-arena-on-primary"
+                            >
+                              {t("actions.reactivateShort")}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </div>
-              ))}
+                </section>
+              )}
             </div>
-          </section>
+          </BottomSheet>
         )}
-      </div>
+      </AnimatePresence>
 
       {transferSheetOpen && transfer && (
         <TransferTeamSheet
           candidates={transfer.candidates}
+          onClose={() => setTransferSheetOpen(false)}
           onChanged={async () => {
             await queryClient.invalidateQueries({
               queryKey: teamTransferQueryKey(team.id),
             });
             await refreshStatus();
           }}
-          onClose={() => setTransferSheetOpen(false)}
-          pending={pendingTransfer}
+          pending={pendingTransfer ?? null}
           teamId={team.id}
           teamName={team.name}
         />
       )}
-    </motion.div>
+    </>
   );
 }

@@ -5,6 +5,7 @@ import {
   CircleDot,
   Crosshair,
   Footprints,
+  Mail,
   Shield,
   Shirt,
   Trophy,
@@ -16,7 +17,7 @@ import { Avatar3D } from "@/components/avatar3d/avatar-3d";
 import type { AvatarConfig } from "@/components/avatar3d/avatar-config";
 import type { OutfieldSkill } from "@/lib/self-assessment";
 import css from "./club-card.module.css";
-import { resolveCountryCode } from "./nationality-flag";
+import { NationalityFlag } from "./nationality-flag";
 import { initials } from "./tokens";
 
 export interface ClubCardData {
@@ -24,6 +25,7 @@ export interface ClubCardData {
   team?: string | null;
   teamLogo?: string | null;
   color?: string | null;
+  accentColor?: string | null;
   image?: string | null;
   avatarConfig?: AvatarConfig | null;
   cutout?: boolean | null;
@@ -38,6 +40,8 @@ export interface ClubCardData {
   goals?: number | null;
   assists?: number | null;
   skills?: Partial<Record<OutfieldSkill | "goalkeeping", number>> | null;
+  roleLabel?: string | null;
+  roleTone?: "owner" | "staff" | "pending" | null;
 }
 type Side = "front" | "back";
 const axes = [
@@ -148,7 +152,70 @@ function Crest({ player }: { player: ClubCardData }) {
   );
 }
 const delta = (n: number) => (n > 0 ? `+${n}` : n);
-function Front({ player: p }: { player: ClubCardData }) {
+function RoleBadgeSvg({ tone }: { tone: "owner" | "staff" | "pending" }) {
+  switch (tone) {
+    case "owner":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {/* Bespoke crown for team owner */}
+          <path d="M3.5 17.5h17l-1.5-9-4.5 3.5L12 6l-2.5 6L5 8.5l-1.5 9Z" />
+          <path d="M4 20h16" />
+        </svg>
+      );
+    case "staff":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {/* Bespoke coach whistle for staff */}
+          <path d="M4 11h10a4 4 0 1 1-3.2 6.4L9 15H4v-4Z" />
+          <path d="M12 11V8.5" />
+          <circle cx="14" cy="14" r="1.2" fill="currentColor" stroke="none" />
+          <path d="M17.5 6.5 19 5" />
+        </svg>
+      );
+    case "pending":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {/* Bespoke clock for pending verification */}
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.5V12l3 2" />
+        </svg>
+      );
+  }
+}
+
+function Front({
+  player: p,
+  onEmail,
+  emailLabel,
+}: {
+  player: ClubCardData;
+  onEmail?: () => void;
+  emailLabel?: string;
+}) {
   const [failed, setFailed] = useState<string>();
   const t = useTranslations("clubCard");
   const [unsupported, setUnsupported] = useState(false);
@@ -175,56 +242,30 @@ function Front({ player: p }: { player: ClubCardData }) {
           )}
           {p.nationality && (
             <span>
-              {p.nationality.toUpperCase() === "PT" ? (
-                <svg
-                  role="img"
-                  aria-label={p.nationality}
-                  viewBox="0 0 60 40"
-                  style={{
-                    width: "15cqw",
-                    height: "10cqw",
-                    borderRadius: "1cqw",
-                  }}
-                >
-                  <path fill="#f40017" d="M0 0h60v40H0z" />
-                  <path fill="#00663a" d="M0 0h24v40H0z" />
-                  <circle
-                    cx="24"
-                    cy="20"
-                    r="10"
-                    stroke="#fd0"
-                    strokeWidth="2"
-                    fill="none"
-                  />
-                  <path
-                    d="M14 20h20M16 14l16 12M16 26l16-12M24 10v20"
-                    stroke="#fd0"
-                    strokeWidth="1.5"
-                  />
-                  <path
-                    d="M17 12h14v9a7 7 0 0 1-14 0z"
-                    fill="#da1426"
-                    stroke="white"
-                    strokeWidth=".7"
-                  />
-                  <path d="M20 15h8v6a4 4 0 0 1-8 0z" fill="white" />
-                  <path
-                    d="M24 16v2m0 1v2m0 1v2m-2-5v2m4-2v2"
-                    stroke="#04114a"
-                    strokeWidth="1.4"
-                  />
-                </svg>
-              ) : (
-                <span>
-                  {resolveCountryCode(p.nationality)?.toUpperCase() ?? "—"}
-                </span>
-              )}
+              <NationalityFlag nationality={p.nationality} size={22} />
             </span>
           )}
         </div>
         <div className={p.cutout && hasImage ? css.number : css.jerseyNumber}>
           {p.number}
         </div>
+        {onEmail && (
+          <div className={css.topActions}>
+            <button
+              type="button"
+              className={css.mailBtn}
+              onClick={event => {
+                event.preventDefault();
+                event.stopPropagation();
+                onEmail();
+              }}
+              aria-label={emailLabel}
+              title={emailLabel}
+            >
+              <Mail aria-hidden />
+            </button>
+          </div>
+        )}
         {hasImage && p.image ? (
           <Image
             alt=""
@@ -248,6 +289,17 @@ function Front({ player: p }: { player: ClubCardData }) {
           </div>
         ) : (
           <div className={css.initials}>{initials(p.name)}</div>
+        )}
+        {p.roleTone && (
+          <span
+            role="img"
+            aria-label={p.roleLabel ?? p.roleTone}
+            title={p.roleLabel ?? undefined}
+            className={css.avatarRoleBadge}
+            data-tone={p.roleTone}
+          >
+            <RoleBadgeSvg tone={p.roleTone} />
+          </span>
         )}
       </div>
       <div className={css.stub}>
@@ -331,24 +383,43 @@ function Back({ player: p }: { player: ClubCardData }) {
 export function ClubCard({
   player,
   side,
+  onEmail,
+  emailLabel,
+  className,
 }: {
   player: ClubCardData;
   side: Side;
+  onEmail?: () => void;
+  emailLabel?: string;
+  className?: string;
 }) {
   const t = useTranslations("clubCard");
   const accent =
     player.color && /^#[a-f0-9]{6}$/i.test(player.color)
       ? player.color
       : "#008257";
+  const variant =
+    player.roleTone === "owner" || player.roleTone === "staff"
+      ? player.roleTone
+      : "default";
+  const frameStyle = {
+    "--kit": accent,
+    ...(variant === "default" &&
+    player.accentColor &&
+    /^#[a-f0-9]{6}$/i.test(player.accentColor)
+      ? { "--lime": player.accentColor }
+      : {}),
+  } as CSSProperties;
   return (
     <article
       aria-label={`${t("player")} · ${player.name}`}
-      className={css.frame}
-      style={{ "--kit": accent } as CSSProperties}
+      className={`${css.frame}${className ? ` ${className}` : ""}`}
+      data-variant={variant}
+      style={frameStyle}
     >
       <div className={side === "front" ? css.front : css.back}>
         {side === "front" ? (
-          <Front player={player} />
+          <Front player={player} onEmail={onEmail} emailLabel={emailLabel} />
         ) : (
           <Back player={player} />
         )}

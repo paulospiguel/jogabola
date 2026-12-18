@@ -1,18 +1,15 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Crown, Hourglass, Mail, ShieldCheck, Star } from "lucide-react";
-
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { athleteProfileHref } from "@/lib/athlete-slug";
 import { hasTeamHighlight } from "@/lib/attendance-sorting";
 import type { StaffTitle } from "@/lib/staff-permissions";
 import { cn } from "@/lib/utils";
 import type { PlayerSkillSnapshot } from "@/types/teams";
-import { CompactPlayer } from "./compact-player";
-import { NationalityFlag } from "./nationality-flag";
+import { ClubCard, type ClubCardData } from "./club-card";
 
 export interface ArenaPlayerCardData {
   id: string | number;
@@ -45,7 +42,7 @@ const POSITION_TIER: Record<string, string> = {
   FWD: "jb-tier-danger",
 };
 
-/** Only the team owner and staff wear the gold frame. */
+/** Only the team owner and staff wear the highlighted card treatment. */
 export function isGoldLeadershipCard(player: ArenaPlayerCardData): boolean {
   return hasTeamHighlight(player);
 }
@@ -73,101 +70,106 @@ export interface ArenaPlayerCardProps<
 > {
   player: T;
   index?: number;
+  teamName?: string | null;
+  teamLogo?: string | null;
+  teamColor?: string | null;
+  teamAccentColor?: string | null;
   onEmail?: (player: T) => void;
   className?: string;
 }
 
 export function ArenaPlayerCard<
   T extends ArenaPlayerCardData = ArenaPlayerCardData,
->({ player, index = 0, onEmail, className }: ArenaPlayerCardProps<T>) {
+>({
+  player,
+  index = 0,
+  teamName,
+  teamLogo,
+  teamColor,
+  teamAccentColor,
+  onEmail,
+  className,
+}: ArenaPlayerCardProps<T>) {
   const reduceMotion = useReducedMotion();
   const tSquad = useTranslations("arenaSquad");
+  const tCommon = useTranslations("common");
   const tStaff = useTranslations("teamStaff");
-  const tBadges = useTranslations("arenaBadges");
 
   const isOwner = Boolean(player.isTeamOwner || player.role === "owner");
-  const isGoldCard = isGoldLeadershipCard(player);
+  const isStaff = !isOwner && Boolean(player.staffTitle);
   const ovrValue = player.selfRating ?? player.rating;
-  const status =
-    player.status === "rejected" || player.status === "unavailable"
-      ? "refused"
-      : player.status;
-  const leadershipBadgeLabel = isOwner
+  const positionLabel =
+    player.position && tCommon.has(`positions.${player.position}`)
+      ? tCommon(`positions.${player.position}`)
+      : player.position;
+
+  const roleLabel = isOwner
     ? tStaff("owner")
     : player.staffTitle
       ? tStaff(`titles.${player.staffTitle}`)
-      : null;
-  const isTopPick = player.highlight || (ovrValue != null && ovrValue >= 8);
+      : !player.isVerified
+        ? tSquad("status.pendingVerify")
+        : null;
+
+  const roleTone = isOwner
+    ? ("owner" as const)
+    : isStaff
+      ? ("staff" as const)
+      : !player.isVerified
+        ? ("pending" as const)
+        : null;
+
+  const clubCardData: ClubCardData = {
+    name: player.name,
+    team: teamName ?? undefined,
+    teamLogo: teamLogo ?? undefined,
+    color: teamColor ?? undefined,
+    accentColor: teamAccentColor ?? undefined,
+    image: player.image,
+    nationality: player.nationality,
+    position: positionLabel,
+    number: player.shirtNumber,
+    overall: ovrValue == null ? null : Math.round(ovrValue * 10),
+    games: player.games,
+    goals: player.goals,
+    assists: player.assists,
+    roleLabel,
+    roleTone,
+    skills: player.skills
+      ? {
+          ...player.skills,
+          goalkeeping: player.skills.goalkeeping ?? undefined,
+        }
+      : null,
+  };
 
   return (
-    <motion.article
-      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={
-        reduceMotion ? undefined : { y: -3, transition: { duration: 0.16 } }
+        reduceMotion ? undefined : { y: -2, transition: { duration: 0.16 } }
       }
       whileTap={reduceMotion ? undefined : { scale: 0.985 }}
       transition={{
-        duration: 0.2,
-        delay: reduceMotion ? 0 : Math.min(index * 0.03, 0.24),
+        duration: 0.18,
+        delay: reduceMotion ? 0 : Math.min(index * 0.025, 0.2),
         ease: [0.4, 0, 0.2, 1],
       }}
-      className={cn("relative min-w-0 w-full", className)}
+      className={cn("relative min-w-0", className)}
     >
-      <CompactPlayer
+      <Link
         href={athleteProfileHref(player)}
-        name={player.name}
-        image={player.image}
-        number={player.shirtNumber}
-        position={player.position}
-        rating={ovrValue == null ? null : Math.round(ovrValue * 10)}
-        verified={player.isVerified}
-        highlight={isGoldCard}
-      >
-        <div className="flex min-h-11 items-center gap-2 border-t border-white/20 px-3 text-xs font-bold">
-          <div className="flex flex-1 flex-wrap items-center gap-2 py-2">
-            {player.nationality && (
-              <NationalityFlag nationality={player.nationality} size={19} />
-            )}
-            {isTopPick && (
-              <Star
-                size={15}
-                aria-label={tBadges("highlight")}
-                className="fill-amber-300 text-amber-300"
-              />
-            )}
-            {leadershipBadgeLabel && (
-              <span className="inline-flex items-center gap-1 text-amber-300">
-                {isOwner ? (
-                  <Crown size={15} aria-hidden />
-                ) : (
-                  <ShieldCheck size={15} aria-hidden />
-                )}
-                {leadershipBadgeLabel}
-              </span>
-            )}
-            {!player.isVerified && (
-              <span className="inline-flex items-center gap-1">
-                <Hourglass size={13} aria-hidden />
-                {tSquad("pendingValidation")}
-              </span>
-            )}
-            <span className="text-slate-200">
-              {tBadges(tBadges.has(status) ? status : "pending")}
-            </span>
-          </div>
-          {onEmail && player.email && (
-            <button
-              type="button"
-              className="press grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/10 focus-visible:outline-2"
-              onClick={() => onEmail(player)}
-              aria-label={`${tSquad("email.open")}: ${player.name}`}
-            >
-              <Mail size={18} aria-hidden />
-            </button>
-          )}
-        </div>
-      </CompactPlayer>
-    </motion.article>
+        aria-label={`${tSquad("card.viewProfile")}: ${player.name}`}
+        className="press absolute inset-0 z-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
+      />
+      <ClubCard
+        player={clubCardData}
+        side="front"
+        className="pointer-events-none relative z-[1]"
+        onEmail={onEmail && player.email ? () => onEmail(player) : undefined}
+        emailLabel={`${tSquad("email.open")}: ${player.name}`}
+      />
+    </motion.div>
   );
 }

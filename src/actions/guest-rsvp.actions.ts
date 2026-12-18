@@ -22,6 +22,7 @@ import {
   emailBelongsToTeamRoster,
   normalizeRosterEmail,
 } from "@/lib/event-roster-access";
+import { hasEventEnded } from "@/lib/event-time";
 import { hasPendingFines } from "@/lib/fines";
 
 function generateOTP() {
@@ -60,6 +61,7 @@ async function getEventDetails(eventId: number) {
     rosterOnly: event.rosterOnly,
     rosterPriorityHours: event.rosterPriorityHours ?? 0,
     startsAt: event.startsAt,
+    endsAt: event.endsAt,
     teamId: event.teamId,
   };
 }
@@ -96,6 +98,10 @@ export async function requestGuestOTP(
         success: false,
         error: "Este evento está cancelado e já não aceita confirmações.",
       };
+    }
+
+    if (hasEventEnded(event)) {
+      return { success: false, error: "EVENT_ENDED" };
     }
 
     const normalizedEmail = normalizeRosterEmail(email);
@@ -273,6 +279,10 @@ export async function verifyGuestOTP(
         success: false,
         error: "Este evento está cancelado e já não aceita confirmações.",
       };
+    }
+
+    if (hasEventEnded(event)) {
+      return { success: false, error: "EVENT_ENDED" };
     }
 
     const normalizedEmail = normalizeRosterEmail(email);

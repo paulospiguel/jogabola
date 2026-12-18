@@ -1,15 +1,11 @@
+"use client";
+
 import { motion, useReducedMotion } from "framer-motion";
-import { Mail, Star } from "lucide-react";
+import { ChevronRight, Clock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
-import { type BadgeStatus, JbBadge } from "@/components/arena/badge";
-import { isGoldLeadershipCard } from "@/components/arena/player-card";
-import {
-  PendingVerificationBadge,
-  StaffBadge,
-} from "@/components/arena/verified-badge";
-import { ATTENDANCE_STATUS } from "@/constants/attendance";
+import { NationalityFlag } from "@/components/arena/nationality-flag";
 import type { SquadPlayer } from "@/hooks/use-squad";
 import { athleteProfileHref } from "@/lib/athlete-slug";
 import { cn } from "@/lib/utils";
@@ -20,10 +16,6 @@ interface SquadPlayerRowProps {
   onEmail: (player: SquadPlayer) => void;
 }
 
-function getBadgeStatus(playerStatus: SquadPlayer["status"]): BadgeStatus {
-  return playerStatus === "new" ? ATTENDANCE_STATUS.PENDING : playerStatus;
-}
-
 export function SquadPlayerRow({
   player,
   index,
@@ -32,109 +24,115 @@ export function SquadPlayerRow({
   const reduceMotion = useReducedMotion();
   const t = useTranslations("arenaSquad");
   const tStaff = useTranslations("teamStaff");
-  const statusKey = getBadgeStatus(player.status);
+
   const isOwner = Boolean(player.isTeamOwner || player.role === "owner");
-  const isGoldCard = isGoldLeadershipCard(player);
   const leadershipLabel = isOwner
     ? tStaff("owner")
     : player.staffTitle
       ? tStaff(`titles.${player.staffTitle}`)
       : null;
 
+  const ovrValue = player.selfRating ?? player.rating;
+  const ovrDisplay = ovrValue == null ? null : Math.round(ovrValue * 10);
+
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 5 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.15,
-        delay: reduceMotion ? 0 : index * 0.025,
+        duration: 0.14,
+        delay: reduceMotion ? 0 : Math.min(index, 12) * 0.02,
         ease: [0.4, 0, 0.2, 1],
       }}
       className={cn(
-        "relative flex items-center gap-2 rounded-[14px] border bg-arena-surface px-3 py-3 transition-all duration-150 hover:bg-arena-surface-el/70",
-        isGoldCard
-          ? "border-arena-highlight/70 bg-arena-highlight/[0.04] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-arena-highlight)_40%,transparent)] hover:border-arena-highlight"
-          : "border-arena-border hover:border-arena-primary/35",
+        "flex items-center gap-2 rounded-2xl border bg-arena-surface px-3 py-2.5 shadow-xs transition-colors hover:border-arena-primary/50",
+        isOwner
+          ? "border-amber-300/75 dark:border-amber-400/50"
+          : "border-arena-border",
       )}
     >
       <Link
         href={athleteProfileHref(player)}
-        className="press flex min-w-0 flex-1 items-center gap-3"
+        className="press flex min-h-11 min-w-0 flex-1 items-center gap-3"
       >
+        <span
+          aria-hidden="true"
+          className="jb-font-esports w-7 shrink-0 text-center text-xl font-bold tabular-nums text-arena-text"
+        >
+          {player.shirtNumber ?? "—"}
+        </span>
+
         <JbAvatar
           image={player.image}
           name={player.name}
-          size={46}
+          size={40}
           id={player.id}
           verified={player.isVerified}
         />
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1">
-            <span className="truncate text-[14px] font-semibold text-arena-text">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center gap-1.5">
+            <span className="truncate text-[15px] font-bold leading-snug text-arena-text">
               {player.name}
             </span>
-            {player.highlight && (
-              <Star
-                size={12}
-                className="shrink-0 text-arena-highlight"
-                fill="currentColor"
-                strokeWidth={0}
-                aria-hidden="true"
-              />
+            {player.nationality && (
+              <span className="shrink-0">
+                <NationalityFlag nationality={player.nationality} size={14} />
+              </span>
             )}
           </div>
 
-          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-            {leadershipLabel && (
-              <StaffBadge label={leadershipLabel} srLabel={tStaff("badge")} />
-            )}
-            {player.position && (
-              <span className="rounded-[5px] border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-sec">
-                {player.position}
-              </span>
-            )}
-            {player.selfRating != null && (
-              <span className="rounded-[5px] border border-arena-primary/30 bg-arena-primary/10 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-arena-primary">
-                OVR {player.selfRating.toFixed(1)}
-              </span>
-            )}
-            {player.rating != null && (
-              <span className="flex items-center gap-0.5 text-[11px] font-bold text-arena-highlight">
-                <Star
-                  size={10}
-                  fill="currentColor"
-                  strokeWidth={0}
-                  aria-hidden="true"
-                />
-                {player.rating % 1 === 0
-                  ? player.rating.toFixed(0)
-                  : player.rating.toFixed(1)}
-              </span>
-            )}
-            {!player.isVerified && (
-              <PendingVerificationBadge
-                size="sm"
-                label={t("pendingValidation")}
-              />
-            )}
-          </div>
+          {(leadershipLabel || !player.isVerified || ovrDisplay != null) && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {leadershipLabel && (
+                <span
+                  className={cn(
+                    "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide",
+                    isOwner
+                      ? "bg-amber-100 text-amber-900 dark:bg-amber-400/20 dark:text-amber-300"
+                      : "bg-sky-100 text-sky-900 dark:bg-sky-400/20 dark:text-sky-200",
+                  )}
+                >
+                  {leadershipLabel}
+                </span>
+              )}
+
+              {!player.isVerified && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                  <Clock size={10} strokeWidth={2.4} aria-hidden="true" />
+                  <span>{t("status.pendingVerify")}</span>
+                </span>
+              )}
+
+              {ovrDisplay != null && (
+                <span className="text-[11px] font-bold tabular-nums text-arena-text-muted">
+                  {ovrDisplay} OVR
+                </span>
+              )}
+            </div>
+          )}
         </div>
-
-        <JbBadge status={statusKey} size="sm" />
       </Link>
 
       {player.email && (
         <button
           type="button"
           onClick={() => onEmail(player)}
-          aria-label={t("email.open")}
+          aria-label={`${t("email.open")}: ${player.name}`}
           title={t("email.open")}
-          className="press flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-surface-el text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
+          className="press flex size-10 shrink-0 items-center justify-center rounded-xl text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-primary"
         >
-          <Mail size={15} strokeWidth={2} aria-hidden="true" />
+          <Mail size={17} strokeWidth={1.9} aria-hidden="true" />
         </button>
       )}
+
+      <Link
+        href={athleteProfileHref(player)}
+        aria-label={t("card.viewProfile")}
+        className="press flex size-8 shrink-0 items-center justify-center rounded-lg text-arena-text-muted transition-colors hover:text-arena-text"
+      >
+        <ChevronRight size={17} strokeWidth={2} aria-hidden="true" />
+      </Link>
     </motion.div>
   );
 }

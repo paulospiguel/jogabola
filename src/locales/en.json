@@ -810,7 +810,60 @@
     "actions": {
       "createEvent": "Create Event",
       "event": "Event",
-      "player": "Player"
+      "player": "Player",
+      "athlete": "Athlete"
+    },
+    "quickActions": {
+      "label": "Quick actions"
+    },
+    "pending": {
+      "title": "Pending",
+      "responses": "{count, plural, =1 {# response to confirm} other {# responses to confirm}}",
+      "payments": "{count, plural, =1 {# unpaid fee} other {# unpaid fees}}"
+    },
+    "panorama": {
+      "gridLabel": "Team and club overview",
+      "confirmedShort": "confirmed",
+      "openCallup": "Open call-up",
+      "squad": {
+        "title": "Squad",
+        "active": "active",
+        "verified": "{count} verified",
+        "unverified": "{count} unverified",
+        "sectors": {
+          "gk": "GK",
+          "def": "DEF",
+          "mid": "MID",
+          "fwd": "FWD"
+        }
+      },
+      "payments": {
+        "title": "Payments",
+        "received": "received",
+        "pending": "{amount} pending",
+        "awaitingValidation": "{count} to verify",
+        "upToDate": "Up to date",
+        "memberSub": "Check your dues and payment proofs",
+        "viewOwn": "View payments"
+      },
+      "club": {
+        "title": "Club",
+        "activeSeason": "Active season",
+        "teamsCount": "{count, plural, =1 {# team} other {# teams}}",
+        "independentTitle": "Independent team",
+        "independentSub": "Create or link a club",
+        "setupCta": "Open club"
+      },
+      "week": {
+        "title": "Week schedule",
+        "empty": "No other events scheduled.",
+        "viewAll": "View all"
+      },
+      "notices": {
+        "title": "Notices & activity",
+        "emptyNotice": "No notices posted for the next event.",
+        "unverifiedAthletes": "{count, plural, =1 {# athlete pending verification} other {# athletes pending verification}}"
+      }
     },
     "cockpit": {
       "noEventManagerTitle": "Create your next call-up",
@@ -856,6 +909,7 @@
       "rankingsSub": "League · Top Scorers",
       "historical": "History",
       "historicalSub": "Seasons · Results",
+      "teamProfile": "Team profile",
       "simulatorSub": "3D Pitch · Tactics"
     },
     "stats": {
@@ -1087,9 +1141,25 @@
     "hero": {
       "nextMatch": "Next event",
       "view": "View",
+      "manageCallup": "Manage call-up",
+      "viewCallup": "View call-up",
       "nextEvent": "Next event",
       "prevEvent": "Previous event",
       "noEventsMemberDescription": "Your team doesn't have any scheduled events yet. Check the calendar for updates."
+    },
+    "weekStrip": {
+      "label": "Current week",
+      "todayShort": "Today",
+      "dayAriaLabel": "{weekday} {day}, {count} events",
+      "noEventsForDay": "No events scheduled for this day.",
+      "showAll": "Show all"
+    },
+    "timeline": {
+      "today": "Today",
+      "confirmedOf": "{confirmed}/{max} confirmed",
+      "confirmedOnly": "{confirmed} confirmed",
+      "pendingCount": "{count} pending",
+      "viewPast": "View past ({count})"
     },
     "stats": {
       "confirmed": "Confirmed",
@@ -1229,6 +1299,7 @@
   "arenaNav": {
     "simulator": "Simulator",
     "club": "Club",
+    "arena": "Arena",
     "collapse": "Collapse Menu",
     "dashboard": "Team",
     "events": "Events",
@@ -1254,6 +1325,7 @@
     },
     "teams": "Teams",
     "staff": "Staff",
+    "soon": "Soon",
     "groups": {
       "operations": "Operations",
       "management": "Management",
@@ -1592,7 +1664,19 @@
       "setMethods": "Payment Methods",
       "autoValidate": "Auto-validation",
       "relevant": "Other Actions",
-      "retry": "Try again"
+      "retry": "Try again",
+      "validate": "Validate",
+      "configureShort": "Configure"
+    },
+    "summary": {
+      "eyebrow": "Financial summary",
+      "toValidateCount": "{count} to validate",
+      "pendingCount": "{count} pending",
+      "paidCount": "{count} paid"
+    },
+    "sections": {
+      "toValidate": "To validate",
+      "pendingAndPaid": "Pending & paid"
     },
     "markRefund": "Refund",
     "markCredit": "Convert to Credit",
@@ -1644,7 +1728,8 @@
       "manual": "Manual adds",
       "new": "New",
       "pending": "Pending",
-      "reserves": "Reserves"
+      "reserves": "Reserves",
+      "clear": "Clear filters"
     },
     "subtitle": "Recurring athlete hub: manage verified athletes, manual additions, lists and direct communication.",
     "groups": {
@@ -1697,6 +1782,27 @@
       "NA": "Not defined",
       "all": "All positions"
     },
+    "positionShort": {
+      "GK": "GK",
+      "DEF": "DEF",
+      "MID": "MID",
+      "FWD": "FWD"
+    },
+    "sectors": {
+      "GK": "Goalkeepers",
+      "DEF": "Defenders",
+      "MID": "Midfielders",
+      "FWD": "Forwards",
+      "OTHER": "Unassigned"
+    },
+    "summary": {
+      "athletes": "{count} athlete{count, plural, =1 {} other {s}}",
+      "verified": "{count} verified",
+      "pending": "{count} to verify"
+    },
+    "status": {
+      "pendingVerify": "To verify"
+    },
     "notValidated": "Unvalidated Player",
     "notValidatedDesc": "This player has not yet created their Jogabola account. The complete profile and statistics will be available after validation.",
     "pendingValidation": "Pending Validation",
@@ -1711,7 +1817,9 @@
       "ovrTooltip": "OVR (Overall) — player global average rating from 1 to 10",
       "gamesShort": "GMS",
       "goalsShort": "GLS",
+      "goalsAbbr": "GLS",
       "assistsShort": "AST",
+      "noData": "No data",
       "positionShort": "POS",
       "attrs": {
         "finishing": "FIN",
@@ -3343,6 +3451,24 @@
     }
   },
   "profilePage": {
+    "profileCard": {
+      "edit": "Edit",
+      "verified": "Verified"
+    },
+    "preferences": {
+      "open": "Preferences",
+      "title": "Preferences & account",
+      "subtitle": "Appearance, notifications, security, and account management."
+    },
+    "publicBanner": {
+      "eyebrow": "Public profile",
+      "title": "Your athlete credential",
+      "subtitle": "Share your stats and history with other teams",
+      "cta": "Open public profile"
+    },
+    "selfAssessment": {
+      "updateAttributes": "Update attributes"
+    },
     "actions": {
       "save": "Save profile",
       "saving": "Saving...",
@@ -4252,6 +4378,7 @@
       "rosterOnly": "This event is reserved for the squad.",
       "rosterPriority": "Only roster members can confirm attendance until {hours}h before the game.",
       "eventCancelled": "This event is cancelled.",
+      "eventEnded": "This event has already ended and no longer accepts confirmations.",
       "hasFines": "You have pending fines. Settle your debts to confirm attendance.",
       "processPayment": "Error processing payment.",
       "resend": "Error resending.",
@@ -5317,6 +5444,25 @@
     }
   },
   "teamProfile": {
+    "overview": {
+      "edit": "Edit",
+      "editSheetTitle": "Edit team",
+      "settingsOpen": "Team settings",
+      "settingsTitle": "Team settings",
+      "active": "Active",
+      "managementTitle": "Team management",
+      "staffTitle": "Coaching staff",
+      "staffSubtitle": "Manage roles and permissions",
+      "discoveryTitle": "Discovery & invites",
+      "discoveryVisible": "Visible · {radius} km radius",
+      "discoveryPrivate": "Private · Invite only"
+    },
+    "publicBanner": {
+      "eyebrow": "Public page",
+      "title": "Customize your team",
+      "subtitle": "Colors, kit, sponsors, and shareable link",
+      "cta": "Open public page"
+    },
     "kicker": "Team",
     "subtitle": "Identity, ownership transfer, and safe team closure.",
     "scope": {

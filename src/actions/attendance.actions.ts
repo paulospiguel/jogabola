@@ -29,6 +29,7 @@ import {
 import { auth } from "@/lib/auth";
 import { resolveAttendanceStatusForCapacity } from "@/lib/event-capacity";
 import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
+import { hasEventEnded } from "@/lib/event-time";
 import { hasPendingFines } from "@/lib/fines";
 import {
   isReviewPaymentStatus,
@@ -416,6 +417,7 @@ export async function confirmUserAttendance(eventId: number) {
         status: true,
         teamId: true,
         startsAt: true,
+        endsAt: true,
         rosterPriorityHours: true,
         capacity: true,
       },
@@ -424,6 +426,10 @@ export async function confirmUserAttendance(eventId: number) {
 
     if (!event) {
       return { success: false as const, error: "EVENT_NOT_FOUND" };
+    }
+
+    if (hasEventEnded(event)) {
+      return { success: false as const, error: "EVENT_ENDED" };
     }
 
     if (await isTeamArchived(event.teamId)) {

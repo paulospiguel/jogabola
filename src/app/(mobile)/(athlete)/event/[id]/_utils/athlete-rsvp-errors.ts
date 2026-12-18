@@ -29,6 +29,8 @@ export function getGuestOtpErrorMessage(
     return t("errors.hasFines");
   }
 
+  if (res.error === "EVENT_ENDED") return t("errors.eventEnded");
+
   if (res.error === "OTP_LOCKED") return t("errors.otpLocked");
   if (res.error === "OTP_COOLDOWN") return t("errors.otpCooldown");
 
@@ -43,6 +45,7 @@ export function getAttendanceErrorMessage(
 ) {
   if (error === "EVENT_ROSTER_ONLY") return t("errors.rosterOnly");
   if (error === "EVENT_CANCELLED") return t("errors.eventCancelled");
+  if (error === "EVENT_ENDED") return t("errors.eventEnded");
   if (error === "EVENT_ROSTER_PRIORITY") {
     return t("errors.rosterPriority", { hours: rosterPriorityHours || 0 });
   }

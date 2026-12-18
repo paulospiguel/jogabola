@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type EventPartitionInput, partitionEventsByDate } from "./events-view";
+import {
+  buildWeekStripDays,
+  type EventPartitionInput,
+  parseParticipantProgress,
+  partitionEventsByDate,
+  toLocalDateKey,
+} from "./events-view";
 
 describe("partitionEventsByDate", () => {
   const now = new Date("2026-07-16T12:00:00.000Z");
@@ -211,5 +217,56 @@ describe("partitionEventsByDate", () => {
 
     expect(result.past).toEqual([pastTwo, pastOne]);
     expect(result.upcoming).toEqual([upcomingOne]);
+  });
+});
+
+describe("buildWeekStripDays", () => {
+  it("builds 7 Monday-Sunday days marking today and ignoring cancelled events", () => {
+    const thursday = new Date(2026, 11, 17, 15, 0, 0);
+    const days = buildWeekStripDays(thursday, [
+      {
+        id: 1,
+        startDate: new Date(2026, 11, 17, 21, 0, 0),
+        status: "scheduled",
+      },
+      {
+        id: 2,
+        startDate: new Date(2026, 11, 19, 10, 0, 0),
+        status: "confirmed",
+      },
+      {
+        id: 3,
+        startDate: new Date(2026, 11, 18, 19, 0, 0),
+        status: "cancelled",
+      },
+    ]);
+
+    expect(days).toHaveLength(7);
+    expect(days[0]?.dateKey).toBe(toLocalDateKey(new Date(2026, 11, 14)));
+    expect(days[3]?.isToday).toBe(true);
+    expect(days[3]?.hasEvents).toBe(true);
+    expect(days[4]?.hasEvents).toBe(false);
+    expect(days[5]?.hasEvents).toBe(true);
+    expect(days[6]?.dateKey).toBe(toLocalDateKey(new Date(2026, 11, 20)));
+  });
+});
+
+describe("parseParticipantProgress", () => {
+  it("computes bounded progress percentages and handles missing max", () => {
+    expect(parseParticipantProgress("12", "14")).toEqual({
+      current: 12,
+      max: 14,
+      percent: 86,
+    });
+    expect(parseParticipantProgress("20", "14")).toEqual({
+      current: 20,
+      max: 14,
+      percent: 100,
+    });
+    expect(parseParticipantProgress("6", null)).toEqual({
+      current: 6,
+      max: null,
+      percent: 0,
+    });
   });
 });

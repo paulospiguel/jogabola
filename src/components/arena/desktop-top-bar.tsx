@@ -50,14 +50,16 @@ export function DesktopTopBar({ user }: Pick<UserMenuProps, "user">) {
           )}
         </Link>
 
-        <Link
-          href="/timer"
-          aria-label={t("timer")}
-          title={t("timer")}
-          className="press flex size-11 items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec transition-colors hover:border-arena-primary/30 hover:text-arena-primary"
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          aria-label={`${t("timer")} (${t("soon")})`}
+          title={`${t("timer")} · ${t("soon")}`}
+          className="flex size-11 cursor-not-allowed items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-muted opacity-45"
         >
           <Timer aria-hidden="true" size={21} strokeWidth={1.9} />
-        </Link>
+        </button>
 
         <div className="ml-1 border-l border-arena-border/60 pl-2">
           <UserMenu

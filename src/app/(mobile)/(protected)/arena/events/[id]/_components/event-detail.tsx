@@ -150,6 +150,8 @@ export function EventDetail({
         return tRsvpErrors("rosterOnly");
       case "EVENT_CANCELLED":
         return tRsvpErrors("eventCancelled");
+      case "EVENT_ENDED":
+        return tRsvpErrors("eventEnded");
       case "EVENT_ROSTER_PRIORITY":
         return tRsvpErrors("rosterPriority", {
           hours: event.rosterPriorityHours ?? 0,
