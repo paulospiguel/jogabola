@@ -154,6 +154,13 @@ Revistos os temas claro e escuro, larguras de 360, 390 e 1280 px e a navegação
 - **Verificado:** `tsc --noEmit` (0 erros), `biome check` (0 erros, 1 aviso de `<img>`), paridade nas 4 línguas (`pt`, `en`, `es`, `fr`), 0 erros de consola/rede e 0 overflow horizontal em `390×844`.
 - **Detalhes residuais (98%):** traços diagonais de reflexo SVG ligeiramente mais largos que os do mockup e validação futura de um cartão `DONO` completo com `position`, `rating` e `games`/`goals`/`assists` preenchidos.
 
+### Staff (`/arena/staff`) · Staff A-v1 aprovada · 18 de dezembro
+
+- **Mockup final aprovado:** `Staff A-v1` (*Hierarquia Editorial Midnight*, Nano Banana 3, 2K, 9:16, tema claro, janela de referência `390×844` CSS).
+- **Implementado:** cabeçalho `STAFF` com subtítulo `Equipa técnica e permissões` e CTA `+ Do plantel` (`/arena/squads`); Hero Midnight `#04114A` com watermark tático, KPIs reais (`membros · cargos · permissões ativas`) e linha de destaque do Dono com coroa dourada e pill `DONO`; secção `EQUIPA TÉCNICA · N` com cartões individuais, selo de função no avatar, badge de cargo + tag `Atleta`, e chips compactos com ícone para cada permissão ativa; nota informativa de edição no rodapé (abrindo `StaffMemberSheet`); e adoção dos 5 ícones do menu mobile de `Staff B-v1` (`ArenaIcon` de estádio arquitetónico, `Shirt`, `Calendar`, `Wallet`, `User`).
+- **Revisão visual independente (meta ≥ 97%):** Ronda 1 **APROVADO (97%)**, seguido de polimento final do avatar escuro integrado no Hero Midnight e coroa de `16px`.
+- **Verificado:** `biome check` (`0` erros), `vitest` (`12/12` testes em `staff-view.test.ts` e `bottom-nav.test.ts`), paridade nas 4 línguas (`pt`, `en`, `es`, `fr`), `0` erros de consola/rede e `0` overflow horizontal em `390×844`.
+
 ## Subscrições · comparação preliminar da fase 5
 
 Hipótese de trabalho para comparar preços públicos em Portugal, em euros, com cartões normais do EEE. Estas subscrições dão acesso aos planos JogaBola e são independentes da divisão de custos de uma convocatória.

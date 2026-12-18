@@ -5034,6 +5034,14 @@
       "communication": "Manage communication",
       "match": "Manage matches"
     },
+    "permissionChips": {
+      "events": "Events",
+      "attendance": "Attendance",
+      "roster": "Squad",
+      "payments": "Payments",
+      "communication": "Communication",
+      "match": "Match"
+    },
     "actions": {
       "promote": "Promote to staff",
       "promoteDesc": "Give a title and management privileges in this team.",
@@ -5074,6 +5082,15 @@
     },
     "page": {
       "title": "Staff",
+      "subtitle": "Coaching staff and permissions",
+      "fromSquad": "From squad",
+      "summaryLabel": "Staff summary",
+      "kpiMembers": "{count, plural, =1 {member} other {members}}",
+      "kpiRoles": "{count, plural, =1 {role} other {roles}}",
+      "kpiPermissions": "{count, plural, =1 {active permission} other {active permissions}}",
+      "ownerFullAccess": "Full access to team and payments",
+      "technicalStaff": "Technical staff",
+      "editHint": "Tap a member to edit role, permissions, or remove from staff.",
       "subOwner": "Who helps you run the team and what each person can do.",
       "subStaff": "Who runs the team with you. Only the owner changes titles and privileges.",
       "count": "{count, plural, =1 {# person} other {# people}}"

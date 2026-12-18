@@ -1,4 +1,4 @@
-import { Calendar, Coins, type LucideIcon, Shirt, User } from "lucide-react";
+import { Calendar, type LucideIcon, Shirt, User, Wallet } from "lucide-react";
 import type { ComponentType } from "react";
 import { ArenaIcon } from "./arena-icon";
 
@@ -39,7 +39,7 @@ export const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
   {
     href: "/arena/payments",
-    icon: Coins,
+    icon: Wallet,
     labelKey: "payments",
     requiresTeam: true,
   },

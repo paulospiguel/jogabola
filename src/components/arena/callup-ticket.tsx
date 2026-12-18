@@ -21,29 +21,33 @@ export function CallupTicket({ event, teamName }: CallupTicketProps) {
   const [failed, setFailed] = useState<string>();
   const cover = event.coverImageUrl;
   return (
-    <div className="rounded-xl shadow-sm">
-      <article className="flex min-h-32 items-stretch rounded-xl border border-arena-border/60 bg-arena-surface text-arena-text [mask-image:radial-gradient(circle_at_68%_top,transparent_6px,black_7px),radial-gradient(circle_at_68%_bottom,transparent_6px,black_7px)] [mask-composite:intersect]">
-        <div className="flex w-[68%] min-w-0 flex-col justify-center px-3 py-2 text-sm leading-tight wrap-anywhere">
+    <div className="rounded-2xl shadow-md">
+      <article className="flex min-h-36 items-stretch rounded-2xl border border-arena-border/40 bg-arena-surface text-arena-text [mask-image:radial-gradient(circle_at_68%_top,transparent_6px,black_7px),radial-gradient(circle_at_68%_bottom,transparent_6px,black_7px)] [mask-composite:intersect]">
+        <div className="flex w-[68%] min-w-0 flex-col justify-center px-4 py-3 text-[15px] leading-tight wrap-anywhere">
           {teamName && (
-            <p className="mb-1 flex items-center gap-1.5 text-xs font-medium">
-              <Shield size={15} aria-hidden className="shrink-0" />
+            <p className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-arena-text-sec">
+              <Shield
+                size={16}
+                aria-hidden
+                className="shrink-0 text-arena-text"
+              />
               {teamName}
             </p>
           )}
-          <h1 className="mb-1 text-lg font-bold leading-tight">
+          <h1 className="mb-1 text-[22px] font-extrabold leading-tight tracking-tight text-arena-text">
             {event.title}
           </h1>
-          <p className="first-letter:uppercase">
+          <p className="text-arena-text-sec first-letter:uppercase">
             {date.toLocaleDateString(locale, {
               weekday: "long",
               day: "numeric",
               month: "long",
             })}
           </p>
-          <strong className="my-0.5 text-2xl leading-tight tabular-nums">
+          <strong className="my-1 text-[34px] font-extrabold leading-none tracking-tight tabular-nums text-arena-text">
             {formatTime(date)}
           </strong>
-          <p>{event.location}</p>
+          <p className="text-arena-text-sec">{event.location}</p>
         </div>
         <div className="relative w-[32%] border-l border-dashed border-arena-border">
           {/* biome-ignore lint/performance/noImgElement: covers may use a user-provided storage URL */}

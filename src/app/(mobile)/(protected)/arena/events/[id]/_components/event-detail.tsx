@@ -268,7 +268,7 @@ export function EventDetail({
             >
               <ChevronLeft aria-hidden />
               <span>
-                <span className="block font-display text-2xl font-bold leading-tight">
+                <span className="jb-font-esports block text-[30px] font-bold leading-none tracking-tight text-arena-text">
                   {ticket("title")}
                 </span>
                 {!playing && (
@@ -317,7 +317,7 @@ export function EventDetail({
               <TabsTrigger
                 key={id}
                 value={id}
-                className="press min-h-11 rounded-none px-0 text-[13px] font-semibold text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:text-arena-text sm:text-base"
+                className="press min-h-11 rounded-none px-0 text-[14px] font-medium text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-[#14532d] data-[state=active]:font-bold data-[state=active]:text-[#14532d] dark:after:bg-arena-primary dark:data-[state=active]:text-arena-text sm:text-base"
               >
                 {label}
               </TabsTrigger>

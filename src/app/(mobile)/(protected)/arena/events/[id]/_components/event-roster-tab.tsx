@@ -99,7 +99,7 @@ export function EventRosterTab({
     >
       <fieldset
         aria-label={t("callup.roster")}
-        className="mb-3 flex flex-wrap gap-1"
+        className="mb-3 flex gap-0.5 rounded-xl bg-arena-surface-el p-1"
       >
         {filters.map(key => (
           <button
@@ -113,7 +113,7 @@ export function EventRosterTab({
               }
               setSelected(key);
             }}
-            className="press min-h-11 flex-auto rounded-lg border border-arena-border bg-arena-surface px-1 text-[13px] sm:px-2 sm:text-sm text-arena-text-sec aria-pressed:border-arena-primary aria-pressed:bg-arena-primary/10 aria-pressed:font-bold aria-pressed:text-arena-text"
+            className="press min-h-10 flex-1 rounded-lg px-1 text-[13px] font-medium text-arena-text-sec transition-colors sm:px-2 sm:text-sm aria-pressed:bg-[#f1f5bd] aria-pressed:font-bold aria-pressed:text-[#14532d] aria-pressed:shadow-xs dark:aria-pressed:bg-arena-primary/15 dark:aria-pressed:text-arena-text"
           >
             {t(`callup.${key}`, { count: groups[key].length })}
           </button>
@@ -166,7 +166,7 @@ export function EventRosterTab({
         <>
           <button
             type="button"
-            className="press mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#244d2b] font-semibold text-white dark:bg-arena-primary dark:text-arena-on-primary"
+            className="press mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#14532d] font-semibold text-white dark:bg-arena-primary dark:text-arena-on-primary"
             onClick={() => setReview(true)}
           >
             <Bell size={17} aria-hidden />

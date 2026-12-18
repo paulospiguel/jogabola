@@ -5034,6 +5034,14 @@
       "communication": "Gerir comunicação",
       "match": "Gerir jogo"
     },
+    "permissionChips": {
+      "events": "Eventos",
+      "attendance": "Presenças",
+      "roster": "Plantel",
+      "payments": "Cobranças",
+      "communication": "Comunicação",
+      "match": "Jogo"
+    },
     "actions": {
       "promote": "Promover a staff",
       "promoteDesc": "Dá um cargo e privilégios de gestão nesta equipa.",
@@ -5074,6 +5082,15 @@
     },
     "page": {
       "title": "Staff",
+      "subtitle": "Equipa técnica e permissões",
+      "fromSquad": "Do plantel",
+      "summaryLabel": "Resumo do staff",
+      "kpiMembers": "{count, plural, =1 {membro} other {membros}}",
+      "kpiRoles": "{count, plural, =1 {cargo} other {cargos}}",
+      "kpiPermissions": "{count, plural, =1 {permissão ativa} other {permissões ativas}}",
+      "ownerFullAccess": "Acesso total à equipa e cobranças",
+      "technicalStaff": "Equipa técnica",
+      "editHint": "Toca num membro para editar cargo, permissões ou remover do staff.",
       "subOwner": "Quem te ajuda a gerir a equipa e o que cada um pode fazer.",
       "subStaff": "Quem gere a equipa contigo. Só o dono altera cargos e privilégios.",
       "count": "{count, plural, =1 {# pessoa} other {# pessoas}}"

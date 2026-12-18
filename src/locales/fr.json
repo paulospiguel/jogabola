@@ -5034,6 +5034,14 @@
       "communication": "Gérer la communication",
       "match": "Gérer les matchs"
     },
+    "permissionChips": {
+      "events": "Événements",
+      "attendance": "Présences",
+      "roster": "Effectif",
+      "payments": "Paiements",
+      "communication": "Communication",
+      "match": "Match"
+    },
     "actions": {
       "promote": "Promouvoir au staff",
       "promoteDesc": "Attribue un rôle et des privilèges de gestion dans cette équipe.",
@@ -5074,6 +5082,15 @@
     },
     "page": {
       "title": "Staff",
+      "subtitle": "Staff technique et permissions",
+      "fromSquad": "De l'effectif",
+      "summaryLabel": "Résumé du staff",
+      "kpiMembers": "{count, plural, =1 {membre} other {membres}}",
+      "kpiRoles": "{count, plural, =1 {rôle} other {rôles}}",
+      "kpiPermissions": "{count, plural, =1 {permission active} other {permissions actives}}",
+      "ownerFullAccess": "Accès complet à l'équipe et aux paiements",
+      "technicalStaff": "Staff technique",
+      "editHint": "Appuie sur un membre pour modifier son rôle, ses permissions ou le retirer.",
       "subOwner": "Qui t'aide à gérer l'équipe et ce que chacun peut faire.",
       "subStaff": "Qui gère l'équipe avec toi. Seul le propriétaire modifie les rôles et privilèges.",
       "count": "{count, plural, =1 {# personne} other {# personnes}}"

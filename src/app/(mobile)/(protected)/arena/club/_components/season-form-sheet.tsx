@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { createSeason, updateSeason } from "@/actions/clubs.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
-import { Cta } from "@/components/arena/cta";
+import { ArenaFormActions, ArenaInput } from "@/components/arena/form-field";
 import { type SeasonDto, useInvalidateClub } from "../_hooks/use-club-calendar";
 import { useClubMessages } from "../_hooks/use-club-messages";
 import {
@@ -13,12 +13,7 @@ import {
   FIELD_FOR_DOMAIN_ERROR,
   unwrapClubResult,
 } from "../_utils/club-action-error";
-import {
-  CLUB_INPUT_CLASS,
-  ClubField,
-  ClubFormAlert,
-  fieldAria,
-} from "./club-ui";
+import { ClubField, ClubFormAlert } from "./club-ui";
 
 type SeasonField = "name" | "startsOn" | "endsOn";
 
@@ -138,15 +133,12 @@ export function SeasonFormSheet({
           error={errors.name}
           hint={t("nameHint")}
         >
-          <input
-            id={ids.name}
-            className={CLUB_INPUT_CLASS}
+          <ArenaInput
             value={name}
             maxLength={80}
             placeholder={t("namePlaceholder")}
             ref={nameRef}
             onChange={event => setName(event.target.value)}
-            {...fieldAria(ids.name, errors.name, t("nameHint"))}
           />
         </ClubField>
         <div className="grid grid-cols-2 gap-3">
@@ -156,13 +148,10 @@ export function SeasonFormSheet({
             optional
             error={errors.startsOn}
           >
-            <input
-              id={ids.startsOn}
+            <ArenaInput
               type="date"
-              className={CLUB_INPUT_CLASS}
               value={startsOn}
               onChange={event => setStartsOn(event.target.value)}
-              {...fieldAria(ids.startsOn, errors.startsOn)}
             />
           </ClubField>
           <ClubField
@@ -171,37 +160,23 @@ export function SeasonFormSheet({
             optional
             error={errors.endsOn}
           >
-            <input
-              id={ids.endsOn}
+            <ArenaInput
               type="date"
-              className={CLUB_INPUT_CLASS}
               value={endsOn}
               min={startsOn || undefined}
               onChange={event => setEndsOn(event.target.value)}
-              {...fieldAria(ids.endsOn, errors.endsOn)}
             />
           </ClubField>
         </div>
         <ClubFormAlert message={formError} />
-        <div className="flex gap-2 pt-1">
-          <Cta
-            variant="secondary"
-            size="md"
-            className="btn-press flex-1"
-            onClick={onClose}
-          >
-            {t("cancel")}
-          </Cta>
-          <Cta
-            type="submit"
-            size="md"
-            className="btn-press flex-1"
-            disabled={mutation.isPending}
-            aria-busy={mutation.isPending}
-          >
-            {mutation.isPending ? t("saving") : t("save")}
-          </Cta>
-        </div>
+        <ArenaFormActions
+          layout="sheet"
+          cancelLabel={t("cancel")}
+          submitLabel={t("save")}
+          submittingLabel={t("saving")}
+          isSubmitting={mutation.isPending}
+          onCancel={onClose}
+        />
       </form>
     </BottomSheet>
   );

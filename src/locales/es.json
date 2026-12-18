@@ -5034,6 +5034,14 @@
       "communication": "Gestionar comunicación",
       "match": "Gestionar partidos"
     },
+    "permissionChips": {
+      "events": "Eventos",
+      "attendance": "Asistencia",
+      "roster": "Plantilla",
+      "payments": "Cobros",
+      "communication": "Comunicación",
+      "match": "Partido"
+    },
     "actions": {
       "promote": "Ascender a staff",
       "promoteDesc": "Da un cargo y privilegios de gestión en este equipo.",
@@ -5074,6 +5082,15 @@
     },
     "page": {
       "title": "Staff",
+      "subtitle": "Cuerpo técnico y permisos",
+      "fromSquad": "De plantilla",
+      "summaryLabel": "Resumen del staff",
+      "kpiMembers": "{count, plural, =1 {miembro} other {miembros}}",
+      "kpiRoles": "{count, plural, =1 {cargo} other {cargos}}",
+      "kpiPermissions": "{count, plural, =1 {permiso activo} other {permisos activos}}",
+      "ownerFullAccess": "Acceso total al equipo y cobros",
+      "technicalStaff": "Cuerpo técnico",
+      "editHint": "Toca un miembro para editar cargo, permisos o quitar del staff.",
       "subOwner": "Quién te ayuda a gestionar el equipo y qué puede hacer cada uno.",
       "subStaff": "Quién gestiona el equipo contigo. Solo el dueño cambia cargos y privilegios.",
       "count": "{count, plural, =1 {# persona} other {# personas}}"

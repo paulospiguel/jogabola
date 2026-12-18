@@ -39,7 +39,7 @@ export function CallupRoster({
               type="button"
               aria-pressed={view === mode}
               onClick={() => setView(mode)}
-              className="press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-arena-text-sec transition-colors aria-pressed:bg-[#244d2b] aria-pressed:text-white dark:aria-pressed:bg-arena-primary dark:aria-pressed:text-arena-on-primary"
+              className="press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-arena-text-sec transition-colors aria-pressed:bg-[#14532d] aria-pressed:text-white dark:aria-pressed:bg-arena-primary dark:aria-pressed:text-arena-on-primary"
             >
               <Icon aria-hidden size={18} />
               {t(mode)}
@@ -56,7 +56,7 @@ export function CallupRoster({
         </p>
         <div className="h-2 overflow-hidden rounded-full bg-arena-border/55">
           <div
-            className="h-full rounded-full bg-[#244d2b] transition-[width] dark:bg-arena-primary"
+            className="h-full rounded-full bg-[#14532d] transition-[width] dark:bg-arena-primary"
             style={{ width: `${Math.min(100, (count / capacity) * 100)}%` }}
           />
         </div>
@@ -90,7 +90,7 @@ function RosterPitch({
   const columns = Math.min(slots, Math.ceil(Math.sqrt(slots * 1.6)));
   const rows = Math.ceil(slots / columns);
   return (
-    <div className="relative aspect-[1.7] sm:aspect-[1.58] overflow-hidden rounded-xl bg-[#477d43] bg-[repeating-linear-gradient(90deg,transparent_0_8.33%,#ffffff0d_8.33%_16.66%)]">
+    <div className="relative aspect-[1.7] sm:aspect-[1.58] overflow-hidden rounded-xl bg-[#5a9f58] bg-[repeating-linear-gradient(90deg,transparent_0_8.33%,#ffffff14_8.33%_16.66%)] shadow-inner">
       <svg
         aria-hidden="true"
         viewBox="0 0 320 200"
@@ -134,7 +134,7 @@ function RosterPitch({
                   <span
                     aria-hidden
                     key={slot}
-                    className="grid place-items-center rounded-full bg-[#244d2b] text-white ring-1 ring-white"
+                    className="grid place-items-center rounded-full bg-[#14532d] text-white ring-1 ring-white"
                     style={{ width: size, height: size }}
                   >
                     <UserRound size={16} />

@@ -68,12 +68,12 @@ export function AttendanceTicket({
   const t = useTranslations("ticket");
   const athlete = useTranslations("athleteEventPublic");
   const action = compact
-    ? "press w-full min-h-11 rounded-lg text-base font-semibold disabled:opacity-60"
+    ? "press w-full min-h-12 rounded-xl text-base font-semibold disabled:opacity-60"
     : largeAction;
   const secondary = compact
     ? cn(
         action,
-        "border border-[#244d2b] text-[#244d2b] dark:border-arena-primary dark:text-arena-primary",
+        "border border-arena-border bg-arena-surface text-[#14532d] dark:border-arena-primary dark:bg-transparent dark:text-arena-primary",
       )
     : largeSecondary;
   const detail = useTranslations("arenaEventDetail");
@@ -104,7 +104,9 @@ export function AttendanceTicket({
               ? "bg-red-100 text-red-950"
               : confirmed
                 ? "bg-green-100 text-green-950"
-                : "bg-amber-100 text-amber-950",
+                : waiting
+                  ? "bg-amber-100 text-amber-950"
+                  : "bg-[#f1f5bd] text-[#3f4a0c]",
           )}
         >
           {state}
@@ -224,7 +226,7 @@ export function AttendanceTicket({
                 className={cn(
                   action,
                   compact
-                    ? "bg-[#244d2b] text-white dark:bg-arena-primary dark:text-arena-on-primary"
+                    ? "bg-[#14532d] text-white dark:bg-arena-primary dark:text-arena-on-primary"
                     : "bg-[#006a30] text-white hover:bg-[#005525] dark:bg-[#c6ff00] dark:text-[#04114a] dark:hover:bg-lime-300",
                 )}
                 disabled={loading}
