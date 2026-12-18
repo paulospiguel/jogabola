@@ -8,7 +8,7 @@ import { getEventMessages } from "@/actions/event-chat.actions";
 import { getEvent } from "@/actions/match-sessions.actions";
 import { LockedTeamProvider } from "@/components/arena/locked-team-context";
 import { getCachedSession } from "@/lib/get-session";
-import { can, canViewTeam } from "@/lib/team-authz";
+import { accessCan, accessCanView, getTeamAccess } from "@/lib/team-authz";
 import { EventDetail } from "./_components/event-detail";
 
 interface Params {
@@ -42,16 +42,8 @@ export default async function ArenaEventDetailPage({ params }: Params) {
     redirect(`/event/${event.slug || event.id}`);
   }
 
-  const rosterResult = await getEventRoster(eventId);
-  const roster = rosterResult.success
-    ? rosterResult.data
-    : { main: [], reserves: [] };
-
-  const chatResult = await getEventMessages(eventId);
-  const canChat = chatResult.success;
-  const initialChatMessages = chatResult.success ? chatResult.data : [];
-
-  const canAccessTeam = await canViewTeam(user.id, event.teamId);
+  const access = await getTeamAccess(user.id, event.teamId);
+  const canAccessTeam = accessCanView(access);
   if (!canAccessTeam) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center text-arena-text-muted">
@@ -60,13 +52,11 @@ export default async function ArenaEventDetailPage({ params }: Params) {
     );
   }
 
-  // Owner or staff with events.manage can edit/manage the event
-  const [canEdit, canManageNotices, initialMyStatus] = await Promise.all([
-    can(user.id, event.teamId, "events.manage"),
-    can(user.id, event.teamId, "communication.manage"),
+  const [rosterResult, chatResult, initialMyStatus] = await Promise.all([
+    getEventRoster(eventId),
+    getEventMessages(eventId),
     getUserEventAttendanceStatus(eventId, user.id),
   ]);
-
   return (
     <div className="jb-page" style={{ paddingLeft: 0, paddingRight: 0 }}>
       <div className="jb-page-inner max-w-5xl">
@@ -74,11 +64,13 @@ export default async function ArenaEventDetailPage({ params }: Params) {
           <EventDetail
             event={event}
             userId={user.id}
-            canEdit={canEdit}
-            canManageNotices={canManageNotices}
-            mainRoster={roster.main}
-            canChat={canChat}
-            initialChatMessages={initialChatMessages}
+            canEdit={accessCan(access, "events.manage")}
+            canManageAttendance={accessCan(access, "attendance.manage")}
+            isAthlete={access.isAthlete}
+            canManageNotices={accessCan(access, "communication.manage")}
+            mainRoster={rosterResult.success ? rosterResult.data.main : []}
+            canChat={chatResult.success}
+            initialChatMessages={chatResult.success ? chatResult.data : []}
             initialMyStatus={initialMyStatus}
           />
         </LockedTeamProvider>

@@ -9,11 +9,3 @@ export function waitingBadge(status: string, enabled: boolean) {
     ? "pending"
     : "refused";
 }
-
-export function filterUnanswered<T extends { status: string }>(
-  participants: T[],
-): T[] {
-  return participants.filter(
-    participant => participant.status === ATTENDANCE_STATUS.PENDING,
-  );
-}

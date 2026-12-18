@@ -360,6 +360,7 @@
     "or": "or"
   },
   "arenaAthleteProfile": {
+    "view": { "label": "Player view", "card": "Card", "3d": "3D" },
     "title": "Athlete Profile",
     "loading": "Loading athlete profile...",
     "notFound": "Athlete not found",
@@ -564,6 +565,21 @@
     }
   },
   "arenaCreateEvent": {
+    "ticket": {
+      "create": "Create call-up",
+      "title": "Title",
+      "invite": "Invite",
+      "all": "Entire squad",
+      "choose": "Choose players",
+      "advanced": "Advanced options",
+      "review": "Review call-up",
+      "loading": "Loading squad…",
+      "retry": "Could not load squad. Try again",
+      "noResults": "No results",
+      "save": "Save selection",
+      "invalid": "Check the dates in advanced options.",
+      "noInvites": "Call-up created without invitations."
+    },
     "createEventTitle": "Create event",
     "actions": {
       "back": "Back",
@@ -862,6 +878,26 @@
     }
   },
   "arenaEventDetail": {
+    "callup": {
+      "field": "Pitch",
+      "list": "List",
+      "view": "Squad view",
+      "filled": "{count}/{capacity} confirmed",
+      "free": "{count, plural, one {# spot left} other {# spots left}}",
+      "confirmed": "{count} confirmed",
+      "unanswered": "{count} unanswered",
+      "absent": "{count, plural, one {# absence} other {# absences}}",
+      "reserves": "Reserves · {count}",
+      "other": "Other responses · {count}",
+      "review": "Review reminder",
+      "reminder": "We haven’t received your reply for {title} yet. Can you let us know if you’re coming?",
+      "copy": "Copy message",
+      "copied": "Message copied",
+      "copyError": "Couldn’t copy. Select the text to copy it.",
+      "nonPlaying": "Organiser · Not playing",
+      "roster": "Squad",
+      "location": "Location"
+    },
     "actions": {
       "cancel": "Cancel Attendance",
       "confirm": "Confirm Attendance",

@@ -43,7 +43,13 @@ export function useCreateEventForm({
   eventToEdit,
 }: UseCreateEventFormOptions) {
   const t = useTranslations("arenaCreateEvent");
-  const { players } = useSquad();
+  const {
+    players,
+    isLoading,
+    error: rosterError,
+    refetch,
+    activeTeamId,
+  } = useSquad();
   const { settings } = useTeamPaymentSettings(teamId);
   const { myTeams } = useTeams();
   const paymentTeamId = eventToEdit?.teamId ?? teamId;
@@ -51,8 +57,6 @@ export function useCreateEventForm({
   const canEditPaymentSettings = canManagePayments(
     myTeams.find(team => team.id === paymentTeamId) ?? null,
   );
-
-  const [step, setStep] = useState(0);
 
   function defaultDate() {
     const d = new Date();
@@ -160,7 +164,9 @@ export function useCreateEventForm({
   ) => setForm(f => ({ ...f, [k]: v }));
 
   const scheduleValid =
-    !form.startDate || form.location.trim().length === 0
+    !form.startDate ||
+    form.startDate.getTime() < new Date().setHours(0, 0, 0, 0) ||
+    form.location.trim().length === 0
       ? false
       : form.scheduleType === "range"
         ? !!form.endDate &&
@@ -175,11 +181,12 @@ export function useCreateEventForm({
           : true;
 
   const canAdvance =
-    step === 0
-      ? form.title.trim().length > 0 && !!form.type
-      : step === 1
-        ? scheduleValid
-        : true;
+    !!form.title.trim() &&
+    scheduleValid &&
+    !isLoading &&
+    !rosterError &&
+    !!teamId &&
+    activeTeamId === teamId;
 
   function handleFeeChange(e: React.ChangeEvent<HTMLInputElement>) {
     setInputFee(e.target.value);
@@ -207,76 +214,83 @@ export function useCreateEventForm({
   }
 
   async function handleSend() {
+    if (sending || !canAdvance) return;
     setSending(true);
     setError(null);
-    const paymentSettingsInput = canEditPaymentSettings
-      ? { mbwayEnabled: form.mbwayEnabled, mbwayPhone: form.mbwayPhone }
-      : {};
-    const result = eventToEdit
-      ? await updateEvent(eventToEdit.id, {
-          title: form.title || t("noTitle"),
-          coverImageUrl: form.coverImageUrl,
-          startDate: form.startDate || new Date(),
-          recurrence: form.recurrence,
-          location: form.location || "",
-          maxParticipants: form.maxPlayers,
-          priceCents: form.priceCents,
-          paymentRequired: form.paymentRequired,
-          paymentDeadlineHours: form.paymentDeadlineHours
-            ? Number.parseInt(form.paymentDeadlineHours, 10)
-            : null,
-          rosterOnly: form.rosterOnly,
-          transferRequiresProof: form.transferRequiresProof,
-          ...paymentSettingsInput,
-        })
-      : await createEvent({
-          title: form.title || t("noTitle"),
-          coverImageUrl: form.coverImageUrl,
-          type: form.type === "other" ? "challenge" : form.type,
-          location: form.location || "",
-          startDate: form.startDate || new Date(),
-          endDate:
-            form.scheduleType === "range"
-              ? (form.endDate ?? undefined)
-              : undefined,
-          maxParticipants: form.maxPlayers,
-          isPublic: true,
-          recurrence:
-            form.scheduleType === "recurring" ? form.recurrence : "once",
-          recurrenceFrequency:
-            form.scheduleType === "recurring" && form.recurrence !== "once"
-              ? form.recurrence
-              : undefined,
-          recurrenceEndDate:
-            form.scheduleType === "recurring"
-              ? (form.recurrenceEndDate ?? undefined)
-              : undefined,
-          teamId,
-          priceCents: form.priceCents,
-          paymentRequired: form.paymentRequired,
-          paymentDeadlineHours: form.paymentDeadlineHours
-            ? Number.parseInt(form.paymentDeadlineHours, 10)
-            : null,
-          rosterOnly: form.rosterOnly,
-          rosterPriorityHours: form.rosterPriorityHours,
-          ...paymentSettingsInput,
-          transferRequiresProof: form.transferRequiresProof,
-          invitedPlayers: rosterPlayers
-            .filter(player => selectedPlayerIds.includes(player.id))
-            .map(player => ({
-              id: player.id,
-              name: player.name,
-              email: player.email,
-              isVerified: player.isVerified,
-            })),
-        });
-    setSending(false);
-    if (result.success) {
-      setDone(true);
-      onCreated?.();
-    } else {
-      const code = result.error.code;
-      setError(t.has(`errors.${code}`) ? t(`errors.${code}`) : t("error"));
+    try {
+      const paymentSettingsInput = canEditPaymentSettings
+        ? { mbwayEnabled: form.mbwayEnabled, mbwayPhone: form.mbwayPhone }
+        : {};
+      const result = eventToEdit
+        ? await updateEvent(eventToEdit.id, {
+            title: form.title || t("noTitle"),
+            coverImageUrl: form.coverImageUrl,
+            startDate: form.startDate || new Date(),
+            recurrence: form.recurrence,
+            location: form.location || "",
+            maxParticipants: form.maxPlayers,
+            priceCents: form.priceCents,
+            paymentRequired: form.paymentRequired,
+            paymentDeadlineHours: form.paymentDeadlineHours
+              ? Number.parseInt(form.paymentDeadlineHours, 10)
+              : null,
+            rosterOnly: form.rosterOnly,
+            transferRequiresProof: form.transferRequiresProof,
+            ...paymentSettingsInput,
+          })
+        : await createEvent({
+            title: form.title || t("noTitle"),
+            coverImageUrl: form.coverImageUrl,
+            type: form.type === "other" ? "challenge" : form.type,
+            location: form.location || "",
+            startDate: form.startDate || new Date(),
+            endDate:
+              form.scheduleType === "range"
+                ? (form.endDate ?? undefined)
+                : undefined,
+            maxParticipants: form.maxPlayers,
+            isPublic: true,
+            recurrence:
+              form.scheduleType === "recurring" ? form.recurrence : "once",
+            recurrenceFrequency:
+              form.scheduleType === "recurring" && form.recurrence !== "once"
+                ? form.recurrence
+                : undefined,
+            recurrenceEndDate:
+              form.scheduleType === "recurring"
+                ? (form.recurrenceEndDate ?? undefined)
+                : undefined,
+            teamId,
+            priceCents: form.priceCents,
+            paymentRequired: form.paymentRequired,
+            paymentDeadlineHours: form.paymentDeadlineHours
+              ? Number.parseInt(form.paymentDeadlineHours, 10)
+              : null,
+            rosterOnly: form.rosterOnly,
+            rosterPriorityHours: form.rosterPriorityHours,
+            ...paymentSettingsInput,
+            transferRequiresProof: form.transferRequiresProof,
+            invitedPlayers: rosterPlayers
+              .filter(player => selectedPlayerIds.includes(player.id))
+              .map(player => ({
+                id: player.id,
+                name: player.name,
+                email: player.email,
+                isVerified: player.isVerified,
+              })),
+          });
+
+      if (result.success) {
+        setDone(true);
+        onCreated?.();
+      } else {
+        const code = result.error.code;
+        setError(t.has(`errors.${code}`) ? t(`errors.${code}`) : t("error"));
+      }
+    } catch {
+      setError(t("error"));
+    } finally {
+      setSending(false);
     }
   }
 
@@ -296,8 +310,10 @@ export function useCreateEventForm({
 
   return {
     t,
-    step,
-    setStep,
+    isLoading,
+    rosterError,
+    refetch,
+    scheduleValid,
     form,
     set,
     inputFee,
@@ -314,6 +330,7 @@ export function useCreateEventForm({
     handleFeeFocus,
     handleFeeBlur,
     handleSend,
+    setSelectedPlayerIds,
     togglePlayer,
     selectAllPlayers,
     clearAllPlayers,

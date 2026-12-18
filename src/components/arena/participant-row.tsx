@@ -9,6 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import {
@@ -39,20 +40,16 @@ import { athleteProfileHref } from "@/lib/athlete-slug";
 import { hasTeamHighlight } from "@/lib/attendance-sorting";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "@/types/payments";
-import { CompactPlayer } from "./compact-player";
+import { JbAvatar } from "./avatar";
 import { PaymentStatusBadge } from "./payment-status-badge";
 
 type RowPosition = "first" | "middle" | "last" | "only";
 
 interface ParticipantRowProps {
   participant: Participant;
-  index?: number;
   position: RowPosition;
   trailing?: ReactNode;
   showPayment?: boolean;
-  /** Free event: show a neutral "Grátis" chip instead of a payment status. */
-  isFreeEvent?: boolean;
-  dimmed?: boolean;
   currentUserId?: string;
   isManager?: boolean;
   eventId?: number;
@@ -89,12 +86,9 @@ export function participantRowPosition(
 
 export function ParticipantRow({
   participant,
-  index,
   position,
   trailing,
   showPayment = false,
-  isFreeEvent = false,
-  dimmed = false,
   currentUserId,
   isManager = false,
   eventId,
@@ -109,11 +103,11 @@ export function ParticipantRow({
 
   const paymentStatus = isPaymentStatus(participant.paymentStatus)
     ? participant.paymentStatus
-    : showPayment && !isFreeEvent
+    : showPayment
       ? PAYMENT_STATUS.PENDING
       : null;
-  const shouldShowPayment = showPayment && !isFreeEvent && paymentStatus;
-  const shouldShowFree = showPayment && isFreeEvent;
+  const shouldShowPayment = showPayment && paymentStatus;
+
   const profileHref = String(participant.id).startsWith("guest-")
     ? null
     : athleteProfileHref(participant);
@@ -185,7 +179,7 @@ export function ParticipantRow({
         <button
           type="button"
           aria-label={tCommon("actions")}
-          className="-mr-1.5 flex h-11 w-11 items-center justify-center rounded-full text-arena-text-muted transition-colors hover:bg-arena-surface-el focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-arena-primary/50 active:scale-95"
+          className="press -mr-1.5 flex shrink-0 h-11 w-11 items-center justify-center rounded-full text-arena-text-muted transition-colors hover:bg-arena-surface-el focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-arena-primary/50 active:scale-95"
         >
           <MoreVertical size={16} aria-hidden="true" />
         </button>
@@ -233,57 +227,53 @@ export function ParticipantRow({
     </DropdownMenu>
   ) : null;
 
-  const confirmed = participant.status === ATTENDANCE_STATUS.CONFIRMED;
-  const role = participant.role.toLowerCase();
-  const positionLabel =
-    participant.position ??
-    (tSquad.has(`roles.${role}`) ? tSquad(`roles.${role}`) : participant.role);
+  const identity = (
+    <>
+      <JbAvatar
+        id={participant.id}
+        name={participant.name}
+        image={participant.image}
+        size={30}
+        verified={participant.verified}
+      />
+      <span className="min-w-0 wrap-anywhere text-sm font-semibold">
+        {participant.name}
+      </span>
+    </>
+  );
+  const identityClass = "flex min-h-11 min-w-0 flex-1 items-center gap-2";
   return (
     <>
       <div
         className={cn(
-          "relative w-full min-w-0",
-          position !== "first" && position !== "only" && "mt-2",
+          "flex min-h-12 items-center gap-2 border-x border-b border-arena-border bg-arena-surface px-3 text-arena-text motion-safe:animate-in motion-safe:fade-in",
+          (position === "first" || position === "only") &&
+            "rounded-t-xl border-t",
+          (position === "last" || position === "only") && "rounded-b-xl",
+          hasTeamHighlight(participant) && "border-l-2 border-l-arena-warning",
           loading && "opacity-70",
         )}
       >
-        <CompactPlayer
-          href={profileHref}
-          name={participant.name}
-          image={participant.image}
-          number={participant.shirtNumber}
-          position={positionLabel}
-          verified={participant.verified}
-          confirmed={confirmed}
-          highlight={hasTeamHighlight(participant)}
-        >
-          {(index !== undefined ||
-            shouldShowPayment ||
-            shouldShowFree ||
-            managerActions ||
-            dimmed) && (
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/15 bg-arena-surface px-3 py-1 text-arena-text">
-              {index !== undefined && (
-                <span className="mr-auto text-sm font-bold text-arena-text-muted">
-                  {index + 1}
-                </span>
-              )}
-              {!confirmed && trailing}
-              {shouldShowPayment ? (
-                <PaymentStatusBadge
-                  status={paymentStatus}
-                  method={participant.paymentMethod ?? undefined}
-                  canViewRejected={participant.id === currentUserId}
-                />
-              ) : shouldShowFree ? (
-                <span className="rounded-full bg-arena-surface-el px-2.5 py-1 text-xs font-bold uppercase text-arena-text-muted">
-                  {t("interactive.free")}
-                </span>
-              ) : null}
-              {managerActions}
-            </div>
-          )}
-        </CompactPlayer>
+        {profileHref ? (
+          <Link
+            href={profileHref}
+            aria-label={`${tSquad("card.viewProfile")} ${participant.name}`}
+            className={cn(identityClass, "press hover:text-arena-primary")}
+          >
+            {identity}
+          </Link>
+        ) : (
+          <div className={identityClass}>{identity}</div>
+        )}
+        {shouldShowPayment && (
+          <PaymentStatusBadge
+            status={paymentStatus}
+            method={participant.paymentMethod ?? undefined}
+            canViewRejected={participant.id === currentUserId}
+          />
+        )}
+        {trailing}
+        {managerActions}
       </div>
 
       {/* Revoke Presence Dialog */}

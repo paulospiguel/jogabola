@@ -80,6 +80,7 @@ export function AthleteProfileView({
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [editingAvatar, setEditingAvatar] = useState(false);
+  const [playerView, setPlayerView] = useState<"card" | "3d">("card");
   const [localAvatarConfig, setLocalAvatarConfig] =
     useState<AvatarConfig | null>(athlete.avatarConfig ?? null);
   const staffTitle = athlete.staffTitle ?? null;
@@ -209,26 +210,57 @@ export function AthleteProfileView({
         )}
 
         <section className="rounded-[22px] border border-arena-border bg-arena-surface p-3 sm:p-6">
-          <div className="grid items-center gap-6 lg:grid-cols-[minmax(280px,340px)_minmax(240px,1fr)] xl:grid-cols-[minmax(290px,340px)_minmax(260px,0.95fr)_minmax(340px,1.05fr)] xl:gap-8">
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(280px,384px)_minmax(240px,1fr)] xl:gap-8">
             <div className="mx-auto w-full max-w-[24rem] min-w-0">
-              <PlayerCredential
-                key={athlete.id}
-                player={{
-                  name: athlete.name,
-                  team: team?.name,
-                  teamLogo: team?.logoUrl,
-                  image: athlete.image,
-                  avatarConfig: localAvatarConfig,
-                  number: athlete.shirtNumber,
-                  nationality: athlete.nationality,
-                  position: positionLabel,
-                  ...credentialScores(athlete.selfRating, skills),
-                  games: athlete.games,
-                  goals: athlete.goals,
-                  assists: athlete.assists,
-                  streak: athlete.streak,
-                }}
-              />
+              <fieldset
+                className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-arena-border bg-arena-surface-el p-1"
+                aria-label={tr("view.label")}
+              >
+                {(["card", "3d"] as const).map(view => (
+                  <button
+                    key={view}
+                    type="button"
+                    aria-pressed={playerView === view}
+                    onClick={() => setPlayerView(view)}
+                    className={`press min-h-11 rounded-lg px-3 text-sm font-bold transition-colors ${playerView === view ? "bg-arena-primary text-arena-bg" : "text-arena-text-sec hover:text-arena-text"}`}
+                  >
+                    {tr(`view.${view}`)}
+                  </button>
+                ))}
+              </fieldset>
+              {playerView === "card" ? (
+                <PlayerCredential
+                  key={athlete.id}
+                  player={{
+                    name: athlete.name,
+                    team: team?.name,
+                    teamLogo: team?.logoUrl,
+                    image: athlete.image,
+                    avatarConfig: localAvatarConfig,
+                    number: athlete.shirtNumber,
+                    nationality: athlete.nationality,
+                    position: positionLabel,
+                    ...credentialScores(athlete.selfRating, skills),
+                    games: athlete.games,
+                    goals: athlete.goals,
+                    assists: athlete.assists,
+                    streak: athlete.streak,
+                  }}
+                />
+              ) : (
+                <PlayerAvatar360
+                  seed={athlete.id.toString()}
+                  name={athlete.name}
+                  goalkeeper={isGoalkeeper}
+                  shirtNumber={athlete.shirtNumber ?? null}
+                  avatarConfig={localAvatarConfig}
+                  labels={viewerLabels}
+                  onCustomize={
+                    isSelf ? () => setEditingAvatar(true) : undefined
+                  }
+                  className="aspect-[4/5] w-full border-arena-border/70 bg-arena-bg/40"
+                />
+              )}
             </div>
 
             {/* Center: Identity, Status Pill, Trait Tags & Action Button */}
@@ -376,19 +408,6 @@ export function AthleteProfileView({
                   />
                 )}
               </div>
-            </div>
-
-            <div className="mx-auto w-full max-w-[24rem] lg:col-span-2 xl:col-span-1">
-              <PlayerAvatar360
-                seed={athlete.id.toString()}
-                name={athlete.name}
-                goalkeeper={isGoalkeeper}
-                shirtNumber={athlete.shirtNumber ?? null}
-                avatarConfig={localAvatarConfig}
-                labels={viewerLabels}
-                onCustomize={isSelf ? () => setEditingAvatar(true) : undefined}
-                className="aspect-[4/5] w-full border-arena-border/70 bg-arena-bg/40"
-              />
             </div>
           </div>
 

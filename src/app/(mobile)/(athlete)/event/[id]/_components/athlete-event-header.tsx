@@ -136,7 +136,7 @@ function StatusBadge({
   );
 }
 
-function EventShareButton({
+export function EventShareButton({
   eventTitle,
   onMedia = false,
   t,

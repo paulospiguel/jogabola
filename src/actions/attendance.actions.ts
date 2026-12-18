@@ -543,7 +543,8 @@ export async function cancelUserAttendance(eventId: number) {
         return { error: "EVENT_NOT_FOUND" as const };
       }
 
-      if (await isTeamArchived(event.teamId)) {
+      // Reuse the transaction connection even when the pool has a single slot.
+      if (await isTeamArchived(event.teamId, tx)) {
         return { error: "TEAM_ARCHIVED" as const };
       }
 

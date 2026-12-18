@@ -4,6 +4,7 @@ import { personalResponseLabel } from "./arena-personal-response";
 it.each([
   ["confirmed", "presenceConfirmed"],
   ["reserve", "personal.waiting"],
+  ["refused", "personal.absent"],
   ["unavailable", "personal.absent"],
   ["rejected", "personal.absent"],
   ["cancelled", "personal.absent"],

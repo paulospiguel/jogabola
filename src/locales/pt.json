@@ -360,6 +360,7 @@
     "or": "ou"
   },
   "arenaAthleteProfile": {
+    "view": { "label": "Vista do jogador", "card": "Cartão", "3d": "3D" },
     "title": "Perfil do Atleta",
     "loading": "A carregar perfil do atleta...",
     "notFound": "Atleta não encontrado",
@@ -564,6 +565,21 @@
     }
   },
   "arenaCreateEvent": {
+    "ticket": {
+      "create": "Criar convocatória",
+      "title": "Título",
+      "invite": "Convocar",
+      "all": "Todo o plantel",
+      "choose": "Escolher atletas",
+      "advanced": "Opções avançadas",
+      "review": "Rever convocatória",
+      "loading": "A carregar plantel…",
+      "retry": "Falha ao carregar o plantel. Tentar novamente",
+      "noResults": "Sem resultados",
+      "save": "Guardar seleção",
+      "invalid": "Verifica as datas nas opções avançadas.",
+      "noInvites": "Convocatória criada sem convites."
+    },
     "createEventTitle": "Criação de evento",
     "actions": {
       "back": "Voltar",
@@ -862,6 +878,26 @@
     }
   },
   "arenaEventDetail": {
+    "callup": {
+      "field": "Campo",
+      "list": "Lista",
+      "view": "Vista do plantel",
+      "filled": "{count}/{capacity} confirmados",
+      "free": "{count, plural, one {# vaga livre} other {# vagas livres}}",
+      "confirmed": "{count, plural, one {# confirmado} other {# confirmados}}",
+      "unanswered": "{count} sem resposta",
+      "absent": "{count, plural, one {# ausência} other {# ausências}}",
+      "reserves": "Reservas · {count}",
+      "other": "Outras respostas · {count}",
+      "review": "Rever lembrete",
+      "reminder": "Ainda não recebemos a tua resposta para {title}. Podes confirmar se vais?",
+      "copy": "Copiar mensagem",
+      "copied": "Mensagem copiada",
+      "copyError": "Não foi possível copiar. Seleciona o texto para o copiar.",
+      "nonPlaying": "Organizador · Não joga",
+      "roster": "Plantel",
+      "location": "Localização"
+    },
     "actions": {
       "cancel": "Cancelar Presença",
       "confirm": "Confirma presença",

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { filterUnanswered, waitingBadge } from "./event-roster-utils";
+import {
+  filterUnanswered,
+  groupResponses,
+} from "@/lib/arena-personal-response";
+import { waitingBadge } from "./event-roster-utils";
 
 describe("filterUnanswered", () => {
   it("includes only participants who have not responded", () => {
@@ -25,4 +29,20 @@ it.each([
   expect(waitingBadge("unavailable", enabled)).toBe("refused");
   expect(waitingBadge("pending", enabled)).toBe("pending");
   expect(waitingBadge("reserve", enabled)).toBe("reserve");
+});
+
+it("keeps ambiguous replies and absences out of reminders", () => {
+  const pending = { status: "pending" };
+  const absent = [
+    { status: "refused" },
+    { status: "unavailable" },
+    { status: "cancelled" },
+    { status: "rejected" },
+  ];
+  const other = [{ status: "maybe" }, { status: "available" }];
+  expect(groupResponses([pending, ...absent, ...other])).toEqual({
+    unanswered: [pending],
+    absent,
+    other,
+  });
 });

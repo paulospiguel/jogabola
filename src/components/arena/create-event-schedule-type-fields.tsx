@@ -33,13 +33,6 @@ interface ScheduleTypeFieldsProps {
   t: ReturnType<typeof useTranslations<"arenaCreateEvent">>;
 }
 
-/**
- * Owns every field that depends on the event's schedule type: the start
- * date/time picker (whose label changes for a recurring series' first
- * occurrence), the fixed/range/recurring toggle, and each type's own
- * conditional fields (range end date, or recurring frequency + series end
- * date).
- */
 export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
   function handleScheduleTypeChange(next: ScheduleType) {
     set("scheduleType", next);
@@ -51,23 +44,6 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
   return (
     <>
       <div>
-        <Label
-          className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
-          htmlFor="event-date-picker"
-        >
-          {form.scheduleType === "recurring"
-            ? t("labels.firstDate")
-            : `${t("labels.date")} & ${t("labels.time")}`}
-        </Label>
-        <EventDatePicker
-          id="event-date-picker"
-          value={form.startDate}
-          onChange={date => set("startDate", date)}
-          placeholder={t("placeholders.selectDateTime")}
-        />
-      </div>
-
-      <div>
         <Label className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5">
           {t("labels.scheduleType")}
         </Label>
@@ -76,9 +52,10 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
             <button
               key={option}
               type="button"
+              aria-pressed={form.scheduleType === option}
               onClick={() => handleScheduleTypeChange(option)}
               className={cn(
-                "press rounded-xl border px-2 py-2.5 text-center text-[11px] font-bold transition-all",
+                "press min-h-11 rounded-xl border px-2 py-2.5 text-center text-[11px] font-bold transition-all",
                 form.scheduleType === option
                   ? "border-arena-primary bg-arena-primary/10 text-arena-primary"
                   : "border-arena-border bg-arena-bg/30 text-arena-text-sec hover:bg-arena-surface-el",

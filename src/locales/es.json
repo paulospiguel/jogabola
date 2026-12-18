@@ -360,6 +360,7 @@
     "or": "o"
   },
   "arenaAthleteProfile": {
+    "view": { "label": "Vista del jugador", "card": "Tarjeta", "3d": "3D" },
     "title": "Perfil del Atleta",
     "loading": "Cargando perfil del atleta...",
     "notFound": "Atleta no encontrado",
@@ -564,6 +565,21 @@
     }
   },
   "arenaCreateEvent": {
+    "ticket": {
+      "create": "Crear convocatoria",
+      "title": "Título",
+      "invite": "Convocar",
+      "all": "Toda la plantilla",
+      "choose": "Elegir jugadores",
+      "advanced": "Opciones avanzadas",
+      "review": "Revisar convocatoria",
+      "loading": "Cargando plantilla…",
+      "retry": "Error al cargar la plantilla. Reintentar",
+      "noResults": "Sin resultados",
+      "save": "Guardar selección",
+      "invalid": "Comprueba las fechas en opciones avanzadas.",
+      "noInvites": "Convocatoria creada sin invitaciones."
+    },
     "createEventTitle": "Creación de evento",
     "actions": {
       "back": "Volver",
@@ -862,6 +878,26 @@
     }
   },
   "arenaEventDetail": {
+    "callup": {
+      "field": "Campo",
+      "list": "Lista",
+      "view": "Vista de la plantilla",
+      "filled": "{count}/{capacity} confirmados",
+      "free": "{count, plural, one {# plaza libre} other {# plazas libres}}",
+      "confirmed": "{count, plural, one {# confirmado} other {# confirmados}}",
+      "unanswered": "{count} sin respuesta",
+      "absent": "{count, plural, one {# ausencia} other {# ausencias}}",
+      "reserves": "Reservas · {count}",
+      "other": "Otras respuestas · {count}",
+      "review": "Revisar recordatorio",
+      "reminder": "Aún no hemos recibido tu respuesta para {title}. ¿Puedes confirmar si vas?",
+      "copy": "Copiar mensaje",
+      "copied": "Mensaje copiado",
+      "copyError": "No se pudo copiar. Selecciona el texto para copiarlo.",
+      "nonPlaying": "Organizador · No juega",
+      "roster": "Plantilla",
+      "location": "Ubicación"
+    },
     "actions": {
       "cancel": "Cancelar Asistencia",
       "confirm": "Confirmar Asistencia",

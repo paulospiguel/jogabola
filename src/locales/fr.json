@@ -360,6 +360,7 @@
     "or": "ou"
   },
   "arenaAthleteProfile": {
+    "view": { "label": "Vue du joueur", "card": "Carte", "3d": "3D" },
     "title": "Profil de l'Athlète",
     "loading": "Chargement du profil de l'athlète...",
     "notFound": "Athlète non trouvé",
@@ -564,6 +565,21 @@
     }
   },
   "arenaCreateEvent": {
+    "ticket": {
+      "create": "Créer une convocation",
+      "title": "Titre",
+      "invite": "Convoquer",
+      "all": "Tout l’effectif",
+      "choose": "Choisir les joueurs",
+      "advanced": "Options avancées",
+      "review": "Revoir la convocation",
+      "loading": "Chargement de l’effectif…",
+      "retry": "Échec du chargement. Réessayer",
+      "noResults": "Aucun résultat",
+      "save": "Enregistrer la sélection",
+      "invalid": "Vérifie les dates dans les options avancées.",
+      "noInvites": "Convocation créée sans invitation."
+    },
     "createEventTitle": "Création d'événement",
     "actions": {
       "back": "Retour",
@@ -862,6 +878,26 @@
     }
   },
   "arenaEventDetail": {
+    "callup": {
+      "field": "Terrain",
+      "list": "Liste",
+      "view": "Vue de l’effectif",
+      "filled": "{count}/{capacity} confirmés",
+      "free": "{count, plural, =1 {# place libre} other {# places libres}}",
+      "confirmed": "{count, plural, =1 {# confirmé} other {# confirmés}}",
+      "unanswered": "{count} sans réponse",
+      "absent": "{count, plural, =1 {# absence} other {# absences}}",
+      "reserves": "Réserves · {count}",
+      "other": "Autres réponses · {count}",
+      "review": "Vérifier le rappel",
+      "reminder": "Nous attendons encore ta réponse pour {title}. Peux-tu confirmer ta présence ?",
+      "copy": "Copier le message",
+      "copied": "Message copié",
+      "copyError": "Échec de la copie. Sélectionne le texte pour le copier.",
+      "nonPlaying": "Organisateur · Ne joue pas",
+      "roster": "Effectif",
+      "location": "Lieu"
+    },
     "actions": {
       "cancel": "Annuler la présence",
       "confirm": "Confirmer la présence",

@@ -53,6 +53,10 @@ A shareable public player profile (opt-in, 18+) is the athlete-side growth loop:
 
 ### Progressive plan model
 
+The operating entity is based in Portugal. Launch in Portugal, expand to other European markets, then Brazil. Charge JogaBola subscriptions by card. Prefer one subscription covering all teams owned by the account within its plan limits, including teams across clubs. Club membership or staff access alone does not extend coverage.
+
+For in-app payments to teams, offer the widest eligible set of methods for the recipient, market, currency and purpose. Keep manual cost sharing available independently of subscription billing. See [ADR 0011](../../docs/adr/0011-subscription-billing.md).
+
 Clubs and solo organizers start free and grow only when operational complexity justifies it:
 
 - **Grátis (`free`)** — Entry tier for solo managers and casual groups replacing WhatsApp chaos (up to 3 teams, 25 athletes per team, 10 monthly events).
