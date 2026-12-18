@@ -1,4 +1,75 @@
 {
+  "credentialActions": {
+    "shareCard": "Share card",
+    "title": "Club credential",
+    "front": "Front",
+    "back": "Back",
+    "flip": "Flip card",
+    "share": "Share",
+    "saved": "Card saved as PNG.",
+    "failed": "Could not export the card. Try again.",
+    "mid": "Midfielder",
+    "field": "Tactical pitch"
+  },
+  "clubCard": {
+    "overall": "Overall",
+    "evolution": "Progress",
+    "streak": "{count, plural, one {# game in a row} other {# games in a row}}",
+    "season": "Season {season}",
+    "games": "Games",
+    "goals": "Goals",
+    "assists": "Assists",
+    "assessment": "Self-assessment",
+    "finishing": "Shooting",
+    "empty": "Not rated yet",
+    "player": "Player card",
+    "stats": "Statistics"
+  },
+  "visualGuide": {
+    "title": "Visual system",
+    "type": "Typography",
+    "colors": "Colour palette",
+    "states": "States",
+    "buttons": "Buttons",
+    "fields": "Fields",
+    "icons": "Icons",
+    "space": "Spacing",
+    "cards": "Event card",
+    "yes": "Confirmed",
+    "pending": "Pending",
+    "due": "Payment due",
+    "cancel": "Cancelled",
+    "create": "Create event",
+    "edit": "Edit",
+    "save": "Save",
+    "search": "Find player",
+    "error": "Player not found",
+    "training": "Thursday training",
+    "friendly": "Friendly match",
+    "field": "Local pitch",
+    "call": "Call-up",
+    "back": "Back",
+    "team": "Team",
+    "squad": "Squad",
+    "events": "Events",
+    "payments": "Payments",
+    "profile": "Profile",
+    "demo": "Demo with fictional data",
+    "tickets": "Tickets",
+    "club": "Wolves FC"
+  },
+  "ticket": {
+    "title": "Call-up",
+    "pending": "Awaiting reply",
+    "confirmed": "Attendance confirmed",
+    "absent": "Absence confirmed",
+    "reserve": "Waiting list",
+    "askTraining": "Going to training?",
+    "askEvent": "Will you join?",
+    "confirm": "Confirm attendance",
+    "decline": "I can’t make it",
+    "change": "Change response"
+  },
   "teamPage": {
     "openMenu": "Open team menu",
     "chooseImage": "Add image",
@@ -289,6 +360,7 @@
     "or": "or"
   },
   "arenaAthleteProfile": {
+    "view": { "label": "Player view", "card": "Card", "3d": "3D" },
     "title": "Athlete Profile",
     "loading": "Loading athlete profile...",
     "notFound": "Athlete not found",
@@ -493,6 +565,21 @@
     }
   },
   "arenaCreateEvent": {
+    "ticket": {
+      "create": "Create call-up",
+      "title": "Title",
+      "invite": "Invite",
+      "all": "Entire squad",
+      "choose": "Choose players",
+      "advanced": "Advanced options",
+      "review": "Review call-up",
+      "loading": "Loading squad…",
+      "retry": "Could not load squad. Try again",
+      "noResults": "No results",
+      "save": "Save selection",
+      "invalid": "Check the dates in advanced options.",
+      "noInvites": "Call-up created without invitations."
+    },
     "createEventTitle": "Create event",
     "actions": {
       "back": "Back",
@@ -742,7 +829,7 @@
     },
     "defaultUser": "User",
     "hero": {
-      "nextMatch": "Next Match",
+      "nextMatch": "Next event",
       "nextEvent": "Next event",
       "prevEvent": "Previous event",
       "noEvents": "No upcoming events. Create one!",
@@ -752,7 +839,7 @@
     "kicker": "Your team",
     "noTeam": {
       "cta": "Create team",
-      "description": "Select a team in the sidebar or create a new one to get started.",
+      "description": "Select a team or create a new one to get started.",
       "title": "No team selected"
     },
     "sections": {
@@ -791,6 +878,26 @@
     }
   },
   "arenaEventDetail": {
+    "callup": {
+      "field": "Pitch",
+      "list": "List",
+      "view": "Squad view",
+      "filled": "{count}/{capacity} confirmed",
+      "free": "{count, plural, one {# spot left} other {# spots left}}",
+      "confirmed": "{count} confirmed",
+      "unanswered": "{count} unanswered",
+      "absent": "{count, plural, one {# absence} other {# absences}}",
+      "reserves": "Reserves · {count}",
+      "other": "Other responses · {count}",
+      "review": "Review reminder",
+      "reminder": "We haven’t received your reply for {title} yet. Can you let us know if you’re coming?",
+      "copy": "Copy message",
+      "copied": "Message copied",
+      "copyError": "Couldn’t copy. Select the text to copy it.",
+      "nonPlaying": "Organiser · Not playing",
+      "roster": "Squad",
+      "location": "Location"
+    },
     "actions": {
       "cancel": "Cancel Attendance",
       "confirm": "Confirm Attendance",
@@ -978,7 +1085,7 @@
     },
     "kicker": "Schedule",
     "hero": {
-      "nextMatch": "Next Match",
+      "nextMatch": "Next event",
       "view": "View",
       "nextEvent": "Next event",
       "prevEvent": "Previous event",
@@ -1276,7 +1383,8 @@
       "validating": "To validate",
       "pending": "Pending",
       "confirmed": "Paid",
-      "overdue": "Overdue"
+      "overdue": "Overdue",
+      "refused": "Declined"
     },
     "risk": {
       "low": "Low Risk",
@@ -1573,7 +1681,7 @@
     "stats": {
       "playerCount": "{count} Player{count, plural, =1 {} other {s}}",
       "avgOvr": "Avg OVR",
-      "avgOvrHint": "OVR = global average (0–99)",
+      "avgOvrHint": "Overall average out of 100",
       "confirmed": "Confirmed",
       "reserves": "Reserves",
       "total": "Squad"
@@ -1600,7 +1708,7 @@
     },
     "card": {
       "viewProfile": "View profile",
-      "ovrTooltip": "OVR (Overall) — player global average rating from 0 to 99",
+      "ovrTooltip": "OVR (Overall) — player global average rating from 1 to 10",
       "gamesShort": "GMS",
       "goalsShort": "GLS",
       "assistsShort": "AST",
@@ -2563,7 +2671,7 @@
           "outcomeLabel": "Outbound control",
           "outcomeValue": "100% human",
           "ctaLabel": "See plans with AI Secretary",
-          "ctaHref": "#planos"
+          "ctaHref": "#plans"
         },
         "timer": {
           "tag": "Pitch-side",
@@ -2984,7 +3092,8 @@
   },
   "notificationsPage": {
     "actions": {
-      "markAllRead": "Mark read"
+      "markAllRead": "Mark read",
+      "markRead": "Mark notification as read"
     },
     "allRead": "All notifications read",
     "empty": {
@@ -3409,12 +3518,10 @@
       "currentSession": "Current",
       "twoFactor": {
         "title": "Two-Factor Authentication",
-        "description": "Set up an additional PIN code for extra account protection."
+        "description": "Two-factor authentication is not yet available."
       },
-      "passkeyDeviceName": "iPhone — Face ID",
-      "sampleAddedDate": "12 Apr",
-      "sessionDeviceName": "iPhone (Safari)",
-      "sessionLocation": "Lisbon, Portugal · {ip}"
+      "passkeyRegistered": "Passkey registered",
+      "thisBrowser": "This browser"
     },
     "athleteToggle": "I'm an athlete in this team",
     "statsSection": {
@@ -6012,5 +6119,15 @@
     "startFreeCta": "Create a team for free",
     "goToArena": "Open my Arena",
     "championCta": "Talk about my club"
+  },
+  "weeklyAgenda": {
+    "week": "This week",
+    "today": "Today",
+    "confirmed": "Confirmed",
+    "manage": "Manage call-up",
+    "view": "View call-up",
+    "pending": "Pending",
+    "waiting": "{count} awaiting confirmation",
+    "payments": "{count, plural, one {# payment} other {# payments}}"
   }
 }

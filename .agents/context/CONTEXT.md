@@ -34,7 +34,7 @@ Os conceitos seguintes orientam o produto. Os detalhes técnicos de cada etapa f
 - **Equipa** (`Team`): grupo estável de jogadores (ex: "Amigos do Bairro"). Pode operar de forma independente e simplificada como equipa recreativa (sem Clube) ou como escalão/equipa associada a um Clube. Segue a política de encerramento em dois níveis: eliminação definitiva só sem histórico; com histórico competitivo, de convocatórias ou financeiro, é arquivada.
 - **Plantel** (`Roster`): Conjunto de Atletas associados a uma Equipa (`team_members`). Só atletas; a gestão vive em `teams.owner_id` e `team_staff`.
 - **Atleta**: Um utilizador ou convidado que faz parte do Plantel de uma Equipa.
-- **Perfil público** (`player_public_profiles`): Página partilhável do jogador em `/j/[handle]`. Fechada por omissão; só maiores de 18 anos a podem publicar. Ver [ADR 0008](docs/adr/0008-public-player-profile.md).
+- **Perfil público** (`player_public_profiles`): Página partilhável do jogador em `/players/[handle]`. Fechada por omissão; só maiores de 18 anos a podem publicar. Ver [ADR 0008](docs/adr/0008-public-player-profile.md).
 - **Seguir** (`player_follows`): Ligação unidirecional entre um utilizador e um Perfil público.
 - **Passagem** (`player_career_entries`): Experiência numa equipa declarada pelo próprio jogador, distinta do histórico verificado no JogaBola.
 - **Convocatória** (`MatchSession`): Um evento desportivo (Jogo, Treino) com data, local e limite de vagas.

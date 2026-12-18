@@ -2,18 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Calendar,
-  ChevronLeft,
-  Clock,
-  Compass,
-  List,
-  type LucideIcon,
-  MapPin,
-  MessageSquare,
-  Settings2,
-  Users,
-} from "lucide-react";
+import { ChevronLeft, MessageSquare, Settings2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -22,8 +11,11 @@ import {
   cancelUserAttendance,
   confirmUserAttendance,
   type EventRosterEntry,
+  upsertAttendance,
 } from "@/actions/attendance.actions";
 import type { ChatMessage } from "@/actions/event-chat.actions";
+import { AttendanceTicket } from "@/components/arena/attendance-ticket";
+import { CallupTicket } from "@/components/arena/callup-ticket";
 import { EditEventSheet } from "@/components/arena/edit-event-sheet";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
 import { EventNoticeWall } from "@/components/arena/event-notice-wall";
@@ -31,22 +23,23 @@ import { attachDialogFocusTrap } from "@/components/arena/focus-trap";
 import { ShareEventSheet } from "@/components/arena/share-event-sheet";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ATTENDANCE_STATUS } from "@/constants/attendance";
+import { ATTENDANCE_STATUS, isCancelledStatus } from "@/constants/attendance";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
 import { useTeams } from "@/hooks/use-teams";
-import { personalResponseLabel } from "@/lib/arena-personal-response";
-import { cn, formatTime } from "@/lib/utils";
-import { useArenaTheme } from "@/providers/arena-theme";
+
+import { cn } from "@/lib/utils";
 import type { EventStatus } from "@/types/events";
 import { EventActionBar } from "./event-action-bar";
 import { EventLocationTab } from "./event-location-tab";
 import { EventRosterTab } from "./event-roster-tab";
-import { EventSpotsProgress } from "./event-spots-progress";
+
 import { EventTeamsTab } from "./event-teams-tab";
 
 interface EventDetailProps {
   event: {
     id: number;
+    slug?: string | null;
+    coverImageUrl?: string | null;
     title: string;
     type: string;
     location: string;
@@ -66,6 +59,8 @@ interface EventDetailProps {
   };
   userId: string;
   canEdit?: boolean;
+  isAthlete: boolean;
+  canManageAttendance: boolean;
   canManageNotices?: boolean;
   mainRoster: EventRosterEntry[];
   canChat: boolean;
@@ -75,37 +70,21 @@ interface EventDetailProps {
 
 type Tab = "roster" | "teams" | "location" | "chat";
 
-function PersonalResponse({
-  teamId,
-  status,
-}: {
-  teamId: number;
-  status: string | null;
-}) {
-  const t = useTranslations("athleteEventPublic");
-  const { myTeams } = useTeams();
-  const team = myTeams?.find(item => item.id === teamId);
-  return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-arena-border pt-3 text-base">
-      {team && <span className="font-semibold wrap-anywhere">{team.name}</span>}
-      <output className="font-semibold text-arena-text">
-        {t(personalResponseLabel(status))}
-      </output>
-    </div>
-  );
-}
-
 export function EventDetail({
   event,
   userId,
   canEdit = false,
+  canManageAttendance,
+  isAthlete,
   canManageNotices = false,
   mainRoster,
   canChat,
   initialChatMessages,
   initialMyStatus,
 }: EventDetailProps) {
-  const { enabled } = useArenaTheme();
+  const { myTeams } = useTeams();
+  const team = myTeams?.find(item => item.id === event.teamId);
+  const ticket = useTranslations("ticket");
   const queryClient = useQueryClient();
   const submitting = useRef(false);
   const t = useTranslations("arenaEventDetail");
@@ -115,24 +94,7 @@ export function EventDetail({
   const locale = useLocale();
   const router = useRouter();
 
-  const eventDate =
-    typeof event.startDate === "string"
-      ? new Date(event.startDate)
-      : event.startDate;
-  const formattedDate = eventDate.toLocaleDateString(locale, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-  const formattedTime = formatTime(eventDate);
-
-  const eventTypeLabel = t(`types.${event.type}`, {
-    defaultValue: event.type === "training" ? t("training") : t("titleJogo"),
-  });
-  const eventRecurrenceLabel = t(`recurrence.${event.recurrence}`, {
-    defaultValue: event.recurrence,
-  });
-
+  const beforeChat = useRef<Tab>("roster");
   const [activeTab, setActiveTab] = useState<Tab>("roster");
   const [myStatus, setMyStatus] = useState<string | null>(
     initialMyStatus ?? null,
@@ -152,7 +114,7 @@ export function EventDetail({
     if (activeTab !== "chat" || !mounted || !chatDialogRef.current) return;
     return attachDialogFocusTrap({
       dialog: chatDialogRef.current,
-      onEscape: () => setActiveTab("roster"),
+      onEscape: () => setActiveTab(beforeChat.current),
     });
   }, [activeTab, mounted]);
 
@@ -175,14 +137,11 @@ export function EventDetail({
     locale,
   });
 
-  const parsedCapacity = event.maxParticipants
-    ? Number.parseInt(event.maxParticipants, 10)
-    : Number.NaN;
   const filledSpots = mainRoster.length;
-  const totalSpots = Number.isFinite(parsedCapacity)
-    ? parsedCapacity
-    : filledSpots;
-
+  const totalSpots =
+    Number(event.maxParticipants) > 0 ? Number(event.maxParticipants) : 14;
+  const playing = isAthlete || Boolean(initialMyStatus);
+  const cancelled = isCancelledStatus(event.status);
   const resolveAttendanceError = (error?: string) => {
     switch (error) {
       case "EVENT_NOT_FOUND":
@@ -219,6 +178,15 @@ export function EventDetail({
     }
   };
 
+  const refreshAttendance = () => {
+    void queryClient.invalidateQueries({ queryKey: ["event", event.id] });
+    void queryClient.invalidateQueries({ queryKey: ["events", event.teamId] });
+    void queryClient.invalidateQueries({
+      queryKey: ["dashboard", "events", event.teamId],
+    });
+    router.refresh();
+  };
+
   const handleConfirmAttendance = async () => {
     if (submitting.current) return;
     submitting.current = true;
@@ -228,10 +196,7 @@ export function EventDetail({
       const result = await confirmUserAttendance(event.id);
       if (result.success) {
         setMyStatus(result.status ?? ATTENDANCE_STATUS.CONFIRMED);
-        void queryClient.invalidateQueries({
-          queryKey: ["event", event.id, "attendance"],
-        });
-        router.refresh();
+        refreshAttendance();
       } else {
         setActionError(resolveAttendanceError(result.error));
       }
@@ -243,21 +208,31 @@ export function EventDetail({
     }
   };
 
-  const handleCancelAttendance = async () => {
+  const handleDeclineAttendance = async () => {
     if (submitting.current) return;
     submitting.current = true;
     setActionLoading(true);
     setActionError(null);
     try {
-      const result = await cancelUserAttendance(event.id);
+      const hasSpot =
+        myStatus === ATTENDANCE_STATUS.CONFIRMED ||
+        myStatus === ATTENDANCE_STATUS.RESERVE;
+      const result = hasSpot
+        ? await cancelUserAttendance(event.id)
+        : await upsertAttendance({
+            matchSessionId: event.id,
+            playerId: userId,
+            status: "unavailable",
+          });
       if (result.success) {
-        setMyStatus(null);
-        void queryClient.invalidateQueries({
-          queryKey: ["event", event.id, "attendance"],
-        });
-        router.refresh();
+        setMyStatus(hasSpot ? null : "unavailable");
+        refreshAttendance();
       } else {
-        setActionError(resolveCancelError(result.error));
+        setActionError(
+          resolveCancelError(
+            typeof result.error === "string" ? result.error : result.error.code,
+          ),
+        );
       }
     } catch {
       setActionError(tEvents("errorUpdating"));
@@ -267,160 +242,106 @@ export function EventDetail({
     }
   };
 
-  const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
-    { id: "roster", label: t("tabs.roster"), icon: List },
-    { id: "teams", label: t("tabs.teams"), icon: Users },
-    { id: "location", label: t("tabs.location"), icon: MapPin },
-    // { id: "chat", label: t("tabs.chat"), icon: MessageSquare },
-  ];
-
-  const TAB_NAME = {
-    roster: t("tabs.roster"),
-    teams: t("tabs.teams"),
-    location: t("tabs.location"),
-    chat: t("tabs.chat"),
-  } as const;
+  const tabs = [
+    ["roster", t("callup.roster")],
+    ["teams", t("tabs.teams")],
+    ["location", t("callup.location")],
+    ["chat", t("tabs.chat")],
+  ] as const;
 
   return (
     <motion.div
-      className={cn(
-        "jb-page relative flex min-h-screen flex-col pb-24 md:pb-8",
-      )}
+      className="px-4 pb-24 md:pb-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.22 }}
     >
-      <div className="jb-page-inner flex flex-1 flex-col gap-5">
-        {/* Header Spotlight Card */}
-        <div className="jb-tier-card jb-tier-primary p-4 sm:p-6 relative">
-          <div
-            className={cn(
-              "flex items-start justify-between gap-3",
-              enabled && "flex-wrap",
-            )}
-          >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
-                <Compass className="size-5.5" strokeWidth={1.9} />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="jb-kicker text-arena-info">
-                    {eventTypeLabel}
+      <div className="mx-auto grid max-w-xl gap-3 lg:max-w-5xl lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0">
+          <div className="mb-3 flex items-center justify-between gap-1">
+            <button
+              type="button"
+              className="press flex min-h-11 items-center gap-2 text-left text-arena-text"
+              onClick={() => router.push("/arena/events")}
+            >
+              <ChevronLeft aria-hidden />
+              <span>
+                <span className="block font-display text-2xl font-bold leading-tight">
+                  {ticket("title")}
+                </span>
+                {!playing && (
+                  <span className="block text-xs text-arena-text-sec">
+                    {t("callup.nonPlaying")}
                   </span>
-                  <span className="rounded border border-arena-info/30 bg-arena-info/15 px-1.5 py-0.5 text-[10px] arena-pilot:text-sm font-black uppercase leading-none text-arena-info">
-                    {eventRecurrenceLabel}
-                  </span>
-                </div>
-                <h1
-                  className={cn(
-                    "jb-title mt-1",
-                    enabled ? "wrap-anywhere" : "truncate",
-                  )}
-                >
-                  {event.title}
-                </h1>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 gap-2">
-              <Button
-                type="button"
-                aria-label={t("tabs.chat")}
-                onClick={() => setActiveTab("chat")}
-                className="press flex size-10 items-center justify-center rounded-xl border border-arena-border bg-arena-surface-el text-arena-text-sec transition-all hover:border-arena-primary/40 hover:bg-arena-surface-el hover:text-arena-primary"
-              >
-                <MessageSquare aria-hidden="true" size={16} />
-              </Button>
-
+                )}
+              </span>
+            </button>
+            <div className="flex items-center gap-1">
+              <EventActionBar onShare={() => setShareOpen(true)} />
               {canEdit && (
                 <Button
                   type="button"
                   aria-label={tEvents("editInfo")}
                   onClick={() => setIsEditing(true)}
-                  className="press flex size-10 items-center justify-center rounded-xl border border-arena-border bg-arena-surface-el text-arena-text-sec transition-all hover:border-arena-primary/40 hover:bg-arena-surface-el hover:text-arena-primary"
+                  className="press size-11 rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el"
                 >
-                  <Settings2 aria-hidden="true" size={16} />
+                  <Settings2 aria-hidden size={16} />
                 </Button>
               )}
             </div>
           </div>
-
-          <div
-            className={cn(
-              "mt-4 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-arena-text-sec",
-              enabled ? "text-base tabular-nums wrap-anywhere" : "text-xs",
-            )}
-          >
-            <div className="flex items-center gap-1.5">
-              <Calendar size={13} className="text-arena-primary/80" />
-              <span>{formattedDate}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Clock size={13} className="text-arena-primary/80" />
-              <span>{formattedTime}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <MapPin size={13} className="text-arena-primary/80" />
-              <span>{event.location}</span>
-            </div>
-          </div>
-
-          {enabled && (
-            <PersonalResponse teamId={event.teamId} status={myStatus} />
+          <CallupTicket event={event} teamName={team?.name} />
+          {cancelled && (
+            <output className="mt-2 text-center font-bold text-arena-danger">
+              {t("actions.cancelled")}
+            </output>
           )}
-
-          {/* Spots progress bar */}
-          <div className="mt-4 rounded-[14px] border border-arena-border/80 bg-arena-bg/60 p-3.5 relative">
-            <EventSpotsProgress
-              filledSpots={filledSpots}
-              totalSpots={totalSpots}
-              label={t("spots")}
-            />
-          </div>
         </div>
 
         <Tabs
           value={activeTab}
-          onValueChange={val => setActiveTab(val as Tab)}
-          className="jb-esports-panel flex flex-col flex-1 min-h-0"
+          activationMode="manual"
+          onValueChange={val => {
+            if (val === "chat") beforeChat.current = activeTab;
+            setActiveTab(val as Tab);
+          }}
+          className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
-          {/* Tab selector */}
           <TabsList
             variant="line"
-            className="flex h-auto w-full shrink-0 justify-center border-b border-dashed border-arena-border/80 bg-transparent px-4 py-0 rounded-none"
+            className="w-full h-auto! gap-1 border-b border-arena-border p-0"
           >
-            {TABS.map(tab => {
-              const Icon = tab.icon;
-              return (
-                <TabsTrigger
-                  key={tab.id}
-                  value={tab.id}
-                  className="jb-font-esports group relative flex flex-1 items-center justify-center gap-1.5 rounded-none border-none py-3.5 text-xs font-extrabold uppercase tracking-wider text-arena-text-muted transition-all hover:text-arena-text-sec data-[state=active]:bg-transparent data-[state=active]:!text-arena-primary dark:data-[state=active]:bg-transparent after:bottom-0 after:h-[2.5px] after:bg-arena-primary after:shadow-[0_-2px_10px_rgba(124,255,79,0.45)]"
-                >
-                  <Icon
-                    size={14}
-                    className="text-arena-text-muted transition-colors group-data-[state=active]:!text-arena-primary"
-                  />
-                  {TAB_NAME[tab.id]}
-                </TabsTrigger>
-              );
-            })}
+            {tabs.map(([id, label]) => (
+              <TabsTrigger
+                key={id}
+                value={id}
+                className="press min-h-11 rounded-none px-0 text-[13px] font-semibold text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:text-arena-text sm:text-base"
+              >
+                {label}
+              </TabsTrigger>
+            ))}
           </TabsList>
-
-          {/* Tab content */}
           <TabsContent
             value="roster"
-            className="flex-1 overflow-y-auto p-4 pb-24 outline-none focus-visible:outline-none focus-visible:ring-0 sm:p-6 md:pb-6"
+            forceMount
+            className="pt-1 data-[state=inactive]:hidden"
           >
-            <EventNoticeWall eventId={event.id} isManager={canManageNotices} />
             <EventRosterTab
               eventId={event.id}
               userId={userId}
-              isManager={canEdit}
+              isManager={canManageAttendance}
+              canRemind={canManageNotices && !cancelled}
+              eventTitle={event.title}
+              eventSlug={event.slug}
+              capacity={totalSpots}
               priceCents={event.priceCents ?? 0}
-              t={t}
             />
+            <div className="mt-5">
+              <EventNoticeWall
+                eventId={event.id}
+                isManager={canManageNotices}
+              />
+            </div>
           </TabsContent>
 
           <TabsContent
@@ -448,20 +369,31 @@ export function EventDetail({
             />
           </TabsContent>
         </Tabs>
+        {playing && !cancelled && activeTab === "roster" && (
+          <div
+            className={cn(
+              "border-t border-arena-border bg-arena-bg py-3 lg:static lg:col-start-1 lg:row-start-2",
+              !canManageAttendance &&
+                !canManageNotices &&
+                "sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 md:bottom-0",
+            )}
+          >
+            {actionError && (
+              <p role="alert" className="mb-2 text-arena-danger">
+                {actionError}
+              </p>
+            )}
+            <AttendanceTicket
+              compact
+              status={myStatus}
+              full={filledSpots >= totalSpots}
+              loading={actionLoading}
+              onConfirm={handleConfirmAttendance}
+              onDecline={handleDeclineAttendance}
+            />
+          </div>
+        )}
       </div>
-
-      {activeTab !== "chat" && (
-        <EventActionBar
-          myStatus={myStatus}
-          actionLoading={actionLoading}
-          actionError={actionError}
-          onDismissError={() => setActionError(null)}
-          onConfirm={handleConfirmAttendance}
-          onCancel={handleCancelAttendance}
-          onShare={() => setShareOpen(true)}
-          t={t}
-        />
-      )}
 
       {shareOpen && (
         <ShareEventSheet
@@ -502,7 +434,7 @@ export function EventDetail({
                     type="button"
                     variant="ghost"
                     aria-label={tCommon("back")}
-                    onClick={() => setActiveTab("roster")}
+                    onClick={() => setActiveTab(beforeChat.current)}
                     className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-0 text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
                   >
                     <ChevronLeft aria-hidden="true" size={24} />

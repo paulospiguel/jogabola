@@ -3,13 +3,13 @@ import { buildTournamentMetadata } from "@/components/tournament/tournament-resu
 import { TournamentResultView } from "@/components/tournament/tournament-result-view";
 import { decodeTournamentResult } from "@/components/tournament/tournament-share";
 
-interface TournamentResultadoPageProps {
+interface TournamentResultPageProps {
   searchParams: Promise<{ d?: string }>;
 }
 
 export async function generateMetadata({
   searchParams,
-}: TournamentResultadoPageProps): Promise<Metadata> {
+}: TournamentResultPageProps): Promise<Metadata> {
   const { d } = await searchParams;
   const result = d ? decodeTournamentResult(d) : null;
   const metadata = buildTournamentMetadata(result);
@@ -35,9 +35,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function TournamentResultadoPage({
+export default async function TournamentResultPage({
   searchParams,
-}: TournamentResultadoPageProps) {
+}: TournamentResultPageProps) {
   const { d } = await searchParams;
 
   return <TournamentResultView data={d ?? null} />;

@@ -21,16 +21,17 @@ export function EventSpotsProgress({
     <Field className={cn("w-full", className)}>
       <FieldLabel
         htmlFor="event-spots-progress"
-        className="flex justify-between w-full"
+        className="flex justify-between w-full text-arena-text"
       >
-        <div className="flex justify-between w-full">
+        <div className="flex justify-between w-full text-arena-text">
           <span>{label}</span>
-          <span className="text-muted-foreground">
+          <span className="text-arena-text-sec">
             {filledSpots}/<b className="text-arena-primary">{totalSpots}</b>
           </span>
         </div>
       </FieldLabel>
       <Progress
+        aria-label={label}
         value={percentage}
         id="event-spots-progress"
         className="h-1.5 bg-arena-border [&_[data-slot=progress-indicator]]:bg-arena-primary [&_[data-slot=progress-indicator]]:shadow-[0_0_12px_rgba(124,255,79,0.3)] arena-light:shadow-none"

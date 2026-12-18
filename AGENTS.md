@@ -21,6 +21,10 @@ O contexto canónico não depende do prompt da tarefa. O pedido do utilizador de
 ## Stack
 Next.js 16 (App Router, `next dev --turbo`) · React 19 · TypeScript · pnpm · Drizzle ORM + Postgres · better-auth (+ passkey) · Ably (chat em tempo real) · next-intl · Tailwind CSS 4 · Statsig (analytics).
 
+## Rotas
+
+Usar inglês para os segmentos fixos das rotas e âncoras de navegação, em minúsculas e com hífen entre palavras (por exemplo, `/design-system/player-card`). Preservar identificadores e nomes escolhidos pelos utilizadores. Ao mudar uma rota publicada, atualizar ligações, metadados e revalidações, manter um redirecionamento permanente em `next.config.ts` e testar parâmetros e links partilhados.
+
 ## Internacionalização (i18n) — MANDATÓRIO
 - **Zero Hardcoded Text**: nunca adicionar texto diretamente nos componentes. Usar sempre `useTranslations` ou `getTranslations`.
 - **Sincronização de Locales**: sempre que uma chave for adicionada, incluir em **todos** os ficheiros de tradução: `pt.json`, `en.json`, `es.json`, `fr.json`.
@@ -40,7 +44,7 @@ Next.js 16 (App Router, `next dev --turbo`) · React 19 · TypeScript · pnpm ·
 | `.agents/context/CONTEXT.md` | Glossário de domínio (Convocatória, MatchSession, Racha/Payment...) e convenções de código |
 | `.agents/context/DESIGN.md` | Design system — tokens, tipografia, componentes, microinterações |
 | `.agents/agents/` | Definições canónicas dos agentes especializados |
-| `.agents/skills/` | Skills do projecto (`builder-business`, `dev-coder`) |
+| `.agents/skills/` | Skills do projecto (`builder-business`, `dev-coder`, `create-tela-mockup`) |
 | `.agents/rules/` | Regras de activação e encaminhamento para as fontes canónicas |
 | `docs/agents/harness-context.md` | Como os clientes de IA consomem o contexto partilhado |
 | `docs/adr/` | Decisões de arquitetura registadas |
@@ -54,10 +58,14 @@ O fluxo canónico deste repositório é o **Superpowers** (brainstorming → wri
 
 A estrutura de agentes e skills é agnóstica e centralizada em `.agents/`:
 - `.agents/agents/` — definições canónicas dos agentes especializados (`club-agent-runtime`, `club-domain`, `qa-integration-database`, `qa-journeys-ui`).
-- `.agents/skills/` — skills do projecto (`builder-business`, `dev-coder`). A skill `dev-coder` (`.agents/skills/dev-coder/`) é o standard de implementação por omissão: arquitetura, regras de TypeScript/React, Server Actions, e tokens visuais Arena.
+- `.agents/skills/` — skills do projecto (`builder-business`, `dev-coder`, `create-tela-mockup`). A skill `dev-coder` (`.agents/skills/dev-coder/`) é o standard de implementação por omissão: arquitetura, regras de TypeScript/React, Server Actions, e tokens visuais Arena.
 - `.agents/rules/` — adaptadores de activação para as fontes canónicas.
 
 ## Agent skills
+
+### Aprovação visual
+
+Quando o utilizador pedir aprovação visual antes da implementação ou quiser escolher entre mockups, usa [`$create-tela-mockup`](.agents/skills/create-tela-mockup/SKILL.md). Aguarda a aprovação explícita do mockup final antes de iniciar ou delegar código.
 
 ### Issue tracker
 

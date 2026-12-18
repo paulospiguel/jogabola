@@ -132,20 +132,20 @@ export function ArenaStatTile({
   return (
     <div
       className={cn(
-        "relative flex min-h-[112px] min-w-0 flex-col justify-between overflow-hidden rounded-[16px] border p-3.5 transition-all duration-150 sm:min-h-[124px] sm:p-4",
+        "relative flex min-h-20 min-w-0 flex-col justify-center overflow-hidden rounded-[16px] border p-3 sm:justify-between transition-all duration-150 sm:min-h-[124px] sm:p-4",
         highlighted
-          ? "border-arena-primary bg-arena-primary text-arena-on-primary shadow-sm"
+          ? "border-arena-primary bg-arena-primary text-arena-on-primary shadow-sm arena-light:border-arena-primary/40 arena-light:bg-arena-primary/10 arena-light:text-arena-text"
           : "border-arena-border bg-arena-surface/95 arena-light:bg-arena-bg hover:border-arena-primary/35 hover:bg-arena-surface-el/80",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 max-sm:absolute max-sm:right-2 max-sm:top-2">
         {jbIcon || Icon ? (
           <span
             className={cn(
               "inline-flex size-7 shrink-0 items-center justify-center rounded-lg",
               highlighted
-                ? "bg-arena-bg/12 text-arena-on-primary"
+                ? "bg-arena-bg/12 text-arena-on-primary arena-light:bg-arena-primary/15 arena-light:text-arena-primary"
                 : tone === "neutral"
                   ? "text-arena-primary"
                   : TONE_VALUE_STYLES[tone],
@@ -158,19 +158,23 @@ export function ArenaStatTile({
         )}
       </div>
 
-      <div className="mt-3 min-w-0">
+      <div className="min-w-0 sm:mt-3">
         <div
           className={cn(
-            "jb-stat-value truncate text-[26px] sm:text-[30px]",
-            highlighted ? "text-arena-on-primary" : TONE_VALUE_STYLES[tone],
+            "jb-stat-value truncate text-[26px] max-sm:pr-7 sm:text-[30px]",
+            highlighted
+              ? "text-arena-on-primary arena-light:text-arena-text"
+              : TONE_VALUE_STYLES[tone],
           )}
         >
           {value}
         </div>
         <div
           className={cn(
-            "mt-1 truncate text-[12px] font-semibold italic",
-            highlighted ? "text-arena-on-primary" : "text-arena-text-muted",
+            "mt-1 text-sm font-semibold [overflow-wrap:anywhere]",
+            highlighted
+              ? "text-arena-on-primary arena-light:text-arena-text-sec"
+              : "text-arena-text-muted",
           )}
         >
           {label}
@@ -180,7 +184,9 @@ export function ArenaStatTile({
             title={sublabel}
             className={cn(
               "mt-0.5 whitespace-normal text-xs leading-tight font-semibold tracking-wide uppercase",
-              highlighted ? "text-arena-on-primary" : "text-arena-text-muted",
+              highlighted
+                ? "text-arena-on-primary arena-light:text-arena-text-sec"
+                : "text-arena-text-muted",
             )}
           >
             {sublabel}

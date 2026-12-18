@@ -20,6 +20,12 @@ Apenas planos revistos, accionáveis e prontos para execução permanecem neste 
 | Active | 2026-12-14 | Arena — usabilidade, legibilidade e temas claro e escuro | Medição inicial antes do piloto | [Plano](2026-12-14-arena-usabilidade-e-temas.md) |
 | Active | 2026-12-14 | Homepage e primeira convocatória — implementação local validada, falta a medição | Lançamento autorizado | [Plano](2026-12-14-homepage.md) |
 
+## Continuidade
+
+| Estado | Data | Título | Dependências | Caminho actual |
+| --- | --- | --- | --- | --- |
+| Contexto de retoma | 2026-12-18 | Decisões UI/UX, mockups aprovados, estado e próximos passos | Branch `feat/english-routes-player-credential` | [Guia de continuidade](2026-12-18-ui-ux-continuidade.md) |
+
 ## Completed
 
 | Estado | Data | Título | Dependências | Caminho actual |

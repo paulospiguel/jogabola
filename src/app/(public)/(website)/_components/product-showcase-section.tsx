@@ -29,7 +29,7 @@ export function ProductShowcaseSection() {
 
   return (
     <SectionShell
-      id="produto"
+      id="product"
       label={t("kicker")}
       className="border-t-0 bg-[#f5f8f5] px-5 py-10 text-[#102e22] sm:px-8 md:px-10 lg:px-16 lg:py-24 [&>div]:max-w-[1200px]"
     >

@@ -1,20 +1,12 @@
 "use client";
 
 import { format } from "date-fns";
-import { pt } from "date-fns/locale";
-import {
-  AlertCircle,
-  Calendar,
-  Clock,
-  Compass,
-  MapPin,
-  Repeat,
-  Shield,
-} from "lucide-react";
-import type { useTranslations } from "next-intl";
+import { enGB, es, fr, pt } from "date-fns/locale";
+import { Calendar, Clock, Compass, MapPin, Repeat, Shield } from "lucide-react";
+import { useLocale, type useTranslations } from "next-intl";
 import { generateRecurringOccurrences } from "@/lib/event-recurrence";
 import { cn } from "@/lib/utils";
-import { getAvatarColor } from "./create-event-avatar-color";
+
 import type { CreateEventFormState } from "./create-event-form-types";
 
 interface CreateEventStepConfirmProps {
@@ -39,10 +31,11 @@ interface CreateEventStepConfirmProps {
 function getScheduleSummary(
   form: CreateEventStepConfirmProps["form"],
   t: CreateEventStepConfirmProps["t"],
+  locale: typeof pt,
 ) {
   if (form.scheduleType === "range" && form.startDate && form.endDate) {
-    const start = format(form.startDate, "d MMM", { locale: pt });
-    const end = format(form.endDate, "d MMM, HH'h'mm", { locale: pt });
+    const start = format(form.startDate, "d MMM", { locale });
+    const end = format(form.endDate, "d MMM, HH'h'mm", { locale });
     return t("confirm.rangeSummary", { start, end });
   }
 
@@ -51,7 +44,7 @@ function getScheduleSummary(
     if (!form.recurrenceEndDate) {
       return t("confirm.recurringIndeterminateSummary", { frequency });
     }
-    const end = format(form.recurrenceEndDate, "d MMM", { locale: pt });
+    const end = format(form.recurrenceEndDate, "d MMM", { locale });
     const result = generateRecurringOccurrences({
       start: form.startDate,
       frequency: form.recurrence === "monthly" ? "monthly" : "weekly",
@@ -71,7 +64,9 @@ export function CreateEventStepConfirm({
   error,
   t,
 }: CreateEventStepConfirmProps) {
-  const scheduleSummary = getScheduleSummary(form, t);
+  const locale =
+    new Map(Object.entries({ pt, es, fr, en: enGB })).get(useLocale()) ?? pt;
+  const scheduleSummary = getScheduleSummary(form, t, locale);
 
   return (
     <div className="flex flex-col gap-4">
@@ -127,7 +122,7 @@ export function CreateEventStepConfirm({
               <Calendar size={12} className="text-arena-text-muted" />
               <span>
                 {form.startDate
-                  ? format(form.startDate, "EEE, d MMM", { locale: pt })
+                  ? format(form.startDate, "EEE, d MMM", { locale })
                       .replace(/^\w/, c => c.toUpperCase())
                       .replace(".", "")
                   : t("confirm.noDate")}
@@ -163,56 +158,32 @@ export function CreateEventStepConfirm({
           {t("final.confirm.rosterTitle")}
         </span>
 
-        <div className="flex -space-x-1.5 overflow-hidden py-1">
-          {rosterPlayers
-            .filter(p => selectedPlayerIds.includes(p.id))
-            .slice(0, 10)
-            .map(player => {
-              const initials = player.name
-                .split(" ")
-                .map(n => n[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase();
-              return (
-                <div
-                  key={player.id}
-                  className={cn(
-                    "size-7 rounded-full flex items-center justify-center text-[10px] font-black border-2 border-arena-bg",
-                    getAvatarColor(initials),
-                  )}
-                >
-                  {initials}
-                </div>
-              );
-            })}
-          {selectedPlayerIds.length > 10 && (
-            <div className="size-7 rounded-full bg-arena-surface border-2 border-arena-bg flex items-center justify-center text-[10px] font-black text-arena-text-sec">
-              +{selectedPlayerIds.length - 10}
-            </div>
-          )}
-          {selectedPlayerIds.length === 0 && (
-            <span className="text-xs text-arena-text-muted font-medium px-1">
-              {t("confirm.noPlayers")}
-            </span>
-          )}
-        </div>
-
-        {selectedPlayerIds.length > 0 && (
-          <span className="text-[11px] text-arena-text-muted mt-0.5 leading-none">
-            {t("final.notificationSent", { count: selectedPlayerIds.length })}
-          </span>
+        {selectedPlayerIds.length ? (
+          <>
+            <p className="text-sm font-bold text-arena-text">
+              {t("invite.summary", { count: selectedPlayerIds.length })}
+            </p>
+            <ul className="divide-y divide-arena-border text-base text-arena-text">
+              {rosterPlayers
+                .filter(player => selectedPlayerIds.includes(player.id))
+                .map(player => (
+                  <li className="break-words py-1" key={player.id}>
+                    {player.name}
+                  </li>
+                ))}
+            </ul>
+          </>
+        ) : (
+          <p className="text-sm text-arena-text-sec">
+            {t("confirm.noPlayers")}
+          </p>
         )}
       </div>
-
-      {/* Warning */}
-      <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 flex gap-3 text-xs leading-relaxed text-amber-500 font-semibold shrink-0 mt-0.5">
-        <AlertCircle size={15} className="shrink-0 text-amber-500 mt-0.5" />
-        <span>{t("final.stepsInfo")}</span>
-      </div>
-
       {error && (
-        <div className="rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3.5 py-2.5 text-xs text-arena-danger font-semibold mt-0.5">
+        <div
+          role="alert"
+          className="rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3.5 py-2.5 text-xs text-arena-danger font-semibold mt-0.5"
+        >
           {error}
         </div>
       )}

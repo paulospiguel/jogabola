@@ -48,7 +48,7 @@ export function TournamentLiveMatchBar({
     <button
       type="button"
       onClick={() =>
-        router.push(`/timer/jogo/${match.id}?tournament=${tournamentId}`)
+        router.push(`/timer/match/${match.id}?tournament=${tournamentId}`)
       }
       aria-label={t("backToMatch")}
       className="press flex w-full flex-col gap-2 rounded-[14px] border border-arena-primary/40 bg-arena-primary/10 px-3.5 py-2.5 text-left transition-colors hover:bg-arena-primary/15"

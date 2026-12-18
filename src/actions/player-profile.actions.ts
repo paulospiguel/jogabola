@@ -177,7 +177,7 @@ export const savePublicProfile = withAuthAction(
 
     revalidatePath(SETTINGS_PATH);
     revalidatePath("/arena/profile");
-    revalidatePath(`/j/${data.handle}`);
+    revalidatePath(`/players/${data.handle}`);
     return { success: true, data: { handle: data.handle } };
   },
 );
@@ -220,7 +220,7 @@ export const setPlayerFollow = withAuthAction(
         );
     }
 
-    revalidatePath(`/j/${data.handle}`);
+    revalidatePath(`/players/${data.handle}`);
     return { success: true, data: { following: data.follow } };
   },
 );

@@ -241,6 +241,7 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
     );
 
     const first = await cancelUserAttendance(99);
+    expect(mocks.isTeamArchived).toHaveBeenCalledWith(5, mocks.tx);
     expect(first).toEqual({ success: true });
     expect(
       mocks.ops.filter(op => op.kind === "insert" && op.table === fines),

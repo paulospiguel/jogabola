@@ -12,6 +12,8 @@ export interface Participant {
   name: string;
   role: string;
   status?: string;
+  shirtNumber?: number | null;
+  position?: string | null;
   image?: string | null;
   verified?: boolean;
   isTeamOwner?: boolean;

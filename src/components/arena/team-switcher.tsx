@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChevronDown,
   ChevronsUpDown,
   ListTree,
   Lock,
@@ -202,7 +203,7 @@ function HeaderTeamSwitcher() {
     const lockedTeam = myTeams?.find((tm: Team) => tm.id === lockedTeamId);
     return (
       <div
-        className="flex w-full items-center gap-1.5 rounded-lg border border-arena-border/50 bg-arena-surface-el/20 px-2.5 py-1.5 text-[11px] font-bold text-arena-text-muted cursor-default opacity-70 select-none"
+        className="flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-arena-border/50 bg-arena-surface-el/20 px-2.5 py-1.5 font-display text-lg leading-tight font-bold text-arena-text-muted cursor-default opacity-70 select-none"
         title={t("lockedToTeam")}
         aria-disabled="true"
       >
@@ -210,7 +211,7 @@ function HeaderTeamSwitcher() {
           className="size-3.5 text-arena-text-muted fill-arena-text-muted/10"
           strokeWidth={2}
         />
-        <span className="max-w-[80px] xs:max-w-[110px] truncate">
+        <span className="min-w-0 flex-1 truncate">
           {lockedTeam?.name ?? activeTeam?.name ?? t("select")}
         </span>
         <Lock className="size-3 text-arena-text-muted/60" strokeWidth={2} />
@@ -226,7 +227,7 @@ function HeaderTeamSwitcher() {
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="press flex w-full items-center gap-1.5 rounded-lg border border-arena-primary/30 bg-arena-primary/5 px-2.5 py-1.5 text-[11px] font-bold text-arena-primary transition-colors hover:bg-arena-primary/10"
+          className="press flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-arena-primary/30 bg-arena-primary/5 px-2.5 py-1.5 font-display text-lg leading-tight font-bold text-arena-primary transition-colors hover:bg-arena-primary/10"
         >
           <Shield className="size-3.5" />
           <span className="truncate">{t("noTeam")}</span>
@@ -242,17 +243,17 @@ function HeaderTeamSwitcher() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="press flex h-9 w-full items-center gap-2 rounded-xl border border-arena-border bg-arena-surface px-3 text-[11px] font-bold text-arena-text transition-colors hover:border-arena-primary/35 hover:bg-arena-surface-el md:h-10 md:text-xs"
+            className="press flex h-11 min-w-0 w-full items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 font-display text-lg leading-tight font-bold text-arena-text transition-colors hover:border-arena-primary/35 hover:bg-arena-surface-el sm:gap-2 sm:px-3"
           >
             <TeamGlyph
               team={activeTeam}
-              badgeClassName="size-4 rounded"
-              iconClassName="size-4 shrink-0 text-arena-primary fill-arena-primary/12"
+              badgeClassName="size-6 rounded"
+              iconClassName="size-6 shrink-0 text-arena-primary fill-arena-primary/12"
             />
-            <span className="max-w-[96px] flex-1 truncate text-left xs:max-w-[120px] md:max-w-[180px]">
+            <span className="min-w-0 flex-1 truncate text-left">
               {activeTeam?.name ?? t("select")}
             </span>
-            <ChevronsUpDown className="size-3.5 shrink-0 text-arena-text-muted" />
+            <ChevronDown className="size-5 shrink-0" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent

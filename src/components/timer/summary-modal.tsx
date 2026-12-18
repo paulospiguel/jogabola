@@ -124,7 +124,7 @@ export function SummaryModal({
 
   const shareUrl = useMemo(() => {
     if (typeof window === "undefined") return "";
-    return `${window.location.origin}/timer/resultado?d=${encodeResult(match)}`;
+    return `${window.location.origin}/timer/result?d=${encodeResult(match)}`;
   }, [match]);
 
   async function copy() {

@@ -7,11 +7,7 @@ import {
   ArenaQueryError,
   deriveQueryViewState,
 } from "@/components/arena/query-state";
-import { ButtonGroup } from "@/components/ui/button-group";
-import {
-  PAYMENT_OVERVIEW_STATUS,
-  type PaymentOverviewStatus,
-} from "@/constants/payments";
+import { PAYMENT_OVERVIEW_STATUS } from "@/constants/payments";
 import type { Payment } from "@/hooks/use-payments";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import type {
@@ -43,7 +39,7 @@ const PAYMENT_FILTERS = [
 ] as const;
 
 function getFilterLabel(
-  filter: "all" | PaymentOverviewStatus,
+  filter: (typeof PAYMENT_FILTERS)[number],
   t: TranslationFn,
 ) {
   if (filter === "all") {
@@ -58,8 +54,7 @@ function getFilterLabel(
   if (filter === PAYMENT_OVERVIEW_STATUS.CONFIRMED) {
     return t("filters.confirmed");
   }
-
-  return t("filters.overdue");
+  return t("filters.refused");
 }
 
 function PaymentStatusBadge({
@@ -78,7 +73,7 @@ function PaymentStatusBadge({
   return (
     <span
       className={cn(
-        "rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider",
+        "rounded-full border px-2 py-0.5 text-[11px] font-black uppercase tracking-wider",
         tone === "success" &&
           "border-arena-success/35 bg-arena-success/15 text-arena-success",
         tone === "warning" &&
@@ -138,23 +133,27 @@ export function PaymentsListTab({
   return (
     <>
       <div className="overflow-x-auto pb-3 scrollbar-none w-full">
-        <ButtonGroup className="!flex border border-arena-border rounded-[10px] p-[3px] bg-arena-surface min-w-max w-full">
+        <fieldset
+          aria-label={t("title")}
+          className="grid min-w-0 grid-cols-6 gap-1 rounded-xl border border-arena-border bg-arena-surface p-1 sm:grid-cols-5"
+        >
           {PAYMENT_FILTERS.map(filter => (
             <button
               key={filter}
               type="button"
               onClick={() => setActiveFilter(filter)}
+              aria-pressed={activeFilter === filter}
               className={cn(
-                "press flex-1 text-center py-2 px-3 text-[11px] font-bold tracking-wide rounded-[8px] transition-all cursor-pointer whitespace-nowrap",
+                "press col-span-2 min-w-0 text-center py-2 px-1 min-h-11 text-sm font-bold rounded-lg transition-colors cursor-pointer [overflow-wrap:anywhere] max-[360px]:col-span-3 max-[360px]:first:col-span-6 min-[360px]:max-sm:[&:nth-child(n+4)]:col-span-3 sm:col-span-1",
                 activeFilter === filter
-                  ? "bg-arena-primary text-arena-bg font-extrabold"
+                  ? "bg-arena-primary text-arena-on-primary font-extrabold"
                   : "text-arena-text-sec hover:text-arena-text",
               )}
             >
               {getFilterLabel(filter, t)}
             </button>
           ))}
-        </ButtonGroup>
+        </fieldset>
       </div>
 
       {filteredPayments.length > 0 && (
@@ -198,7 +197,7 @@ export function PaymentsListTab({
               payment.status === PAYMENT_OVERVIEW_STATUS.REFUSED;
             const tierCls = isConfirmed
               ? "jb-tier-success"
-              : isValidating
+              : isValidating || isPending
                 ? "jb-tier-warning"
                 : "jb-tier-danger";
 
@@ -229,8 +228,8 @@ export function PaymentsListTab({
                       </p>
                     </div>
 
-                    <div className="text-right">
-                      <strong className="jb-stat-value text-lg text-arena-primary">
+                    <div className="min-w-[5.5rem] text-right">
+                      <strong className="jb-stat-value whitespace-nowrap text-lg tabular-nums text-arena-primary">
                         {payment.amount}
                       </strong>
                       <p className="text-[10px] text-arena-text-muted mt-0.5">
@@ -249,7 +248,7 @@ export function PaymentsListTab({
                       <PaymentStatusBadge active={isValidating} tone="warning">
                         {badgeT("validating")}
                       </PaymentStatusBadge>
-                      <PaymentStatusBadge active={isPending} tone="danger">
+                      <PaymentStatusBadge active={isPending} tone="warning">
                         {badgeT("pending")}
                       </PaymentStatusBadge>
                       <PaymentStatusBadge active={isRefused} tone="danger">

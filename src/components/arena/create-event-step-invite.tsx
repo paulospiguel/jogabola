@@ -25,21 +25,6 @@ interface CreateEventStepInviteProps {
   t: ReturnType<typeof useTranslations<"arenaCreateEvent">>;
 }
 
-function getDisplayPos(initials: string, role: string): string {
-  if (role === "captain") return "PL";
-  const map: Record<string, string> = {
-    DF: "GR",
-    AC: "DD",
-    TM: "DC",
-    BA: "DC",
-    RP: "DE",
-    FR: "MC",
-    NS: "MC",
-    JM: "MD",
-  };
-  return map[initials] ?? "PL";
-}
-
 export function CreateEventStepInvite({
   rosterPlayers,
   filteredPlayers,
@@ -57,13 +42,12 @@ export function CreateEventStepInvite({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between px-1">
         <span className="text-[11px] font-bold text-arena-text-muted">
-          {selectedPlayerIds.length}/{rosterPlayers.length}{" "}
-          {t("final.selectedCount", { count: rosterPlayers.length })}
+          {t("invite.summary", { count: selectedPlayerIds.length })}
         </span>
         <button
           type="button"
           onClick={allSelected ? onClearAll : onSelectAll}
-          className="text-[11px] font-bold text-arena-primary hover:underline transition-all"
+          className="press min-h-11 min-w-11 text-sm font-bold text-arena-primary hover:underline transition-all"
         >
           {allSelected ? t("invite.clear") : t("invite.all")}
         </button>
@@ -72,6 +56,7 @@ export function CreateEventStepInvite({
       <div className="relative flex items-center shrink-0">
         <Search className="absolute left-3.5 size-4 text-arena-text-muted" />
         <Input
+          aria-label={t("invite.search")}
           placeholder={t("invite.search")}
           onChange={e => onSearchChange(e.target.value)}
           value={searchQuery}
@@ -82,7 +67,7 @@ export function CreateEventStepInvite({
       <div className="flex flex-col gap-2 mt-1.5 overflow-y-auto max-h-[36vh] pr-1">
         {filteredPlayers.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-arena-border px-4 py-8 text-center text-xs text-arena-text-muted font-medium bg-arena-bg/10">
-            {t("invite.empty")}
+            {t(rosterPlayers.length ? "ticket.noResults" : "invite.empty")}
           </div>
         ) : (
           filteredPlayers.map(player => {
@@ -94,11 +79,11 @@ export function CreateEventStepInvite({
               .join("")
               .toUpperCase();
             const initialsBg = getAvatarColor(initials);
-            const displayPos = getDisplayPos(initials, player.role);
 
             return (
               <button
                 key={player.id}
+                aria-pressed={checked}
                 type="button"
                 onClick={() => onTogglePlayer(player.id)}
                 className={cn(
@@ -120,9 +105,6 @@ export function CreateEventStepInvite({
                   <div className="min-w-0">
                     <span className="block text-[13px] font-extrabold text-arena-text leading-none">
                       {player.name}
-                    </span>
-                    <span className="block text-[10px] font-black uppercase text-arena-text-muted mt-1 leading-none tracking-widest">
-                      {displayPos}
                     </span>
                   </div>
                 </div>

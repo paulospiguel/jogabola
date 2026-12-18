@@ -16,7 +16,7 @@ import { signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { JbAvatar } from "./avatar";
 
-interface UserMenuProps {
+export interface UserMenuProps {
   collapsed?: boolean;
   onlyAvatar?: boolean;
   showDashboardLink?: boolean;

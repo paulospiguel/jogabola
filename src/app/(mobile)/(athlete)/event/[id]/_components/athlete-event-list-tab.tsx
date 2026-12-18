@@ -1,20 +1,17 @@
 "use client";
 
 import { Check } from "lucide-react";
-import type { useTranslations } from "next-intl";
-import { JbBadge } from "@/components/arena/badge";
-import { EventNoticeWall } from "@/components/arena/event-notice-wall";
+import { useTranslations } from "next-intl";
+
 import {
   ParticipantRow,
   participantRowPosition,
 } from "@/components/arena/participant-row";
-import { ATTENDANCE_STATUS } from "@/constants/attendance";
+
 import type { Participant } from "@/hooks/use-event-attendance";
-import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
-import { useArenaTheme } from "@/providers/arena-theme";
+import { groupResponses } from "@/lib/arena-personal-response";
 
 interface AthleteEventListTabProps {
-  eventId: number;
   userId: string;
   confirmed: Participant[];
   confirmedCount?: number;
@@ -27,7 +24,6 @@ interface AthleteEventListTabProps {
 }
 
 export function AthleteEventListTab({
-  eventId,
   userId,
   confirmed,
   confirmedCount,
@@ -38,14 +34,15 @@ export function AthleteEventListTab({
   isLoading,
   t,
 }: AthleteEventListTabProps) {
-  const { enabled } = useArenaTheme();
+  const labels = useTranslations("arenaEventDetail.callup");
+  const groups = { reserves, ...groupResponses(pending) };
+  const detail = useTranslations("arenaEventDetail");
   const displayConfirmedCount = isRosterHidden
     ? (confirmedCount ?? confirmed.length)
     : confirmed.length;
 
   return (
-    <div className="px-4 py-4 sm:px-0">
-      <EventNoticeWall eventId={eventId} isManager={false} />
+    <div className="py-1">
       {isLoading ? (
         <div className="flex h-32 items-center justify-center text-arena-text-muted text-sm">
           {t("loading")}
@@ -61,9 +58,13 @@ export function AthleteEventListTab({
             </span>
           </div>
           <div className="mb-4 flex flex-col">
-            {isRosterHidden && displayConfirmedCount > 0 ? (
+            {isRosterHidden ? (
               <div className="rounded-[14px] border border-arena-border bg-arena-surface px-4 py-5 text-center text-[13px] text-arena-text-sec">
-                {t("confirmedSummaryPrivate", { count: displayConfirmedCount })}
+                {userId
+                  ? detail("lists.unavailable")
+                  : t("confirmedSummaryPrivate", {
+                      count: displayConfirmedCount,
+                    })}
               </div>
             ) : displayConfirmedCount === 0 ? (
               <div className="rounded-[14px] border border-arena-border bg-arena-surface px-4 py-5 text-center text-[13px] text-arena-text-muted">
@@ -74,7 +75,6 @@ export function AthleteEventListTab({
                 <ParticipantRow
                   key={p.id}
                   participant={p}
-                  index={i}
                   position={participantRowPosition(i, confirmed.length)}
                   currentUserId={userId}
                   showPayment={priceCents > 0}
@@ -88,43 +88,26 @@ export function AthleteEventListTab({
             )}
           </div>
 
-          {(reserves.length > 0 || pending.length > 0) && (
-            <>
-              <div className="mb-1 flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-arena-text-muted">
-                  {t("waitingList")}
-                </span>
-                <span className="text-[11px] font-bold text-arena-text-muted">
-                  {reserves.length + pending.length}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                {sortByTeamMemberFirst([
-                  ...reserves.map(p => ({
-                    ...p,
-                    status: ATTENDANCE_STATUS.RESERVE,
-                  })),
-                  ...pending.map(p => ({
-                    ...p,
-                    status:
-                      enabled && p.status !== ATTENDANCE_STATUS.PENDING
-                        ? ("refused" as const)
-                        : ATTENDANCE_STATUS.PENDING,
-                  })),
-                ]).map((p, i, arr) => (
+          {(["reserves", "unanswered", "absent", "other"] as const).map(key => {
+            const players = groups[key];
+            if (!players.length) return null;
+            return (
+              <section className="mt-4" key={key}>
+                <h3 className="mb-2 text-sm font-bold text-arena-text-sec">
+                  {labels(key, { count: players.length })}
+                </h3>
+                {players.map((player, i) => (
                   <ParticipantRow
-                    key={p.id}
-                    participant={p}
-                    position={participantRowPosition(i, arr.length)}
+                    key={player.id}
+                    participant={player}
+                    position={participantRowPosition(i, players.length)}
                     currentUserId={userId}
                     showPayment={priceCents > 0}
-                    dimmed
-                    trailing={<JbBadge status={p.status} />}
                   />
                 ))}
-              </div>
-            </>
-          )}
+              </section>
+            );
+          })}
         </>
       )}
     </div>

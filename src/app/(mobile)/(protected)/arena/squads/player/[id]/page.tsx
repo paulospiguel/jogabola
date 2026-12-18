@@ -77,6 +77,7 @@ export default function AthleteProfilePage() {
   return (
     <AthleteProfileView
       athlete={athlete}
+      team={activeTeam}
       history={history ?? []}
       isSelf={user?.id === athlete.id}
       activeTeamId={activeTeamId ?? null}

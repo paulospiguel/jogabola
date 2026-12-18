@@ -1,0 +1,306 @@
+.frame {
+  container-type: inline-size;
+  width: 100%;
+  font-family: var(--font-barlow-condensed), sans-serif;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  --lime: #ceff00;
+}
+.front,
+.back {
+  aspect-ratio: 500 / 790;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 100%;
+  border: 1cqw solid var(--lime);
+  border-radius: 6cqw;
+  overflow: hidden;
+  background: #020b22;
+  text-align: center;
+}
+.front {
+  grid-template-rows: 14% 61% 19% 6%;
+  background:
+    linear-gradient(
+      145deg,
+      transparent 43%,
+      var(--kit) 43% 53%,
+      transparent 53% 65%,
+      var(--kit) 65% 74%,
+      transparent 74%
+    ),
+    #020b22;
+  mask-image:
+    radial-gradient(circle at left 83%, transparent 4cqw, black 4.2cqw),
+    radial-gradient(circle at right 83%, transparent 4cqw, black 4.2cqw);
+  mask-composite: intersect;
+}
+.name {
+  display: grid;
+  align-items: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  transform: skewX(-9deg);
+  padding-inline: 4cqw;
+  letter-spacing: -0.02em;
+  text-shadow: 0.25cqw 0;
+}
+.portrait {
+  position: relative;
+  overflow: hidden;
+}
+.identity {
+  position: absolute;
+  left: 2%;
+  top: 3%;
+  width: 26%;
+  padding: 1cqw 2cqw;
+  border-right: 0.4cqw solid var(--lime);
+  font-size: 5.6cqw;
+  overflow-wrap: anywhere;
+  z-index: 1;
+}
+.identity > span,
+.crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+}
+.identity > span {
+  flex-direction: column;
+  padding-block: 4cqw;
+}
+.identity > span + span {
+  border-top: 0.35cqw solid var(--lime);
+  text-transform: uppercase;
+}
+.identity svg,
+.crest img,
+.crest svg {
+  width: 10cqw;
+  height: 10cqw;
+  object-fit: contain;
+}
+.crest svg {
+  color: var(--lime);
+}
+.number {
+  position: absolute;
+  top: -10%;
+  left: 30%;
+  font-size: 79cqw;
+  color: var(--lime);
+  letter-spacing: -0.045em;
+  transform: skewX(-9deg);
+  text-shadow: 1cqw 0;
+}
+.cutout,
+.photo,
+.initials {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 72%;
+  height: 98%;
+  object-fit: cover;
+  object-position: center top;
+}
+.photo,
+.initials {
+  height: 67%;
+  width: 62%;
+  border: 1cqw solid #fff;
+  right: 4%;
+  bottom: 4%;
+  border-radius: 50%;
+  background: #04114a;
+}
+.initials {
+  display: grid;
+  place-items: center;
+  font-size: 25cqw;
+}
+.stub,
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #020b22;
+  background: var(--lime);
+  font-style: italic;
+}
+.stub {
+  border-top: 1.4cqw dotted #020b22;
+  text-transform: uppercase;
+  font-size: 5.4cqw;
+  padding-inline: 4cqw;
+}
+.stub > div,
+.metrics > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 85%;
+  min-width: 0;
+  padding-inline: 1cqw;
+}
+.stub > div + div {
+  border-left: 0.45cqw solid currentColor;
+}
+.stub strong {
+  font-size: 15cqw;
+  letter-spacing: -0.02em;
+}
+.stub > div:first-child strong {
+  font-size: 20cqw;
+  line-height: 0.88;
+}
+.stub svg {
+  width: 10cqw;
+  height: 10cqw;
+  margin-bottom: 1cqw;
+}
+.brand {
+  gap: 1cqw;
+  font-size: 6cqw;
+  padding-bottom: 1cqw;
+}
+.brand svg {
+  height: 5cqw;
+  width: 5cqw;
+}
+.brand::before,
+.brand::after {
+  content: "";
+  width: 26%;
+  height: 0.55cqw;
+  background: currentColor;
+}
+.back {
+  background:
+    radial-gradient(
+      ellipse at bottom left,
+      color-mix(in srgb, var(--kit) 28%, transparent),
+      transparent 80%
+    ),
+    #001321;
+  grid-template-rows: 10% 16% 8% 49% 17%;
+}
+.top,
+.heading,
+.metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 4cqw;
+  gap: 2cqw;
+}
+.top,
+.metrics {
+  border-bottom: 0.5cqw solid var(--lime);
+}
+.top .crest {
+  font-size: 5.6cqw;
+  overflow-wrap: anywhere;
+  max-height: 100%;
+  overflow: hidden;
+}
+.top strong,
+.heading strong {
+  color: #020b22;
+  background: var(--lime);
+  text-transform: uppercase;
+  font-size: 6.3cqw;
+  transform: skewX(-10deg);
+  padding: 1cqw 3cqw;
+  border-radius: 1cqw;
+  white-space: nowrap;
+}
+.metrics {
+  text-transform: uppercase;
+  font-size: 4.7cqw;
+  padding-inline: 1cqw;
+  gap: 0;
+}
+.metrics strong {
+  font-size: 11cqw;
+}
+.metrics svg {
+  width: 7cqw;
+  height: 7cqw;
+}
+.metrics > div + div {
+  border-left: 0.4cqw solid var(--lime);
+}
+.radar,
+.empty {
+  width: 100%;
+  height: 100%;
+  text-transform: uppercase;
+}
+.empty {
+  display: grid;
+  place-items: center;
+  font-size: 7cqw;
+  color: var(--lime);
+}
+.ribbon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0.5cqw dashed white;
+  margin: 3cqw 6cqw 5cqw;
+  border-radius: 2cqw;
+  background: #00543c;
+  text-transform: uppercase;
+  font-size: 6cqw;
+  font-style: italic;
+  gap: 1cqw;
+  overflow: hidden;
+}
+.ribbon span {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  overflow-wrap: anywhere;
+}
+.ribbon svg {
+  width: 7cqw;
+  height: 7cqw;
+}
+.jerseyNumber {
+  position: absolute;
+  left: 30%;
+  right: 0;
+  top: 0;
+  color: var(--lime);
+  font-size: 26cqw;
+  transform: skewX(-9deg);
+}
+.crest > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.identity > span {
+  font-size: 4.7cqw;
+}
+.identity > span:only-child {
+  border-top: none;
+}
+.identity > span:nth-child(3) {
+  padding-block: 2.5cqw;
+}
+.cutout {
+  width: 82%;
+  height: 100%;
+  right: -9%;
+  object-position: center top;
+}

@@ -14,6 +14,7 @@ type MetricCardProps = {
   icon?: React.ElementType;
   tone?: MetricCardTone;
   highlighted?: boolean;
+  compact?: boolean;
 };
 
 const toneStyles: Record<MetricCardTone, string> = {
@@ -40,35 +41,53 @@ export function MetricCard({
   icon: Icon,
   tone = "neutral",
   highlighted = false,
+  compact = false,
 }: MetricCardProps) {
   return (
     <div
       className={cn(
-        "flex min-h-[104px] min-w-0 flex-col justify-between p-3.5 transition-all",
+        compact
+          ? "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 px-1.5 py-3 text-center sm:px-3"
+          : "flex min-h-[104px] min-w-0 flex-col justify-between p-3.5 transition-all",
         highlighted
-          ? "rounded-[16px] border border-arena-primary bg-arena-primary text-arena-bg shadow-[0_8px_28px_rgba(124,255,79,0.22)]"
+          ? "rounded-[16px] border border-arena-primary bg-arena-primary text-arena-on-primary shadow-sm"
           : cn("jb-tier-card", tierStyles[tone]),
       )}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-2",
+          compact ? "justify-center" : "justify-between",
+        )}
+      >
         {Icon ? (
           <span
             className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-xl border",
+              cn(
+                "flex shrink-0 items-center justify-center rounded-xl border",
+                compact
+                  ? "hidden size-6 rounded-lg sm:flex"
+                  : "size-8 rounded-xl",
+              ),
               highlighted
-                ? "border-arena-bg/20 bg-arena-bg/12 text-arena-bg"
+                ? "border-arena-bg/20 bg-arena-bg/12 text-arena-on-primary"
                 : toneStyles[tone],
             )}
           >
-            <Icon size={15} strokeWidth={2.3} />
+            <Icon size={compact ? 13 : 15} strokeWidth={2.3} />
           </span>
         ) : (
           <span />
         )}
         <span
           className={cn(
-            "min-w-0 truncate text-[10px] font-extrabold uppercase tracking-wider",
-            highlighted ? "text-arena-bg/80" : "text-arena-text-muted",
+            cn(
+              "min-w-0 font-bold",
+              compact
+                ? "text-xs leading-tight [overflow-wrap:anywhere] sm:text-sm"
+                : "truncate text-[10px] uppercase tracking-wider",
+            ),
+            highlighted ? "text-arena-on-primary" : "text-arena-text-muted",
           )}
         >
           {label}
@@ -76,8 +95,9 @@ export function MetricCard({
       </div>
       <strong
         className={cn(
-          "jb-stat-value mt-2 block truncate text-[26px]",
-          highlighted ? "text-arena-bg" : "text-arena-text",
+          "jb-stat-value block truncate",
+          compact ? "text-xl tabular-nums" : "mt-2 text-[26px]",
+          highlighted ? "text-arena-on-primary" : "text-arena-text",
         )}
       >
         {value}

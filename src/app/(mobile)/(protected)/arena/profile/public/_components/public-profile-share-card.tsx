@@ -23,7 +23,7 @@ export function PublicProfileShareCard({
   const [copied, setCopied] = useState(false);
 
   const activeHandle = savedHandle ?? draftHandle;
-  const path = `/j/${activeHandle}`;
+  const path = `/players/${activeHandle}`;
   const canOpen = Boolean(savedHandle);
 
   const getFullUrl = () => {

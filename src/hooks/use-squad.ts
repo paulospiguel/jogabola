@@ -20,6 +20,7 @@ export interface SquadPlayer {
   highlight?: boolean;
   isVerified?: boolean;
   nationality?: string | null;
+  shirtNumber?: number | null;
   image?: string | null;
   /** Self-assessed attributes (1–10); null until the athlete rates themselves. */
   skills?: PlayerSkillSnapshot | null;

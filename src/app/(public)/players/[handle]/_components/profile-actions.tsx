@@ -25,6 +25,7 @@ interface ProfileActionsProps {
   instagramHandle: string | null;
   socialLinks?: PlayerSocialLinks | null;
   isOwner: boolean;
+  isPublished: boolean;
   isSignedIn: boolean;
   initialFollowing: boolean;
   followers: number;
@@ -40,6 +41,7 @@ export function ProfileActions({
   instagramHandle,
   socialLinks,
   isOwner,
+  isPublished,
   isSignedIn,
   initialFollowing,
   followers,
@@ -58,7 +60,7 @@ export function ProfileActions({
 
   const toggleFollow = () => {
     if (!isSignedIn) {
-      router.push(`/auth?next=${encodeURIComponent(`/j/${handle}`)}`);
+      router.push(`/auth?next=${encodeURIComponent(`/players/${handle}`)}`);
       return;
     }
     const next = !isFollowing;
@@ -74,7 +76,7 @@ export function ProfileActions({
   };
 
   const share = async () => {
-    const url = `${window.location.origin}/j/${handle}`;
+    const url = `${window.location.origin}/players/${handle}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: name, url });
@@ -138,10 +140,12 @@ export function ProfileActions({
           </button>
         )}
 
-        <button type="button" onClick={share} className={secondary}>
-          <Share2 aria-hidden="true" className="size-4" />
-          <span className="sr-only sm:not-sr-only">{t("actions.share")}</span>
-        </button>
+        {isPublished && (
+          <button type="button" onClick={share} className={secondary}>
+            <Share2 aria-hidden="true" className="size-4" />
+            <span className="sr-only sm:not-sr-only">{t("actions.share")}</span>
+          </button>
+        )}
       </div>
 
       {(instagramHandle ||

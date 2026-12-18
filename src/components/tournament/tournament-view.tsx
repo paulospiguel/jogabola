@@ -90,7 +90,7 @@ export function TournamentView({ id }: TournamentViewProps) {
 
     // A live match already exists — resume it instead of creating a duplicate.
     if (liveMatch) {
-      router.push(`/timer/jogo/${liveMatch.id}?tournament=${tournament.id}`);
+      router.push(`/timer/match/${liveMatch.id}?tournament=${tournament.id}`);
       return;
     }
 
@@ -111,7 +111,7 @@ export function TournamentView({ id }: TournamentViewProps) {
       if (!isPersistedTimerMatch(match, loadMatch(match.id))) {
         throw new Error("Timer match persistence verification failed");
       }
-      router.push(`/timer/jogo/${match.id}?tournament=${tournament.id}`);
+      router.push(`/timer/match/${match.id}?tournament=${tournament.id}`);
       navigated = true;
     } catch {
       setActionError(true);

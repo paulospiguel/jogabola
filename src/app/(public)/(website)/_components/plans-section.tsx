@@ -332,7 +332,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
   }
 
   return (
-    <SectionShell id="planos" label={t("eyebrow")}>
+    <SectionShell id="plans" label={t("eyebrow")}>
       {content}
     </SectionShell>
   );

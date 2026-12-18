@@ -15,7 +15,7 @@ export function buildTournamentShareUrl(
 ): TournamentShareUrlResult {
   try {
     const encoded = encodeTournamentResult(tournament);
-    const url = new URL("/timer/tournament/resultado", origin);
+    const url = new URL("/timer/tournament/result", origin);
     url.searchParams.set("d", encoded);
     return { ok: true, url: url.toString() };
   } catch {
