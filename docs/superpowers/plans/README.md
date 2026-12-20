@@ -19,6 +19,7 @@ Apenas planos revistos, accionáveis e prontos para execução permanecem neste 
 | Active | 2026-11-26 | Staff da equipa, Plantel e transferência de propriedade — fases 1–3 implementadas; falta a QA final (Task 11) | ADR 0006; substitui o co-capitão | [Plano](2026-11-26-team-staff-and-roster.md) |
 | Active | 2026-12-14 | Arena — usabilidade, legibilidade e temas claro e escuro | Medição inicial antes do piloto | [Plano](2026-12-14-arena-usabilidade-e-temas.md) |
 | Active | 2026-12-14 | Homepage e primeira convocatória — implementação local validada, falta a medição | Lançamento autorizado | [Plano](2026-12-14-homepage.md) |
+| Active | 2026-12-20 | Clube e Equipa — explicação do domínio, onboarding e jornadas públicas/privadas (implementação por iniciar) | ADR 0004–0007 e 0010; preservar plano Homepage 2026-12-14 | [Plano](2026-12-20-clubes-e-equipas.md) |
 
 ## Completed
 

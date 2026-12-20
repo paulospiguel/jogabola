@@ -7,7 +7,7 @@ product
 ## Users
 
 **Primary — Capitão / Organizador**
-Amateur football team captain. Manages the group out of love for the sport and social glue, not obligation. Context: phone in hand between training sessions, at the field, in the WhatsApp thread that got too complex. Job: create events, confirm the lineup, chase payments, close the cost split, record results. Needs speed and control. Friction kills motivation to keep organizing.
+Amateur football team captain or club organizer. May manage one or several independent teams, a club with its own teams, or both. Manages the group out of love for the sport and social glue, not obligation. Context: phone in hand between training sessions, at the field, in the WhatsApp thread that got too complex. Job: create events, confirm the lineup, chase payments, close the cost split, record results. Needs speed and control. Friction kills motivation to keep organizing.
 
 **Secondary — Atleta / Jogador**
 Team member who shows up (or doesn't). Context: quick mobile glance before or after work. Job: confirm presence, pay their share, see how they're performing vs teammates. Engagement is passive; the product earns their attention through relevant, personalized data.
@@ -19,9 +19,24 @@ One-off participant, brought by a regular. No account required. Identified by em
 
 Onboarding supports both active account roles: **Capitão / Organizador (`captain`)** and **Atleta / Jogador (`athlete`)**. Unreleased roles (such as Árbitro or Adepto) must not appear as disabled options in the onboarding flow.
 
+A intenção de gestão distingue-se do papel de conta: organizar uma equipa independente ou gerir um clube. Orientar ambas as intenções dentro de `captain`, sem criar um terceiro papel de conta nem exigir a criação de um clube. O atleta mantém o percurso atual, podendo entrar nas equipas para as quais tem acesso. A intenção de onboarding não atribui permissões.
+
+## Modelo de produto — Clube e Equipa
+
+**Equipa é a unidade do jogo. Clube é a unidade da organização desportiva.** Uma equipa pode existir por si só, ou estar associada a um clube. Um clube organiza uma ou mais equipas/escalões, mesmo que comece apenas com uma. Pode ficar sem equipas no ciclo de vida permitido. A conta pode gerir várias equipas independentes, vários clubes ou ambos; não existe uma organização-mãe obrigatória.
+
+- **Equipa independente** — para organizar jogos e treinos, plantel, presenças, convidados, custos e histórico sem a estrutura competitiva de um clube. Ex.: amigos que jogam à quinta-feira.
+- **Clube** — para organizar épocas, adversários e calendário competitivo das suas equipas/escalões (ex.: Seniores e Sub-19). As operações diárias continuam nas equipas. Um clube com uma só equipa pode fazer sentido se necessita desta estrutura.
+- **Evolução sem recomeçar** — criar primeiro uma equipa independente e, quando a necessidade surgir, associá-la a um clube existente autorizado ou criar um clube com essa primeira equipa. A gestão e o histórico da equipa mantêm-se. No fluxo atual, criar um clube exige essa primeira equipa; não prometer criação de clube vazio nem migração de equipas já associadas.
+- **Não confundir quantidade com estrutura** — duas equipas independentes não constituem automaticamente um clube; os limites e preços dos planos são uma decisão comercial separada, não uma definição de domínio.
+
+Regra de comunicação: a homepage deve explicar os dois percursos antes de apresentar planos, privilegiar a primeira convocatória para quem só quer jogar e mostrar a possibilidade de evoluir. A Arena deve indicar claramente o âmbito atual (Equipa independente, Equipa de um clube ou Clube). A intenção de gestão de clube não implica acesso a todas as equipas nem funcionalidades futuras de gestão centralizada.
+
+Ver [regras do domínio](CONTEXT.md#regras-de-negócio--clubes-e-equipas) e [especificação de jornadas](../../docs/superpowers/specs/2026-12-20-clubes-e-equipas-jornadas.md).
+
 ## Product Purpose
 
-JogaBola is the operational backbone for amateur football teams in Portugal — the tool that replaces the chaos of WhatsApp threads, spreadsheet cost splits, and memory-based rosters. It handles convocatórias (match/training events), attendance tracking, payment splitting, stats, rankings, and seasonal history.
+JogaBola is the operational backbone for amateur football teams and clubs in Portugal — the tool that replaces the chaos of WhatsApp threads, spreadsheet cost splits, and memory-based rosters. It handles convocatórias (match/training events), attendance tracking, payment splitting, stats, rankings, and seasonal history.
 
 Success looks like: a Capitão who can create and close an event end-to-end in under two minutes, and an Atleta who opens the app once before the game and once after payment, and feels their team's history growing.
 
