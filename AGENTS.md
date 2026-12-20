@@ -21,6 +21,10 @@ O contexto canónico não depende do prompt da tarefa. O pedido do utilizador de
 ## Stack
 Next.js 16 (App Router, `next dev --turbo`) · React 19 · TypeScript · pnpm · Drizzle ORM + Postgres · better-auth (+ passkey) · Ably (chat em tempo real) · next-intl · Tailwind CSS 4 · Statsig (analytics).
 
+## Observabilidade — MANDATÓRIO
+
+Antes de alterar percursos críticos, Server Actions, integrações, cron ou agentes de IA, consultar o [ADR 0011](docs/adr/0011-observability.md), o [plano de observabilidade](docs/superpowers/plans/2026-12-20-observabilidade.md) e o [manual operacional](docs/development/observability.md). A integração Statsig existente é a fonte de analytics consentidos; Sentry (erros), Vercel (logs/deploys) e Better Stack (disponibilidade) são a estratégia aprovada, não assumir que os novos serviços já estão ativos. Preservar autorização, contratos e privacidade; não recolher dados sensíveis ou telemetria opcional sem consentimento, nem deixar uma falha de telemetria bloquear uma ação de negócio. Custo adicional inicial alvo 0 EUR/mês; nenhum upgrade ou serviço pago sem decisão explícita.
+
 ## Internacionalização (i18n) — MANDATÓRIO
 - **Zero Hardcoded Text**: nunca adicionar texto diretamente nos componentes. Usar sempre `useTranslations` ou `getTranslations`.
 - **Sincronização de Locales**: sempre que uma chave for adicionada, incluir em **todos** os ficheiros de tradução: `pt.json`, `en.json`, `es.json`, `fr.json`.

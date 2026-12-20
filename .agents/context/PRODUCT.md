@@ -40,6 +40,10 @@ JogaBola is the operational backbone for amateur football teams and clubs in Por
 
 Success looks like: a Capitão who can create and close an event end-to-end in under two minutes, and an Atleta who opens the app once before the game and once after payment, and feels their team's history growing.
 
+## Medição de valor e usabilidade
+
+A métrica principal proposta é o número semanal de Equipas ativas que criam uma convocatória e recebem pelo menos uma confirmação de outro participante, independentemente de estarem ou não associadas a um Clube. Medir ativação, retenção de Equipas, tempo até primeira convocatória e conclusão efetiva de tarefas (não apenas cliques, registos ou visitas). Os funis de analytics representam a população consentida; a contagem operacional agregada é distinta e não deve expor dados privados. A definição, critérios e cobertura estão no [plano de observabilidade](../../docs/superpowers/plans/2026-12-20-observabilidade.md); a recolha opcional respeita o [ADR 0011](../../docs/adr/0011-observability.md).
+
 ## Strategic Direction — AI Club OS
 
 JogaBola is evolving from team-management software into the operational platform for amateur clubs and teams, with virtual AI staff embedded in useful workflows. AI supports the existing product; it is not a generic chatbot that replaces the team's tools or the organizer's judgement.

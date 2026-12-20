@@ -35,6 +35,7 @@ As bases vazias arrancam com as migrações atuais através de `db:local-setup`.
 
 - [Ambiente local e execução no host](docs/development/local-setup.md)
 - [GitHub Actions e revisão do Copilot](docs/development/github-ci.md)
+- [Observabilidade — estratégia, operação e custos](docs/development/observability.md) (Statsig existente; Sentry e Better Stack previstos no [ADR 0011](docs/adr/0011-observability.md), ainda não ativados)
 - [Plano da reestruturação e sequência de trabalho](docs/superpowers/plans/2026-11-25-ai-club-os.md)
 - [Configuração do OpenRouter e execução do agente local](docs/agents/openrouter.md)
 - [Subagentes de QA e critérios de revisão](docs/agents/qa-subagents.md)
