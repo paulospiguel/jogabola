@@ -4,6 +4,10 @@
 
 **Resultado:** tornar explícita a relação opcional entre Clube e Equipa no produto, diminuir a fricção para organizadores de futebol recreativo e orientar quem pretende gerir a estrutura competitiva. Aplicar a [especificação de jornadas](../specs/2026-12-20-clubes-e-equipas-jornadas.md) e os seus critérios CE-01 a CE-12. Preservar o [plano Homepage anterior](2026-12-14-homepage.md) e o estado atual do [AI Club OS](2026-11-25-ai-club-os.md).
 
+## Continuidade — jornada no futebol
+
+A [visão transversal de jornada](../specs/2026-12-20-jornada-futebol.md) aprofunda duas partes sem invalidar os critérios CE-01–12: múltiplas perspetivas numa conta e gestão estrutural de Equipas do Clube. Coordenar a etapa 2 deste plano com a fase 1 do [plano de jornada](2026-12-20-jornada-futebol.md) (Visão geral, Equipas e associação opcional após primeira Equipa); não duplicar implementação. O onboarding conserva role principal e primeira convocatória, com evolução multi-intenção na fase 2 da jornada. Copy funcional mantém prioridade; hipótese de marca testada gradualmente. O [ADR 0012 proposto](../../adr/0012-journey-and-club-structure.md) não altera autorizações existentes; novos contratos têm gate próprio.
+
 ## Referência de código revista em master
 
 Base: `57e5680cfbde8c9e451703e5fb49eab3a1d18175`. A implementação deve rever novamente os pontos de entrada caso a base tenha evoluído. Caminhos relativos à raiz:

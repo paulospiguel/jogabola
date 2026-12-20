@@ -21,6 +21,7 @@ Apenas planos revistos, accionáveis e prontos para execução permanecem neste 
 | Active | 2026-12-14 | Homepage e primeira convocatória — implementação local validada, falta a medição | Lançamento autorizado | [Plano](2026-12-14-homepage.md) |
 | Active | 2026-12-20 | Clube e Equipa — explicação do domínio, onboarding e jornadas públicas/privadas (implementação por iniciar) | ADR 0004–0007 e 0010; preservar plano Homepage 2026-12-14 | [Plano](2026-12-20-clubes-e-equipas.md) |
 | Active | 2026-12-20 | Observabilidade técnica, produto, disponibilidade e IA — implementação por iniciar | ADR 0011; preservar Statsig e consentimento; integrar medição dos planos Homepage, Clube/Equipa e Arena | [Plano](2026-12-20-observabilidade.md) |
+| Active | 2026-12-20 | Jornada no futebol — Visão geral/Equipas do Clube, associação opcional, identidade pessoal e evolução comercial | Clube e Equipa; ADR 0012 proposto (fases conservadoras elegíveis após baseline, extensões condicionadas); ADR 0011 | [Plano](2026-12-20-jornada-futebol.md) |
 
 ## Completed
 

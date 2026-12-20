@@ -4,6 +4,14 @@ Este documento define a linguagem ubíqua e as regras de negócio da plataforma 
 
 ## Glossário
 
+### Jornada no futebol (conceitos de produto em introdução)
+
+- **Jornada pessoal** (Personal Journey): perspetiva sobre a evolução desportiva e funções reais de uma pessoa, agregada numa única identidade; não é conta nova, papel de autorização, organização nem tabela obrigatória. Pode abranger atleta, organização, Staff, Dono de Equipa e Dono/Admin de Clube simultaneamente.
+- **Jornada da Equipa / do Clube** (Team / Club Journey): história coletiva/estrutural ligada à respetiva entidade e escopo autorizado; associação de Equipa a Clube preserva identidade e história e não atribui retroativamente o passado ao Clube.
+- **Intenção** (Journey Intent): objetivo de UX apresentado no onboarding ou depois, editável/aditivo; não concede permissões. **Vínculo** é uma relação persistida de Dono, Staff, Atleta ou membro do Clube; autorização é derivada no servidor das fontes existentes. O role de conta atual serve de orientação, sujeito à auditoria antes de mudanças.
+- **Marco** (Journey Milestone): facto com tipo, data/precisão, âmbito, fonte e atribuição quando conhecida. Declarado = introduzido pela pessoa; registado = apoiado por fonte JogaBola autorizada (não certificado externamente); desconhecido não é zero. Confirmação de presença não prova participação física.
+- **Escalão / classificação de Equipa**: atributos da estrutura desportiva, não novos papéis nem Equipas. Podem ser multidimensionais (Sénior e Feminina, por exemplo); não são atributos individuais de atletas. Começar com tags existentes e evoluir apenas por decisão de modelo/autorizações. Ver [ADR 0012 proposto](../../docs/adr/0012-journey-and-club-structure.md).
+
 ### Clubes e calendário competitivo
 
 Definidos pelos [ADR 0004](../../docs/adr/0004-competitive-calendar.md), [ADR 0005](../../docs/adr/0005-club-calendar-authorization.md) e [ADR 0007](../../docs/adr/0007-club-and-team-lifecycle.md).

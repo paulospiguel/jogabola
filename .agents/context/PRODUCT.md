@@ -21,6 +21,14 @@ Onboarding supports both active account roles: **Capitão / Organizador (`captai
 
 A intenção de gestão distingue-se do papel de conta: organizar uma equipa independente ou gerir um clube. Orientar ambas as intenções dentro de `captain`, sem criar um terceiro papel de conta nem exigir a criação de um clube. O atleta mantém o percurso atual, podendo entrar nas equipas para as quais tem acesso. A intenção de onboarding não atribui permissões.
 
+## Visão transversal — a jornada no futebol
+
+«O futebol é uma jornada. O JogaBola acompanha a tua.» é a proposta de marca a validar. A pessoa entra para uma tarefa concreta e pode evoluir em vários percursos ao longo do tempo, inclusive em simultâneo. A jornada pessoal acompanha a pessoa; a jornada da Equipa guarda a história coletiva; a jornada do Clube acompanha a evolução da estrutura desportiva. A operação continua orientada às necessidades presentes na Arena. Não confundir intenção de onboarding, jornada, vínculo, autorização e plano de subscrição. Um atleta pode tornar-se organizador, Dono de Equipa/Clube ou Staff sem mudar de conta e sem perder a história autorizada; não atribuir funções só por declaração. Dados ausentes não são factos: separar histórico declarado e registado, não confundir confirmação com presença física nem atribuir resultados de terceiros a um gestor.
+
+A entrada de Clube deve evoluir para Visão geral/Equipas, com associação expressa de outras Equipas próprias elegíveis após a primeira, preservando a autonomia. Visibilidade estrutural adicional para Admin de Clube com Equipas de outros Donos exige decisão de acesso; não confere gestão financeira, operacional ou competitiva. A jornada pessoal básica continua gratuita; monetização é hipótese de capacidade, eficiência e coordenação organizacional, não retenção artificial de história. Nenhuma alteração de planos nesta fase.
+
+Ver [especificação de jornada](../../docs/superpowers/specs/2026-12-20-jornada-futebol.md), [plano](../../docs/superpowers/plans/2026-12-20-jornada-futebol.md) e [ADR 0012 proposto](../../docs/adr/0012-journey-and-club-structure.md). O plano de clareza Clube/Equipa permanece válido; apenas ampliar o onboarding e website conforme as fases e evidência.
+
 ## Modelo de produto — Clube e Equipa
 
 **Equipa é a unidade do jogo. Clube é a unidade da organização desportiva.** Uma equipa pode existir por si só, ou estar associada a um clube. Um clube organiza uma ou mais equipas/escalões, mesmo que comece apenas com uma. Pode ficar sem equipas no ciclo de vida permitido. A conta pode gerir várias equipas independentes, vários clubes ou ambos; não existe uma organização-mãe obrigatória.

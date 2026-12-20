@@ -6,6 +6,10 @@
 
 Fontes canónicas: [Product](../../../.agents/context/PRODUCT.md), [Context](../../../.agents/context/CONTEXT.md), [ADR 0004 — calendário competitivo](../../adr/0004-competitive-calendar.md), [ADR 0005 — autorização](../../adr/0005-club-calendar-authorization.md), [ADR 0006 — staff](../../adr/0006-team-staff-and-roster.md), [ADR 0007 — ciclo de vida](../../adr/0007-club-and-team-lifecycle.md), [ADR 0010 — páginas de equipa](../../adr/0010-team-pages.md). [Plano de implementação](../plans/2026-12-20-clubes-e-equipas.md).
 
+## Continuidade da visão
+
+A [especificação da jornada no futebol](2026-12-20-jornada-futebol.md) amplia a visão de produto: uma pessoa pode acumular experiências de Atleta, organização, Staff e gestão de Clube com a mesma conta. Este documento conserva a operação inicial, papéis de conta, clareza Clube/Equipa e critérios de aceitação. A nova aba Equipas e associação opcional de outras Equipas após sucesso da primeira são especificadas na fase 1 do [plano de jornada](../plans/2026-12-20-jornada-futebol.md). A proposta de acesso estrutural adicional é separada e depende de aceitação ([ADR 0012](../../adr/0012-journey-and-club-structure.md)); não se alarga o acesso aos dados operacionais.
+
 ## 1. Modelo mental e posicionamento
 
 **A equipa é onde se joga e se organiza o dia a dia; o clube é onde se organiza a estrutura desportiva de uma ou mais equipas.** Nenhum destes conceitos é um papel de conta ou um plano de subscrição.
