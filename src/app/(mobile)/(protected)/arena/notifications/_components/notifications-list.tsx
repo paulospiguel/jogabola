@@ -68,7 +68,7 @@ export function NotificationsList({
 }: NotificationsListProps) {
   const t = useTranslations("notificationsPage");
   const locale = useLocale();
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<NotificationFilterKey>("all");
   const [notifications, setNotifications] = useState<Notification[]>(() =>
@@ -80,13 +80,23 @@ export function NotificationsList({
   }, [initialNotifications]);
 
   const handleMarkAsRead = (id: string) => {
-    startTransition(async () => {
-      await markNotificationAsRead(id);
+    // Optimistic, like "mark all": the row changes without waiting.
+    setNotifications(prev =>
+      prev.map(n => (n.id === id ? { ...n, read: true } : n)),
+    );
+    const rollBack = () =>
+      // Roll the optimistic change back so the row matches the server.
       setNotifications(prev =>
-        prev.map(n => (n.id === id ? { ...n, read: true } : n)),
+        prev.map(n => (n.id === id ? { ...n, read: false } : n)),
       );
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    });
+    void markNotificationAsRead(id)
+      .then(res => {
+        if (!res.success) rollBack();
+      })
+      .catch(rollBack)
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+      );
   };
 
   const handleMarkAllAsRead = () => {
@@ -117,7 +127,6 @@ export function NotificationsList({
           {unreadCount > 0 && (
             <button
               onClick={handleMarkAllAsRead}
-              disabled={isPending}
               type="button"
               className="press jb-font-esports rounded-xl border border-arena-info/35 bg-arena-info/10 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-info transition-all hover:bg-arena-info/20 disabled:opacity-50"
             >

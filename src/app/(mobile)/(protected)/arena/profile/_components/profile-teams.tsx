@@ -18,6 +18,7 @@ import { useState } from "react";
 import { setMyAthleteStatus } from "@/actions/team-staff.actions";
 import { TeamBadge } from "@/components/arena/team-badge";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { Switch } from "@/components/ui/switch";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
@@ -218,15 +219,21 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
                     />
                     <span className="truncate">{t("athleteToggle")}</span>
                   </label>
-                  <Switch
-                    checked={isAthlete}
-                    className="press data-[state=checked]:border-arena-primary data-[state=checked]:bg-arena-primary"
-                    disabled={pendingIds.has(team.id)}
-                    id={switchId}
-                    onCheckedChange={checked =>
-                      handleAthleteToggle(team, checked)
-                    }
-                  />
+                  <div className="flex shrink-0 items-center gap-2">
+                    {pendingIds.has(team.id) && (
+                      <Loader className="text-arena-primary" />
+                    )}
+                    <Switch
+                      checked={isAthlete}
+                      className="press data-[state=checked]:border-arena-primary data-[state=checked]:bg-arena-primary"
+                      disabled={pendingIds.has(team.id)}
+                      aria-busy={pendingIds.has(team.id)}
+                      id={switchId}
+                      onCheckedChange={checked =>
+                        handleAthleteToggle(team, checked)
+                      }
+                    />
+                  </div>
                 </div>
               )}
 

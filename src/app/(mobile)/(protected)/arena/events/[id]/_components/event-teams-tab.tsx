@@ -326,15 +326,11 @@ export function EventTeamsTab({
 
         <Button
           onClick={handleBalance}
-          disabled={balancing || roster.length === 0}
+          loading={balancing}
+          disabled={roster.length === 0}
           className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95 font-bold h-auto py-3 rounded-xl text-sm transition-all gap-1.5 shadow-[0_0_24px_rgba(124,255,79,0.22)] arena-light:shadow-none disabled:opacity-60 whitespace-normal text-center"
         >
-          <Sparkles
-            className={cn(
-              "w-4 h-4 shrink-0 fill-current",
-              balancing && "animate-spin",
-            )}
-          />
+          {!balancing && <Sparkles className="w-4 h-4 shrink-0 fill-current" />}
           {t("interactive.aiBalancerCta", {
             count: numTeams,
           } as TranslationValues)}

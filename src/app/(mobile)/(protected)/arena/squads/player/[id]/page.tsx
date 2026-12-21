@@ -3,8 +3,8 @@
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-import Loading from "@/components/loading";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { useAthleteProfile } from "@/hooks/use-athlete-profile";
 import { useTeams } from "@/hooks/use-teams";
 import useUser from "@/hooks/use-user";
@@ -39,7 +39,7 @@ export default function AthleteProfilePage() {
   if (isLoading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Loading text={tr("loading")} />
+        <PageLoader label={tr("loading")} />
       </div>
     );
   }

@@ -4,7 +4,6 @@ import {
   Download,
   ExternalLink,
   FileWarning,
-  Loader2,
   Mail,
   ShieldCheck,
 } from "lucide-react";
@@ -17,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { LoadingStatus } from "@/components/ui/page-loader";
 import { cn } from "@/lib/utils";
 
 interface PaymentProofViewerProps {
@@ -83,8 +83,7 @@ export function PaymentProofViewer({
   if (proofUrl && !imageReady && !imageFailed) {
     return (
       <div className="flex min-h-[360px] items-center justify-center rounded-[16px] border border-arena-border bg-arena-bg/45 text-arena-text-sec">
-        <Loader2 className="mr-2 animate-spin text-arena-primary" size={18} />
-        {loadingLabel}
+        <LoadingStatus label={loadingLabel} />
       </div>
     );
   }
@@ -115,16 +114,13 @@ export function PaymentProofViewer({
           {hasBrokenProof ? brokenDescription : missingDescription}
         </p>
         <Button
+          loading={requesting}
           type="button"
           onClick={onRequest}
           disabled={requesting}
           className="mt-6 rounded-[14px] bg-arena-primary px-5 text-[13px] font-bold text-arena-bg hover:bg-arena-primary/90"
         >
-          {requesting ? (
-            <Loader2 className="mr-2 animate-spin" size={16} />
-          ) : (
-            <Mail className="mr-2" size={16} />
-          )}
+          {!requesting && <Mail className="mr-2" size={16} />}
           {hasBrokenProof ? requestAgainLabel : requestLabel}
         </Button>
       </div>

@@ -9,6 +9,8 @@ import {
   ParticipantRow,
   participantRowPosition,
 } from "@/components/arena/participant-row";
+import { Loader } from "@/components/ui/loader";
+import { LoadingStatus } from "@/components/ui/page-loader";
 import { useArenaTask } from "@/hooks/use-arena-task";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { groupResponses } from "@/lib/arena-personal-response";
@@ -41,6 +43,7 @@ export function EventRosterTab({
     reserves,
     pending,
     isLoading,
+    isFetching,
     isRosterHidden,
     error,
     refetch,
@@ -71,9 +74,10 @@ export function EventRosterTab({
   const players = groups[active];
   if (isLoading)
     return (
-      <output className="p-6 text-center text-arena-text-sec">
-        {t("lists.loading")}
-      </output>
+      <LoadingStatus
+        label={t("lists.loading")}
+        className="flex w-full justify-center p-6"
+      />
     );
   if (error || isRosterHidden)
     return (
@@ -84,9 +88,12 @@ export function EventRosterTab({
         {t("lists.unavailable")}
         <button
           type="button"
-          className="press min-h-11 rounded-xl border border-arena-border px-3"
+          className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-arena-border px-3"
+          disabled={isFetching}
+          aria-busy={isFetching}
           onClick={() => void refetch()}
         >
+          {isFetching && <Loader />}
           {common("retry")}
         </button>
       </div>

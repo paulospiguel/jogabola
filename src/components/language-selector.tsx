@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Globe, Languages, Loader2 } from "lucide-react";
+import { Check, ChevronDown, Globe, Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Loader } from "@/components/ui/loader";
 import { type Locale, locales } from "@/i18n/configs";
 import { cn } from "@/lib/utils";
 
@@ -129,6 +130,7 @@ export default function LanguageSelector() {
 
             return (
               <button
+                aria-busy={isSwitching}
                 key={lang}
                 type="button"
                 disabled={isPending}
@@ -161,10 +163,7 @@ export default function LanguageSelector() {
                 </span>
 
                 {isSwitching ? (
-                  <Loader2
-                    className="size-4 shrink-0 animate-spin text-arena-primary"
-                    aria-hidden="true"
-                  />
+                  <Loader className="text-arena-primary" />
                 ) : isSelected ? (
                   <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-arena-primary text-arena-on-primary">
                     <Check

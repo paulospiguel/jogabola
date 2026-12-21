@@ -16,6 +16,8 @@ import {
   ArenaQueryError,
   deriveQueryViewState,
 } from "@/components/arena/query-state";
+import { LoadingStatus } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEvents } from "@/hooks/use-events";
 import { useTeams } from "@/hooks/use-teams";
 import { cn } from "@/lib/utils";
@@ -43,21 +45,24 @@ type EventsViewMode = "list" | "calendar";
 
 function EventsListSkeleton() {
   return (
-    <div className="space-y-5" aria-hidden="true">
-      <div className="grid grid-cols-7 gap-1.5">
-        {[0, 1, 2, 3, 4, 5, 6].map(i => (
-          <div
-            key={`day-skeleton-${i}`}
-            className="h-[68px] animate-pulse rounded-xl bg-arena-surface-el"
-          />
-        ))}
+    <>
+      <LoadingStatus className="flex justify-center" />
+      <div className="space-y-5" aria-hidden="true">
+        <div className="grid grid-cols-7 gap-1.5">
+          {[0, 1, 2, 3, 4, 5, 6].map(i => (
+            <Skeleton
+              key={`day-skeleton-${i}`}
+              className="h-[68px] rounded-xl"
+            />
+          ))}
+        </div>
+        <div className="space-y-4 pl-6">
+          <Skeleton className="h-52 rounded-2xl" />
+          <Skeleton className="h-20 rounded-2xl" />
+          <Skeleton className="h-20 rounded-2xl" />
+        </div>
       </div>
-      <div className="space-y-4 pl-6">
-        <div className="h-52 animate-pulse rounded-2xl bg-arena-surface-el" />
-        <div className="h-20 animate-pulse rounded-2xl bg-arena-surface-el" />
-        <div className="h-20 animate-pulse rounded-2xl bg-arena-surface-el" />
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -69,6 +74,7 @@ export function EventsList({
   initialWeekStart,
 }: EventsListProps) {
   const t = useTranslations("arenaEvents");
+  const tCommon = useTranslations("common");
   const tSquad = useTranslations("arenaSquad");
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -166,7 +172,15 @@ export function EventsList({
       >
         <div className="jb-page-inner mx-auto max-w-2xl space-y-5 pb-20 lg:max-w-3xl">
           <header className="space-y-3">
-            <h1 className="jb-title uppercase tracking-tight">{t("title")}</h1>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h1 className="jb-title uppercase tracking-tight">
+                {t("title")}
+              </h1>
+              {eventsViewState.status === "success" &&
+                eventsViewState.isRefreshing && (
+                  <LoadingStatus label={tCommon("updating")} />
+                )}
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <fieldset

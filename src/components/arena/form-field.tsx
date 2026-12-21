@@ -46,7 +46,7 @@ export function useArenaFieldContext(): ArenaFieldContextValue | null {
 export function buildFieldAria(
   id: string,
   error?: string,
-  hint?: string,
+  hint?: React.ReactNode,
   extraDescribedBy?: string,
 ) {
   const ownId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
@@ -63,7 +63,7 @@ export interface ArenaFieldProps {
   label: string;
   optionalLabel?: string;
   error?: string;
-  hint?: string;
+  hint?: React.ReactNode;
   /** Additional element ID(s) appended to `aria-describedby`. */
   describedBy?: string;
   className?: string;
@@ -406,8 +406,8 @@ export function ArenaFormActions({
         type="submit"
         size="md"
         className={cn("btn-press", isSheet ? "flex-1" : "w-full sm:w-auto")}
-        disabled={isSubmitting || submitDisabled}
-        aria-busy={isSubmitting}
+        disabled={submitDisabled}
+        loading={isSubmitting}
       >
         {isSubmitting && submittingLabel ? submittingLabel : submitLabel}
       </Cta>

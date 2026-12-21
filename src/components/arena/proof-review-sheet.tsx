@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Check,
-  ExternalLink,
-  Loader2,
-  Mail,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { Check, ExternalLink, Mail, ShieldCheck, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
@@ -16,6 +9,7 @@ import {
 } from "@/actions/payments/payments.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { Loader } from "@/components/ui/loader";
 import { PAYMENT_REVIEW_STATUS } from "@/constants/payments";
 import type { Payment } from "@/hooks/use-payments";
 import { cn } from "@/lib/utils";
@@ -268,13 +262,14 @@ export function ProofReviewSheet({
         <div className="flex flex-col gap-2 mt-2 shrink-0">
           <div className="grid grid-cols-2 gap-2">
             <button
+              aria-busy={pendingAction === "reject"}
               type="button"
               disabled={actionDisabled}
               onClick={() => runStatusAction(PAYMENT_REVIEW_STATUS.REJECTED)}
               className="press flex h-11 items-center justify-center gap-1.5 rounded-[12px] border border-arena-danger/30 bg-arena-danger/10 text-xs font-bold text-arena-danger transition-colors hover:bg-arena-danger/15 disabled:opacity-50"
             >
               {pendingAction === "reject" ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader className="size-3.5" />
               ) : (
                 <X className="size-3.5" />
               )}
@@ -282,13 +277,14 @@ export function ProofReviewSheet({
             </button>
 
             <button
+              aria-busy={pendingAction === "approve"}
               type="button"
               disabled={actionDisabled}
               onClick={() => runStatusAction(PAYMENT_REVIEW_STATUS.APPROVED)}
               className="press flex h-11 items-center justify-center gap-1.5 rounded-[12px] bg-arena-primary text-xs font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/95 disabled:opacity-50"
             >
               {pendingAction === "approve" ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader className="size-3.5" />
               ) : (
                 <Check className="size-3.5" strokeWidth={2.5} />
               )}
@@ -297,13 +293,14 @@ export function ProofReviewSheet({
           </div>
 
           <button
+            aria-busy={pendingAction === "proof"}
             type="button"
             disabled={actionDisabled}
             onClick={runProofRequest}
             className="press flex h-10 items-center justify-center gap-1.5 rounded-[12px] border border-arena-border bg-arena-surface text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/30 hover:text-arena-primary disabled:opacity-50"
           >
             {pendingAction === "proof" ? (
-              <Loader2 className="size-3.5 animate-spin" />
+              <Loader className="size-3.5" />
             ) : (
               <Mail className="size-3.5" />
             )}

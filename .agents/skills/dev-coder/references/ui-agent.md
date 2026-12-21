@@ -126,6 +126,21 @@ Good candidates:
 Do not put route-specific business copy or state machines inside shared
 primitives.
 
+## Loading
+
+One system, never a hand-made spinner (`loading-system.test.ts` enforces it):
+
+| Wait | Use |
+| --- | --- |
+| Screen or panel of unknown shape | `PageLoader` from `ui/page-loader` |
+| Refresh of content already on screen | `LoadingStatus` next to its heading |
+| Content of known shape | `Skeleton`, mirroring the real layout |
+| Button | `<Button loading>`; on a plain `<button>`, `<Loader />` before the label |
+
+`Loader` (`ui/loader`) is the pitch centre circle: `sm` 16 px, `md` 32 px,
+`lg` 96 px, painted with `currentColor`. Keep the button label visible while
+busy. Status dots that pulse to mean "live" are not loading indicators.
+
 ## Accessibility
 
 - Icon-only buttons need `aria-label`.

@@ -1,11 +1,12 @@
 "use client";
 
 import Lottie from "lottie-react";
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import SuccessAnimation from "@/assets/lottie/Success.json";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { Loader } from "@/components/ui/loader";
 import { useCreateEventForm } from "@/hooks/use-create-event-form";
 
 import { Button } from "../ui/button";
@@ -163,6 +164,7 @@ export function CreateEventSheet({
                 coverUploading ||
                 (!rosterError && !rosterPlayers.length)
               }
+              busy={isLoading}
               onInvite={() => {
                 if (rosterError) {
                   void refetch();
@@ -224,6 +226,7 @@ export function CreateEventSheet({
           </button>
         )}
         <button
+          aria-busy={sending}
           type="button"
           className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-arena-primary px-2 text-base font-bold text-arena-on-primary disabled:opacity-50"
           disabled={sending || coverUploading || (!inviting && !canAdvance)}
@@ -233,7 +236,7 @@ export function CreateEventSheet({
             else void handleSend();
           }}
         >
-          {sending && <Loader2 className="size-4 animate-spin" />}
+          {sending && <Loader />}
           {editing
             ? t("ticket.review")
             : inviting

@@ -72,14 +72,14 @@ export function SquadEmailSheet({
           size="md"
           fullWidth
           onClick={onSend}
+          loading={isSendingEmail}
           disabled={
-            isSendingEmail ||
             !emailSubject.trim() ||
             !emailMessage.trim() ||
             emailUsage >= emailLimit
           }
         >
-          <Send size={15} />
+          {!isSendingEmail && <Send size={15} />}
           {t("email.send")}
         </Cta>
       </div>

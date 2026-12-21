@@ -3,13 +3,14 @@
 import {
   Banknote,
   Check,
+  Clock,
   CreditCard,
   ExternalLink,
   Landmark,
-  Loader2,
   Smartphone,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Loader } from "@/components/ui/loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import type { TeamPaymentConfig } from "@/types/payments";
 import type { PaymentMethodStatus } from "./payment-method-shared";
@@ -28,12 +29,16 @@ export function StripeMethodCard({
   status,
   amountCents,
   currency,
+  busy,
+  locked,
   onPay,
 }: {
   status: PaymentMethodStatus;
   amountCents: number;
   currency: string;
   onPay: () => void;
+  busy: boolean;
+  locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
   const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
@@ -55,17 +60,20 @@ export function StripeMethodCard({
         <button
           type="button"
           onClick={onPay}
-          disabled={status === PAYMENT_STATUS.PENDING}
+          disabled={locked || status === PAYMENT_STATUS.PENDING}
+          aria-busy={busy}
           className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] bg-arena-primary text-sm font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/95 disabled:opacity-60"
         >
-          {status === PAYMENT_STATUS.PENDING ? (
-            <Loader2 size={16} className="animate-spin" />
+          {busy ? (
+            <Loader />
+          ) : status === PAYMENT_STATUS.PENDING ? (
+            <Clock size={15} />
           ) : (
-            <>
-              <CreditCard size={15} />
-              {t("actions.pay", { amount })}
-              <ExternalLink size={13} className="opacity-70" />
-            </>
+            <CreditCard size={15} />
+          )}
+          {t("actions.pay", { amount })}
+          {status !== PAYMENT_STATUS.PENDING && (
+            <ExternalLink size={13} className="opacity-70" />
           )}
         </button>
       )}
@@ -78,6 +86,8 @@ export function MbwayMethodCard({
   config,
   amountCents,
   currency,
+  busy,
+  locked,
   onProofSubmit,
 }: {
   status: PaymentMethodStatus;
@@ -85,6 +95,8 @@ export function MbwayMethodCard({
   amountCents: number;
   currency: string;
   onProofSubmit: () => void;
+  busy: boolean;
+  locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
   const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
@@ -131,17 +143,18 @@ export function MbwayMethodCard({
         <button
           type="button"
           onClick={onProofSubmit}
-          disabled={status === PAYMENT_STATUS.PENDING}
+          disabled={locked || status === PAYMENT_STATUS.PENDING}
+          aria-busy={busy}
           className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-danger/40 bg-arena-danger/10 text-[13px] font-bold text-arena-danger transition-all hover:bg-arena-danger/15 disabled:opacity-60"
         >
-          {status === PAYMENT_STATUS.PENDING ? (
-            <Loader2 size={16} className="animate-spin" />
+          {busy ? (
+            <Loader />
+          ) : status === PAYMENT_STATUS.PENDING ? (
+            <Clock size={15} />
           ) : (
-            <>
-              <Smartphone size={15} />
-              {t("actions.sent")}
-            </>
+            <Smartphone size={15} />
           )}
+          {t("actions.sent")}
         </button>
       )}
 
@@ -159,6 +172,8 @@ export function CashMethodCard({
   config,
   amountCents,
   currency,
+  busy,
+  locked,
   onConfirmIntent,
 }: {
   status: PaymentMethodStatus;
@@ -166,6 +181,8 @@ export function CashMethodCard({
   amountCents: number;
   currency: string;
   onConfirmIntent: () => void;
+  busy: boolean;
+  locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
   const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
@@ -191,7 +208,7 @@ export function CashMethodCard({
         </div>
       ) : status === PAYMENT_STATUS.PENDING ? (
         <div className="flex items-center gap-2 rounded-[10px] border border-arena-info/30 bg-arena-info/10 px-3 py-2.5">
-          <Loader2 size={14} className="animate-spin text-arena-info" />
+          <Clock size={14} className="text-arena-info" />
           <span className="text-[12px] font-semibold text-arena-info">
             {t("methods.mbway.waitingMsg")}
           </span>
@@ -200,9 +217,11 @@ export function CashMethodCard({
         <button
           type="button"
           onClick={onConfirmIntent}
+          disabled={locked}
+          aria-busy={busy}
           className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-success/40 bg-arena-success/10 text-[13px] font-bold text-arena-success transition-all hover:bg-arena-success/15"
         >
-          <Banknote size={15} />
+          {busy ? <Loader /> : <Banknote size={15} />}
           {t("actions.willPayCash")}
         </button>
       )}
@@ -215,6 +234,8 @@ export function TransferMethodCard({
   config,
   amountCents,
   currency,
+  busy,
+  locked,
   onProofSubmit,
 }: {
   status: PaymentMethodStatus;
@@ -222,6 +243,8 @@ export function TransferMethodCard({
   amountCents: number;
   currency: string;
   onProofSubmit: () => void;
+  busy: boolean;
+  locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
   const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
@@ -279,17 +302,18 @@ export function TransferMethodCard({
         <button
           type="button"
           onClick={onProofSubmit}
-          disabled={status === PAYMENT_STATUS.PENDING}
+          disabled={locked || status === PAYMENT_STATUS.PENDING}
+          aria-busy={busy}
           className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-primary/40 bg-arena-primary/10 text-[13px] font-bold text-arena-primary transition-all hover:bg-arena-primary/15 disabled:opacity-60"
         >
-          {status === PAYMENT_STATUS.PENDING ? (
-            <Loader2 size={16} className="animate-spin" />
+          {busy ? (
+            <Loader />
+          ) : status === PAYMENT_STATUS.PENDING ? (
+            <Clock size={15} />
           ) : (
-            <>
-              <Landmark size={15} />
-              {t("actions.sent")}
-            </>
+            <Landmark size={15} />
           )}
+          {t("actions.sent")}
         </button>
       )}
 

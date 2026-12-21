@@ -1,10 +1,10 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { markPaymentManually } from "@/actions/payments/payments.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
 
 const METHOD_VALUES = ["cash", "mbway", "transfer", "other"] as const;
@@ -108,16 +108,14 @@ export function ManualMarkPaidSheet({
         </div>
 
         <button
+          aria-busy={saving}
           type="button"
           disabled={saving}
           onClick={handleSave}
           className="flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-success text-[14px] font-bold text-white transition-all hover:bg-arena-success/90 disabled:opacity-60"
         >
-          {saving ? (
-            <Loader2 size={18} className="animate-spin" />
-          ) : (
-            t("confirm")
-          )}
+          {saving && <Loader className="size-4.5" />}
+          {t("confirm")}
         </button>
       </div>
     </BottomSheet>

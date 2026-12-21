@@ -3,6 +3,7 @@
 import { format } from "date-fns";
 import { MapPin, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
 import type {
   CreateEventFormState,
@@ -15,6 +16,7 @@ interface TicketProps {
   audience: string;
   onInvite: () => void;
   loading: boolean;
+  busy: boolean;
 }
 
 export function CreateEventTicket({
@@ -23,6 +25,7 @@ export function CreateEventTicket({
   audience,
   onInvite,
   loading,
+  busy,
 }: TicketProps) {
   const t = useTranslations("arenaCreateEvent");
   const locale = useLocale();
@@ -137,11 +140,12 @@ export function CreateEventTicket({
               "press w-full min-h-[4.75rem] items-start px-1 text-left",
             )}
             disabled={loading}
+            aria-busy={busy}
             onClick={onInvite}
           >
             {t("ticket.invite")}
             <span className="flex items-center gap-1 text-base font-semibold text-arena-text">
-              <Users size={17} />
+              {busy ? <Loader /> : <Users size={17} />}
               {audience}
             </span>
           </button>

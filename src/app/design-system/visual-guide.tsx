@@ -19,9 +19,13 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import logo from "@/assets/logos/jogabola-logo.png";
+import { ArenaPageSkeleton } from "@/components/arena/arena-page-skeleton";
 import { AttendanceTicket } from "@/components/arena/attendance-ticket";
 import { TacticalPitch } from "@/components/arena/tactical-pitch";
 import { WeeklyAgenda } from "@/components/arena/weekly-agenda";
+import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
+import { LoadingStatus, PageLoader } from "@/components/ui/page-loader";
 
 const colors = [
   "#04114A",
@@ -56,6 +60,41 @@ function Sample({
       </h2>
       {children}
     </section>
+  );
+}
+
+function LoadingStates() {
+  const t = useTranslations("visualGuide");
+  const common = useTranslations("common");
+
+  return (
+    <div className="grid gap-3">
+      {(["light", "dark"] as const).map(theme => (
+        <div
+          key={theme}
+          data-arena-theme={theme}
+          className={
+            "space-y-4 rounded-2xl border border-arena-border bg-arena-bg p-4 text-arena-text" +
+            (theme === "dark" ? " dark" : "")
+          }
+        >
+          <div className="flex items-end justify-around text-arena-primary">
+            <Loader />
+            <Loader size="md" />
+            <Loader size="lg" />
+          </div>
+          <PageLoader className="py-4" />
+          <LoadingStatus label={common("updating")} />
+          {/* Auto-height wrapper: .jb-page stretches to a sized parent. */}
+          <div>
+            <ArenaPageSkeleton variant="matches" />
+          </div>
+          <Button loading className="w-full">
+            {t("saving")}
+          </Button>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -203,6 +242,9 @@ function Library() {
             </div>
           ))}
         </div>
+      </Sample>
+      <Sample n={9} title={t("loadingTitle")}>
+        <LoadingStates />
       </Sample>
     </div>
   );

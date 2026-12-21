@@ -5,6 +5,8 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Fragment } from "react";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import {
   Sidebar,
   SidebarContent,
@@ -220,13 +222,19 @@ function SidebarNavLinkContent({
   return (
     <>
       <div className="relative flex items-center justify-center">
-        <Icon
-          className={cn(
-            "size-[18px] shrink-0",
-            isActive ? "stroke-[2.5px]" : "stroke-[1.8px]",
-            pending && "animate-pulse text-arena-primary",
-          )}
-        />
+        {pending ? (
+          <>
+            <Loader className="size-[18px] text-arena-primary" />
+            <LoadingAnnouncement />
+          </>
+        ) : (
+          <Icon
+            className={cn(
+              "size-[18px] shrink-0",
+              isActive ? "stroke-[2.5px]" : "stroke-[1.8px]",
+            )}
+          />
+        )}
       </div>
       {!collapsed && (
         <span className="flex flex-1 items-center justify-between truncate font-semibold">

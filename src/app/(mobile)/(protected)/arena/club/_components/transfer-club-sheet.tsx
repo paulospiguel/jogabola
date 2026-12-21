@@ -5,7 +5,6 @@ import {
   ArrowLeftRight,
   Check,
   Clock,
-  Loader2,
   Mail,
   Users2,
   X,
@@ -219,17 +218,14 @@ export function TransferClubSheet({
             )}
 
             <Button
+              loading={busy}
               type="button"
               variant="outline"
               disabled={busy}
               onClick={handleCancel}
               className="press mt-auto h-11 gap-1.5 rounded-xl border-arena-danger/45 bg-arena-danger/10 text-xs font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
             >
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <X size={14} aria-hidden="true" />
-              )}
+              {!busy && <X size={14} aria-hidden="true" />}
               {t("pending.cancel")}
             </Button>
           </div>
@@ -365,16 +361,13 @@ export function TransferClubSheet({
             )}
 
             <Button
+              loading={busy}
               type="button"
               disabled={!canSubmit}
               onClick={handleSubmit}
               className="press mt-auto h-11 gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-arena-bg hover:bg-arena-primary/90"
             >
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ArrowLeftRight size={15} aria-hidden="true" />
-              )}
+              {!busy && <ArrowLeftRight size={15} aria-hidden="true" />}
               {t("submit")}
             </Button>
           </div>

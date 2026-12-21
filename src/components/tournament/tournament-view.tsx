@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Flag, LoaderCircle } from "lucide-react";
+import { ArrowLeft, Flag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +11,8 @@ import {
   loadMatches,
   upsertMatch,
 } from "@/components/timer/use-match-store";
+import { Loader } from "@/components/ui/loader";
+import { PageLoader } from "@/components/ui/page-loader";
 import { TournamentEndedView } from "./tournament-ended-view";
 import { TournamentLiveMatchBar } from "./tournament-live-match-bar";
 import {
@@ -145,14 +147,7 @@ export function TournamentView({ id }: TournamentViewProps) {
   if (loading) {
     return (
       <main className="grid min-h-dvh place-items-center px-4" aria-busy="true">
-        <div className="flex items-center gap-2 text-sm text-arena-text-sec">
-          <LoaderCircle
-            className="animate-spin text-arena-primary"
-            size={20}
-            aria-hidden="true"
-          />
-          <span>{t("loading")}</span>
-        </div>
+        <PageLoader label={t("loading")} />
       </main>
     );
   }
@@ -264,9 +259,10 @@ export function TournamentView({ id }: TournamentViewProps) {
               type="button"
               onClick={handleEndTournament}
               disabled={ending}
+              aria-busy={ending}
               className="btn-press flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-arena-danger/35 text-sm font-bold text-arena-danger transition-colors hover:bg-arena-danger/10 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-danger"
             >
-              <Flag size={17} aria-hidden="true" />{" "}
+              {ending ? <Loader /> : <Flag size={17} aria-hidden="true" />}{" "}
               {ending ? t("ending") : t("endTournament")}
             </button>
           ) : null}

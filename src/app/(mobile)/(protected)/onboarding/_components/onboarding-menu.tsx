@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { setLocale } from "@/actions/locale.actions";
+import { Loader } from "@/components/ui/loader";
 import { LANGUAGES } from "@/constants/languages";
 import { type Locale, locales } from "@/i18n/configs";
 import { signOut } from "@/lib/auth-client";
@@ -62,11 +63,13 @@ export function OnboardingMenu() {
     setIsOpen(false);
   }
 
+  const [pendingLocale, setPendingLocale] = useState<Locale>();
   function handleLanguageChange(lang: Locale) {
     if (lang === locale || isPending) {
       handleClose();
       return;
     }
+    setPendingLocale(lang);
     startTransition(async () => {
       const result = await setLocale(lang);
       if (result.success) {
@@ -184,13 +187,18 @@ export function OnboardingMenu() {
                         type="button"
                         onClick={handleLogout}
                         disabled={isLoggingOut}
+                        aria-busy={isLoggingOut}
                         className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-sm font-medium text-arena-text-sec transition-colors hover:bg-arena-danger/10 hover:text-arena-danger disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        <LogOut
-                          size={16}
-                          className="shrink-0"
-                          strokeWidth={2.2}
-                        />
+                        {isLoggingOut ? (
+                          <Loader />
+                        ) : (
+                          <LogOut
+                            size={16}
+                            className="shrink-0"
+                            strokeWidth={2.2}
+                          />
+                        )}
                         <span>
                           {isLoggingOut
                             ? t("menu.loggingOut")
@@ -225,6 +233,7 @@ export function OnboardingMenu() {
                               key={lang}
                               type="button"
                               disabled={isPending}
+                              aria-busy={isPending && pendingLocale === lang}
                               onClick={() => handleLanguageChange(lang)}
                               className={cn(
                                 "flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60",
@@ -239,6 +248,9 @@ export function OnboardingMenu() {
                               <span className="flex-1">
                                 {language.nativeName}
                               </span>
+                              {isPending && pendingLocale === lang && (
+                                <Loader />
+                              )}
                               {isSelected && (
                                 <span className="size-4 rounded-full bg-arena-primary/20 text-center text-[10px] font-bold leading-4 text-arena-primary">
                                   ✓

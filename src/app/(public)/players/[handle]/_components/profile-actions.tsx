@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { setPlayerFollow } from "@/actions/player-profile.actions";
+import { Loader } from "@/components/ui/loader";
 import type { PlayerSocialLinks } from "@/lib/profile-details";
 import { cn } from "@/lib/utils";
 
@@ -124,6 +125,7 @@ export function ProfileActions({
             onClick={toggleFollow}
             disabled={isPending}
             aria-pressed={isFollowing}
+            aria-busy={isPending}
             className={cn(
               "press flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border px-4 text-[13px] font-black disabled:opacity-60",
               isFollowing
@@ -131,7 +133,9 @@ export function ProfileActions({
                 : "border-arena-primary bg-arena-primary text-arena-on-primary",
             )}
           >
-            {isFollowing ? (
+            {isPending ? (
+              <Loader />
+            ) : isFollowing ? (
               <Check aria-hidden="true" className="size-4" />
             ) : (
               <UserPlus aria-hidden="true" className="size-4" />

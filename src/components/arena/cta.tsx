@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
+import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
 
 type CtaVariant = "primary" | "secondary" | "danger" | "ghost";
@@ -10,6 +11,8 @@ interface CtaProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: CtaVariant;
   size?: CtaSize;
   fullWidth?: boolean;
+  /** Shows the loader, disables the button and marks it busy. */
+  loading?: boolean;
 }
 
 const variantStyles: Record<CtaVariant, string> = {
@@ -33,6 +36,8 @@ export const Cta = forwardRef<HTMLButtonElement, CtaProps>(function Cta(
     size = "lg",
     fullWidth,
     className,
+    loading = false,
+    disabled,
     children,
     ...props
   },
@@ -49,8 +54,11 @@ export const Cta = forwardRef<HTMLButtonElement, CtaProps>(function Cta(
         fullWidth && "w-full",
         className,
       )}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
     >
+      {loading && <Loader />}
       {children}
     </button>
   );

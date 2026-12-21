@@ -10,6 +10,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import { cn } from "@/lib/utils";
 import {
   type Formation,
@@ -24,7 +26,15 @@ import {
   type PlayerSelection,
 } from "./player-card";
 
-const Pitch3d = dynamic(() => import("./pitch-3d"), { ssr: false });
+const Pitch3d = dynamic(() => import("./pitch-3d"), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <Loader size="md" className="text-arena-primary" />
+      <LoadingAnnouncement />
+    </div>
+  ),
+});
 
 export function PitchView({
   frame,

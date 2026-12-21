@@ -58,9 +58,9 @@ export function RemoveFromRosterDialog({
       teamId: activeTeamId,
       playerId,
     });
-    setIsRemoving(false);
 
     if (!result.success) {
+      setIsRemoving(false);
       const code = result.error.code;
       const errorKey = (REMOVE_ERROR_CODES as readonly string[]).includes(code)
         ? code
@@ -73,6 +73,7 @@ export function RemoveFromRosterDialog({
     await queryClient.invalidateQueries({
       queryKey: ["athlete-profile", playerId, activeTeamId],
     });
+    setIsRemoving(false);
     setOpen(false);
     onRemoved();
   }
@@ -123,11 +124,11 @@ export function RemoveFromRosterDialog({
           </AlertDialogCancel>
           <Button
             className="bg-arena-danger text-white hover:bg-arena-danger/90"
-            disabled={isRemoving}
+            loading={isRemoving}
             onClick={handleRemove}
             type="button"
           >
-            <UserMinus className="mr-2" size={16} />
+            {!isRemoving && <UserMinus className="mr-2" size={16} />}
             {isRemoving
               ? t("removeDialog.removing")
               : t("removeDialog.confirm")}

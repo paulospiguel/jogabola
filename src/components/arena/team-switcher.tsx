@@ -21,12 +21,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTeams } from "@/hooks/use-teams";
 import { cn } from "@/lib/utils";
 import { CreateTeamSheet } from "./create-team-sheet";
@@ -194,7 +196,10 @@ function HeaderTeamSwitcher() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="flex h-8 items-center gap-1.5 rounded-lg border border-arena-border/30 bg-arena-surface-el/20 px-2.5 py-1.5 w-[110px] animate-pulse" />
+      <>
+        <LoadingAnnouncement />
+        <Skeleton className="flex h-8 items-center gap-1.5 rounded-lg border border-arena-border/30 bg-arena-surface-el/20 px-2.5 py-1.5 w-[110px]" />
+      </>
     );
   }
 
@@ -309,16 +314,15 @@ function SidebarTeamSwitcher() {
     return (
       <SidebarMenu>
         <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+          <LoadingAnnouncement />
           <div
             className={cn(
               "flex h-12 items-center gap-3 rounded-xl px-3",
               collapsed && "size-10 justify-center px-0",
             )}
           >
-            <div className="size-8 shrink-0 animate-pulse rounded-lg bg-arena-surface-el" />
-            {!collapsed && (
-              <div className="h-3 flex-1 animate-pulse rounded bg-arena-surface-el" />
-            )}
+            <Skeleton className="size-8 shrink-0 rounded-lg" />
+            {!collapsed && <Skeleton className="h-3 flex-1 rounded" />}
           </div>
         </SidebarMenuItem>
       </SidebarMenu>

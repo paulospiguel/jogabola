@@ -4,7 +4,6 @@ import {
   ChevronDown,
   ChevronUp,
   CreditCard,
-  Loader2,
   Repeat,
   Users,
 } from "lucide-react";
@@ -29,6 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { EventDatePicker } from "@/components/ui/event-date-picker";
 import { Label } from "@/components/ui/label";
+import { Loader } from "@/components/ui/loader";
 import {
   Select,
   SelectContent,
@@ -91,7 +91,12 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleteState, setDeleteState] = useState<
-    "idle" | "checking" | "confirm" | "cannot_delete" | "deleting"
+    | "idle"
+    | "checking"
+    | "confirm"
+    | "cannot_delete"
+    | "deleting"
+    | "cancelling"
   >("idle");
 
   useEffect(() => {
@@ -127,8 +132,8 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
 
   const handleConfirmDelete = async () => {
     setDeleteState("deleting");
-    const res = await deleteEvent(event.id);
-    if (res.success) {
+    const res = await deleteEvent(event.id).catch(() => null);
+    if (res?.success) {
       router.push("/arena/events"); // redirect to events list
     } else {
       setError(tEvents("deleteError"));
@@ -137,9 +142,11 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
   };
 
   const handleCancelEventInstead = async () => {
-    setDeleteState("deleting");
-    const res = await updateEvent(event.id, { status: "cancelled" });
-    if (res.success) {
+    setDeleteState("cancelling");
+    const res = await updateEvent(event.id, { status: "cancelled" }).catch(
+      () => null,
+    );
+    if (res?.success) {
       router.refresh();
       onClose();
     } else {
@@ -492,15 +499,13 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
             {tEvents("dangerZone")}
           </h3>
           <Button
+            loading={deleteState === "checking"}
             type="button"
             variant="outline"
             className="w-full h-12 rounded-xl border-arena-danger/30 text-arena-danger hover:bg-arena-danger/10 hover:border-arena-danger/50 font-semibold"
             onClick={handleDeleteCheck}
             disabled={saving || deleteState !== "idle"}
           >
-            {deleteState === "checking" ? (
-              <Loader2 className="animate-spin mr-2" size={16} />
-            ) : null}
             {tEvents("deleteEvent")}
           </Button>
         </div>
@@ -516,24 +521,23 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
             {tCommon("cancel")}
           </Button>
           <Button
+            loading={saving}
             className="h-[50px] flex-[2] rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
             onClick={handleSave}
             type="button"
             disabled={saving}
           >
-            {saving ? (
-              <Loader2 className="animate-spin" size={16} />
-            ) : (
-              tCommon("save")
-            )}
+            {tCommon("save")}
           </Button>
         </div>
       </div>
 
       {/* Modals for Deletion */}
       <AlertDialog
-        open={deleteState === "confirm"}
-        onOpenChange={open => !open && setDeleteState("idle")}
+        open={deleteState === "confirm" || deleteState === "deleting"}
+        onOpenChange={open =>
+          !open && deleteState === "confirm" && setDeleteState("idle")
+        }
       >
         <AlertDialogContent className="bg-arena-surface border-arena-border rounded-2xl w-[90vw] max-w-sm">
           <AlertDialogHeader>
@@ -552,6 +556,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
               {tCommon("cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
+              aria-busy={deleteState === "deleting"}
               className="flex-1 bg-arena-danger hover:bg-arena-danger/90 text-white"
               onClick={e => {
                 e.preventDefault();
@@ -559,19 +564,18 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
               }}
               disabled={deleteState === "deleting"}
             >
-              {deleteState === "deleting" ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                tEvents("deleteEvent")
-              )}
+              {deleteState === "deleting" && <Loader />}
+              {tEvents("deleteEvent")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
       <AlertDialog
-        open={deleteState === "cannot_delete"}
-        onOpenChange={open => !open && setDeleteState("idle")}
+        open={deleteState === "cannot_delete" || deleteState === "cancelling"}
+        onOpenChange={open =>
+          !open && deleteState === "cannot_delete" && setDeleteState("idle")
+        }
       >
         <AlertDialogContent className="bg-arena-surface border-arena-border rounded-2xl w-[90vw] max-w-sm">
           <AlertDialogHeader>
@@ -584,22 +588,20 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4 flex-col gap-2 sm:space-x-0 sm:flex-col">
             <AlertDialogAction
+              aria-busy={deleteState === "cancelling"}
               className="w-full bg-arena-warning hover:bg-arena-warning/90 text-white"
               onClick={e => {
                 e.preventDefault();
                 handleCancelEventInstead();
               }}
-              disabled={deleteState === "deleting"}
+              disabled={deleteState === "cancelling"}
             >
-              {deleteState === "deleting" ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                tEvents("cancelEventInstead")
-              )}
+              {deleteState === "cancelling" && <Loader />}
+              {tEvents("cancelEventInstead")}
             </AlertDialogAction>
             <AlertDialogCancel
               className="w-full mt-0 bg-transparent border-0 text-arena-text-muted hover:bg-arena-surface-el hover:text-arena-text"
-              disabled={deleteState === "deleting"}
+              disabled={deleteState === "cancelling"}
             >
               {tCommon("cancel")}
             </AlertDialogCancel>

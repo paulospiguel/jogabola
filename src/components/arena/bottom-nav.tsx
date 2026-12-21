@@ -4,6 +4,8 @@ import { Lock } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import { useDevice } from "@/hooks/use-device";
 import { cn } from "@/lib/utils";
 import {
@@ -95,10 +97,16 @@ function BottomNavLinkContent({
         "flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-xl text-arena-text transition-colors",
         isActive &&
           "bg-green-100 dark:bg-arena-primary dark:text-arena-on-primary",
-        pending && "animate-pulse",
       )}
     >
-      <Icon aria-hidden="true" size={22} strokeWidth={isActive ? 2.4 : 1.9} />
+      {pending ? (
+        <>
+          <Loader className="size-[22px]" />
+          <LoadingAnnouncement />
+        </>
+      ) : (
+        <Icon aria-hidden="true" size={22} strokeWidth={isActive ? 2.4 : 1.9} />
+      )}
       <span className="max-w-full truncate text-[clamp(0.625rem,3vw,0.75rem)] font-bold leading-tight tracking-normal">
         {label}
       </span>

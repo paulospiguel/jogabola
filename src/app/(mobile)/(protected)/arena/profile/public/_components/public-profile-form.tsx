@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Camera,
   CheckCircle2,
-  Loader2,
   Save,
   Sparkles,
   Trash2,
@@ -22,6 +21,8 @@ import {
 import { savePublicProfile } from "@/actions/player-profile.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { NationalityFlag } from "@/components/arena/nationality-flag";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import {
   Select,
   SelectContent,
@@ -188,7 +189,8 @@ export function PublicProfileForm({ user, initial, savedHandle }: Props) {
               />
               {isUploading && (
                 <div className="absolute inset-0 flex items-center justify-center rounded-full bg-arena-bg/75 backdrop-blur-xs">
-                  <Loader2 className="size-5 animate-spin text-arena-primary" />
+                  <Loader className="size-5 text-arena-primary" />
+                  <LoadingAnnouncement />
                 </div>
               )}
             </div>
@@ -213,13 +215,14 @@ export function PublicProfileForm({ user, initial, savedHandle }: Props) {
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 <button
+                  aria-busy={isUploading}
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading || isPending}
                   className="press inline-flex h-9 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface-el px-3 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/45 hover:text-arena-primary disabled:opacity-50"
                 >
                   {isUploading ? (
-                    <Loader2 className="size-3.5 animate-spin" />
+                    <Loader className="size-3.5" />
                   ) : (
                     <Camera className="size-3.5" />
                   )}
@@ -441,12 +444,13 @@ export function PublicProfileForm({ user, initial, savedHandle }: Props) {
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
+            aria-busy={isPending}
             type="submit"
             disabled={isPending || isUploading}
             className="press inline-flex h-11 items-center gap-2 rounded-xl bg-arena-primary px-6 font-black text-[13px] text-arena-on-primary transition-colors hover:bg-arena-primary/90 disabled:opacity-60"
           >
             {isPending ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Loader />
             ) : (
               <Save className="size-4" aria-hidden="true" />
             )}

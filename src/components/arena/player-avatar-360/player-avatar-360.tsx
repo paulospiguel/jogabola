@@ -23,6 +23,8 @@ import {
   resolveLoupeAtPointer,
 } from "@/components/avatar3d/focus-zoom";
 import { JbIcon } from "@/components/icons/jb/jb-icon";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import { cn } from "@/lib/utils";
 
 export interface PlayerAvatar360Labels {
@@ -586,7 +588,8 @@ export function PlayerAvatar360({
 
       {loading && !failed && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="size-10 animate-spin rounded-full border-2 border-arena-border border-t-arena-primary" />
+          <Loader size="md" className="text-arena-primary" />
+          <LoadingAnnouncement />
         </div>
       )}
 

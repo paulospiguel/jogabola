@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, RotateCcw, Save, ShieldMinus } from "lucide-react";
+import { RotateCcw, Save, ShieldMinus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { demoteStaff, updateStaffMember } from "@/actions/team-staff.actions";
@@ -211,16 +211,13 @@ export function StaffMemberSheet({
 
         <div className="border-t border-arena-border px-5 pt-3 pb-5">
           <Button
+            loading={saving}
             className="press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
             disabled={!dirty || busy}
             onClick={handleSave}
             type="button"
           >
-            {saving ? (
-              <Loader2 className="animate-spin" size={16} />
-            ) : (
-              <Save size={16} strokeWidth={2.2} />
-            )}
+            {!saving && <Save size={16} strokeWidth={2.2} />}
             {saving ? t("editSheet.saving") : t("editSheet.save")}
           </Button>
         </div>
@@ -256,16 +253,13 @@ export function StaffMemberSheet({
               {t("actions.cancel")}
             </AlertDialogCancel>
             <Button
+              loading={demoting}
               className="press bg-arena-danger text-white hover:bg-arena-danger/90"
               disabled={demoting}
               onClick={handleDemote}
               type="button"
             >
-              {demoting ? (
-                <Loader2 className="mr-2 animate-spin" size={16} />
-              ) : (
-                <ShieldMinus className="mr-2" size={16} />
-              )}
+              {!demoting && <ShieldMinus className="mr-2" size={16} />}
               {demoting ? t("actions.demoting") : t("actions.confirmDemote")}
             </Button>
           </AlertDialogFooter>

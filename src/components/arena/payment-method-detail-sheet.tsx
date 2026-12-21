@@ -1,15 +1,10 @@
 "use client";
 
-import {
-  Banknote,
-  CreditCard,
-  Landmark,
-  Loader2,
-  Smartphone,
-} from "lucide-react";
+import { Banknote, CreditCard, Landmark, Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
 import type { PaymentMethodType } from "./payment-method-list";
 
@@ -245,16 +240,14 @@ export function PaymentMethodDetailSheet({
 
         {type !== "stripe" && (
           <button
+            aria-busy={saving}
             type="button"
             disabled={saving}
             onClick={handleSave}
             className="flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.2)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
           >
-            {saving ? (
-              <Loader2 size={18} className="animate-spin" />
-            ) : (
-              t("done")
-            )}
+            {saving && <Loader className="size-4.5" />}
+            {t("done")}
           </button>
         )}
       </div>

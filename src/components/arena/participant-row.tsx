@@ -8,7 +8,6 @@ import {
   ShieldAlert,
   Trash2,
 } from "lucide-react";
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
@@ -33,6 +32,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Loader } from "@/components/ui/loader";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import type { Participant } from "@/hooks/use-event-attendance";
@@ -179,9 +179,10 @@ export function ParticipantRow({
         <button
           type="button"
           aria-label={tCommon("actions")}
+          aria-busy={loading}
           className="press -mr-1.5 flex shrink-0 h-11 w-11 items-center justify-center rounded-full text-arena-text-muted transition-colors hover:bg-arena-surface-el focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-arena-primary/50 active:scale-95"
         >
-          <MoreVertical size={16} aria-hidden="true" />
+          {loading ? <Loader /> : <MoreVertical size={16} aria-hidden="true" />}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -303,10 +304,11 @@ export function ParticipantRow({
             <AlertDialogAction
               className="bg-arena-warning text-arena-bg hover:bg-arena-warning/90"
               disabled={loading}
+              aria-busy={loading}
               onClick={handleRemove}
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              {loading ? "..." : t("management.revokeConfirm")}
+              {t("management.revokeConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -336,10 +338,11 @@ export function ParticipantRow({
             <AlertDialogAction
               className="bg-arena-danger text-white hover:bg-arena-danger/90"
               disabled={loading}
+              aria-busy={loading}
               onClick={handleBlock}
             >
               <ShieldAlert className="mr-2 h-4 w-4" />
-              {loading ? "..." : t("management.blockConfirm")}
+              {t("management.blockConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

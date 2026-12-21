@@ -11,6 +11,8 @@ import {
   buildFieldAria,
 } from "@/components/arena/form-field";
 import { ArenaQueryError } from "@/components/arena/query-state";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { isNotFoundCode } from "../_utils/club-action-error";
 
@@ -37,7 +39,7 @@ interface ClubFieldProps {
   id?: string;
   label: string;
   error?: string;
-  hint?: string;
+  hint?: React.ReactNode;
   optional?: boolean;
   describedBy?: string;
   className?: string;
@@ -82,20 +84,19 @@ export function ClubSkeletonRows({
   rows?: number;
   className?: string;
 }) {
-  const t = useTranslations("common");
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <output className="sr-only">{t("loading")}</output>
+      <LoadingAnnouncement />
       {Array.from({ length: rows }, (_, n) => n).map(row => (
         <div
           key={`club-skeleton-${row}`}
           aria-hidden="true"
           className="flex items-center gap-3 rounded-[14px] border border-arena-border bg-arena-surface px-3.5 py-3"
         >
-          <div className="jb-skeleton h-10 w-12 shrink-0" />
+          <Skeleton className="h-10 w-12 shrink-0" />
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="jb-skeleton h-3 w-1/3" />
-            <div className="jb-skeleton h-3.5 w-2/3" />
+            <Skeleton className="h-3 w-1/3" />
+            <Skeleton className="h-3.5 w-2/3" />
           </div>
         </div>
       ))}

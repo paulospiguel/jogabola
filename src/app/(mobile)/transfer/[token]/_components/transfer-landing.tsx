@@ -9,7 +9,6 @@ import {
   CircleCheck,
   CircleSlash,
   Clock,
-  Loader2,
   LogOut,
   type LucideIcon,
   Sparkles,
@@ -23,6 +22,7 @@ import {
   declineOwnershipTransfer,
 } from "@/actions/team-transfer.actions";
 import { Logo } from "@/components/logo";
+import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
 import { signOut } from "@/lib/auth-client";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
@@ -284,26 +284,28 @@ function PendingView({
 
       <div className="flex flex-col-reverse gap-2 sm:grid sm:grid-cols-2">
         <button
+          aria-busy={busy === "decline"}
           className={secondaryClass}
           disabled={busy !== null}
           onClick={handleDecline}
           type="button"
         >
           {busy === "decline" ? (
-            <Loader2 className="animate-spin" size={16} />
+            <Loader />
           ) : (
             <X size={16} strokeWidth={2.2} aria-hidden="true" />
           )}
           {busy === "decline" ? t("page.declining") : t("page.decline")}
         </button>
         <button
+          aria-busy={busy === "accept"}
           className={primaryClass}
           disabled={busy !== null}
           onClick={handleAccept}
           type="button"
         >
           {busy === "accept" ? (
-            <Loader2 className="animate-spin" size={16} />
+            <Loader />
           ) : (
             <Check size={16} strokeWidth={2.4} aria-hidden="true" />
           )}
@@ -378,13 +380,14 @@ function StateView({
         )}
         {switchAccountToken && (
           <button
+            aria-busy={switching}
             className={primaryClass}
             disabled={switching}
             onClick={handleSwitchAccount}
             type="button"
           >
             {switching ? (
-              <Loader2 className="animate-spin" size={16} />
+              <Loader />
             ) : (
               <LogOut size={16} strokeWidth={2.2} aria-hidden="true" />
             )}

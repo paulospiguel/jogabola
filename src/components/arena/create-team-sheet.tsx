@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ImagePlus, Loader2, Shield, Trash2 } from "lucide-react";
+import { Check, ImagePlus, Shield, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -9,6 +9,7 @@ import {
   type TeamCategoryOption,
 } from "@/actions/team-settings.actions";
 import { createTeam } from "@/actions/teams.actions";
+import { Loader } from "@/components/ui/loader";
 import { FREE_PLAN_LIMITS } from "@/constants/plans";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
@@ -467,6 +468,7 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
       {/* ── Footer action ────────────────────────────────────── */}
       <div className="px-5 pt-3 pb-5">
         <Button
+          aria-busy={saving}
           className={cn(
             "h-[50px] w-full rounded-[14px] text-[15px] font-bold",
             canSave
@@ -477,11 +479,7 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
           onClick={handleSave}
           type="button"
         >
-          {saving ? (
-            <Loader2 className="animate-spin" size={16} />
-          ) : (
-            <Check size={16} strokeWidth={2.5} />
-          )}
+          {saving ? <Loader /> : <Check size={16} strokeWidth={2.5} />}
           {t("actions.create")}
         </Button>
       </div>

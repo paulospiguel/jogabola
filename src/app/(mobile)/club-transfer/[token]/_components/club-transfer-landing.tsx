@@ -8,7 +8,6 @@ import {
   CircleCheck,
   CircleSlash,
   Clock,
-  Loader2,
   LogOut,
   X,
 } from "lucide-react";
@@ -20,6 +19,7 @@ import {
   declineClubOwnershipTransfer,
 } from "@/actions/club-transfer.actions";
 import { Logo } from "@/components/logo";
+import { Loader } from "@/components/ui/loader";
 import { signOut } from "@/lib/auth-client";
 import { canSwitchAccount, transferErrorKey } from "@/lib/transfer-ui";
 
@@ -74,6 +74,7 @@ export function ClubTransferLanding({
 
   const [view, setView] = useState<View>(() => initialView(initial));
   const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
+  const [isSwitching, setIsSwitching] = useState(false);
   const transfer = initial.ok ? initial.transfer : null;
 
   async function handleAccept() {
@@ -144,26 +145,28 @@ export function ClubTransferLanding({
             </p>
             <div className="flex flex-col gap-2.5 pt-2">
               <button
+                aria-busy={busy === "accept"}
                 type="button"
                 disabled={busy !== null}
                 onClick={handleAccept}
                 className={primaryClass}
               >
                 {busy === "accept" ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader className="size-5" />
                 ) : (
                   <Check size={18} aria-hidden="true" />
                 )}
                 {t("accept")}
               </button>
               <button
+                aria-busy={busy === "decline"}
                 type="button"
                 disabled={busy !== null}
                 onClick={handleDecline}
                 className={secondaryClass}
               >
                 {busy === "decline" ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader className="size-5" />
                 ) : (
                   <X size={18} aria-hidden="true" />
                 )}
@@ -244,13 +247,24 @@ export function ClubTransferLanding({
             {canSwitchAccount(view.code) && (
               <button
                 type="button"
+                disabled={isSwitching}
+                aria-busy={isSwitching}
                 onClick={async () => {
-                  await signOut();
-                  window.location.href = `/auth?next=${encodeURIComponent(`/club-transfer/${token}`)}`;
+                  setIsSwitching(true);
+                  try {
+                    await signOut();
+                    window.location.href = `/auth?next=${encodeURIComponent(`/club-transfer/${token}`)}`;
+                  } catch {
+                    setIsSwitching(false);
+                  }
                 }}
                 className={secondaryClass}
               >
-                <LogOut size={16} aria-hidden="true" />
+                {isSwitching ? (
+                  <Loader />
+                ) : (
+                  <LogOut size={16} aria-hidden="true" />
+                )}
                 {t("switchAccount")}
               </button>
             )}

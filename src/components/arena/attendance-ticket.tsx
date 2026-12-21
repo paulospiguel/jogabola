@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { LoadingStatus } from "@/components/ui/page-loader";
 import { personalResponseLabel } from "@/lib/arena-personal-response";
 import { cn } from "@/lib/utils";
 
@@ -185,6 +186,7 @@ export function AttendanceTicket({
               : "mt-8 grid gap-4 text-center"
           }
         >
+          {loading && <LoadingStatus className="justify-center" />}
           {confirmed || waiting ? (
             <AlertDialog>
               <AlertDialogTrigger asChild>

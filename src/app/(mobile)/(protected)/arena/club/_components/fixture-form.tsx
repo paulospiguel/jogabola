@@ -11,6 +11,7 @@ import {
   ArenaInput,
   ArenaSelect,
 } from "@/components/arena/form-field";
+import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
 import { cn } from "@/lib/utils";
 import {
@@ -137,13 +138,18 @@ export function FixtureForm({
     mutation.mutate(result.input);
   }
 
-  const callupHint = callupsQuery.isLoading
-    ? t("callupLoading")
-    : callupsQuery.error
-      ? t("callupError")
-      : callups.length === 0
-        ? t("callupEmpty")
-        : t("callupHint");
+  const callupHint = callupsQuery.isLoading ? (
+    <output className="inline-flex items-center gap-1.5">
+      <Loader className="size-3.5" />
+      {t("callupLoading")}
+    </output>
+  ) : callupsQuery.error ? (
+    t("callupError")
+  ) : callups.length === 0 ? (
+    t("callupEmpty")
+  ) : (
+    t("callupHint")
+  );
 
   const opponentHint =
     canCreateOpponent && opponents.length === 0

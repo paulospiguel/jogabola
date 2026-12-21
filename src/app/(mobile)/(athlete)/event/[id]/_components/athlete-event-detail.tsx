@@ -119,6 +119,8 @@ export function AthleteEventDetail({
     handleSendMessage,
     handleDeleteMessage,
     handleCensorMessage,
+    isLoadingHistory,
+    busyMessageIds,
     inputMessage,
     setInputMessage,
     sending,
@@ -189,6 +191,7 @@ export function AthleteEventDetail({
             userName={userName}
             isLoading={isLoading}
             onCancel={handleCancel}
+            isCancelling={actionLoading}
             t={t}
           />
         )}
@@ -325,6 +328,8 @@ export function AthleteEventDetail({
                 canChat={myStatus === ATTENDANCE_STATUS.CONFIRMED}
                 isCaptain={false}
                 sending={sending}
+                isLoadingHistory={isLoadingHistory}
+                busyMessageIds={busyMessageIds}
                 t={tChat}
               />
             </TabsContent>

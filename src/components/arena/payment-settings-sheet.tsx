@@ -6,6 +6,7 @@ import { useState } from "react";
 import { upsertTeamPaymentSettings } from "@/actions/team-payment-settings.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { PaymentMethodIcon } from "@/components/arena/payment-method-icon";
+import { Loader } from "@/components/ui/loader";
 import { PaymentMethodDetailSheet } from "./payment-method-detail-sheet";
 import {
   type PaymentMethodConfig,
@@ -232,7 +233,10 @@ export function PaymentSettingsSheet({
             </div>
           </div>
 
-          <p className="text-[11px] text-arena-text-muted">
+          <p aria-live="polite" className="text-[11px] text-arena-text-muted">
+            {saving && (
+              <Loader className="mr-1.5 inline size-3.5 align-text-bottom" />
+            )}
             {saving ? t("saving") : t("help")}
           </p>
 

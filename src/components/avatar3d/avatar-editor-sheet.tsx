@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
@@ -384,16 +384,13 @@ export function AvatarEditorSheet({
         </Section>
 
         <Button
+          loading={saving}
           type="button"
           disabled={saving}
           onClick={handleSave}
           className="press h-11 w-full gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-arena-bg hover:bg-arena-primary/90"
         >
-          {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Check className="h-4 w-4" strokeWidth={2.5} />
-          )}
+          {!saving && <Check className="h-4 w-4" strokeWidth={2.5} />}
           {t("save")}
         </Button>
       </div>

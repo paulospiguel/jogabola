@@ -21,6 +21,8 @@ import {
   ArenaQueryError,
   deriveQueryViewState,
 } from "@/components/arena/query-state";
+import { LoadingStatus } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTeams } from "@/hooks/use-teams";
 import { cn } from "@/lib/utils";
 import { useSquadClientState } from "../_hooks/use-squad-client-state";
@@ -44,30 +46,31 @@ const POSITION_FILTERS: readonly PositionFilter[] = [
 
 function SquadListSkeleton() {
   return (
-    <div className="space-y-4" aria-hidden="true">
-      <div className="h-28 animate-pulse rounded-2xl bg-arena-surface-el" />
-      <div className="flex gap-2">
-        {[0, 1, 2, 3, 4].map(i => (
-          <div
-            key={`pill-skeleton-${i}`}
-            className="h-9 w-14 animate-pulse rounded-full bg-arena-surface-el"
-          />
-        ))}
+    <>
+      <LoadingStatus className="flex justify-center" />
+      <div className="space-y-4" aria-hidden="true">
+        <Skeleton className="h-28 rounded-2xl" />
+        <div className="flex gap-2">
+          {[0, 1, 2, 3, 4].map(i => (
+            <Skeleton
+              key={`pill-skeleton-${i}`}
+              className="h-9 w-14 rounded-full"
+            />
+          ))}
+        </div>
+        <div className="space-y-2.5">
+          {[0, 1, 2, 3, 4].map(i => (
+            <Skeleton key={`row-skeleton-${i}`} className="h-16 rounded-2xl" />
+          ))}
+        </div>
       </div>
-      <div className="space-y-2.5">
-        {[0, 1, 2, 3, 4].map(i => (
-          <div
-            key={`row-skeleton-${i}`}
-            className="h-16 animate-pulse rounded-2xl bg-arena-surface-el"
-          />
-        ))}
-      </div>
-    </div>
+    </>
   );
 }
 
 export function SquadClient({ userId }: { userId: string }) {
   const t = useTranslations("arenaSquad");
+  const tCommon = useTranslations("common");
   const tNav = useTranslations("arenaNav");
   const { activeTeam } = useTeams();
   const [positionFilter, setPositionFilter] = useState<PositionFilter>("all");
@@ -157,7 +160,15 @@ export function SquadClient({ userId }: { userId: string }) {
       >
         <div className="jb-page-inner mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24 lg:max-w-3xl">
           <header className="flex w-full min-w-0 items-center justify-between gap-3">
-            <h1 className="jb-title uppercase tracking-tight">{t("title")}</h1>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h1 className="jb-title uppercase tracking-tight">
+                {t("title")}
+              </h1>
+              {squadViewState.status === "success" &&
+                squadViewState.isRefreshing && (
+                  <LoadingStatus label={tCommon("updating")} />
+                )}
+            </div>
 
             {showHeaderAdd && (
               <button

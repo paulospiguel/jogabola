@@ -26,6 +26,8 @@
     "stats": "Statistiques"
   },
   "visualGuide": {
+    "loadingTitle": "Chargement",
+    "saving": "Enregistrement...",
     "title": "Système visuel",
     "type": "Typographie",
     "colors": "Palette de couleurs",
@@ -1863,6 +1865,7 @@
     "error": "Erreur",
     "finish": "Terminer",
     "goToStep": "Aller à l'étape {number}",
+    "updating": "Actualisation",
     "zoomImage": "Agrandir : {label}",
     "home": "Accueil",
     "hour": "Heure",

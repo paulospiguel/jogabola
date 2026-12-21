@@ -2,11 +2,11 @@
 
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-
 import {
   ParticipantRow,
   participantRowPosition,
 } from "@/components/arena/participant-row";
+import { LoadingStatus } from "@/components/ui/page-loader";
 
 import type { Participant } from "@/hooks/use-event-attendance";
 import { groupResponses } from "@/lib/arena-personal-response";
@@ -44,9 +44,10 @@ export function AthleteEventListTab({
   return (
     <div className="py-1">
       {isLoading ? (
-        <div className="flex h-32 items-center justify-center text-arena-text-muted text-sm">
-          {t("loading")}
-        </div>
+        <LoadingStatus
+          label={t("loading")}
+          className="flex h-32 w-full justify-center"
+        />
       ) : (
         <>
           <div className="mb-1 flex items-center justify-between">

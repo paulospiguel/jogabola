@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Loader2, Plus, Tag, X } from "lucide-react";
+import { Check, ChevronDown, Plus, Tag, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -8,6 +8,7 @@ import {
   type TeamCategoryOption,
 } from "@/actions/team-settings.actions";
 import { Input } from "@/components/ui/input";
+import { Loader } from "@/components/ui/loader";
 import {
   Popover,
   PopoverContent,
@@ -192,6 +193,7 @@ export function TeamCategoryMultiSelect({
                   className="h-9 rounded-lg border-arena-border bg-arena-bg-sec text-xs text-arena-text placeholder:text-arena-text-muted"
                 />
                 <button
+                  aria-busy={creating}
                   type="button"
                   onClick={() => void handleCreate()}
                   disabled={creating || newName.trim().length < 2}
@@ -204,7 +206,7 @@ export function TeamCategoryMultiSelect({
                   )}
                 >
                   {creating ? (
-                    <Loader2 size={13} className="animate-spin" />
+                    <Loader className="size-3.25" />
                   ) : (
                     <Plus size={13} strokeWidth={2} />
                   )}

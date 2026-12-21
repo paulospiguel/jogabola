@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ChevronRight, Trash2, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
 import type { Tournament } from "./types";
 
@@ -118,7 +119,10 @@ export function TournamentCard({
         className="btn-press grid min-h-11 min-w-11 place-items-center rounded-xl px-2 text-xs font-bold text-arena-danger transition-colors hover:bg-arena-danger/15 disabled:cursor-wait disabled:opacity-70"
       >
         {deleting ? (
-          t("hub.deleting")
+          <span className="flex items-center gap-1.5">
+            <Loader />
+            {t("hub.deleting")}
+          </span>
         ) : confirmingDelete ? (
           t("hub.deleteConfirm")
         ) : (

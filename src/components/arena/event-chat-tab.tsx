@@ -14,6 +14,8 @@ import type { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Loader } from "@/components/ui/loader";
+import { LoadingStatus } from "@/components/ui/page-loader";
 import type { EventChatMessage } from "@/hooks/use-event-chat";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +31,8 @@ interface EventChatTabProps {
   canChat: boolean;
   isCaptain: boolean;
   sending: boolean;
+  isLoadingHistory: boolean;
+  busyMessageIds: ReadonlySet<number>;
   t: ReturnType<typeof useTranslations<"arenaEventDetail">>;
 }
 
@@ -59,6 +63,8 @@ export function EventChatTab({
   canChat,
   isCaptain,
   sending,
+  isLoadingHistory,
+  busyMessageIds,
   t,
 }: EventChatTabProps) {
   const [activeMenu, setActiveMenu] = useState<MessageMenuState | null>(null);
@@ -66,11 +72,11 @@ export function EventChatTab({
   const openMenu = useCallback(
     (msg: EventChatMessage) => {
       // Only open if this message can have actions
-      if (msg.self || isCaptain) {
+      if ((msg.self || isCaptain) && !busyMessageIds.has(msg.id)) {
         setActiveMenu({ messageId: msg.id, isSelf: msg.self });
       }
     },
-    [isCaptain],
+    [isCaptain, busyMessageIds],
   );
 
   const closeMenu = useCallback(() => setActiveMenu(null), []);
@@ -230,7 +236,11 @@ export function EventChatTab({
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
         {/* Scrollable message list */}
         <div className="flex-1 overflow-y-auto px-4 pt-3 flex flex-col gap-3.5 scrollbar-none pb-3">
-          {chatMessages.length === 0 ? (
+          {isLoadingHistory ? (
+            <div className="flex flex-1 items-center justify-center p-4">
+              <LoadingStatus />
+            </div>
+          ) : chatMessages.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-4">
               <MessageSquare
                 className="w-8 h-8 text-arena-text-muted mb-2"
@@ -254,6 +264,7 @@ export function EventChatTab({
                   msg.self || isCaptain ? "cursor-pointer" : "",
                 )}
                 onClick={() => openMenu(msg)}
+                aria-busy={busyMessageIds.has(msg.id)}
               >
                 {!msg.self && (
                   <div
@@ -262,6 +273,10 @@ export function EventChatTab({
                   >
                     {msg.initials}
                   </div>
+                )}
+
+                {busyMessageIds.has(msg.id) && (
+                  <Loader className="self-center text-arena-primary" />
                 )}
 
                 <div className="flex flex-col">
@@ -338,7 +353,9 @@ export function EventChatTab({
             type="button"
             aria-label={t("interactive.sendMessage")}
             onClick={onSend}
-            disabled={sending || !inputMessage.trim()}
+            loading={sending}
+            disabled={!inputMessage.trim()}
+            size="icon"
             className="w-11 h-11 bg-arena-primary hover:bg-arena-primary/90 text-arena-on-primary flex items-center justify-center shrink-0 rounded-xl disabled:opacity-50 transition-all active:scale-95"
           >
             <Send aria-hidden="true" className="w-4.5 h-4.5" />

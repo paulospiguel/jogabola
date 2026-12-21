@@ -3,6 +3,7 @@
 import { Banknote, Check, X } from "lucide-react";
 import Link from "next/link";
 import type { useTranslations } from "next-intl";
+import { LoadingStatus } from "@/components/ui/page-loader";
 
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,10 @@ export function AthleteEventRsvpBar({
           >
             {actionError}
           </div>
+        )}
+
+        {actionLoading && (
+          <LoadingStatus className="mb-2 flex justify-center" />
         )}
 
         {myStatus === ATTENDANCE_STATUS.CONFIRMED ? (

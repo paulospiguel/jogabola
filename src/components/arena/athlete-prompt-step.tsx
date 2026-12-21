@@ -1,10 +1,11 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2, Shield, Shirt } from "lucide-react";
+import { Check, Shield, Shirt } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { setMyAthleteStatus } from "@/actions/team-staff.actions";
+import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
 import { invalidateRosterQueries, staffErrorKey } from "@/lib/staff-ui";
@@ -76,16 +77,13 @@ export function AthletePromptStep({
 
         <div className="mt-1 flex w-full flex-col gap-2.5 md:flex-row-reverse">
           <Button
+            aria-busy={joining}
             className="press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90 md:flex-1"
             disabled={joining}
             onClick={handleJoinRoster}
             type="button"
           >
-            {joining ? (
-              <Loader2 className="animate-spin" size={16} />
-            ) : (
-              <Check size={16} strokeWidth={2.5} />
-            )}
+            {joining ? <Loader /> : <Check size={16} strokeWidth={2.5} />}
             {t("athletePrompt.yes")}
           </Button>
           <Button

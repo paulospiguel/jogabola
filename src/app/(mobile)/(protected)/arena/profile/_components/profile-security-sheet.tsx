@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Loader2,
-  Lock,
-  Smartphone,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Lock, Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
@@ -111,13 +105,12 @@ export function ProfileSecuritySheet({
             )}
 
             <Button
+              loading={passkeyStatus === "adding"}
               onClick={handleRegisterPasskey}
               disabled={passkeyStatus === "adding"}
               className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90 font-bold h-11 rounded-xl text-sm transition-all gap-1.5"
             >
-              {passkeyStatus === "adding" ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
+              {!(passkeyStatus === "adding") && (
                 <Smartphone className="w-4 h-4" />
               )}
               {passkeyStatus === "adding"
