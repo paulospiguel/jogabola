@@ -1,310 +1,222 @@
-# JogaBola — Design System
+# JogaBola — Design System Canónico (Arena)
 
-> Plataforma de gestão de equipas de futebol amador.
-> Aplicação web responsiva (mobile-first) com versão desktop dedicada.
-
----
-
-## Continuidade visual
-
-A homepage define a paleta clara para o site, autenticação, cronómetro e perfil público. Usar superfícies brancas sobre fundo verde muito claro, títulos verde escuro, ações verdes com texto branco, contornos discretos e tipografia Inter e Sora. Na aplicação, respeitar a escolha de aparência em todas as rotas, incluindo os diálogos. Ver [ADR 0009](../../docs/adr/0009-arena-appearance.md).
-
-## Arena — direção aprovada
-
-A página `/design-system` reúne os componentes e dados de demonstração em ambos os temas. A agenda semanal combina a hierarquia desportiva de Matchday com o calendário da Agenda. O campo esquemático é decorativo. O bilhete ilustrado identifica a resposta individual à convocatória. Usar os estados reais e pedir confirmação antes de libertar uma vaga.
-
-Na Arena, usar os tokens de `src/styles/globals.css`, com branco e verde no tema claro e azul-noite e lima no escuro. A tipografia local usa Barlow Condensed Bold nos títulos e Manrope nos textos e controlos. Estas escolhas substituem as referências anteriores para os componentes migrados.
-
-## Piloto de usabilidade Arena
-
-Na aplicação em piloto, Claro e Escuro têm igual prioridade. Sistema acompanha o dispositivo. O [plano de execução](../../docs/superpowers/plans/2026-12-14-arena-usabilidade-e-temas.md) define os pares de cor e testes. As tabelas abaixo documentam a versão anterior para ecrãs ainda por migrar. No piloto prevalecem estas regras.
-
-- Manrope 16 px para leitura, dados, campos e ações, 14 px para informação complementar, Barlow Condensed Bold 22–32 px para títulos. Usar rem e permitir ampliação.
-- Uma decisão principal visível por contexto. Estado legível com texto e ícone. Alvos móveis de 44×44 px ou mais e ação principal com altura mínima de 48 px.
-- Contraste mínimo de 4,5:1 no texto e 3:1 em indicadores e limites essenciais. Rever a composição final sobre capas e transparências.
-- Preferir quebrar linhas e adiar informação acessória a reduzir o tamanho das letras. Preservar acesso por teclado, foco e movimento reduzido.
-
-## 1. Identidade
-
-**Personalidade:** desportiva · noturna · enérgica · funcional
-**Aesthetic:** dark UI, alto contraste, acento neon-green
-**Inspiração:** apps de stats desportivos (FotMob, Strava), com calor de chat de equipa
-
-**Logotipo:** ícone `shield` com fundo `primary @ 22%` e border `primary @ 44%`
+> **Fonte única de verdade visual (agnóstica de modelo de IA).**
+> Qualquer modelo (Gemini, Claude, GPT, etc.) que crie mockups, componentes ou ecrãs do JogaBola **DEVE** seguir este guia antes de gerar código ou prompts visuais. Substitui especificações antigas (dark-only `#7CFF4F`, `Exo 2`, `Inter` na Arena, avatares arco-íris).
 
 ---
 
-## 2. Cores (tokens)
+## 0. Contrato Rápido Anti-Deriva (para qualquer modelo de IA)
 
-| Token | Hex | Uso |
-|---|---|---|
-| `bg` | `#0B0F14` | Fundo principal (quase preto) |
-| `bgSec` | `#111827` | Sidebar, áreas elevadas, modal background |
-| `surface` | `#151C26` | Cards, inputs, listas |
-| `surfaceEl` | `#1B2430` | Hover states, surfaces aninhados |
-| `border` | `#263244` | Divisórias, bordas neutras |
-| `text` | `#F5F7FA` | Texto primário |
-| `textSec` | `#A7B0BE` | Texto secundário |
-| `textMuted` | `#8B94A5` | Labels, captions, metadados |
-| **`primary`** | **`#7CFF4F`** | **Neon green — CTAs, acentos, brand** |
-| `success` | `#22C55E` | Confirmações, vitórias (V) |
-| `warning` | `#F59E0B` | Pendentes, empates (E) |
-| `danger` | `#EF4444` | Cancelar, derrotas (D), logout |
-| `info` | `#38BDF8` | Informativo, assistências |
-| `highlight` | `#FACC15` | Estrelas, troféus, "campeão" |
-| `verified` | `#22C55E` | Só o selo de atleta verificado (escudo com pessoa) |
-
-**Regras:**
-- O `primary` é o único acento de marca. Usar com moderação — apenas em CTAs principais, navegação ativa, e elementos do clube próprio.
-- Estados (success/warning/danger) sempre com background a `cor + 18-20% opacidade` e border a `cor + 33-44% opacidade`.
-- Texto sobre `primary` é sempre `#0B0F14` (não branco).
+Ao gerar ou editar qualquer interface do **JogaBola Arena**:
+1. **Idioma e formatação:** 100% **Português europeu (PT-PT)** na UI. Moeda com símbolo à direita (`185 €`, `0 €`), nunca `€ 185`. Datas curtas em maiúsculas nos headers (`DOM 20 DEZ · 18:00`).
+2. **Tipografia exclusiva da Arena:** **`Barlow Condensed Bold`** (`--font-barlow-condensed`, `.jb-font-esports`, `.jb-title`) para títulos desportivos e grandes números/KPIs; **`Manrope`** (`--font-manrope`) para todo o corpo, rótulos, controlos e tabelas. **Nunca** usar `Exo 2`, `Inter` ou `Sora` em novos ecrãs da Arena (reservados à landing pública).
+3. **Dois temas de igual prioridade:**
+   - **Claro (`[data-arena-theme="light"]`) — referência dos mockups:** fundo limpo (`#FFFFFF` / canvas `#F5F7FA`), cartões brancos com borda subtil `#CBD4E3`, texto e heróis editoriais em **Midnight Navy `#04114A`**, verde primário **`#06783B`** (e verde-floresta `#14532D` nos CTAs/tabs da convocatória).
+   - **Escuro (`[data-arena-theme="dark"]`):** fundo **Midnight Navy `#04114A`**, superfícies `#0C1E54` / `#14295D`, texto branco `#FFFFFF`, acento primário **Lima `#C6FF00`** com texto `#04114A`.
+4. **Avatares padronizados:** `<JbAvatar />` usa sempre tokens neutros Arena (`bg-arena-surface-el text-arena-text border-arena-border`). **Nunca** gerar cores aleatórias arco-íris por utilizador.
+5. **Iconografia:** stroke-based (`lucide-react` + SVGs próprios da marca), **zero emojis** (exceto 🏆 campeão e bandeiras de nacionalidade).
+6. **Zero dados fictícios:** nunca inventar métricas falsas na implementação; quando não há dados, apresentar estado vazio limpo ou travessão (`—`).
+7. **Preferências em sheets:** ecrãs principais focam-se em operação; definições, formulários secundários e ações destrutivas vivem em `<BottomSheet />`.
 
 ---
 
-## 3. Tipografia
+## 1. Identidade, Logótipo e Derivações
 
-| Família | Uso |
-|---|---|
-| **Exo 2** (500–900, normal + italic) | Headings desportivos (`.jb-title`, `.jb-font-esports`), métricas em destaque (`.jb-stat-value`), tabs e breadcrumbs |
-| **Sora** (700–800) | Fallback display e branding |
-| **Inter** (400–700) | Corpo, UI, dados tabulares |
+### Personalidade
+Desportiva · Editorial · Clara e operacional · Identidade própria de clube (não chatbot genérico, não template SaaS genérico).
 
-**Escala (mobile e desktop):**
+### Ficheiros Oficiais do Logótipo
 
-| Token | Tamanho | Peso | Uso |
+| Derivação | Ficheiro | Fundo recomendado | Uso |
 |---|---|---|---|
-| Display | 22–28px | 800 | Hero, títulos onboarding |
-| H1 | 18–20px | 700–800 | Títulos de ecrã |
-| H2 | 14–15px | 700 | Títulos de secção, cards |
-| Body | 12–13px | 500–600 | Conteúdo geral |
-| Small | 10–11px | 600 | Labels, metadados |
-| Micro | 9–10px | 700 + uppercase + letter-spacing 0.5–1 | Tags, etiquetas |
+| **Principal (Cor / Escuro)** | `src/assets/logos/jogabola-logo.svg` (`jogabola-logo.png`) | Fundos claros (`#FFFFFF`, `#F5F7FA`) | Landing clara, cabeçalhos claros, documentos, partilhas |
+| **Monocromático Branco** | `src/assets/logos/jogabola-white.svg` (`jogabola-white.png`) · `public/jogabola-logo-white.svg` | Fundos escuros (`#04114A`, sidebar escura, hero Midnight) | `ArenaSidebar`, banners escuros, overlays |
+| **Animado (Splash / Loading)** | `src/assets/logos/logo_animado.gif` | Ecrãs de carregamento / onboarding | `Logo` com `isAnimate={true}` |
+| **Favicon & App Icons (PWA)** | `public/favicon.png` · `public/icon-192.png` · `public/icon-512.png` | Ícone de separador, homescreen iOS/Android | Metadados PWA e manifest |
 
-**Sempre `WebkitFontSmoothing: antialiased`.**
+### Componente Canónico `<Logo />` (`src/components/logo.tsx`)
 
----
+| Prop | Valores | Regra de uso |
+|---|---|---|
+| `variant` | `"default"` \| `"white"` | Usar `"default"` sobre superfícies claras e `"white"` sobre `#04114A` / tema escuro |
+| `size` | `header` (`h-8 w-24`) · `mini` (`w-16 h-20`) · `small` (`h-24 w-28`) · `medium` (`h-28 w-48`) · `large` (`h-36 w-72`) | Escolher o tamanho adequado ao contentor sem distorcer `object-contain` |
+| `isBeta` | `boolean` | Mostra pill discreta `BETA` (`border-arena-primary/25 bg-arena-primary/10 text-arena-primary`) quando `RELEASE.IS_BETA` está ativo e o menu não está recolhido |
+| `isAnimate` | `boolean` | Apenas em estados de carregamento ou destaque pontual, nunca em barras fixas |
 
-## 4. Espaçamento e formas
+**Regras de proteção da marca:**
+- Nunca distorcer a proporção (`object-contain` obrigatório).
+- Nunca adicionar sombras pesadas, brilhos neon artificiais ou alterar as cores internas do SVG.
+- Em espaços reduzidos ou menus recolhidos, usar o logo contido na largura disponível sem forçar expansão do rail.
 
-**Grid base:** 4px
+### Ícones Exclusivos da Marca (SVG Próprio — Stroke-Based)
 
-| Radius | Uso |
-|---|---|
-| 4–6px | Tags, chips pequenos |
-| 8–10px | Inputs, botões pequenos |
-| 11–14px | Botões médios, cards de lista |
-| 16–22px | Cards principais, modais |
-| 99px | Pills, dots, progress bars |
+Para identidade consistente em qualquer modelo, usar sempre estes componentes em vez de ícones genéricos:
 
-**Sombras:** quase ausentes. Apenas em modais (`0 32px 80px rgba(0,0,0,.6)`) e em glow neon (`0 0 32px primary @ 15%`).
-
----
-
-## 5. Componentes
-
-### Botões
-- **Primário:** `bg=primary`, `color=#0B0F14`, `radius=10–14`, `weight=700`
-- **Secundário:** `bg=surface`, `border=border`, `color=textSec`
-- **Destrutivo:** `bg=danger`, `color=white` (modal de logout)
-- **Ghost:** `bg=transparent`, `color=textMuted`
-- Todos com classe `.press` / `.btn-press` → `scale(0.97)` ao clicar
-
-### Inputs
-- Altura: `40–46px` (desktop / mobile)
-- `bg=surfaceEl`, `border=border`, `radius=10`
-- Focus: border → `primary`
-
-### Cards
-- `bg=surface`, `border=1px border`, `radius=14–16`
-- Hover: `border → primary @ 44%` + `bg → surfaceEl`
-
-**Hero card "próximo evento" (`.jb-hero-card`)**
-- `radius=18`, fundo `linear(135°, surfaceEl → #1E2B3C)` + glow `info@16%` no canto sup. dir.
-- Variante destaque `.jb-hero-card--live`: borda em **conic-gradient animado** (`primary → info → primary`) a rodar 360° em 4s linear infinite. Fundo em `padding-box`, gradiente da borda em `border-box`. Respeita `prefers-reduced-motion` (borda fica estática). Usar só no evento ativo/destacado, nunca em empty states.
-
-### Badges (estado)
-- `confirmed` → success | `pending` → warning | `out` → danger
-- Pattern: `bg = color@1A`, `border = color@33`, `color = color`, `radius=4`, micro+uppercase
-
-### Avatares
-- `radius=50%`, fill sólido em `aColor(id)` (gradiente subtil para profundidade), iniciais em uppercase, weight 800, tinta preta/branca escolhida por luminância para contraste
-- Selo opcional no canto superior direito (`badge`): `verified` (selo dourado com check), staff/owner (escudo verde com glifo por cargo — apito, táticas, cartão, secretária, plantel e coroa)
-- Tamanhos: 22 / 28 / 32 / 34 / 46 / 80 px; selo escala a ~42% do avatar (mín. 15px)
-
-### Tabs
-- Pill (segmented): `bg=surface` + active = `bg=primary`, `color=#0B0F14`
-- Inline (mobile): `border-bottom` 2px ao item ativo, `color=primary`
-
-### Bottom sheet (mobile)
-- Spring open: `cubic-bezier(.16,1,.3,1)`, 320ms
-- Drag handle 32×4 no topo, `radius=99`
-- Padding 20px, max-height 85vh
-
----
-
-## 6. Iconografia
-
-**Sistema:** SVG inline (`lucide-react`), stroke-based, `strokeWidth=1.75` por defeito (escala por tamanho: `2` em ícones `<= 16px`, `1.75` em `18–22px`, `1.5` em `>= 24px`).
-**Tamanhos:** 10 / 12 / 13 / 14 / 16 / 20 / 24 / 36 px
-
-Inspirado em Lucide. Sempre `strokeLinecap=round` + `strokeLinejoin=round`.
-
----
-
-## 7. Microinterações
-
-| Animação | Duração | Easing | Uso |
+| Conceito | Componente | Ficheiro | Descrição visual |
 |---|---|---|---|
-| `screenFade` | 220ms | `cubic-bezier(.4,0,.2,1)` | Mudança de ecrã |
-| `rowStagger` | 150–180ms | ease, `delay = i * 25–30ms` | Listas (plantel, rankings) |
-| `notifDot` | 1.8s | ease infinite | Pulse no badge não lido |
-| `modalIn` | 200ms | ease | Modais desktop |
-| `overlayIn` | 150ms | ease | Backdrop fade |
-| `.press` / `.btn-press` | 120ms | ease | `scale(0.97)` em todos os clicáveis |
-| `jb-border-spin` | 4s | linear infinite | Borda em gradiente do hero "próximo evento" (`.jb-hero-card--live`) |
-
-**Princípio:** rápido (<300ms), natural, nunca decorativo.
+| **Arena** (Menu mobile) | `<ArenaIcon />` | `src/components/arena/arena-icon.tsx` | Estádio arquitetónico em vista frontal com 4 torres de iluminação, bancada curva, pilares e arco central |
+| **Clube** (Sidebar, Bento, Equipa, Clube) | `<ClubCrestIcon />` | `src/components/arena/club-crest-icon.tsx` | Brasão heráldico com coroa de 3 pontas, faixa horizontal e losango central (substitui o `Flag` genérico) |
+| **Métodos de Pagamento** | `<PaymentMethodIcon />` | `src/components/arena/payment-method-icon.tsx` | SVGs unificados (`mbway`, `transfer`, `cash`, `stripe`, `usdc`) com contentor uniforme `bg-arena-primary/10 border-arena-primary/20 text-arena-primary` |
+| **Verificado / Staff** | `<VerifiedBadge />` · `<StaffBadge />` | `src/components/arena/verified-badge.tsx` | Escudo com pessoa/visto; em avatares de `ClubCard` e `Staff`: coroa dourada (`owner`), apito/escudo (`staff`), relógio âmbar (`pending`) |
 
 ---
 
-## 8. Navegação
+## 2. Temas e Tokens de Cor (`src/styles/globals.css`)
 
-### Mobile
-- **Bottom nav 5 itens:** Equipa (`/arena`) · Plantel (`/arena/squads`) · Eventos (`/arena/events`) · Cobranças (`/arena/payments`) · Perfil (`/arena/profile`) — âmbito estritamente operacional de equipa; cada destino tem alvo de toque mínimo 44×44px e microinteração `.press`
-- **Notificações vivem no sino da topbar** (`mobile-top-bar.tsx`), nunca na bottom nav
-- **Cronómetro é contextual, não um slot fixo da bottom nav:** atalho no action bar do detalhe de evento (`event-action-bar.tsx`) e atalho secundário no dashboard quando há evento ativo (`arena-dashboard.tsx`, `.jb-action` → `/timer`)
-- **Header com back arrow** em ecrãs internos (Rankings, Histórico, Player detail)
-- Dashboard tem cards "Descobrir" para Rankings / Histórico / Perfil de Equipa
+### Tokens Canónicos da Arena (Tailwind v4: `bg-arena-*`, `text-arena-*`, `border-arena-*`)
 
-### Desktop
-- **Sidebar fixa (`ArenaSidebar`, `sidebar.tsx` / `sidebar-items.ts`)** colapsável em 3 grupos:
-  - **Operação:** Equipa (`/arena`), Eventos (`/arena/events`), Plantel (`/arena/squads`), Cobranças (`/arena/payments`)
-  - **Gestão:** Perfil da equipa (`/arena/team`), Clube (`/arena/club`, quando ativo) e Staff (`/arena/staff`, apenas para dono/staff)
-  - **Ferramentas:** Simulador (`/arena/simulator`)
-- **`DesktopTopBar` (`desktop-top-bar.tsx`):** `TeamSwitcher` à esquerda e barra de utilitários à direita (Notificações `/arena/notifications` com badge de não lidas, atalho Cronómetro `/timer` e `UserMenu`)
-- **Drawer lateral** para notificações e detalhe de jogador
+| Token CSS / Utility | Modo Claro (`[data-arena-theme="light"]`) | Modo Escuro (`[data-arena-theme="dark"]`) | Uso canónico |
+|---|---|---|---|
+| `--arena-bg` (`bg-arena-bg`) | `#FFFFFF` *(canvas mockups: `#F5F7FA`)* | `#04114A` | Fundo principal da aplicação |
+| `--arena-bg-sec` (`bg-arena-bg-sec`) | `#FFFFFF` | `#06164A` | Sidebar, drawers, popovers |
+| `--arena-surface` (`bg-arena-surface`) | `#FFFFFF` | `#0C1E54` | Cartões, listas, inputs, modais |
+| `--arena-surface-el` (`bg-arena-surface-el`) | `#F0F4FA` | `#14295D` | Superfícies aninhadas, chips neutros, hover, avatares |
+| `--arena-border` (`border-arena-border`) | `#CBD4E3` *(subtil: `#E2E8F0`)* | `#465B8A` | Bordas de cartões, divisórias |
+| `--arena-control` | `#66738C` | `#91A3C6` | Bordas de inputs/selects (contraste ≥ 3:1) |
+| `--arena-text` (`text-arena-text`) | `#04114A` (Midnight Navy) | `#FFFFFF` | Títulos, texto primário, KPIs |
+| `--arena-text-sec` (`text-arena-text-sec`) | `#374151` | `#C3CFE6` | Subtítulos, descrições, corpo secundário |
+| `--arena-text-muted` (`text-arena-text-muted`) | `#52617A` | `#C3CFE6` | Kickers uppercase, metadados, placeholders |
+| **`--arena-primary`** (`bg-arena-primary`) | **`#06783B`** (Verde Arena) | **`#C6FF00`** (Lima Arena) | **CTAs principais, navegação ativa, marca** |
+| `--arena-primary-foreground` (`text-arena-on-primary`) | `#FFFFFF` | `#04114A` | Texto sobre `bg-arena-primary` |
+| `--arena-success` (`text-arena-success`) | `#087A48` | `#4ADE80` | Confirmado, pago, concluído |
+| `--arena-warning` (`text-arena-warning`) | `#855400` | `#FBBF24` | Pendente, por validar, por verificar |
+| `--arena-danger` (`text-arena-danger`) | `#B42318` | `#FF9393` | Falta, erro, ação destrutiva, recusado |
+| `--arena-info` (`text-arena-info`) | `#075D8A` | `#7DD3FC` | Informativo, staff/cargo técnico |
+| `--arena-highlight` (`text-arena-highlight`) | `#805B00` | `#FDE047` | Dono, campeão, troféus |
+| `--arena-verified` (`text-arena-verified`) | `#087A48` | `#4ADE80` | Exclusivo para selo de atleta verificado |
 
-### Consolidação de rotas e preferências
-- **Eventos + Calendário:** a vista `Calendário` vive dentro de `/arena/events` com alternância direta `Lista` / `Calendário` (`?view=calendar`); `/arena/calendar` redireciona para `/arena/events?view=calendar`
-- **Preferências pessoais unificadas:** notificações e idioma ficam centralizados em `/arena/profile` (sheet de preferências, também acessível via `?sheet=notifications`); `/arena/settings` redireciona para `/arena/profile?sheet=notifications`
-- **Separação operacional:** `/arena/team` (identidade e definições da equipa) e `/arena/staff` (permissões e equipa técnica) permanecem rotas e fluxos independentes
+### Superfícies Especiais Aprovadas nos Mockups
 
----
-
-## 9. Padrões UX
-
-- **Onboarding** — primeiro uso seleciona jornada (Gestor / Jogador / Árbitro [soon] / Adepto [soon]). Persistido em `localStorage`
-- **Empty states** — ícone + título + subtítulo + CTA (ex: "Adicionar jogador")
-- **Confirmação destrutiva** — sempre via modal/sheet (logout, eliminar)
-- **Feedback imediato** — copy link → flash success 2s, marcar lida → flash verde
-- **Persistência de sessão** — `localStorage` para ecrã ativo, onboarding feito, jornada
-
----
-
-## 10. Conteúdo e tom de voz
-
-- **Língua:** Português europeu
-- **Tom:** direto, próximo, desportivo. "Confirma presença" não "Confirmar Presença Para o Próximo Evento"
-- **Números > palavras** — exibir "11" em destaque, não "Onze vitórias"
-- **Verbos no imperativo** em CTAs: "Criar evento", "Partilhar", "Sair"
-
----
-
-## 11. Ficheiros do projeto
-
-| Ficheiro | Plataforma |
-|---|---|
-| `JogaBola v2.html` | 📱 Mobile (iOS frame) — protótipo completo |
-| `JogaBola Desktop v2.html` | 🖥️ Desktop (Chrome frame) — versão admin |
-| `JogaBola.html` | (legacy) v1 mobile |
-| `JogaBola v3 - Standalone.html` | 📱 v3 Claude Designer prototype — referência de implementação |
-
-**Stack:** HTML único · React 18 (UMD) · Babel inline · zero dependências
-**Frames:** iOS 26 (mobile) e Chrome (desktop) via starter components
-
----
-
-## 12. Token Mapping (Next.js — Tailwind v4)
-
-### Namespaces ativos
-
-| Namespace | Onde vive | Uso |
+| Padrão | Valores exatos | Onde usar |
 |---|---|---|
-| `--color-arena-*` | `src/styles/globals.css` (`@theme`) | **App** (arena, autenticação, onboarding) |
-| `--color-neon-*` | `src/styles/globals.css` (`@theme`) | **Landing page** e website público |
+| **Hero Editorial Midnight** | Fundo `#04114A`, borda `#14256A`, texto `#FFFFFF`, watermark SVG de campo `text-white/[0.08]`, badge destaque lima `bg-[#C6FF00] text-[#04114A]`, CTA verde `bg-[#15803D]` / `#16A34A` | Hero do Próximo Evento (`/arena`), Hero de Resumo (`/arena/staff`, `/arena/payments`, `/arena/squads`, `/arena/profile`) |
+| **Convocatória (`C-v1`)** | Verde-floresta `#14532D` (tabs ativas, toggle `Campo`/`Lista`, barra de vagas, CTA `Confirmar presença` / `Rever lembrete`), relvado `#5A9F58` com riscas sutis, filtro ativo e estado `Por confirmar` em lima suave `#F1F5BD` (`text-[#14532D]` / `#3F4A0C`) | `/arena/events/[id]` (`CallupTicket`, `CallupRoster`, `AttendanceTicket`) |
+| **Selo Dono vs Staff** | Dono: dourado `#F59E0B` (`bg-[#F59E0B] text-[#04114A]`) com coroa; Staff técnico: azul-celeste `#0EA5E9` / verde `#16A34A`; Pendente: âmbar `bg-amber-100 text-amber-800` (claro) / `bg-amber-500/20 text-amber-300` (escuro) | `/arena/staff`, `/arena/squads`, `ClubCard` |
+| **Barra Setorial do Plantel** | `GR`: `#16A34A` · `DEF`: `#2563EB` · `MED`: `#F59E0B` · `AVA`: `#EF4444` | Bento `PLANTEL` em `/arena` |
+| **Website / Landing Pública** | Namespace `--color-neon-*` e fundo claro `#F5F8F5`, texto `#102E22`, verde `#087A48` | Apenas landing page, pricing, termos (nunca misturar com `arena-*`) |
 
-### Tokens arena (canónicos)
-
-| CSS var | Tailwind utility | Hex |
-|---|---|---|
-| `--color-arena-bg` | `bg-arena-bg` | `#0B0F14` |
-| `--color-arena-bg-sec` | `bg-arena-bg-sec` | `#111827` |
-| `--color-arena-surface` | `bg-arena-surface` | `#151C26` |
-| `--color-arena-surface-el` | `bg-arena-surface-el` | `#1B2430` |
-| `--color-arena-border` | `border-arena-border` | `#263244` |
-| `--color-arena-text` | `text-arena-text` | `#F5F7FA` |
-| `--color-arena-text-sec` | `text-arena-text-sec` | `#A7B0BE` |
-| `--color-arena-text-muted` | `text-arena-text-muted` | `#8B94A5` |
-| `--color-arena-primary` | `bg-arena-primary` | `#7CFF4F` |
-| `--color-arena-success` | `bg-arena-success` | `#22C55E` |
-| `--color-arena-warning` | `bg-arena-warning` | `#F59E0B` |
-| `--color-arena-danger` | `bg-arena-danger` | `#EF4444` |
-| `--color-arena-info` | `bg-arena-info` | `#38BDF8` |
-| `--color-arena-highlight` | `bg-arena-highlight` | `#FACC15` |
-| `--color-arena-verified` | `bg-arena-verified` | `#22C55E` |
-
-### Regras de uso
-- Nunca misturar namespaces: componentes `arena/*` usam `arena-*`, landing usa `neon-*`.
-- `--jb-*` e `--color-journey-*` **removidos** (era dead code — não usar).
-- Texto sobre `arena-primary` → sempre `text-arena-bg` (#0B0F14), nunca branco.
-
-### Componentes base (arena)
-
-| Componente | Ficheiro | Notas |
-|---|---|---|
-| `<Cta>` | `arena/cta.tsx` | variant: primary/secondary/danger/ghost · size: sm/md/lg |
-| `<ProgressBar>` | `arena/progress-bar.tsx` | gradient roxo→ciano→lima, `showPercent` |
-| `<JbAvatar>` | `arena/avatar.tsx` | Prefixo `Jb` mantido (colisão shadcn `Avatar`) |
-| `<JbBadge>` | `arena/badge.tsx` | Prefixo `Jb` mantido (colisão shadcn `Badge`) |
-| `<ArenaSidebar>` | `arena/sidebar.tsx` | Renomeado de `Sidebar` (colisão shadcn) |
-| `<BottomNav>` | `arena/bottom-nav.tsx` | itens vêm de `arena/bottom-nav-items.ts` (`BOTTOM_NAV_ITEMS`, `isBottomNavItemActive`), testável em isolado |
-| `<BottomSheet>` | `arena/bottom-sheet.tsx` | spring cubic-bezier(.16,1,.3,1) 320ms |
-| `<MobileTopBar>` | `arena/mobile-top-bar.tsx` | |
-| `<ScreenHeader>` | `arena/screen-header.tsx` | |
-| `<PlayerRow>` | `arena/player-row.tsx` | |
-| `<StaffBadge>` | `arena/verified-badge.tsx` | Etiqueta única de comissão técnica (`info`, escudo com visto); o dono só muda o texto. Mesmas dimensões que a etiqueta "Verificado" |
-| `<VerifiedBadge>` | `arena/verified-badge.tsx` | Selo único de atleta verificado (email confirmado). Cor `verified` (verde), ícone escudo com pessoa (SVG próprio, traço 1,7). Flutuante no canto superior direito do avatar via `<JbAvatar verified>`. `size`: `xs` (14px, nomes ≤13px), `sm` (16px, 14–16px), `md` (20px, títulos ≥18px); `showLabel` para a etiqueta com texto. Estado oposto: `PendingVerificationBadge` (`warning`) |
-| `<ScoreBar>` | `arena/score-bar.tsx` | |
-| `<TeamSwitcher>` | `arena/team-switcher.tsx` | |
-| `<UserMenu>` | `arena/user-menu.tsx` | |
-| `<ArenaPlayerCard>` | `arena/player-card.tsx` | Card de jogador em banner retrato (`.jb-player-banner-frame`) com corte hexagonal, OVR em destaque, avatar com selo, nome em duas linhas e três estatísticas hexagonais (`.jb-hex`) |
-| `<ArenaStatTile>` | `arena/stat-tile.tsx` | Tile de estatística (`emblem` para faixas de stats, `esports` para grelhas de perfil com variante `highlighted` em `arena-primary`) |
-| `<EsportsBreadcrumb>` | `arena/esports-breadcrumb.tsx` | Barra de navegação com botão `<` em `arena-primary` e segmentos angulados (`.jb-crumb-clip`) |
-| `<DesktopTopBar>` | `arena/desktop-top-bar.tsx` | Barra superior desktop com seletor de equipa, notificações e atalhos rápidos (navegação principal vive na `ArenaSidebar`) |
-
----
-
-## 13. Semântica de cor e checklist de revisão de UI
-
-Auditoria de 30/11/2026: o que falta não é paleta, é consistência. Regras:
+### Semântica Obrigatória de Cor
 
 | Cor | Significa | Nunca usar para |
 |---|---|---|
-| `primary` | Ação principal, item ativo, o meu clube | Dados, estados, decoração repetida |
-| `success` | Concluído, presença confirmada, pago | Evento "agendado" |
-| `warning` | Pendente, aviso, empate | Banners decorativos |
-| `danger` | Falta, atraso, ação destrutiva | Cor de equipa/clube |
-| `info` | Agendado, informação, assistências | "Confirmado" |
-| `highlight` | Campeão, troféu, dono | Estados |
+| `primary` | Ação principal, item ativo, marca | Decoração repetitiva |
+| `success` | Confirmado, pago, em dia | Evento apenas agendado |
+| `warning` | Pendente, por validar, por verificar | Banners decorativos |
+| `danger` | Recusado, erro, ação destrutiva | Cor institucional de clube |
+| `highlight` | Dono (coroa), campeão | Estados neutros |
 
-Checklist para qualquer PR que toque em interface:
-1. Cores só por token `arena-*` (sem hex nem `red-500`); verde-neon só em ação primária/ativo.
-2. A mesma palavra de estado tem sempre a mesma cor.
-3. Texto secundário com contraste ≥ 4,5:1; nada abaixo de 10px.
-4. Ícones só Lucide, traço consistente por escala (`2` ≤16px / `1.75` 18–22px / `1.5` ≥24px), tamanhos 14/16/20/24.
-5. Ecrã novo usa `ScreenHeader` (com seta se for interno) e padding lateral padrão.
-6. Botões via `Cta`, etiquetas via `JbBadge`, vazios com ícone + título + sub + CTA.
-7. Estados vazio, a carregar, erro e foco visível existem.
-8. Alvos de toque ≥ 44px; ícone sozinho tem `aria-label`.
-9. Textos por next-intl nas 4 línguas; CTAs no imperativo, sem Title Case.
-10. Verificado a 375px e a 1280px, com captura na PR.
+---
+
+## 3. Tipografia (`src/styles/fonts.ts` & `globals.css`)
+
+### Famílias Oficiais na Arena
+
+| Família | Variável CSS | Classe | Uso |
+|---|---|---|---|
+| **Barlow Condensed Bold (700)** | `--font-barlow-condensed` | `.jb-font-esports` · `.jb-title` · `font-display` | Títulos de ecrã (`STAFF`, `PLANTEL`, `EVENTOS`, `CONVOCATÓRIA`), títulos de Hero, KPIs grandes (`18`, `185 €`, `84`), números de camisola |
+| **Manrope Variable (200–800)** | `--font-manrope` | Padrão do `body` (`font-sans`) | Todo o texto corrido, subtítulos, labels, botões, tabs, listas, formulários e dados tabulares (`tabular-nums`) |
+
+*(A landing pública usa `Sora` e `Inter` — não aplicar na Arena.)*
+
+### Escala Tipográfica Aprovada
+
+| Nível | Família | Tamanho | Peso | Estilo / Notas |
+|---|---|---|---|---|
+| **Título de Ecrã / Hero** | Barlow Condensed | `24–30px` (`text-[26px]`–`30px`) | 700–800 | `uppercase leading-none tracking-tight` (em `Convocatória`, Title Case) |
+| **KPI / Número Destaque** | Barlow Condensed | `26–34px` | 800 | `leading-none tabular-nums` |
+| **Título de Cartão / Secção** | Manrope | `14–16px` | 700 | `leading-tight text-arena-text` |
+| **Corpo / Itens de Lista** | Manrope | `13–14px` | 500–600 | `leading-snug` |
+| **Subtítulos / Metadados** | Manrope | `11–12px` | 500–600 | `text-arena-text-sec` / `text-arena-text-muted` |
+| **Kickers / Etiquetas / Badges** | Manrope | `10–11px` | 700–800 | `uppercase tracking-wider` |
+
+---
+
+## 4. Espaçamento, Formas, Acessibilidade e Microinterações
+
+- **Grid base:** múltiplos de `4px` (`gap-2.5`, `gap-3`, `p-3`, `p-3.5`, `p-4`).
+- **Raios (border-radius):**
+  - Badges / chips de permissão: `rounded-md` (`6px`)
+  - Botões / ações rápidas / inputs: `rounded-xl` (`12px`)
+  - Cartões principais / Hero Midnight / Bento: `rounded-2xl` (`16px`)
+  - Pills de filtro / contadores / avatares: `rounded-full`
+- **Sombras:** subtis e funcionais (`shadow-2xs` / `shadow-sm` em cartões brancos; `shadow-md` no Hero Midnight; sem neon glow no tema claro).
+- **Alvos de toque e contraste:** mínimo `44×44px` em botões/links interativos móveis; contraste mínimo **WCAG AA** (`4,5:1` em texto, `3:1` em bordas e indicadores essenciais).
+- **Microinterações:**
+  - `.press` / `.btn-press` (`scale(0.97)`, `120ms`) em todo elemento clicável.
+  - Entrada de ecrã: fade + `y: 8–10px` em `220ms` (`cubic-bezier(0.4, 0, 0.2, 1)`).
+  - Listas: stagger subtil `25–30ms` por item.
+  - `<BottomSheet />`: abertura spring `320ms` (`cubic-bezier(0.16, 1, 0.3, 1)`).
+  - Respeitar sempre `prefers-reduced-motion`.
+
+---
+
+## 5. Navegação Canónica (Mobile & Desktop)
+
+### Mobile — `<BottomNav />` (`src/components/arena/bottom-nav-items.ts`)
+Exatamente **5 destinos operacionais**, com os ícones aprovados:
+1. **Arena** (`/arena`) — `<ArenaIcon />` (estádio arquitetónico)
+2. **Plantel** (`/arena/squads`) — `Shirt`
+3. **Eventos** (`/arena/events`) — `Calendar`
+4. **Cobranças** (`/arena/payments`) — `Wallet`
+5. **Perfil** (`/arena/profile`) — `User`
+
+- Notificações vivem no **sino da barra superior** (`MobileTopBar`), nunca na bottom nav.
+- **Cronómetro** está temporariamente desativado em todos os pontos de entrada.
+
+### Desktop — `<ArenaSidebar />` (`src/components/arena/sidebar-items.ts`)
+Sidebar colapsável em **2 grupos separados por linha horizontal visível** (expandida e recolhida):
+- **Grupo 1:** `Clube` (`<ClubCrestIcon />`) · `Equipa` (`Shield`) · `Plantel` (`Users`) · `Staff` (`ShieldCheck`, dono/staff) · `Cobranças` (`Wallet`)
+- **Linha separadora (`<SidebarSeparator />`)**
+- **Grupo 2:** `Definições` (`Settings`) · `Simulador` (`ScanLine`, *desativado · `Em breve`*) · `Cronómetro` (`Timer`, *desativado · `Em breve`*)
+
+### Layout Desktop Dedicado
+Desktop (`1280×800+`) **não** é mobile esticado: usa grelhas assimétricas (ex.: 12 colunas em `/arena` com Hero + Avisos à esquerda e Bento 2×2 à direita; 2 colunas em `/arena/events/[id]` com Bilhete à esquerda e Tabs à direita; grelhas multi-coluna em `/arena/squads` e `/arena/staff`).
+
+---
+
+## 6. Padrões de Componentes Aprovados
+
+| Padrão | Ficheiro principal | Regra visual |
+|---|---|---|
+| **Hero Editorial Midnight** | `dashboard-matchday-hero.tsx`, `staff-list.tsx`, `payments-list-tab.tsx` | `#04114A`, watermark de campo SVG, badge lima `#C6FF00` (ou KPIs), CTA verde |
+| **Bento 2×2 Panorâmico** | `dashboard-panorama-bento.tsx` | 4 cartões modulares iguais (`PLANTEL`, `COBRANÇAS`, `CLUBE`, `AGENDA DA SEMANA`), `p-3`, `rounded-2xl`, sem truncamentos a meio da palavra |
+| **Bilhete de Convocatória** | `callup-ticket.tsx`, `callup-roster.tsx`, `attendance-ticket.tsx` | Recorte lateral de bilhete com capa ilustrada, verde-floresta `#14532D`, filtro segmentado com ativo `#F1F5BD` |
+| **Credencial / ClubCard** | `club-card.tsx`, `player-card.tsx` | Proporção retangular (`min-h-[248px]`), cores dinâmicas da equipa (`kitColor`/`accentColor`), OVR + posição + `<NationalityFlag />`, ícone de cargo na borda do avatar, ação de email no canto superior direito |
+| **Avatares** | `avatar.tsx` (`JbAvatar`) | Fundo uniforme `bg-arena-surface-el text-arena-text border-arena-border` (ou `#04114A` com anel branco dentro de heróis escuros) |
+| **Preferências e Gestão** | `bottom-sheet.tsx`, `profile-preferences-sheet.tsx`, `staff-member-sheet.tsx` | Ações secundárias e formulários de edição abrem em `<BottomSheet />` sem poluir a tela principal |
+
+---
+
+## 7. Catálogo de Mockups Aprovados (Referências de Calibração)
+
+Todos os mockups abaixo foram gerados em **2K (9:16, Modo Claro, PT-PT, Nano Banana 3)** e aprovados pelo utilizador (com auditoria visual ≥ 97% nas telas auditadas):
+
+| Ecrã / Rota | Versão aprovada | Padrão estrutural |
+|---|---|---|
+| **Arena (Dashboard)** `/arena` | `Arena Panorama A-v1` (*97%*) | Ações rápidas (3 pills) + Hero Midnight + Bento 2×2 + Avisos e Atividade |
+| **Eventos** `/arena/events` | `Eventos B-v2` | Toggle `Lista`/`Calendário` + Faixa semanal 7 dias + Timeline editorial |
+| **Detalhe da Convocatória** `/arena/events/[id]` | `Detalhe C-v1` | Bilhete recortado + Tabs (`#14532D`) + Campo (`#5A9F58`) / Lista segmentada (`#F1F5BD`) |
+| **Plantel** `/arena/squads` | `Plantel B-v2` | Hero resumo Midnight + filtros posição + toggle `Lista`/`Cartões` por setor tático |
+| **Card do Atleta** (`ClubCard`) | `Card B-v2` (*98%*) | Cartão retangular estilo credencial com cores da equipa, bandeira e selos na borda do avatar |
+| **Cobranças** `/arena/payments` | `Cobranças A-v1` | Resumo Midnight + separação `Por validar` / `Pendentes e Pagos` + ícones SVG unificados |
+| **Perfil** `/arena/profile` | `Perfil B-v1` | Identidade horizontal + Hero credencial pública + sheet `Preferências e conta` ⚙️ |
+| **Perfil da Equipa** `/arena/team` | `Equipa A-v1` | Identidade do clube + Página Pública + 3 sheets dedicadas (Editar, Descoberta, Definições) |
+| **Staff** `/arena/staff` | `Staff A-v1` (*97%*) | Hero Midnight (KPIs + Dono com coroa) + cartões com chips de permissão com ícone |
+
+---
+
+## 8. Prompt Base Reutilizável para Novos Mockups (colar ao trocar de modelo)
+
+> *"High-craft mobile app UI screen design (390×844, 9:16, no phone frame, edge-to-edge) for JogaBola Arena. Language: 100% European Portuguese (PT-PT), currency right-aligned (e.g. `185 €`). Theme: Light Mode Arena Design System — light cool gray canvas (`#F5F7FA`), crisp pure white `rounded-2xl` cards (`#FFFFFF`) with subtle `1px` borders (`#E2E8F0`), Deep Midnight Navy (`#04114A`) for headings and featured hero cards (with subtle diagonal pitch-line SVG watermark), Arena Forest Green (`#06783B` / `#14532D`) for active accents and CTAs, subtle lime highlight (`#C6FF00` on dark hero, `#F1F5BD` on soft light active chips), gold (`#F59E0B`) only for Owner crown. Typography: Barlow Condensed Bold uppercase for screen titles and big KPI numbers, Manrope for body, labels, and tabular data. Uniform neutral avatars (no random rainbow colors), minimal stroke-based icons, zero emojis. Bottom nav with 5 items: `Arena` (architectural stadium icon), `Plantel` (shirt), `Eventos` (calendar), `Cobranças` (wallet), `Perfil` (user)."*
+
+---
+
+## 9. Checklist Obrigatório de Revisão de UI
+
+Antes de entregar qualquer alteração de interface ou mockup:
+- [ ] Usa **exclusivamente** `Barlow Condensed Bold` + `Manrope` na Arena (zero `Exo 2`/`Inter`).
+- [ ] Usa tokens `arena-*` e suporta **Modo Claro e Modo Escuro** com contraste WCAG AA.
+- [ ] Usa `<Logo />` na variante correta (`default` em claro, `white` em escuro/Midnight) e os ícones exclusivos (`<ArenaIcon />`, `<ClubCrestIcon />`, `<PaymentMethodIcon />`).
+- [ ] Zero texto hardcoded — todas as chaves em paridade nos 4 locales (`pt`, `en`, `es`, `fr`) e copy em PT-PT.
+- [ ] Zero overflow horizontal em `390×844` e layout desktop dedicado em `1280×800`.
+- [ ] `.press` em clicáveis, alvos ≥ 44px, estados vazio/erro/carregamento tratados e `biome check` + `tsc --noEmit` limpos.
