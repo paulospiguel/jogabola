@@ -3,12 +3,15 @@
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
+import { PitchMarker } from "@/components/arena/pitch-marker";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import { cn } from "@/lib/utils";
 import {
   type Formation,
@@ -17,9 +20,21 @@ import {
   playerRole,
 } from "../_simulation/match";
 
-import { PlayerCard, type PlayerSelection } from "./player-card";
+import {
+  PlayerCard,
+  PlayerPortrait,
+  type PlayerSelection,
+} from "./player-card";
 
-const Pitch3d = dynamic(() => import("./pitch-3d"), { ssr: false });
+const Pitch3d = dynamic(() => import("./pitch-3d"), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <Loader size="md" className="text-arena-primary" />
+      <LoadingAnnouncement />
+    </div>
+  ),
+});
 
 export function PitchView({
   frame,
@@ -52,7 +67,7 @@ export function PitchView({
             <div className="absolute inset-y-0 left-1/2 border-white/55 border-l" />
             <div className="absolute top-1/2 left-1/2 aspect-square w-[17%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/55" />
             <div
-              className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow"
+              className="pointer-events-none absolute z-20 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow"
               style={{
                 left: `${50 + (frame.ball.x / settings.length) * 100}%`,
                 top: `${50 + (frame.ball.z / settings.width) * 100}%`,
@@ -99,7 +114,7 @@ export function PitchView({
               className={cn(
                 "press pointer-events-auto absolute grid size-8 -translate-x-1/2 -translate-y-1/2 justify-items-center rounded-full hover:bg-black/30 focus-visible:bg-black/40 focus-visible:outline-2 focus-visible:outline-white",
                 view === "two"
-                  ? "place-items-center"
+                  ? "place-items-center hover:z-10 focus-visible:z-10"
                   : "invisible content-start pt-0.5",
               )}
               style={
@@ -111,16 +126,29 @@ export function PitchView({
                   : undefined
               }
             >
-              <span
-                className={cn(
-                  "grid size-4 place-items-center rounded-full text-[10px] font-bold shadow-sm",
-                  player.side === 0
-                    ? "bg-[#193631] text-[#c4ff91]"
-                    : "bg-[#49261c] text-[#ffd4b7]",
-                )}
-              >
-                {player.number}
-              </span>
+              {view === "two" ? (
+                <PitchMarker
+                  name={t("player", { number: player.number })}
+                  number={player.number}
+                  away={player.side !== 0}
+                  size={32}
+                >
+                  <PlayerPortrait
+                    marker
+                    number={player.number}
+                    side={player.side}
+                  />
+                </PitchMarker>
+              ) : (
+                <span
+                  className={cn(
+                    "grid size-4 place-items-center rounded-full font-display text-xs font-bold leading-none text-[#04114a] shadow-sm ring-1 ring-[#04114a]",
+                    player.side === 0 ? "bg-[#c6ff00]" : "bg-[#ff9757]",
+                  )}
+                >
+                  {player.number}
+                </span>
+              )}
             </button>
           ))}
         </div>

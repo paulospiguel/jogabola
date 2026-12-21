@@ -2,7 +2,7 @@
 
 16 de dezembro de 2026 · Decisão
 
-O dono de uma equipa ativa gere a página em /arena/team/public e publica explicitamente em /equipas/[slug]. A Arena conserva a navegação e a aparência do utilizador. Apenas a pré-visualização e o conteúdo publicado recebem as cores da equipa.
+O dono de uma equipa ativa gere a página em /arena/team/public e publica explicitamente em /teams/[slug]. A Arena conserva a navegação e a aparência do utilizador. Apenas a pré-visualização e o conteúdo publicado recebem as cores da equipa.
 
 Guardar uma configuração JSON validada por equipa, com versões de rascunho e publicada independentes. Os três temas partilham conteúdo e conservam paletas próprias. Arquivar a equipa ou clube suspende o acesso público. A transferência acompanha a equipa. Retirar a publicação conserva o rascunho.
 

@@ -4,7 +4,6 @@ import {
   Check,
   Copy,
   ExternalLink,
-  Loader2,
   MapPin,
   Pencil,
   Send,
@@ -14,6 +13,8 @@ import { useTranslations } from "next-intl";
 import { Marker, Map as PigeonMap } from "pigeon-maps";
 import { useEffect, useRef, useState } from "react";
 import { updateEvent } from "@/actions/match-sessions.actions";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 
 interface LocationMapProps {
   location: string;
@@ -127,7 +128,8 @@ export function LocationMap({
         <div className="relative h-52 w-full overflow-hidden">
           {loading ? (
             <div className="flex h-full items-center justify-center bg-arena-bg-sec">
-              <MapPin size={28} className="animate-pulse text-arena-primary" />
+              <Loader size="md" className="text-arena-primary" />
+              <LoadingAnnouncement />
             </div>
           ) : coords ? (
             <PigeonMap
@@ -180,10 +182,10 @@ export function LocationMap({
                   placeholder={t("locationMap.placeholder")}
                 />
                 {saving ? (
-                  <Loader2
-                    size={14}
-                    className="shrink-0 animate-spin text-arena-primary"
-                  />
+                  <>
+                    <Loader className="size-3.5 text-arena-primary" />
+                    <LoadingAnnouncement />
+                  </>
                 ) : (
                   <>
                     <button

@@ -1,16 +1,23 @@
 "use client";
 
-import { AlertCircle, Lock, SearchX } from "lucide-react";
+import { Lock, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import {
+  ARENA_CONTROL_CLASS,
+  ArenaField,
+  ArenaFormAlert,
+  buildFieldAria,
+} from "@/components/arena/form-field";
 import { ArenaQueryError } from "@/components/arena/query-state";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { isNotFoundCode } from "../_utils/club-action-error";
 
 /** Static input styling shared by the club forms (Arena input spec). */
-export const CLUB_INPUT_CLASS =
-  "h-11 w-full min-w-0 max-w-full rounded-[10px] border border-arena-border bg-arena-surface-el px-3 text-sm font-semibold text-arena-text outline-none transition-colors placeholder:text-arena-text-muted focus-visible:border-arena-primary focus-visible:ring-2 focus-visible:ring-arena-primary/25 aria-[invalid=true]:border-arena-danger md:h-10 [color-scheme:dark]";
+export const CLUB_INPUT_CLASS = ARENA_CONTROL_CLASS;
 
 export const CLUB_LINK_BUTTON_CLASS =
   "btn-press inline-flex items-center justify-center gap-2 font-bold transition-transform duration-100 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary";
@@ -29,11 +36,13 @@ export const CLUB_STAGGER = {
 };
 
 interface ClubFieldProps {
-  id: string;
+  id?: string;
   label: string;
   error?: string;
-  hint?: string;
+  hint?: React.ReactNode;
   optional?: boolean;
+  describedBy?: string;
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -43,74 +52,30 @@ export function ClubField({
   error,
   hint,
   optional,
+  describedBy,
+  className,
   children,
 }: ClubFieldProps) {
   const t = useTranslations("arenaClubCalendar.form");
   return (
-    <div className="flex w-full min-w-0 max-w-full flex-col gap-1.5">
-      <label
-        htmlFor={id}
-        className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-0.5 text-xs font-bold text-arena-text-sec"
-      >
-        <span className="min-w-0 break-words">{label}</span>
-        {optional && (
-          <span className="ml-0.5 shrink-0 text-[10px] font-semibold text-arena-text-muted">
-            {t("optional")}
-          </span>
-        )}
-      </label>
+    <ArenaField
+      id={id}
+      label={label}
+      error={error}
+      hint={hint}
+      optionalLabel={optional ? t("optional") : undefined}
+      describedBy={describedBy}
+      className={className}
+    >
       {children}
-      {error ? (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="flex items-start gap-1.5 px-0.5 text-[11px] font-semibold leading-snug text-arena-danger"
-        >
-          <AlertCircle
-            size={12}
-            strokeWidth={2.2}
-            className="mt-[2px] shrink-0"
-            aria-hidden="true"
-          />
-          <span className="min-w-0 flex-1 break-words">{error}</span>
-        </p>
-      ) : hint ? (
-        <p
-          id={`${id}-hint`}
-          className="px-0.5 text-[11px] leading-snug break-words text-arena-text-muted"
-        >
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    </ArenaField>
   );
 }
 
 /** aria attributes linking an input to its error or hint text. */
-export function fieldAria(id: string, error?: string, hint?: string) {
-  return {
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? `${id}-error` : hint ? `${id}-hint` : undefined,
-  } as const;
-}
+export const fieldAria = buildFieldAria;
 
-export function ClubFormAlert({ message }: { message: string }) {
-  if (!message) return null;
-  return (
-    <div
-      role="alert"
-      className="flex w-full min-w-0 max-w-full items-start gap-2 rounded-[12px] border border-arena-danger/35 bg-arena-danger/10 px-3 py-2.5 text-xs font-semibold text-arena-danger"
-    >
-      <AlertCircle
-        size={14}
-        strokeWidth={2.2}
-        className="mt-px shrink-0"
-        aria-hidden="true"
-      />
-      <span className="min-w-0 flex-1 break-words">{message}</span>
-    </div>
-  );
-}
+export const ClubFormAlert = ArenaFormAlert;
 
 export function ClubSkeletonRows({
   rows = 4,
@@ -119,20 +84,19 @@ export function ClubSkeletonRows({
   rows?: number;
   className?: string;
 }) {
-  const t = useTranslations("common");
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <output className="sr-only">{t("loading")}</output>
+      <LoadingAnnouncement />
       {Array.from({ length: rows }, (_, n) => n).map(row => (
         <div
           key={`club-skeleton-${row}`}
           aria-hidden="true"
           className="flex items-center gap-3 rounded-[14px] border border-arena-border bg-arena-surface px-3.5 py-3"
         >
-          <div className="jb-skeleton h-10 w-12 shrink-0" />
+          <Skeleton className="h-10 w-12 shrink-0" />
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="jb-skeleton h-3 w-1/3" />
-            <div className="jb-skeleton h-3.5 w-2/3" />
+            <Skeleton className="h-3 w-1/3" />
+            <Skeleton className="h-3.5 w-2/3" />
           </div>
         </div>
       ))}

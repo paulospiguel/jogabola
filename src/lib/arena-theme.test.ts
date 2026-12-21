@@ -24,7 +24,7 @@ describe("Arena appearance", () => {
 
   it.each([
     "/",
-    "/j/name",
+    "/players/name",
     "/timer",
     "/arena/profile/public",
     "/event/1/payment/result/2",
@@ -38,9 +38,9 @@ describe("Arena appearance", () => {
     "/",
     "/auth",
     "/pricing",
-    "/ia",
+    "/ai",
     "/timer/tournament",
-    "/j/player",
+    "/players/player",
     "/privacy",
   ])("keeps %s light regardless of Arena preference", path => {
     for (const mode of ["standard", "off", "pilot", "prepare"] as const) {

@@ -11,7 +11,9 @@ import {
   matchReservations,
   matchSessions,
   payments,
+  playerRatings,
   players,
+  profile,
   teamMembers,
   teamStaff,
   teams,
@@ -27,6 +29,7 @@ import {
 import { auth } from "@/lib/auth";
 import { resolveAttendanceStatusForCapacity } from "@/lib/event-capacity";
 import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
+import { hasEventEnded } from "@/lib/event-time";
 import { hasPendingFines } from "@/lib/fines";
 import {
   isReviewPaymentStatus,
@@ -34,6 +37,7 @@ import {
   isTerminalPaymentStatus,
   paymentStatusPriority,
 } from "@/lib/payment-status";
+import { extractAthleteProfileDetails } from "@/lib/profile-details";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
 import { upsertAttendanceSchema } from "@/schemas/attendance.schema";
@@ -164,6 +168,9 @@ export async function getEventAttendanceWithUsers(eventId: number) {
       .select({
         id: attendance.id,
         status: attendance.status,
+        position: playerRatings.primaryPosition,
+        teamPosition: teamMembers.position,
+        customFields: profile.customFields,
         guestName: attendance.guestName,
         guestEmail: attendance.guestEmail,
         user: {
@@ -178,6 +185,15 @@ export async function getEventAttendanceWithUsers(eventId: number) {
       })
       .from(attendance)
       .leftJoin(user, eq(attendance.playerId, user.id))
+      .leftJoin(profile, eq(profile.userId, user.id))
+      .leftJoin(playerRatings, eq(playerRatings.userId, user.id))
+      .leftJoin(
+        teamMembers,
+        and(
+          eq(teamMembers.teamId, event.teamId),
+          eq(teamMembers.playerId, user.id),
+        ),
+      )
       .leftJoin(
         matchReservations,
         and(
@@ -210,7 +226,7 @@ export async function getEventAttendanceWithUsers(eventId: number) {
 
   for (const r of uniqueRecords.values()) {
     const name = r.guestName || r.user?.name || "Desconhecido";
-    const role = "Jogador";
+    const role = r.user?.id ? "player" : "guest";
     const id = r.user?.id || `guest-${r.id}`;
     const participantUserId = r.user?.id;
     const isTeamOwner = Boolean(
@@ -230,6 +246,9 @@ export async function getEventAttendanceWithUsers(eventId: number) {
       role,
       status: r.status,
       image: r.user?.image ?? null,
+      shirtNumber:
+        extractAthleteProfileDetails(r.customFields).shirtNumber ?? null,
+      position: r.teamPosition ?? r.position ?? null,
       verified: r.user?.emailVerified ?? false,
       isTeamOwner,
       isTeamStaff,
@@ -398,6 +417,7 @@ export async function confirmUserAttendance(eventId: number) {
         status: true,
         teamId: true,
         startsAt: true,
+        endsAt: true,
         rosterPriorityHours: true,
         capacity: true,
       },
@@ -406,6 +426,10 @@ export async function confirmUserAttendance(eventId: number) {
 
     if (!event) {
       return { success: false as const, error: "EVENT_NOT_FOUND" };
+    }
+
+    if (hasEventEnded(event)) {
+      return { success: false as const, error: "EVENT_ENDED" };
     }
 
     if (await isTeamArchived(event.teamId)) {
@@ -525,7 +549,8 @@ export async function cancelUserAttendance(eventId: number) {
         return { error: "EVENT_NOT_FOUND" as const };
       }
 
-      if (await isTeamArchived(event.teamId)) {
+      // Reuse the transaction connection even when the pool has a single slot.
+      if (await isTeamArchived(event.teamId, tx)) {
         return { error: "TEAM_ARCHIVED" as const };
       }
 

@@ -245,10 +245,11 @@ export function TournamentSetupSheet({ onClose }: TournamentSetupSheetProps) {
           ) : (
             <Cta
               onClick={finish}
-              disabled={!hasValidTeams || saving}
+              disabled={!hasValidTeams}
+              loading={saving}
               className="btn-press flex-1 gap-2"
             >
-              <Trophy size={18} />
+              {!saving && <Trophy size={18} />}
               {saving ? t("setup.saving") : t("setup.start")}
             </Cta>
           )}

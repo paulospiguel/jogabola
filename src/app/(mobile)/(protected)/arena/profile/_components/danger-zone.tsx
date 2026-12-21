@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Clock, Loader2, Mail, Trash2, X } from "lucide-react";
+import { AlertTriangle, Clock, Mail, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -25,6 +25,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Loader } from "@/components/ui/loader";
+import { LoadingStatus } from "@/components/ui/page-loader";
 import { authClient } from "@/lib/auth-client";
 
 export interface PendingTransfer {
@@ -210,13 +212,14 @@ export function DangerZone({
                     </div>
 
                     <button
+                      aria-busy={isCancelling}
                       type="button"
                       onClick={handleCancel}
                       disabled={isCancelling}
                       className="press flex shrink-0 items-center gap-1.5 rounded-lg border border-arena-danger/25 bg-arena-danger/10 px-2.5 py-1.5 text-[11px] font-semibold text-arena-danger transition-colors hover:bg-arena-danger/15 disabled:opacity-50"
                     >
                       {isCancelling ? (
-                        <Loader2 size={11} className="animate-spin" />
+                        <Loader className="size-2.75" />
                       ) : (
                         <X size={11} />
                       )}
@@ -247,15 +250,12 @@ export function DangerZone({
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button
+                          loading={isTransferring}
                           className="bg-arena-surface-el text-arena-text hover:bg-arena-surface-el/80"
                           disabled={!newEmail || isTransferring}
                           variant="outline"
                         >
-                          {isTransferring ? (
-                            <Loader2 className="mr-2 size-4 animate-spin" />
-                          ) : (
-                            <Mail className="mr-2 size-4" />
-                          )}
+                          {!isTransferring && <Mail className="mr-2 size-4" />}
                           {profileDangerZoneLabel("transfer.button")}
                         </Button>
                       </AlertDialogTrigger>
@@ -319,15 +319,12 @@ export function DangerZone({
             >
               <AlertDialogTrigger asChild>
                 <Button
+                  loading={isDeleting}
                   className="press bg-arena-danger/10 text-arena-danger hover:bg-arena-danger hover:text-arena-text"
                   disabled={isDeleting}
                   variant="outline"
                 >
-                  {isDeleting ? (
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                  ) : (
-                    <Trash2 className="mr-2 size-4" />
-                  )}
+                  {!isDeleting && <Trash2 className="mr-2 size-4" />}
                   {profileDangerZoneLabel("delete.button")}
                 </Button>
               </AlertDialogTrigger>
@@ -346,10 +343,10 @@ export function DangerZone({
                 </AlertDialogHeader>
 
                 {isCheckingBlockers ? (
-                  <div className="flex items-center gap-2 py-2 text-xs text-arena-text-muted">
-                    <Loader2 className="size-4 animate-spin" />
-                    {profileDangerZoneLabel("delete.blocked.checking")}
-                  </div>
+                  <LoadingStatus
+                    label={profileDangerZoneLabel("delete.blocked.checking")}
+                    className="py-2 text-xs text-arena-text-muted"
+                  />
                 ) : blockerCheckFailed ? (
                   <p
                     role="alert"
@@ -425,6 +422,7 @@ export function DangerZone({
                   </AlertDialogCancel>
                   {!hasActiveBlockers && (
                     <AlertDialogAction
+                      aria-busy={isDeleting}
                       disabled={cannotConfirmDelete}
                       className="press bg-arena-danger text-arena-text hover:bg-arena-danger/90"
                       onClick={e => {
@@ -432,6 +430,7 @@ export function DangerZone({
                         void handleDelete();
                       }}
                     >
+                      {isDeleting && <Loader />}
                       {profileDangerZoneLabel("delete.confirm.action")}
                     </AlertDialogAction>
                   )}

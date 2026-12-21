@@ -7,10 +7,9 @@ const menuHome = {
       href: "/",
       icon: null,
     },
-    { label: "menu.features", href: "/#produto", icon: null },
+    { label: "menu.features", href: "/#product", icon: null },
     { label: "menu.pricing", href: "/pricing", icon: null },
     { label: "menu.roadmap", href: "/roadmap", icon: null },
-    { label: "menu.timer", href: "/timer", icon: null },
     { label: "menu.contact", href: "/contact", icon: null },
   ],
   footer: [

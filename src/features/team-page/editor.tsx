@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Loader } from "@/components/ui/loader";
 import { saveTeamPage } from "./actions";
 import { Content, type EventOption, Sponsors } from "./content";
 import styles from "./editor.module.css";
@@ -41,6 +42,8 @@ export function Editor({ team, initial, revision, published, events }: Props) {
   const [phone, setPhone] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, notify] = useState("");
+  const [pendingMode, setPendingMode] = useState<string>();
+  const [tool, setTool] = useState<"suggest" | "reuse">();
   const update = (changes: Partial<PageData>) => {
     set(prev => ({ ...prev, ...changes }));
     notify("");
@@ -51,6 +54,7 @@ export function Editor({ team, initial, revision, published, events }: Props) {
       return notify(t(JSON.stringify(p).length >= 780000 ? "size" : "invalid"));
     if (mode === "publish" && !complete(p)) return notify(t("incomplete"));
     setBusy(true);
+    setPendingMode(mode);
     try {
       const result = await saveTeamPage({
         teamId: team.id,
@@ -104,10 +108,12 @@ export function Editor({ team, initial, revision, published, events }: Props) {
                   {t("view")}
                 </Link>
                 <button
-                  className="press p-2 text-arena-danger"
+                  className="press inline-flex items-center gap-2 p-2 text-arena-danger"
                   disabled={busy}
+                  aria-busy={busy && pendingMode === "withdraw"}
                   onClick={() => persist("withdraw")}
                 >
+                  {busy && pendingMode === "withdraw" && <Loader />}
                   {t("withdraw")}
                 </button>
               </>
@@ -116,9 +122,11 @@ export function Editor({ team, initial, revision, published, events }: Props) {
               <button
                 key={mode}
                 disabled={busy}
-                className={`btn-press min-h-11 rounded-xl border border-arena-border px-4 font-bold disabled:opacity-50 ${mode === "save" ? "bg-arena-surface" : "bg-arena-primary text-arena-bg"}`}
+                className={`btn-press min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-arena-border px-4 font-bold disabled:opacity-50 ${mode === "save" ? "bg-arena-surface" : "bg-arena-primary text-arena-bg"}`}
+                aria-busy={busy && pendingMode === mode}
                 onClick={() => persist(mode)}
               >
+                {busy && pendingMode === mode && <Loader />}
                 {t(mode)}
               </button>
             ))}
@@ -168,19 +176,23 @@ export function Editor({ team, initial, revision, published, events }: Props) {
               ))}
             </div>
             <button
-              className="press"
-              disabled={!p.logo}
+              className="press inline-flex items-center gap-2"
+              disabled={!p.logo || Boolean(tool)}
+              aria-busy={tool === "suggest"}
               onClick={async () => {
+                setTool("suggest");
                 try {
                   update({
                     colors: { ...p.colors, [p.theme]: await suggest(p.logo) },
                   });
                 } catch {
                   notify(t("imageError"));
+                } finally {
+                  setTool(undefined);
                 }
               }}
             >
-              <Palette size={16} />
+              {tool === "suggest" ? <Loader /> : <Palette size={16} />}
               {t("suggest")}
             </button>
             <details>
@@ -195,9 +207,12 @@ export function Editor({ team, initial, revision, published, events }: Props) {
               />
               {team.logo && (
                 <button
-                  className="press"
+                  className="press inline-flex items-center gap-2"
+                  disabled={Boolean(tool)}
+                  aria-busy={tool === "reuse"}
                   onClick={async () => {
                     if (!team.logo) return;
+                    setTool("reuse");
                     try {
                       update({
                         logo: await resize(
@@ -209,9 +224,12 @@ export function Editor({ team, initial, revision, published, events }: Props) {
                       });
                     } catch {
                       notify(t("imageError"));
+                    } finally {
+                      setTool(undefined);
                     }
                   }}
                 >
+                  {tool === "reuse" && <Loader />}
                   {t("reuse")}
                 </button>
               )}

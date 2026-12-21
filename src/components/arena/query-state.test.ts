@@ -112,11 +112,9 @@ describe("arena query feedback contract", () => {
     expect(source).toContain("image?: never");
   });
 
-  it("keeps Loading's GIF decorative with a sizes hint when rendered with fill", () => {
-    const source = readComponentsSource("loading.tsx");
+  it("keeps the shared loader decorative", () => {
+    const source = readComponentsSource("ui/loader.tsx");
 
-    expect(source).toContain('alt=""');
-    expect(source).toContain("sizes");
-    expect(source).toContain("fill");
+    expect(source).toContain('aria-hidden="true"');
   });
 });

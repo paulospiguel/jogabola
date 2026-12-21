@@ -4,6 +4,7 @@ import { LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,11 +13,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Loader } from "@/components/ui/loader";
 import { signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { JbAvatar } from "./avatar";
 
-interface UserMenuProps {
+export interface UserMenuProps {
   collapsed?: boolean;
   onlyAvatar?: boolean;
   showDashboardLink?: boolean;
@@ -39,6 +41,7 @@ export function UserMenu({
   const { data: session } = useSession();
   const router = useRouter();
   const t = useTranslations("arenaNav");
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   const resolvedUser = userProp ?? session?.user;
   const name = resolvedUser?.name ?? "?";
@@ -47,9 +50,14 @@ export function UserMenu({
   const image = resolvedUser?.image ?? null;
 
   async function handleSignOut() {
-    await signOut();
-    router.push("/");
-    router.refresh();
+    setIsSigningOut(true);
+    try {
+      await signOut();
+      router.push("/");
+      router.refresh();
+    } catch {
+      setIsSigningOut(false);
+    }
   }
 
   if (!resolvedUser) {
@@ -153,10 +161,15 @@ export function UserMenu({
         <DropdownMenuSeparator className="bg-arena-border" />
 
         <DropdownMenuItem
-          onClick={handleSignOut}
+          aria-busy={isSigningOut}
+          onSelect={event => {
+            // Keep the menu open so the pending state stays visible.
+            event.preventDefault();
+            if (!isSigningOut) void handleSignOut();
+          }}
           className="flex items-center gap-2 cursor-pointer text-red-400 hover:text-red-300 focus:text-red-300"
         >
-          <LogOut size={15} />
+          {isSigningOut ? <Loader /> : <LogOut size={15} />}
           {t("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>

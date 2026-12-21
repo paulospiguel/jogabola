@@ -2,7 +2,7 @@
 
 import { formatDistanceToNow } from "date-fns";
 import { enUS, es, fr, pt } from "date-fns/locale";
-import { Loader2, Megaphone, Send, Trash2 } from "lucide-react";
+import { Megaphone, Send, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -23,6 +23,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -186,27 +189,25 @@ export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
               {tCommon("cancel")}
             </Button>
             <Button
+              loading={sending}
               type="button"
               size="sm"
               disabled={sending || !message.trim()}
               onClick={handleSend}
               className="press h-9 bg-arena-primary text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
             >
-              {sending ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <>
-                  {t("send")}
-                  <Send size={13} className="ml-1.5" />
-                </>
-              )}
+              {t("send")}
+              {!sending && <Send size={13} className="ml-1.5" />}
             </Button>
           </div>
         </div>
       )}
 
       {loading && notices.length === 0 ? (
-        <div className="h-14 animate-pulse rounded-xl border border-arena-border/60 bg-arena-surface/70" />
+        <>
+          <LoadingAnnouncement />
+          <Skeleton className="h-14 rounded-xl border border-arena-border/60 bg-arena-surface/70" />
+        </>
       ) : loadError ? (
         <div
           role="alert"
@@ -252,13 +253,14 @@ export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <button
+                        aria-busy={deletingId === notice.id}
                         type="button"
                         disabled={deletingId === notice.id}
                         aria-label={t("delete")}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-arena-text-muted opacity-100 transition-all hover:bg-arena-danger/15 hover:text-arena-danger focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-arena-text-muted opacity-100 transition-all hover:bg-arena-danger/15 hover:text-arena-danger focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100 md:aria-busy:opacity-100"
                       >
                         {deletingId === notice.id ? (
-                          <Loader2 size={14} className="animate-spin" />
+                          <Loader className="size-3.5" />
                         ) : (
                           <Trash2 size={14} />
                         )}

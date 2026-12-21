@@ -17,7 +17,7 @@ const FUNCTIONAL_EMOJI_PATTERN = /\p{Extended_Pictographic}/u;
 // and flags live outside this list, so no exclusion logic is needed here.
 const FILES_IN_SCOPE = [
   "src/components/shared/events/create-event-dialog.utils.ts",
-  "src/components/arena/create-event-step-type.tsx",
+  "src/components/arena/create-event-ticket.tsx",
   "src/components/timer/setup-drawer.tsx",
   "src/components/timer/hub-view.tsx",
   "src/components/timer/result-view.tsx",

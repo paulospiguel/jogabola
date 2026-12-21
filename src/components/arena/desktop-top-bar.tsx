@@ -7,15 +7,15 @@ import { useTranslations } from "next-intl";
 import { useUnreadNotificationsCount } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
 import { TeamSwitcher } from "./team-switcher";
-import { UserMenu } from "./user-menu";
+import { UserMenu, type UserMenuProps } from "./user-menu";
 
-export function DesktopTopBar() {
+export function DesktopTopBar({ user }: Pick<UserMenuProps, "user">) {
   const pathname = usePathname();
   const t = useTranslations("arenaNav");
   const { unreadCount } = useUnreadNotificationsCount();
 
   return (
-    <header className="sticky top-0 z-30 hidden h-16 shrink-0 items-center justify-between gap-4 border-b border-arena-border/80 bg-arena-bg-sec/92 px-6 backdrop-blur-md md:flex">
+    <header className="sticky top-0 z-30 hidden h-16 shrink-0 items-center justify-between gap-4 border-b border-arena-border/80 bg-arena-bg px-6 md:flex">
       {/* Left: team switcher */}
       <div className="flex min-w-0 items-center">
         <div className="w-[210px] max-w-full min-w-0">
@@ -33,34 +33,37 @@ export function DesktopTopBar() {
               : t("notifications")
           }
           className={cn(
-            "press relative flex size-10 items-center justify-center rounded-xl border transition-colors",
+            "press relative flex size-11 items-center justify-center rounded-xl border transition-colors",
             pathname.startsWith("/arena/notifications")
               ? "border-arena-primary/40 bg-arena-primary/12 text-arena-primary"
               : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/30 hover:text-arena-text",
           )}
         >
-          <Bell aria-hidden="true" size={17} strokeWidth={1.9} />
+          <Bell aria-hidden="true" size={21} strokeWidth={1.9} />
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-arena-primary px-1 text-[10px] font-black text-arena-on-primary shadow-[0_0_10px_rgba(124,255,79,0.45)] arena-light:shadow-none"
+              className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-arena-primary px-1 text-[10px] font-black text-arena-on-primary"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
         </Link>
 
-        <Link
-          href="/timer"
-          aria-label={t("timer")}
-          title={t("timer")}
-          className="press flex size-10 items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec transition-colors hover:border-arena-primary/30 hover:text-arena-primary"
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          aria-label={`${t("timer")} (${t("soon")})`}
+          title={`${t("timer")} · ${t("soon")}`}
+          className="flex size-11 cursor-not-allowed items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-muted opacity-45"
         >
-          <Timer aria-hidden="true" size={17} strokeWidth={1.9} />
-        </Link>
+          <Timer aria-hidden="true" size={21} strokeWidth={1.9} />
+        </button>
 
         <div className="ml-1 border-l border-arena-border/60 pl-2">
           <UserMenu
+            user={user}
             onlyAvatar
             className="press flex items-center justify-center"
           />

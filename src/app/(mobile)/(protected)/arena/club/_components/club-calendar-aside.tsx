@@ -3,6 +3,8 @@
 import { Clock, Link2, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { FixtureDto } from "../_hooks/use-club-calendar";
 import { CLUB_CALENDAR_TIME_ZONE } from "../_utils/club-calendar-time";
 import { useClub } from "./club-context";
@@ -39,7 +41,10 @@ export function ClubCalendarAside({
       className="flex flex-col gap-3 md:sticky md:top-6"
     >
       {isLoading ? (
-        <div className="jb-skeleton hidden h-[132px] rounded-[18px] md:block" />
+        <>
+          <LoadingAnnouncement />
+          <Skeleton className="hidden h-[132px] rounded-[18px] md:block" />
+        </>
       ) : next ? (
         <Link
           href={`/arena/club/${club.id}/fixtures/${next.id}`}

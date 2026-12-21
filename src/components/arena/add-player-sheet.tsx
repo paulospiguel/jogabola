@@ -1,8 +1,9 @@
 "use client";
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { addPlayerToRoster } from "@/actions/teams.actions";
+import { Loader } from "@/components/ui/loader";
 import { addPlayerErrorKey } from "@/lib/staff-ui";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
@@ -225,6 +226,7 @@ export function AddPlayerSheet({
       {/* ── Footer Action ────────────────────────────────────── */}
       <div className="border-t border-arena-border bg-arena-bg-sec/40 px-5 pt-4 pb-6">
         <Button
+          aria-busy={saving}
           className={cn(
             "h-[50px] w-full rounded-[14px] text-[15px] font-bold transition-all",
             canSave
@@ -235,11 +237,8 @@ export function AddPlayerSheet({
           onClick={handleSave}
           type="button"
         >
-          {saving ? (
-            <Loader2 className="animate-spin size-[18px]" />
-          ) : (
-            <span className="text-[15px]">{t("actions.add")}</span>
-          )}
+          {saving && <Loader className="size-[18px]" />}
+          <span className="text-[15px]">{t("actions.add")}</span>
         </Button>
       </div>
     </BottomSheet>

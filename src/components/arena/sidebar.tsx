@@ -1,22 +1,18 @@
 "use client";
 
-import {
-  ChevronsLeft,
-  ChevronsRight,
-  Lock,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Lock } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Fragment } from "react";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -29,7 +25,11 @@ import { RELEASE } from "@/constants/app";
 import { useTeams } from "@/hooks/use-teams";
 import { cn } from "@/lib/utils";
 import { Logo } from "../logo";
-import { getSidebarGroups, isSidebarItemActive } from "./sidebar-items";
+import {
+  getSidebarGroups,
+  isSidebarItemActive,
+  type SidebarIconComponent,
+} from "./sidebar-items";
 import { useTeamGate } from "./team-gate-context";
 
 export function ArenaSidebar() {
@@ -74,17 +74,17 @@ export function ArenaSidebar() {
         {groups.map((group, groupIndex) => (
           <Fragment key={group.id}>
             {groupIndex > 0 && (
-              <SidebarSeparator className="my-1 hidden bg-arena-border/60 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:block group-data-[collapsible=icon]:w-8" />
+              <SidebarSeparator className="mx-2 my-2 bg-arena-border/80 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:my-1 group-data-[collapsible=icon]:w-8" />
             )}
             <SidebarGroup className="py-1 group-data-[collapsible=icon]:p-0">
-              <SidebarGroupLabel className="h-7 px-3 text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
-                {t(group.labelKey)}
-              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu className="gap-1 group-data-[collapsible=icon]:gap-2">
                   {group.items.map(item => {
                     const isActive = isSidebarItemActive(item.href, pathname);
-                    const isLocked = isCaptainWithoutTeam && item.requiresTeam;
+                    const isDisabled = Boolean(item.disabled);
+                    const isLocked =
+                      !isDisabled && isCaptainWithoutTeam && item.requiresTeam;
+                    const isInteractive = !isLocked && !isDisabled;
                     const Icon = item.icon;
 
                     return (
@@ -93,30 +93,52 @@ export function ArenaSidebar() {
                         className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
                       >
                         <SidebarMenuButton
-                          asChild={!isLocked}
-                          isActive={isActive && !isLocked}
+                          asChild={isInteractive}
+                          disabled={isDisabled}
+                          aria-disabled={isDisabled || undefined}
+                          isActive={isActive && isInteractive}
                           tooltip={
-                            isLocked
-                              ? t("teamSwitcher.createTeam")
-                              : t(item.labelKey)
+                            isDisabled
+                              ? `${t(item.labelKey)} · ${t("soon")}`
+                              : isLocked
+                                ? t("teamSwitcher.createTeam")
+                                : t(item.labelKey)
                           }
                           aria-label={
                             isLocked && collapsed
                               ? t("teamSwitcher.createTeam")
-                              : undefined
+                              : isDisabled
+                                ? `${t(item.labelKey)} (${t("soon")})`
+                                : undefined
                           }
                           className={cn(
                             "h-11 rounded-[12px] px-3 transition-all duration-200",
-                            isLocked
-                              ? "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-arena-text-sec"
-                              : isActive
-                                ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-on-primary group-data-[collapsible=icon]:shadow-[0_0_20px_rgba(124,255,79,0.32)] arena-light:shadow-none group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-on-primary"
-                                : "text-arena-text-sec hover:bg-arena-surface/80 hover:text-arena-text",
+                            isDisabled
+                              ? "cursor-not-allowed opacity-45 hover:bg-transparent hover:text-arena-text-sec"
+                              : isLocked
+                                ? "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-arena-text-sec"
+                                : isActive
+                                  ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-on-primary group-data-[collapsible=icon]:shadow-[0_0_20px_rgba(124,255,79,0.32)] arena-light:shadow-none group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-on-primary"
+                                  : "text-arena-text-sec hover:bg-arena-surface/80 hover:text-arena-text",
                             "group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!",
                           )}
                           onClick={isLocked ? () => requireTeam() : undefined}
                         >
-                          {isLocked ? (
+                          {isDisabled ? (
+                            <span className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
+                              <Icon className="size-[18px] shrink-0 stroke-[1.8px]" />
+                              {!collapsed && (
+                                <span className="flex flex-1 items-center justify-between gap-2 truncate font-semibold">
+                                  <span className="truncate">
+                                    {t(item.labelKey)}
+                                  </span>
+                                  <span className="shrink-0 rounded-full border border-arena-border bg-arena-surface-el px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
+                                    {t("soon")}
+                                  </span>
+                                </span>
+                              )}
+                            </span>
+                          ) : isLocked ? (
                             <span className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
                               <Icon className="size-[18px] shrink-0 stroke-[1.8px]" />
                               {!collapsed && (
@@ -190,7 +212,7 @@ function SidebarNavLinkContent({
   label,
   collapsed,
 }: {
-  icon: LucideIcon;
+  icon: SidebarIconComponent;
   isActive: boolean;
   label: string;
   collapsed: boolean;
@@ -200,13 +222,19 @@ function SidebarNavLinkContent({
   return (
     <>
       <div className="relative flex items-center justify-center">
-        <Icon
-          className={cn(
-            "size-[18px] shrink-0",
-            isActive ? "stroke-[2.5px]" : "stroke-[1.8px]",
-            pending && "animate-pulse text-arena-primary",
-          )}
-        />
+        {pending ? (
+          <>
+            <Loader className="size-[18px] text-arena-primary" />
+            <LoadingAnnouncement />
+          </>
+        ) : (
+          <Icon
+            className={cn(
+              "size-[18px] shrink-0",
+              isActive ? "stroke-[2.5px]" : "stroke-[1.8px]",
+            )}
+          />
+        )}
       </div>
       {!collapsed && (
         <span className="flex flex-1 items-center justify-between truncate font-semibold">

@@ -1,205 +1,240 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Bell, Check, Clock, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { JbBadge } from "@/components/arena/badge";
+import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { CallupRoster } from "@/components/arena/callup-roster";
 import {
   ParticipantRow,
   participantRowPosition,
 } from "@/components/arena/participant-row";
-import { ATTENDANCE_STATUS } from "@/constants/attendance";
+import { Loader } from "@/components/ui/loader";
+import { LoadingStatus } from "@/components/ui/page-loader";
 import { useArenaTask } from "@/hooks/use-arena-task";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
-import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
-import { useArenaTheme } from "@/providers/arena-theme";
-import { filterUnanswered } from "./event-roster-utils";
+import { groupResponses } from "@/lib/arena-personal-response";
 
 interface EventRosterTabProps {
   eventId: number;
   userId: string;
   isManager: boolean;
+  canRemind: boolean;
+  eventTitle: string;
+  eventSlug?: string | null;
+  capacity: number;
   priceCents: number;
-  t: ReturnType<typeof useTranslations<"arenaEventDetail">>;
 }
 
 export function EventRosterTab({
   eventId,
   userId,
   isManager,
+  canRemind,
+  eventTitle,
+  eventSlug,
+  capacity,
   priceCents,
-  t,
 }: EventRosterTabProps) {
-  const { enabled } = useArenaTheme();
+  const t = useTranslations("arenaEventDetail");
   const common = useTranslations("common");
   const {
     confirmed,
     reserves,
     pending,
     isLoading,
+    isFetching,
     isRosterHidden,
     error,
     refetch,
   } = useEventAttendance(eventId);
-  const trackRoster = useArenaTask(
+  const managing = isManager || canRemind;
+  const track = useArenaTask(
     "roster",
     eventId,
-    isManager && !isLoading && !isRosterHidden && !error,
+    managing && !isLoading && !isRosterHidden && !error,
   );
-  const [filterActive, setUnansweredOnly] = useState(false);
-  const unansweredOnly = enabled && isManager && filterActive;
-
-  const waiting = sortByTeamMemberFirst([
-    ...reserves.map(p => ({ ...p, status: ATTENDANCE_STATUS.RESERVE })),
-    ...pending,
-  ]);
-  const unanswered = filterUnanswered(waiting);
-  const visible = unansweredOnly ? unanswered : waiting;
-
-  if (isLoading) {
+  const groups = { confirmed, ...groupResponses(pending), reserves };
+  type Filter = keyof typeof groups;
+  const [selected, setSelected] = useState<Filter>();
+  const [review, setReview] = useState(false);
+  const filters = (Object.keys(groups) as Filter[]).filter(
+    key =>
+      groups[key].length ||
+      key === "confirmed" ||
+      key === "unanswered" ||
+      key === "absent",
+  );
+  const active =
+    selected && filters.includes(selected)
+      ? selected
+      : managing && groups.unanswered.length
+        ? "unanswered"
+        : "confirmed";
+  const players = groups[active];
+  if (isLoading)
     return (
-      <div className="flex h-32 items-center justify-center text-sm text-arena-text-muted">
-        {t("lists.loading")}
-      </div>
+      <LoadingStatus
+        label={t("lists.loading")}
+        className="flex w-full justify-center p-6"
+      />
     );
-  }
-
-  if (enabled && (error || isRosterHidden)) {
+  if (error || isRosterHidden)
     return (
       <div
         role="alert"
-        className="flex flex-wrap items-center justify-between gap-2 text-base text-arena-text"
+        className="flex flex-wrap items-center justify-between gap-2 text-arena-text"
       >
         {t("lists.unavailable")}
         <button
           type="button"
-          className="press min-h-11 rounded-xl border border-arena-border px-3"
+          className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-arena-border px-3"
+          disabled={isFetching}
+          aria-busy={isFetching}
           onClick={() => void refetch()}
         >
+          {isFetching && <Loader />}
           {common("retry")}
         </button>
       </div>
     );
-  }
-
   return (
-    <div className="flex flex-col gap-5">
-      {enabled && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-arena-border bg-arena-surface px-3 py-2">
-          <p className="text-sm font-semibold text-arena-text">
-            {t("lists.total", {
-              count: confirmed.length + reserves.length + pending.length,
-            })}
+    <CallupRoster
+      confirmed={confirmed}
+      capacity={capacity}
+      startInList={managing}
+    >
+      <fieldset
+        aria-label={t("callup.roster")}
+        className="mb-3 flex gap-0.5 rounded-xl bg-arena-surface-el p-1"
+      >
+        {filters.map(key => (
+          <button
+            type="button"
+            key={key}
+            aria-pressed={key === active}
+            onClick={() => {
+              if (key === "unanswered") {
+                track("first_action");
+                track("completed");
+              }
+              setSelected(key);
+            }}
+            className="press min-h-10 flex-1 rounded-lg px-1 text-[13px] font-medium text-arena-text-sec transition-colors sm:px-2 sm:text-sm aria-pressed:bg-[#f1f5bd] aria-pressed:font-bold aria-pressed:text-[#14532d] aria-pressed:shadow-xs dark:aria-pressed:bg-arena-primary/15 dark:aria-pressed:text-arena-text"
+          >
+            {t(`callup.${key}`, { count: groups[key].length })}
+          </button>
+        ))}
+      </fieldset>
+      {!players.length && (
+        <div className="rounded-xl border border-arena-border p-4 text-center text-arena-text-sec">
+          <Users aria-hidden className="mx-auto mb-2" />
+          <p>
+            {active === "unanswered"
+              ? t("lists.noUnanswered")
+              : active === "confirmed"
+                ? t("lists.emptyConfirmed")
+                : t("callup.absent", { count: 0 })}
           </p>
-          {isManager && (
-            <button
-              type="button"
-              aria-pressed={unansweredOnly}
-              onClick={() => {
-                if (!unansweredOnly) {
-                  trackRoster("first_action");
-                  trackRoster("completed");
-                }
-                setUnansweredOnly(current => !current);
-              }}
-              className="press min-h-11 rounded-lg border border-arena-border px-3 text-sm font-semibold text-arena-text-sec data-[active=true]:border-arena-warning data-[active=true]:text-arena-warning"
-              data-active={unansweredOnly}
-            >
-              {t("lists.unanswered", { count: unanswered.length })}
-            </button>
-          )}
-        </div>
-      )}
-      {!unansweredOnly && (
-        <div className="flex flex-col">
-          <div className="mb-1 flex items-center justify-between px-1.5">
-            <span className="text-[10px] arena-pilot:text-sm font-bold uppercase tracking-widest text-arena-text-muted">
-              {t("lists.main", { count: confirmed.length })}
-            </span>
-            <span className="text-[11px] arena-pilot:text-sm font-bold text-arena-success">
-              {confirmed.length}
-            </span>
-          </div>
-          {confirmed.length === 0 ? (
-            <div className="rounded-[14px] border border-arena-border bg-arena-surface px-4 py-5 text-center text-[13px] arena-pilot:text-base text-arena-text-muted">
-              {t("lists.emptyConfirmed")}
-            </div>
-          ) : (
-            <div className="flex flex-col">
-              {confirmed.map((p, i) => (
-                <ParticipantRow
-                  key={p.id}
-                  participant={p}
-                  index={i}
-                  position={participantRowPosition(i, confirmed.length)}
-                  currentUserId={userId}
-                  isManager={isManager}
-                  eventId={eventId}
-                  showPayment={isManager || priceCents > 0}
-                  isFreeEvent={priceCents === 0}
-                  trailing={
-                    <Check
-                      size={15}
-                      className="shrink-0 text-arena-success"
-                      strokeWidth={2.5}
-                    />
-                  }
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {visible.length > 0 && (
-        <div className="flex flex-col">
-          <div className="mb-1 flex items-center justify-between px-1.5">
-            <span className="text-[10px] arena-pilot:text-sm font-bold uppercase tracking-widest text-arena-text-muted">
-              {unansweredOnly
-                ? t("lists.unanswered", { count: unanswered.length })
-                : t("interactive.reservesMock", { count: visible.length })}
-            </span>
-            <span className="text-[11px] arena-pilot:text-sm font-bold text-arena-text-muted">
-              {visible.length}
-            </span>
-          </div>
-          <div className="flex flex-col">
-            {visible.map((p, i) => (
-              <ParticipantRow
-                key={p.id}
-                participant={p}
-                position={participantRowPosition(i, visible.length)}
-                currentUserId={userId}
-                isManager={isManager}
-                eventId={eventId}
-                showPayment={isManager || priceCents > 0}
-                isFreeEvent={priceCents === 0}
-                dimmed
-                trailing={
-                  <JbBadge
-                    status={
-                      p.status === ATTENDANCE_STATUS.RESERVE
-                        ? "reserve"
-                        : p.status === ATTENDANCE_STATUS.PENDING || !enabled
-                          ? "pending"
-                          : "refused"
-                    }
-                  />
-                }
-              />
+          {filters
+            .filter(key => groups[key].length)
+            .slice(0, 1)
+            .map(key => (
+              <button
+                key={key}
+                type="button"
+                className="press min-h-11 text-arena-primary"
+                onClick={() => setSelected(key)}
+              >
+                {t(`callup.${key}`, { count: groups[key].length })}
+              </button>
             ))}
-          </div>
         </div>
       )}
-      {enabled &&
-        unansweredOnly &&
-        !error &&
-        !isRosterHidden &&
-        unanswered.length === 0 && (
-          <div className="rounded-[14px] border border-arena-border bg-arena-surface px-4 py-5 text-center text-sm text-arena-text-sec">
-            {t("lists.noUnanswered")}
-          </div>
-        )}
-    </div>
+      {players.map((player, i) => (
+        <ParticipantRow
+          key={player.id}
+          participant={player}
+          position={participantRowPosition(i, players.length)}
+          currentUserId={userId}
+          isManager={isManager}
+          eventId={eventId}
+          showPayment={priceCents > 0}
+          trailing={
+            active === "confirmed" ? (
+              <Check aria-hidden size={16} className="text-arena-success" />
+            ) : active === "unanswered" ? (
+              <Clock aria-hidden size={16} className="text-arena-text-sec" />
+            ) : undefined
+          }
+        />
+      ))}
+      {canRemind && active === "unanswered" && players.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="press mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#14532d] font-semibold text-white dark:bg-arena-primary dark:text-arena-on-primary"
+            onClick={() => setReview(true)}
+          >
+            <Bell size={17} aria-hidden />
+            {t("callup.review")}
+          </button>
+          {review && (
+            <Reminder
+              title={eventTitle}
+              path={`/event/${eventSlug || eventId}`}
+              names={players.map(p => p.name)}
+              onClose={() => setReview(false)}
+            />
+          )}
+        </>
+      )}
+    </CallupRoster>
+  );
+}
+
+function Reminder({
+  title,
+  path,
+  names,
+  onClose,
+}: {
+  title: string;
+  path: string;
+  names: string[];
+  onClose: () => void;
+}) {
+  const t = useTranslations("arenaEventDetail.callup");
+  const [result, setResult] = useState<"copied" | "copyError">();
+  const message =
+    t("reminder", { title }) +
+    "\n" +
+    new URL(path, window.location.origin).href;
+  return (
+    <BottomSheet title={t("review")} onClose={onClose}>
+      <p className="mb-4 text-sm text-arena-text-sec">
+        {t("unanswered", { count: names.length })} · {names.join(", ")}
+      </p>
+      <p className="select-text whitespace-pre-wrap wrap-anywhere rounded-xl border border-arena-border p-4 text-arena-text">
+        {message}
+      </p>
+      <button
+        type="button"
+        className="press mt-4 min-h-11 w-full rounded-lg bg-arena-primary font-semibold text-arena-on-primary"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(message);
+            setResult("copied");
+          } catch {
+            setResult("copyError");
+          }
+        }}
+      >
+        {t("copy")}
+      </button>
+      <output className="block text-center text-arena-text">
+        {result && t(result)}
+      </output>
+    </BottomSheet>
   );
 }

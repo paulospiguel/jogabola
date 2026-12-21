@@ -12,7 +12,7 @@ O JogaBola é centrado na equipa. Queremos um segundo motor de crescimento: um p
 
 ## Decisão
 
-1. **Perfil público** em `/j/[handle]`, legível sem sessão.
+1. **Perfil público** em `/players/[handle]`, legível sem sessão.
 2. **Fechado por omissão.** Só o próprio publica. Publicar exige data de nascimento e idade igual ou superior a 18 anos. A idade é reavaliada em cada leitura.
 3. Um perfil fechado responde como inexistente a terceiros. O próprio vê a pré-visualização.
 4. **Lista fechada de campos públicos:** nome, foto, posições, auto-avaliação (identificada como tal), pé preferido, nacionalidade, número, idade, bio, localidade, Instagram, contagem de seguidores e histórico. Email, telefone e data de nascimento nunca saem do servidor.

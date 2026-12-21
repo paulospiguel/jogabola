@@ -137,6 +137,23 @@ afterEach(() => {
 });
 
 describe("confirmUserAttendance server-side capacity (QA-034)", () => {
+  it("rejects confirmation once the event has ended", async () => {
+    mocks.matchSessionFindFirst.mockResolvedValue({
+      teamId: 5,
+      status: "scheduled",
+      rosterOnly: false,
+      rosterPriorityHours: 0,
+      startsAt: new Date(now.getTime() - 3 * 60 * 60 * 1000),
+      endsAt: new Date(now.getTime() - 60 * 60 * 1000),
+      capacity: 14,
+    });
+
+    const res = await confirmUserAttendance(99);
+
+    expect(res).toEqual({ success: false, error: "EVENT_ENDED" });
+    expect(mocks.ops.some(op => op.kind === "upsert")).toBe(false);
+  });
+
   it("assigns reserve status when confirmed count reaches capacity", async () => {
     mocks.matchSessionFindFirst.mockResolvedValue({
       teamId: 5,
@@ -241,6 +258,7 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
     );
 
     const first = await cancelUserAttendance(99);
+    expect(mocks.isTeamArchived).toHaveBeenCalledWith(5, mocks.tx);
     expect(first).toEqual({ success: true });
     expect(
       mocks.ops.filter(op => op.kind === "insert" && op.table === fines),

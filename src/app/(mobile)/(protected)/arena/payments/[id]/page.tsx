@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  ArrowLeft,
-  Check,
-  FileWarning,
-  Loader2,
-  Pencil,
-  Undo2,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Check, FileWarning, Pencil, Undo2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { cn } from "@/lib/utils";
 import { useArenaTheme } from "@/providers/arena-theme";
 import { PaymentDetailSidebar } from "../_components/payment-detail-sidebar";
@@ -45,10 +38,7 @@ export default function PaymentDetailPage() {
   if (isLoading) {
     return (
       <div className="jb-page flex items-center justify-center">
-        <div className="flex items-center gap-3 text-arena-text-muted">
-          <Loader2 size={18} className="animate-spin text-arena-primary" />
-          {t("loading")}
-        </div>
+        <PageLoader label={t("loading")} />
       </div>
     );
   }
@@ -126,28 +116,26 @@ export default function PaymentDetailPage() {
                 </Button>
               )}
               <Button
+                loading={pendingAction === "reject"}
                 type="button"
                 onClick={rejectPayment}
                 disabled={actionDisabled || isRejected}
                 variant="outline"
                 className="min-h-11 rounded-[14px] border-arena-danger/35 bg-arena-danger/8 px-5 text-[13px] font-bold text-arena-danger hover:bg-arena-danger/14"
               >
-                {pendingAction === "reject" ? (
-                  <Loader2 className="mr-2 animate-spin" size={16} />
-                ) : (
+                {!(pendingAction === "reject") && (
                   <X className="mr-2" size={16} />
                 )}
                 {t("detail.reject")}
               </Button>
               <Button
+                loading={pendingAction === "approve"}
                 type="button"
                 onClick={approvePayment}
                 disabled={actionDisabled || isApproved}
                 className="min-h-12 rounded-[14px] bg-arena-primary px-5 text-[13px] font-bold text-arena-on-primary hover:bg-arena-primary/90"
               >
-                {pendingAction === "approve" ? (
-                  <Loader2 className="mr-2 animate-spin" size={16} />
-                ) : (
+                {!(pendingAction === "approve") && (
                   <Check className="mr-2" size={16} />
                 )}
                 {t("detail.accept")}

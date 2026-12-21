@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Loader2,
-  Lock,
-  Smartphone,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Lock, Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
@@ -83,7 +77,7 @@ export function ProfileSecuritySheet({
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="font-extrabold text-sm text-arena-text">
-                        {t("securitySheet.passkeyDeviceName")}
+                        {t("securitySheet.passkeyRegistered")}
                       </span>
                       <div className="w-3.5 h-3.5 rounded-full bg-arena-primary/20 flex items-center justify-center">
                         <CheckCircle2
@@ -92,25 +86,8 @@ export function ProfileSecuritySheet({
                         />
                       </div>
                     </div>
-                    <span className="text-xs text-arena-text-muted block mt-0.5">
-                      {t("securitySheet.addedOn", {
-                        date: t("securitySheet.sampleAddedDate"),
-                      })}{" "}
-                      ·{" "}
-                      <span className="text-arena-primary font-medium">
-                        {t("securitySheet.deviceActive")}
-                      </span>
-                    </span>
                   </div>
                 </div>
-                <Button
-                  onClick={() => setHasPasskey(false)}
-                  variant="outline"
-                  size="sm"
-                  className="bg-arena-bg-sec border border-arena-border text-arena-text hover:bg-arena-surface-el font-bold text-xs px-3 h-8 rounded-lg"
-                >
-                  {t("securitySheet.remove")}
-                </Button>
               </div>
             ) : (
               <div className="text-center py-6 border-2 border-dashed border-arena-border rounded-xl flex flex-col items-center justify-center p-4">
@@ -128,13 +105,12 @@ export function ProfileSecuritySheet({
             )}
 
             <Button
+              loading={passkeyStatus === "adding"}
               onClick={handleRegisterPasskey}
               disabled={passkeyStatus === "adding"}
               className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90 font-bold h-11 rounded-xl text-sm transition-all gap-1.5"
             >
-              {passkeyStatus === "adding" ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
+              {!(passkeyStatus === "adding") && (
                 <Smartphone className="w-4 h-4" />
               )}
               {passkeyStatus === "adding"
@@ -143,7 +119,7 @@ export function ProfileSecuritySheet({
             </Button>
 
             {passkeyStatus === "error" && passkeyErrorMsg && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+              <div className="flex items-start gap-2 rounded-xl border border-arena-danger/30 bg-arena-danger/10 px-3.5 py-2.5 text-sm text-arena-danger">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{passkeyErrorMsg}</span>
               </div>
@@ -161,14 +137,11 @@ export function ProfileSecuritySheet({
                 </div>
                 <div>
                   <span className="font-extrabold text-sm text-arena-text block">
-                    {t("securitySheet.sessionDeviceName")}
-                  </span>
-                  <span className="text-xs text-arena-text-muted block mt-0.5">
-                    {t("securitySheet.sessionLocation", { ip: "192.168.1.10" })}
+                    {t("securitySheet.thisBrowser")}
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-arena-primary/15 text-arena-primary border border-arena-primary/20">
+              <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-arena-primary/15 text-arena-primary border border-arena-primary/20">
                 {t("securitySheet.currentSession")}
               </span>
             </div>

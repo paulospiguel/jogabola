@@ -12,6 +12,8 @@ export interface Participant {
   name: string;
   role: string;
   status?: string;
+  shirtNumber?: number | null;
+  position?: string | null;
   image?: string | null;
   verified?: boolean;
   isTeamOwner?: boolean;
@@ -22,7 +24,7 @@ export interface Participant {
 }
 
 export function useEventAttendance(eventId: number) {
-  const { data, isLoading, error, refetch } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["event", eventId, "attendance"],
     queryFn: async () => {
       if (!eventId) {
@@ -83,6 +85,7 @@ export function useEventAttendance(eventId: number) {
     pendingCount: data?.pendingCount ?? data?.pending.length ?? 0,
     isRosterHidden: data?.isRosterHidden ?? false,
     isLoading,
+    isFetching,
     error,
     refetch,
   };

@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ArenaAppearance } from "@/components/arena/arena-appearance";
 import { UserMenu } from "@/components/arena/user-menu";
 import { Logo } from "@/components/logo";
 import { useArenaTheme } from "@/providers/arena-theme";
 
 export function AthleteHeader() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const { effectiveTheme } = useArenaTheme();
 
   return (
@@ -20,7 +23,11 @@ export function AthleteHeader() {
 
         <div className="flex items-center gap-2">
           <ArenaAppearance variant="icon" />
-          <UserMenu onlyAvatar />
+          {mounted ? (
+            <UserMenu onlyAvatar />
+          ) : (
+            <span aria-hidden className="size-11" />
+          )}
         </div>
       </div>
     </header>

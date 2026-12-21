@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { createOpponent, updateOpponent } from "@/actions/clubs.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
-import { Cta } from "@/components/arena/cta";
+import { ArenaFormActions, ArenaInput } from "@/components/arena/form-field";
 import {
   type OpponentDto,
   useInvalidateClub,
@@ -16,12 +16,7 @@ import {
   FIELD_FOR_DOMAIN_ERROR,
   unwrapClubResult,
 } from "../_utils/club-action-error";
-import {
-  CLUB_INPUT_CLASS,
-  ClubField,
-  ClubFormAlert,
-  fieldAria,
-} from "./club-ui";
+import { ClubField, ClubFormAlert } from "./club-ui";
 
 interface OpponentFormSheetProps {
   clubId: number;
@@ -103,37 +98,23 @@ export function OpponentFormSheet({
           error={nameError}
           hint={t("nameHint")}
         >
-          <input
-            id={nameId}
-            className={CLUB_INPUT_CLASS}
+          <ArenaInput
             value={name}
             maxLength={80}
             placeholder={t("namePlaceholder")}
             ref={nameRef}
             onChange={event => setName(event.target.value)}
-            {...fieldAria(nameId, nameError, t("nameHint"))}
           />
         </ClubField>
         <ClubFormAlert message={formError} />
-        <div className="flex gap-2 pt-1">
-          <Cta
-            variant="secondary"
-            size="md"
-            className="btn-press flex-1"
-            onClick={onClose}
-          >
-            {t("cancel")}
-          </Cta>
-          <Cta
-            type="submit"
-            size="md"
-            className="btn-press flex-1"
-            disabled={mutation.isPending}
-            aria-busy={mutation.isPending}
-          >
-            {mutation.isPending ? t("saving") : t("save")}
-          </Cta>
-        </div>
+        <ArenaFormActions
+          layout="sheet"
+          cancelLabel={t("cancel")}
+          submitLabel={t("save")}
+          submittingLabel={t("saving")}
+          isSubmitting={mutation.isPending}
+          onCancel={onClose}
+        />
       </form>
     </BottomSheet>
   );

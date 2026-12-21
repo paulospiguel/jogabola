@@ -1,4 +1,77 @@
 {
+  "credentialActions": {
+    "shareCard": "Partilhar cartão",
+    "title": "Credencial de clube",
+    "front": "Frente",
+    "back": "Verso",
+    "flip": "Virar cartão",
+    "share": "Partilhar",
+    "saved": "Cartão guardado em PNG.",
+    "failed": "Não foi possível exportar o cartão. Tenta novamente.",
+    "mid": "Médio",
+    "field": "Campo tático"
+  },
+  "clubCard": {
+    "overall": "Geral",
+    "evolution": "Evolução",
+    "streak": "{count, plural, one {# jogo seguido} other {# jogos seguidos}}",
+    "season": "Época {season}",
+    "games": "Jogos",
+    "goals": "Golos",
+    "assists": "Assistências",
+    "assessment": "Autoavaliação",
+    "finishing": "Remate",
+    "empty": "Sem avaliação",
+    "player": "Cartão de jogador",
+    "stats": "Estatísticas"
+  },
+  "visualGuide": {
+    "loadingTitle": "Carregamento",
+    "saving": "A guardar...",
+    "title": "Sistema visual",
+    "type": "Tipografia",
+    "colors": "Paleta de cores",
+    "states": "Estados",
+    "buttons": "Botões",
+    "fields": "Campos",
+    "icons": "Ícones",
+    "space": "Espaçamento",
+    "cards": "Cartão de evento",
+    "yes": "Confirmado",
+    "pending": "Por confirmar",
+    "due": "Pagamento pendente",
+    "cancel": "Cancelado",
+    "create": "Criar evento",
+    "edit": "Editar",
+    "save": "Guardar",
+    "search": "Procurar jogador",
+    "error": "Jogador não encontrado",
+    "training": "Treino de quinta",
+    "friendly": "Jogo amigável",
+    "field": "Campo do Bairro",
+    "call": "Convocatória",
+    "back": "Voltar",
+    "team": "Equipa",
+    "squad": "Plantel",
+    "events": "Eventos",
+    "payments": "Cobranças",
+    "profile": "Perfil",
+    "demo": "Demonstração com dados fictícios",
+    "tickets": "Bilhetes",
+    "club": "Os Lobos FC"
+  },
+  "ticket": {
+    "title": "Convocatória",
+    "pending": "Por confirmar",
+    "confirmed": "Presença confirmada",
+    "absent": "Ausência confirmada",
+    "reserve": "Lista de espera",
+    "askTraining": "Vais ao treino?",
+    "askEvent": "Vais participar?",
+    "confirm": "Confirmar presença",
+    "decline": "Não posso ir",
+    "change": "Alterar resposta"
+  },
   "teamPage": {
     "openMenu": "Abrir menu da equipa",
     "chooseImage": "Adicionar imagem",
@@ -289,6 +362,7 @@
     "or": "ou"
   },
   "arenaAthleteProfile": {
+    "view": { "label": "Vista do jogador", "card": "Cartão", "3d": "3D" },
     "title": "Perfil do Atleta",
     "loading": "A carregar perfil do atleta...",
     "notFound": "Atleta não encontrado",
@@ -493,6 +567,21 @@
     }
   },
   "arenaCreateEvent": {
+    "ticket": {
+      "create": "Criar convocatória",
+      "title": "Título",
+      "invite": "Convocar",
+      "all": "Todo o plantel",
+      "choose": "Escolher atletas",
+      "advanced": "Opções avançadas",
+      "review": "Rever convocatória",
+      "loading": "A carregar plantel…",
+      "retry": "Falha ao carregar o plantel. Tentar novamente",
+      "noResults": "Sem resultados",
+      "save": "Guardar seleção",
+      "invalid": "Verifica as datas nas opções avançadas.",
+      "noInvites": "Convocatória criada sem convites."
+    },
     "createEventTitle": "Criação de evento",
     "actions": {
       "back": "Voltar",
@@ -722,7 +811,60 @@
     "actions": {
       "createEvent": "Criar evento",
       "event": "Evento",
-      "player": "Jogador"
+      "player": "Jogador",
+      "athlete": "Atleta"
+    },
+    "quickActions": {
+      "label": "Ações rápidas"
+    },
+    "pending": {
+      "title": "Pendentes",
+      "responses": "{count, plural, =1 {# resposta por confirmar} other {# respostas por confirmar}}",
+      "payments": "{count, plural, =1 {# pagamento em falta} other {# pagamentos em falta}}"
+    },
+    "panorama": {
+      "gridLabel": "Visão panorâmica da equipa e clube",
+      "confirmedShort": "confirmados",
+      "openCallup": "Abrir convocatória",
+      "squad": {
+        "title": "Plantel",
+        "active": "ativos",
+        "verified": "{count} verificados",
+        "unverified": "{count} por verificar",
+        "sectors": {
+          "gk": "GR",
+          "def": "DEF",
+          "mid": "MED",
+          "fwd": "AVA"
+        }
+      },
+      "payments": {
+        "title": "Cobranças",
+        "received": "recebido",
+        "pending": "{amount} pendente",
+        "awaitingValidation": "{count} por validar",
+        "upToDate": "Em dia",
+        "memberSub": "Consulta os teus pagamentos e comprovativos",
+        "viewOwn": "Ver cobranças"
+      },
+      "club": {
+        "title": "Clube",
+        "activeSeason": "Época ativa",
+        "teamsCount": "{count, plural, =1 {# equipa} other {# equipas}}",
+        "independentTitle": "Equipa independente",
+        "independentSub": "Cria ou liga a um clube",
+        "setupCta": "Abrir clube"
+      },
+      "week": {
+        "title": "Agenda da semana",
+        "empty": "Sem outros eventos agendados.",
+        "viewAll": "Ver tudo"
+      },
+      "notices": {
+        "title": "Avisos e atividade",
+        "emptyNotice": "Sem avisos publicados para o próximo evento.",
+        "unverifiedAthletes": "{count, plural, =1 {# atleta por verificar no plantel} other {# atletas por verificar no plantel}}"
+      }
     },
     "cockpit": {
       "noEventManagerTitle": "Cria a próxima convocatória",
@@ -741,7 +883,7 @@
     },
     "defaultUser": "Utilizador",
     "hero": {
-      "nextMatch": "Próximo jogo",
+      "nextMatch": "Próximo evento",
       "nextEvent": "Próximo evento",
       "prevEvent": "Evento anterior",
       "noEvents": "Sem eventos próximos. Cria um!",
@@ -752,7 +894,7 @@
     "loadingArena": "A carregar a arena...",
     "noTeam": {
       "cta": "Criar equipa",
-      "description": "Seleciona uma equipa na barra lateral ou cria uma nova para começar.",
+      "description": "Seleciona uma equipa ou cria uma nova para começar.",
       "title": "Nenhuma equipa selecionada"
     },
     "sections": {
@@ -769,6 +911,7 @@
       "rankingsSub": "Liga · Marcadores",
       "historical": "Histórico",
       "historicalSub": "Épocas · Resultados",
+      "teamProfile": "Perfil da equipa",
       "simulatorSub": "Campo 3D · Tática"
     },
     "stats": {
@@ -791,6 +934,26 @@
     }
   },
   "arenaEventDetail": {
+    "callup": {
+      "field": "Campo",
+      "list": "Lista",
+      "view": "Vista do plantel",
+      "filled": "{count}/{capacity} confirmados",
+      "free": "{count, plural, one {# vaga livre} other {# vagas livres}}",
+      "confirmed": "{count, plural, one {# confirmado} other {# confirmados}}",
+      "unanswered": "{count} sem resposta",
+      "absent": "{count, plural, one {# ausência} other {# ausências}}",
+      "reserves": "Reservas · {count}",
+      "other": "Outras respostas · {count}",
+      "review": "Rever lembrete",
+      "reminder": "Ainda não recebemos a tua resposta para {title}. Podes confirmar se vais?",
+      "copy": "Copiar mensagem",
+      "copied": "Mensagem copiada",
+      "copyError": "Não foi possível copiar. Seleciona o texto para o copiar.",
+      "nonPlaying": "Organizador · Não joga",
+      "roster": "Plantel",
+      "location": "Localização"
+    },
     "actions": {
       "cancel": "Cancelar Presença",
       "confirm": "Confirma presença",
@@ -978,11 +1141,27 @@
     },
     "kicker": "Agenda",
     "hero": {
-      "nextMatch": "Próximo jogo",
+      "nextMatch": "Próximo evento",
       "view": "Ver",
+      "manageCallup": "Gerir convocatória",
+      "viewCallup": "Ver convocatória",
       "nextEvent": "Evento seguinte",
       "prevEvent": "Evento anterior",
       "noEventsMemberDescription": "A equipa ainda não tem eventos agendados. Consulta o calendário para novidades."
+    },
+    "weekStrip": {
+      "label": "Semana atual",
+      "todayShort": "Hoje",
+      "dayAriaLabel": "{weekday} {day}, {count} eventos",
+      "noEventsForDay": "Sem eventos agendados para este dia.",
+      "showAll": "Mostrar todos"
+    },
+    "timeline": {
+      "today": "Hoje",
+      "confirmedOf": "{confirmed}/{max} confirmados",
+      "confirmedOnly": "{confirmed} confirmados",
+      "pendingCount": "{count} por confirmar",
+      "viewPast": "Ver passados ({count})"
     },
     "stats": {
       "confirmed": "Confirmados",
@@ -1122,6 +1301,7 @@
   "arenaNav": {
     "simulator": "Simulador",
     "club": "Clube",
+    "arena": "Arena",
     "collapse": "Recolher Menu",
     "dashboard": "Equipa",
     "squads": "Plantel",
@@ -1147,6 +1327,7 @@
     },
     "teams": "Equipas",
     "staff": "Staff",
+    "soon": "Em breve",
     "groups": {
       "operations": "Operação",
       "management": "Gestão",
@@ -1276,7 +1457,8 @@
       "validating": "A validar",
       "pending": "Pendentes",
       "confirmed": "Pagos",
-      "overdue": "Em atraso"
+      "overdue": "Em atraso",
+      "refused": "Recusados"
     },
     "risk": {
       "low": "Risco Baixo",
@@ -1469,7 +1651,19 @@
       "setMethods": "Métodos de Pagamento",
       "autoValidate": "Auto-validação",
       "relevant": "Outras Ações",
-      "retry": "Tentar novamente"
+      "retry": "Tentar novamente",
+      "validate": "Validar",
+      "configureShort": "Configurar"
+    },
+    "summary": {
+      "eyebrow": "Resumo financeiro",
+      "toValidateCount": "{count} por validar",
+      "pendingCount": "{count, plural, =1 {# pendente} other {# pendentes}}",
+      "paidCount": "{count, plural, =1 {# pago} other {# pagos}}"
+    },
+    "sections": {
+      "toValidate": "Por validar",
+      "pendingAndPaid": "Pendentes e pagos"
     },
     "status": {
       "pending": "Pendente",
@@ -1536,7 +1730,8 @@
       "manual": "Adicionados",
       "new": "Novos",
       "pending": "Pendentes",
-      "reserves": "Reservas"
+      "reserves": "Reservas",
+      "clear": "Limpar filtros"
     },
     "subtitle": "Central de atletas recorrentes: gere verificados, adicionados manualmente, listas e comunicação direta.",
     "groups": {
@@ -1573,7 +1768,7 @@
     "stats": {
       "playerCount": "{count} Jogador{count, plural, =1 {} other {es}}",
       "avgOvr": "Média OVR",
-      "avgOvrHint": "OVR = média global (0–99)",
+      "avgOvrHint": "Média global em 100",
       "confirmed": "Confirmados",
       "reserves": "Reservas",
       "total": "Plantel"
@@ -1589,6 +1784,27 @@
       "NA": "Não definido",
       "all": "Todas as posições"
     },
+    "positionShort": {
+      "GK": "GR",
+      "DEF": "DEF",
+      "MID": "MED",
+      "FWD": "AV"
+    },
+    "sectors": {
+      "GK": "Guarda-redes",
+      "DEF": "Defesas",
+      "MID": "Médios",
+      "FWD": "Avançados",
+      "OTHER": "Sem posição"
+    },
+    "summary": {
+      "athletes": "{count} atleta{count, plural, =1 {} other {s}}",
+      "verified": "{count, plural, =1 {# verificado} other {# verificados}}",
+      "pending": "{count} por verificar"
+    },
+    "status": {
+      "pendingVerify": "Por verificar"
+    },
     "notValidated": "Jogador não validado",
     "notValidatedDesc": "Este jogador ainda não criou a sua conta JogaBola. O perfil completo e as estatísticas estarão disponíveis após a validação.",
     "pendingValidation": "Validação em espera",
@@ -1600,10 +1816,12 @@
     },
     "card": {
       "viewProfile": "Ver perfil",
-      "ovrTooltip": "OVR (Overall) — média global do atleta de 0 a 99",
+      "ovrTooltip": "OVR (Overall) — média global do atleta de 1 a 10",
       "gamesShort": "JOG",
       "goalsShort": "GOLO",
+      "goalsAbbr": "GOL",
       "assistsShort": "AST",
+      "noData": "Sem dados",
       "positionShort": "POS",
       "attrs": {
         "finishing": "FIN",
@@ -1647,6 +1865,7 @@
     "error": "Erro",
     "finish": "Concluir",
     "goToStep": "Ir para o passo {number}",
+    "updating": "A atualizar",
     "zoomImage": "Ampliar: {label}",
     "home": "Início",
     "hour": "Hora",
@@ -2543,7 +2762,7 @@
           "outcomeLabel": "Controlo de envio",
           "outcomeValue": "100% humano",
           "ctaLabel": "Ver planos com Secretário IA",
-          "ctaHref": "#planos"
+          "ctaHref": "#plans"
         },
         "timer": {
           "tag": "Beira-campo",
@@ -2964,7 +3183,8 @@
   },
   "notificationsPage": {
     "actions": {
-      "markAllRead": "Marcar lidas"
+      "markAllRead": "Marcar lidas",
+      "markRead": "Marcar notificação como lida"
     },
     "allRead": "Todas as notificações lidas",
     "empty": {
@@ -3214,6 +3434,24 @@
     }
   },
   "profilePage": {
+    "profileCard": {
+      "edit": "Editar",
+      "verified": "Verificado"
+    },
+    "preferences": {
+      "open": "Preferências",
+      "title": "Preferências e conta",
+      "subtitle": "Aparência, notificações, segurança e gestão da conta."
+    },
+    "publicBanner": {
+      "eyebrow": "Perfil público",
+      "title": "A tua credencial de atleta",
+      "subtitle": "Partilha estatísticas e histórico com outras equipas",
+      "cta": "Abrir perfil público"
+    },
+    "selfAssessment": {
+      "updateAttributes": "Atualizar atributos"
+    },
     "actions": {
       "save": "Guardar perfil",
       "saving": "A guardar...",
@@ -3389,12 +3627,10 @@
       "currentSession": "Atual",
       "twoFactor": {
         "title": "Autenticação de Dois Fatores",
-        "description": "Configura um código PIN adicional de verificação para reforçares a proteção da tua conta."
+        "description": "A autenticação de dois fatores ainda não está disponível."
       },
-      "passkeyDeviceName": "iPhone — Face ID",
-      "sampleAddedDate": "12 Abr",
-      "sessionDeviceName": "iPhone (Safari)",
-      "sessionLocation": "Lisboa, Portugal · {ip}"
+      "passkeyRegistered": "Chave de acesso registada",
+      "thisBrowser": "Este navegador"
     },
     "athleteToggle": "Sou atleta nesta equipa",
     "statsSection": {
@@ -4125,6 +4361,7 @@
       "rosterOnly": "Este evento é reservado ao plantel.",
       "rosterPriority": "Apenas membros do plantel podem confirmar presença até {hours}h antes do jogo.",
       "eventCancelled": "Este evento está cancelado.",
+      "eventEnded": "Este evento já terminou e não aceita novas confirmações.",
       "hasFines": "Tens multas pendentes. Regulariza a tua situação para poderes confirmar presença.",
       "processPayment": "Erro ao processar pagamento.",
       "resend": "Erro ao reenviar.",
@@ -4800,6 +5037,14 @@
       "communication": "Gerir comunicação",
       "match": "Gerir jogo"
     },
+    "permissionChips": {
+      "events": "Eventos",
+      "attendance": "Presenças",
+      "roster": "Plantel",
+      "payments": "Cobranças",
+      "communication": "Comunicação",
+      "match": "Jogo"
+    },
     "actions": {
       "promote": "Promover a staff",
       "promoteDesc": "Dá um cargo e privilégios de gestão nesta equipa.",
@@ -4840,6 +5085,15 @@
     },
     "page": {
       "title": "Staff",
+      "subtitle": "Equipa técnica e permissões",
+      "fromSquad": "Do plantel",
+      "summaryLabel": "Resumo do staff",
+      "kpiMembers": "{count, plural, =1 {membro} other {membros}}",
+      "kpiRoles": "{count, plural, =1 {cargo} other {cargos}}",
+      "kpiPermissions": "{count, plural, =1 {permissão ativa} other {permissões ativas}}",
+      "ownerFullAccess": "Acesso total à equipa e cobranças",
+      "technicalStaff": "Equipa técnica",
+      "editHint": "Toca num membro para editar cargo, permissões ou remover do staff.",
       "subOwner": "Quem te ajuda a gerir a equipa e o que cada um pode fazer.",
       "subStaff": "Quem gere a equipa contigo. Só o dono altera cargos e privilégios.",
       "count": "{count, plural, =1 {# pessoa} other {# pessoas}}"
@@ -5210,6 +5464,25 @@
     }
   },
   "teamProfile": {
+    "overview": {
+      "edit": "Editar",
+      "editSheetTitle": "Editar equipa",
+      "settingsOpen": "Definições da equipa",
+      "settingsTitle": "Definições da equipa",
+      "active": "Ativa",
+      "managementTitle": "Gestão da equipa",
+      "staffTitle": "Equipa técnica (Staff)",
+      "staffSubtitle": "Gerir cargos e permissões",
+      "discoveryTitle": "Descoberta e convites",
+      "discoveryVisible": "Visível · Raio {radius} km",
+      "discoveryPrivate": "Privada · Apenas por convite"
+    },
+    "publicBanner": {
+      "eyebrow": "Página pública",
+      "title": "Personaliza a tua equipa",
+      "subtitle": "Cores, camisola, patrocínios e link partilhável",
+      "cta": "Abrir página pública"
+    },
     "kicker": "Equipa",
     "subtitle": "Identidade, transferência de propriedade e encerramento seguro da equipa.",
     "scope": {
@@ -6012,5 +6285,15 @@
     "startFreeCta": "Criar equipa grátis",
     "goToArena": "Abrir a minha Arena",
     "championCta": "Falar sobre o meu clube"
+  },
+  "weeklyAgenda": {
+    "week": "Esta semana",
+    "today": "Hoje",
+    "confirmed": "Confirmados",
+    "manage": "Gerir convocatória",
+    "view": "Ver convocatória",
+    "pending": "Pendentes",
+    "waiting": "{count} por confirmar",
+    "payments": "{count, plural, one {# pagamento} other {# pagamentos}}"
   }
 }

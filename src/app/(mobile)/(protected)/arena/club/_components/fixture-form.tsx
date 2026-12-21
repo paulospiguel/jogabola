@@ -6,7 +6,12 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { createFixture } from "@/actions/fixtures.actions";
-import { Cta } from "@/components/arena/cta";
+import {
+  ArenaFormActions,
+  ArenaInput,
+  ArenaSelect,
+} from "@/components/arena/form-field";
+import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
 import { cn } from "@/lib/utils";
 import {
@@ -18,70 +23,19 @@ import {
   useTeamCallups,
 } from "../_hooks/use-club-calendar";
 import { useClubMessages } from "../_hooks/use-club-messages";
-import {
-  ClubActionError,
-  FIELD_FOR_DOMAIN_ERROR,
-  unwrapClubResult,
-} from "../_utils/club-action-error";
-import {
-  CLUB_CALENDAR_TIME_ZONE,
-  parseWallTime,
-  type WallTimeProblem,
-} from "../_utils/club-calendar-time";
+import { unwrapClubResult } from "../_utils/club-action-error";
+import { CLUB_CALENDAR_TIME_ZONE } from "../_utils/club-calendar-time";
 import { competitionSuggestions } from "../_utils/club-calendar-view";
-import { useClub } from "./club-context";
 import {
-  CLUB_INPUT_CLASS,
-  CLUB_LINK_BUTTON_CLASS,
-  ClubField,
-  ClubFormAlert,
-  fieldAria,
-} from "./club-ui";
+  FIXTURE_FIELD_ORDER,
+  type FixtureFieldErrors,
+  type FixtureFieldName,
+  mapFixtureMutationError,
+  validateFixtureForm,
+} from "../_utils/fixture-form-validation";
+import { useClub } from "./club-context";
+import { CLUB_LINK_BUTTON_CLASS, ClubField, ClubFormAlert } from "./club-ui";
 import { OpponentFormSheet } from "./opponent-form-sheet";
-
-type FieldName =
-  | "teamId"
-  | "seasonId"
-  | "opponentId"
-  | "competitionName"
-  | "startsAt"
-  | "time"
-  | "matchSessionId";
-type FieldErrors = Partial<Record<FieldName, string>>;
-
-const FIELD_ORDER: FieldName[] = [
-  "teamId",
-  "seasonId",
-  "opponentId",
-  "competitionName",
-  "startsAt",
-  "time",
-  "matchSessionId",
-];
-
-/** The shared name codes read better with the field they refer to. */
-const COMPETITION_CODES: Record<string, string> = {
-  VALIDATION_CLUB_CALENDAR_NAME_TOO_SHORT:
-    "VALIDATION_COMPETITION_NAME_TOO_SHORT",
-  VALIDATION_CLUB_CALENDAR_NAME_TOO_LONG:
-    "VALIDATION_COMPETITION_NAME_TOO_LONG",
-};
-
-function fieldCode(field: FieldName, code: string) {
-  return field === "competitionName" ? (COMPETITION_CODES[code] ?? code) : code;
-}
-
-/** Which field a wall-time problem belongs to, and its validation code. */
-const WALL_TIME_ERRORS: Record<
-  WallTimeProblem,
-  { field: "startsAt" | "time"; code: string }
-> = {
-  dateMissing: { field: "startsAt", code: "VALIDATION_FIXTURE_DATE_REQUIRED" },
-  dateInvalid: { field: "startsAt", code: "VALIDATION_DATE_INVALID" },
-  timeMissing: { field: "time", code: "VALIDATION_FIXTURE_TIME_REQUIRED" },
-  timeInvalid: { field: "time", code: "VALIDATION_FIXTURE_TIME_INVALID" },
-  nonexistent: { field: "time", code: "VALIDATION_FIXTURE_TIME_NONEXISTENT" },
-};
 
 interface FixtureFormProps {
   seasons: SeasonDto[];
@@ -107,9 +61,9 @@ export function FixtureForm({
   const { activeTeamId } = useTeams();
   const baseId = useId();
   const ids = Object.fromEntries(
-    FIELD_ORDER.map(name => [name, `${baseId}-${name}`]),
-  ) as Record<FieldName, string>;
-  const opponentSelectRef = useRef<HTMLSelectElement | null>(null);
+    FIXTURE_FIELD_ORDER.map(name => [name, `${baseId}-${name}`]),
+  ) as Record<FixtureFieldName, string>;
+  const opponentSelectRef = useRef<HTMLButtonElement | null>(null);
   const [creatingOpponent, setCreatingOpponent] = useState(false);
 
   const defaultTeam =
@@ -122,7 +76,7 @@ export function FixtureForm({
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [matchSessionId, setMatchSessionId] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errors, setErrors] = useState<FixtureFieldErrors>({});
   const [formError, setFormError] = useState("");
 
   const callupsQuery = useTeamCallups(teamId ? Number(teamId) : null);
@@ -134,17 +88,17 @@ export function FixtureForm({
   const callups = (callupsQuery.data ?? []).filter(c => !linkedIds.has(c.id));
   const suggestions = competitionSuggestions(fixtures);
 
-  function focusFirstError(next: FieldErrors) {
-    const first = FIELD_ORDER.find(name => next[name]);
+  function showErrors(next: FixtureFieldErrors, alert = "") {
+    setErrors(next);
+    setFormError(alert);
+    const first = FIXTURE_FIELD_ORDER.find(name => next[name]);
     if (first) {
       requestAnimationFrame(() => document.getElementById(ids[first])?.focus());
     }
   }
 
-  function showErrors(next: FieldErrors, alert = "") {
-    setErrors(next);
-    setFormError(alert);
-    focusFirstError(next);
+  function clearError(name: FixtureFieldName) {
+    if (errors[name]) setErrors(current => ({ ...current, [name]: undefined }));
   }
 
   const mutation = useMutation({
@@ -156,72 +110,25 @@ export function FixtureForm({
       router.push(`/arena/club/${club.id}/fixtures/${fixture.id}`);
     },
     onError: error => {
-      if (!(error instanceof ClubActionError)) {
-        showErrors({}, messages.error("UNKNOWN_ERROR"));
-        return;
-      }
-      if (error.code === "VALIDATION_ERROR") {
-        const next: FieldErrors = {};
-        for (const name of FIELD_ORDER) {
-          const code = error.fieldErrors[name]?.[0];
-          if (code) next[name] = messages.field(fieldCode(name, code));
-        }
-        showErrors(next, messages.error("VALIDATION_ERROR"));
-        return;
-      }
-      const field = FIELD_FOR_DOMAIN_ERROR[error.code] as FieldName | undefined;
-      if (field && FIELD_ORDER.includes(field)) {
-        showErrors({ [field]: messages.error(error.code) });
-        return;
-      }
-      showErrors({}, messages.error(error.code));
+      const mapped = mapFixtureMutationError(error, messages);
+      showErrors(mapped.errors, mapped.alert);
     },
   });
 
-  function validate(): {
-    input: Record<string, unknown> | null;
-    errors: FieldErrors;
-  } {
-    const next: FieldErrors = {};
-    if (!teamId) next.teamId = messages.field("VALIDATION_TEAM_REQUIRED");
-    if (!seasonId) next.seasonId = messages.field("VALIDATION_SEASON_REQUIRED");
-    if (!opponentId)
-      next.opponentId = messages.field("VALIDATION_OPPONENT_REQUIRED");
-    const competition = competitionName.trim();
-    if (competition.length < 2)
-      next.competitionName = messages.field(
-        "VALIDATION_COMPETITION_NAME_TOO_SHORT",
-      );
-    else if (competition.length > 80)
-      next.competitionName = messages.field(
-        "VALIDATION_COMPETITION_NAME_TOO_LONG",
-      );
-    const wallTime = parseWallTime(date, time, CLUB_CALENDAR_TIME_ZONE);
-    const startsAt = "instant" in wallTime ? wallTime.instant : null;
-    if ("problem" in wallTime) {
-      const { field, code } = WALL_TIME_ERRORS[wallTime.problem];
-      next[field] = messages.field(code);
-    }
-
-    if (Object.keys(next).length > 0 || !startsAt) {
-      return { input: null, errors: next };
-    }
-    return {
-      errors: next,
-      input: {
-        teamId: Number(teamId),
-        seasonId: Number(seasonId),
-        opponentId: Number(opponentId),
-        competitionName: competition,
-        startsAt: startsAt.toISOString(),
-        ...(matchSessionId ? { matchSessionId: Number(matchSessionId) } : {}),
-      },
-    };
-  }
-
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    const result = validate();
+    const result = validateFixtureForm(
+      {
+        teamId,
+        seasonId,
+        opponentId,
+        competitionName,
+        date,
+        time,
+        matchSessionId,
+      },
+      messages,
+    );
     if (!result.input) {
       showErrors(result.errors, messages.error("VALIDATION_ERROR"));
       return;
@@ -231,45 +138,68 @@ export function FixtureForm({
     mutation.mutate(result.input);
   }
 
-  function clearError(name: FieldName) {
-    if (errors[name]) setErrors(current => ({ ...current, [name]: undefined }));
-  }
+  const callupHint = callupsQuery.isLoading ? (
+    <output className="inline-flex items-center gap-1.5">
+      <Loader className="size-3.5" />
+      {t("callupLoading")}
+    </output>
+  ) : callupsQuery.error ? (
+    t("callupError")
+  ) : callups.length === 0 ? (
+    t("callupEmpty")
+  ) : (
+    t("callupHint")
+  );
 
-  const callupHint = callupsQuery.isLoading
-    ? t("callupLoading")
-    : callupsQuery.error
-      ? t("callupError")
-      : callups.length === 0
-        ? t("callupEmpty")
-        : t("callupHint");
+  const opponentHint =
+    canCreateOpponent && opponents.length === 0
+      ? t("opponentEmptyHint")
+      : undefined;
+
+  const teamOptions = club.ownedTeams.map(team => ({
+    value: team.id,
+    label: team.name,
+  }));
+  const seasonOptions = seasons.map(season => ({
+    value: season.id,
+    label: season.name,
+  }));
+  const opponentOptions = opponents.map(opponent => ({
+    value: opponent.id,
+    label: opponent.name,
+  }));
+  const callupOptions = callups.map(callup => ({
+    value: callup.id,
+    label: t("callupOption", {
+      title: callup.title,
+      date: format.dateTime(new Date(callup.startDate), {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    }),
+  }));
 
   return (
     <>
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="jb-card flex w-full min-w-0 max-w-full flex-col gap-4 p-4 md:p-5"
+        className="jb-card flex w-full min-w-0 max-w-full flex-col gap-5 p-4 md:p-6"
         aria-describedby={`${baseId}-tz`}
       >
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <ClubField id={ids.teamId} label={t("team")} error={errors.teamId}>
-            <select
-              id={ids.teamId}
-              className={cn(CLUB_INPUT_CLASS, "truncate")}
+            <ArenaSelect
               value={teamId}
-              onChange={event => {
-                setTeamId(event.target.value);
+              options={teamOptions}
+              onValueChange={value => {
+                setTeamId(value);
                 setMatchSessionId("");
                 clearError("teamId");
               }}
-              {...fieldAria(ids.teamId, errors.teamId)}
-            >
-              {club.ownedTeams.map(team => (
-                <option key={team.id} value={team.id}>
-                  {team.name}
-                </option>
-              ))}
-            </select>
+            />
           </ClubField>
 
           <ClubField
@@ -277,73 +207,49 @@ export function FixtureForm({
             label={t("season")}
             error={errors.seasonId}
           >
-            <select
-              id={ids.seasonId}
-              className={cn(CLUB_INPUT_CLASS, "truncate")}
+            <ArenaSelect
               value={seasonId}
-              onChange={event => {
-                setSeasonId(event.target.value);
+              options={seasonOptions}
+              onValueChange={value => {
+                setSeasonId(value);
                 clearError("seasonId");
               }}
-              {...fieldAria(ids.seasonId, errors.seasonId)}
-            >
-              {seasons.map(season => (
-                <option key={season.id} value={season.id}>
-                  {season.name}
-                </option>
-              ))}
-            </select>
+            />
           </ClubField>
 
           <ClubField
             id={ids.opponentId}
             label={t("opponent")}
             error={errors.opponentId}
-            hint={
-              canCreateOpponent && opponents.length === 0
-                ? t("opponentEmptyHint")
-                : undefined
-            }
+            hint={opponentHint}
           >
             <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:flex-row">
-              <select
+              <ArenaSelect
                 ref={opponentSelectRef}
-                id={ids.opponentId}
-                className={cn(CLUB_INPUT_CLASS, "min-w-0 flex-1 truncate")}
+                className="min-w-0 flex-1"
                 value={opponentId}
-                onChange={event => {
-                  setOpponentId(event.target.value);
+                disabled={opponents.length === 0}
+                placeholder={
+                  opponents.length === 0
+                    ? t("opponentEmpty")
+                    : t("opponentPlaceholder")
+                }
+                options={opponentOptions}
+                onValueChange={value => {
+                  setOpponentId(value);
                   clearError("opponentId");
                 }}
-                {...fieldAria(
-                  ids.opponentId,
-                  errors.opponentId,
-                  canCreateOpponent && opponents.length === 0
-                    ? t("opponentEmptyHint")
-                    : undefined,
-                )}
-              >
-                <option value="">
-                  {opponents.length === 0
-                    ? t("opponentEmpty")
-                    : t("opponentPlaceholder")}
-                </option>
-                {opponents.map(opponent => (
-                  <option key={opponent.id} value={opponent.id}>
-                    {opponent.name}
-                  </option>
-                ))}
-              </select>
+              />
               {canCreateOpponent && (
                 <button
                   type="button"
                   onClick={() => setCreatingOpponent(true)}
                   className={cn(
                     CLUB_LINK_BUTTON_CLASS,
-                    "h-11 w-full shrink-0 whitespace-nowrap rounded-[10px] border border-arena-primary/30 bg-arena-primary/5 px-3 text-xs text-arena-primary hover:border-arena-primary/50 sm:w-auto md:h-10",
+                    "h-11 w-full shrink-0 whitespace-nowrap rounded-[10px] border border-arena-primary/35 bg-arena-primary/8 px-3.5 text-xs text-arena-primary hover:border-arena-primary/60 hover:bg-arena-primary/12 sm:w-auto",
                   )}
                 >
-                  <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
+                  <Plus size={15} strokeWidth={2.2} aria-hidden="true" />
                   {t("newOpponent")}
                 </button>
               )}
@@ -356,28 +262,16 @@ export function FixtureForm({
             error={errors.competitionName}
             hint={t("competitionHint")}
           >
-            <input
-              id={ids.competitionName}
-              className={CLUB_INPUT_CLASS}
+            <ArenaInput
               value={competitionName}
               maxLength={80}
-              list={`${baseId}-competitions`}
+              suggestions={suggestions}
               placeholder={t("competitionPlaceholder")}
               onChange={event => {
                 setCompetitionName(event.target.value);
                 clearError("competitionName");
               }}
-              {...fieldAria(
-                ids.competitionName,
-                errors.competitionName,
-                t("competitionHint"),
-              )}
             />
-            <datalist id={`${baseId}-competitions`}>
-              {suggestions.map(name => (
-                <option key={name} value={name} />
-              ))}
-            </datalist>
           </ClubField>
 
           <ClubField
@@ -385,30 +279,26 @@ export function FixtureForm({
             label={t("date")}
             error={errors.startsAt}
           >
-            <input
-              id={ids.startsAt}
+            <ArenaInput
               type="date"
-              className={CLUB_INPUT_CLASS}
               value={date}
               onChange={event => {
                 setDate(event.target.value);
                 clearError("startsAt");
               }}
-              {...fieldAria(ids.startsAt, errors.startsAt)}
             />
           </ClubField>
 
-          <ClubField id={ids.time} label={t("time")} error={errors.time}>
-            <input
-              id={ids.time}
+          <ClubField
+            id={ids.time}
+            label={t("time")}
+            error={errors.time}
+            describedBy={errors.time ? undefined : `${baseId}-tz`}
+          >
+            <ArenaInput
               type="time"
               step={300}
-              className={CLUB_INPUT_CLASS}
               value={time}
-              aria-invalid={errors.time ? true : undefined}
-              aria-describedby={
-                errors.time ? `${ids.time}-error` : `${baseId}-tz`
-              }
               onChange={event => {
                 setTime(event.target.value);
                 clearError("time");
@@ -424,66 +314,34 @@ export function FixtureForm({
           error={errors.matchSessionId}
           hint={callupHint}
         >
-          <select
-            id={ids.matchSessionId}
-            className={cn(CLUB_INPUT_CLASS, "truncate")}
+          <ArenaSelect
             value={matchSessionId}
             disabled={callupsQuery.isLoading}
-            onChange={event => {
-              setMatchSessionId(event.target.value);
+            emptyOptionLabel={t("callupNone")}
+            options={callupOptions}
+            onValueChange={value => {
+              setMatchSessionId(value);
               clearError("matchSessionId");
             }}
-            {...fieldAria(
-              ids.matchSessionId,
-              errors.matchSessionId,
-              callupHint,
-            )}
-          >
-            <option value="">{t("callupNone")}</option>
-            {callups.map(callup => (
-              <option key={callup.id} value={callup.id}>
-                {t("callupOption", {
-                  title: callup.title,
-                  date: format.dateTime(new Date(callup.startDate), {
-                    day: "numeric",
-                    month: "short",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                })}
-              </option>
-            ))}
-          </select>
+          />
         </ClubField>
 
         <p
           id={`${baseId}-tz`}
-          className="break-words text-[11px] text-arena-text-muted"
+          className="break-words px-0.5 text-xs text-arena-text-muted"
         >
           {t("timeZoneNote", { zone: CLUB_CALENDAR_TIME_ZONE })}
         </p>
 
         <ClubFormAlert message={formError} />
 
-        <div className="flex flex-col-reverse gap-2 border-arena-border border-t pt-4 sm:flex-row sm:justify-end">
-          <Cta
-            variant="secondary"
-            size="md"
-            className="btn-press w-full sm:w-auto"
-            onClick={() => router.push(`/arena/club/${club.id}`)}
-          >
-            {t("cancel")}
-          </Cta>
-          <Cta
-            type="submit"
-            size="md"
-            className="btn-press w-full sm:w-auto"
-            disabled={mutation.isPending}
-            aria-busy={mutation.isPending}
-          >
-            {mutation.isPending ? t("submitting") : t("submit")}
-          </Cta>
-        </div>
+        <ArenaFormActions
+          cancelLabel={t("cancel")}
+          submitLabel={t("submit")}
+          submittingLabel={t("submitting")}
+          isSubmitting={mutation.isPending}
+          onCancel={() => router.push(`/arena/club/${club.id}`)}
+        />
       </form>
       {creatingOpponent && (
         <OpponentFormSheet

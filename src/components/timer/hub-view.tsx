@@ -177,7 +177,7 @@ export function HubView() {
       }
     }
     dispatchSetupNavigation({ type: "close" });
-    router.push(`/timer/jogo/${match.id}`);
+    router.push(`/timer/match/${match.id}`);
   }
 
   function remove(id: string) {
@@ -229,7 +229,7 @@ export function HubView() {
         type="button"
         whileTap={{ scale: 0.97 }}
         onClick={() => dispatchSetupNavigation({ type: "open" })}
-        className="press flex items-center justify-center gap-2 rounded-[16px] bg-arena-primary py-4 font-extrabold text-arena-on-primary"
+        className="press flex min-h-12 items-center justify-center gap-2 rounded-[16px] bg-arena-primary py-4 font-extrabold text-arena-on-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-arena-primary"
       >
         <Plus size={20} /> {tHub("newMatch")}
       </motion.button>
@@ -254,7 +254,7 @@ export function HubView() {
               <MatchCard
                 key={m.id}
                 match={m}
-                onOpen={() => router.push(`/timer/jogo/${m.id}`)}
+                onOpen={() => router.push(`/timer/match/${m.id}`)}
                 onDelete={() => remove(m.id)}
               />
             ))}

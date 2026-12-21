@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  Banknote,
-  ChevronRight,
-  CreditCard,
-  Landmark,
-  Smartphone,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { PaymentMethodIcon } from "@/components/arena/payment-method-icon";
 import { cn } from "@/lib/utils";
 
 export type PaymentMethodType = "stripe" | "mbway" | "cash" | "transfer";
@@ -24,47 +19,37 @@ interface PaymentMethodListProps {
   onToggle: (type: PaymentMethodType, enabled: boolean) => void;
 }
 
+const METHOD_META: Record<
+  PaymentMethodType,
+  {
+    labelKey: string;
+    descKey: string;
+  }
+> = {
+  stripe: {
+    labelKey: "stripe.title",
+    descKey: "stripe.description",
+  },
+  mbway: {
+    labelKey: "mbway.title",
+    descKey: "mbway.description",
+  },
+  cash: {
+    labelKey: "cash.title",
+    descKey: "cash.description",
+  },
+  transfer: {
+    labelKey: "transfer.title",
+    descKey: "transfer.description",
+  },
+};
+
 export function PaymentMethodList({
   methods,
   onMethodClick,
   onToggle,
 }: PaymentMethodListProps) {
   const t = useTranslations("arenaPayments.settings");
-
-  const meta: Record<
-    PaymentMethodType,
-    {
-      labelKey: string;
-      descKey: string;
-      icon: React.ElementType;
-      color: string;
-    }
-  > = {
-    stripe: {
-      labelKey: "stripe.title",
-      descKey: "stripe.description",
-      icon: CreditCard,
-      color: "#6366f1",
-    },
-    mbway: {
-      labelKey: "mbway.title",
-      descKey: "mbway.description",
-      icon: Smartphone,
-      color: "#ef4444",
-    },
-    cash: {
-      labelKey: "cash.title",
-      descKey: "cash.description",
-      icon: Banknote,
-      color: "#22c55e",
-    },
-    transfer: {
-      labelKey: "transfer.title",
-      descKey: "transfer.description",
-      icon: Landmark,
-      color: "#06b6d4",
-    },
-  };
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -73,43 +58,24 @@ export function PaymentMethodList({
       </p>
 
       {methods.map(m => {
-        const mData = meta[m.type];
-        const Icon = mData.icon;
+        const mData = METHOD_META[m.type];
 
         return (
           <div
             key={m.type}
             className={cn(
-              "flex items-center gap-3 rounded-[12px] border p-3.5 transition-all",
+              "flex items-center gap-3 rounded-2xl border p-3.5 transition-all",
               m.enabled
-                ? "border-opacity-40 bg-opacity-10"
+                ? "border-arena-primary/35 bg-arena-primary/[0.04]"
                 : "border-arena-border bg-arena-surface",
             )}
-            style={
-              m.enabled
-                ? {
-                    borderColor: `${mData.color}50`,
-                    backgroundColor: `${mData.color}08`,
-                  }
-                : {}
-            }
           >
-            {/* Icon */}
-            <div
-              className="flex size-9 shrink-0 items-center justify-center rounded-[9px] border"
-              style={{
-                backgroundColor: `${mData.color}15`,
-                borderColor: `${mData.color}30`,
-                color: mData.color,
-              }}
-            >
-              <Icon size={17} />
-            </div>
+            <PaymentMethodIcon method={m.type} />
 
             {/* Info — click to open detail */}
             <button
               type="button"
-              className="flex flex-1 min-w-0 flex-col text-left"
+              className="flex min-w-0 flex-1 flex-col text-left"
               onClick={() => onMethodClick(m.type)}
             >
               <p className="text-[13px] font-bold text-arena-text">
@@ -125,9 +91,10 @@ export function PaymentMethodList({
               <button
                 type="button"
                 onClick={() => onMethodClick(m.type)}
+                aria-label={t(mData.labelKey)}
                 className="flex size-7 shrink-0 items-center justify-center rounded-lg text-arena-text-muted transition-colors hover:text-arena-text"
               >
-                <ChevronRight size={15} />
+                <ChevronRight size={15} aria-hidden="true" />
               </button>
             )}
 

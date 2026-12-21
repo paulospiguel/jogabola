@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeftRight, Check, Clock, Loader2, X } from "lucide-react";
+import { ArrowLeftRight, Check, Clock, X } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import {
   getMyIncomingTransfers,
   type IncomingTransfer,
 } from "@/actions/team-transfer.actions";
+import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
 import {
@@ -161,26 +162,28 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
+          aria-busy={busy === "decline"}
           className="press btn-press inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface text-[13px] font-semibold text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-text disabled:opacity-60"
           disabled={busy !== null}
           onClick={handleDecline}
           type="button"
         >
           {busy === "decline" ? (
-            <Loader2 className="animate-spin" size={14} />
+            <Loader className="size-3.5" />
           ) : (
             <X size={14} strokeWidth={2.2} aria-hidden="true" />
           )}
           {busy === "decline" ? t("card.declining") : t("card.decline")}
         </button>
         <button
+          aria-busy={busy === "accept"}
           className="press btn-press inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-arena-primary text-[13px] font-bold text-arena-bg transition-colors hover:bg-arena-primary/90 disabled:opacity-60"
           disabled={busy !== null}
           onClick={handleAccept}
           type="button"
         >
           {busy === "accept" ? (
-            <Loader2 className="animate-spin" size={14} />
+            <Loader className="size-3.5" />
           ) : (
             <Check size={14} strokeWidth={2.4} aria-hidden="true" />
           )}

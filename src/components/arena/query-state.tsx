@@ -98,7 +98,7 @@ export function ArenaQueryError({
         variant="secondary"
         size="sm"
         onClick={onRetry}
-        disabled={isRetrying}
+        loading={isRetrying}
         className="btn-press mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
       >
         {retryLabel}

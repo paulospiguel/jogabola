@@ -6,6 +6,7 @@ import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { onColor } from "@/components/timer/team-color";
 import type { Team, TeamSide } from "@/components/timer/types";
 import type { DecisionMethod } from "@/components/tournament/types";
+import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
 
 interface TournamentDecisionSheetProps {
@@ -25,6 +26,7 @@ export function TournamentDecisionSheet({
 }: TournamentDecisionSheetProps) {
   const t = useTranslations("Tournament.match.decision");
   const [method, setMethod] = useState<DecisionMethod | null>(null);
+  const [chosen, setChosen] = useState<TeamSide | null>(null);
 
   return (
     <BottomSheet onClose={() => {}} title={t("title")} hideClose>
@@ -60,15 +62,26 @@ export function TournamentDecisionSheet({
               key={side}
               type="button"
               disabled={!method || disabled}
-              onClick={() => method && onChoose(side, method)}
+              aria-busy={disabled && chosen === side}
+              onClick={() => {
+                if (!method) return;
+                setChosen(side);
+                onChoose(side, method);
+              }}
               className="btn-press flex flex-col items-center gap-2 rounded-[16px] border border-arena-border bg-arena-surface p-4 transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <span
-                className="grid size-10 place-items-center rounded-xl text-base font-extrabold"
-                style={{ background: team.color, color: onColor(team.color) }}
-              >
-                {team.name.slice(0, 1).toUpperCase()}
-              </span>
+              {disabled && chosen === side ? (
+                <span className="grid size-10 place-items-center text-arena-primary">
+                  <Loader size="md" />
+                </span>
+              ) : (
+                <span
+                  className="grid size-10 place-items-center rounded-xl text-base font-extrabold"
+                  style={{ background: team.color, color: onColor(team.color) }}
+                >
+                  {team.name.slice(0, 1).toUpperCase()}
+                </span>
+              )}
               <span className="text-sm font-bold text-arena-text">
                 {team.name}
               </span>

@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
-  Check,
   MoreVertical,
   ShieldAlert,
   Trash2,
@@ -33,6 +32,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Loader } from "@/components/ui/loader";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import type { Participant } from "@/hooks/use-event-attendance";
@@ -47,24 +47,13 @@ type RowPosition = "first" | "middle" | "last" | "only";
 
 interface ParticipantRowProps {
   participant: Participant;
-  index?: number;
   position: RowPosition;
   trailing?: ReactNode;
   showPayment?: boolean;
-  /** Free event: show a neutral "Grátis" chip instead of a payment status. */
-  isFreeEvent?: boolean;
-  dimmed?: boolean;
   currentUserId?: string;
   isManager?: boolean;
   eventId?: number;
 }
-
-const POSITION_CLASS: Record<RowPosition, string> = {
-  first: "rounded-t-[14px] rounded-b-[4px]",
-  middle: "rounded-[4px] border-t-0",
-  last: "rounded-t-[4px] rounded-b-[14px] border-t-0",
-  only: "rounded-[14px]",
-};
 
 function isPaymentStatus(
   status: Participant["paymentStatus"],
@@ -97,12 +86,9 @@ export function participantRowPosition(
 
 export function ParticipantRow({
   participant,
-  index,
   position,
   trailing,
   showPayment = false,
-  isFreeEvent = false,
-  dimmed = false,
   currentUserId,
   isManager = false,
   eventId,
@@ -117,11 +103,11 @@ export function ParticipantRow({
 
   const paymentStatus = isPaymentStatus(participant.paymentStatus)
     ? participant.paymentStatus
-    : showPayment && !isFreeEvent
+    : showPayment
       ? PAYMENT_STATUS.PENDING
       : null;
-  const shouldShowPayment = showPayment && !isFreeEvent && paymentStatus;
-  const shouldShowFree = showPayment && isFreeEvent;
+  const shouldShowPayment = showPayment && paymentStatus;
+
   const profileHref = String(participant.id).startsWith("guest-")
     ? null
     : athleteProfileHref(participant);
@@ -193,9 +179,10 @@ export function ParticipantRow({
         <button
           type="button"
           aria-label={tCommon("actions")}
-          className="-mr-1.5 flex h-11 w-11 items-center justify-center rounded-full text-arena-text-muted transition-colors hover:bg-arena-surface-el focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-arena-primary/50 active:scale-95"
+          aria-busy={loading}
+          className="press -mr-1.5 flex shrink-0 h-11 w-11 items-center justify-center rounded-full text-arena-text-muted transition-colors hover:bg-arena-surface-el focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-arena-primary/50 active:scale-95"
         >
-          <MoreVertical size={16} aria-hidden="true" />
+          {loading ? <Loader /> : <MoreVertical size={16} aria-hidden="true" />}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -241,75 +228,53 @@ export function ParticipantRow({
     </DropdownMenu>
   ) : null;
 
+  const identity = (
+    <>
+      <JbAvatar
+        id={participant.id}
+        name={participant.name}
+        image={participant.image}
+        size={30}
+        verified={participant.verified}
+      />
+      <span className="min-w-0 wrap-anywhere text-sm font-semibold">
+        {participant.name}
+      </span>
+    </>
+  );
+  const identityClass = "flex min-h-11 min-w-0 flex-1 items-center gap-2";
   return (
     <>
       <div
         className={cn(
-          "flex items-center gap-3 border border-arena-border bg-arena-surface px-3.5 py-3 transition-opacity",
-          POSITION_CLASS[position],
-          hasTeamHighlight(participant) &&
-            "border-arena-highlight/70 bg-arena-highlight/[0.04] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-arena-highlight)_40%,transparent)]",
-          (dimmed || loading) && "opacity-70",
+          "flex min-h-12 items-center gap-2 border-x border-b border-arena-border bg-arena-surface px-3 text-arena-text motion-safe:animate-in motion-safe:fade-in",
+          (position === "first" || position === "only") &&
+            "rounded-t-xl border-t",
+          (position === "last" || position === "only") && "rounded-b-xl",
+          hasTeamHighlight(participant) && "border-l-2 border-l-arena-warning",
+          loading && "opacity-70",
         )}
       >
-        {index !== undefined && (
-          <span className="w-5 shrink-0 text-center text-[11px] font-bold text-arena-text-muted">
-            {index + 1}
-          </span>
+        {profileHref ? (
+          <Link
+            href={profileHref}
+            aria-label={`${tSquad("card.viewProfile")} ${participant.name}`}
+            className={cn(identityClass, "press hover:text-arena-primary")}
+          >
+            {identity}
+          </Link>
+        ) : (
+          <div className={identityClass}>{identity}</div>
         )}
-        <JbAvatar
-          name={participant.name}
-          size={32}
-          id={participant.id}
-          verified={participant.verified}
-          image={participant.image}
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
-            {profileHref ? (
-              <Link
-                href={profileHref}
-                className="truncate text-[13px] font-semibold text-arena-text transition-colors hover:text-arena-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/60"
-              >
-                {participant.name}
-              </Link>
-            ) : (
-              <div className="truncate text-[13px] font-semibold text-arena-text">
-                {participant.name}
-              </div>
-            )}
-          </div>
-          <div className="truncate text-[10px] text-arena-text-muted">
-            {participant.role
-              ? tSquad.has(`roles.${participant.role.toLowerCase()}`)
-                ? tSquad(`roles.${participant.role.toLowerCase()}`)
-                : participant.role
-              : ""}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {shouldShowPayment ? (
-            <PaymentStatusBadge
-              status={paymentStatus}
-              method={participant.paymentMethod ?? undefined}
-              canViewRejected={participant.id === currentUserId}
-            />
-          ) : shouldShowFree ? (
-            <span className="shrink-0 rounded-full border border-arena-border bg-arena-surface-el px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
-              {t("interactive.free")}
-            </span>
-          ) : (
-            (trailing ?? (
-              <Check
-                size={15}
-                className="shrink-0 text-arena-success"
-                strokeWidth={2.5}
-              />
-            ))
-          )}
-          {managerActions}
-        </div>
+        {shouldShowPayment && (
+          <PaymentStatusBadge
+            status={paymentStatus}
+            method={participant.paymentMethod ?? undefined}
+            canViewRejected={participant.id === currentUserId}
+          />
+        )}
+        {trailing}
+        {managerActions}
       </div>
 
       {/* Revoke Presence Dialog */}
@@ -339,10 +304,11 @@ export function ParticipantRow({
             <AlertDialogAction
               className="bg-arena-warning text-arena-bg hover:bg-arena-warning/90"
               disabled={loading}
+              aria-busy={loading}
               onClick={handleRemove}
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              {loading ? "..." : t("management.revokeConfirm")}
+              {t("management.revokeConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -372,10 +338,11 @@ export function ParticipantRow({
             <AlertDialogAction
               className="bg-arena-danger text-white hover:bg-arena-danger/90"
               disabled={loading}
+              aria-busy={loading}
               onClick={handleBlock}
             >
               <ShieldAlert className="mr-2 h-4 w-4" />
-              {loading ? "..." : t("management.blockConfirm")}
+              {t("management.blockConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

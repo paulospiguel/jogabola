@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const teamPagePath = (slug: string) =>
-  `/equipas/${encodeURIComponent(slug)}`;
+  `/teams/${encodeURIComponent(slug)}`;
 export const themes = ["commercial", "recreational", "community"] as const;
 export const sections = [
   "agenda",

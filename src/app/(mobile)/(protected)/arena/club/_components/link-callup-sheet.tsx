@@ -166,8 +166,8 @@ export function LinkCallupSheet({
           <Cta
             size="md"
             className="btn-press flex-1"
-            disabled={selected === null || mutation.isPending}
-            aria-busy={mutation.isPending}
+            disabled={selected === null}
+            loading={mutation.isPending}
             onClick={() => selected !== null && mutation.mutate(selected)}
           >
             {mutation.isPending ? t("submitting") : t("submit")}

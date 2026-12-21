@@ -39,7 +39,7 @@ export function ImpactSection() {
 
   return (
     <SectionShell
-      id="impacto"
+      id="impact"
       label={t("kicker")}
       className="border-t-0 bg-[#f5f8f5] px-5 py-10 lg:py-20 text-[#102e22] sm:px-8 md:px-10 lg:px-16 [&>div]:max-w-[1200px]"
     >

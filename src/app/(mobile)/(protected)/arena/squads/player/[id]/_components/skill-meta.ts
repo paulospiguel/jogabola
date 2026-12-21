@@ -34,3 +34,25 @@ export function skillTone(value: number): string {
   if (value <= 6) return "#38BDF8";
   return "#7CFF4F";
 }
+
+// Credentials use a 100-point scale. Keep the underlying assessment unchanged.
+export function credentialScores(
+  overall: number | null,
+  skills: import("@/types/teams").PlayerSkillSnapshot | null,
+) {
+  const toPoints = (value: number) => Math.round(value * 10);
+  return {
+    overall: overall == null ? null : toPoints(overall),
+    skills: skills && {
+      pace: toPoints(skills.pace),
+      finishing: toPoints(skills.finishing),
+      passing: toPoints(skills.passing),
+      technique: toPoints(skills.technique),
+      defense: toPoints(skills.defense),
+      physical: toPoints(skills.physical),
+      ...(skills.goalkeeping != null
+        ? { goalkeeping: toPoints(skills.goalkeeping) }
+        : {}),
+    },
+  };
+}

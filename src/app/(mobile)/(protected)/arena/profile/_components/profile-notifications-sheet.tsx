@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateUserSettings } from "@/actions/settings.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { Loader } from "@/components/ui/loader";
 import {
   Select,
   SelectContent,
@@ -40,6 +41,9 @@ export function ProfileNotificationsSheet({
   const { toast } = useToast();
   const { data: session, refetch } = useSession();
   const [isPending, startTransition] = useTransition();
+  const [pendingKey, setPendingKey] = useState<
+    "locale" | "notifications" | null
+  >(null);
 
   const sessionNotificationsEnabled = (
     session?.user as { notificationsEnabled?: boolean } | undefined
@@ -55,6 +59,7 @@ export function ProfileNotificationsSheet({
   const handleToggleNotifications = (checked: boolean) => {
     const previous = notifOverride;
     setNotifOverride(checked);
+    setPendingKey("notifications");
 
     startTransition(async () => {
       const result = await updateUserSettings({
@@ -74,6 +79,7 @@ export function ProfileNotificationsSheet({
   const handleLocaleChange = (nextLocale: string) => {
     const previous = localeOverride;
     setLocaleOverride(nextLocale);
+    setPendingKey("locale");
 
     startTransition(async () => {
       const result = await updateUserSettings({ locale: nextLocale });
@@ -115,16 +121,22 @@ export function ProfileNotificationsSheet({
                 {tSettings("fields.pushNotificationsHelp")}
               </span>
             </div>
-            <Switch
-              checked={notificationsEnabled}
-              onCheckedChange={handleToggleNotifications}
-              disabled={isPending}
-              aria-label={tSettings("fields.pushNotifications")}
-              className={cn(
-                "data-[state=checked]:bg-arena-primary data-[state=checked]:border-arena-primary",
-                "h-6 w-11 shrink-0 rounded-full border-2 border-white/20 bg-white/10",
+            <div className="flex shrink-0 items-center gap-2">
+              {isPending && pendingKey === "notifications" && (
+                <Loader className="text-arena-primary" />
               )}
-            />
+              <Switch
+                checked={notificationsEnabled}
+                onCheckedChange={handleToggleNotifications}
+                disabled={isPending}
+                aria-busy={isPending && pendingKey === "notifications"}
+                aria-label={tSettings("fields.pushNotifications")}
+                className={cn(
+                  "data-[state=checked]:bg-arena-primary data-[state=checked]:border-arena-primary",
+                  "h-6 w-11 shrink-0 rounded-full border-2 border-white/20 bg-white/10",
+                )}
+              />
+            </div>
           </div>
         </section>
 
@@ -149,7 +161,10 @@ export function ProfileNotificationsSheet({
               onValueChange={handleLocaleChange}
               disabled={isPending}
             >
-              <SelectTrigger className="h-11 w-full rounded-xl border-arena-border bg-arena-bg/75 px-3.5 text-arena-text hover:border-arena-primary/40 hover:bg-arena-surface-el">
+              <SelectTrigger
+                aria-busy={isPending && pendingKey === "locale"}
+                className="h-11 w-full rounded-xl border-arena-border bg-arena-bg/75 px-3.5 text-arena-text hover:border-arena-primary/40 hover:bg-arena-surface-el"
+              >
                 <SelectValue>
                   <div className="flex items-center gap-2.5">
                     <span className="text-base">
@@ -158,6 +173,9 @@ export function ProfileNotificationsSheet({
                     <span className="text-sm font-semibold">
                       {tLoc(activeLocale as Locale)}
                     </span>
+                    {isPending && pendingKey === "locale" && (
+                      <Loader className="text-arena-primary" />
+                    )}
                   </div>
                 </SelectValue>
               </SelectTrigger>

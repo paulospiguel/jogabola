@@ -101,22 +101,28 @@ export function AthleteRsvpSheet({
     ) {
       autoConfirmKeyRef.current = autoConfirmKey;
       setLoading(true);
-      confirmUserAttendance(eventId).then(res => {
-        setLoading(false);
-        if (res.success) {
-          setReservationId(res.reservationId);
-          if (!resumePayment) onSuccess(ATTENDANCE_STATUS.CONFIRMED);
-        } else {
-          setError(
-            getAttendanceErrorMessage(
-              t,
-              res.error,
-              t("errors.confirmAttendance"),
-              event?.rosterPriorityHours,
-            ),
-          );
-        }
-      });
+      const showFailure = () => setError(t("errors.confirmAttendance"));
+      confirmUserAttendance(eventId)
+        .catch(() => null)
+        .then(res => {
+          setLoading(false);
+          if (!res) {
+            autoConfirmKeyRef.current = null;
+            showFailure();
+          } else if (res.success) {
+            setReservationId(res.reservationId);
+            if (!resumePayment) onSuccess(ATTENDANCE_STATUS.CONFIRMED);
+          } else {
+            setError(
+              getAttendanceErrorMessage(
+                t,
+                res.error,
+                t("errors.confirmAttendance"),
+                event?.rosterPriorityHours,
+              ),
+            );
+          }
+        });
     }
   }, [
     eventId,
@@ -277,8 +283,8 @@ export function AthleteRsvpSheet({
       matchReservationId: reservationId,
       method,
       guestAccessToken,
-    });
-    if (res.success && res.data) {
+    }).catch(() => null);
+    if (res?.success && res.data) {
       const tokenQuery = guestAccessToken
         ? `?guestAccessToken=${encodeURIComponent(guestAccessToken)}`
         : "";
@@ -423,7 +429,7 @@ export function AthleteRsvpSheet({
             currency={event.currency}
             paymentConfig={paymentConfig}
             onCashIntent={async () => {
-              await handlePaymentIntent("cash");
+              return Boolean(await handlePaymentIntent("cash"));
             }}
             onMbwayProof={async () => {
               const p = await handlePaymentIntent("mbway");
@@ -431,6 +437,7 @@ export function AthleteRsvpSheet({
                 router.push(
                   `/event/${eventSlug || eventId}/payment/result/${p.id}${guestAccessToken ? `?guestAccessToken=${encodeURIComponent(guestAccessToken)}` : ""}`,
                 );
+              return Boolean(p);
             }}
             onTransferProof={async () => {
               const p = await handlePaymentIntent("transfer");
@@ -438,8 +445,10 @@ export function AthleteRsvpSheet({
                 router.push(
                   `/event/${eventSlug || eventId}/payment/result/${p.id}${guestAccessToken ? `?guestAccessToken=${encodeURIComponent(guestAccessToken)}` : ""}`,
                 );
+              return Boolean(p);
             }}
             onPayLater={() => setStep("success")}
+            preparing={loading && !reservationId}
           />
         )}
 

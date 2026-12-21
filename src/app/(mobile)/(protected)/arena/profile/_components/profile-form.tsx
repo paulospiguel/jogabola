@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  AlertCircle,
-  CheckCircle2,
-  Fingerprint,
-  Loader2,
-  Save,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Fingerprint, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateUserProfile } from "@/actions/profile.actions";
@@ -161,16 +155,13 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           )}
 
           <Button
+            loading={isPending}
             className="press w-full rounded-xl bg-arena-primary font-bold text-arena-on-primary hover:bg-arena-primary/90"
             disabled={isPending}
             onClick={submit}
             type="button"
           >
-            {isPending ? (
-              <Loader2 className="mr-2 size-4 animate-spin" />
-            ) : (
-              <Save className="mr-2 size-4" />
-            )}
+            {!isPending && <Save className="mr-2 size-4" />}
             {isPending ? t("actions.saving") : t("actions.save")}
           </Button>
         </div>
@@ -216,15 +207,14 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           )}
 
           <Button
+            loading={passkeyStatus === "adding"}
             className="press w-full rounded-xl border-arena-border bg-arena-surface font-bold text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
             disabled={passkeyStatus === "adding"}
             onClick={handleAddPasskey}
             type="button"
             variant="outline"
           >
-            {passkeyStatus === "adding" ? (
-              <Loader2 className="mr-2 size-4 animate-spin" />
-            ) : (
+            {!(passkeyStatus === "adding") && (
               <Fingerprint className="mr-2 size-4" />
             )}
             {t("actions.addPasskey")}

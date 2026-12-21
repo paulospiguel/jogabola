@@ -45,7 +45,8 @@
 
 /* Arena runtime palette. The attribute is set before hydration and inherited
    by Radix portals mounted under body. */
-/* Public routes share the light palette, including portalled dialogs. */
+/* Shared theme mappings apply to the root and component previews. */
+[data-arena-theme],
 html:not(.dark),
 html[data-arena-theme="light"],
 html[data-arena-theme="dark"] {
@@ -55,16 +56,16 @@ html[data-arena-theme="dark"] {
   --color-text-primary: var(--arena-text);
   --color-text-secondary: var(--arena-text-sec);
   --color-text-muted: var(--arena-text-muted);
-  --arena-bg: #f5f8f5;
+  --arena-bg: #ffffff;
   --arena-bg-sec: #ffffff;
   --arena-surface: #ffffff;
-  --arena-surface-el: #eaf1eb;
-  --arena-border: #dce6e0;
-  --arena-control: #63776b;
-  --arena-text: #102e22;
-  --arena-text-sec: #496456;
-  --arena-text-muted: #496456;
-  --arena-primary: #087a48;
+  --arena-surface-el: #f0f4fa;
+  --arena-border: #cbd4e3;
+  --arena-control: #66738c;
+  --arena-text: #04114a;
+  --arena-text-sec: #374151;
+  --arena-text-muted: #52617a;
+  --arena-primary: #06783b;
   --arena-primary-foreground: #ffffff;
   --arena-success: #087a48;
   --arena-warning: #855400;
@@ -101,6 +102,40 @@ html[data-arena-theme="dark"] {
   --sidebar-ring: #075d39;
 }
 
+/* Keep the existing public website palette. */
+html:not(.dark):not([data-arena-theme]) {
+  --arena-bg: #f5f8f5;
+  --arena-bg-sec: #ffffff;
+  --arena-surface: #ffffff;
+  --arena-surface-el: #eaf1eb;
+  --arena-border: #dce6e0;
+  --arena-control: #63776b;
+  --arena-text: #102e22;
+  --arena-text-sec: #496456;
+  --arena-text-muted: #496456;
+  --arena-primary: #087a48;
+}
+
+/* The component guide can show both themes side by side. */
+[data-arena-theme]:not(html) {
+  --color-arena-bg: var(--arena-bg, #0b0f14);
+  --color-arena-bg-sec: var(--arena-bg-sec, #111827);
+  --color-arena-surface: var(--arena-surface, #151c26);
+  --color-arena-surface-el: var(--arena-surface-el, #1b2430);
+  --color-arena-border: var(--arena-border, #263244);
+  --color-arena-text: var(--arena-text, #f5f7fa);
+  --color-arena-text-sec: var(--arena-text-sec, #a7b0be);
+  --color-arena-text-muted: var(--arena-text-muted, #8b94a5);
+  --color-arena-primary: var(--arena-primary, #7cff4f);
+  --color-arena-on-primary: var(--arena-primary-foreground, #0b0f14);
+  --color-arena-success: var(--arena-success, #22c55e);
+  --color-arena-warning: var(--arena-warning, #f59e0b);
+  --color-arena-danger: var(--arena-danger, #ef4444);
+  --color-arena-info: var(--arena-info, #38bdf8);
+  --color-arena-highlight: var(--arena-highlight, #facc15);
+  --color-arena-verified: var(--arena-verified, #22c55e);
+}
+
 html.light [role="switch"][data-state="unchecked"] {
   background-color: var(--arena-control);
   border-color: var(--arena-control);
@@ -122,6 +157,7 @@ html[data-arena-theme]
   outline-offset: 3px;
 }
 
+html[data-arena-theme="dark"] .jb-arena::before,
 html[data-arena-theme="light"] .jb-arena::before,
 html[data-arena-theme="light"] .jb-arena-bg,
 html[data-arena-theme="light"] .jb-tier-card::before {
@@ -141,9 +177,13 @@ html[data-arena-theme="light"] .jb-tier-card:hover {
   border-color: var(--arena-control);
   box-shadow: 0 4px 12px rgb(16 46 34 / 7%);
 }
-html[data-arena-theme="light"]
+html[data-arena-theme] body {
+  font-family: var(--font-manrope), sans-serif;
+}
+
+html[data-arena-theme]
   :is(.jb-title, .jb-stat-value, .jb-tab-underline, .jb-font-esports) {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-barlow-condensed), sans-serif;
   font-style: normal;
   letter-spacing: -0.015em;
   font-weight: 700;
@@ -194,7 +234,7 @@ html[data-arena-theme="dark"] [data-slot="button"] {
 
 html[data-arena-theme="light"] .jb-arena-shell,
 html[data-arena-theme="dark"] .jb-arena-shell {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-manrope), sans-serif;
   font-size: 1rem;
   line-height: 1.45;
   letter-spacing: normal;
@@ -207,7 +247,7 @@ html[data-arena-theme="dark"] .jb-page {
 
 html[data-arena-theme="light"] .jb-kicker,
 html[data-arena-theme="dark"] .jb-kicker {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-manrope), sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: normal;
@@ -217,7 +257,7 @@ html[data-arena-theme="dark"] .jb-kicker {
 
 html[data-arena-theme="light"] .jb-title,
 html[data-arena-theme="dark"] .jb-title {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-style: normal;
   letter-spacing: normal;
   line-height: 1.2;
@@ -277,27 +317,28 @@ html[data-arena-theme="dark"] [data-slot="select-item"]:focus {
   background: var(--arena-surface-el);
 }
 
+[data-arena-theme="dark"],
 html[data-arena-theme="dark"] {
   color-scheme: dark;
-  --arena-bg: #0b0f14;
-  --arena-bg-sec: #111827;
-  --arena-surface: #151c26;
-  --arena-surface-el: #1b2430;
-  --arena-border: #303d4e;
-  --arena-control: #8b94a5;
-  --arena-text: #f5f7fa;
-  --arena-text-sec: #a7b0be;
-  --arena-text-muted: #a7b0be;
-  --arena-primary: #7cff4f;
-  --arena-primary-foreground: #0b0f14;
+  --arena-bg: #04114a;
+  --arena-bg-sec: #06164a;
+  --arena-surface: #0c1e54;
+  --arena-surface-el: #14295d;
+  --arena-border: #465b8a;
+  --arena-control: #91a3c6;
+  --arena-text: #ffffff;
+  --arena-text-sec: #c3cfe6;
+  --arena-text-muted: #c3cfe6;
+  --arena-primary: #c6ff00;
+  --arena-primary-foreground: #04114a;
   --arena-success: #4ade80;
   --arena-warning: #fbbf24;
-  --arena-danger: #f87171;
+  --arena-danger: #ff9393;
   --arena-info: #7dd3fc;
   --arena-highlight: #fde047;
   --arena-verified: #4ade80;
-  --ring: #7cff4f;
-  --sidebar-ring: #7cff4f;
+  --ring: #c6ff00;
+  --sidebar-ring: #c6ff00;
 }
 
 :root {
@@ -416,7 +457,6 @@ html[data-arena-theme="dark"] {
   --animate-trail: trail 10s linear infinite;
   --animate-shake: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 
-  --font-display: "Concert One", "sans-serif";
   --font-heading: "Bebas Neue", "sans-serif";
   --font-body: "Inter", "sans-serif";
   --font-mono: "Fira Sans", "sans-serif";
@@ -1185,7 +1225,7 @@ html[data-arena-theme="dark"] {
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(245, 247, 250, 0.06),
+      color-mix(in srgb, var(--color-arena-text) 7%, transparent),
       transparent
     );
     animation: jb-skeleton-shimmer 1.6s ease-in-out infinite;
@@ -1293,6 +1333,8 @@ html[data-arena-theme="dark"] {
 }
 
 @theme inline {
+  --font-display: var(--font-barlow-condensed), sans-serif;
+  --font-sans: var(--font-manrope), sans-serif;
   --font-sora: var(--font-sora);
   --font-exo2: var(--font-exo2);
   --font-esports: var(--font-exo2), var(--font-sora), sans-serif;
@@ -1387,4 +1429,10 @@ html[data-arena-theme="dark"] {
     transform: scaleX(1);
     transform-origin: left center;
   }
+}
+
+/* A busy button keeps its full strength: the loader already says it waits.
+   Unlayered so it beats the disabled:opacity utilities. */
+button[aria-busy="true"]:disabled {
+  opacity: 1;
 }

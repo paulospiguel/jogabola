@@ -281,7 +281,7 @@ export function SurveyStep({
         <Cta
           type="button"
           onClick={question === "intentions" ? onNext : handleSubmit}
-          disabled={submitting}
+          loading={submitting}
           size="lg"
           className="gap-2 shadow-[0_0_20px_rgba(124,255,79,0.25)] sm:flex-1"
         >

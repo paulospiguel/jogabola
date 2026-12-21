@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Cta } from "@/components/arena/cta";
 import { Logo } from "@/components/logo";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TournamentCard } from "./tournament-card";
 import { deleteTournamentWithVerification } from "./tournament-persistence";
 import { TournamentSetupSheet } from "./tournament-setup-sheet";
@@ -92,17 +94,15 @@ export function TournamentHubView() {
           </p>
         ) : null}
         {loading ? (
-          <output
-            className="flex flex-col gap-2.5"
-            aria-label={t("hub.loading")}
-          >
+          <div className="flex flex-col gap-2.5">
+            <LoadingAnnouncement label={t("hub.loading")} />
             {LOADING_PLACEHOLDERS.map(placeholder => (
-              <div
+              <Skeleton
                 key={placeholder}
-                className="h-20 animate-pulse rounded-[16px] border border-arena-border bg-arena-surface"
+                className="h-20 rounded-[16px] border border-arena-border bg-arena-surface"
               />
             ))}
-          </output>
+          </div>
         ) : tournaments.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 8 }}

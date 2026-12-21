@@ -2,41 +2,30 @@ import { describe, expect, it } from "vitest";
 import { getSidebarGroups, isSidebarItemActive } from "./sidebar-items";
 
 describe("getSidebarGroups", () => {
-  it("organizes core operations, management, and tools in order", () => {
+  it("orders primary and secondary sidebar groups as configured", () => {
     const groups = getSidebarGroups({
       showStaff: true,
       clubCalendarEnabled: true,
     });
 
-    expect(groups.map(group => group.id)).toEqual([
-      "operations",
-      "management",
-      "tools",
-    ]);
+    expect(groups.map(group => group.id)).toEqual(["primary", "secondary"]);
     expect(groups[0].items.map(item => item.href)).toEqual([
+      "/arena/club",
       "/arena",
-      "/arena/events",
       "/arena/squads",
+      "/arena/staff",
       "/arena/payments",
     ]);
     expect(groups[1].items.map(item => item.href)).toEqual([
-      "/arena/team",
-      "/arena/club",
-      "/arena/staff",
-    ]);
-    expect(groups[2].items.map(item => item.href)).toEqual([
+      "/arena/settings",
       "/arena/simulator",
+      "/timer",
     ]);
-  });
-
-  it("excludes top-bar utilities (notifications and timer)", () => {
-    const hrefs = getSidebarGroups({
-      showStaff: true,
-      clubCalendarEnabled: true,
-    }).flatMap(group => group.items.map(item => item.href));
-
-    expect(hrefs).not.toContain("/arena/notifications");
-    expect(hrefs).not.toContain("/timer");
+    expect(groups[1].items.map(item => Boolean(item.disabled))).toEqual([
+      false,
+      true,
+      true,
+    ]);
   });
 
   it("omits staff when user is not owner or staff", () => {
@@ -45,25 +34,25 @@ describe("getSidebarGroups", () => {
       clubCalendarEnabled: true,
     });
 
-    const management = groups.find(group => group.id === "management");
-    expect(management?.items.map(item => item.href)).toEqual([
-      "/arena/team",
+    expect(groups[0].items.map(item => item.href)).toEqual([
       "/arena/club",
+      "/arena",
+      "/arena/squads",
+      "/arena/payments",
     ]);
   });
 
-  it("keeps team management when both club calendar and staff are hidden", () => {
+  it("omits club when club calendar feature is disabled", () => {
     const groups = getSidebarGroups({
       showStaff: false,
       clubCalendarEnabled: false,
     });
 
-    expect(groups.map(group => group.id)).toEqual([
-      "operations",
-      "management",
-      "tools",
+    expect(groups[0].items.map(item => item.href)).toEqual([
+      "/arena",
+      "/arena/squads",
+      "/arena/payments",
     ]);
-    expect(groups[1].items.map(item => item.href)).toEqual(["/arena/team"]);
   });
 });
 

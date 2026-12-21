@@ -6,7 +6,6 @@ import {
   Clock,
   FileText,
   ImagePlus,
-  Loader2,
   Upload,
   X,
   XCircle,
@@ -17,6 +16,8 @@ import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { submitPaymentProof } from "@/actions/payments/payments.actions";
+import { Loader } from "@/components/ui/loader";
+import { PageLoader } from "@/components/ui/page-loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { usePayment } from "@/hooks/use-payments";
 import { useProofUpload } from "@/hooks/use-proof-upload";
@@ -258,17 +259,14 @@ function ProofUpload({
             )}
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
               {isUploading ? (
-                <>
-                  <Loader2
-                    size={28}
-                    className="animate-spin text-arena-primary"
-                  />
+                <output className="flex flex-col items-center gap-2">
+                  <Loader className="size-7 text-arena-primary" />
                   <p className="text-[12px] font-semibold text-arena-primary">
                     {state.status === "uploading"
                       ? t("proof.uploading")
                       : t("proof.registering")}
                   </p>
-                </>
+                </output>
               ) : (
                 <>
                   <Upload size={22} className="text-arena-primary" />
@@ -325,7 +323,6 @@ export function PaymentResultClient({
   const locale = useLocale();
   const intlLocale = resolvePaymentIntlLocale(locale);
   const t = useTranslations("paymentResult");
-  const tCommon = useTranslations("common");
   const guestAccessToken =
     useSearchParams().get("guestAccessToken") ?? undefined;
   const tRsvp = useTranslations("athleteRsvp.paymentMethodCard");
@@ -337,12 +334,7 @@ export function PaymentResultClient({
   const [proofUploaded, setProofUploaded] = useState(false);
 
   if (isLoading) {
-    return (
-      <output className="flex min-h-screen flex-col items-center justify-center bg-arena-bg">
-        <div className="size-10 animate-spin rounded-full border-2 border-arena-primary/30 border-t-arena-primary" />
-        <span className="sr-only">{tCommon("loading")}</span>
-      </output>
-    );
+    return <PageLoader className="min-h-screen justify-center bg-arena-bg" />;
   }
 
   if (error || !payment) {

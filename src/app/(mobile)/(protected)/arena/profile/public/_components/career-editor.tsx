@@ -8,6 +8,7 @@ import {
   addCareerEntry,
   removeCareerEntry,
 } from "@/actions/player-profile.actions";
+import { Loader } from "@/components/ui/loader";
 import { CAREER_MIN_YEAR } from "@/lib/player-profile";
 
 const inputClass =
@@ -28,9 +29,13 @@ export function CareerEditor({ entries }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Entry being removed, or null while adding.
+  const [removingId, setRemovingId] = useState<number | null>(null);
+  const isAdding = isPending && removingId === null;
   const currentYear = new Date().getFullYear();
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    setRemovingId(null);
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -57,6 +62,7 @@ export function CareerEditor({ entries }: Props) {
 
   const remove = (entryId: number) => {
     setError(null);
+    setRemovingId(entryId);
     startTransition(async () => {
       const result = await removeCareerEntry({ id: entryId });
       if (result.success) router.refresh();
@@ -88,9 +94,14 @@ export function CareerEditor({ entries }: Props) {
                 onClick={() => remove(entry.id)}
                 disabled={isPending}
                 aria-label={t("career.remove", { team: entry.teamName })}
+                aria-busy={isPending && removingId === entry.id}
                 className="press flex size-11 shrink-0 items-center justify-center rounded-lg text-arena-text-muted hover:text-arena-danger"
               >
-                <Trash2 aria-hidden="true" className="size-4" />
+                {isPending && removingId === entry.id ? (
+                  <Loader />
+                ) : (
+                  <Trash2 aria-hidden="true" className="size-4" />
+                )}
               </button>
             </li>
           ))}
@@ -143,9 +154,14 @@ export function CareerEditor({ entries }: Props) {
         <button
           type="submit"
           disabled={isPending}
+          aria-busy={isAdding}
           className="press col-span-2 flex h-11 items-center justify-center gap-2 rounded-xl border border-arena-primary/40 bg-arena-primary/15 font-black text-[13px] text-arena-primary disabled:opacity-60"
         >
-          <Plus aria-hidden="true" className="size-4" />
+          {isAdding ? (
+            <Loader />
+          ) : (
+            <Plus aria-hidden="true" className="size-4" />
+          )}
           {t("career.add")}
         </button>
       </form>

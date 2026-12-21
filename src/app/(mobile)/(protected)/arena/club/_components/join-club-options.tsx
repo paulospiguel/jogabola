@@ -1,11 +1,12 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { ChevronRight, Flag } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { attachTeamToClub } from "@/actions/clubs.actions";
+import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { cn } from "@/lib/utils";
@@ -80,7 +81,7 @@ export function JoinClubOptions({
 
   return (
     <ArenaEmptyState
-      icon={Flag}
+      icon={ClubCrestIcon}
       title={t("joinTitle", { team: teamName })}
       description={t("joinDescription")}
       className="py-10"
@@ -95,7 +96,7 @@ export function JoinClubOptions({
                     size="md"
                     className="btn-press h-auto min-h-11 w-full py-2.5"
                     disabled={join.isPending}
-                    aria-busy={pending}
+                    loading={pending}
                     onClick={() => join.mutate(club.id)}
                   >
                     <span className="min-w-0 text-balance break-words text-center leading-snug">

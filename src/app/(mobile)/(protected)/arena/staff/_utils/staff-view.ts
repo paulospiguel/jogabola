@@ -47,3 +47,34 @@ export function sameMembers(a: readonly string[], b: readonly string[]) {
   const set = new Set(b);
   return a.length === b.length && a.every(item => set.has(item));
 }
+
+export interface StaffSummaryMetrics {
+  membersCount: number;
+  rolesCount: number;
+  activePermissionsCount: number;
+}
+
+/**
+ * Computes real summary KPIs for the Staff Midnight Hero from persisted rows.
+ */
+export function computeStaffSummary(
+  rows: readonly StaffRow[],
+): StaffSummaryMetrics {
+  const roles = new Set<string>();
+  let activePermissionsCount = 0;
+
+  for (const row of rows) {
+    if (row.title) {
+      roles.add(row.title);
+    }
+    activePermissionsCount += row.isOwner
+      ? STAFF_PERMISSIONS.length
+      : row.permissions.length;
+  }
+
+  return {
+    membersCount: rows.length,
+    rolesCount: roles.size,
+    activePermissionsCount,
+  };
+}

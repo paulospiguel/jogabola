@@ -1,43 +1,24 @@
 "use client";
 
-import { AlertCircle, Clock } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { MetricCard } from "@/components/arena/metric-card";
+import { Settings } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { PaymentSettingsSheet } from "@/components/arena/payment-settings-sheet";
 import { ProofReviewSheet } from "@/components/arena/proof-review-sheet";
 import { deriveQueryViewState } from "@/components/arena/query-state";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  LoadingAnnouncement,
+  LoadingStatus,
+} from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { AiProTab } from "./_components/ai-pro-tab";
 import { PaymentMethodsTab } from "./_components/payment-methods-tab";
 import { PaymentsListTab } from "./_components/payments-list-tab";
-import {
-  type PaymentsTab,
-  usePaymentsPageState,
-} from "./_hooks/use-payments-page-state";
-
-/**
- * Placeholder matching `MetricCard`'s footprint (`min-h-[92px]`,
- * `rounded-[14px]`, `border-arena-border`, `bg-arena-surface/70`) so the
- * strip doesn't jump size while its real value is still unknown. Used
- * whenever the payments query hasn't settled with real data yet — during
- * the initial fetch, or after an error with nothing to show — so a
- * counter never renders "0" as if it were a trustworthy answer.
- */
-function MetricCardSkeleton() {
-  return (
-    <div
-      className="flex min-h-[92px] min-w-0 flex-col justify-between rounded-[14px] border border-arena-border bg-arena-surface/70 p-3"
-      aria-hidden="true"
-    >
-      <div className="h-3 w-16 animate-pulse rounded-full bg-arena-surface-el" />
-      <div className="h-6 w-10 animate-pulse rounded-lg bg-arena-surface-el" />
-    </div>
-  );
-}
+import { usePaymentsPageState } from "./_hooks/use-payments-page-state";
 
 export default function PaymentsPage() {
   const t = useTranslations("arenaPayments");
+  const tCommon = useTranslations("common");
+  const format = useFormatter();
   const badgeT = useTranslations("arenaBadges");
   const {
     activeFilter,
@@ -56,11 +37,6 @@ export default function PaymentsPage() {
     totals,
   } = usePaymentsPageState();
 
-  // Metrics (header total + strip) are derived straight from `payments`,
-  // so they must follow the same loading/error/empty/success precedence as
-  // the list itself — a genuine zero (`empty`/`success`) is a trustworthy
-  // "€0,00", but `loading`/`error` never render a number at all, so a
-  // skeleton is never mistaken for "no payments yet".
   const paymentsViewState = deriveQueryViewState({
     hasData: paymentsState.payments.length > 0,
     isInitialLoading: paymentsState.isInitialLoading,
@@ -71,137 +47,159 @@ export default function PaymentsPage() {
     paymentsViewState.status === "empty" ||
     paymentsViewState.status === "success";
 
+  const progressPercent =
+    totals.expected > 0
+      ? Math.min(100, Math.round((totals.received / totals.expected) * 100))
+      : 0;
+
   return (
     <div className="jb-page">
-      <div className="jb-page-inner space-y-5 pb-24">
+      <div className="jb-page-inner mx-auto max-w-2xl space-y-5 pb-24 lg:max-w-3xl">
         {/* Header */}
-        <header className="jb-topbar flex-wrap">
-          <div>
-            <div className="jb-kicker">{t("kicker")}</div>
-            <h1 className="jb-title mt-0.5">{t("title")}</h1>
-            {metricsReady ? (
-              <strong className="jb-stat-value mt-1.5 block text-3xl text-arena-text sm:text-4xl">
-                €{totals.received.toFixed(2).replace(".", ",")}
-                <span className="ml-2 text-xs font-semibold not-italic text-arena-text-muted">
-                  / €{totals.expected.toFixed(2).replace(".", ",")}{" "}
-                  {t("stats.received")}
-                </span>
-              </strong>
-            ) : (
-              <div
-                className="mt-1 h-8 w-44 animate-pulse rounded-lg bg-arena-surface-el"
-                aria-hidden="true"
-              />
+        <header className="space-y-3">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h1 className="jb-title uppercase tracking-tight">{t("title")}</h1>
+            {paymentsViewState.status === "success" &&
+              paymentsViewState.isRefreshing && (
+                <LoadingStatus label={tCommon("updating")} />
+              )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <fieldset
+              aria-label={t("title")}
+              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-arena-surface-el p-1"
+            >
+              <button
+                type="button"
+                aria-pressed={activeTab === "payments"}
+                onClick={() => setActiveTab("payments")}
+                className={cn(
+                  "press inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors",
+                  activeTab === "payments"
+                    ? "bg-arena-text text-arena-bg dark:bg-arena-primary dark:text-arena-on-primary"
+                    : "text-arena-text-sec hover:text-arena-text",
+                )}
+              >
+                {t("tabs.payments")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={activeTab === "methods"}
+                onClick={() => setActiveTab("methods")}
+                className={cn(
+                  "press inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors",
+                  activeTab === "methods"
+                    ? "bg-arena-text text-arena-bg dark:bg-arena-primary dark:text-arena-on-primary"
+                    : "text-arena-text-sec hover:text-arena-text",
+                )}
+              >
+                {t("tabs.methods")}
+              </button>
+            </fieldset>
+
+            {activeTeamId && (
+              <button
+                type="button"
+                onClick={() => setShowSettings(true)}
+                className="press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-arena-border bg-arena-surface px-3.5 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary"
+              >
+                <Settings size={14} strokeWidth={2} aria-hidden="true" />
+                <span>{t("actions.configureShort")}</span>
+              </button>
             )}
           </div>
         </header>
 
-        {/* Dynamic Metric Cards Strip */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Midnight Financial Summary Card */}
+        <section className="space-y-3 rounded-2xl bg-arena-text p-4 text-arena-bg shadow-sm dark:bg-arena-surface-el dark:text-arena-text">
+          <p className="text-[11px] font-bold uppercase tracking-wider opacity-75">
+            {t("summary.eyebrow")}
+          </p>
+
           {metricsReady ? (
             <>
-              <MetricCard
-                label={t("stats.toValidate").toUpperCase()}
-                value={statusCounts.validating}
-                tone="warning"
-                icon={Clock}
-              />
-              <MetricCard
-                label={t("stats.overdue").toUpperCase()}
-                value={statusCounts.pending}
-                tone="danger"
-                icon={AlertCircle}
-              />
-              <MetricCard
-                label={t("stats.paid").toUpperCase()}
-                value={statusCounts.confirmed}
-                tone="success"
-                highlighted={statusCounts.confirmed > 0}
-                icon={CheckCircleIcon}
-              />
+              <div className="flex flex-wrap items-baseline gap-2">
+                <strong className="jb-font-esports text-3xl font-bold leading-none tabular-nums sm:text-4xl">
+                  {format.number(totals.received, {
+                    style: "currency",
+                    currency: "EUR",
+                  })}
+                </strong>
+                <span className="text-xs font-medium opacity-80">
+                  /{" "}
+                  {format.number(totals.expected, {
+                    style: "currency",
+                    currency: "EUR",
+                  })}{" "}
+                  {t("stats.received")}
+                </span>
+              </div>
+
+              <div className="h-2 w-full overflow-hidden rounded-full bg-arena-bg/20 dark:bg-arena-surface">
+                <div
+                  className="h-full rounded-full bg-arena-primary transition-all"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+
+              <p className="text-xs font-medium opacity-90">
+                <span>
+                  {t("summary.toValidateCount", {
+                    count: statusCounts.validating,
+                  })}
+                </span>
+                <span className="mx-1.5 opacity-60">·</span>
+                <span>
+                  {t("summary.pendingCount", {
+                    count: statusCounts.pending,
+                  })}
+                </span>
+                <span className="mx-1.5 opacity-60">·</span>
+                <span>
+                  {t("summary.paidCount", {
+                    count: statusCounts.confirmed,
+                  })}
+                </span>
+              </p>
             </>
+          ) : paymentsViewState.status === "loading" ? (
+            <div className="space-y-3">
+              <LoadingAnnouncement />
+              <Skeleton className="h-9 w-44 rounded-lg bg-arena-bg/20" />
+              <Skeleton className="h-2 w-full rounded-full bg-arena-bg/20" />
+              <Skeleton className="h-4 w-56 rounded bg-arena-bg/20" />
+            </div>
           ) : (
-            <>
-              <MetricCardSkeleton />
-              <MetricCardSkeleton />
-              <MetricCardSkeleton />
-            </>
+            <p className="jb-font-esports text-3xl font-bold leading-none opacity-60">
+              —
+            </p>
           )}
-        </div>
+        </section>
 
-        <Tabs
-          value={activeTab}
-          onValueChange={val => setActiveTab(val as PaymentsTab)}
-          className="jb-esports-panel w-full"
-        >
-          <div className="flex justify-center border-b border-dashed border-arena-border/80 px-4 pt-2">
-            <TabsList className="!bg-transparent !border-0 !p-0 flex h-auto gap-1 rounded-none">
-              <TabsTrigger
-                value="payments"
-                className={cn(
-                  "jb-font-esports relative rounded-none border-none bg-transparent px-5 py-3.5 text-[13px] font-bold tracking-wide transition-all",
-                  "data-[state=active]:!bg-transparent data-[state=active]:!text-arena-text data-[state=active]:after:opacity-100 dark:data-[state=active]:!bg-transparent",
-                  "data-[state=inactive]:text-arena-text-muted hover:text-arena-text-sec",
-                  "after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-arena-primary after:shadow-[0_0_12px_rgba(124,255,79,0.55)] after:opacity-0 after:transition-opacity",
-                )}
-              >
-                {t("tabs.payments")}
-              </TabsTrigger>
-              <TabsTrigger
-                value="methods"
-                className={cn(
-                  "jb-font-esports relative rounded-none border-none bg-transparent px-5 py-3.5 text-[13px] font-bold tracking-wide transition-all",
-                  "data-[state=active]:!bg-transparent data-[state=active]:!text-arena-text data-[state=active]:after:opacity-100 dark:data-[state=active]:!bg-transparent",
-                  "data-[state=inactive]:text-arena-text-muted hover:text-arena-text-sec",
-                  "after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-arena-primary after:shadow-[0_0_12px_rgba(124,255,79,0.55)] after:opacity-0 after:transition-opacity",
-                )}
-              >
-                {t("tabs.methods")}
-              </TabsTrigger>
-              <TabsTrigger
-                value="iapro"
-                className={cn(
-                  "jb-font-esports relative rounded-none border-none bg-transparent px-5 py-3.5 text-[13px] font-bold tracking-wide transition-all",
-                  "data-[state=active]:!bg-transparent data-[state=active]:!text-arena-text data-[state=active]:after:opacity-100 dark:data-[state=active]:!bg-transparent",
-                  "data-[state=inactive]:text-arena-text-muted hover:text-arena-text-sec",
-                  "after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-arena-primary after:shadow-[0_0_12px_rgba(124,255,79,0.55)] after:opacity-0 after:transition-opacity",
-                )}
-              >
-                {t("tabs.iapro")}
-              </TabsTrigger>
-            </TabsList>
-          </div>
-
-          <TabsContent
-            value="payments"
-            className="mt-0 p-4 sm:p-6 outline-none"
-          >
-            <PaymentsListTab
-              activeFilter={activeFilter}
-              badgeT={badgeT}
-              filteredPayments={filteredPayments}
-              onSelectProofPayment={setSelectedProofPayment}
-              paymentsState={paymentsState}
-              setActiveFilter={setActiveFilter}
-              t={t}
-            />
-          </TabsContent>
-
-          <TabsContent value="methods" className="mt-0 p-4 sm:p-6 outline-none">
+        {/* Active Tab Content */}
+        {activeTab === "methods" ? (
+          <section className="rounded-2xl border border-arena-border bg-arena-surface p-4 sm:p-5">
             <PaymentMethodsTab
               onConfigure={() => setShowSettings(true)}
               settings={settingsState.settings}
               t={t}
             />
-          </TabsContent>
-
-          <TabsContent value="iapro" className="mt-0 p-4 sm:p-6 outline-none">
-            <AiProTab t={t} />
-          </TabsContent>
-        </Tabs>
+          </section>
+        ) : (
+          <PaymentsListTab
+            activeFilter={activeFilter}
+            badgeT={badgeT}
+            filteredPayments={filteredPayments}
+            onSelectProofPayment={setSelectedProofPayment}
+            paymentsState={paymentsState}
+            setActiveFilter={setActiveFilter}
+            statusCounts={statusCounts}
+            t={t}
+          />
+        )}
       </div>
 
-      {/* Render Proof Review bottom sheet when selected */}
       {selectedProofPayment && (
         <ProofReviewSheet
           payment={selectedProofPayment}
@@ -212,7 +210,6 @@ export default function PaymentsPage() {
         />
       )}
 
-      {/* Settings sheet */}
       {showSettings && activeTeamId && (
         <PaymentSettingsSheet
           teamId={activeTeamId}
@@ -243,36 +240,5 @@ export default function PaymentsPage() {
         />
       )}
     </div>
-  );
-}
-
-// Inline fallback for CheckCircle
-function CheckCircleIcon({
-  className,
-  size,
-}: {
-  className?: string;
-  size?: number;
-}) {
-  const t = useTranslations("arenaPayments");
-  const label = t("stats.paid");
-  return (
-    <svg
-      className={className}
-      width={size ?? 16}
-      height={size ?? 16}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      role="img"
-      aria-label={label}
-    >
-      <title>{label}</title>
-      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-      <polyline points="22 4 12 14.01 9 11.01" />
-    </svg>
   );
 }

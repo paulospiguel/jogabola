@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { createClubWithTeam } from "@/actions/clubs.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
-import { Cta } from "@/components/arena/cta";
+import { ArenaFormActions, ArenaInput } from "@/components/arena/form-field";
 import { currentFootballSeason } from "@/lib/club-season";
 import { useInvalidateClub } from "../_hooks/use-club-calendar";
 import { useClubMessages } from "../_hooks/use-club-messages";
@@ -15,12 +15,7 @@ import {
   firstFieldError,
   unwrapClubResult,
 } from "../_utils/club-action-error";
-import {
-  CLUB_INPUT_CLASS,
-  ClubField,
-  ClubFormAlert,
-  fieldAria,
-} from "./club-ui";
+import { ClubField, ClubFormAlert } from "./club-ui";
 
 const NAME_MIN = 2;
 const NAME_MAX = 80;
@@ -99,37 +94,23 @@ export function CreateClubSheet({
           error={nameError}
           hint={t("nameHint")}
         >
-          <input
-            id={nameId}
-            className={CLUB_INPUT_CLASS}
+          <ArenaInput
             value={name}
             maxLength={NAME_MAX}
             autoComplete="organization"
             ref={nameRef}
             onChange={event => setName(event.target.value)}
-            {...fieldAria(nameId, nameError, t("nameHint"))}
           />
         </ClubField>
         <ClubFormAlert message={formError} />
-        <div className="flex gap-2 pt-1">
-          <Cta
-            variant="secondary"
-            size="md"
-            className="btn-press flex-1"
-            onClick={onClose}
-          >
-            {t("cancel")}
-          </Cta>
-          <Cta
-            type="submit"
-            size="md"
-            className="btn-press flex-1"
-            disabled={mutation.isPending}
-            aria-busy={mutation.isPending}
-          >
-            {mutation.isPending ? t("submitting") : t("submit")}
-          </Cta>
-        </div>
+        <ArenaFormActions
+          layout="sheet"
+          cancelLabel={t("cancel")}
+          submitLabel={t("submit")}
+          submittingLabel={t("submitting")}
+          isSubmitting={mutation.isPending}
+          onCancel={onClose}
+        />
       </form>
     </BottomSheet>
   );

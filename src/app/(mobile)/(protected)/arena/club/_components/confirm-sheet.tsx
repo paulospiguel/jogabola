@@ -46,8 +46,7 @@ export function ConfirmSheet({
             variant="danger"
             size="md"
             className="btn-press flex-1"
-            disabled={isPending}
-            aria-busy={isPending}
+            loading={isPending}
             onClick={onConfirm}
           >
             {isPending ? pendingLabel : confirmLabel}

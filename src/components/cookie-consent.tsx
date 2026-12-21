@@ -133,9 +133,9 @@ export default function CookieConsent() {
           exit={{ y: 50, opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
           layout
-          className="fixed bottom-3 left-1/2 z-50 w-full max-w-xl -translate-x-1/2 px-3 sm:bottom-5 sm:max-w-2xl sm:px-4"
+          className="fixed bottom-3 max-md:[body:has(#arena-bottom-nav)_&]:bottom-[5.25rem] left-1/2 z-50 w-full max-w-xl -translate-x-1/2 px-2 sm:bottom-5 sm:max-w-2xl sm:px-4"
         >
-          <div className="max-h-[85dvh] overflow-y-auto rounded-2xl border border-arena-border bg-arena-bg-sec p-3 shadow-xl sm:p-4">
+          <div className="max-h-[min(85dvh,calc(100dvh-6rem))] overflow-y-auto rounded-2xl border border-arena-border bg-arena-bg-sec p-3 shadow-xl sm:p-4">
             <motion.div
               layout
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
@@ -151,11 +151,11 @@ export default function CookieConsent() {
                       {t("privacyPolicy")}
                     </a>
                   </p>
-                  <div className="grid grid-cols-[auto_1fr_1fr] items-center gap-1.5">
+                  <div className="grid grid-cols-2 items-center gap-2 sm:grid-cols-[auto_1fr_1fr]">
                     <button
                       type="button"
                       onClick={() => setIsCustomizing(true)}
-                      className="press min-h-11 max-w-[34vw] break-words px-0.5 text-sm font-medium text-arena-text-sec underline underline-offset-4"
+                      className="press col-span-2 min-h-11 w-full break-words px-1 text-sm font-medium text-arena-text-sec underline underline-offset-4 sm:col-span-1 sm:w-auto"
                     >
                       {t("customize")}
                     </button>
@@ -168,7 +168,7 @@ export default function CookieConsent() {
                             ? handleAcceptAll
                             : handleDecline
                         }
-                        className="press min-h-11 min-w-0 break-words rounded-xl border border-arena-text-muted/60 bg-arena-surface-el px-1 py-1 text-sm font-semibold text-arena-text hover:border-arena-primary"
+                        className="press min-h-11 min-w-0 break-words rounded-xl border border-arena-text-muted/60 bg-arena-surface-el px-2 py-1 text-xs font-semibold text-arena-text hover:border-arena-primary sm:text-sm"
                       >
                         {t(choice)}
                       </button>
@@ -195,7 +195,7 @@ export default function CookieConsent() {
                   {/* Lista de Categorias de Cookies */}
                   <div className="scrollbar-thin scrollbar-thumb-arena-border max-h-[45vh] space-y-3 overflow-y-auto pr-1 sm:max-h-[300px] sm:space-y-3.5">
                     {/* Estritamente Necessários */}
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-3.5 transition-colors hover:bg-arena-surface-el sm:p-4">
+                    <div className="flex items-start justify-between gap-2 rounded-xl border border-arena-border/50 bg-arena-surface p-3 transition-colors hover:bg-arena-surface-el sm:gap-4 sm:p-4">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-sora text-sm font-bold text-arena-text">
@@ -209,11 +209,16 @@ export default function CookieConsent() {
                           {t("categories.necessary.description")}
                         </p>
                       </div>
-                      <Switch checked={true} disabled className="mt-1" />
+                      <Switch
+                        aria-label={t("categories.necessary.title")}
+                        checked={true}
+                        disabled
+                        className="mt-1 shrink-0"
+                      />
                     </div>
 
                     {/* Funcionais e Preferências */}
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-3.5 transition-colors hover:bg-arena-surface-el sm:p-4">
+                    <div className="flex items-start justify-between gap-2 rounded-xl border border-arena-border/50 bg-arena-surface p-3 transition-colors hover:bg-arena-surface-el sm:gap-4 sm:p-4">
                       <div className="space-y-1">
                         <span className="font-sora text-sm font-bold text-arena-text">
                           {t("categories.functional.title")}
@@ -223,6 +228,7 @@ export default function CookieConsent() {
                         </p>
                       </div>
                       <Switch
+                        aria-label={t("categories.functional.title")}
                         checked={functionalAllowed}
                         onCheckedChange={setFunctionalAllowed}
                         className="mt-1"
@@ -230,7 +236,7 @@ export default function CookieConsent() {
                     </div>
 
                     {/* Estatísticas de Desempenho */}
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-3.5 transition-colors hover:bg-arena-surface-el sm:p-4">
+                    <div className="flex items-start justify-between gap-2 rounded-xl border border-arena-border/50 bg-arena-surface p-3 transition-colors hover:bg-arena-surface-el sm:gap-4 sm:p-4">
                       <div className="space-y-1">
                         <span className="font-sora text-sm font-bold text-arena-text">
                           {t("categories.analytics.title")}
@@ -240,6 +246,7 @@ export default function CookieConsent() {
                         </p>
                       </div>
                       <Switch
+                        aria-label={t("categories.analytics.title")}
                         checked={analyticsAllowed}
                         onCheckedChange={setAnalyticsAllowed}
                         className="mt-1"
@@ -247,7 +254,7 @@ export default function CookieConsent() {
                     </div>
 
                     {/* Marketing e Publicidade */}
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-arena-border/50 bg-arena-surface p-3.5 transition-colors hover:bg-arena-surface-el sm:p-4">
+                    <div className="flex items-start justify-between gap-2 rounded-xl border border-arena-border/50 bg-arena-surface p-3 transition-colors hover:bg-arena-surface-el sm:gap-4 sm:p-4">
                       <div className="space-y-1">
                         <span className="font-sora text-sm font-bold text-arena-text">
                           {t("categories.marketing.title")}
@@ -257,6 +264,7 @@ export default function CookieConsent() {
                         </p>
                       </div>
                       <Switch
+                        aria-label={t("categories.marketing.title")}
                         checked={marketingAllowed}
                         onCheckedChange={setMarketingAllowed}
                         className="mt-1"

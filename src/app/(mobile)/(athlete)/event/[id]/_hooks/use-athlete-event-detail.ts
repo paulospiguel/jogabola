@@ -1,19 +1,17 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
   cancelUserAttendance,
   confirmUserAttendance,
+  upsertAttendance,
 } from "@/actions/attendance.actions";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { useArenaTask } from "@/hooks/use-arena-task";
-import type { Participant } from "@/hooks/use-event-attendance";
 
 interface UseAthleteEventDetailOptions {
   eventId: number;
   userId: string;
-  userName: string;
   initialMyStatus: string | null;
   priceCents: number;
   rosterOnly?: boolean;
@@ -21,23 +19,16 @@ interface UseAthleteEventDetailOptions {
   refetch: () => void;
 }
 
-type AttendanceLists = {
-  confirmed: Participant[];
-  reserves: Participant[];
-  pending: Participant[];
-};
-
 export function useAthleteEventDetail({
   eventId,
   userId,
-  userName,
   initialMyStatus,
   priceCents,
   t,
   refetch,
 }: UseAthleteEventDetailOptions) {
   const trackTask = useArenaTask("attendance", eventId);
-  const queryClient = useQueryClient();
+
   const [myStatus, setMyStatus] = useState<string | null>(initialMyStatus);
   const [guestReservationId, setGuestReservationId] = useState<number | null>(
     null,
@@ -48,48 +39,12 @@ export function useAthleteEventDetail({
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState("");
 
-  function updateAttendanceCache(
-    updater: (current: AttendanceLists) => AttendanceLists,
-  ) {
-    queryClient.setQueryData<AttendanceLists>(
-      ["event", eventId, "attendance"],
-      current => {
-        const base =
-          current ??
-          ({
-            confirmed: [],
-            reserves: [],
-            pending: [],
-          } satisfies AttendanceLists);
-        return updater(base);
-      },
-    );
-  }
-
   function handleAttendanceSuccess(status: string, reservationId?: number) {
     if (reservationId && !userId) {
       setGuestReservationId(reservationId);
     }
     setMyStatus(status);
     setShowRsvpSheet(false);
-    updateAttendanceCache(current => {
-      const participant = { id: userId, name: userName, role: "Jogador" };
-      const filteredConfirmed = current.confirmed.filter(p => p.id !== userId);
-      const filteredReserves = current.reserves.filter(p => p.id !== userId);
-      const filteredPending = current.pending.filter(p => p.id !== userId);
-      if (status === ATTENDANCE_STATUS.RESERVE) {
-        return {
-          confirmed: filteredConfirmed,
-          reserves: [participant, ...filteredReserves],
-          pending: filteredPending,
-        };
-      }
-      return {
-        confirmed: [participant, ...filteredConfirmed],
-        reserves: filteredReserves,
-        pending: filteredPending,
-      };
-    });
     void refetch();
   }
 
@@ -112,11 +67,42 @@ export function useAthleteEventDetail({
       handleAttendanceSuccess(res.status ?? ATTENDANCE_STATUS.CONFIRMED);
     } else if (res?.error === "EVENT_ROSTER_ONLY") {
       setActionError(t("rosterOnlyError"));
+    } else if (res?.error === "EVENT_ENDED") {
+      setActionError(t("errors.eventEnded"));
     } else {
       setActionError(t("errors.confirmAttendance"));
     }
     submitting.current = false;
     setActionLoading(false);
+  }
+
+  async function handleDecline() {
+    if (!userId || submitting.current) return;
+    submitting.current = true;
+    setActionLoading(true);
+    setActionError("");
+    trackTask("first_action");
+    try {
+      const result = await upsertAttendance({
+        matchSessionId: eventId,
+        playerId: userId,
+        status: "unavailable",
+      });
+      if (!result.success) {
+        trackTask("error");
+        setActionError(t("errors.cancelAttendance"));
+        return;
+      }
+      setMyStatus("unavailable");
+      trackTask("completed");
+      void refetch();
+    } catch {
+      trackTask("error");
+      setActionError(t("errors.cancelAttendance"));
+    } finally {
+      submitting.current = false;
+      setActionLoading(false);
+    }
   }
 
   async function handleCancel() {
@@ -127,11 +113,6 @@ export function useAthleteEventDetail({
     const res = await cancelUserAttendance(eventId).catch(() => null);
     if (res?.success) {
       setMyStatus(null);
-      updateAttendanceCache(current => ({
-        confirmed: current.confirmed.filter(p => p.id !== userId),
-        reserves: current.reserves.filter(p => p.id !== userId),
-        pending: current.pending.filter(p => p.id !== userId),
-      }));
       void refetch();
     } else {
       setActionError(t("errors.cancelAttendance"));
@@ -152,5 +133,6 @@ export function useAthleteEventDetail({
     handleAttendanceSuccess,
     handleConfirm,
     handleCancel,
+    handleDecline,
   };
 }

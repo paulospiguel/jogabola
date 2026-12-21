@@ -62,7 +62,7 @@ describe("Team pages", () => {
   });
   it("uses Lisbon local time and the explicit public path", () => {
     expect(localDate(new Date("2026-07-14T20:00Z"))).toBe("2026-07-14T21:00");
-    expect(teamPagePath("quintas-fc")).toBe("/equipas/quintas-fc");
+    expect(teamPagePath("quintas-fc")).toBe("/teams/quintas-fc");
   });
 });
 it("preserves legacy shirts and validates composable kit settings", () => {

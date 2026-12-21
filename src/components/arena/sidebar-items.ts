@@ -1,62 +1,52 @@
 import {
-  Calendar,
-  Flag,
   type LucideIcon,
   ScanLine,
-  Settings2,
+  Settings,
   Shield,
   ShieldCheck,
+  Timer,
   Users,
   Wallet,
 } from "lucide-react";
+import type { ComponentType } from "react";
 import { FEATURES } from "@/lib/features";
+import { ClubCrestIcon } from "./club-crest-icon";
+
+export type SidebarIconComponent =
+  | LucideIcon
+  | ComponentType<{ className?: string; strokeWidth?: number | string }>;
 
 export interface SidebarNavItem {
   href: string;
-  icon: LucideIcon;
+  icon: SidebarIconComponent;
   labelKey: string;
   requiresTeam: boolean;
+  disabled?: boolean;
 }
 
 export interface SidebarNavGroup {
-  id: "operations" | "management" | "tools";
-  labelKey: string;
+  id: "primary" | "secondary";
   items: SidebarNavItem[];
 }
 
-export const SIDEBAR_OPERATIONS_ITEMS: SidebarNavItem[] = [
-  { href: "/arena", icon: Shield, labelKey: "dashboard", requiresTeam: false },
-  {
-    href: "/arena/events",
-    icon: Calendar,
-    labelKey: "events",
-    requiresTeam: true,
-  },
-  {
-    href: "/arena/squads",
-    icon: Users,
-    labelKey: "squads",
-    requiresTeam: true,
-  },
-  {
-    href: "/arena/payments",
-    icon: Wallet,
-    labelKey: "payments",
-    requiresTeam: true,
-  },
-];
-
-export const SIDEBAR_TEAM_ITEM: SidebarNavItem = {
-  href: "/arena/team",
-  icon: Settings2,
-  labelKey: "team",
+export const SIDEBAR_CLUB_ITEM: SidebarNavItem = {
+  href: "/arena/club",
+  icon: ClubCrestIcon,
+  labelKey: "club",
   requiresTeam: true,
 };
 
-export const SIDEBAR_CLUB_ITEM: SidebarNavItem = {
-  href: "/arena/club",
-  icon: Flag,
-  labelKey: "club",
+export const SIDEBAR_TEAM_HOME_ITEM: SidebarNavItem = {
+  href: "/arena",
+  icon: Shield,
+  labelKey: "dashboard",
+  requiresTeam: false,
+};
+
+export const SIDEBAR_SQUADS_ITEM: SidebarNavItem = {
+  href: "/arena/squads",
+  icon: Users,
+  labelKey: "squads",
   requiresTeam: true,
 };
 
@@ -67,19 +57,39 @@ export const SIDEBAR_STAFF_ITEM: SidebarNavItem = {
   requiresTeam: true,
 };
 
-export const SIDEBAR_TOOLS_ITEMS: SidebarNavItem[] = [
+export const SIDEBAR_PAYMENTS_ITEM: SidebarNavItem = {
+  href: "/arena/payments",
+  icon: Wallet,
+  labelKey: "payments",
+  requiresTeam: true,
+};
+
+export const SIDEBAR_SECONDARY_ITEMS: SidebarNavItem[] = [
+  {
+    href: "/arena/settings",
+    icon: Settings,
+    labelKey: "settings",
+    requiresTeam: false,
+  },
   {
     href: "/arena/simulator",
     icon: ScanLine,
     labelKey: "simulator",
     requiresTeam: false,
+    disabled: true,
+  },
+  {
+    href: "/timer",
+    icon: Timer,
+    labelKey: "timer",
+    requiresTeam: false,
+    disabled: true,
   },
 ];
 
 /**
- * Builds the sidebar navigation groups for the current team context.
- * Notifications and Cronómetro live in the sticky top bar (and contextual
- * event actions) rather than duplicating slots in the left rail.
+ * Builds the sidebar navigation groups for the current team context:
+ * Clube, Equipa, Plantel, Staff, Cobranças | Definições, Simulador (off), Cronómetro (off).
  */
 export function getSidebarGroups({
   showStaff,
@@ -88,31 +98,22 @@ export function getSidebarGroups({
   showStaff: boolean;
   clubCalendarEnabled?: boolean;
 }): SidebarNavGroup[] {
-  const managementItems: SidebarNavItem[] = [
-    SIDEBAR_TEAM_ITEM,
+  const primaryItems: SidebarNavItem[] = [
     ...(clubCalendarEnabled ? [SIDEBAR_CLUB_ITEM] : []),
+    SIDEBAR_TEAM_HOME_ITEM,
+    SIDEBAR_SQUADS_ITEM,
     ...(showStaff ? [SIDEBAR_STAFF_ITEM] : []),
+    SIDEBAR_PAYMENTS_ITEM,
   ];
 
   return [
     {
-      id: "operations",
-      labelKey: "groups.operations",
-      items: SIDEBAR_OPERATIONS_ITEMS,
+      id: "primary",
+      items: primaryItems,
     },
-    ...(managementItems.length > 0
-      ? [
-          {
-            id: "management" as const,
-            labelKey: "groups.management",
-            items: managementItems,
-          },
-        ]
-      : []),
     {
-      id: "tools",
-      labelKey: "groups.tools",
-      items: SIDEBAR_TOOLS_ITEMS,
+      id: "secondary",
+      items: SIDEBAR_SECONDARY_ITEMS,
     },
   ];
 }

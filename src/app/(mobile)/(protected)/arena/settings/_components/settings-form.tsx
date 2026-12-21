@@ -1,10 +1,11 @@
 "use client";
 
-import { Bell, Check, Languages, Loader2 } from "lucide-react";
+import { Bell, Check, Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateUserSettings } from "@/actions/settings.actions";
+import { Loader } from "@/components/ui/loader";
 import {
   Select,
   SelectContent,
@@ -52,6 +53,9 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [settings, setSettings] = useState(initialSettings);
+  const [pendingKey, setPendingKey] = useState<keyof typeof settings | null>(
+    null,
+  );
   const [message, setMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -61,6 +65,9 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     const previous = settings;
     const updated = { ...settings, ...newSettings };
     setSettings(updated);
+    setPendingKey(
+      newSettings.locale === undefined ? "notificationsEnabled" : "locale",
+    );
 
     startTransition(async () => {
       const result = await updateUserSettings(newSettings);
@@ -99,7 +106,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             onValueChange={val => handleUpdate({ locale: val })}
             disabled={isPending}
           >
-            <SelectTrigger className="h-12 w-full rounded-xl border-arena-border bg-arena-bg/75 px-4 text-arena-text hover:border-arena-primary/40 hover:bg-arena-surface-el">
+            <SelectTrigger
+              aria-busy={isPending && pendingKey === "locale"}
+              className="h-12 w-full rounded-xl border-arena-border bg-arena-bg/75 px-4 text-arena-text hover:border-arena-primary/40 hover:bg-arena-surface-el"
+            >
               <SelectValue>
                 <div className="flex items-center gap-3">
                   <span className="text-lg">
@@ -108,6 +118,9 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                   <span className="font-semibold">
                     {tLoc(settings.locale as Locale)}
                   </span>
+                  {isPending && pendingKey === "locale" && (
+                    <Loader className="text-arena-primary" />
+                  )}
                 </div>
               </SelectValue>
             </SelectTrigger>
@@ -157,15 +170,21 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                 {t("fields.pushNotificationsHelp")}
               </p>
             </div>
-            <Switch
-              checked={settings.notificationsEnabled}
-              onCheckedChange={checked =>
-                handleUpdate({ notificationsEnabled: checked })
-              }
-              disabled={isPending}
-              aria-label={t("fields.pushNotifications")}
-              className="data-[state=checked]:bg-arena-primary data-[state=unchecked]:bg-arena-border border-transparent"
-            />
+            <div className="flex shrink-0 items-center gap-2">
+              {isPending && pendingKey === "notificationsEnabled" && (
+                <Loader className="text-arena-primary" />
+              )}
+              <Switch
+                checked={settings.notificationsEnabled}
+                onCheckedChange={checked =>
+                  handleUpdate({ notificationsEnabled: checked })
+                }
+                disabled={isPending}
+                aria-busy={isPending && pendingKey === "notificationsEnabled"}
+                aria-label={t("fields.pushNotifications")}
+                className="data-[state=checked]:bg-arena-primary data-[state=unchecked]:bg-arena-border border-transparent"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -181,11 +200,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
           )}
         >
           <div className="flex items-center gap-3">
-            {isPending ? (
-              <Loader2 className="animate-spin" size={18} />
-            ) : (
-              <Check size={18} />
-            )}
+            <Check size={18} />
             <p className="text-sm font-medium">{message.text}</p>
           </div>
         </div>

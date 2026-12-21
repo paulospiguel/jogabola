@@ -1,9 +1,10 @@
 "use client";
 
-import { Loader2, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { promoteToStaff } from "@/actions/team-staff.actions";
+import { Loader } from "@/components/ui/loader";
 import {
   type StaffPermission,
   type StaffTitle,
@@ -106,16 +107,13 @@ export function PromoteStaffSheet({
 
       <div className="px-5 pb-5 pt-3">
         <Button
+          aria-busy={saving}
           className="press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
           disabled={saving}
           onClick={handlePromote}
           type="button"
         >
-          {saving ? (
-            <Loader2 className="animate-spin" size={16} />
-          ) : (
-            <ShieldCheck size={16} strokeWidth={2.5} />
-          )}
+          {saving ? <Loader /> : <ShieldCheck size={16} strokeWidth={2.5} />}
           {saving ? t("actions.promoting") : t("actions.confirmPromote")}
         </Button>
       </div>

@@ -153,11 +153,11 @@ export function StaffAction({
             </AlertDialogCancel>
             <Button
               className="press bg-arena-danger text-white hover:bg-arena-danger/90"
-              disabled={demoting}
+              loading={demoting}
               onClick={handleDemote}
               type="button"
             >
-              <ShieldMinus className="mr-2" size={16} />
+              {!demoting && <ShieldMinus className="mr-2" size={16} />}
               {demoting ? t("actions.demoting") : t("actions.confirmDemote")}
             </Button>
           </AlertDialogFooter>

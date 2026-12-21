@@ -32,16 +32,15 @@ export default function Footer({ className }: FooterProps) {
     {
       title: t("columns.product"),
       links: [
-        { label: t("links.features"), href: "/#produto" },
+        { label: t("links.features"), href: "/#product" },
         { label: t("links.plans"), href: "/pricing" },
         { label: t("links.roadmap"), href: "/roadmap" },
-        { label: t("links.timer"), href: "/timer" },
       ],
     },
     {
       title: t("columns.institutional"),
       links: [
-        { label: t("links.about"), href: "/#impacto" },
+        { label: t("links.about"), href: "/#impact" },
         { label: t("links.contact"), href: "/contact" },
       ],
     },

@@ -1,15 +1,18 @@
-import {
-  Calendar,
-  type LucideIcon,
-  Shield,
-  User,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { Calendar, type LucideIcon, Shirt, User, Wallet } from "lucide-react";
+import type { ComponentType } from "react";
+import { ArenaIcon } from "./arena-icon";
+
+export type BottomNavIconComponent =
+  | LucideIcon
+  | ComponentType<{
+      className?: string;
+      size?: number | string;
+      strokeWidth?: number | string;
+    }>;
 
 export interface BottomNavItem {
   href: string;
-  icon: LucideIcon;
+  icon: BottomNavIconComponent;
   labelKey: string;
   requiresTeam: boolean;
 }
@@ -21,10 +24,10 @@ export interface BottomNavItem {
  * Notifications live in the top-bar bell, never in this list.
  */
 export const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
-  { href: "/arena", icon: Shield, labelKey: "dashboard", requiresTeam: false },
+  { href: "/arena", icon: ArenaIcon, labelKey: "arena", requiresTeam: false },
   {
     href: "/arena/squads",
-    icon: Users,
+    icon: Shirt,
     labelKey: "squads",
     requiresTeam: true,
   },
