@@ -20,6 +20,7 @@ Ao mesmo tempo:
 ### 1. Separação de espaços de gestão e hierarquia sem «Organização» obrigatória
 
 - Um utilizador pode gerir **Clubes** (gestão completa com épocas, adversários, calendário competitivo e 1 ou mais equipas/escalões internos) e **Equipas recreativas independentes** (`teams.club_id = null`, gestão simplificada) lado a lado, sem vínculo entre os dois.
+- A relação é opcional: uma Equipa pertence a zero ou um Clube. Um Clube pode organizar uma única Equipa ou várias; pode ficar sem Equipas no ciclo de vida permitido. No fluxo atual, a criação de um Clube exige a associação da primeira Equipa elegível na mesma transação (ADR 0005), não a conversão ou duplicação dessa Equipa. Criar várias Equipas independentes não cria um Clube. Ações, propriedade e histórico de cada Equipa permanecem no seu próprio âmbito. Ver [especificação das jornadas](../superpowers/specs/2026-12-20-clubes-e-equipas-jornadas.md).
 - **Não introduzimos** uma entidade obrigatória `Organização` acima de Clubes e Equipas. A conta do utilizador serve de ponto de entrada unificado para os seus Clubes e Equipas; uma camada `Organização` só será considerada como funcionalidade opcional num plano empresarial futuro.
 - **Transferir equipa** sai de `/arena/staff`. `/arena/staff` foca-se exclusivamente em pessoas, cargos e privilégios.
 - Cada entidade passa a ter o seu espaço próprio de gestão:
