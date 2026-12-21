@@ -1658,8 +1658,8 @@
     "summary": {
       "eyebrow": "Resumo financeiro",
       "toValidateCount": "{count} por validar",
-      "pendingCount": "{count} pendente{count, plural, =1 {} other {s}}",
-      "paidCount": "{count} pago{count, plural, =1 {} other {s}}"
+      "pendingCount": "{count, plural, =1 {# pendente} other {# pendentes}}",
+      "paidCount": "{count, plural, =1 {# pago} other {# pagos}}"
     },
     "sections": {
       "toValidate": "Por validar",
@@ -1799,7 +1799,7 @@
     },
     "summary": {
       "athletes": "{count} atleta{count, plural, =1 {} other {s}}",
-      "verified": "{count} verificado{count, plural, =1 {} other {s}}",
+      "verified": "{count, plural, =1 {# verificado} other {# verificados}}",
       "pending": "{count} por verificar"
     },
     "status": {

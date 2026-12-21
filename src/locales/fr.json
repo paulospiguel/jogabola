@@ -1607,7 +1607,7 @@
       "eyebrow": "Résumé financier",
       "toValidateCount": "{count} à valider",
       "pendingCount": "{count} en attente",
-      "paidCount": "{count} payé{count, plural, =1 {} other {s}}"
+      "paidCount": "{count, plural, =1 {# payé} other {# payés}}"
     },
     "sections": {
       "toValidate": "À valider",
@@ -1799,7 +1799,7 @@
     },
     "summary": {
       "athletes": "{count} athlète{count, plural, =1 {} other {s}}",
-      "verified": "{count} vérifié{count, plural, =1 {} other {s}}",
+      "verified": "{count, plural, =1 {# vérifié} other {# vérifiés}}",
       "pending": "{count} à vérifier"
     },
     "status": {
