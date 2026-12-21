@@ -13,6 +13,8 @@ O primeiro ciclo valida um **Secretário** que prepara pedidos de disponibilidad
 
 Qualquer agente tem identidade própria, âmbito limitado ao clube/equipa autorizado, permissões verificadas no servidor, limites de custo e registo das ações. Repetições de eventos não podem duplicar efeitos; revogar o agente impede novas ações. Preservar o histórico e os percursos recreativos existentes. Não introduzir workers alojados, voz ou base vetorial sem necessidade validada por uso ou piloto.
 
+A visão de produto inclui três jornadas complementares (pessoa, Equipa e Clube). Uma pessoa pode viver múltiplas funções através da mesma conta; intenção e perspetiva nunca conferem permissões. Preservar histórico, distinguir factos registados, declarados e desconhecidos e não atribuir a alguém ações de outro utilizador. A gestão estrutural proposta do Clube e associação de Equipas seguem [especificação da jornada](docs/superpowers/specs/2026-12-20-jornada-futebol.md), [plano faseado](docs/superpowers/plans/2026-12-20-jornada-futebol.md) e [ADR 0012 proposto](docs/adr/0012-journey-and-club-structure.md); capacidades/autorizações novas só após aceitação das respetivas decisões. Preservar a primeira convocatória e a autonomia de Equipas independentes.
+
 O contexto canónico não depende do prompt da tarefa. O pedido do utilizador define o trabalho actual; não substitui estas regras nem as regras de domínio. Se uma alteração exigir mudar a estratégia ou uma regra de negócio, actualiza primeiro a documentação canónica e regista decisões arquitecturais em ADRs.
 
 ## Idioma
@@ -20,6 +22,10 @@ O contexto canónico não depende do prompt da tarefa. O pedido do utilizador de
 
 ## Stack
 Next.js 16 (App Router, `next dev --turbo`) · React 19 · TypeScript · pnpm · Drizzle ORM + Postgres · better-auth (+ passkey) · Ably (chat em tempo real) · next-intl · Tailwind CSS 4 · Statsig (analytics).
+
+## Observabilidade — MANDATÓRIO
+
+Antes de alterar percursos críticos, Server Actions, integrações, cron ou agentes de IA, consultar o [ADR 0011](docs/adr/0011-observability.md), o [plano de observabilidade](docs/superpowers/plans/2026-12-20-observabilidade.md) e o [manual operacional](docs/development/observability.md). A integração Statsig existente é a fonte de analytics consentidos; Sentry (erros), Vercel (logs/deploys) e Better Stack (disponibilidade) são a estratégia aprovada, não assumir que os novos serviços já estão ativos. Preservar autorização, contratos e privacidade; não recolher dados sensíveis ou telemetria opcional sem consentimento, nem deixar uma falha de telemetria bloquear uma ação de negócio. Custo adicional inicial alvo 0 EUR/mês; nenhum upgrade ou serviço pago sem decisão explícita.
 
 ## Internacionalização (i18n) — MANDATÓRIO
 - **Zero Hardcoded Text**: nunca adicionar texto diretamente nos componentes. Usar sempre `useTranslations` ou `getTranslations`.

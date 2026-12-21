@@ -4,15 +4,23 @@ Este documento define a linguagem ubíqua e as regras de negócio da plataforma 
 
 ## Glossário
 
+### Jornada no futebol (conceitos de produto em introdução)
+
+- **Jornada pessoal** (Personal Journey): perspetiva sobre a evolução desportiva e funções reais de uma pessoa, agregada numa única identidade; não é conta nova, papel de autorização, organização nem tabela obrigatória. Pode abranger atleta, organização, Staff, Dono de Equipa e Dono/Admin de Clube simultaneamente.
+- **Jornada da Equipa / do Clube** (Team / Club Journey): história coletiva/estrutural ligada à respetiva entidade e escopo autorizado; associação de Equipa a Clube preserva identidade e história e não atribui retroativamente o passado ao Clube.
+- **Intenção** (Journey Intent): objetivo de UX apresentado no onboarding ou depois, editável/aditivo; não concede permissões. **Vínculo** é uma relação persistida de Dono, Staff, Atleta ou membro do Clube; autorização é derivada no servidor das fontes existentes. O role de conta atual serve de orientação, sujeito à auditoria antes de mudanças.
+- **Marco** (Journey Milestone): facto com tipo, data/precisão, âmbito, fonte e atribuição quando conhecida. Declarado = introduzido pela pessoa; registado = apoiado por fonte JogaBola autorizada (não certificado externamente); desconhecido não é zero. Confirmação de presença não prova participação física.
+- **Escalão / classificação de Equipa**: atributos da estrutura desportiva, não novos papéis nem Equipas. Podem ser multidimensionais (Sénior e Feminina, por exemplo); não são atributos individuais de atletas. Começar com tags existentes e evoluir apenas por decisão de modelo/autorizações. Ver [ADR 0012 proposto](../../docs/adr/0012-journey-and-club-structure.md).
+
 ### Clubes e calendário competitivo
 
-Definidos pelos [ADR 0004](docs/adr/0004-competitive-calendar.md), [ADR 0005](docs/adr/0005-club-calendar-authorization.md) e [ADR 0007](docs/adr/0007-club-and-team-lifecycle.md).
+Definidos pelos [ADR 0004](../../docs/adr/0004-competitive-calendar.md), [ADR 0005](../../docs/adr/0005-club-calendar-authorization.md) e [ADR 0007](../../docs/adr/0007-club-and-team-lifecycle.md).
 
-- **Clube** (`Club`): âmbito organizacional de gestão completa que agrega uma ou mais equipas/escalões, épocas, adversários e jogos competitivos. O isolamento entre clubes é obrigatório em todas as leituras e mutações no servidor. A ligação de uma equipa ao clube (`teams.club_id`) é opcional e fica vazia nas equipas recreativas independentes. Tem um **Dono de clube** único que gere transferência e encerramento (eliminação quando vazio ou arquivo quando tem histórico).
+- **Clube** (`Club`): entidade de organização desportiva que agrega equipas/escalões, épocas, adversários e calendário competitivo. Pode começar com uma equipa e crescer; pode ficar sem equipas no ciclo de vida permitido. O fluxo de criação atual exige associar uma primeira equipa. O isolamento entre clubes é obrigatório em todas as leituras e mutações no servidor. Cada Clube ativo tem um **Dono de clube** único, distinto do Dono de cada Equipa, que controla transferência e encerramento (eliminação quando vazio ou arquivo quando tem histórico).
 - **Dono de clube** (`ClubOwner`): utilizador único que detém o Clube e controla a transferência de propriedade, a eliminação (apenas quando vazio) e o arquivo/reativação.
 - **Membro de clube** (`ClubMember`): vínculo único entre um utilizador e um clube, com papel `admin` (administrador: gere épocas e adversários e associa equipas) ou `member` (membro). Quem cria o clube fica como Dono e primeiro administrador. Ser membro do clube não dá, por si, acesso às equipas do clube.
 - **Transferência de clube** (`ClubOwnershipTransfer`): pedido do Dono de clube para passar a propriedade do Clube a um membro ou a um email. O destinatário aceita por link com token num prazo de 7 dias, após confirmação pelo nome do clube.
-- **Arquivo** (`Archived`): estado só-leitura e reversível pelo Dono de um Clube ou de uma Equipa que já possui histórico (jogos competitivos, convocatórias ou pagamentos). Oculta o espaço das listas ativas, não conta para o limite de equipas ativas do plano e impede novas criações, preservando integralmente dados competitivos, estatísticas e histórico financeiro. A eliminação definitiva só é permitida quando não existe histórico (e, no caso de um Clube, nenhuma equipa associada). Ver [ADR 0007](docs/adr/0007-club-and-team-lifecycle.md).
+- **Arquivo** (`Archived`): estado só-leitura e reversível pelo Dono de um Clube ou de uma Equipa que já possui histórico (jogos competitivos, convocatórias ou pagamentos). Oculta o espaço das listas ativas, não conta para o limite de equipas ativas do plano e impede novas criações, preservando integralmente dados competitivos, estatísticas e histórico financeiro. A eliminação definitiva só é permitida quando não existe histórico (e, no caso de um Clube, nenhuma equipa associada). Ver [ADR 0007](../../docs/adr/0007-club-and-team-lifecycle.md).
 - **Época** (`Season`): período desportivo de um clube, com nome único no clube. Não pode ser removida enquanto houver jogos associados.
 - **Adversário** (`Opponent`): registo local do clube com nome próprio; pode representar uma equipa sem conta na aplicação. Não pode ser removido enquanto houver jogos associados.
 - **Jogo competitivo** (`Fixture`): jogo de uma equipa do clube, com época, adversário, nome da competição e início (`timestamptz`). Só o proprietário da equipa (`teams.owner_id`) que seja membro do clube o cria; um papel `owner` no plantel não substitui essa propriedade e o staff mantém apenas os privilégios recreativos (ADR 0006). Lê-o quem é membro do clube e tem vínculo à equipa (proprietário ou plantel). Uma equipa com jogos fica vinculada ao seu clube.
@@ -28,13 +36,13 @@ Os conceitos seguintes orientam o produto. Os detalhes técnicos de cada etapa f
 - **Execução de agente** (`Agent Run`): registo atribuível de uma tarefa, incluindo estado, acções, custo e resultado, para permitir auditoria e controlo de repetição.
 
 ### Organização & Logística
-- **Dono** (`teams.owner_id`): Utilizador único que detém a Equipa e gere tudo, incluindo staff, privilégios, transferência, eliminação e faturação. Não precisa de ser Atleta: entra no Plantel só se quiser. Substitui o antigo "Capitão / Organizador". Ver [ADR 0006](docs/adr/0006-team-staff-and-roster.md).
+- **Dono** (`teams.owner_id`): Utilizador único que detém a Equipa e gere tudo, incluindo staff, privilégios, transferência, eliminação e faturação. Não precisa de ser Atleta: entra no Plantel só se quiser. Substitui o antigo "Capitão / Organizador". Ver [ADR 0006](../../docs/adr/0006-team-staff-and-roster.md).
 - **Staff** (`team_staff`): Membro com cargo (`coach`, `director`, `finance`, `secretary`, `other`) e privilégios atribuídos pelo Dono. Vê tudo da Equipa e só altera o que os seus privilégios permitem. É promovido a partir do Plantel e pode ser Atleta ao mesmo tempo.
 - **Transferência de equipa** (`TeamOwnershipTransfer`): Pedido do Dono para passar a Equipa a um membro ou a um email. O destinatário aceita por link com token num prazo de 7 dias. O Dono antigo perde os privilégios e só fica no Plantel se já era Atleta.
-- **Equipa** (`Team`): grupo estável de jogadores (ex: "Amigos do Bairro"). Pode operar de forma independente e simplificada como equipa recreativa (sem Clube) ou como escalão/equipa associada a um Clube. Segue a política de encerramento em dois níveis: eliminação definitiva só sem histórico; com histórico competitivo, de convocatórias ou financeiro, é arquivada.
+- **Equipa** (`Team`): unidade operacional estável de jogadores (ex.: «Amigos do Bairro» ou «Seniores»). Pode operar de forma independente (sem Clube, `teams.club_id = null`) ou como equipa/escalão associado a um único Clube. Mantém identidade, Dono, plantel, staff, convocatórias, pagamentos e histórico próprios em ambos os casos. Segue a política de encerramento em dois níveis: eliminação definitiva só sem histórico; com histórico competitivo, de convocatórias ou financeiro, é arquivada.
 - **Plantel** (`Roster`): Conjunto de Atletas associados a uma Equipa (`team_members`). Só atletas; a gestão vive em `teams.owner_id` e `team_staff`.
 - **Atleta**: Um utilizador ou convidado que faz parte do Plantel de uma Equipa.
-- **Perfil público** (`player_public_profiles`): Página partilhável do jogador em `/j/[handle]`. Fechada por omissão; só maiores de 18 anos a podem publicar. Ver [ADR 0008](docs/adr/0008-public-player-profile.md).
+- **Perfil público** (`player_public_profiles`): Página partilhável do jogador em `/j/[handle]`. Fechada por omissão; só maiores de 18 anos a podem publicar. Ver [ADR 0008](../../docs/adr/0008-public-player-profile.md).
 - **Seguir** (`player_follows`): Ligação unidirecional entre um utilizador e um Perfil público.
 - **Passagem** (`player_career_entries`): Experiência numa equipa declarada pelo próprio jogador, distinta do histórico verificado no JogaBola.
 - **Convocatória** (`MatchSession`): Um evento desportivo (Jogo, Treino) com data, local e limite de vagas.
@@ -53,14 +61,41 @@ Os conceitos seguintes orientam o produto. Os detalhes técnicos de cada etapa f
 
 ### Comunicação
 - **Mural de Avisos** (`EventNotice`): Feed de avisos do Capitão dentro de uma Convocatória (info/urgente/mudança de campo). Unidirecional: autor é o Organizador.
-- **Chat de Evento** (`EventMessage`): Conversa livre entre participantes de uma Convocatória — distinto do Mural. Apenas o Dono da equipa, o Staff com a permissão `events.manage` e os Atletas com presença confirmada podem escrever e ler. Entrega em tempo real via serviço gerido (Ably). Ver [ADR 0002](docs/adr/0002-ably-realtime-event-chat.md).
+- **Chat de Evento** (`EventMessage`): Conversa livre entre participantes de uma Convocatória — distinto do Mural. Apenas o Dono da equipa, o Staff com a permissão `events.manage` e os Atletas com presença confirmada podem escrever e ler. Entrega em tempo real via serviço gerido (Ably). Ver [ADR 0002](../../docs/adr/0002-ably-realtime-event-chat.md).
 - **Notificação de Sistema**: Alertas automáticos disparados pela plataforma (Abertura, Lembrete, Confirmação).
 - **Alerta do Capitão**: Notificação manual disparada pelo Organizador para apelar à ação (ex: "Chatear Pendentes").
 
 ### Identidade & Sessão
 - **Utilizador Fantasma** (`Ghost User`): Registo de utilizador criado automaticamente a partir de um email de convidado para preservar histórico (pagamentos, golos) sem exigir password.
 - **Identificação por Email**: Estratégia de reconhecimento global onde o email serve de chave única para unificar o Atleta em diferentes Equipas e Convocatórias.
-- **Passkey**: Método de login via WebAuthn (biometria/PIN do dispositivo), sem password. Login usa UI condicional (autofill nativo do browser), não um botão dedicado. Ver [ADR 0003](docs/adr/0003-passkey-login-conditional-ui.md).
+- **Passkey**: Método de login via WebAuthn (biometria/PIN do dispositivo), sem password. Login usa UI condicional (autofill nativo do browser), não um botão dedicado. Ver [ADR 0003](../../docs/adr/0003-passkey-login-conditional-ui.md).
+
+## Regras de negócio — Clubes e Equipas
+
+### Relação e autonomia
+
+- **Cardinalidade:** um Clube tem zero a muitas Equipas no modelo/ciclo de vida; uma Equipa pertence a zero ou um Clube. Na criação atual, um Clube nasce associado a uma primeira Equipa elegível. Uma Equipa não depende de um Clube para existir.
+- **Conta vs. entidade:** a mesma conta pode ser Dono de várias Equipas independentes e/ou de Clubes; os papéis de conta `captain` e `athlete` não conferem autorizações sobre uma entidade por si só. Não há entidade Organização obrigatória.
+- **Criação:** criar uma Equipa sem Clube é o percurso de menor fricção. Para iniciar um Clube, criar ou selecionar uma Equipa ativa, livre e da qual a conta é proprietária. A ação `createClubWithTeam` cria o Clube, atribui ao criador propriedade/administração, associa a Equipa existente e cria a época inicial, na mesma transação.
+- **Associação posterior:** `attachTeamToClub` exige ser Dono da Equipa livre e administrador do Clube ativo de destino. Validar ambas as condições e a ausência de vínculo na escrita. Não copiar, recriar, transferir a propriedade ou perder o histórico da Equipa. Não oferecer mudança livre entre clubes; uma Equipa com jogos competitivos fica vinculada ao seu Clube.
+- **Clube não é um plano:** o número de Equipas independentes não define se existe um Clube. Limites de Equipas e capacidades seguem as regras comerciais atuais; associação não cria uma segunda Equipa.
+- **Arquivo e transferência:** o arquivo do Clube congela a sua camada competitiva, mas não arquiva automaticamente as Equipas nem as respetivas convocatórias recreativas. Transferir a Equipa não transfere o Clube nem altera os vínculos clubísticos. Aplicar ADR 0007 e as condições de leitura/escrita do ADR 0005.
+
+### Âmbito de cada operação
+
+| Operação | Equipa independente | Equipa associada a Clube | Clube |
+| --- | --- | --- | --- |
+| Plantel, staff e privilégios, dados da equipa | Sim, conforme permissões | Sim, conforme permissões | Não substitui a Equipa |
+| Convocatórias (jogos/treinos), convidados, presenças, divisão de custos e histórico | Sim | Sim | Não são operações centralizadas no Clube |
+| Página pública opcional da equipa | Sim, conforme regras de publicação | Sim, conforme regras de publicação | Não pressupõe página pública do Clube |
+| Épocas e adversários competitivos | Não no calendário competitivo | Usados no contexto do Clube | Gestão pelo administrador do Clube |
+| Criar jogo competitivo e associar convocatória | Não no calendário competitivo | Dono da Equipa com vínculo ao Clube | Jogo pertence a uma Equipa e época do Clube; admin sem propriedade não escreve |
+| Ler calendário competitivo | Não por ser independente | Vínculo ao Clube **e** à Equipa | Apenas jogos autorizados; sem acesso automático a todas as Equipas |
+| Dados, propriedade, transferência e encerramento | Dono da Equipa | Dono da Equipa | Dono do Clube |
+
+Não confundir a possibilidade de criar um jogo recreativo (convocatória) com a criação de um jogo competitivo (`Fixture`). Associar uma convocatória ao jogo competitivo é opcional e um-para-um; os links de convidados não expõem dados competitivos. Estatísticas recreativas e pagamentos permanecem no âmbito da Equipa/Convocatória. Consolidação financeira, delegação competitiva ao staff, gestão de ligas/federações e novas capacidades de IA não ficam autorizadas por esta definição.
+
+Para o desenho dos percursos e os critérios de aceitação, consultar a [especificação de Clube e Equipa](../../docs/superpowers/specs/2026-12-20-clubes-e-equipas-jornadas.md). As regras de autorização e ciclo de vida continuam nos ADRs 0004–0007; a [publicação da página de equipa](../../docs/adr/0010-team-pages.md) mantém as suas próprias condições.
 
 ## Convenções de Código
 
