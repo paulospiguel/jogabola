@@ -1225,7 +1225,7 @@ html[data-arena-theme="dark"] {
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(245, 247, 250, 0.06),
+      color-mix(in srgb, var(--color-arena-text) 7%, transparent),
       transparent
     );
     animation: jb-skeleton-shimmer 1.6s ease-in-out infinite;
@@ -1429,4 +1429,10 @@ html[data-arena-theme="dark"] {
     transform: scaleX(1);
     transform-origin: left center;
   }
+}
+
+/* A busy button keeps its full strength: the loader already says it waits.
+   Unlayered so it beats the disabled:opacity utilities. */
+button[aria-busy="true"]:disabled {
+  opacity: 1;
 }

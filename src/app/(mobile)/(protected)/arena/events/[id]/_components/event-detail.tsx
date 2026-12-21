@@ -124,6 +124,8 @@ export function EventDetail({
     handleSendMessage,
     handleDeleteMessage,
     handleCensorMessage,
+    isLoadingHistory,
+    busyMessageIds,
     inputMessage,
     setInputMessage,
     sending,
@@ -471,6 +473,8 @@ export function EventDetail({
                   canChat={canChat}
                   isCaptain={canEdit}
                   sending={sending}
+                  isLoadingHistory={isLoadingHistory}
+                  busyMessageIds={busyMessageIds}
                   t={t}
                 />
               </motion.div>

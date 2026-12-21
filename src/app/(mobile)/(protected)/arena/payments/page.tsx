@@ -5,6 +5,11 @@ import { useFormatter, useTranslations } from "next-intl";
 import { PaymentSettingsSheet } from "@/components/arena/payment-settings-sheet";
 import { ProofReviewSheet } from "@/components/arena/proof-review-sheet";
 import { deriveQueryViewState } from "@/components/arena/query-state";
+import {
+  LoadingAnnouncement,
+  LoadingStatus,
+} from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { PaymentMethodsTab } from "./_components/payment-methods-tab";
 import { PaymentsListTab } from "./_components/payments-list-tab";
@@ -12,6 +17,7 @@ import { usePaymentsPageState } from "./_hooks/use-payments-page-state";
 
 export default function PaymentsPage() {
   const t = useTranslations("arenaPayments");
+  const tCommon = useTranslations("common");
   const format = useFormatter();
   const badgeT = useTranslations("arenaBadges");
   const {
@@ -51,7 +57,13 @@ export default function PaymentsPage() {
       <div className="jb-page-inner mx-auto max-w-2xl space-y-5 pb-24 lg:max-w-3xl">
         {/* Header */}
         <header className="space-y-3">
-          <h1 className="jb-title uppercase tracking-tight">{t("title")}</h1>
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h1 className="jb-title uppercase tracking-tight">{t("title")}</h1>
+            {paymentsViewState.status === "success" &&
+              paymentsViewState.isRefreshing && (
+                <LoadingStatus label={tCommon("updating")} />
+              )}
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <fieldset
@@ -151,12 +163,17 @@ export default function PaymentsPage() {
                 </span>
               </p>
             </>
-          ) : (
-            <div className="space-y-3" aria-hidden="true">
-              <div className="h-9 w-44 animate-pulse rounded-lg bg-arena-bg/20" />
-              <div className="h-2 w-full animate-pulse rounded-full bg-arena-bg/20" />
-              <div className="h-4 w-56 animate-pulse rounded bg-arena-bg/20" />
+          ) : paymentsViewState.status === "loading" ? (
+            <div className="space-y-3">
+              <LoadingAnnouncement />
+              <Skeleton className="h-9 w-44 rounded-lg bg-arena-bg/20" />
+              <Skeleton className="h-2 w-full rounded-full bg-arena-bg/20" />
+              <Skeleton className="h-4 w-56 rounded bg-arena-bg/20" />
             </div>
+          ) : (
+            <p className="jb-font-esports text-3xl font-bold leading-none opacity-60">
+              —
+            </p>
           )}
         </section>
 

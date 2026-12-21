@@ -1,18 +1,21 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, CheckCircle, Loader2 } from "lucide-react";
+import { ArrowRight, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import { joinWaitlist } from "@/actions/waitlist.actions";
+import { Loader } from "@/components/ui/loader";
+import { PageLoader } from "@/components/ui/page-loader";
 import { signOut, useSession } from "@/lib/auth-client";
 import { useAnalytics, useAnalyticsConsent } from "@/providers/analytics";
 
 function WaitlistContent() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const analyticsAllowed = useAnalyticsConsent();
   const { logEvent } = useAnalytics();
   const [name, setName] = useState("");
@@ -167,14 +170,9 @@ function WaitlistContent() {
                     disabled={loading}
                     className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-arena-primary text-base font-semibold text-arena-on-primary transition-all hover:bg-arena-primary/90 disabled:opacity-60"
                   >
-                    {loading ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <>
-                        {tWaitlist("submitBtn")}
-                        <ArrowRight className="size-4" />
-                      </>
-                    )}
+                    {loading && <Loader />}
+                    {tWaitlist("submitBtn")}
+                    {!loading && <ArrowRight className="size-4" />}
                   </button>
                 </form>
 
@@ -190,9 +188,16 @@ function WaitlistContent() {
                       })}{" "}
                       <button
                         type="button"
-                        onClick={() => signOut()}
-                        className="press cursor-pointer font-semibold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
+                        disabled={isLoggingOut}
+                        aria-busy={isLoggingOut}
+                        onClick={async () => {
+                          setIsLoggingOut(true);
+                          await signOut().catch(() => null);
+                          setIsLoggingOut(false);
+                        }}
+                        className="press inline-flex items-center gap-1 cursor-pointer font-semibold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
                       >
+                        {isLoggingOut && <Loader />}
                         {tWaitlist("logout")}
                       </button>
                     </>
@@ -219,7 +224,11 @@ function WaitlistContent() {
 
 export default function WaitlistPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-arena-bg" />}>
+    <Suspense
+      fallback={
+        <PageLoader className="min-h-screen bg-arena-bg justify-center" />
+      }
+    >
       <WaitlistContent />
     </Suspense>
   );

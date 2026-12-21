@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { LoadingStatus } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Structural loading placeholder for the Arena dashboard's first paint.
@@ -16,65 +18,58 @@ export function DashboardSkeleton() {
 
   return (
     <div className="jb-page">
-      <output className="sr-only">{t("loadingArena")}</output>
-      <div className="jb-page-inner" aria-hidden="true">
+      <div className="jb-page-inner">
         <header className="jb-topbar">
-          <div className="flex flex-col gap-2">
-            <div className="h-3 w-20 animate-pulse rounded-full bg-arena-surface-el" />
+          <div className="flex flex-col gap-2" aria-hidden="true">
+            <Skeleton className="h-3 w-20 rounded-full" />
             <div className="flex items-center gap-2">
-              <div className="size-6 animate-pulse rounded-full bg-arena-surface-el" />
-              <div className="h-5 w-32 animate-pulse rounded-lg bg-arena-surface-el" />
+              <Skeleton className="size-6 rounded-full" />
+              <Skeleton className="h-5 w-32 rounded-lg" />
             </div>
           </div>
-          <div className="hidden items-center gap-2 md:flex">
-            <div className="h-9 w-28 animate-pulse rounded-xl bg-arena-surface-el" />
-            <div className="h-9 w-28 animate-pulse rounded-xl bg-arena-surface-el" />
-          </div>
+          <LoadingStatus label={t("loadingArena")} />
         </header>
 
-        <div className="jb-dashboard-grid">
+        <div className="jb-dashboard-grid" aria-hidden="true">
           <section className="jb-stack">
             <div className="jb-hero-card">
-              <div className="mb-3 h-4 w-24 animate-pulse rounded-full bg-arena-surface-el" />
-              <div className="mb-3 h-5 w-2/3 animate-pulse rounded-lg bg-arena-surface-el" />
+              <Skeleton className="mb-3 h-4 w-24 rounded-full" />
+              <Skeleton className="mb-3 h-5 w-2/3 rounded-lg" />
               <div className="flex flex-wrap gap-3">
-                <div className="h-3 w-16 animate-pulse rounded-full bg-arena-surface-el" />
-                <div className="h-3 w-16 animate-pulse rounded-full bg-arena-surface-el" />
-                <div className="h-3 w-20 animate-pulse rounded-full bg-arena-surface-el" />
+                <Skeleton className="h-3 w-16 rounded-full" />
+                <Skeleton className="h-3 w-16 rounded-full" />
+                <Skeleton className="h-3 w-20 rounded-full" />
               </div>
             </div>
 
             <div className="jb-stat-grid">
               {[0, 1, 2].map(i => (
-                <div
-                  className="jb-card h-16 animate-pulse"
-                  key={`hero-stat-${i}`}
-                />
+                <div className="jb-card h-16 p-3" key={`hero-stat-${i}`}>
+                  <Skeleton className="h-full" />
+                </div>
               ))}
             </div>
           </section>
 
           <aside className="jb-stack">
             <section>
-              <div className="mb-2 h-3 w-24 animate-pulse rounded-full bg-arena-surface-el" />
+              <Skeleton className="mb-2 h-3 w-24 rounded-full" />
               <div className="jb-stack">
                 {[0, 1].map(i => (
-                  <div
-                    className="jb-card h-14 animate-pulse"
-                    key={`week-row-${i}`}
-                  />
+                  <div className="jb-card h-14 p-3" key={`week-row-${i}`}>
+                    <Skeleton className="h-full" />
+                  </div>
                 ))}
               </div>
             </section>
 
             <section>
-              <div className="mb-2 h-3 w-16 animate-pulse rounded-full bg-arena-surface-el" />
+              <Skeleton className="mb-2 h-3 w-16 rounded-full" />
               <div className="jb-stack">
                 {[0, 1, 2].map(i => (
-                  <div
-                    className="jb-card h-14 animate-pulse"
-                    key={`squad-row-${i}`}
-                  />
+                  <div className="jb-card h-14 p-3" key={`squad-row-${i}`}>
+                    <Skeleton className="h-full" />
+                  </div>
                 ))}
               </div>
             </section>

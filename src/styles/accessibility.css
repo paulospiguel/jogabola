@@ -51,7 +51,7 @@
     scroll-behavior: auto !important;
   }
 
-  /* Pause decorative infinite animations while keeping .animate-spin progress loaders functional. */
+  /* Pause decorative infinite animations while keeping progress loaders functional (the Loader swaps its spin for a slow pulse). */
   .animate-ping,
   .animate-bounce,
   .animate-pulse,

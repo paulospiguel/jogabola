@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Clock,
   Crown,
-  Loader2,
   Lock,
   Save,
   ShieldAlert,
@@ -32,6 +31,8 @@ import { JbAvatar } from "@/components/arena/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast-custom";
 import { teamNameMatches } from "@/lib/transfer-ui";
 import { cn } from "@/lib/utils";
@@ -112,7 +113,8 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
   if (lifecycleQuery.isLoading || !data) {
     return (
       <section className="jb-card mt-2 p-5">
-        <div className="h-24 animate-pulse rounded-xl bg-arena-surface-el/60" />
+        <LoadingAnnouncement />
+        <Skeleton className="h-24 rounded-xl bg-arena-surface-el/60" />
       </section>
     );
   }
@@ -257,6 +259,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
               />
               {isOwner && !isArchived && (
                 <Button
+                  loading={isSaving}
                   type="button"
                   disabled={
                     isSaving ||
@@ -266,11 +269,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                   onClick={handleSaveClubName}
                   className="press h-10 shrink-0 gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
                 >
-                  {isSaving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Save size={14} aria-hidden="true" />
-                  )}
+                  {!isSaving && <Save size={14} aria-hidden="true" />}
                   {t("actions.save")}
                 </Button>
               )}
@@ -367,14 +366,13 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                     </div>
                   </div>
                   <Button
+                    loading={isReactivating}
                     type="button"
                     disabled={isReactivating}
                     onClick={handleReactivateClub}
                     className="press h-10 w-full gap-1.5 rounded-xl bg-arena-primary text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
                   >
-                    {isReactivating ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
+                    {!isReactivating && (
                       <ArchiveRestore size={14} aria-hidden="true" />
                     )}
                     {t("actions.reactivate")}
@@ -432,17 +430,14 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                         />
                       </div>
                       <Button
+                        loading={isDeleting}
                         type="button"
                         variant="outline"
                         disabled={!canSubmitDelete || isDeleting}
                         onClick={handleDeleteClub}
                         className="press h-10 w-full gap-1.5 rounded-xl border-arena-danger/45 bg-arena-danger/10 text-xs font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
                       >
-                        {isDeleting ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Trash2 size={14} aria-hidden="true" />
-                        )}
+                        {!isDeleting && <Trash2 size={14} aria-hidden="true" />}
                         {t("actions.deletePermanently")}
                       </Button>
                     </div>
@@ -457,15 +452,14 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                         <span>{t("closure.historyGuarantee")}</span>
                       </div>
                       <Button
+                        loading={isArchiving}
                         type="button"
                         variant="outline"
                         disabled={isArchiving}
                         onClick={handleArchiveClub}
                         className="press h-10 w-full gap-1.5 rounded-xl border-arena-warning/45 bg-arena-warning/10 text-xs font-bold text-arena-warning hover:bg-arena-warning hover:text-arena-bg"
                       >
-                        {isArchiving ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
+                        {!isArchiving && (
                           <Archive size={14} aria-hidden="true" />
                         )}
                         {t("actions.archive")}

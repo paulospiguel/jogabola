@@ -15,6 +15,7 @@ import { listMyClubs } from "@/actions/clubs.actions";
 import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
 import { useSession } from "@/lib/auth-client";
@@ -71,6 +72,8 @@ export function ClubEntry() {
   });
   const [creating, setCreating] = useState(false);
   const [isResponding, startResponding] = useTransition();
+  const [respondingTo, setRespondingTo] = useState<string>();
+  const isBusy = (key: string) => isResponding && respondingTo === key;
 
   const waitingForTeam =
     teamsLoading || (myTeams.length > 0 && activeTeamId === null);
@@ -221,7 +224,9 @@ export function ClubEntry() {
                     <button
                       type="button"
                       disabled={isResponding}
-                      onClick={() =>
+                      aria-busy={isBusy(`decline:${req.transferId}`)}
+                      onClick={() => {
+                        setRespondingTo(`decline:${req.transferId}`);
                         startResponding(async () => {
                           const res = await declineClubOwnershipTransferById({
                             transferId: req.transferId,
@@ -237,17 +242,23 @@ export function ClubEntry() {
                           } else {
                             toast.error(tLifecycle("errors.UNKNOWN"));
                           }
-                        })
-                      }
+                        });
+                      }}
                       className="press inline-flex h-9 items-center gap-1 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-semibold text-arena-text-sec hover:text-arena-text"
                     >
-                      <X size={13} aria-hidden="true" />
+                      {isBusy(`decline:${req.transferId}`) ? (
+                        <Loader className="size-3.25" />
+                      ) : (
+                        <X size={13} aria-hidden="true" />
+                      )}
                       {tLifecycle("incoming.decline")}
                     </button>
                     <button
                       type="button"
                       disabled={isResponding}
-                      onClick={() =>
+                      aria-busy={isBusy(`accept:${req.transferId}`)}
+                      onClick={() => {
+                        setRespondingTo(`accept:${req.transferId}`);
                         startResponding(async () => {
                           const res = await acceptClubOwnershipTransferById({
                             transferId: req.transferId,
@@ -271,11 +282,15 @@ export function ClubEntry() {
                           } else {
                             toast.error(tLifecycle("errors.UNKNOWN"));
                           }
-                        })
-                      }
+                        });
+                      }}
                       className="press inline-flex h-9 items-center gap-1 rounded-xl bg-arena-primary px-3 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
                     >
-                      <Check size={13} aria-hidden="true" />
+                      {isBusy(`accept:${req.transferId}`) ? (
+                        <Loader className="size-3.25" />
+                      ) : (
+                        <Check size={13} aria-hidden="true" />
+                      )}
                       {tLifecycle("incoming.accept")}
                     </button>
                   </div>

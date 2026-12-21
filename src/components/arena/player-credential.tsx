@@ -1,8 +1,9 @@
 "use client";
 
-import { Download, RefreshCw, Share2 } from "lucide-react";
+import { RefreshCw, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { Loader } from "@/components/ui/loader";
 import { ClubCard, type ClubCardData } from "./club-card";
 import styles from "./player-credential.module.css";
 
@@ -113,10 +114,11 @@ export function PlayerCredential({
             type="button"
             className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#c6ff00] bg-[#04114a] px-2 py-2 uppercase text-white disabled:opacity-60"
             disabled={busy}
+            aria-busy={busy}
             onClick={share}
           >
             {busy ? (
-              <Download aria-hidden />
+              <Loader className="size-6 text-[#c6ff00]" />
             ) : (
               <Share2 aria-hidden className="text-[#c6ff00]" />
             )}

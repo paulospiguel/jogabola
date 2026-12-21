@@ -297,7 +297,8 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
               <Cta
                 type="button"
                 onClick={handleRoleConfirm}
-                disabled={!selected || loading}
+                disabled={!selected}
+                loading={loading}
                 fullWidth
                 size="lg"
                 className={cn(

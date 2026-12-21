@@ -1,10 +1,11 @@
 "use client";
 
-import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { updateTeamLogo } from "@/actions/team-settings.actions";
 import { TeamBadge } from "@/components/arena/team-badge";
+import { Loader } from "@/components/ui/loader";
 import { useToast } from "@/hooks/use-toast-custom";
 import {
   uploadTeamLogoFile,
@@ -118,6 +119,7 @@ export function TeamLogoSection({
               disabled={busy}
             />
             <button
+              aria-busy={busy}
               type="button"
               disabled={busy}
               onClick={() => inputRef.current?.click()}
@@ -127,7 +129,7 @@ export function TeamLogoSection({
               )}
             >
               {busy ? (
-                <Loader2 size={15} className="animate-spin" />
+                <Loader className="size-3.75" />
               ) : (
                 <ImagePlus size={15} strokeWidth={2.1} />
               )}

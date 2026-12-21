@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Fingerprint, Loader2 } from "lucide-react";
+import { ArrowLeft, Fingerprint } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,9 +10,10 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { requestAuthSignInOTP } from "@/actions/auth-otp.actions";
-
 import { GoogleIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
+import { Loader } from "@/components/ui/loader";
+import { PageLoader } from "@/components/ui/page-loader";
 import { APP } from "@/constants/app";
 import { useToast } from "@/hooks/use-toast-custom";
 import { signIn, useSession } from "@/lib/auth-client";
@@ -86,6 +87,7 @@ function LoginPageContent() {
 
   const [step, setStep] = useState<AuthStep>("email");
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [socialLoading, setSocialLoading] = useState<
     "google" | "passkey" | null
@@ -398,9 +400,7 @@ function LoginPageContent() {
                     type="submit"
                   >
                     {t("sendCode")}
-                    {loading && (
-                      <Loader2 className="animate-spin" size={18} aria-hidden />
-                    )}
+                    {loading && <Loader className="size-4.5" />}
                   </button>
                 </form>
                 <div className="flex items-center gap-3 text-sm text-[#496456] before:h-px before:flex-1 before:bg-[#dce7df] after:h-px after:flex-1 after:bg-[#dce7df]">
@@ -415,7 +415,7 @@ function LoginPageContent() {
                     type="button"
                   >
                     {socialLoading === "google" ? (
-                      <Loader2 className="size-5 animate-spin" aria-hidden />
+                      <Loader className="size-5" />
                     ) : (
                       <GoogleIcon className="size-5 shrink-0" />
                     )}
@@ -429,7 +429,7 @@ function LoginPageContent() {
                     type="button"
                   >
                     {socialLoading === "passkey" ? (
-                      <Loader2 className="size-5 animate-spin" aria-hidden />
+                      <Loader className="size-5" />
                     ) : (
                       <Fingerprint size={19} aria-hidden />
                     )}
@@ -502,20 +502,24 @@ function LoginPageContent() {
                   <button
                     className={primaryStyle}
                     disabled={loading}
-                    aria-busy={loading}
+                    aria-busy={loading && !resending}
                     type="submit"
                   >
-                    {loading && (
-                      <Loader2 className="size-5 animate-spin" aria-hidden />
-                    )}
+                    {loading && !resending && <Loader className="size-5" />}
                     {t("validateCode")}
                   </button>
                   <button
                     className={`${textAction} w-full`}
                     disabled={loading || cooldown > 0}
-                    onClick={() => requestCode({ email: collectedEmail })}
+                    aria-busy={resending}
+                    onClick={async () => {
+                      setResending(true);
+                      await requestCode({ email: collectedEmail });
+                      setResending(false);
+                    }}
                     type="button"
                   >
+                    {resending && <Loader />}
                     {cooldown > 0
                       ? translation("athleteRsvp.resendIn", {
                           seconds: cooldown,
@@ -560,7 +564,11 @@ function LoginPageContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#f5f8f5]" />}>
+    <Suspense
+      fallback={
+        <PageLoader className="min-h-dvh bg-[#f5f8f5] justify-center" />
+      }
+    >
       <LoginPageContent />
     </Suspense>
   );

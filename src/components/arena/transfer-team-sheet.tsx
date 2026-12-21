@@ -6,7 +6,6 @@ import {
   Check,
   Clock,
   CreditCard,
-  Loader2,
   Mail,
   Users2,
   X,
@@ -223,17 +222,14 @@ function PendingPanel({
 
       <div className="border-t border-arena-border px-5 pt-3 pb-5">
         <Button
+          loading={cancelling}
           className="press btn-press h-[50px] w-full rounded-[14px] border border-arena-danger/30 bg-transparent text-[15px] font-bold text-arena-danger hover:bg-arena-danger/10"
           disabled={cancelling}
           onClick={handleCancel}
           type="button"
           variant="ghost"
         >
-          {cancelling ? (
-            <Loader2 className="animate-spin" size={16} />
-          ) : (
-            <X size={16} strokeWidth={2.2} />
-          )}
+          {!cancelling && <X size={16} strokeWidth={2.2} />}
           {cancelling ? t("pending.cancelling") : t("pending.cancel")}
         </Button>
       </div>
@@ -356,16 +352,13 @@ function RequestPanel({
 
       <div className="border-t border-arena-border px-5 pt-3 pb-5">
         <Button
+          loading={submitting}
           className="press btn-press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
           disabled={!canSubmit}
           onClick={handleSubmit}
           type="button"
         >
-          {submitting ? (
-            <Loader2 className="animate-spin" size={16} />
-          ) : (
-            <ArrowLeftRight size={16} strokeWidth={2.2} />
-          )}
+          {!submitting && <ArrowLeftRight size={16} strokeWidth={2.2} />}
           {submitting ? t("sheet.submitting") : t("sheet.submit")}
         </Button>
       </div>

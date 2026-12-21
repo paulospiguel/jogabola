@@ -3,6 +3,7 @@
 import { Bell, Bolt, ChevronRight, Edit3, Lock, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,6 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Loader } from "@/components/ui/loader";
 import { signOut } from "@/lib/auth-client";
 
 type ActiveSheet = "notifications" | "security" | "edit-profile";
@@ -22,13 +24,19 @@ interface ProfileMenuProps {
   onOpenSheet: (sheet: ActiveSheet) => void;
 }
 
-async function handleLogout() {
-  await signOut();
-  window.location.href = "/";
-}
-
 export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
   const t = useTranslations("profilePage");
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setIsLoggingOut(true);
+    try {
+      await signOut();
+      window.location.href = "/";
+    } catch {
+      setIsLoggingOut(false);
+    }
+  }
 
   return (
     <>
@@ -135,9 +143,15 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
         <AlertDialogTrigger asChild>
           <button
             type="button"
+            disabled={isLoggingOut}
+            aria-busy={isLoggingOut}
             className="w-full h-12 bg-arena-danger/10 border border-arena-danger/25 text-arena-danger font-bold hover:bg-arena-danger/15 rounded-xl transition-all flex items-center justify-center gap-2 text-sm mt-2"
           >
-            <LogOut className="w-4 h-4" strokeWidth={2.2} />
+            {isLoggingOut ? (
+              <Loader />
+            ) : (
+              <LogOut className="w-4 h-4" strokeWidth={2.2} />
+            )}
             {t("menu.logout")}
           </button>
         </AlertDialogTrigger>

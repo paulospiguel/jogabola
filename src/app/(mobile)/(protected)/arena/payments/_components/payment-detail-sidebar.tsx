@@ -1,4 +1,4 @@
-import { History, Loader2, User } from "lucide-react";
+import { History, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -159,25 +159,21 @@ export function PaymentDetailSidebar({
           </h2>
           <div className="grid gap-3">
             <Button
+              loading={loadingAction === "refund"}
               variant="outline"
               onClick={handleRefund}
               disabled={loadingAction !== null || payment.status === "refunded"}
               className="h-12 rounded-[14px] border-arena-border text-arena-text hover:bg-arena-surface-el"
             >
-              {loadingAction === "refund" ? (
-                <Loader2 className="animate-spin mr-2" size={16} />
-              ) : null}
               {t("markRefund")}
             </Button>
             <Button
+              loading={loadingAction === "credit"}
               variant="outline"
               onClick={handleCredit}
               disabled={loadingAction !== null || payment.status === "credited"}
               className="h-12 rounded-[14px] border-arena-info/30 text-arena-info hover:bg-arena-info/10"
             >
-              {loadingAction === "credit" ? (
-                <Loader2 className="animate-spin mr-2" size={16} />
-              ) : null}
               {t("markCredit")}
             </Button>
           </div>

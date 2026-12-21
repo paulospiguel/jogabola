@@ -108,6 +108,26 @@ export function useEventDetailChat({
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [inputMessage, setInputMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [historyLoadedFor, setHistoryLoadedFor] = useState<number | null>(null);
+  const [busyMessageIds, setBusyMessageIds] = useState<ReadonlySet<number>>(
+    () => new Set(),
+  );
+
+  const trackMessage = useCallback(
+    async (messageId: number, action: () => Promise<void>) => {
+      setBusyMessageIds(prev => new Set(prev).add(messageId));
+      try {
+        await action();
+      } finally {
+        setBusyMessageIds(prev => {
+          const next = new Set(prev);
+          next.delete(messageId);
+          return next;
+        });
+      }
+    },
+    [],
+  );
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   const appendMessage = useCallback((incoming: ChatMessage) => {
@@ -126,11 +146,15 @@ export function useEventDetailChat({
   useEffect(() => {
     if (!active || !canChat) return;
     let cancelled = false;
-    getEventMessages(eventId).then(result => {
-      if (!cancelled && result.success) {
-        setMessages(result.data);
-      }
-    });
+    getEventMessages(eventId)
+      .then(result => {
+        if (!cancelled && result.success) {
+          setMessages(result.data);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setHistoryLoadedFor(eventId);
+      });
     return () => {
       cancelled = true;
     };
@@ -161,35 +185,43 @@ export function useEventDetailChat({
     }
   }, [inputMessage, sending, eventId, appendMessage]);
 
-  const handleDeleteMessage = useCallback(async (messageId: number) => {
-    const result = await deleteMyMessage(messageId);
-    if (result.success) {
-      setMessages(prev => prev.filter(m => m.id !== messageId));
-    }
-  }, []);
+  const handleDeleteMessage = useCallback(
+    (messageId: number) =>
+      trackMessage(messageId, async () => {
+        const result = await deleteMyMessage(messageId);
+        if (result.success) {
+          setMessages(prev => prev.filter(m => m.id !== messageId));
+        }
+      }),
+    [trackMessage],
+  );
 
   const handleCensorMessage = useCallback(
     async (messageId: number) => {
       if (!isCaptain) return;
       const msg = messages.find(m => m.id === messageId);
       const alreadyCensored = !!msg?.censoredAt;
-      const result = alreadyCensored
-        ? await uncensorMessage(messageId)
-        : await censorMessage(messageId);
-      if (result.success) {
-        setMessages(prev =>
-          prev.map(m =>
-            m.id === messageId
-              ? {
-                  ...m,
-                  censoredAt: alreadyCensored ? null : new Date().toISOString(),
-                }
-              : m,
-          ),
-        );
-      }
+      await trackMessage(messageId, async () => {
+        const result = alreadyCensored
+          ? await uncensorMessage(messageId)
+          : await censorMessage(messageId);
+        if (result.success) {
+          setMessages(prev =>
+            prev.map(m =>
+              m.id === messageId
+                ? {
+                    ...m,
+                    censoredAt: alreadyCensored
+                      ? null
+                      : new Date().toISOString(),
+                  }
+                : m,
+            ),
+          );
+        }
+      });
     },
-    [isCaptain, messages],
+    [isCaptain, messages, trackMessage],
   );
 
   const chatMessages = useMemo<EventChatMessage[]>(
@@ -217,5 +249,8 @@ export function useEventDetailChat({
     setInputMessage,
     sending,
     isCaptain,
+    isLoadingHistory:
+      active && canChat && historyLoadedFor !== eventId && !messages.length,
+    busyMessageIds,
   };
 }

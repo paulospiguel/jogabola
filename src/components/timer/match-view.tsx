@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { TournamentDecisionSheet } from "@/components/tournament/tournament-decision-sheet";
 import { finalizeTournamentMatch } from "@/components/tournament/tournament-match-bridge";
 import type { DecisionMethod } from "@/components/tournament/types";
+import { Loader } from "@/components/ui/loader";
 import { useAnalytics } from "@/providers/analytics";
 import { EventTimeline } from "./event-timeline";
 import { uid } from "./format";
@@ -175,9 +176,13 @@ export function MatchView({ id }: { id: string }) {
             <button
               type="button"
               disabled={navigating}
+              aria-busy={navigating}
               onClick={() => finalizeAndReturn(s.A > s.B ? "A" : "B")}
               className="btn-press mt-1 rounded-[10px] bg-arena-primary px-4 py-2 text-xs font-bold text-arena-on-primary disabled:opacity-50"
             >
+              {navigating && (
+                <Loader className="mr-1.5 inline size-3.5 align-text-bottom" />
+              )}
               {navigating ? t("continuing") : t("continueTournament")}
             </button>
           ) : (

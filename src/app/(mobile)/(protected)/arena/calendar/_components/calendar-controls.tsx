@@ -2,6 +2,7 @@ import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { SegmentedControl } from "@/components/arena/segmented-control";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
+import { LoadingStatus } from "@/components/ui/page-loader";
 import {
   Popover,
   PopoverContent,
@@ -80,9 +81,13 @@ export function CalendarControls({
             <span className="text-[13px] font-bold text-arena-text">
               {navLabel}
             </span>
-            <span className="text-[11px] text-arena-text-muted">
-              {totalEvents === 0 ? noEventsLabel : eventCountLabel}
-            </span>
+            {isPending ? (
+              <LoadingStatus className="text-[11px]" />
+            ) : (
+              <span className="text-[11px] text-arena-text-muted">
+                {totalEvents === 0 ? noEventsLabel : eventCountLabel}
+              </span>
+            )}
           </div>
           <button
             type="button"
@@ -140,10 +145,15 @@ export function CalendarControls({
               />
             </PopoverContent>
           </Popover>
-          {customRange?.from && customRange?.to && (
-            <p className="text-[11px] text-arena-text-muted px-1">
-              {totalEvents === 0 ? noEventsLabel : eventCountLabel}
-            </p>
+          {isPending ? (
+            <LoadingStatus className="px-1 text-[11px]" />
+          ) : (
+            customRange?.from &&
+            customRange?.to && (
+              <p className="text-[11px] text-arena-text-muted px-1">
+                {totalEvents === 0 ? noEventsLabel : eventCountLabel}
+              </p>
+            )
           )}
         </div>
       )}

@@ -175,3 +175,8 @@ Para os cálculos com preços do produto, condições comerciais pendentes e cen
 ## Registo de proveniência
 
 Este resumo consolida as decisões preservadas nesta branch, nos documentos de QA e na skill. Decisões que existam apenas no histórico da conversa e não estejam refletidas nestes artefactos não devem ser inferidas; confirmar com o utilizador quando forem necessárias.
+
+## Carregamento unificado (2026-12-19)
+
+- **Mockup final aprovado:** [`Loading B`](../../qa/sistema-visual/carregamento-aprovado.jpg) (círculo de meio-campo; Nano Banana 3, 2336×1752, temas claro e escuro).
+- **Implementado:** `Loader`, `PageLoader`, `LoadingStatus`, `Skeleton` e `Button loading`; regras em [ui-agent.md](../../../.agents/skills/dev-coder/references/ui-agent.md). Galeria em `/design-system`, secção «Carregamento».

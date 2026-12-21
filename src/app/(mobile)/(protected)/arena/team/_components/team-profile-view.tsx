@@ -12,7 +12,6 @@ import {
   ChevronRight,
   Clock,
   Compass,
-  Loader2,
   Lock,
   Pencil,
   Save,
@@ -154,6 +153,7 @@ export function TeamProfileView({
   const [isSavingDiscovery, startSavingDiscovery] = useTransition();
   const [isArchiving, startArchiving] = useTransition();
   const [isReactivating, startReactivating] = useTransition();
+  const [reactivatingId, setReactivatingId] = useState<number>();
   const [isDeleting, startDeleting] = useTransition();
 
   const { data: pendingTransfer } = useQuery({
@@ -237,6 +237,7 @@ export function TeamProfileView({
   }
 
   function handleReactivate(targetTeamId: number) {
+    setReactivatingId(targetTeamId);
     startReactivating(async () => {
       const res = await reactivateTeam({ teamId: targetTeamId });
       if (res.success) {
@@ -363,15 +364,14 @@ export function TeamProfileView({
               </div>
               {isOwner && reactivationDecision.canReactivate && (
                 <Button
+                  loading={isReactivating && reactivatingId === team.id}
                   type="button"
                   size="sm"
                   disabled={isReactivating}
                   onClick={() => handleReactivate(team.id)}
                   className="press min-h-10 bg-arena-primary text-arena-on-primary"
                 >
-                  {isReactivating ? (
-                    <Loader2 size={14} className="animate-spin" />
-                  ) : (
+                  {!(isReactivating && reactivatingId === team.id) && (
                     <ArchiveRestore size={14} />
                   )}
                   {t("actions.reactivate")}
@@ -633,16 +633,13 @@ export function TeamProfileView({
 
               {isOwner && !isArchived && (
                 <Button
+                  loading={isSaving}
                   type="button"
                   disabled={isSaving}
                   onClick={handleSaveProfile}
                   className="press min-h-12 w-full bg-arena-primary font-bold text-arena-on-primary"
                 >
-                  {isSaving ? (
-                    <Loader2 size={15} className="animate-spin" />
-                  ) : (
-                    <Save size={15} />
-                  )}
+                  {!isSaving && <Save size={15} />}
                   {t("actions.save")}
                 </Button>
               )}
@@ -667,16 +664,13 @@ export function TeamProfileView({
               />
               {isOwner && !isArchived && (
                 <Button
+                  loading={isSavingDiscovery}
                   type="button"
                   disabled={isSavingDiscovery}
                   onClick={handleSaveDiscovery}
                   className="press min-h-12 w-full bg-arena-primary font-bold text-arena-on-primary"
                 >
-                  {isSavingDiscovery ? (
-                    <Loader2 size={15} className="animate-spin" />
-                  ) : (
-                    <Save size={15} />
-                  )}
+                  {!isSavingDiscovery && <Save size={15} />}
                   {t("actions.save")}
                 </Button>
               )}
@@ -815,33 +809,27 @@ export function TeamProfileView({
                         placeholder={team.name}
                       />
                       <Button
+                        loading={isDeleting}
                         type="button"
                         variant="destructive"
                         disabled={!canSubmitDelete || isDeleting}
                         onClick={handleDelete}
                         className="press min-h-11 w-full"
                       >
-                        {isDeleting ? (
-                          <Loader2 size={14} className="animate-spin" />
-                        ) : (
-                          <Trash2 size={14} />
-                        )}
+                        {!isDeleting && <Trash2 size={14} />}
                         {t("actions.deletePermanently")}
                       </Button>
                     </div>
                   ) : (
                     <Button
+                      loading={isArchiving}
                       type="button"
                       variant="outline"
                       disabled={!decision.canArchive || isArchiving}
                       onClick={handleArchive}
                       className="press min-h-11 w-full border-arena-danger/40 text-arena-danger hover:bg-arena-danger/10"
                     >
-                      {isArchiving ? (
-                        <Loader2 size={14} className="animate-spin" />
-                      ) : (
-                        <Archive size={14} />
-                      )}
+                      {!isArchiving && <Archive size={14} />}
                       {t("actions.archive")}
                     </Button>
                   )}
@@ -882,6 +870,9 @@ export function TeamProfileView({
                               type="button"
                               size="sm"
                               disabled={isReactivating}
+                              loading={
+                                isReactivating && reactivatingId === item.id
+                              }
                               onClick={() => handleReactivate(item.id)}
                               className="press min-h-9 bg-arena-primary text-xs text-arena-on-primary"
                             >

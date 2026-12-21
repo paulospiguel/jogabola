@@ -1,7 +1,8 @@
 "use client";
-import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { Loader } from "@/components/ui/loader";
 import styles from "./editor.module.css";
 import type { Palette } from "./model";
 
@@ -101,17 +102,14 @@ export function Media({
       />
       <div className={styles.actions}>
         <button
+          aria-busy={busy}
           type="button"
           className="press btn-press"
           disabled={busy}
           onClick={() => fileInput.current?.click()}
           aria-label={`${value ? t("replaceImage") : t("chooseImage")} · ${label}`}
         >
-          {busy ? (
-            <Loader2 className="animate-spin" size={16} />
-          ) : (
-            <ImagePlus size={16} />
-          )}
+          {busy ? <Loader /> : <ImagePlus size={16} />}
           {busy
             ? t("processing")
             : value

@@ -2,6 +2,7 @@
 
 import { Check, Clock, Info, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { LoadingStatus } from "@/components/ui/page-loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
 import {
@@ -108,9 +109,10 @@ export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
 
   if (isLoading) {
     return (
-      <div className="flex h-32 items-center justify-center text-arena-text-muted text-sm px-4 py-4">
-        {t("loading")}
-      </div>
+      <LoadingStatus
+        label={t("loading")}
+        className="flex h-32 w-full justify-center px-4"
+      />
     );
   }
 

@@ -21,10 +21,11 @@ interface PaymentMethodCardProps {
   amountCents: number;
   currency?: string;
   initialStatus?: Partial<MethodState>;
-  onStripeCheckout?: () => void;
-  onMbwayProof?: () => void;
-  onCashIntent?: () => void;
-  onTransferProof?: () => void;
+  /** Resolves true when the payment was created and the page is moving on. */
+  onStripeCheckout?: () => Promise<boolean>;
+  onMbwayProof?: () => Promise<boolean>;
+  onCashIntent?: () => Promise<boolean>;
+  onTransferProof?: () => Promise<boolean>;
 }
 
 export function PaymentMethodCard({
@@ -48,12 +49,25 @@ export function PaymentMethodCard({
     enabledMethods[0] ?? null,
   );
 
-  const [status, setStatus] = useState<MethodState>({
+  const status: MethodState = {
     stripe: initialStatus?.stripe ?? "idle",
     mbway: initialStatus?.mbway ?? "idle",
     cash: initialStatus?.cash ?? "idle",
     transfer: initialStatus?.transfer ?? "idle",
-  });
+  };
+
+  const [submitting, setSubmitting] = useState<PaymentMethod | null>(null);
+
+  async function submit(
+    method: PaymentMethod,
+    action?: () => Promise<boolean>,
+  ) {
+    if (!action) return;
+    setSubmitting(method);
+    // On success the caller navigates away, so the loader stays until unmount.
+    const created = await action().catch(() => false);
+    if (!created) setSubmitting(null);
+  }
 
   if (enabledMethods.length === 0) {
     return (
@@ -127,10 +141,9 @@ export function PaymentMethodCard({
                     status={s}
                     amountCents={amountCents}
                     currency={currency}
-                    onPay={() => {
-                      setStatus(prev => ({ ...prev, stripe: "pending" }));
-                      onStripeCheckout?.();
-                    }}
+                    busy={submitting === "stripe"}
+                    locked={submitting !== null}
+                    onPay={() => void submit("stripe", onStripeCheckout)}
                   />
                 )}
                 {method === "mbway" && (
@@ -139,10 +152,9 @@ export function PaymentMethodCard({
                     config={config.mbway}
                     amountCents={amountCents}
                     currency={currency}
-                    onProofSubmit={() => {
-                      setStatus(prev => ({ ...prev, mbway: "pending" }));
-                      onMbwayProof?.();
-                    }}
+                    busy={submitting === "mbway"}
+                    locked={submitting !== null}
+                    onProofSubmit={() => void submit("mbway", onMbwayProof)}
                   />
                 )}
                 {method === "cash" && (
@@ -151,10 +163,9 @@ export function PaymentMethodCard({
                     config={config.cash}
                     amountCents={amountCents}
                     currency={currency}
-                    onConfirmIntent={() => {
-                      setStatus(prev => ({ ...prev, cash: "pending" }));
-                      onCashIntent?.();
-                    }}
+                    busy={submitting === "cash"}
+                    locked={submitting !== null}
+                    onConfirmIntent={() => void submit("cash", onCashIntent)}
                   />
                 )}
                 {method === "transfer" && (
@@ -163,10 +174,11 @@ export function PaymentMethodCard({
                     config={config.transfer}
                     amountCents={amountCents}
                     currency={currency}
-                    onProofSubmit={() => {
-                      setStatus(prev => ({ ...prev, transfer: "pending" }));
-                      onTransferProof?.();
-                    }}
+                    busy={submitting === "transfer"}
+                    locked={submitting !== null}
+                    onProofSubmit={() =>
+                      void submit("transfer", onTransferProof)
+                    }
                   />
                 )}
               </div>

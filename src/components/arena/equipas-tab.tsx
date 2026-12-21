@@ -1,11 +1,11 @@
 "use client";
 
-import { Brain } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import type { BalancedPlayer } from "@/actions/team-balancer.actions";
 import { balanceTeamsWithAI } from "@/actions/team-balancer.actions";
 import type { Guest } from "@/components/arena/guests-sheet";
+import { Loader } from "@/components/ui/loader";
 import { EquipasResultPhase } from "./equipas-result-phase";
 import { EquipasSetupPhase } from "./equipas-setup-phase";
 
@@ -153,23 +153,8 @@ export function EquipasTab({ eventId, confirmed }: EquipasTabProps) {
 
   if (phase === "generating" || isPending) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-16">
-        <div className="relative flex size-[90px] items-center justify-center">
-          <div
-            className="absolute inset-0 animate-spin rounded-full border-2"
-            style={{ borderColor: "rgba(124,255,79,0.22)" }}
-          />
-          <div
-            className="absolute inset-0 animate-spin rounded-full border-2 border-transparent"
-            style={{ borderTopColor: "#7CFF4F", animationDuration: "0.9s" }}
-          />
-          <div
-            className="flex size-[60px] items-center justify-center rounded-[18px] border border-arena-primary/55 bg-arena-primary/18"
-            style={{ boxShadow: "0 0 40px rgba(124,255,79,0.55)" }}
-          >
-            <Brain size={28} className="text-arena-primary" strokeWidth={1.8} />
-          </div>
-        </div>
+      <output className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-16">
+        <Loader size="lg" className="text-arena-primary" />
         <div className="text-center">
           <div className="text-[16px] font-bold text-arena-text">
             {t("ai.generating")}
@@ -178,7 +163,7 @@ export function EquipasTab({ eventId, confirmed }: EquipasTabProps) {
             {t("ai.generatingDesc")}
           </div>
         </div>
-      </div>
+      </output>
     );
   }
 

@@ -66,10 +66,10 @@ export function TournamentPairing({
       <Cta
         fullWidth
         onClick={onStart}
-        disabled={starting}
+        loading={starting}
         className="btn-press mt-5 gap-2"
       >
-        <Play size={18} fill="currentColor" aria-hidden="true" />
+        {!starting && <Play size={18} fill="currentColor" aria-hidden="true" />}
         {starting ? t("starting") : t("startMatch")}
       </Cta>
     </section>

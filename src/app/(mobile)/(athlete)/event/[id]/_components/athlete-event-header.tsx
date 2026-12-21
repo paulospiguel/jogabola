@@ -23,6 +23,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Loader } from "@/components/ui/loader";
 import { Progress } from "@/components/ui/progress";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { EVENT_STATUS } from "@/constants/event-status";
@@ -239,6 +240,7 @@ interface AthleteEventHeroProps {
   userName: string;
   isLoading: boolean;
   onCancel?: () => void;
+  isCancelling?: boolean;
   t: T;
 }
 
@@ -252,6 +254,7 @@ export function AthleteEventHero({
   userName,
   isLoading,
   onCancel,
+  isCancelling = false,
   t,
 }: AthleteEventHeroProps) {
   const { enabled } = useArenaTheme();
@@ -510,8 +513,11 @@ export function AthleteEventHero({
                   <AlertDialogTrigger asChild>
                     <button
                       type="button"
-                      className="press w-full rounded-xl bg-transparent py-2 text-xs arena-pilot:text-sm font-semibold text-arena-text-muted transition-colors hover:bg-arena-surface-el hover:text-arena-danger"
+                      disabled={isCancelling}
+                      aria-busy={isCancelling}
+                      className="press flex w-full items-center justify-center gap-2 rounded-xl bg-transparent py-2 text-xs arena-pilot:text-sm font-semibold text-arena-text-muted transition-colors hover:bg-arena-surface-el hover:text-arena-danger"
                     >
+                      {isCancelling && <Loader />}
                       {t("cancelPresence")}
                     </button>
                   </AlertDialogTrigger>

@@ -162,14 +162,11 @@ export function AiBalancerModal({
             <Button
               type="button"
               onClick={handleGenerate}
-              disabled={isGenerating}
+              loading={isGenerating}
               className="relative h-[54px] w-full overflow-hidden rounded-[14px] bg-arena-primary text-base font-bold text-arena-bg hover:bg-arena-primary/90"
             >
               {isGenerating ? (
-                <span className="flex items-center gap-2">
-                  <Brain size={18} className="animate-pulse" />
-                  {t("loading")}
-                </span>
+                t("loading")
               ) : (
                 <span className="flex items-center gap-2">
                   <Zap size={18} className="fill-arena-bg" />

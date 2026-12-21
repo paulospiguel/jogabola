@@ -1,4 +1,4 @@
-import { ArrowLeft, Loader2, Mail, RotateCcw } from "lucide-react";
+import { ArrowLeft, Mail, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   InputGroup,
@@ -11,6 +11,8 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { Loader } from "@/components/ui/loader";
+import { cn } from "@/lib/utils";
 
 const RESEND_SECONDS = 30;
 
@@ -108,21 +110,18 @@ export function SubmitBtn({
 }) {
   return (
     <button
+      aria-busy={loading}
       type={onClick ? "button" : "submit"}
       disabled={loading}
       onClick={onClick}
-      className="press flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.2)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
-    >
-      {loading ? (
-        <Loader2
-          size={18}
-          strokeWidth={1.75}
-          className="animate-spin"
-          aria-hidden="true"
-        />
-      ) : (
-        children
+      className={cn(
+        "press flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.2)] transition-all hover:bg-arena-primary/90 disabled:opacity-60",
+        // The loader stands in for the label's icon, never next to it.
+        loading && "[&>svg:not([data-slot=loader])]:hidden",
       )}
+    >
+      {loading && <Loader className="size-4.5" />}
+      {children}
     </button>
   );
 }
@@ -189,18 +188,14 @@ export function ResendTimer({
     <div className="flex items-center justify-center gap-2.5 pt-1">
       {canResend ? (
         <button
+          aria-busy={resending}
           type="button"
           disabled={loading || resending}
           onClick={handleResend}
           className="press flex items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-4 py-2 text-[12px] font-bold text-arena-primary transition-all hover:bg-arena-primary/10 disabled:opacity-50"
         >
           {resending ? (
-            <Loader2
-              size={14}
-              strokeWidth={2}
-              className="animate-spin"
-              aria-hidden="true"
-            />
+            <Loader className="size-3.5" />
           ) : (
             <RotateCcw size={13} strokeWidth={2} />
           )}

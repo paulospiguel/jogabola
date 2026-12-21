@@ -1,8 +1,9 @@
 "use client";
 
-import { ImagePlus, Loader2, Pencil, Trash2 } from "lucide-react";
+import { ImagePlus, Pencil, Trash2 } from "lucide-react";
 import type { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { Loader } from "@/components/ui/loader";
 import { useToast } from "@/hooks/use-toast-custom";
 import { uploadEventCoverFile } from "@/lib/event-cover-upload";
 
@@ -90,6 +91,7 @@ export function CreateEventCoverPicker({
         </button>
       )}
       <button
+        aria-busy={uploading}
         type="button"
         disabled={uploading}
         onClick={() => inputRef.current?.click()}
@@ -97,7 +99,7 @@ export function CreateEventCoverPicker({
         className="press grid size-11 place-items-center"
       >
         {uploading ? (
-          <Loader2 className="animate-spin" />
+          <Loader />
         ) : value ? (
           <Pencil size={20} />
         ) : (

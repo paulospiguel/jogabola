@@ -8,6 +8,8 @@ import {
   ArenaQueryError,
   deriveQueryViewState,
 } from "@/components/arena/query-state";
+import { LoadingStatus } from "@/components/ui/page-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PAYMENT_OVERVIEW_STATUS } from "@/constants/payments";
 import type { Payment } from "@/hooks/use-payments";
 import { cn } from "@/lib/utils";
@@ -40,21 +42,24 @@ interface PaymentsListTabProps {
 
 function PaymentsListSkeleton() {
   return (
-    <div className="space-y-3" aria-hidden="true">
-      {[0, 1, 2, 3].map(i => (
-        <div
-          key={`payment-skeleton-${i}`}
-          className="flex items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface p-3.5"
-        >
-          <div className="size-10 shrink-0 animate-pulse rounded-full bg-arena-surface-el" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="h-3.5 w-1/2 animate-pulse rounded-full bg-arena-surface-el" />
-            <div className="h-3 w-1/3 animate-pulse rounded-full bg-arena-surface-el" />
+    <>
+      <LoadingStatus className="flex justify-center" />
+      <div className="space-y-3" aria-hidden="true">
+        {[0, 1, 2, 3].map(i => (
+          <div
+            key={`payment-skeleton-${i}`}
+            className="flex items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface p-3.5"
+          >
+            <Skeleton className="size-10 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-3.5 w-1/2 rounded-full" />
+              <Skeleton className="h-3 w-1/3 rounded-full" />
+            </div>
+            <Skeleton className="h-8 w-16 shrink-0 rounded-xl" />
           </div>
-          <div className="h-8 w-16 shrink-0 animate-pulse rounded-xl bg-arena-surface-el" />
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }
 

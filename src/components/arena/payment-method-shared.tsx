@@ -4,10 +4,10 @@ import {
   AlertCircle,
   Banknote,
   Check,
+  Clock,
   Copy,
   CreditCard,
   Landmark,
-  Loader2,
   Smartphone,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -89,9 +89,7 @@ export function StatusPill({ status }: { status: PaymentMethodStatus }) {
       )}
     >
       {status === PAYMENT_STATUS.PAID && <Check size={9} strokeWidth={2} />}
-      {status === PAYMENT_STATUS.PENDING && (
-        <Loader2 size={9} className="animate-spin" />
-      )}
+      {status === PAYMENT_STATUS.PENDING && <Clock size={9} strokeWidth={2} />}
       {status === PAYMENT_STATUS.REJECTED && <AlertCircle size={9} />}
       {s.label}
     </span>

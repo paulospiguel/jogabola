@@ -41,9 +41,7 @@ public/temp/bolacacem.jpg
 public/cursor.png
 src/assets/animations/jogabola-loop.gif
 src/assets/animations/jogabola_animation.gif
-src/assets/animations/ball-loading.gif
 src/assets/animations/jogabola_splash_screen.gif
-src/assets/animations/jb-loading.gif
 src/assets/icons/friendship.png
 src/assets/icons/jogabola-tube.svg
 src/assets/icons/team.svg
@@ -101,8 +99,8 @@ Esta é a família diretamente relevante para a Task 8 (o próprio plano nomeia 
 
 | Ficheiro(s) | Consumidor | Classificação | Decisão |
 |---|---|---|---|
-| `src/assets/animations/jb-loading.gif` | `src/components/loading.tsx` | `branding` | Já integrado e em uso (inclusive nas superfícies Arena via `Loading` partilhado). Nenhuma ação nesta task. |
-| `src/assets/animations/jogabola-loop.gif`, `jogabola_animation.gif`, `ball-loading.gif`, `jogabola_splash_screen.gif` | nenhum consumidor encontrado | `fora de âmbito` | Assets órfãos de animação, não referidos em nenhuma task do plano. |
+| (GIF de carregamento removido em 2026-12-19) | `src/components/ui/loader.tsx` | `branding` | Substituído pelo `Loader` SVG partilhado (círculo de meio-campo). |
+| `src/assets/animations/jogabola-loop.gif`, `jogabola_animation.gif`, `jogabola_splash_screen.gif` | nenhum consumidor encontrado | `fora de âmbito` | Assets órfãos de animação, não referidos em nenhuma task do plano. |
 | `src/assets/logos/jogabola-logo.svg`, `jogabola-white.svg`, `logo_animado.gif` | `src/components/logo.tsx` | `branding` | Logótipo global já integrado, fora do escopo deste plano (não é branding "Arena event"). |
 | `src/assets/logos/jogabola-logo.png`, `jogabola-white.png` | nenhum consumidor direto encontrado | `fora de âmbito` | Variantes PNG do logótipo, sem consumidor localizado; fora do escopo. |
 | `src/assets/images/trophy.svg` | `src/components/tournament/tournament-result-view.tsx`, `tournament-ended-view.tsx` | `fora de âmbito` | Módulo de Torneios, não é uma das superfícies tocadas pelo plano Arena UI/UX. |

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Camera, CheckCircle2, Loader2, Save, Trash2 } from "lucide-react";
+import { Camera, CheckCircle2, Save, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { type ChangeEvent, useRef, useState, useTransition } from "react";
@@ -13,6 +13,8 @@ import { VerifiedBadge } from "@/components/arena/verified-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Loader } from "@/components/ui/loader";
+import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import {
   Select,
   SelectContent,
@@ -161,7 +163,8 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
             />
             {isUploading && (
               <div className="absolute inset-0 flex items-center justify-center rounded-full bg-arena-bg/75 backdrop-blur-xs">
-                <Loader2 className="h-5 w-5 animate-spin text-arena-primary" />
+                <Loader className="size-5 text-arena-primary" />
+                <LoadingAnnouncement />
               </div>
             )}
           </div>
@@ -177,13 +180,14 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
 
           <div className="flex flex-wrap items-center justify-center gap-2">
             <button
+              aria-busy={isUploading}
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading || isPending}
               className="press inline-flex h-9 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface-el px-3 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/45 hover:text-arena-primary disabled:opacity-50"
             >
               {isUploading ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader className="size-3.5" />
               ) : (
                 <Camera className="h-3.5 w-3.5" />
               )}
@@ -482,15 +486,12 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
         )}
 
         <Button
+          loading={isPending}
           onClick={handleSave}
           disabled={isPending || isUploading || form.name.trim().length < 2}
           className="press h-11 w-full gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-arena-on-primary transition-all hover:bg-arena-primary/90"
         >
-          {isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="h-4 w-4" />
-          )}
+          {!isPending && <Save className="h-4 w-4" />}
           {isPending ? t("actions.saving") : t("actions.save")}
         </Button>
       </div>

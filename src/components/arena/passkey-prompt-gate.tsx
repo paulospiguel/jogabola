@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Fingerprint,
-  Loader2,
   Lock,
   Zap,
 } from "lucide-react";
@@ -19,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Loader } from "@/components/ui/loader";
 import { registerPasskey } from "@/lib/auth-client";
 
 interface PasskeyPromptGateProps {
@@ -191,13 +191,14 @@ export function PasskeyPromptGate({
 
         <DialogFooter className="flex flex-col gap-0 sm:flex-col sm:space-x-0 w-full">
           <Button
+            aria-busy={status === "adding"}
             className="w-full h-12 bg-arena-primary hover:bg-arena-primary/95 text-arena-on-primary font-bold rounded-2xl flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_rgba(124,255,79,0.25)] arena-light:shadow-none hover:shadow-[0_0_32px_rgba(124,255,79,0.4)] arena-light:hover:shadow-none btn-press press"
             disabled={status === "adding" || status === "success"}
             onClick={handleRegister}
           >
             {status === "adding" ? (
               <>
-                <Loader2 className="size-5 animate-spin text-arena-bg" />
+                <Loader className="size-5 text-arena-bg" />
                 <span>{translations.yes}...</span>
               </>
             ) : (
