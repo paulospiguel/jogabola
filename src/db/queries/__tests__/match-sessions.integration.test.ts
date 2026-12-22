@@ -4,7 +4,7 @@ import { sql as drizzleSql, eq } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
 import { hasEventCapacity } from "@/lib/plan-usage";
 import {
@@ -12,6 +12,9 @@ import {
   type MatchSessionDb,
   updateMatchSessionWithPayout,
 } from "../match-sessions";
+
+// All capacity checks must use the transaction, never the application pool.
+vi.mock("@/db/client", () => ({ db: null }));
 
 /**
  * Integration tests for atomic MatchSession + Racha payout persistence
