@@ -19,4 +19,8 @@ export function eventChannelName(eventId: number): string {
   return `event-chat:${eventId}`;
 }
 
-export const EVENT_CHAT_MESSAGE_EVENT = "message";
+export function isChatRealtimeConfigured() {
+  return Boolean(process.env.ABLY_API_KEY?.trim());
+}
+
+export const EVENT_CHAT_MESSAGE_EVENT = "changed";

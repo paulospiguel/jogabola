@@ -66,6 +66,12 @@ export function BottomSheet({
     (initial?.isConnected ? initial : dialog).focus({ preventScroll: true });
 
     function handleKeyDown(event: KeyboardEvent) {
+      // A portalled Radix alert owns keyboard interaction until dismissed.
+      if (
+        event.defaultPrevented ||
+        document.querySelector('[role="alertdialog"][data-state="open"]')
+      )
+        return;
       const openDialogs = document.querySelectorAll<HTMLElement>(
         '[role="dialog"][aria-modal="true"]',
       );
@@ -130,7 +136,12 @@ export function BottomSheet({
       role="dialog"
       className="fixed inset-0 z-[9999] flex flex-col justify-end bg-[#04070A]/75 arena-light:bg-arena-text/30 backdrop-blur-sm animate-[fadeIn_.15s_ease] sm:justify-center sm:items-center sm:p-6"
       onKeyDown={event => {
-        if (event.key !== "Escape") return;
+        if (
+          event.key !== "Escape" ||
+          event.defaultPrevented ||
+          document.querySelector('[role="alertdialog"][data-state="open"]')
+        )
+          return;
         if (document.querySelector("[data-radix-popper-content-wrapper]")) {
           return;
         }

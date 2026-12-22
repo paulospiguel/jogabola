@@ -18,6 +18,8 @@ export interface SquadPlayer {
   games: number | null;
   selfRating: number | null;
   highlight?: boolean;
+  isRegistered?: boolean;
+  canInvite?: boolean;
   isVerified?: boolean;
   nationality?: string | null;
   shirtNumber?: number | null;
@@ -34,9 +36,18 @@ export interface SquadPlayer {
 
 export function useSquad() {
   const { activeTeamId } = useTeams();
+  return useTeamSquad(activeTeamId);
+}
 
+export function useTeamSquad(
+  activeTeamId: number | null,
+  refreshOnOpen = false,
+) {
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["squad", activeTeamId],
+    networkMode: "always",
+    retry: false,
+    refetchOnMount: refreshOnOpen ? "always" : true,
     enabled: !!activeTeamId,
     queryFn: async (): Promise<SquadPlayer[]> => {
       if (!activeTeamId) return [];

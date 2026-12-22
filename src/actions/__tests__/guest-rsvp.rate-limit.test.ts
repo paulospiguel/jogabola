@@ -24,7 +24,13 @@ vi.mock("@/db/client", () => ({
     insert: mocks.insert,
     transaction: vi.fn(async (fn: (tx: unknown) => unknown) =>
       fn({
+        select: () => ({
+          from: () => ({
+            innerJoin: () => ({ where: () => ({ for: async () => [] }) }),
+          }),
+        }),
         delete: vi.fn(() => ({ where: mocks.deleteWhere })),
+        update: () => ({ set: () => ({ where: async () => undefined }) }),
         insert: mocks.insert,
       }),
     ),

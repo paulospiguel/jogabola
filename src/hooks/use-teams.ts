@@ -35,31 +35,40 @@ export const useTeamStore = create<TeamStore>(set => ({
 }));
 
 export function useTeams() {
-  const { data: sessionData } = useSession();
+  const { data: sessionData, isPending: sessionPending } = useSession();
   const queryClient = useQueryClient();
   const { activeTeamId, setActiveTeamIdLocal } = useTeamStore();
 
   const {
     data: myTeams,
+    error: teamsError,
     isLoading,
     refetch,
   } = useQuery({
     queryKey: ["dashboard", "teams"],
+    networkMode: "always",
+    retry: 1,
     queryFn: async () => {
       const { getMyTeams } = await import("@/actions/teams.actions");
       const response = await getMyTeams({});
-      return response.success ? response.data : [];
+      if (!response.success) throw new Error("Could not load teams");
+      return response.data;
     },
   });
 
-  const { data: planData, isLoading: isPlanLoading } = useQuery({
+  const {
+    data: planData,
+    isLoading: isPlanLoading,
+    isError: planError,
+    refetch: refetchPlan,
+    isFetching: checkingPlan,
+  } = useQuery({
     queryKey: ["dashboard", "planTier"],
     queryFn: async () => {
       const { getUserPlanTier } = await import("@/actions/teams.actions");
       const response = await getUserPlanTier({});
-      return response.success
-        ? response.data
-        : { planTier: "free" as const, teamCount: 0, canCreateTeam: false };
+      if (!response.success) throw new Error("Could not load plan");
+      return response.data;
     },
   });
 
@@ -68,21 +77,24 @@ export function useTeams() {
       sessionData?.session as { teamId?: number | null } | undefined
     )?.teamId;
 
-    if (defaultTeamId && activeTeamId === null) {
-      setActiveTeamIdLocal(defaultTeamId);
-    } else if (
-      !defaultTeamId &&
-      activeTeamId === null &&
-      myTeams &&
-      myTeams.length > 0
-    ) {
-      setActiveTeamIdLocal(myTeams[0].id);
-    }
-  }, [sessionData, activeTeamId, setActiveTeamIdLocal, myTeams]);
+    if (
+      sessionPending ||
+      !myTeams ||
+      myTeams.some(team => team.id === activeTeamId)
+    )
+      return;
+    const fallback =
+      myTeams.find(team => team.id === defaultTeamId) ?? myTeams[0];
+    setActiveTeamIdLocal(fallback?.id ?? null);
+  }, [
+    sessionData,
+    sessionPending,
+    activeTeamId,
+    setActiveTeamIdLocal,
+    myTeams,
+  ]);
 
-  const setActiveTeamId = (id: number) => {
-    if (id === activeTeamId) return;
-
+  const applyTeam = (id: number) => {
     setActiveTeamIdLocal(id);
     queryClient.removeQueries({ queryKey: ["dashboard", "events"] });
     queryClient.removeQueries({ queryKey: ["dashboard", "squad"] });
@@ -92,7 +104,10 @@ export function useTeams() {
     queryClient.removeQueries({ queryKey: ["team-payment-settings"] });
     queryClient.removeQueries({ queryKey: ["events"] });
     queryClient.removeQueries({ queryKey: ["event"] });
-
+  };
+  const setActiveTeamId = (id: number) => {
+    if (id === activeTeamId) return;
+    applyTeam(id);
     void import("@/actions/teams.actions").then(({ switchActiveTeam }) =>
       switchActiveTeam({ teamId: id }),
     );
@@ -106,6 +121,13 @@ export function useTeams() {
   return {
     activeTeamId,
     setActiveTeamId,
+    // Wait for the session switch before navigating to a server-rendered team route.
+    async selectTeamForNavigation(id: number) {
+      const { switchActiveTeam } = await import("@/actions/teams.actions");
+      const result = await switchActiveTeam({ teamId: id });
+      if (result.success) applyTeam(id);
+      return result.success;
+    },
     myTeams: myTeams ?? [],
     activeTeam,
     /** Presentation-only per-permission gate for the active team. */
@@ -113,8 +135,12 @@ export function useTeams() {
       canDo(activeTeam, permission),
     isLoading,
     refetch,
+    teamsError,
     planTier: planData?.planTier ?? "free",
     canCreateTeam: planData?.canCreateTeam ?? false,
     isPlanLoading,
+    planError,
+    refetchPlan,
+    checkingPlan,
   };
 }

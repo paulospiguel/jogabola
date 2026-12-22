@@ -9,27 +9,21 @@ import {
   Share as ShareIcon,
   Trophy,
 } from "lucide-react";
-import type { useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AttendanceChange } from "@/components/arena/attendance-ticket";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Loader } from "@/components/ui/loader";
 import { Progress } from "@/components/ui/progress";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { EVENT_STATUS } from "@/constants/event-status";
+import { PAYMENT_STATUS } from "@/constants/payments";
 import type { EventOrganizerInfo } from "@/db/queries/events";
 import { personalResponseLabel } from "@/lib/arena-personal-response";
-import { isSettledPaymentStatus } from "@/lib/payment-status";
+import {
+  isReviewPaymentStatus,
+  isSettledPaymentStatus,
+} from "@/lib/payment-status";
 import { cn, formatDate, formatTime } from "@/lib/utils";
 import { useArenaTheme } from "@/providers/arena-theme";
 import { AthleteEventOrganizer } from "./athlete-event-organizer";
@@ -219,6 +213,7 @@ export function AthleteEventHeader({
 }
 
 interface AthleteEventHeroProps {
+  endedNotice?: React.ReactNode;
   teamName?: string;
   organizer?: EventOrganizerInfo | null;
   event: {
@@ -245,6 +240,7 @@ interface AthleteEventHeroProps {
 }
 
 export function AthleteEventHero({
+  endedNotice,
   teamName,
   organizer,
   event,
@@ -258,6 +254,7 @@ export function AthleteEventHero({
   t,
 }: AthleteEventHeroProps) {
   const { enabled } = useArenaTheme();
+  const badge = useTranslations("arenaBadges");
   const [coverError, setCoverError] = useState(false);
 
   const isGame =
@@ -302,7 +299,11 @@ export function AthleteEventHero({
                 <Trophy size={11} strokeWidth={2.2} aria-hidden="true" />
                 {isGame ? t("type.game") : t("type.training")}
               </span>
-              <StatusBadge status={event.status} onMedia t={t} />
+              <StatusBadge
+                status={endedNotice ? "completed" : event.status}
+                onMedia
+                t={t}
+              />
             </div>
             <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-2xl wrap-anywhere">
               {event.title}
@@ -336,7 +337,10 @@ export function AthleteEventHero({
               >
                 {isGame ? t("type.game") : t("type.training")}
               </span>
-              <StatusBadge status={event.status} t={t} />
+              <StatusBadge
+                status={endedNotice ? "completed" : event.status}
+                t={t}
+              />
             </div>
             <h1
               className={cn(
@@ -352,6 +356,7 @@ export function AthleteEventHero({
       )}
 
       <div className="px-4 sm:px-0">
+        {endedNotice}
         {/* Organizer info */}
         <AthleteEventOrganizer
           organizer={organizer ?? null}
@@ -359,13 +364,13 @@ export function AthleteEventHero({
           t={t}
         />
 
-        {enabled && !isCancelled && (
+        {enabled && !endedNotice && !isCancelled && (
           <output className="mb-4 block text-base font-semibold text-arena-text">
             {t(personalResponseLabel(myStatus))}
           </output>
         )}
 
-        {!enabled && (
+        {!enabled && !endedNotice && (
           <div className="mb-4 flex flex-col items-center justify-center rounded-2xl border border-arena-border/60 bg-arena-surface/70 px-3 py-4">
             <div className="mb-3 flex items-center gap-2">
               <div className="size-1.5 animate-pulse rounded-full bg-arena-primary" />
@@ -450,9 +455,13 @@ export function AthleteEventHero({
           </div>
         </div>
 
-        {!isLoading && (
-          <AttendanceBar confirmed={confirmedCount} total={total} t={t} />
-        )}
+        {!isLoading &&
+          !endedNotice &&
+          !isCancelled &&
+          myStatus !== ATTENDANCE_STATUS.RESERVE &&
+          myStatus !== ATTENDANCE_STATUS.CONFIRMED && (
+            <AttendanceBar confirmed={confirmedCount} total={total} t={t} />
+          )}
 
         {isRosterOnly && (
           <div className="mt-3 rounded-2xl border border-arena-primary/25 bg-arena-primary/10 px-3.5 py-2.5 text-xs arena-pilot:text-sm font-semibold text-arena-primary">
@@ -488,61 +497,50 @@ export function AthleteEventHero({
                   aria-hidden="true"
                 />
                 <span className="text-xs arena-pilot:text-sm font-semibold text-arena-text-sec">
-                  {t("paymentStatus") ?? "Pagamento"}
+                  {t("paymentStatus")}
                 </span>
               </div>
               {event.priceCents === 0 ? (
                 <span className="text-xs arena-pilot:text-sm font-bold text-arena-text-muted">
                   {t("price.free")}
                 </span>
+              ) : myPaymentStatus === PAYMENT_STATUS.REFUNDED ||
+                myPaymentStatus === PAYMENT_STATUS.CREDITED ||
+                isReviewPaymentStatus(myPaymentStatus) ? (
+                <span className="text-sm font-bold text-arena-text">
+                  {badge(
+                    myPaymentStatus === PAYMENT_STATUS.REFUNDED
+                      ? "refunded"
+                      : myPaymentStatus === PAYMENT_STATUS.CREDITED
+                        ? "credited"
+                        : "validating",
+                  )}
+                </span>
               ) : isSettledPaymentStatus(myPaymentStatus) ? (
                 <span className="flex items-center gap-1 rounded-md bg-arena-success/15 px-2 py-0.5 text-[11px] arena-pilot:text-sm font-bold text-arena-success">
                   <Check size={12} strokeWidth={2} aria-hidden="true" />
-                  {t("paymentConfirmed") ?? "Confirmado"}
+                  {t("paymentConfirmed")}
                 </span>
               ) : (
                 <span className="flex items-center gap-1 rounded-md bg-arena-warning/15 px-2 py-0.5 text-[11px] arena-pilot:text-sm font-bold text-arena-warning">
-                  {t("paymentPending") ?? "Pendente"}
+                  {t("paymentPending")}
                 </span>
               )}
             </div>
 
             {onCancel && (
               <div className="mt-4">
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <button
-                      type="button"
-                      disabled={isCancelling}
-                      aria-busy={isCancelling}
-                      className="press flex w-full items-center justify-center gap-2 rounded-xl bg-transparent py-2 text-xs arena-pilot:text-sm font-semibold text-arena-text-muted transition-colors hover:bg-arena-surface-el hover:text-arena-danger"
-                    >
-                      {isCancelling && <Loader />}
-                      {t("cancelPresence")}
-                    </button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
-                    <AlertDialogHeader>
-                      <AlertDialogTitle className="text-arena-text">
-                        {t("cancelConfirm.title")}
-                      </AlertDialogTitle>
-                      <AlertDialogDescription className="text-arena-text-sec">
-                        {t("cancelConfirm.description")}
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="flex-row gap-3">
-                      <AlertDialogCancel className="mt-0 flex-1 border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el">
-                        {t("cancelConfirm.keep")}
-                      </AlertDialogCancel>
-                      <AlertDialogAction
-                        className="flex-1 bg-arena-danger text-white hover:bg-arena-danger/90"
-                        onClick={onCancel}
-                      >
-                        {t("cancelConfirm.action")}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <AttendanceChange event={event} onDecline={onCancel}>
+                  <button
+                    type="button"
+                    disabled={isCancelling}
+                    aria-busy={isCancelling}
+                    className="press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-transparent py-2 text-sm font-semibold text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-danger"
+                  >
+                    {isCancelling && <Loader />}
+                    {t("cancelPresence")}
+                  </button>
+                </AttendanceChange>
               </div>
             )}
           </div>

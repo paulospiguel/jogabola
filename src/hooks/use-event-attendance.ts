@@ -6,6 +6,7 @@ import {
   getEventAttendanceWithUsers,
   getPublicEventAvailability,
 } from "@/actions/attendance.actions";
+import { filterUnanswered } from "@/lib/arena-personal-response";
 
 export interface Participant {
   id: string | number;
@@ -23,11 +24,51 @@ export interface Participant {
   paymentMethod?: string | null;
 }
 
-export function useEventAttendance(eventId: number) {
-  const { data, isLoading, isFetching, error, refetch } = useQuery({
-    queryKey: ["event", eventId, "attendance"],
-    queryFn: async () => {
-      if (!eventId) {
+export function useEventAttendance(eventId: number, viewerId: string) {
+  const { data, isLoading, isFetching, isFetchedAfterMount, error, refetch } =
+    useQuery({
+      queryKey: ["event", eventId, "attendance", viewerId],
+      queryFn: async () => {
+        if (!eventId) {
+          return {
+            confirmed: [],
+            reserves: [],
+            pending: [],
+            confirmedCount: 0,
+            reserveCount: 0,
+            pendingCount: 0,
+            management: null,
+            isRosterHidden: false,
+          };
+        }
+        const response = await getEventAttendanceWithUsers(eventId);
+        if (response.success) {
+          return {
+            ...response.data,
+            confirmedCount: response.data.confirmed.length,
+            reserveCount: response.data.reserves.length,
+            pendingCount: filterUnanswered(response.data.pending).length,
+            isRosterHidden: false,
+          };
+        }
+        if (
+          response.error === "UNAUTHORIZED" ||
+          response.error === "FORBIDDEN"
+        ) {
+          const availability = await getPublicEventAvailability(eventId);
+          if (availability.success) {
+            return {
+              confirmed: [],
+              reserves: [],
+              pending: [],
+              confirmedCount: availability.data.confirmedCount,
+              reserveCount: availability.data.reserveCount,
+              pendingCount: availability.data.pendingCount,
+              management: null,
+              isRosterHidden: true,
+            };
+          }
+        }
         return {
           confirmed: [],
           reserves: [],
@@ -35,46 +76,16 @@ export function useEventAttendance(eventId: number) {
           confirmedCount: 0,
           reserveCount: 0,
           pendingCount: 0,
-          isRosterHidden: false,
+          management: null,
+          isRosterHidden: true,
         };
-      }
-      const response = await getEventAttendanceWithUsers(eventId);
-      if (response.success) {
-        return {
-          ...response.data,
-          confirmedCount: response.data.confirmed.length,
-          reserveCount: response.data.reserves.length,
-          pendingCount: response.data.pending.length,
-          isRosterHidden: false,
-        };
-      }
-      if (response.error === "UNAUTHORIZED" || response.error === "FORBIDDEN") {
-        const availability = await getPublicEventAvailability(eventId);
-        if (availability.success) {
-          return {
-            confirmed: [],
-            reserves: [],
-            pending: [],
-            confirmedCount: availability.data.confirmedCount,
-            reserveCount: availability.data.reserveCount,
-            pendingCount: availability.data.pendingCount,
-            isRosterHidden: true,
-          };
-        }
-      }
-      return {
-        confirmed: [],
-        reserves: [],
-        pending: [],
-        confirmedCount: 0,
-        reserveCount: 0,
-        pendingCount: 0,
-        isRosterHidden: true,
-      };
-    },
-    enabled: eventId > 0,
-    staleTime: 1000 * 60 * 5,
-  });
+      },
+      enabled: eventId > 0,
+      staleTime: 0,
+      retry: false,
+      networkMode: "always",
+      refetchOnMount: "always",
+    });
 
   return {
     confirmed: data?.confirmed ?? [],
@@ -82,9 +93,10 @@ export function useEventAttendance(eventId: number) {
     pending: data?.pending ?? [],
     confirmedCount: data?.confirmedCount ?? data?.confirmed.length ?? 0,
     reserveCount: data?.reserveCount ?? data?.reserves.length ?? 0,
-    pendingCount: data?.pendingCount ?? data?.pending.length ?? 0,
+    pendingCount: data?.pendingCount ?? 0,
+    management: isFetchedAfterMount && !error ? data?.management : null,
     isRosterHidden: data?.isRosterHidden ?? false,
-    isLoading,
+    isLoading: isLoading || (isFetching && !isFetchedAfterMount),
     isFetching,
     error,
     refetch,

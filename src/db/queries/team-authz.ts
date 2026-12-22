@@ -9,6 +9,23 @@ import {
   type StaffTitle,
 } from "@/lib/staff-permissions";
 
+export type TeamWriteTransaction = Parameters<
+  Parameters<PostgresJsDatabase<typeof schema>["transaction"]>[0]
+>[0];
+
+/** Hold before checking the actor, roster or payout state for a write. Staff
+ * changes take a shared lock on this row and transfers update it. */
+export async function lockTeamForWrite(
+  tx: TeamWriteTransaction,
+  teamId: number,
+) {
+  await tx
+    .select({ id: teams.id })
+    .from(teams)
+    .where(eq(teams.id, teamId))
+    .for("no key update");
+}
+
 export type TeamAuthzDb = Pick<PostgresJsDatabase<typeof schema>, "select">;
 
 /**

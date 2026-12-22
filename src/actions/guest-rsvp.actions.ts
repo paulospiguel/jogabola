@@ -4,13 +4,9 @@ import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
-import {
-  attendance,
-  guestEventOtp,
-  matchReservations,
-  matchSessions,
-  user,
-} from "@/db/schema";
+import { claimEventInvitation } from "@/db/queries/event-invitations";
+import { reserveEventPlace } from "@/db/queries/event-reservations";
+import { attendance, guestEventOtp, matchSessions, user } from "@/db/schema";
 import { trackServerEvent } from "@/lib/analytics-server";
 import {
   getEmailDeliveryErrorCode,
@@ -24,6 +20,7 @@ import {
 } from "@/lib/event-roster-access";
 import { hasEventEnded } from "@/lib/event-time";
 import { hasPendingFines } from "@/lib/fines";
+import { classifyErrorSafely } from "@/lib/safe-error";
 
 function generateOTP() {
   return randomInt(100000, 1000000).toString();
@@ -95,13 +92,14 @@ export async function requestGuestOTP(
     const event = await getEventDetails(eventId);
     if (!event || isCancelledEventStatus(event.status)) {
       return {
-        success: false,
+        success: false as const,
+        errorCode: "EVENT_CANCELLED",
         error: "Este evento está cancelado e já não aceita confirmações.",
       };
     }
 
     if (hasEventEnded(event)) {
-      return { success: false, error: "EVENT_ENDED" };
+      return { success: false as const, error: "EVENT_ENDED" };
     }
 
     const normalizedEmail = normalizeRosterEmail(email);
@@ -112,7 +110,8 @@ export async function requestGuestOTP(
 
     if (event.rosterOnly && !isRoster) {
       return {
-        success: false,
+        success: false as const,
+        errorCode: "EVENT_ROSTER_ONLY",
         error: "Este evento é reservado ao plantel.",
       };
     }
@@ -125,7 +124,7 @@ export async function requestGuestOTP(
 
       if (new Date() < priorityDeadline) {
         return {
-          success: false,
+          success: false as const,
           errorCode: "ROSTER_PRIORITY_ACTIVE",
           error: `Apenas membros do plantel podem confirmar presença até ${event.rosterPriorityHours}h antes do jogo.`,
         };
@@ -140,7 +139,7 @@ export async function requestGuestOTP(
       const isBlocked = await hasPendingFines(existingUser.id);
       if (isBlocked) {
         return {
-          success: false,
+          success: false as const,
           error: "EVENT_HAS_FINES",
         };
       }
@@ -154,13 +153,13 @@ export async function requestGuestOTP(
     });
     const now = new Date();
     if (existingOtp?.lockedUntil && existingOtp.lockedUntil > now) {
-      return { success: false, error: "OTP_LOCKED" };
+      return { success: false as const, error: "OTP_LOCKED" };
     }
     if (
       existingOtp?.createdAt &&
       existingOtp.createdAt > new Date(now.getTime() - 60_000)
     ) {
-      return { success: false, error: "OTP_COOLDOWN" };
+      return { success: false as const, error: "OTP_COOLDOWN" };
     }
 
     const existingAttempts = existingOtp?.attempts ?? 0;
@@ -169,7 +168,7 @@ export async function requestGuestOTP(
     );
 
     if (isExistingUnexpired && existingAttempts >= 5) {
-      return { success: false, error: "OTP_LOCKED" };
+      return { success: false as const, error: "OTP_LOCKED" };
     }
 
     const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
@@ -252,7 +251,7 @@ export async function requestGuestOTP(
 
     if (!emailResult.success) {
       return {
-        success: false,
+        success: false as const,
         errorCode: getEmailDeliveryErrorCode(emailResult.error),
         error:
           "Não foi possível enviar o PIN por email. Confirma o email ou tenta novamente.",
@@ -261,8 +260,14 @@ export async function requestGuestOTP(
 
     return { success: true };
   } catch (error) {
-    console.error("[guest-rsvp] requestGuestOTP failed:", error);
-    return { success: false, error: "Erro ao enviar PIN. Tenta de novo." };
+    console.error(
+      "[guest-rsvp] requestGuestOTP failed:",
+      classifyErrorSafely(error),
+    );
+    return {
+      success: false as const,
+      error: "Erro ao enviar PIN. Tenta de novo.",
+    };
   }
 }
 
@@ -276,13 +281,14 @@ export async function verifyGuestOTP(
     const event = await getEventDetails(eventId);
     if (!event || isCancelledEventStatus(event.status)) {
       return {
-        success: false,
+        success: false as const,
+        errorCode: "EVENT_CANCELLED",
         error: "Este evento está cancelado e já não aceita confirmações.",
       };
     }
 
     if (hasEventEnded(event)) {
-      return { success: false, error: "EVENT_ENDED" };
+      return { success: false as const, error: "EVENT_ENDED" };
     }
 
     const normalizedEmail = normalizeRosterEmail(email);
@@ -293,7 +299,8 @@ export async function verifyGuestOTP(
 
     if (event.rosterOnly && !isRoster) {
       return {
-        success: false,
+        success: false as const,
+        errorCode: "EVENT_ROSTER_ONLY",
         error: "Este evento é reservado ao plantel.",
       };
     }
@@ -306,7 +313,7 @@ export async function verifyGuestOTP(
 
       if (new Date() < priorityDeadline) {
         return {
-          success: false,
+          success: false as const,
           error: "EVENT_ROSTER_PRIORITY",
         };
       }
@@ -320,7 +327,7 @@ export async function verifyGuestOTP(
     });
 
     if (!record) {
-      return { success: false, error: "Código inválido ou expirado" };
+      return { success: false as const, error: "Código inválido ou expirado" };
     }
 
     const now = new Date();
@@ -328,13 +335,13 @@ export async function verifyGuestOTP(
       (record.lockedUntil && record.lockedUntil > now) ||
       record.attempts >= 5
     ) {
-      return { success: false, error: "OTP_LOCKED" };
+      return { success: false as const, error: "OTP_LOCKED" };
     }
     if (record.expiresAt <= now) {
       if (record.attempts === 0) {
         await db.delete(guestEventOtp).where(eq(guestEventOtp.id, record.id));
       }
-      return { success: false, error: "Código inválido ou expirado" };
+      return { success: false as const, error: "Código inválido ou expirado" };
     }
 
     const provided = Buffer.from(otp);
@@ -351,7 +358,7 @@ export async function verifyGuestOTP(
           lockedUntil: sql`CASE WHEN ${guestEventOtp.attempts} + 1 >= 5 THEN CAST(${lockUntilIso} AS timestamp) ELSE ${guestEventOtp.lockedUntil} END`,
         })
         .where(eq(guestEventOtp.id, record.id));
-      return { success: false, error: "Código inválido ou expirado" };
+      return { success: false as const, error: "Código inválido ou expirado" };
     }
 
     // Ensure we have a user (Ghost or real)
@@ -366,6 +373,7 @@ export async function verifyGuestOTP(
         event.capacity,
       );
 
+      await claimEventInvitation(tx, eventId, targetUser.id, normalizedEmail);
       await tx
         .insert(attendance)
         .values({
@@ -386,29 +394,12 @@ export async function verifyGuestOTP(
         })
         .returning({ id: attendance.id });
 
-      // 2. Upsert match_reservation (required for payments)
-      const [reservation] = await tx
-        .insert(matchReservations)
-        .values({
-          matchSessionId: eventId,
-          playerId: targetUser.id,
-          guestAccessToken,
-          status: "reserved_unpaid",
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: [
-            matchReservations.matchSessionId,
-            matchReservations.playerId,
-          ],
-          set: {
-            guestAccessToken,
-            status: "reserved_unpaid",
-            updatedAt: new Date(),
-          },
-        })
-        .returning();
-
+      const reservation = await reserveEventPlace(
+        tx,
+        eventId,
+        targetUser.id,
+        guestAccessToken,
+      );
       await tx.delete(guestEventOtp).where(eq(guestEventOtp.id, record.id));
 
       return { assignedStatus, reservation };
@@ -421,8 +412,8 @@ export async function verifyGuestOTP(
     revalidatePath(`/event/${eventId}`);
     revalidatePath(`/arena/events/${eventId}`);
 
-    // Fire confirmation email (non-blocking)
-    if (event) {
+    // Joining the waiting list is not a confirmed place.
+    if (assignedStatus === "confirmed") {
       const confirmedCount = await db.query.attendance.findMany({
         where: and(
           eq(attendance.matchSessionId, eventId),
@@ -443,14 +434,16 @@ export async function verifyGuestOTP(
         },
         true,
       ).catch(err =>
-        console.error("[guest-rsvp] confirmation email failed:", err),
+        console.error(
+          "[guest-rsvp] confirmation email failed:",
+          classifyErrorSafely(err),
+        ),
       );
     }
 
     return {
-      success: true,
-      reservationId: reservation.id,
-      guestAccessToken,
+      success: true as const,
+      ...reservation,
       status: assignedStatus,
       guestData: {
         id: targetUser.id,
@@ -459,7 +452,13 @@ export async function verifyGuestOTP(
       },
     };
   } catch (error) {
-    console.error("[guest-rsvp] verifyGuestOTP failed:", error);
-    return { success: false, error: "Erro ao verificar PIN. Tenta de novo." };
+    console.error(
+      "[guest-rsvp] verifyGuestOTP failed:",
+      classifyErrorSafely(error),
+    );
+    return {
+      success: false as const,
+      error: "Erro ao verificar PIN. Tenta de novo.",
+    };
   }
 }

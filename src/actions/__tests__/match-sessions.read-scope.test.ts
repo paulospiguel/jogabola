@@ -180,6 +180,19 @@ describe("match-sessions read scope (QA-001 / QA-048)", () => {
     });
   });
 
+  it("keeps the agenda scoped and maps actual confirmations", async () => {
+    mocks.queryEvents.mockResolvedValue([{ ...baseEvent, confirmedCount: 8 }]);
+    const res = await getEvents({ teamId: 5, agenda: true, limit: 50 });
+    expect(mocks.queryEvents).toHaveBeenCalledWith(
+      expect.objectContaining({ teamId: 5, agenda: true }),
+    );
+    expect(res.success && res.data[0]?.currentParticipants).toBe("8");
+  });
+  it("refuses another team's agenda before counting attendance", async () => {
+    mocks.canViewTeam.mockResolvedValue(false);
+    expect((await getEvents({ teamId: 99, agenda: true })).success).toBe(false);
+    expect(mocks.queryEvents).not.toHaveBeenCalled();
+  });
   it("blocks checkEventDeletable without events.manage", async () => {
     mocks.matchSessionFindFirst.mockResolvedValue({ id: 11, teamId: 5 });
     mocks.can.mockResolvedValue(false);

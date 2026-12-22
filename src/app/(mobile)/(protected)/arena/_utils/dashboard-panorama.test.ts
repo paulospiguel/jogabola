@@ -116,7 +116,8 @@ describe("dashboard-panorama", () => {
       },
     ];
 
-    expect(computePaymentsPulse(payments)).toEqual({
+    // A second receipt may return another row for the same payment.
+    expect(computePaymentsPulse([...payments, ...payments])).toEqual({
       receivedAmount: 185,
       pendingAmount: 45,
       awaitingValidationCount: 1,

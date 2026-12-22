@@ -71,6 +71,8 @@ export interface SquadMember {
 
 /** Roster row as listed in the Plantel, with the member's team ownership and staff title. */
 export interface SquadListMember extends SquadMember {
+  isRegistered: boolean;
+  canInvite: boolean;
   shirtNumber?: number | null;
   /** Whether this registered athlete is also the team owner. */
   isTeamOwner: boolean;
@@ -419,6 +421,7 @@ export const getTeamSquad = withAuthAction(
       return { success: false, error: { code: "TEAM_NOT_FOUND" } };
     }
 
+    const showContacts = await can(user.id, teamId, "roster.manage");
     const registeredMembers = await db
       .select({
         id: userTable.id,
@@ -522,6 +525,9 @@ export const getTeamSquad = withAuthAction(
       const isTeamStaff = staffTitle !== null;
       return {
         ...member,
+        isRegistered: registeredIds.has(member.id),
+        canInvite: registeredIds.has(member.id) || !!member.email,
+        email: showContacts ? member.email : null,
         nationality: details?.nationality ?? member.nationality ?? null,
         shirtNumber: details?.shirtNumber ?? null,
         position: member.position ?? selfAssessment?.primaryPosition ?? null,

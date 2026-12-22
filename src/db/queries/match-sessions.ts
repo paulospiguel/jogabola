@@ -1,19 +1,26 @@
+import { createHash } from "node:crypto";
 import { format } from "date-fns";
-import { eq } from "drizzle-orm";
+import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import type { z } from "zod";
+import { z } from "zod";
 import {
   canWithDb,
   getAccessibleTeamIdsWithDb,
   isTeamArchivedWithDb,
   isTeamOwnerWithDb,
+  lockTeamForWrite,
+  type TeamWriteTransaction,
 } from "@/db/queries/team-authz";
 import type * as schema from "@/db/schema";
 import {
   attendance,
+  matchCreationRequests,
   matchSessions,
+  players,
+  teamMembers,
   teamPaymentSettings,
   teams,
+  user,
 } from "@/db/schema";
 import {
   generateRecurringOccurrences,
@@ -25,6 +32,7 @@ import {
   type MaskedPayoutSettings,
   maskPayoutSettings,
 } from "@/lib/payout-reconfigure";
+import { canCreateTeam } from "@/lib/plan-limits";
 import type { StaffPermission } from "@/lib/staff-permissions";
 import { slugify } from "@/lib/utils";
 import type { upsertTeamPaymentSettingsSchema } from "@/schemas/payments.schema";
@@ -40,6 +48,8 @@ export type UpsertTeamPaymentSettingsInput = z.infer<
 >;
 
 export type CreateMatchSessionInput = {
+  requestId?: string;
+  timeZone?: string;
   title: string;
   description?: string;
   coverImageUrl?: string | null;
@@ -62,12 +72,7 @@ export type CreateMatchSessionInput = {
   transferRequiresProof?: boolean;
   mbwayEnabled?: boolean;
   mbwayPhone?: string;
-  invitedPlayers?: {
-    id: string;
-    name: string;
-    email?: string | null;
-    isVerified?: boolean | null;
-  }[];
+  invitedPlayers?: { id: string }[];
 };
 
 export type UpdateMatchSessionInput = {
@@ -113,7 +118,7 @@ export type TeamAuthzAdapter = {
  * payout-reconfiguration rules.
  */
 export async function upsertTeamPaymentSettingsForUser(
-  db: MatchSessionDb,
+  db: TeamWriteTransaction,
   userId: string,
   data: UpsertTeamPaymentSettingsInput,
   authz?: TeamAuthzAdapter,
@@ -183,11 +188,12 @@ export async function upsertTeamPaymentSettingsForUser(
  * preserving other payment methods and enforcing `payments.manage` + ADR 0006.
  */
 async function applyEventFormMbwaySettings(
-  tx: MatchSessionDb,
+  tx: TeamWriteTransaction,
   userId: string,
   teamId: number,
   form: { mbwayEnabled: boolean; mbwayPhone?: string },
 ): Promise<DomainResult<null>> {
+  await lockTeamForWrite(tx, teamId);
   const existing = await tx.query.teamPaymentSettings.findFirst({
     where: eq(teamPaymentSettings.teamId, teamId),
   });
@@ -217,6 +223,73 @@ function buildEventSlug(title: string, startsAt: Date): string {
  * Creates one or more MatchSessions (and optional auto-created team, MB WAY
  * payment settings side-effect, and invited player attendance) atomically.
  */
+async function lockPlanHolder(tx: TeamWriteTransaction, id: string) {
+  const [owner] = await tx
+    .select({ tier: user.planTier })
+    .from(user)
+    .where(eq(user.id, id))
+    .for("no key update");
+  if (!owner) throw new MatchSessionTransactionError("FORBIDDEN");
+  return owner.tier;
+}
+
+// The actor and key identify the attempt. Only the canonical input digest is stored.
+function creationFingerprint(input: CreateMatchSessionInput) {
+  const { requestId: _, invitedPlayers, ...fields } = input;
+  const normalized = Object.entries(fields)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  const ids = [...new Set(invitedPlayers?.map(player => player.id))].sort();
+  return createHash("sha256")
+    .update(JSON.stringify([normalized, ids]))
+    .digest("hex");
+}
+
+async function replayCreation(
+  tx: TeamWriteTransaction,
+  userId: string,
+  teamId: number,
+  input: CreateMatchSessionInput,
+) {
+  if (!input.requestId) return;
+  const [previous] = await tx
+    .select({
+      event: matchSessions,
+      fingerprint: matchCreationRequests.fingerprint,
+    })
+    .from(matchCreationRequests)
+    .innerJoin(
+      matchSessions,
+      eq(matchCreationRequests.eventId, matchSessions.id),
+    )
+    .where(
+      and(
+        eq(matchCreationRequests.userId, userId),
+        eq(matchCreationRequests.requestId, input.requestId),
+      ),
+    );
+  if (!previous) return;
+  if (
+    previous.event.teamId !== teamId ||
+    previous.fingerprint !== creationFingerprint(input)
+  )
+    throw new MatchSessionTransactionError("REQUEST_CHANGED");
+  const group = previous.event.recurrenceGroupId;
+  const events = group
+    ? await tx
+        .select()
+        .from(matchSessions)
+        .where(
+          and(
+            eq(matchSessions.teamId, teamId),
+            eq(matchSessions.recurrenceGroupId, group),
+          ),
+        )
+        .orderBy(matchSessions.startsAt)
+    : [previous.event];
+  return { event: previous.event, events, replayed: true };
+}
+
 export async function createMatchSessionsWithPayout(
   db: MatchSessionDb,
   params: {
@@ -224,29 +297,24 @@ export async function createMatchSessionsWithPayout(
     preferredTeamId?: number | null;
     defaultTeamName: string;
     input: CreateMatchSessionInput;
-    checkCapacity?: (teamId: number, dates: Date[]) => Promise<boolean>;
+    checkCapacity: (
+      teamId: number,
+      dates: Date[],
+      tx: TeamWriteTransaction,
+    ) => Promise<boolean>;
   },
 ): Promise<
-  DomainResult<{ event: MatchSessionRow; events: MatchSessionRow[] }>
+  DomainResult<{
+    event: MatchSessionRow;
+    events: MatchSessionRow[];
+    replayed?: boolean;
+  }>
 > {
   const { userId, preferredTeamId, defaultTeamName, input } = params;
-  const checkCapacity = params.checkCapacity ?? (async () => true);
+  const { checkCapacity } = params;
 
   let resolvedTeamId = input.teamId ?? preferredTeamId ?? null;
-  if (resolvedTeamId) {
-    const canAccessTeam = await canWithDb(
-      db,
-      userId,
-      resolvedTeamId,
-      "events.manage",
-    );
-    if (!canAccessTeam) {
-      return { success: false, error: { code: "FORBIDDEN" } };
-    }
-    if (await isTeamArchivedWithDb(db, resolvedTeamId)) {
-      return { success: false, error: { code: "TEAM_ARCHIVED" } };
-    }
-  } else {
+  if (!resolvedTeamId) {
     // Fallback: first active accessible team where the user manages events. A
     // roster-only or archived team is skipped; with none, a team is
     // auto-created inside the transaction below.
@@ -273,6 +341,7 @@ export async function createMatchSessionsWithPayout(
     if (input.recurrenceEndDate) {
       const occurrences = generateRecurringOccurrences({
         start: input.startDate,
+        timeZone: input.timeZone,
         frequency: input.recurrenceFrequency,
         endDate: input.recurrenceEndDate,
       });
@@ -284,11 +353,18 @@ export async function createMatchSessionsWithPayout(
       }
       occurrenceDates = occurrences.occurrences;
     } else {
-      occurrenceDates = [input.startDate];
+      return {
+        success: false,
+        error: { code: "VALIDATION_RECURRENCE_END_REQUIRED" },
+      };
     }
   } else {
     if (input.endDate) {
-      const rangeCheck = validateEventRange(input.startDate, input.endDate);
+      const rangeCheck = validateEventRange(
+        input.startDate,
+        input.endDate,
+        input.timeZone,
+      );
       if (!rangeCheck.success) {
         return {
           success: false,
@@ -297,13 +373,6 @@ export async function createMatchSessionsWithPayout(
       }
     }
     occurrenceDates = [input.startDate];
-  }
-
-  if (
-    resolvedTeamId &&
-    !(await checkCapacity(resolvedTeamId, occurrenceDates))
-  ) {
-    return { success: false, error: { code: "EVENT_LIMIT_REACHED" } };
   }
 
   const writesPaymentSettings =
@@ -315,6 +384,13 @@ export async function createMatchSessionsWithPayout(
     const result = await db.transaction(async tx => {
       let teamId = resolvedTeamId;
       if (!teamId) {
+        const tier = await lockPlanHolder(tx, userId);
+        const [usage] = await tx
+          .select({ total: count() })
+          .from(teams)
+          .where(and(eq(teams.ownerId, userId), isNull(teams.archivedAt)));
+        if (!canCreateTeam(tier, usage.total))
+          throw new MatchSessionTransactionError("PLAN_LIMIT_REACHED");
         // A user can own an auto-created team, transfer it away and need a new
         // one later: the random suffix keeps the slug unique.
         const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 6);
@@ -324,10 +400,24 @@ export async function createMatchSessionsWithPayout(
           .values({ name: defaultTeamName, slug, ownerId: userId })
           .returning({ id: teams.id });
         teamId = createdTeam.id;
+      } else {
+        await lockTeamForWrite(tx, teamId);
+        if (!(await canWithDb(tx, userId, teamId, "events.manage")))
+          throw new MatchSessionTransactionError("FORBIDDEN");
+        if (await isTeamArchivedWithDb(tx, teamId))
+          throw new MatchSessionTransactionError("TEAM_ARCHIVED");
+        const [team] = await tx
+          .select({ owner: teams.ownerId })
+          .from(teams)
+          .where(eq(teams.id, teamId));
+        if (!team?.owner) throw new MatchSessionTransactionError("FORBIDDEN");
+        await lockPlanHolder(tx, team.owner);
+      }
 
-        if (!(await checkCapacity(teamId, occurrenceDates))) {
-          throw new MatchSessionTransactionError("EVENT_LIMIT_REACHED");
-        }
+      const replay = await replayCreation(tx, userId, teamId, input);
+      if (replay) return replay;
+      if (!(await checkCapacity(teamId, occurrenceDates, tx))) {
+        throw new MatchSessionTransactionError("EVENT_LIMIT_REACHED");
       }
 
       if (writesPaymentSettings && input.mbwayEnabled !== undefined) {
@@ -345,9 +435,58 @@ export async function createMatchSessionsWithPayout(
         }
       }
 
+      // Verification is not membership. Resolve both identities in this team's roster.
+      const requested = z
+        .array(z.object({ id: z.string().min(1) }))
+        .safeParse(input.invitedPlayers ?? []);
+      if (!requested.success)
+        throw new MatchSessionTransactionError("ROSTER_CHANGED");
+      const ids = [...new Set(requested.data.map(p => p.id))];
+      const targets: (
+        | { playerId: string }
+        | { guestName: string; guestEmail: string }
+      )[] = [];
+      if (ids.length) {
+        const registered = await tx
+          .select({ playerId: teamMembers.playerId })
+          .from(teamMembers)
+          .where(
+            and(
+              eq(teamMembers.teamId, teamId),
+              inArray(teamMembers.playerId, ids),
+            ),
+          );
+        const members = new Set(registered.map(row => row.playerId));
+        const pending = ids.filter(id => !members.has(id));
+        targets.push(...registered);
+        if (pending.length) {
+          const guests = await tx
+            .select({
+              guestName: players.displayName,
+              guestEmail: players.email,
+            })
+            .from(players)
+            .where(
+              and(
+                eq(players.teamId, teamId),
+                isNull(players.userId),
+                inArray(players.id, pending),
+              ),
+            );
+          for (const guest of guests)
+            if (guest.guestEmail)
+              targets.push({
+                guestName: guest.guestName,
+                guestEmail: guest.guestEmail,
+              });
+        }
+        if (targets.length !== ids.length)
+          throw new MatchSessionTransactionError("ROSTER_CHANGED");
+      }
       const baseValues = {
         teamId,
         title: input.title,
+        eventType: input.type,
         coverImageUrl: input.coverImageUrl ?? null,
         location: input.location,
         capacity: input.maxParticipants
@@ -390,34 +529,25 @@ export async function createMatchSessionsWithPayout(
             })
             .returning();
 
-      const invitedPlayers = input.invitedPlayers ?? [];
-      if (invitedPlayers.length > 0) {
-        await Promise.all(
-          events.flatMap(createdEvent =>
-            invitedPlayers.map(player =>
-              player.isVerified
-                ? tx
-                    .insert(attendance)
-                    .values({
-                      matchSessionId: createdEvent.id,
-                      playerId: player.id,
-                      status: "pending",
-                    })
-                    .onConflictDoUpdate({
-                      target: [attendance.matchSessionId, attendance.playerId],
-                      set: { status: "pending", updatedAt: new Date() },
-                    })
-                : tx.insert(attendance).values({
-                    matchSessionId: createdEvent.id,
-                    guestName: player.name,
-                    guestEmail: player.email ?? null,
-                    status: "pending",
-                  }),
-            ),
-          ),
-        );
+      if (targets.length) {
+        for (const event of events) {
+          await tx.insert(attendance).values(
+            targets.map(player => ({
+              ...player,
+              matchSessionId: event.id,
+              status: "pending",
+            })),
+          );
+        }
       }
 
+      if (input.requestId)
+        await tx.insert(matchCreationRequests).values({
+          userId,
+          requestId: input.requestId,
+          eventId: events[0].id,
+          fingerprint: creationFingerprint(input),
+        });
       return { event: events[0], events };
     });
 

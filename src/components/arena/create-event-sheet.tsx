@@ -1,35 +1,39 @@
 "use client";
 
-import Lottie from "lottie-react";
-import { X } from "lucide-react";
+import "./create-event.css";
+import { ArrowRight, ChevronLeft, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import SuccessAnimation from "@/assets/lottie/Success.json";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Loader } from "@/components/ui/loader";
 import { useCreateEventForm } from "@/hooks/use-create-event-form";
-
-import { Button } from "../ui/button";
 import { CreateEventCoverPicker } from "./create-event-cover-picker";
 import { CreateEventStepConfirm } from "./create-event-step-confirm";
 import { CreateEventStepDetails } from "./create-event-step-details";
 import { CreateEventStepInvite } from "./create-event-step-invite";
+import { CreateEventSuccess } from "./create-event-success";
 import { CreateEventTicket } from "./create-event-ticket";
 
 interface CreateEventSheetProps {
   onClose: () => void;
   onCreated?: () => void;
-  teamId?: number;
+  teamId: number;
+  teamName: string;
+  userId: string;
 }
 
 export function CreateEventSheet({
   onClose,
   onCreated,
   teamId,
+  teamName,
+  userId,
 }: CreateEventSheetProps) {
+  const c = useTranslations("callups");
   const t = useTranslations("arenaCreateEvent");
   const [view, setView] = useState<"ticket" | "invite" | "review">("ticket");
-  const [previousSelection, setPreviousSelection] = useState<string[]>([]);
+  const [rosterChanged, setRosterChanged] = useState(false);
+  const [discard, setDiscard] = useState(false);
   const editing = view === "ticket";
   const inviting = view === "invite";
   const title = editing
@@ -50,7 +54,14 @@ export function CreateEventSheet({
     searchQuery,
     setSearchQuery,
     sending,
-    done,
+    created,
+    clearError,
+    resumed,
+    clearDraft,
+    feeInvalid,
+    isFetching,
+    needsReconciliation,
+    reconcile,
     error,
     selectedPlayerIds,
     rosterPlayers,
@@ -60,57 +71,38 @@ export function CreateEventSheet({
     handleFeeFocus,
     handleFeeBlur,
     handleSend,
-    setSelectedPlayerIds,
     togglePlayer,
     selectAllPlayers,
     clearAllPlayers,
-  } = useCreateEventForm({ teamId, onCreated });
+  } = useCreateEventForm({
+    userId,
+    teamId,
+    onCreated,
+    onRosterChanged: () => {
+      setRosterChanged(true);
+      setView("ticket");
+    },
+  });
 
-  if (done) {
-    return (
-      <BottomSheet onClose={onClose} closeOnOutsideClick={false}>
-        <div className="flex flex-col gap-5 px-5 pt-10 pb-8 items-center text-center">
-          <div className="relative flex items-center justify-center size-28 my-3 shrink-0">
-            <Lottie
-              animationData={SuccessAnimation}
-              loop={false}
-              className="w-[140px] h-[140px]"
-            />
-          </div>
-          <h2 className="text-xl font-extrabold text-arena-text tracking-tight">
-            {t("success")}
-          </h2>
-          <p className="text-sm text-arena-text-muted max-w-[280px] leading-relaxed">
-            {selectedPlayerIds.length > 0
-              ? t("invite.summary", { count: selectedPlayerIds.length })
-              : t("ticket.noInvites")}
-          </p>
-          <Button
-            type="button"
-            onClick={onClose}
-            className="press mt-4 h-11 w-full rounded-xl border border-arena-border bg-arena-surface text-xs font-bold text-arena-text-sec transition-all hover:bg-arena-surface-el"
-          >
-            {t("actions.close")}
-          </Button>
-        </div>
-      </BottomSheet>
-    );
-  }
-
+  if (created)
+    return <CreateEventSuccess created={created} onClose={onClose} />;
+  const busy = isLoading || isFetching;
   const audience = rosterError
     ? t("ticket.retry")
-    : isLoading
+    : busy
       ? t("ticket.loading")
       : !rosterPlayers.length
         ? t("invite.empty")
         : !selectedPlayerIds.length
           ? t("ticket.choose")
-          : selectedPlayerIds.length === rosterPlayers.length
-            ? t("ticket.all")
-            : t("invite.summary", { count: selectedPlayerIds.length });
+          : c("selected", { count: selectedPlayerIds.length });
   function back() {
-    if (sending) return;
-    if (inviting) setSelectedPlayerIds(previousSelection);
+    if (sending || coverUploading) return;
+    if (discard) {
+      setDiscard(false);
+      return;
+    }
+    clearError();
     if (editing) onClose();
     else setView("ticket");
   }
@@ -121,15 +113,15 @@ export function CreateEventSheet({
       noPad
       closeOnOutsideClick={false}
     >
-      <header className="grid min-h-16 shrink-0 grid-cols-[1fr_auto_1fr] items-center bg-arena-surface px-3 text-arena-text sm:min-h-18">
+      <header className="callup-create-head grid min-h-16 shrink-0 grid-cols-[1fr_auto_1fr] items-center bg-arena-surface px-3 text-arena-text sm:min-h-18">
         <button
           type="button"
           className="press grid size-11 place-items-center"
           aria-label={editing ? t("actions.close") : t("actions.back")}
           onClick={back}
-          disabled={sending}
+          disabled={sending || coverUploading}
         >
-          <X size={21} />
+          {editing ? <X size={21} /> : <ChevronLeft size={23} />}
         </button>
         <h2
           className="jb-font-esports text-center text-[1.375rem] leading-tight font-bold"
@@ -149,28 +141,70 @@ export function CreateEventSheet({
           )}
         </div>
       </header>
+      {resumed && editing && (
+        <div className="callup-draft flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-arena-surface px-5 text-sm text-arena-text">
+          <output>{discard ? c("discardQuestion") : c("resumed")}</output>
+          <div className="flex items-center gap-3">
+            {discard && (
+              <button
+                type="button"
+                className="press min-h-11 font-bold"
+                onClick={() => setDiscard(false)}
+              >
+                {t("actions.cancel")}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={coverUploading}
+              className="press min-h-11 font-bold underline underline-offset-4"
+              onClick={() => {
+                if (!discard) {
+                  setDiscard(true);
+                  return;
+                }
+                clearDraft();
+                setRosterChanged(false);
+                clearError();
+                setDiscard(false);
+              }}
+            >
+              {discard ? c("discard") : c("restart")}
+            </button>
+          </div>
+        </div>
+      )}
       <div
-        key={view}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-arena-bg arena-light:bg-arena-primary/5 px-5 pt-3 pb-1 text-arena-text"
+        key={view + (resumed ? "saved" : "fresh")}
+        className="callup-create min-h-0 flex-1 overflow-y-auto overscroll-contain bg-arena-bg text-arena-text"
       >
         {editing && (
           <>
+            {rosterChanged && (
+              <p
+                role="alert"
+                className="mb-3 rounded-xl bg-arena-warning/10 px-4 py-3 text-sm font-bold text-arena-warning"
+              >
+                {t("errors.ROSTER_CHANGED")}
+              </p>
+            )}
             <CreateEventTicket
+              teamName={teamName}
               form={form}
               set={set}
               audience={audience}
               loading={
-                isLoading ||
+                busy ||
                 coverUploading ||
                 (!rosterError && !rosterPlayers.length)
               }
-              busy={isLoading}
+              busy={busy}
               onInvite={() => {
                 if (rosterError) {
                   void refetch();
                   return;
                 }
-                setPreviousSelection(selectedPlayerIds);
+                setDiscard(false);
                 setSearchQuery("");
                 setView("invite");
               }}
@@ -178,17 +212,23 @@ export function CreateEventSheet({
             <CreateEventStepDetails
               form={form}
               inputFee={inputFee}
+              feeInvalid={feeInvalid}
               set={set}
               onFeeChange={handleFeeChange}
               onFeeFocus={handleFeeFocus}
               onFeeBlur={handleFeeBlur}
               t={t}
             />
-            {!scheduleValid && !!form.location.trim() && (
+            {!scheduleValid && (
               <p role="alert" className="text-sm text-arena-danger">
-                {t("ticket.invalid")}
+                {form.startDate && form.startDate.getTime() <= Date.now()
+                  ? c("future")
+                  : form.scheduleType === "recurring" && !form.recurrenceEndDate
+                    ? t("errors.VALIDATION_RECURRENCE_END_REQUIRED")
+                    : t("ticket.invalid")}
               </p>
             )}
+            <p className="callup-hint">{c("hint")}</p>
           </>
         )}
         {inviting && (
@@ -206,15 +246,39 @@ export function CreateEventSheet({
         )}
         {view === "review" && (
           <CreateEventStepConfirm
+            teamName={teamName}
             form={form}
             rosterPlayers={rosterPlayers}
             selectedPlayerIds={selectedPlayerIds}
-            error={error}
             t={t}
           />
         )}
       </div>
-      <footer className="flex shrink-0 gap-3 bg-arena-bg arena-light:bg-arena-primary/5 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {(error || needsReconciliation || (!editing && rosterError)) && (
+        <div
+          role="alert"
+          className="max-h-[28dvh] shrink-0 overflow-y-auto bg-arena-surface px-5 py-2 text-sm font-bold text-arena-text"
+        >
+          {error ||
+            (rosterError ? t("ticket.retry") : t("errors.ROSTER_CHANGED"))}
+          {(needsReconciliation || rosterError) && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                clearError();
+                if (rosterError) {
+                  void refetch();
+                } else reconcile();
+              }}
+              className="press block min-h-11 underline underline-offset-4"
+            >
+              {rosterError ? c("retryRoster") : c("checkSelection")}
+            </button>
+          )}
+        </div>
+      )}
+      <footer className="callup-create-foot flex shrink-0 gap-3 bg-arena-bg px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {view === "review" && (
           <button
             type="button"
@@ -226,13 +290,19 @@ export function CreateEventSheet({
           </button>
         )}
         <button
+          key={view}
           aria-busy={sending}
           type="button"
           className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-arena-primary px-2 text-base font-bold text-arena-on-primary disabled:opacity-50"
           disabled={sending || coverUploading || (!inviting && !canAdvance)}
-          onClick={() => {
-            if (editing) setView("review");
-            else if (inviting) setView("ticket");
+          onClick={event => {
+            if (event.detail > 1) return;
+            setDiscard(false);
+            clearError();
+            if (editing) {
+              setRosterChanged(false);
+              setView("review");
+            } else if (inviting) setView("ticket");
             else void handleSend();
           }}
         >
@@ -242,6 +312,7 @@ export function CreateEventSheet({
             : inviting
               ? t("ticket.save")
               : t("ticket.create")}
+          {editing && <ArrowRight size={18} />}
         </button>
       </footer>
     </BottomSheet>

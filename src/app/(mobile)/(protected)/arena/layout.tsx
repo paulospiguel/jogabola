@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/arena/bottom-nav";
 import { DesktopTopBar } from "@/components/arena/desktop-top-bar";
+import { ArenaTeamScope } from "@/components/arena/locked-team-context";
 import { MobileTopBar } from "@/components/arena/mobile-top-bar";
 import { PasskeyPromptGate } from "@/components/arena/passkey-prompt-gate";
 import { ArenaSidebar } from "@/components/arena/sidebar";
@@ -70,18 +71,20 @@ export default async function ArenaLayout({
           userId={user.id}
           translations={passkeyTranslations}
         />
-        <div className="jb-arena flex min-h-screen w-full">
-          <ArenaSidebar />
+        <ArenaTeamScope>
+          <div className="jb-arena flex min-h-screen w-full">
+            <ArenaSidebar />
 
-          <MobileTopBar user={menuUser} />
+            <MobileTopBar user={menuUser} />
 
-          <main className="jb-arena-shell relative flex min-w-0 flex-1 flex-col pt-16 md:pt-0">
-            <DesktopTopBar user={menuUser} />
-            <div className="min-w-0 flex-1">{children}</div>
-          </main>
+            <main className="jb-arena-shell relative flex min-w-0 flex-1 flex-col pt-16 md:pt-0">
+              <DesktopTopBar user={menuUser} />
+              <div className="min-w-0 flex-1">{children}</div>
+            </main>
 
-          <BottomNav />
-        </div>
+            <BottomNav />
+          </div>
+        </ArenaTeamScope>
       </TeamGateProvider>
     </SidebarProvider>
   );

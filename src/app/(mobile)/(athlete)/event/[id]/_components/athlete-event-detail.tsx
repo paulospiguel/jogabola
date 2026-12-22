@@ -2,10 +2,13 @@
 
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useNow, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { getEvent } from "@/actions/match-sessions.actions";
-import { AttendanceTicket } from "@/components/arena/attendance-ticket";
+import {
+  AttendanceTicket,
+  EndedAttendance,
+} from "@/components/arena/attendance-ticket";
 import { CallupRoster } from "@/components/arena/callup-roster";
 import { CallupTicket } from "@/components/arena/callup-ticket";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
@@ -19,6 +22,7 @@ import type { EventOrganizerInfo } from "@/db/queries/events";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
 import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
+import { hasEventEnded } from "@/lib/event-time";
 import { cn } from "@/lib/utils";
 import { useAthleteEventDetail } from "../_hooks/use-athlete-event-detail";
 import { AthleteEventHero, EventShareButton } from "./athlete-event-header";
@@ -40,6 +44,8 @@ interface AthleteEventDetailProps {
   userId: string;
   userName: string;
   initialMyStatus: string | null;
+  initialReservationId?: number;
+  realtimeEnabled: boolean;
 }
 
 export function AthleteEventDetail({
@@ -49,12 +55,14 @@ export function AthleteEventDetail({
   userId,
   userName,
   initialMyStatus,
+  initialReservationId,
+  realtimeEnabled,
 }: AthleteEventDetailProps) {
   const t = useTranslations("athleteEventPublic");
   const ticket = useTranslations("ticket");
   const tChat = useTranslations("arenaEventDetail");
   const locale = useLocale();
-  const [activeTab, setActiveTab] = useState<string>("list");
+  const [selectedTab, setActiveTab] = useState<string>("list");
 
   const {
     confirmed,
@@ -64,15 +72,15 @@ export function AthleteEventDetail({
     isRosterHidden,
     isLoading,
     refetch,
-  } = useEventAttendance(event.id);
+  } = useEventAttendance(event.id, userId);
 
   const {
     myStatus,
-    guestReservationId,
+    reservation,
+    closedByServer,
+    setClosedByServer,
     showRsvpSheet,
     setShowRsvpSheet,
-    resumePayment,
-    setResumePayment,
     actionLoading,
     actionError,
     handleAttendanceSuccess,
@@ -84,7 +92,8 @@ export function AthleteEventDetail({
     userId,
     initialMyStatus,
     priceCents: event.priceCents,
-    rosterOnly: event.rosterOnly,
+    rosterPriorityHours: event.rosterPriorityHours ?? undefined,
+    initialReservationId,
     t: (key: string) => t(key as Parameters<typeof t>[0]),
     refetch,
   });
@@ -92,55 +101,76 @@ export function AthleteEventDetail({
   const isCancelled =
     event.status === EVENT_STATUS.CANCELLED ||
     String(event.status) === "canceled";
+  const now = useNow({ updateInterval: 30000 });
+  const ended =
+    closedByServer ||
+    hasEventEnded({ startsAt: event.startDate, endsAt: event.endDate }, now);
+  const inactive = isCancelled || ended;
+  const waiting = myStatus === ATTENDANCE_STATUS.RESERVE;
+  const canChat = Boolean(userId) && myStatus === ATTENDANCE_STATUS.CONFIRMED;
+  const endedNotice = ended && !isCancelled && (
+    <EndedAttendance
+      status={myStatus}
+      loading={actionLoading}
+      onDecline={userId ? handleDecline : undefined}
+      error={actionError}
+    />
+  );
   const total = Number(event.maxParticipants) || 14;
   const isFull = confirmedCount >= total;
-  const { payment: myPayment } = useMyPaymentForEvent(
-    event.id,
-    Boolean(userId && event.priceCents > 0),
-  );
+  const {
+    payment: myPayment,
+    isLoading: paymentLoading,
+    error: paymentError,
+  } = useMyPaymentForEvent(event.id, Boolean(userId && event.priceCents > 0));
   const myPaymentStatus =
     myPayment?.status ??
+    reservation?.protectedPaymentStatus ??
     confirmed.find(p => p.id === userId)?.paymentStatus ??
     null;
   const canResumePayment =
     myStatus === ATTENDANCE_STATUS.CONFIRMED &&
-    !isCancelled &&
+    !inactive &&
     !isLoading &&
+    !paymentLoading &&
+    !paymentError &&
+    !reservation?.protectedPaymentStatus &&
     event.priceCents > 0 &&
     (!myPaymentStatus ||
       myPaymentStatus === PAYMENT_STATUS.PENDING ||
       myPaymentStatus === PAYMENT_STATUS.REJECTED ||
-      myPaymentStatus === PAYMENT_STATUS.FAILED ||
-      myPaymentStatus === PAYMENT_STATUS.REFUNDED);
+      myPaymentStatus === PAYMENT_STATUS.FAILED);
 
-  const {
-    chatEndRef,
-    chatMessages,
-    handleSendMessage,
-    handleDeleteMessage,
-    handleCensorMessage,
-    isLoadingHistory,
-    busyMessageIds,
-    inputMessage,
-    setInputMessage,
-    sending,
-  } = useEventDetailChat({
+  const compact = event.priceCents === 0;
+  const showChat =
+    canChat || (Boolean(userId) && compact && !inactive && !waiting);
+  const showPayment = Boolean(
+    userId && !compact && (myPayment || (canChat && !inactive)),
+  );
+  const activeTab =
+    (!showChat && selectedTab === "chat") ||
+    (!showPayment && selectedTab === "payment")
+      ? "list"
+      : selectedTab;
+
+  const chat = useEventDetailChat({
     eventId: event.id,
     currentUserId: userId,
-    canChat: myStatus === ATTENDANCE_STATUS.CONFIRMED,
+    canChat,
     isCaptain: false,
-    initialMessages: [],
+    realtimeEnabled,
     active: activeTab === "chat",
     locale,
   });
 
-  const compact = event.priceCents === 0;
-  const compactResponse = compact && Boolean(userId);
+  const compactResponse = !ended && (compact || waiting) && Boolean(userId);
   const showRsvpBar =
     !compactResponse &&
+    !ended &&
+    !waiting &&
     !(myStatus === ATTENDANCE_STATUS.CONFIRMED && !canResumePayment);
   const tabClass =
-    "press min-h-11 flex-1 rounded-none px-0 text-[13px] font-semibold text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:text-arena-text sm:text-base";
+    "press h-11 flex-1 rounded-none px-0 text-[clamp(0.75rem,3.35vw,0.875rem)] font-semibold text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:text-arena-text sm:text-base";
   const tabContentPad = showRsvpBar ? "pb-28 sm:pb-32" : "pb-6";
 
   const list = (
@@ -174,6 +204,7 @@ export function AthleteEventDetail({
               <EventShareButton eventTitle={event.title} t={t} />
             </div>
             <CallupTicket event={event} teamName={teamName} />
+            {endedNotice}
             {event.rosterOnly && (
               <p className="my-2 text-sm text-arena-text-sec">
                 {t("rosterOnlyNotice")}
@@ -190,13 +221,14 @@ export function AthleteEventDetail({
             myPaymentStatus={myPaymentStatus}
             userName={userName}
             isLoading={isLoading}
-            onCancel={handleCancel}
+            onCancel={inactive || !userId ? undefined : handleCancel}
+            endedNotice={endedNotice}
             isCancelling={actionLoading}
             t={t}
           />
         )}
 
-        {actionError && !compactResponse && !showRsvpBar && (
+        {!ended && actionError && !compactResponse && !showRsvpBar && (
           <p
             role="alert"
             className="px-4 py-3 text-base font-semibold text-arena-danger sm:px-0"
@@ -212,7 +244,7 @@ export function AthleteEventDetail({
         >
           <TabsList
             variant="line"
-            className="h-auto! w-full shrink-0 justify-start rounded-none border-b border-arena-border bg-arena-bg px-4 sm:px-0"
+            className="h-auto! w-full shrink-0 justify-start rounded-none border-b border-arena-border bg-arena-bg px-2 sm:px-0"
           >
             <TabsTrigger value="list" className={tabClass}>
               {tChat("callup.roster")}
@@ -225,12 +257,12 @@ export function AthleteEventDetail({
             <TabsTrigger value="location" className={tabClass}>
               {tChat("callup.location")}
             </TabsTrigger>
-            {userId && event.priceCents > 0 && (
+            {showPayment && (
               <TabsTrigger value="payment" className={tabClass}>
                 {t("tabs.payment")}
               </TabsTrigger>
             )}
-            {(compact || myStatus === ATTENDANCE_STATUS.CONFIRMED) && (
+            {showChat && (
               <TabsTrigger value="chat" className={tabClass}>
                 {t("tabs.chat")}
               </TabsTrigger>
@@ -250,6 +282,7 @@ export function AthleteEventDetail({
                 list
               ) : (
                 <CallupRoster
+                  closed={inactive}
                   confirmed={confirmed}
                   confirmedCount={confirmedCount}
                   capacity={total}
@@ -302,7 +335,7 @@ export function AthleteEventDetail({
             </div>
           </TabsContent>
 
-          {userId && event.priceCents > 0 && (
+          {showPayment && (
             <TabsContent
               value="payment"
               className={cn("flex-1 overflow-auto", tabContentPad)}
@@ -311,26 +344,14 @@ export function AthleteEventDetail({
             </TabsContent>
           )}
 
-          {(compact || myStatus === ATTENDANCE_STATUS.CONFIRMED) && (
+          {showChat && (
             <TabsContent
               value="chat"
-              className="flex min-h-0 flex-1 flex-col overflow-hidden pb-1"
+              className="flex h-[min(70dvh,42rem)] min-h-72 flex-none flex-col overflow-hidden pb-1"
             >
               <EventChatTab
-                chatMessages={chatMessages}
-                chatEndRef={chatEndRef}
-                inputMessage={inputMessage}
-                onInputChange={setInputMessage}
-                onSend={handleSendMessage}
-                onDeleteMessage={handleDeleteMessage}
-                onCensorMessage={handleCensorMessage}
+                {...chat}
                 onRequestValidate={() => setActiveTab("list")}
-                canChat={myStatus === ATTENDANCE_STATUS.CONFIRMED}
-                isCaptain={false}
-                sending={sending}
-                isLoadingHistory={isLoadingHistory}
-                busyMessageIds={busyMessageIds}
-                t={tChat}
               />
             </TabsContent>
           )}
@@ -347,11 +368,12 @@ export function AthleteEventDetail({
             )}
             <AttendanceTicket
               compact
+              event={event}
               status={myStatus}
               full={isFull}
               cancelled={isCancelled}
               loading={actionLoading || isLoading}
-              onConfirm={() => handleConfirm(isCancelled)}
+              onConfirm={() => handleConfirm(inactive)}
               onDecline={
                 myStatus === ATTENDANCE_STATUS.CONFIRMED ||
                 myStatus === ATTENDANCE_STATUS.RESERVE
@@ -362,7 +384,14 @@ export function AthleteEventDetail({
           </div>
         </div>
       )}
-      {showRsvpBar && (
+      {!userId &&
+        !inactive &&
+        (waiting || (compact && myStatus === ATTENDANCE_STATUS.CONFIRMED)) && (
+          <output className="sticky bottom-0 bg-arena-surface px-4 py-5 text-center font-bold text-arena-text">
+            {ticket(waiting ? "reserve" : "confirmed")}
+          </output>
+        )}
+      {showRsvpBar && activeTab !== "chat" && (
         <AthleteEventRsvpBar
           eventSlug={event.slug}
           eventId={event.id}
@@ -373,27 +402,21 @@ export function AthleteEventDetail({
           canResumePayment={canResumePayment}
           actionLoading={actionLoading}
           actionError={actionError}
-          onConfirm={() => handleConfirm(isCancelled)}
+          onConfirm={() => handleConfirm(inactive)}
           onCancel={handleCancel}
-          onResumePayment={() => {
-            setResumePayment(true);
-            setShowRsvpSheet(true);
-          }}
+          onResumePayment={() =>
+            reservation ? setShowRsvpSheet(true) : handleConfirm(inactive)
+          }
           t={t}
         />
       )}
 
-      {showRsvpSheet && (
+      {showRsvpSheet && !inactive && (
         <AthleteRsvpSheet
-          eventSlug={event.slug}
-          eventId={event.id}
-          userId={userId}
-          resumePayment={resumePayment}
-          guestReservationId={guestReservationId}
-          onClose={() => {
-            setShowRsvpSheet(false);
-            setResumePayment(false);
-          }}
+          event={event}
+          reservation={reservation}
+          onEnded={() => setClosedByServer(true)}
+          onClose={() => setShowRsvpSheet(false)}
           onSuccess={handleAttendanceSuccess}
         />
       )}

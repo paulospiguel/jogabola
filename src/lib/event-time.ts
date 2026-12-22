@@ -10,3 +10,19 @@ export function hasEventEnded(
   if (!reference) return false;
   return new Date(reference).getTime() < now.getTime();
 }
+
+export function cancellationAmount(priceCents?: number | null) {
+  return priceCents || 500;
+}
+/** Shared by the confirmation dialog and transactional cancellation. */
+export function lateCancellationFine(
+  start: Date | string,
+  status: string | null,
+  priceCents?: number | null,
+  now = Date.now(),
+) {
+  const remaining = new Date(start).getTime() - now;
+  return status === "confirmed" && remaining > 0 && remaining < 86400000
+    ? cancellationAmount(priceCents)
+    : null;
+}

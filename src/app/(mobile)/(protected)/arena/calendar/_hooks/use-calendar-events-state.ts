@@ -46,6 +46,7 @@ export function useCalendarEventsState({
   const { activeTeamId } = useTeams();
   const dfLocale = DATE_LOCALES[locale] ?? DATE_LOCALES.pt;
   const [isPending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
   const fetchRequestId = useRef(0);
 
   const [viewMode, setViewMode] = useState<ViewMode>("month");
@@ -111,14 +112,20 @@ export function useCalendarEventsState({
       fetchRequestId.current += 1;
       const requestId = fetchRequestId.current;
 
+      setFailed(false);
+      setEvents([]);
       startTransition(async () => {
-        const result = await getCalendarEvents(
-          fromDate,
-          toDateValue,
-          activeTeamId ?? undefined,
-        );
-        if (requestId === fetchRequestId.current && result.success) {
-          setEvents(result.data as SessionRow[]);
+        try {
+          const result = await getCalendarEvents(
+            fromDate,
+            new Date(toDateValue.getTime() + 1),
+            activeTeamId ?? undefined,
+          );
+          if (requestId !== fetchRequestId.current) return;
+          if (result.success) setEvents(result.data as SessionRow[]);
+          else setFailed(true);
+        } catch {
+          if (requestId === fetchRequestId.current) setFailed(true);
         }
       });
     },
@@ -175,6 +182,8 @@ export function useCalendarEventsState({
   const weekDays = useMemo(() => getWeekDays(weekStart), [weekStart]);
 
   return {
+    failed,
+    retry: () => fetchPeriod(from, to),
     customRange,
     dfLocale,
     events,

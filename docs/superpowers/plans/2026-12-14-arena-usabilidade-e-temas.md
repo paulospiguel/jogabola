@@ -71,8 +71,8 @@ Cada linha começa no respetivo `page.tsx` sob `src/app/(mobile)`. Implementar p
 | E · `(protected)/arena/payments` e `payments/[id]` sob Arena | Destacar valor, pessoa, estado e consequência da ação. Separar consulta de registo | Identificar pendência em até dois toques. Validar montante e destinatário antes de confirmar. Testar toque duplo e falha sem cobrança real |
 
 - [ ] A concluída e revista
-- [ ] B concluída e revista
-- [ ] C concluída e revista
+- [x] B concluída e revista tecnicamente em 22 de dezembro de 2026. [Provas da tarefa do capitão](../../qa/convocatorias-v5.md#piloto-b--quem-ainda-não-respondeu). A validação com participantes continua na etapa 4.
+- [x] C concluída e revista tecnicamente em 22 de dezembro de 2026. [Provas da Arena e da criação](../../qa/arena-usabilidade/etapa-c.md). A validação com participantes continua na etapa 4.
 - [ ] D concluída e revista
 - [ ] E concluída e revista
 

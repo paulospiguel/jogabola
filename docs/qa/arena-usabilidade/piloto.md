@@ -12,8 +12,8 @@ Usar uma base local de teste com dados sintéticos. Iniciar com `ARENA_THEME_MOD
 | --- | --- | --- |
 | Perfil e entradas sem conta | Tema imposto pelo layout e provider | Seletor, persistência e rotas delimitadas. Testes do bootstrap, armazenamento indisponível e reversão em arena-theme.test.ts |
 | A · /event/[id] e /arena/events/[id] | Difícil distinguir o estado individual da lotação | Resposta pessoal, local, data e equipa quando autorizada. Testes de tradução de estados em arena-personal-response.test.ts |
-| B · Plantel da convocatória | A coleção de pendentes pode conter recusas | Filtrar apenas o estado pending. event-roster-utils.test.ts distingue confirmados, ausentes, cancelados e reservas |
-| C · /arena e criação | Ação «Ver» pouco descritiva, título truncado e opções secundárias concorrentes | Ação explícita e título com quebra, opções recolhidas no piloto. Verificar no dispositivo a persistência do rascunho e o número de toques |
+| B · Plantel da convocatória | Recusas, convites duplicados e respostas recebidas durante a revisão | O filtro mostra apenas convites sem resposta. A lista e a permissão de comunicação são revistas antes da cópia. [Ver cenários, três rondas e resultados técnicos](../convocatorias-v5.md#piloto-b--quem-ainda-não-respondeu) |
+| C · /arena e criação | Ação «Ver» pouco descritiva, título truncado e opções secundárias concorrentes | [Etapa C](etapa-c.md) com abertura e criação num toque, ações por papel e retoma do rascunho entre Arena e agenda. Cinco rondas de revisão técnica. Faltam os ensaios de campo. |
 | D · /onboarding | Perguntas agrupadas, texto pequeno e papel de capitão pouco explícito | Três passos com regresso e perguntas opcionais. survey-choices.test.ts cobre a seleção |
 | E · /arena/payments/[id] | Decisão antes de identificar a transação e janela para duplo toque | Atleta, montante e evento antes dos comandos. payment-action-lock.test.ts cobre exclusão local. Sem operações financeiras reais |
 

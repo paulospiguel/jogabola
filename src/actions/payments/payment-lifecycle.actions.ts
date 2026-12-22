@@ -1,12 +1,18 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { PAYMENT_REVIEW_STATUS, PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
-import { matchReservations, matchSessions, payments, teams } from "@/db/schema";
+import {
+  attendance,
+  matchReservations,
+  matchSessions,
+  payments,
+  teams,
+} from "@/db/schema";
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth";
@@ -34,6 +40,7 @@ export const createPayment = withAction(createPaymentSchema, async data => {
   // the client: an athlete must not be able to register a lower price.
   const matchSessionRow = await db
     .select({
+      attendanceStatus: attendance.status,
       priceCents: matchSessions.priceCents,
       currency: matchSessions.currency,
       transferRequiresProof: matchSessions.transferRequiresProof,
@@ -45,12 +52,24 @@ export const createPayment = withAction(createPaymentSchema, async data => {
       eq(matchSessions.id, matchReservations.matchSessionId),
     )
     .innerJoin(teams, eq(teams.id, matchSessions.teamId))
+    .innerJoin(
+      attendance,
+      and(
+        eq(attendance.matchSessionId, matchReservations.matchSessionId),
+        eq(attendance.playerId, matchReservations.playerId),
+      ),
+    )
     .where(eq(matchReservations.id, matchReservationId))
     .limit(1)
     .then(rows => rows[0]);
 
   if (matchSessionRow?.archivedAt != null) {
     return { success: false, error: { code: "TEAM_ARCHIVED" } };
+  }
+
+  // A waiting-list reservation has an ID for promotion, but no payable place.
+  if (matchSessionRow?.attendanceStatus !== "confirmed") {
+    return { success: false, error: { code: "ATTENDANCE_NOT_CONFIRMED" } };
   }
 
   if (!matchSessionRow?.priceCents || matchSessionRow.priceCents <= 0) {
@@ -65,6 +84,7 @@ export const createPayment = withAction(createPaymentSchema, async data => {
       : PAYMENT_STATUS.PENDING;
 
   const existing = await db.query.payments.findFirst({
+    extras: { revision: sql<string>`xmin::text`.as("payment_revision") },
     where: eq(payments.matchReservationId, matchReservationId),
   });
 
@@ -85,9 +105,17 @@ export const createPayment = withAction(createPaymentSchema, async data => {
           status: initialStatus,
           updatedAt: new Date(),
         })
-        .where(eq(payments.id, existing.id))
+        .where(
+          and(
+            eq(payments.id, existing.id),
+            eq(payments.status, existing.status),
+            sql`xmin::text = ${existing.revision}`,
+          ),
+        )
         .returning();
-      return { success: true, data: updated ?? existing };
+      if (!updated)
+        return { success: false, error: { code: "PAYMENT_CHANGED" } };
+      return { success: true, data: updated };
     }
     if (
       existing.status === PAYMENT_STATUS.PENDING &&
@@ -100,9 +128,17 @@ export const createPayment = withAction(createPaymentSchema, async data => {
           status: initialStatus,
           updatedAt: new Date(),
         })
-        .where(eq(payments.id, existing.id))
+        .where(
+          and(
+            eq(payments.id, existing.id),
+            eq(payments.status, existing.status),
+            sql`xmin::text = ${existing.revision}`,
+          ),
+        )
         .returning();
-      return { success: true, data: updated ?? existing };
+      if (!updated)
+        return { success: false, error: { code: "PAYMENT_CHANGED" } };
+      return { success: true, data: updated };
     }
     return { success: true, data: existing };
   }

@@ -1,9 +1,15 @@
 "use server";
 
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { db } from "@/db/client";
+import {
+  claimEventInvitation,
+  currentEventAttendance,
+  removeDuplicateInvitations,
+} from "@/db/queries/event-invitations";
+import { reserveEventPlace } from "@/db/queries/event-reservations";
 import { queryEventByIdOrSlug } from "@/db/queries/events";
 import {
   attendance,
@@ -27,9 +33,13 @@ import {
   type TeamMembershipLookup,
 } from "@/lib/attendance-sorting";
 import { auth } from "@/lib/auth";
-import { resolveAttendanceStatusForCapacity } from "@/lib/event-capacity";
+import {
+  type CapacityExecutor,
+  resolveAttendanceStatusForCapacity,
+  resolveEffectiveCapacity,
+} from "@/lib/event-capacity";
 import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
-import { hasEventEnded } from "@/lib/event-time";
+import { hasEventEnded, lateCancellationFine } from "@/lib/event-time";
 import { hasPendingFines } from "@/lib/fines";
 import {
   isReviewPaymentStatus,
@@ -39,7 +49,13 @@ import {
 } from "@/lib/payment-status";
 import { extractAthleteProfileDetails } from "@/lib/profile-details";
 import { classifyErrorSafely } from "@/lib/safe-error";
-import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
+import {
+  accessCan,
+  can,
+  canViewTeam,
+  getTeamAccess,
+  isTeamArchived,
+} from "@/lib/team-authz";
 import { upsertAttendanceSchema } from "@/schemas/attendance.schema";
 
 function isCancelledEventStatus(status: string | null | undefined) {
@@ -50,7 +66,13 @@ export const upsertAttendance = withAuthAction(
   upsertAttendanceSchema,
   async (currentUser, data) => {
     const event = await db.query.matchSessions.findFirst({
-      columns: { teamId: true, status: true, rosterOnly: true },
+      columns: {
+        teamId: true,
+        status: true,
+        rosterOnly: true,
+        startsAt: true,
+        endsAt: true,
+      },
       where: eq(matchSessions.id, data.matchSessionId),
     });
     if (!event) {
@@ -80,6 +102,24 @@ export const upsertAttendance = withAuthAction(
       if (!isRoster) {
         return { success: false, error: { code: "EVENT_ROSTER_ONLY" } };
       }
+    }
+    if (isSelf && hasEventEnded(event)) {
+      // An outstanding invitation can still be declined. Never overwrite a historical place.
+      if (data.status === "unavailable") {
+        const [declined] = await db
+          .update(attendance)
+          .set({ status: data.status, note: data.note, updatedAt: new Date() })
+          .where(
+            and(
+              eq(attendance.matchSessionId, data.matchSessionId),
+              eq(attendance.playerId, currentUser.id),
+              inArray(attendance.status, ["pending", "invited"]),
+            ),
+          )
+          .returning();
+        if (declined) return { success: true, data: declined };
+      }
+      return { success: false, error: { code: "EVENT_ENDED" } };
     }
     if (!canManage) {
       const attendanceQuery = (
@@ -112,10 +152,10 @@ export const upsertAttendance = withAuthAction(
 
 async function loadEventTeamMembership(
   teamId: number,
-): Promise<TeamMembershipLookup> {
+): Promise<TeamMembershipLookup & { archived: boolean }> {
   const [teamRow, memberRows, staffRows, playerRows] = await Promise.all([
     db.query.teams.findFirst({
-      columns: { ownerId: true },
+      columns: { ownerId: true, archivedAt: true },
       where: eq(teams.id, teamId),
     }),
     db
@@ -133,6 +173,7 @@ async function loadEventTeamMembership(
   ]);
 
   return {
+    archived: Boolean(teamRow?.archivedAt),
     ownerId: teamRow?.ownerId ?? null,
     staffIds: new Set(staffRows.map(row => row.userId)),
     memberIds: new Set(memberRows.map(row => row.playerId)),
@@ -149,7 +190,18 @@ export async function getEventAttendanceWithUsers(eventId: number) {
   if (!userAuth) return { success: false as const, error: "UNAUTHORIZED" };
 
   const event = await db.query.matchSessions.findFirst({
-    columns: { id: true, teamId: true },
+    columns: {
+      id: true,
+      teamId: true,
+      title: true,
+      slug: true,
+      startsAt: true,
+      endsAt: true,
+      status: true,
+      capacity: true,
+      priceCents: true,
+      currency: true,
+    },
     where: eq(matchSessions.id, eventId),
   });
   if (!event) {
@@ -202,11 +254,32 @@ export async function getEventAttendanceWithUsers(eventId: number) {
         ),
       )
       .leftJoin(payments, eq(payments.matchReservationId, matchReservations.id))
-      .where(eq(attendance.matchSessionId, eventId))
+      .where(currentEventAttendance(eventId))
       .orderBy(asc(attendance.createdAt), asc(attendance.id)),
     loadEventTeamMembership(event.teamId),
   ]);
 
+  const staffViewer =
+    membership.ownerId === userAuth.id || membership.staffIds.has(userAuth.id);
+  const access =
+    staffViewer &&
+    !membership.archived &&
+    !isCancelledEventStatus(event.status) &&
+    !hasEventEnded(event)
+      ? await getTeamAccess(userAuth.id, event.teamId)
+      : null;
+  const management = access
+    ? {
+        canManage: accessCan(access, "attendance.manage"),
+        canManagePayments: accessCan(access, "payments.manage"),
+        reminder: accessCan(access, "communication.manage")
+          ? { title: event.title, slug: event.slug }
+          : null,
+        capacity: resolveEffectiveCapacity(event.capacity),
+        priceCents: event.priceCents,
+        currency: event.currency ?? "EUR",
+      }
+    : null;
   const confirmed = [];
   const reserves = [];
   const pending = [];
@@ -240,6 +313,7 @@ export async function getEventAttendanceWithUsers(eventId: number) {
       membership,
     );
 
+    const showPayment = staffViewer || participantUserId === userAuth.id;
     const participant = {
       id,
       name,
@@ -253,8 +327,8 @@ export async function getEventAttendanceWithUsers(eventId: number) {
       isTeamOwner,
       isTeamStaff,
       isTeamMember,
-      paymentStatus: r.paymentStatus ?? null,
-      paymentMethod: r.paymentMethod ?? null,
+      paymentStatus: showPayment ? (r.paymentStatus ?? null) : null,
+      paymentMethod: showPayment ? (r.paymentMethod ?? null) : null,
     };
 
     if (r.status === "confirmed") {
@@ -269,6 +343,7 @@ export async function getEventAttendanceWithUsers(eventId: number) {
   return {
     success: true as const,
     data: {
+      management,
       confirmed: sortByTeamMemberFirst(confirmed),
       reserves: sortByTeamMemberFirst(reserves),
       pending: sortByTeamMemberFirst(pending),
@@ -280,7 +355,7 @@ export interface EventRosterEntry {
   id: string;
   name: string;
   pos: string;
-  status: "PAID" | "REVIEW" | "PENDING" | "RESERVE";
+  status: "PAID" | "REVIEW" | "PENDING" | "RESERVE" | null;
   verified: boolean;
   isTeamOwner: boolean;
   isTeamStaff: boolean;
@@ -378,7 +453,12 @@ export async function getEventRoster(eventId: number) {
       status:
         r.attendanceStatus === "reserve"
           ? "RESERVE"
-          : mapPaymentToEventStatus(r.paymentStatus),
+          : r.paymentStatus &&
+              (r.userId === userAuth.id ||
+                membership.ownerId === userAuth.id ||
+                membership.staffIds.has(userAuth.id))
+            ? mapPaymentToEventStatus(r.paymentStatus)
+            : null,
       verified: r.verified ?? false,
       isTeamOwner,
       isTeamStaff,
@@ -470,7 +550,7 @@ export async function confirmUserAttendance(eventId: number) {
         event.capacity,
       );
 
-      // 1. Upsert attendance
+      await claimEventInvitation(tx, eventId, userId);
       await tx
         .insert(attendance)
         .values({
@@ -484,24 +564,7 @@ export async function confirmUserAttendance(eventId: number) {
           set: { status: assignedStatus, updatedAt: new Date() },
         });
 
-      // 2. Upsert match_reservation (required for payments)
-      const [reservation] = await tx
-        .insert(matchReservations)
-        .values({
-          matchSessionId: eventId,
-          playerId: userId,
-          status: "reserved_unpaid",
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: [
-            matchReservations.matchSessionId,
-            matchReservations.playerId,
-          ],
-          set: { status: "reserved_unpaid", updatedAt: new Date() },
-        })
-        .returning();
-
+      const reservation = await reserveEventPlace(tx, eventId, userId);
       return { assignedStatus, reservation };
     });
 
@@ -513,7 +576,7 @@ export async function confirmUserAttendance(eventId: number) {
     revalidatePath(`/arena/events/${eventId}`);
     return {
       success: true as const,
-      reservationId: reservation.id,
+      ...reservation,
       status: assignedStatus,
     };
   } catch (error) {
@@ -539,6 +602,7 @@ export async function cancelUserAttendance(eventId: number) {
         columns: {
           teamId: true,
           startsAt: true,
+          endsAt: true,
           priceCents: true,
           currency: true,
         },
@@ -554,28 +618,41 @@ export async function cancelUserAttendance(eventId: number) {
         return { error: "TEAM_ARCHIVED" as const };
       }
 
+      if (hasEventEnded(event)) {
+        return { error: "EVENT_ENDED" as const };
+      }
+
       const deleted = await tx
         .delete(attendance)
         .where(
           and(
             eq(attendance.matchSessionId, eventId),
             eq(attendance.playerId, userId),
+            inArray(attendance.status, ["confirmed", "reserve"]),
           ),
         )
-        .returning({ id: attendance.id, status: attendance.status });
+        .returning({
+          id: attendance.id,
+          status: attendance.status,
+          guestEmail: attendance.guestEmail,
+        });
 
       if (deleted.length === 0) {
         return { earlyReturn: true as const };
       }
 
-      const hoursUntilEvent =
-        (new Date(event.startsAt).getTime() - Date.now()) / (1000 * 60 * 60);
-      const isLateCancellation =
-        deleted[0].status === "confirmed" &&
-        hoursUntilEvent > 0 &&
-        hoursUntilEvent < 24;
-
-      if (isLateCancellation) {
+      await removeDuplicateInvitations(
+        tx,
+        eventId,
+        userId,
+        deleted[0].guestEmail,
+      );
+      const fine = lateCancellationFine(
+        event.startsAt,
+        deleted[0].status,
+        event.priceCents,
+      );
+      if (fine !== null) {
         const [existingFine] = await tx
           .select({ id: fines.id })
           .from(fines)
@@ -592,7 +669,7 @@ export async function cancelUserAttendance(eventId: number) {
           await tx.insert(fines).values({
             playerId: userId,
             matchSessionId: eventId,
-            amountCents: event.priceCents || 500, // Default 5 EUR fine if price is 0
+            amountCents: fine,
             currency: event.currency ?? "EUR",
             reason: "late_cancellation",
             status: "pending",
@@ -600,42 +677,9 @@ export async function cancelUserAttendance(eventId: number) {
         }
       }
 
-      const [reservation] = await tx
-        .select({ id: matchReservations.id })
-        .from(matchReservations)
-        .where(
-          and(
-            eq(matchReservations.matchSessionId, eventId),
-            eq(matchReservations.playerId, userId),
-          ),
-        )
-        .limit(1);
+      await releaseUnpaidReservation(tx, eventId, userId);
 
-      if (reservation) {
-        const [existingPayment] = await tx
-          .select({ id: payments.id, status: payments.status })
-          .from(payments)
-          .where(eq(payments.matchReservationId, reservation.id))
-          .limit(1);
-
-        const hasProtectedPayment =
-          existingPayment &&
-          (isTerminalPaymentStatus(existingPayment.status) ||
-            isReviewPaymentStatus(existingPayment.status));
-
-        if (!hasProtectedPayment) {
-          await tx
-            .update(matchReservations)
-            .set({
-              status: "cancelled",
-              guestAccessToken: null,
-              updatedAt: new Date(),
-            })
-            .where(eq(matchReservations.id, reservation.id));
-        }
-      }
-
-      return { earlyReturn: false as const, isLateCancellation };
+      return { earlyReturn: false as const, isLateCancellation: fine !== null };
     });
 
     if ("error" in txResult && txResult.error) {
@@ -702,7 +746,7 @@ export async function getPublicEventAvailability(
   const rows = await db
     .select({ status: attendance.status })
     .from(attendance)
-    .where(eq(attendance.matchSessionId, event.id));
+    .where(currentEventAttendance(event.id));
 
   let confirmedCount = 0;
   let reserveCount = 0;
@@ -775,32 +819,34 @@ export async function getPlayerHistory(playerId: string, teamId: number) {
   }
 
   try {
-    // 1. Find the player (registered or guest)
     const [registeredUser] = await db
-      .select({ id: user.id, email: user.email })
-      .from(user)
-      .where(eq(user.id, playerId))
+      .select({ id: teamMembers.playerId })
+      .from(teamMembers)
+      .where(
+        and(eq(teamMembers.teamId, teamId), eq(teamMembers.playerId, playerId)),
+      )
       .limit(1);
-
     const guestPlayer = registeredUser
       ? null
       : await db.query.players.findFirst({
-          where: and(eq(players.id, playerId), eq(players.teamId, teamId)),
+          columns: { email: true },
+          where: and(
+            eq(players.id, playerId),
+            eq(players.teamId, teamId),
+            isNull(players.userId),
+          ),
         });
-
-    const playerEmail = registeredUser?.email || guestPlayer?.email;
-
-    if (!playerEmail && !registeredUser) {
+    const playerEmail = guestPlayer?.email;
+    if (!registeredUser && !playerEmail)
       return { success: false as const, error: "Player not found" };
-    }
 
-    // 2. Fetch attendance records
     const history = await db
       .select({
         id: matchSessions.id,
         title: matchSessions.title,
         startsAt: matchSessions.startsAt,
         status: attendance.status,
+        eventStatus: matchSessions.status,
       })
       .from(attendance)
       .innerJoin(matchSessions, eq(attendance.matchSessionId, matchSessions.id))
@@ -816,11 +862,232 @@ export async function getPlayerHistory(playerId: string, teamId: number) {
 
     return {
       success: true as const,
-      data: history.map(h => ({ ...h, type: "Partida" })),
+      data: history.map(({ eventStatus, ...h }) => ({
+        ...h,
+        status:
+          eventStatus === "cancelled" || eventStatus === "canceled"
+            ? "cancelled"
+            : h.status,
+      })),
     };
   } catch (error) {
     console.error("Error fetching player history:", error);
     return { success: false as const, error: "Failed to fetch history" };
+  }
+}
+
+async function releaseUnpaidReservation(
+  tx: CapacityExecutor,
+  eventId: number,
+  userId: string,
+) {
+  const [reservation] = await tx
+    .select({ id: matchReservations.id })
+    .from(matchReservations)
+    .where(
+      and(
+        eq(matchReservations.matchSessionId, eventId),
+        eq(matchReservations.playerId, userId),
+      ),
+    )
+    .limit(1)
+    .for("update");
+
+  if (reservation) {
+    const linkedPayments = await tx
+      .select({ id: payments.id, status: payments.status })
+      .from(payments)
+      .where(eq(payments.matchReservationId, reservation.id))
+      .for("update");
+
+    const hasProtectedPayment = linkedPayments.some(
+      existingPayment =>
+        isTerminalPaymentStatus(existingPayment.status) ||
+        isReviewPaymentStatus(existingPayment.status),
+    );
+
+    if (!hasProtectedPayment) {
+      await tx
+        .update(matchReservations)
+        .set({
+          status: "cancelled",
+          guestAccessToken: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(matchReservations.id, reservation.id));
+    }
+  }
+}
+
+type ParticipantChange =
+  | { action: "move"; status: "confirmed" | "reserve" }
+  | { action: "remove"; expectedStatus?: string }
+  | { action: "block"; amountCents?: number };
+
+async function changeParticipant(
+  eventId: number,
+  target: string,
+  change: ParticipantChange,
+) {
+  const authUser = await getAuthUser();
+  if (!authUser) return { success: false as const, error: "UNAUTHORIZED" };
+  if (!Number.isSafeInteger(eventId) || typeof target !== "string" || !target)
+    return { success: false as const, error: "INVALID_TARGET" };
+  const guest = target.startsWith("guest-");
+  const guestId = Number(target.slice(6));
+  if (
+    guest &&
+    (!/^guest-[1-9]\d*$/.test(target) || !Number.isSafeInteger(guestId))
+  )
+    return { success: false as const, error: "INVALID_TARGET" };
+  try {
+    const source = await db.query.matchSessions.findFirst({
+      columns: { teamId: true },
+      where: eq(matchSessions.id, eventId),
+    });
+    if (!source) return { success: false as const, error: "EVENT_NOT_FOUND" };
+    if (!(await can(authUser.id, source.teamId, "attendance.manage")))
+      return {
+        success: false as const,
+        error: "Sem permissão para gerir este evento",
+      };
+    const result = await db.transaction(async tx => {
+      const [event] = await tx
+        .select()
+        .from(matchSessions)
+        .where(
+          and(
+            eq(matchSessions.id, eventId),
+            eq(matchSessions.teamId, source.teamId),
+          ),
+        )
+        .for("update");
+      if (
+        !event ||
+        isCancelledEventStatus(event.status) ||
+        hasEventEnded(event) ||
+        (await isTeamArchived(event.teamId, tx))
+      )
+        return { success: false as const, error: "EVENT_CLOSED" };
+      const access = await getTeamAccess(authUser.id, event.teamId, tx);
+      if (!accessCan(access, "attendance.manage"))
+        return { success: false as const, error: "FORBIDDEN" };
+      const scope = and(
+        eq(attendance.matchSessionId, eventId),
+        guest
+          ? and(eq(attendance.id, guestId), isNull(attendance.playerId))
+          : eq(attendance.playerId, target),
+        inArray(attendance.status, ["confirmed", "reserve"]),
+      );
+      const [participant] = await tx
+        .select({
+          id: attendance.id,
+          status: attendance.status,
+          playerId: attendance.playerId,
+          guestEmail: attendance.guestEmail,
+        })
+        .from(attendance)
+        .where(scope)
+        .for("update");
+      if (!participant)
+        return { success: false as const, error: "PARTICIPANT_CHANGED" };
+      const row = and(scope, eq(attendance.id, participant.id));
+      if (change.action === "move") {
+        if (participant.status === change.status)
+          return { success: true as const };
+        if (change.status === "confirmed") {
+          const [places] = await tx
+            .select({ value: count() })
+            .from(attendance)
+            .where(
+              and(
+                eq(attendance.matchSessionId, eventId),
+                eq(attendance.status, "confirmed"),
+              ),
+            );
+          if (places.value >= resolveEffectiveCapacity(event.capacity))
+            return { success: false as const, error: "EVENT_FULL" };
+        }
+        await tx
+          .update(attendance)
+          .set({ status: change.status, updatedAt: new Date() })
+          .where(row);
+      } else {
+        if (change.action === "block") {
+          const amount = event.priceCents;
+          if (
+            !participant.playerId ||
+            participant.status !== "confirmed" ||
+            !accessCan(access, "payments.manage") ||
+            !amount ||
+            amount <= 0 ||
+            change.amountCents !== amount
+          )
+            return { success: false as const, error: "FORBIDDEN" };
+          const [account] = await tx
+            .select({ verified: user.emailVerified })
+            .from(user)
+            .where(eq(user.id, participant.playerId))
+            .for("share");
+          if (!account?.verified)
+            return { success: false as const, error: "FORBIDDEN" };
+          const [prior] = await tx
+            .select({ id: fines.id })
+            .from(fines)
+            .where(
+              and(
+                eq(fines.matchSessionId, eventId),
+                eq(fines.playerId, participant.playerId),
+                eq(fines.reason, "manager_blocked"),
+              ),
+            )
+            .limit(1);
+          if (prior)
+            return { success: false as const, error: "PARTICIPANT_CHANGED" };
+          await tx.insert(fines).values({
+            playerId: participant.playerId,
+            matchSessionId: eventId,
+            amountCents: amount,
+            currency: event.currency ?? "EUR",
+            reason: "manager_blocked",
+            status: "pending",
+          });
+          await tx
+            .update(attendance)
+            .set({ status: "refused", updatedAt: new Date() })
+            .where(row);
+        } else {
+          if (
+            change.expectedStatus &&
+            change.expectedStatus !== participant.status
+          )
+            return { success: false as const, error: "PARTICIPANT_CHANGED" };
+          await tx.delete(attendance).where(row);
+          if (participant.playerId)
+            await removeDuplicateInvitations(
+              tx,
+              eventId,
+              participant.playerId,
+              participant.guestEmail,
+            );
+        }
+        if (participant.playerId)
+          await releaseUnpaidReservation(tx, eventId, participant.playerId);
+      }
+      return { success: true as const };
+    });
+    if (result.success) {
+      revalidatePath(`/event/${eventId}`);
+      revalidatePath(`/arena/events/${eventId}`);
+      revalidatePath("/arena/events");
+    }
+    return result;
+  } catch (error) {
+    console.error(
+      "attendance:changeParticipant failed",
+      classifyErrorSafely(error),
+    );
+    return { success: false as const, error: "PARTICIPANT_CHANGE_FAILED" };
   }
 }
 
@@ -829,195 +1096,32 @@ export async function managerUpdateParticipantStatus(
   targetUserId: string,
   newStatus: string,
 ) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user?.id) {
-    return { success: false as const, error: "UNAUTHORIZED" };
-  }
-
-  try {
-    const event = await db.query.matchSessions.findFirst({
-      columns: { teamId: true },
-      where: eq(matchSessions.id, eventId),
-    });
-
-    if (!event) {
-      return { success: false as const, error: "EVENT_NOT_FOUND" };
-    }
-
-    if (await isTeamArchived(event.teamId)) {
-      return { success: false as const, error: "TEAM_ARCHIVED" };
-    }
-
-    if (!(await can(session.user.id, event.teamId, "attendance.manage"))) {
-      return {
-        success: false as const,
-        error: "Sem permissão para gerir este evento",
-      };
-    }
-
-    const isGuest = targetUserId.startsWith("guest-");
-
-    if (isGuest) {
-      const attendanceId = parseInt(targetUserId.replace("guest-", ""), 10);
-      await db
-        .update(attendance)
-        .set({ status: newStatus, updatedAt: new Date() })
-        .where(eq(attendance.id, attendanceId));
-    } else {
-      await db
-        .update(attendance)
-        .set({ status: newStatus, updatedAt: new Date() })
-        .where(
-          and(
-            eq(attendance.matchSessionId, eventId),
-            eq(attendance.playerId, targetUserId),
-          ),
-        );
-    }
-
-    revalidatePath(`/event/${eventId}`);
-    revalidatePath(`/arena/events/${eventId}`);
-    return { success: true as const };
-  } catch (error) {
-    console.error("Error updating participant status:", error);
-    return {
-      success: false as const,
-      error: "Erro ao atualizar status do participante",
-    };
-  }
+  if (newStatus !== "confirmed" && newStatus !== "reserve")
+    return { success: false as const, error: "INVALID_STATUS" };
+  return changeParticipant(eventId, targetUserId, {
+    action: "move",
+    status: newStatus,
+  });
 }
 
 export async function managerRemoveParticipant(
   eventId: number,
   targetUserId: string,
+  expectedStatus?: string,
 ) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user?.id) {
-    return { success: false as const, error: "UNAUTHORIZED" };
-  }
-
-  try {
-    const event = await db.query.matchSessions.findFirst({
-      columns: { teamId: true },
-      where: eq(matchSessions.id, eventId),
-    });
-
-    if (!event) {
-      return { success: false as const, error: "EVENT_NOT_FOUND" };
-    }
-
-    if (await isTeamArchived(event.teamId)) {
-      return { success: false as const, error: "TEAM_ARCHIVED" };
-    }
-
-    if (!(await can(session.user.id, event.teamId, "attendance.manage"))) {
-      return {
-        success: false as const,
-        error: "Sem permissão para gerir este evento",
-      };
-    }
-
-    const isGuest = targetUserId.startsWith("guest-");
-
-    if (isGuest) {
-      const attendanceId = parseInt(targetUserId.replace("guest-", ""), 10);
-      await db.delete(attendance).where(eq(attendance.id, attendanceId));
-    } else {
-      await db
-        .delete(attendance)
-        .where(
-          and(
-            eq(attendance.matchSessionId, eventId),
-            eq(attendance.playerId, targetUserId),
-          ),
-        );
-    }
-
-    revalidatePath(`/event/${eventId}`);
-    revalidatePath(`/arena/events/${eventId}`);
-    return { success: true as const };
-  } catch (error) {
-    console.error("Error removing participant:", error);
-    return { success: false as const, error: "Erro ao remover participante" };
-  }
+  return changeParticipant(eventId, targetUserId, {
+    action: "remove",
+    expectedStatus,
+  });
 }
 
 export async function managerBlockParticipant(
   eventId: number,
   targetUserId: string,
+  amountCents?: number,
 ) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user?.id) {
-    return { success: false as const, error: "UNAUTHORIZED" };
-  }
-
-  try {
-    const event = await db.query.matchSessions.findFirst({
-      columns: { teamId: true, priceCents: true },
-      where: eq(matchSessions.id, eventId),
-    });
-
-    if (!event) {
-      return { success: false as const, error: "EVENT_NOT_FOUND" };
-    }
-
-    if (await isTeamArchived(event.teamId)) {
-      return { success: false as const, error: "TEAM_ARCHIVED" };
-    }
-
-    if (!(await can(session.user.id, event.teamId, "attendance.manage"))) {
-      return {
-        success: false as const,
-        error: "Sem permissão para gerir este evento",
-      };
-    }
-
-    const isGuest = targetUserId.startsWith("guest-");
-
-    // Para utilizadores registados, podemos também aplicar uma multa como forma de "bloqueio"
-    if (!isGuest) {
-      const { fines } = await import("@/db/schema/fines");
-      await db.insert(fines).values({
-        playerId: targetUserId,
-        matchSessionId: eventId,
-        amountCents: event.priceCents || 500,
-        currency: "EUR",
-        reason: "manager_blocked",
-        status: "pending",
-      });
-    }
-
-    if (isGuest) {
-      const attendanceId = parseInt(targetUserId.replace("guest-", ""), 10);
-      await db
-        .update(attendance)
-        .set({
-          status: "refused",
-          note: "Bloqueado pelo gestor",
-          updatedAt: new Date(),
-        })
-        .where(eq(attendance.id, attendanceId));
-    } else {
-      await db
-        .update(attendance)
-        .set({
-          status: "refused",
-          note: "Bloqueado pelo gestor",
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(attendance.matchSessionId, eventId),
-            eq(attendance.playerId, targetUserId),
-          ),
-        );
-    }
-
-    revalidatePath(`/event/${eventId}`);
-    revalidatePath(`/arena/events/${eventId}`);
-    return { success: true as const };
-  } catch (error) {
-    console.error("Error blocking participant:", error);
-    return { success: false as const, error: "Erro ao bloquear participante" };
-  }
+  return changeParticipant(eventId, targetUserId, {
+    action: "block",
+    amountCents,
+  });
 }

@@ -1,8 +1,16 @@
 "use client";
 
-import { Calendar, CircleCheck, CircleX, Clock, MapPin } from "lucide-react";
+import "./attendance-ticket.css";
+import {
+  Calendar,
+  CalendarCheck,
+  CircleCheck,
+  CircleX,
+  Clock,
+  MapPin,
+} from "lucide-react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,9 +24,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { personalResponseLabel } from "@/lib/arena-personal-response";
+import { cancellationAmount, lateCancellationFine } from "@/lib/event-time";
 import { cn } from "@/lib/utils";
 
 interface TicketProps {
+  chatLocked?: boolean;
+  event?: { startDate: Date | string; priceCents?: number; currency?: string };
   status: string | null;
   training?: boolean;
   full?: boolean;
@@ -59,6 +70,8 @@ export function AttendanceTicket({
   location,
   status,
   training,
+  chatLocked,
+  event,
   compact,
   full,
   cancelled,
@@ -67,6 +80,8 @@ export function AttendanceTicket({
   onDecline,
 }: AttendanceTicketProps) {
   const t = useTranslations("ticket");
+  const c = useTranslations("callups");
+  const home = useTranslations("arenaHome");
   const athlete = useTranslations("athleteEventPublic");
   const action = compact
     ? "press w-full min-h-12 rounded-xl text-base font-semibold disabled:opacity-60"
@@ -92,26 +107,34 @@ export function AttendanceTicket({
         : absent
           ? t("absent")
           : t("pending");
+  const declineButton = !absent && (
+    <button
+      type="button"
+      className={secondary}
+      disabled={loading}
+      onClick={onDecline}
+    >
+      {t("decline")}
+    </button>
+  );
   return (
     <div
       className="@container w-full font-sans text-[#04114a] dark:text-white"
       aria-busy={loading}
     >
       {compact ? (
-        <output
-          className={cn(
-            "mx-auto block w-fit rounded-md px-2 py-1 text-sm font-medium",
-            cancelled || absent
-              ? "bg-red-100 text-red-950"
-              : confirmed
-                ? "bg-green-100 text-green-950"
-                : waiting
-                  ? "bg-amber-100 text-amber-950"
-                  : "bg-[#f1f5bd] text-[#3f4a0c]",
-          )}
-        >
-          {state}
-        </output>
+        <div className="fixture-answer">
+          <output
+            key={state}
+            data-state={confirmed ? "confirmed" : absent ? "absent" : "pending"}
+          >
+            <Icon size={17} aria-hidden />
+            {state === t("pending") && status === "pending"
+              ? home("pending")
+              : state}
+          </output>
+          {chatLocked && <small>{c("chat")}</small>}
+        </div>
       ) : (
         <div className="overflow-hidden rounded-[1.25rem] border-[3px] border-[#008534] bg-[#fffcf4] text-[#041336] dark:border-[#c6ff00] [mask-image:radial-gradient(circle_at_left_calc(100%_-_5.5rem),transparent_1rem,black_1.06rem),radial-gradient(circle_at_right_calc(100%_-_5.5rem),transparent_1rem,black_1.06rem)] [mask-composite:intersect]">
           <Image
@@ -182,42 +205,28 @@ export function AttendanceTicket({
         <div
           className={
             compact
-              ? "mt-2 grid gap-2 text-center"
+              ? cn(
+                  "fixture-actions",
+                  !confirmed && !absent && !waiting && "fixture-pair",
+                )
               : "mt-8 grid gap-4 text-center"
           }
         >
           {loading && <LoadingStatus className="justify-center" />}
           {confirmed || waiting ? (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <button type="button" disabled={loading} className={secondary}>
-                  {t("change")}
-                </button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-arena-text">
-                    {detail("actions.cancelConfirm.title")}
-                  </AlertDialogTitle>
-                  <AlertDialogDescription className="text-arena-text-sec">
-                    {detail("actions.cancelConfirm.description")}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter className="gap-3">
-                  <AlertDialogCancel className="border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el">
-                    {detail("actions.cancelConfirm.keep")}
-                  </AlertDialogCancel>
-                  <AlertDialogAction
-                    className="bg-red-700 text-white hover:bg-red-800"
-                    onClick={onDecline}
-                  >
-                    {detail("actions.cancelConfirm.action")}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <AttendanceChange
+              waiting={waiting}
+              event={event}
+              compact={compact}
+              onDecline={onDecline}
+            >
+              <button type="button" disabled={loading} className={secondary}>
+                {t("change")}
+              </button>
+            </AttendanceChange>
           ) : (
             <>
+              {compact && declineButton}
               {!compact && (
                 <p className="font-display text-[clamp(1.5rem,9cqw,2.5rem)] font-extrabold uppercase">
                   {t(training ? "askTraining" : "askEvent")}
@@ -236,19 +245,145 @@ export function AttendanceTicket({
               >
                 {full ? athlete("joinWaitlist") : t("confirm")}
               </button>
-              {!absent && (
-                <button
-                  type="button"
-                  className={secondary}
-                  disabled={loading}
-                  onClick={onDecline}
-                >
-                  {t("decline")}
-                </button>
-              )}
+              {!compact && declineButton}{" "}
             </>
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+export function AttendanceChange({
+  children,
+  waiting = false,
+  event,
+  compact = false,
+  onDecline,
+}: Pick<TicketProps, "event" | "onDecline"> & {
+  children: React.ReactElement;
+  waiting?: boolean;
+  compact?: boolean;
+}) {
+  const c = useTranslations("callups");
+  const detail = useTranslations("arenaEventDetail");
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      <AlertDialogContent className="max-h-[90dvh] grid-cols-1 overflow-y-auto rounded-2xl border-arena-border bg-arena-surface p-5 shadow-2xl sm:p-6">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-arena-text">
+            {waiting ? c("leaveTitle") : detail("actions.cancelConfirm.title")}
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-arena-text-sec">
+            {waiting
+              ? c("leaveBody")
+              : compact
+                ? c("release")
+                : detail("actions.cancelConfirm.description")}
+            {event && !waiting && <CancellationFine event={event} />}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="gap-3">
+          <AlertDialogCancel className="press h-auto min-h-11 whitespace-normal border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el">
+            {waiting ? c("stay") : detail("actions.cancelConfirm.keep")}
+          </AlertDialogCancel>
+          <AlertDialogAction
+            className="press h-auto min-h-11 whitespace-normal bg-red-700 text-white hover:bg-red-800"
+            onClick={onDecline}
+          >
+            {waiting ? c("leave") : detail("actions.cancelConfirm.action")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function CancellationFine({
+  event,
+}: {
+  event: NonNullable<TicketProps["event"]>;
+}) {
+  const locale = useLocale();
+  const c = useTranslations("callups");
+  const fine = lateCancellationFine(
+    event.startDate,
+    "confirmed",
+    event.priceCents,
+  );
+  return (
+    <strong
+      className={cn(
+        "mt-3 block",
+        fine === null ? "text-arena-text" : "text-arena-danger",
+      )}
+    >
+      {c(fine === null ? "fineRule" : "fine", {
+        amount: new Intl.NumberFormat(locale === "pt" ? "pt-PT" : locale, {
+          style: "currency",
+          currency: event.currency || "EUR",
+        }).format(cancellationAmount(event.priceCents) / 100),
+      })}
+    </strong>
+  );
+}
+
+export function EndedAttendance({
+  status,
+  loading,
+  onDecline,
+  error,
+}: Pick<TicketProps, "status" | "loading" | "onDecline"> & {
+  error?: string | null;
+}) {
+  const c = useTranslations("callups");
+  const t = useTranslations("ticket");
+  const pending = status === "pending" || status === "invited";
+  const response = personalResponseLabel(status);
+  return (
+    <div
+      className="my-3 flex flex-wrap items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface px-4 py-3 text-arena-text motion-safe:animate-in motion-safe:fade-in"
+      aria-busy={loading}
+    >
+      <CalendarCheck
+        size={23}
+        aria-hidden
+        className="shrink-0 text-arena-text-sec"
+      />
+      <output className="min-w-0 flex-1 basis-40">
+        <span className="block text-base font-extrabold leading-tight">
+          {c("ended")}
+        </span>
+        {(!error || response !== "personal.pending") && (
+          <span className="mt-1 block text-sm leading-snug text-arena-text-sec">
+            {response === "presenceConfirmed"
+              ? t("confirmed")
+              : response === "personal.waiting"
+                ? t("reserve")
+                : response === "personal.absent"
+                  ? t("absent")
+                  : c("confirmationsClosed")}
+          </span>
+        )}
+      </output>
+      {pending && onDecline && (
+        <button
+          type="button"
+          className="press min-h-11 grow rounded-xl border border-arena-border bg-arena-bg px-4 py-2 text-sm font-bold disabled:opacity-60 sm:grow-0"
+          disabled={loading}
+          onClick={onDecline}
+        >
+          {t("decline")}
+        </button>
+      )}
+      {error && (
+        <p
+          className="w-full text-sm font-semibold text-arena-danger"
+          role="alert"
+        >
+          {error}
+        </p>
       )}
     </div>
   );

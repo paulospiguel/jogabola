@@ -26,6 +26,7 @@ import {
 import { getAuthUser, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
+import { resolveEventType } from "@/lib/event-type";
 import { hasEventCapacity } from "@/lib/plan-usage";
 import {
   getPresignedUploadUrl,
@@ -35,6 +36,7 @@ import {
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
+import { createEventSchema } from "@/schemas/create-event";
 import {
   EVENT_COVER_ALLOWED_TYPES,
   EVENT_COVER_MAX_SIZE_BYTES,
@@ -167,12 +169,15 @@ export async function createEvent(input: CreateMatchSessionInput) {
     return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
+  const parsed = createEventSchema.safeParse(input);
+  if (!parsed.success)
+    return { success: false as const, error: { code: "INVALID_CALLUP" } };
   const t = await getTranslations("arenaCreateTeam");
   const result = await createMatchSessionsWithPayout(db, {
     userId: authUser.id,
     preferredTeamId: authUser.teamId,
     defaultTeamName: t("defaultTeamName"),
-    input,
+    input: parsed.data,
     checkCapacity: hasEventCapacity,
   });
 
@@ -182,16 +187,18 @@ export async function createEvent(input: CreateMatchSessionInput) {
 
   const { event, events } = result.data;
 
-  await trackServerEvent(authUser.id, "event_created", {
-    event_id: event.id,
-    event_type: input.type,
-    payment_required: input.paymentRequired ?? false,
-    roster_only: input.rosterOnly ?? false,
-    price_cents: input.priceCents ?? 0,
-    is_recurring: Boolean(input.recurrenceFrequency),
-    occurrence_count: events.length,
-  });
+  if (!result.data.replayed)
+    await trackServerEvent(authUser.id, "event_created", {
+      event_id: event.id,
+      event_type: input.type,
+      payment_required: input.paymentRequired ?? false,
+      roster_only: input.rosterOnly ?? false,
+      price_cents: input.priceCents ?? 0,
+      is_recurring: Boolean(input.recurrenceFrequency),
+      occurrence_count: events.length,
+    });
 
+  revalidatePath("/arena");
   revalidatePath("/arena/events");
   for (const createdEvent of events) {
     revalidatePath(`/event/${createdEvent.id}`);
@@ -303,12 +310,14 @@ export async function getCalendarEvents(
     success: true as const,
     data: events.map(event => ({
       ...event,
+      eventType: resolveEventType(event.title, event.eventType),
       status: toEventStatus(event.status),
     })),
   };
 }
 
 export async function getEvents(options?: {
+  agenda?: boolean;
   limit?: number;
   organizerId?: string;
   status?: string;
@@ -347,7 +356,11 @@ export async function getEvents(options?: {
   }
 
   const events = await queryEvents({
-    limit,
+    ...(options?.agenda === true ? { agenda: true } : {}),
+    limit:
+      options?.agenda === true
+        ? Math.min(50, Math.max(1, Math.trunc(limit) || 10))
+        : limit,
     upcomingOnly,
     teamId: resolvedTeamId,
   });
@@ -403,18 +416,16 @@ export async function getLastEventSquad(teamId: number) {
   };
 }
 
-function toEventView(event: typeof matchSessions.$inferSelect) {
+function toEventView(
+  event: typeof matchSessions.$inferSelect & { confirmedCount?: number },
+) {
   return {
     id: event.id,
     slug: event.slug,
     teamId: event.teamId,
     title: event.title,
     description: null,
-    type: event.title.toLowerCase().includes("treino")
-      ? ("training" as const)
-      : event.title.toLowerCase().includes("desafio")
-        ? ("challenge" as const)
-        : ("game" as const),
+    type: resolveEventType(event.title, event.eventType),
     location: event.location,
     city: null,
     country: null,
@@ -427,7 +438,7 @@ function toEventView(event: typeof matchSessions.$inferSelect) {
     gender: null,
     positionNeeded: null,
     participationCriteria: {} as Record<string, unknown>,
-    currentParticipants: "0",
+    currentParticipants: String(event.confirmedCount ?? 0),
     maxParticipants: event.capacity?.toString() ?? null,
     priceCents: event.priceCents ?? 0,
     currency: event.currency || "EUR",

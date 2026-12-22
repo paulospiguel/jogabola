@@ -62,7 +62,11 @@ export function computePaymentsPulse(
   let pendingAmount = 0;
   let awaitingValidationCount = 0;
 
+  // A new proof can produce another joined row for the same payment.
+  const seen = new Set<string>();
   for (const payment of payments) {
+    if (seen.has(payment.id)) continue;
+    seen.add(payment.id);
     const amount = parsePaymentAmount(payment.amount);
     if (payment.status === PAYMENT_OVERVIEW_STATUS.CONFIRMED) {
       receivedAmount += amount;
@@ -78,7 +82,7 @@ export function computePaymentsPulse(
     receivedAmount: Math.round(receivedAmount * 100) / 100,
     pendingAmount: Math.round(pendingAmount * 100) / 100,
     awaitingValidationCount,
-    totalCount: payments.length,
+    totalCount: seen.size,
   };
 }
 

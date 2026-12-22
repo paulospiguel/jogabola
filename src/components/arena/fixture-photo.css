@@ -1,0 +1,72 @@
+.fixture-photo,
+.fixture-photo:after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fixture-photo {
+  z-index: -1;
+  background: #041138;
+  overflow: hidden;
+  view-timeline-name: --fixture;
+}
+.fixture-photo img {
+  object-fit: cover;
+  object-position: 55% 52%;
+  scale: 1.1;
+}
+.fixture-photo[data-scene="kick"] img {
+  width: 78% !important;
+  left: 32% !important;
+  object-position: 27% 49%;
+}
+.fixture-photo:after {
+  content: "";
+  background:
+    linear-gradient(
+      90deg,
+      #041136 3%,
+      #041136fa 25%,
+      #041136ca 45%,
+      #0411360d 74%
+    ),
+    linear-gradient(0deg, #041136e6, transparent 55%);
+}
+.fixture-photo svg {
+  position: absolute;
+  width: 14%;
+  right: 2%;
+  top: 6%;
+  z-index: 1;
+}
+@keyframes fixture-depth {
+  from {
+    translate: 0 -4%;
+  }
+  to {
+    translate: 0 4%;
+  }
+}
+@keyframes fixture-shot {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 40;
+    translate: -4px -3px;
+  }
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fixture-photo svg {
+    animation: fixture-shot 1.1s 0.3s ease-out backwards;
+  }
+  @supports (animation-timeline: view()) {
+    .fixture-photo img {
+      animation: fixture-depth linear both;
+      animation-timeline: --fixture;
+      animation-range: cover 38% cover 96%;
+    }
+  }
+}

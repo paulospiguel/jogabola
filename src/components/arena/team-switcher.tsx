@@ -11,8 +11,10 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useMyClubs } from "@/app/(mobile)/(protected)/arena/club/_hooks/use-club-calendar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -173,7 +175,22 @@ function HeaderTeamMenuItems({
 }
 
 // ── Sub-component for Mobile Top Header ──────────────────────────────────────────
+function HeaderClub({ clubId }: { clubId: number }) {
+  const { data, error } = useMyClubs();
+  const t = useTranslations("arenaHome");
+  const club = data?.find(item => item.id === clubId);
+  return club && !error ? (
+    <small className="block truncate">
+      {t("clubLabel", { name: club.name })}
+    </small>
+  ) : null;
+}
 function HeaderTeamSwitcher() {
+  const pathname = usePathname();
+  const showClub =
+    pathname === "/arena" ||
+    pathname === "/arena/events" ||
+    pathname.startsWith("/arena/events/");
   const {
     activeTeamId,
     activeTeam: activeTeamSummary,
@@ -183,7 +200,7 @@ function HeaderTeamSwitcher() {
     canCreateTeam,
     isPlanLoading,
   } = useTeams();
-  const { lockedTeamId } = useLockedTeam();
+  const { lockedTeamId, lockedTeamName } = useLockedTeam();
   const t = useTranslations("arenaNav.teamSwitcher");
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -208,16 +225,20 @@ function HeaderTeamSwitcher() {
     const lockedTeam = myTeams?.find((tm: Team) => tm.id === lockedTeamId);
     return (
       <div
-        className="flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-arena-border/50 bg-arena-surface-el/20 px-2.5 py-1.5 font-display text-lg leading-tight font-bold text-arena-text-muted cursor-default opacity-70 select-none"
+        className="arena-team-pick flex min-h-11 min-w-0 items-center gap-2 text-arena-text"
         title={t("lockedToTeam")}
         aria-disabled="true"
       >
-        <Shield
-          className="size-3.5 text-arena-text-muted fill-arena-text-muted/10"
-          strokeWidth={2}
+        <TeamGlyph
+          team={lockedTeam}
+          badgeClassName="size-7 rounded"
+          iconClassName="size-6 shrink-0 text-arena-primary"
         />
-        <span className="min-w-0 flex-1 truncate">
-          {lockedTeam?.name ?? activeTeam?.name ?? t("select")}
+        <span className="min-w-0 truncate">
+          {lockedTeam?.name ?? lockedTeamName ?? t("select")}
+          {lockedTeam?.clubId ? (
+            <HeaderClub clubId={lockedTeam.clubId} />
+          ) : null}
         </span>
         <Lock className="size-3 text-arena-text-muted/60" strokeWidth={2} />
       </div>
@@ -232,7 +253,7 @@ function HeaderTeamSwitcher() {
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="press flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-arena-primary/30 bg-arena-primary/5 px-2.5 py-1.5 font-display text-lg leading-tight font-bold text-arena-primary transition-colors hover:bg-arena-primary/10"
+          className="arena-team-pick press flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-arena-primary/30 bg-arena-primary/5 px-2.5 py-1.5 font-display text-lg leading-tight font-bold text-arena-primary transition-colors hover:bg-arena-primary/10"
         >
           <Shield className="size-3.5" />
           <span className="truncate">{t("noTeam")}</span>
@@ -248,7 +269,7 @@ function HeaderTeamSwitcher() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="press flex h-11 min-w-0 w-full items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 font-display text-lg leading-tight font-bold text-arena-text transition-colors hover:border-arena-primary/35 hover:bg-arena-surface-el sm:gap-2 sm:px-3"
+            className="arena-team-pick press flex h-11 min-w-0 w-full items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 font-display text-lg leading-tight font-bold text-arena-text transition-colors hover:border-arena-primary/35 hover:bg-arena-surface-el sm:gap-2 sm:px-3"
           >
             <TeamGlyph
               team={activeTeam}
@@ -257,6 +278,9 @@ function HeaderTeamSwitcher() {
             />
             <span className="min-w-0 flex-1 truncate text-left">
               {activeTeam?.name ?? t("select")}
+              {showClub && activeTeam?.clubId ? (
+                <HeaderClub clubId={activeTeam.clubId} />
+              ) : null}
             </span>
             <ChevronDown className="size-5 shrink-0" />
           </button>
@@ -297,7 +321,7 @@ function SidebarTeamSwitcher() {
     canCreateTeam,
     isPlanLoading,
   } = useTeams();
-  const { lockedTeamId } = useLockedTeam();
+  const { lockedTeamId, lockedTeamName } = useLockedTeam();
   const { state } = useSidebar();
   const t = useTranslations("arenaNav.teamSwitcher");
   const collapsed = state === "collapsed";
@@ -332,7 +356,7 @@ function SidebarTeamSwitcher() {
   // Locked state — page belongs to a specific team, switching makes no sense
   if (lockedTeamId !== null) {
     const lockedTeam = myTeams?.find((tm: Team) => tm.id === lockedTeamId);
-    const displayName = lockedTeam?.name ?? activeTeam?.name ?? t("select");
+    const displayName = lockedTeam?.name ?? lockedTeamName ?? t("select");
     return (
       <SidebarMenu>
         <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
