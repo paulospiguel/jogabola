@@ -167,32 +167,19 @@
   color: #ffffff29;
   font: 800 clamp(9rem, 40vw, 14rem) / 1 var(--font-barlow-condensed);
 }
-.pf-portrait {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 21%;
-  mask-image:
-    linear-gradient(
-      90deg,
-      transparent 0%,
-      black 22%,
-      black 86%,
-      transparent 100%
-    ),
-    linear-gradient(180deg, transparent, black 10%, black 94%, transparent 100%);
-  mask-composite: intersect;
-}
 .pf-monogram {
   position: absolute;
-  right: 15%;
-  bottom: 28%;
+  right: 9%;
+  bottom: 24%;
   border-radius: 100%;
   box-shadow:
     0 0 0 2px #c6ff00,
     0 0 0 9px color-mix(in srgb, var(--arena-night) 40%, transparent);
+}
+.pf-monogram > * {
+  width: clamp(116px, 33vw, 176px) !important;
+  height: clamp(116px, 33vw, 176px) !important;
+  font-size: 2rem;
 }
 .pf-play {
   pointer-events: none;
@@ -458,14 +445,14 @@
   overflow: hidden;
   background: var(--arena-surface-el);
 }
-.pf-home[data-open="true"] .pf-portrait {
-  object-position: center 21%;
-  mask-image: none;
-}
 .pf-home[data-open="true"] .pf-monogram {
   inset: 0;
-  transform: scale(0.62);
-  transform-origin: top left;
+  box-shadow: none;
+}
+.pf-home[data-open="true"] .pf-monogram > * {
+  width: 56px !important;
+  height: 56px !important;
+  font-size: 1rem;
 }
 .pf-home[data-open="true"] .pf-band {
   color: var(--arena-text);
@@ -508,10 +495,6 @@
   }
   .pf-visual {
     inset: -26px 0 -49px 49%;
-  }
-  .pf-portrait {
-    object-fit: contain;
-    object-position: center bottom;
   }
   .pf-home[data-open="true"] .pf-header {
     min-height: 0;
@@ -953,15 +936,16 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 .pf-cover-photo {
   width: 34%;
   position: relative;
-  align-self: stretch;
+  align-self: center;
+  display: grid;
+  place-items: center;
 }
-.pf-cover-photo .pf-portrait {
-  height: calc(100% + 24px);
-  width: calc(100% + 8px);
-  bottom: -14px;
-  right: -4px;
-  top: auto;
-  border-radius: 50% 50% 26% 26% / 36% 36% 12% 12%;
+.pf-cover-photo .pf-monogram {
+  position: static;
+}
+.pf-cover-photo .pf-monogram > * {
+  width: clamp(88px, 24vw, 132px) !important;
+  height: clamp(88px, 24vw, 132px) !important;
 }
 .pf-share {
   padding-bottom: 10px;

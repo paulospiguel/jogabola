@@ -1,14 +1,13 @@
 "use client";
 import { Pencil, Settings } from "lucide-react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
 import { JbAvatar } from "@/components/arena/avatar";
 import { NationalityFlag } from "@/components/arena/nationality-flag";
 import { getRegionDisplayName } from "@/lib/profile-details";
 import type { SelfAssessment } from "@/lib/self-assessment";
 import type { ProfileUser } from "./profile-container";
 
+/** Profile photo, or initials, always inside the round avatar frame. */
 export function Portrait({
   image,
   name,
@@ -18,24 +17,10 @@ export function Portrait({
   name: string;
   id: string;
 }) {
-  const [failed, setFailed] = useState<string | null>(null);
-  if (!image || failed === image)
-    return (
-      <div className="pf-monogram">
-        <JbAvatar id={id} name={name} size={88} />
-      </div>
-    );
   return (
-    <Image
-      alt=""
-      width={340}
-      height={390}
-      src={image}
-      className="pf-portrait"
-      unoptimized
-      priority
-      onError={() => setFailed(image)}
-    />
+    <div className="pf-monogram">
+      <JbAvatar id={id} image={image} name={name} size={88} />
+    </div>
   );
 }
 
