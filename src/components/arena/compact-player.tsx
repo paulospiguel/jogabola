@@ -43,7 +43,7 @@ export function CompactPlayer({
   return (
     <div
       className={cn(
-        "@container w-full min-w-0 overflow-hidden rounded-2xl border-2 bg-[#030d27] text-white",
+        "@container w-full min-w-0 overflow-hidden rounded-2xl border-2 bg-arena-night text-white",
         highlight ? "border-amber-400" : "border-[#c6ff00]",
       )}
     >
@@ -97,7 +97,7 @@ export function CompactPlayer({
         {rating != null && (
           <span
             title={card("overall")}
-            className="shrink-0 rounded-lg bg-[#c6ff00] px-[3cqw] py-1 text-[clamp(1.375rem,9cqw,2.5rem)] italic tabular-nums text-[#030d27]"
+            className="shrink-0 rounded-lg bg-[#c6ff00] px-[3cqw] py-1 text-[clamp(1.375rem,9cqw,2.5rem)] italic tabular-nums text-arena-night"
           >
             <span className="sr-only">{card("overall")} </span>
             {rating}

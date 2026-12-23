@@ -2,6 +2,8 @@
 
 20 de dezembro de 2026 · Proposta para revisão · Direção de produto documentada; novas permissões/modelos não aprovados para execução automática
 
+> Atualização de 2026-12-23: o [ADR 0013](0013-club-owner-operation.md) aceita a leitura estrutural mínima do ponto 4 apenas para o Dono do Clube. A implementação está pendente.
+
 ## Contexto
 
 A conta já tem role captain/athlete, perfil de jogador com histórico declarado e derivado, equipa própria, staff/plantel independentes e club_members. As jornadas são um conceito de produto mais amplo que o papel de login. Atualmente listMyClubs devolve ownedTeams (apenas Equipas de que o utilizador é dono) e a primeira página de Clube renderiza o calendário. A visão de Clube precisa inventário estrutural, não inferido a partir de jogos. ADR 0005 separa vínculo ao Clube e vínculo à Equipa para ler fixtures privados; ADRs 0006/0007 protegem autoridade, arquivo e propriedade.

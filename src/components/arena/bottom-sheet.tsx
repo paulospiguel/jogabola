@@ -137,7 +137,7 @@ export function BottomSheet({
       aria-label={fullScreenLabel}
       aria-labelledby={title ? titleId : undefined}
       role="dialog"
-      className="fixed inset-0 z-[9999] flex flex-col justify-end bg-[#04070A]/75 arena-light:bg-arena-text/30 backdrop-blur-sm animate-[fadeIn_.15s_ease] sm:justify-center sm:items-center sm:p-6"
+      className="fixed inset-0 z-[9999] flex flex-col justify-end bg-arena-night/75 arena-light:bg-arena-night/45 backdrop-blur-sm animate-[fadeIn_.15s_ease] sm:justify-center sm:items-center sm:p-6"
       onKeyDown={event => {
         if (
           event.key !== "Escape" ||

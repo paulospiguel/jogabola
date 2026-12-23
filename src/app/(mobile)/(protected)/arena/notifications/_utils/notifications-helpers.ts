@@ -63,7 +63,7 @@ export function resolveNotificationIcon(type: string): {
   if (type.includes("no_response"))
     return {
       Icon: AlertCircle,
-      cls: "bg-[#6B7280]/15 text-[#A7B0BE] border border-[#263244]",
+      cls: "bg-arena-surface-el text-arena-text-sec border border-arena-border",
     };
   if (type === "event_created")
     return {
@@ -73,7 +73,7 @@ export function resolveNotificationIcon(type: string): {
   if (type === "player_joined" || type === "player_added")
     return {
       Icon: UserPlus,
-      cls: "bg-[#7CFF4F]/10 text-[#7CFF4F] border border-[#7CFF4F]/20",
+      cls: "bg-arena-primary/10 text-arena-primary border border-arena-primary/20",
     };
   if (type === "payment_received")
     return {

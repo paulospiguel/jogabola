@@ -39,7 +39,7 @@ export function EsportsBreadcrumb({
           <Link
             href={backHref}
             aria-label={tCommon("back")}
-            className="press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.28)] transition-colors hover:bg-arena-primary/90"
+            className="press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_color-mix(in_srgb,var(--color-arena-primary)_28%,transparent)] transition-colors hover:bg-arena-primary/90"
           >
             <ChevronLeft size={16} strokeWidth={2.8} />
           </Link>
@@ -48,7 +48,7 @@ export function EsportsBreadcrumb({
             type="button"
             onClick={() => router.back()}
             aria-label={tCommon("back")}
-            className="press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.28)] transition-colors hover:bg-arena-primary/90"
+            className="press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_color-mix(in_srgb,var(--color-arena-primary)_28%,transparent)] transition-colors hover:bg-arena-primary/90"
           >
             <ChevronLeft size={16} strokeWidth={2.8} />
           </button>

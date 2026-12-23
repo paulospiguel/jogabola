@@ -6,7 +6,7 @@
 }
 .fixture-photo {
   z-index: -1;
-  background: #041138;
+  background: var(--arena-night);
   overflow: hidden;
   view-timeline-name: --fixture;
 }
@@ -25,12 +25,16 @@
   background:
     linear-gradient(
       90deg,
-      #041136 3%,
-      #041136fa 25%,
-      #041136ca 45%,
-      #0411360d 74%
+      var(--arena-night) 3%,
+      color-mix(in srgb, var(--arena-night) 98%, transparent) 25%,
+      color-mix(in srgb, var(--arena-night) 79%, transparent) 45%,
+      color-mix(in srgb, var(--arena-night) 5%, transparent) 74%
     ),
-    linear-gradient(0deg, #041136e6, transparent 55%);
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--arena-night) 90%, transparent),
+      transparent 55%
+    );
 }
 .fixture-photo svg {
   position: absolute;

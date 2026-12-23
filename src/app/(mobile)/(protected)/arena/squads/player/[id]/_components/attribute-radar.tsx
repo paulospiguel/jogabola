@@ -147,7 +147,7 @@ export function AttributeRadar({
                 fontWeight={800}
                 className="fill-arena-text-sec"
                 style={{
-                  fontFamily: "var(--font-exo2), var(--font-inter), sans-serif",
+                  fontFamily: "var(--font-manrope), sans-serif",
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
@@ -162,7 +162,7 @@ export function AttributeRadar({
                 fontStyle="italic"
                 className="fill-arena-text"
                 style={{
-                  fontFamily: "var(--font-exo2), var(--font-inter), sans-serif",
+                  fontFamily: "var(--font-manrope), sans-serif",
                   letterSpacing: "0.06em",
                 }}
               >

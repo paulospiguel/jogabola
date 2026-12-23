@@ -459,10 +459,10 @@ export function TeamProfileView({
             </div>
           </section>
 
-          {/* 2. Midnight Editorial Public Team Page Card */}
+          {/* 2. Night-pitch public team page card */}
           {status.canManagePage && isOwner && !isArchived && (
-            <section className="space-y-3 rounded-2xl bg-arena-text p-4 text-arena-bg shadow-sm dark:bg-arena-surface-el dark:text-arena-text">
-              <span className="inline-flex items-center rounded-full bg-arena-bg/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-arena-bg dark:bg-arena-primary/15 dark:text-arena-primary">
+            <section className="space-y-3 rounded-2xl bg-arena-night p-4 text-white shadow-sm dark:border dark:border-arena-border dark:bg-arena-surface-el">
+              <span className="inline-flex items-center rounded-full bg-[#c6ff00]/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#c6ff00]">
                 {t("publicBanner.eyebrow")}
               </span>
               <div className="space-y-1">
@@ -475,7 +475,7 @@ export function TeamProfileView({
               </div>
               <Link
                 href={`/arena/team/public?teamId=${team.id}`}
-                className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-arena-primary px-4 text-sm font-bold text-arena-on-primary transition-opacity hover:opacity-95"
+                className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#c6ff00] px-4 text-sm font-bold text-arena-night transition-opacity hover:opacity-95"
               >
                 <span>{t("publicBanner.cta")}</span>
                 <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
@@ -499,7 +499,7 @@ export function TeamProfileView({
                     onClick={openStaff}
                     className="press flex w-full items-center text-left gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-surface-el text-arena-primary">
                       <ShieldCheck
                         size={18}
                         strokeWidth={2}
@@ -533,7 +533,7 @@ export function TeamProfileView({
                     onClick={() => setActiveSheet("discovery")}
                     className="press flex w-full items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 text-left shadow-xs transition-colors hover:border-arena-primary/50"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-surface-el text-arena-primary">
                       <Compass size={18} strokeWidth={2} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -556,7 +556,7 @@ export function TeamProfileView({
                 {!team.clubId && !isArchived && (
                   <div className="rounded-2xl border border-arena-border bg-arena-surface p-3.5">
                     <div className="flex items-center gap-3.5">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-surface-el text-arena-primary">
                         <ClubCrestIcon size={20} aria-hidden />
                       </span>
                       <div>
@@ -596,7 +596,7 @@ export function TeamProfileView({
                     href={`/arena/club/${team.clubId}`}
                     className="press flex items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-surface-el text-arena-primary">
                       <ClubCrestIcon
                         size={20}
                         strokeWidth={1.9}

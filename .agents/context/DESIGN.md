@@ -11,8 +11,8 @@ Ao gerar ou editar qualquer interface do **JogaBola Arena**:
 1. **Idioma e formatação:** 100% **Português europeu (PT-PT)** na UI. Moeda com símbolo à direita (`185 €`, `0 €`), nunca `€ 185`. Datas curtas em maiúsculas nos headers (`DOM 20 DEZ · 18:00`).
 2. **Tipografia exclusiva da Arena:** **`Barlow Condensed Bold`** (`--font-barlow-condensed`, `.jb-font-esports`, `.jb-title`) para títulos desportivos e grandes números/KPIs; **`Manrope`** (`--font-manrope`) para todo o corpo, rótulos, controlos e tabelas. **Nunca** usar `Exo 2`, `Inter` ou `Sora` em novos ecrãs da Arena (reservados à landing pública).
 3. **Dois temas de igual prioridade:**
-   - **Claro (`[data-arena-theme="light"]`) — referência dos mockups:** fundo limpo (`#FFFFFF` / canvas `#F5F7FA`), cartões brancos com borda subtil `#CBD4E3`, texto e heróis editoriais em **Midnight Navy `#04114A`**, verde primário **`#06783B`** (e verde-floresta `#14532D` nos CTAs/tabs da convocatória).
-   - **Escuro (`[data-arena-theme="dark"]`):** fundo **Midnight Navy `#04114A`**, superfícies `#0C1E54` / `#14295D`, texto branco `#FFFFFF`, acento primário **Lima `#C6FF00`** com texto `#04114A`.
+   - **Claro (`[data-arena-theme="light"]`) — referência dos mockups:** fundo limpo (`#FFFFFF` / canvas `#F5F7FA`), cartões brancos com borda subtil `#CBD4E3`, texto e títulos em **Midnight Navy `#04114A`**, heróis e fotografias sobre **Noite de Relvado `#08120E`** e um único verde de ação, **`#06783B`**, em todos os ecrãs.
+   - **Escuro (`[data-arena-theme="dark"]`):** paleta **Noite de Relvado**: fundo `#08120E`, superfícies `#111F19` / `#1A2C24`, texto `#F3F7F4`, acento primário **Lima `#C6FF00`** com texto `#08120E`. Sem azul-marinho em superfícies.
 4. **Avatares padronizados:** `<JbAvatar />` usa sempre tokens neutros Arena (`bg-arena-surface-el text-arena-text border-arena-border`). **Nunca** gerar cores aleatórias arco-íris por utilizador.
 5. **Iconografia:** stroke-based (`lucide-react` + SVGs próprios da marca), **zero emojis** (exceto 🏆 campeão e bandeiras de nacionalidade).
 6. **Zero dados fictícios:** nunca inventar métricas falsas na implementação; quando não há dados, apresentar estado vazio limpo ou travessão (`—`).
@@ -30,7 +30,7 @@ Desportiva · Editorial · Clara e operacional · Identidade própria de clube (
 | Derivação | Ficheiro | Fundo recomendado | Uso |
 |---|---|---|---|
 | **Principal (Cor / Escuro)** | `src/assets/logos/jogabola-logo.svg` (`jogabola-logo.png`) | Fundos claros (`#FFFFFF`, `#F5F7FA`) | Landing clara, cabeçalhos claros, documentos, partilhas |
-| **Monocromático Branco** | `src/assets/logos/jogabola-white.svg` (`jogabola-white.png`) · `public/jogabola-logo-white.svg` | Fundos escuros (`#04114A`, sidebar escura, hero Midnight) | `ArenaSidebar`, banners escuros, overlays |
+| **Monocromático Branco** | `src/assets/logos/jogabola-white.svg` (`jogabola-white.png`) · `public/jogabola-logo-white.svg` | Fundos escuros (`#08120E`, sidebar escura, hero de noite) | `ArenaSidebar`, banners escuros, overlays |
 | **Animado (Splash / Loading)** | `src/assets/logos/logo_animado.gif` | Ecrãs de carregamento / onboarding | `Logo` com `isAnimate={true}` |
 | **Favicon & App Icons (PWA)** | `public/favicon.png` · `public/icon-192.png` · `public/icon-512.png` | Ícone de separador, homescreen iOS/Android | Metadados PWA e manifest |
 
@@ -38,7 +38,7 @@ Desportiva · Editorial · Clara e operacional · Identidade própria de clube (
 
 | Prop | Valores | Regra de uso |
 |---|---|---|
-| `variant` | `"default"` \| `"white"` | Usar `"default"` sobre superfícies claras e `"white"` sobre `#04114A` / tema escuro |
+| `variant` | `"default"` \| `"white"` | Usar `"default"` sobre superfícies claras e `"white"` sobre `#08120E` / tema escuro |
 | `size` | `header` (`h-8 w-24`) · `mini` (`w-16 h-20`) · `small` (`h-24 w-28`) · `medium` (`h-28 w-48`) · `large` (`h-36 w-72`) | Escolher o tamanho adequado ao contentor sem distorcer `object-contain` |
 | `isBeta` | `boolean` | Mostra pill discreta `BETA` (`border-arena-primary/25 bg-arena-primary/10 text-arena-primary`) quando `RELEASE.IS_BETA` está ativo e o menu não está recolhido |
 | `isAnimate` | `boolean` | Apenas em estados de carregamento ou destaque pontual, nunca em barras fixas |
@@ -67,17 +67,17 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 
 | Token CSS / Utility | Modo Claro (`[data-arena-theme="light"]`) | Modo Escuro (`[data-arena-theme="dark"]`) | Uso canónico |
 |---|---|---|---|
-| `--arena-bg` (`bg-arena-bg`) | `#FFFFFF` *(canvas mockups: `#F5F7FA`)* | `#04114A` | Fundo principal da aplicação |
-| `--arena-bg-sec` (`bg-arena-bg-sec`) | `#FFFFFF` | `#06164A` | Sidebar, drawers, popovers |
-| `--arena-surface` (`bg-arena-surface`) | `#FFFFFF` | `#0C1E54` | Cartões, listas, inputs, modais |
-| `--arena-surface-el` (`bg-arena-surface-el`) | `#F0F4FA` | `#14295D` | Superfícies aninhadas, chips neutros, hover, avatares |
-| `--arena-border` (`border-arena-border`) | `#CBD4E3` *(subtil: `#E2E8F0`)* | `#465B8A` | Bordas de cartões, divisórias |
-| `--arena-control` | `#66738C` | `#91A3C6` | Bordas de inputs/selects (contraste ≥ 3:1) |
-| `--arena-text` (`text-arena-text`) | `#04114A` (Midnight Navy) | `#FFFFFF` | Títulos, texto primário, KPIs |
-| `--arena-text-sec` (`text-arena-text-sec`) | `#374151` | `#C3CFE6` | Subtítulos, descrições, corpo secundário |
-| `--arena-text-muted` (`text-arena-text-muted`) | `#52617A` | `#C3CFE6` | Kickers uppercase, metadados, placeholders |
+| `--arena-bg` (`bg-arena-bg`) | `#FFFFFF` *(canvas mockups: `#F5F7FA`)* | `#08120E` | Fundo principal da aplicação |
+| `--arena-bg-sec` (`bg-arena-bg-sec`) | `#FFFFFF` | `#0B1712` | Sidebar, drawers, popovers |
+| `--arena-surface` (`bg-arena-surface`) | `#FFFFFF` | `#111F19` | Cartões, listas, inputs, modais |
+| `--arena-surface-el` (`bg-arena-surface-el`) | `#F0F4FA` | `#1A2C24` | Superfícies aninhadas, chips neutros, hover, avatares |
+| `--arena-border` (`border-arena-border`) | `#CBD4E3` *(subtil: `#E2E8F0`)* | `#2B4238` | Bordas de cartões, divisórias |
+| `--arena-control` | `#66738C` | `#6F8B7E` | Bordas de inputs/selects (contraste ≥ 3:1) |
+| `--arena-text` (`text-arena-text`) | `#04114A` (Midnight Navy) | `#F3F7F4` | Títulos, texto primário, KPIs |
+| `--arena-text-sec` (`text-arena-text-sec`) | `#374151` | `#B9C9C0` | Subtítulos, descrições, corpo secundário |
+| `--arena-text-muted` (`text-arena-text-muted`) | `#52617A` | `#8FA499` | Kickers uppercase, metadados, placeholders |
 | **`--arena-primary`** (`bg-arena-primary`) | **`#06783B`** (Verde Arena) | **`#C6FF00`** (Lima Arena) | **CTAs principais, navegação ativa, marca** |
-| `--arena-primary-foreground` (`text-arena-on-primary`) | `#FFFFFF` | `#04114A` | Texto sobre `bg-arena-primary` |
+| `--arena-primary-foreground` (`text-arena-on-primary`) | `#FFFFFF` | `#08120E` | Texto sobre `bg-arena-primary` |
 | `--arena-success` (`text-arena-success`) | `#087A48` | `#4ADE80` | Confirmado, pago, concluído |
 | `--arena-warning` (`text-arena-warning`) | `#855400` | `#FBBF24` | Pendente, por validar, por verificar |
 | `--arena-danger` (`text-arena-danger`) | `#B42318` | `#FF9393` | Falta, erro, ação destrutiva, recusado |
@@ -89,9 +89,9 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 
 | Padrão | Valores exatos | Onde usar |
 |---|---|---|
-| **Hero Editorial Midnight** | Fundo `#04114A`, borda `#14256A`, texto `#FFFFFF`, watermark SVG de campo `text-white/[0.08]`, badge destaque lima `bg-[#C6FF00] text-[#04114A]`, CTA verde `bg-[#15803D]` / `#16A34A` | Hero do Próximo Evento (`/arena`), Hero de Resumo (`/arena/staff`, `/arena/payments`, `/arena/squads`, `/arena/profile`) |
-| **Convocatória (`C-v1`)** | Verde-floresta `#14532D` (tabs ativas, toggle `Campo`/`Lista`, barra de vagas, CTA `Confirmar presença` / `Rever lembrete`), relvado `#5A9F58` com riscas sutis, filtro ativo e estado `Por confirmar` em lima suave `#F1F5BD` (`text-[#14532D]` / `#3F4A0C`) | `/arena/events/[id]` (`CallupTicket`, `CallupRoster`, `AttendanceTicket`) |
-| **Selo Dono vs Staff** | Dono: dourado `#F59E0B` (`bg-[#F59E0B] text-[#04114A]`) com coroa; Staff técnico: azul-celeste `#0EA5E9` / verde `#16A34A`; Pendente: âmbar `bg-amber-100 text-amber-800` (claro) / `bg-amber-500/20 text-amber-300` (escuro) | `/arena/staff`, `/arena/squads`, `ClubCard` |
+| **Hero Noite de Relvado** | Fundo `--arena-night` (`bg-arena-night`, `#08120E`, igual nos dois temas), texto `#FFFFFF`, fotografia ou watermark SVG de campo `text-white/[0.08]`, badge destaque e CTA em lima `bg-[#C6FF00] text-arena-night` (CTA branco permitido sobre fotografia no claro) | Hero do Próximo Evento (`/arena`), Hero de Resumo (`/arena/staff`, `/arena/payments`, `/arena/squads`, `/arena/profile`) |
+| **Convocatória (`C-v1`)** | `--arena-primary` (tabs ativas, toggle `Campo`/`Lista`, barra de vagas, CTA `Confirmar presença` / `Rever lembrete`), relvado `#5A9F58` com riscas sutis, filtro ativo e estado `Por confirmar` em lima suave `#F1F5BD` (texto `#3F4A0C`) | `/arena/events/[id]` (`CallupTicket`, `CallupRoster`, `AttendanceTicket`) |
+| **Selo Dono vs Staff** | Dono: dourado `#F59E0B` (`bg-[#F59E0B] text-arena-night`) com coroa; Staff técnico: azul-celeste `#0EA5E9` / verde `#16A34A`; Pendente: âmbar `bg-amber-100 text-amber-800` (claro) / `bg-amber-500/20 text-amber-300` (escuro) | `/arena/staff`, `/arena/squads`, `ClubCard` |
 | **Barra Setorial do Plantel** | `GR`: `#16A34A` · `DEF`: `#2563EB` · `MED`: `#F59E0B` · `AVA`: `#EF4444` | Bento `PLANTEL` em `/arena` |
 | **Website / Landing Pública** | Namespace `--color-neon-*` e fundo claro `#F5F8F5`, texto `#102E22`, verde `#087A48` | Apenas landing page, pricing, termos (nunca misturar com `arena-*`) |
 
@@ -137,9 +137,9 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 - **Raios (border-radius):**
   - Badges / chips de permissão: `rounded-md` (`6px`)
   - Botões / ações rápidas / inputs: `rounded-xl` (`12px`)
-  - Cartões principais / Hero Midnight / Bento: `rounded-2xl` (`16px`)
+  - Cartões principais / Hero de noite / Bento: `rounded-2xl` (`16px`)
   - Pills de filtro / contadores / avatares: `rounded-full`
-- **Sombras:** subtis e funcionais (`shadow-2xs` / `shadow-sm` em cartões brancos; `shadow-md` no Hero Midnight; sem neon glow no tema claro).
+- **Sombras:** subtis e funcionais (`shadow-2xs` / `shadow-sm` em cartões brancos; `shadow-md` no Hero de noite; sem neon glow no tema claro).
 - **Alvos de toque e contraste:** mínimo `44×44px` em botões/links interativos móveis; contraste mínimo **WCAG AA** (`4,5:1` em texto, `3:1` em bordas e indicadores essenciais).
 - **Microinterações:**
   - `.press` / `.btn-press` (`scale(0.97)`, `120ms`) em todo elemento clicável.
@@ -178,11 +178,13 @@ Desktop (`1280×800+`) **não** é mobile esticado: usa grelhas assimétricas (e
 
 | Padrão | Ficheiro principal | Regra visual |
 |---|---|---|
-| **Hero Editorial Midnight** | `dashboard-matchday-hero.tsx`, `staff-list.tsx`, `payments-list-tab.tsx` | `#04114A`, watermark de campo SVG, badge lima `#C6FF00` (ou KPIs), CTA verde |
+| **Hero Noite de Relvado** | `dashboard-matchday-hero.tsx`, `staff-list.tsx`, `payments-list-tab.tsx`, `club-overview.tsx` | `bg-arena-night`, fotografia ou watermark de campo SVG, badge lima `#C6FF00` (ou KPIs) |
+| **Cabeçalho de equipa** | `team-switcher.tsx` (`.arena-team-pick`) | Um só estilo em toda a Arena; sobre fotografia muda apenas a cor. Não redefinir por página |
+| **Emblema de equipa** | `team-badge.tsx` | Neutro (`bg-arena-surface-el`) enquanto não houver logótipo; nunca cor aleatória |
 | **Bento 2×2 Panorâmico** | `dashboard-panorama-bento.tsx` | 4 cartões modulares iguais (`PLANTEL`, `COBRANÇAS`, `CLUBE`, `AGENDA DA SEMANA`), `p-3`, `rounded-2xl`, sem truncamentos a meio da palavra |
-| **Bilhete de Convocatória** | `callup-ticket.tsx`, `callup-roster.tsx`, `attendance-ticket.tsx` | Recorte lateral de bilhete com capa ilustrada, verde-floresta `#14532D`, filtro segmentado com ativo `#F1F5BD` |
+| **Bilhete de Convocatória** | `callup-ticket.tsx`, `callup-roster.tsx`, `attendance-ticket.tsx` | Recorte lateral de bilhete com capa ilustrada, ação em `--arena-primary`, filtro segmentado com ativo `#F1F5BD` |
 | **Credencial / ClubCard** | `club-card.tsx`, `player-card.tsx` | Proporção retangular (`min-h-[248px]`), cores dinâmicas da equipa (`kitColor`/`accentColor`), OVR + posição + `<NationalityFlag />`, ícone de cargo na borda do avatar, ação de email no canto superior direito |
-| **Avatares** | `avatar.tsx` (`JbAvatar`) | Fundo uniforme `bg-arena-surface-el text-arena-text border-arena-border` (ou `#04114A` com anel branco dentro de heróis escuros) |
+| **Avatares** | `avatar.tsx` (`JbAvatar`) | Fundo uniforme `bg-arena-surface-el text-arena-text border-arena-border` (ou `bg-arena-night` com anel branco dentro de heróis escuros) |
 | **Preferências e Gestão** | `bottom-sheet.tsx`, `profile-preferences-sheet.tsx`, `staff-member-sheet.tsx` | Ações secundárias e formulários de edição abrem em `<BottomSheet />` sem poluir a tela principal |
 
 ---
@@ -193,21 +195,21 @@ Todos os mockups abaixo foram gerados em **2K (9:16, Modo Claro, PT-PT, Nano Ban
 
 | Ecrã / Rota | Versão aprovada | Padrão estrutural |
 |---|---|---|
-| **Arena (Dashboard)** `/arena` | `Arena Panorama A-v1` (*97%*) | Ações rápidas (3 pills) + Hero Midnight + Bento 2×2 + Avisos e Atividade |
+| **Arena (Dashboard)** `/arena` | `Arena Panorama A-v1` (*97%*) | Ações rápidas (3 pills) + Hero de noite + Bento 2×2 + Avisos e Atividade |
 | **Eventos** `/arena/events` | `Eventos B-v2` | Toggle `Lista`/`Calendário` + Faixa semanal 7 dias + Timeline editorial |
-| **Detalhe da Convocatória** `/arena/events/[id]` | `Detalhe C-v1` | Bilhete recortado + Tabs (`#14532D`) + Campo (`#5A9F58`) / Lista segmentada (`#F1F5BD`) |
-| **Plantel** `/arena/squads` | `Plantel B-v2` | Hero resumo Midnight + filtros posição + toggle `Lista`/`Cartões` por setor tático |
+| **Detalhe da Convocatória** `/arena/events/[id]` | `Detalhe C-v1` | Bilhete recortado + Tabs (`#06783B`) + Campo (`#5A9F58`) / Lista segmentada (`#F1F5BD`) |
+| **Plantel** `/arena/squads` | `Plantel B-v2` | Hero resumo de noite + filtros posição + toggle `Lista`/`Cartões` por setor tático |
 | **Card do Atleta** (`ClubCard`) | `Card B-v2` (*98%*) | Cartão retangular estilo credencial com cores da equipa, bandeira e selos na borda do avatar |
-| **Cobranças** `/arena/payments` | `Cobranças A-v1` | Resumo Midnight + separação `Por validar` / `Pendentes e Pagos` + ícones SVG unificados |
+| **Cobranças** `/arena/payments` | `Cobranças A-v1` | Resumo de noite + separação `Por validar` / `Pendentes e Pagos` + ícones SVG unificados |
 | **Perfil** `/arena/profile` | `Perfil B-v1` | Identidade horizontal + Hero credencial pública + sheet `Preferências e conta` ⚙️ |
 | **Perfil da Equipa** `/arena/team` | `Equipa A-v1` | Identidade do clube + Página Pública + 3 sheets dedicadas (Editar, Descoberta, Definições) |
-| **Staff** `/arena/staff` | `Staff A-v1` (*97%*) | Hero Midnight (KPIs + Dono com coroa) + cartões com chips de permissão com ícone |
+| **Staff** `/arena/staff` | `Staff A-v1` (*97%*) | Hero de noite (KPIs + Dono com coroa) + cartões com chips de permissão com ícone |
 
 ---
 
 ## 8. Prompt Base Reutilizável para Novos Mockups (colar ao trocar de modelo)
 
-> *"High-craft mobile app UI screen design (390×844, 9:16, no phone frame, edge-to-edge) for JogaBola Arena. Language: 100% European Portuguese (PT-PT), currency right-aligned (e.g. `185 €`). Theme: Light Mode Arena Design System — light cool gray canvas (`#F5F7FA`), crisp pure white `rounded-2xl` cards (`#FFFFFF`) with subtle `1px` borders (`#E2E8F0`), Deep Midnight Navy (`#04114A`) for headings and featured hero cards (with subtle diagonal pitch-line SVG watermark), Arena Forest Green (`#06783B` / `#14532D`) for active accents and CTAs, subtle lime highlight (`#C6FF00` on dark hero, `#F1F5BD` on soft light active chips), gold (`#F59E0B`) only for Owner crown. Typography: Barlow Condensed Bold uppercase for screen titles and big KPI numbers, Manrope for body, labels, and tabular data. Uniform neutral avatars (no random rainbow colors), minimal stroke-based icons, zero emojis. Bottom nav with 5 items: `Arena` (architectural stadium icon), `Plantel` (shirt), `Eventos` (calendar), `Cobranças` (wallet), `Perfil` (user)."*
+> *"High-craft mobile app UI screen design (390×844, 9:16, no phone frame, edge-to-edge) for JogaBola Arena. Language: 100% European Portuguese (PT-PT), currency right-aligned (e.g. `185 €`). Theme: Light Mode Arena Design System — light cool gray canvas (`#F5F7FA`), crisp pure white `rounded-2xl` cards (`#FFFFFF`) with subtle `1px` borders (`#E2E8F0`), Deep Midnight Navy (`#04114A`) for headings only, featured hero cards on night-pitch near-black green (`#08120E`, with pitch photo or subtle diagonal pitch-line SVG watermark), Arena Green (`#06783B`) for active accents and CTAs, subtle lime highlight (`#C6FF00` on dark hero, `#F1F5BD` on soft light active chips), gold (`#F59E0B`) only for Owner crown. Typography: Barlow Condensed Bold uppercase for screen titles and big KPI numbers, Manrope for body, labels, and tabular data. Uniform neutral avatars (no random rainbow colors), minimal stroke-based icons, zero emojis. Bottom nav with 5 items: `Arena` (architectural stadium icon), `Plantel` (shirt), `Eventos` (calendar), `Cobranças` (wallet), `Perfil` (user)."*
 
 ---
 
@@ -216,7 +218,7 @@ Todos os mockups abaixo foram gerados em **2K (9:16, Modo Claro, PT-PT, Nano Ban
 Antes de entregar qualquer alteração de interface ou mockup:
 - [ ] Usa **exclusivamente** `Barlow Condensed Bold` + `Manrope` na Arena (zero `Exo 2`/`Inter`).
 - [ ] Usa tokens `arena-*` e suporta **Modo Claro e Modo Escuro** com contraste WCAG AA.
-- [ ] Usa `<Logo />` na variante correta (`default` em claro, `white` em escuro/Midnight) e os ícones exclusivos (`<ArenaIcon />`, `<ClubCrestIcon />`, `<PaymentMethodIcon />`).
+- [ ] Usa `<Logo />` na variante correta (`default` em claro, `white` em escuro/noite) e os ícones exclusivos (`<ArenaIcon />`, `<ClubCrestIcon />`, `<PaymentMethodIcon />`).
 - [ ] Zero texto hardcoded — todas as chaves em paridade nos 4 locales (`pt`, `en`, `es`, `fr`) e copy em PT-PT.
 - [ ] Zero overflow horizontal em `390×844` e layout desktop dedicado em `1280×800`.
 - [ ] `.press` em clicáveis, alvos ≥ 44px, estados vazio/erro/carregamento tratados e `biome check` + `tsc --noEmit` limpos.

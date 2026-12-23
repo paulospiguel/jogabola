@@ -32,7 +32,7 @@ Define tokens once in `src/styles/globals.css` under `@theme`:
 --color-arena-text: #f5f7fa;
 --color-arena-text-sec: #a7b0be;
 --color-arena-text-muted: #6b7280;
---color-arena-primary: #7cff4f;
+--color-arena-primary: #c6ff00;
 --color-arena-success: #22c55e;
 --color-arena-warning: #f59e0b;
 --color-arena-danger: #ef4444;
@@ -58,7 +58,7 @@ Use Tailwind classes for all static styling.
 Avoid:
 
 ```tsx
-style={{ color: "#7CFF4F", background: "#151C26", borderRadius: 14 }}
+style={{ color: "#C6FF00", background: "#111F19", borderRadius: 14 }}
 ```
 
 Prefer:

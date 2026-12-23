@@ -1,5 +1,5 @@
 :is(.squad-page, .sq-sheet) {
-  --sq-action: #14532d;
+  --sq-action: var(--arena-primary);
   --sq-on: white;
   --sq-soft: #e2f4e9;
   --sq-warn: #874a00;
@@ -14,8 +14,8 @@
 }
 html[data-arena-theme="dark"] :is(.squad-page, .sq-sheet) {
   --sq-action: #c6ff00;
-  --sq-on: #04114a;
-  --sq-soft: #213f40;
+  --sq-on: var(--arena-night);
+  --sq-soft: var(--arena-surface-el);
   --sq-warn: #ffda71;
 }
 :is(.squad-page, .sq-sheet) :is(button, a, summary) {
@@ -199,7 +199,7 @@ html[data-arena-theme] .sq-sheet :is(input, textarea, select) {
   color: var(--sq-action);
   background: var(--arena-surface);
   border: var(--sq-line);
-  box-shadow: 0 1px 5px #03103910;
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--arena-night) 6%, transparent);
 }
 .sq-choices [aria-pressed="true"] {
   color: var(--sq-action);

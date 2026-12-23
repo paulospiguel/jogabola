@@ -276,7 +276,7 @@ function HeaderTeamSwitcher() {
     const lockedTeam = myTeams?.find((tm: Team) => tm.id === lockedTeamId);
     return (
       <div
-        className="arena-team-pick flex min-h-11 min-w-0 items-center gap-2 text-arena-text"
+        className="arena-team-pick flex min-h-11 min-w-0 items-center text-arena-text"
         title={t("lockedToTeam")}
         aria-disabled="true"
       >
@@ -300,7 +300,7 @@ function HeaderTeamSwitcher() {
       <button
         type="button"
         onClick={openTeamCreation}
-        className="arena-team-pick press flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-arena-primary/30 bg-arena-primary/5 px-2.5 py-1.5 font-display text-lg leading-tight font-bold text-arena-primary transition-colors hover:bg-arena-primary/10"
+        className="arena-team-pick press flex min-h-11 w-full items-center rounded-xl text-arena-primary transition-colors"
       >
         <Shield className="size-3.5" />
         <span className="truncate">{t("noTeam")}</span>
@@ -313,7 +313,7 @@ function HeaderTeamSwitcher() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="arena-team-pick press flex h-11 min-w-0 w-full items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 font-display text-lg leading-tight font-bold text-arena-text transition-colors hover:border-arena-primary/35 hover:bg-arena-surface-el sm:gap-2 sm:px-3"
+          className="arena-team-pick press flex h-11 min-w-0 w-full items-center rounded-xl text-arena-text transition-colors hover:text-arena-primary"
         >
           <TeamGlyph
             team={activeTeam}

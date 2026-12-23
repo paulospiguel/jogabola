@@ -56,7 +56,7 @@ function FixtureRow({
         linked: fixture.linkedMatchSessionId !== null ? "yes" : "no",
       })}
     >
-      <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-[10px] border border-arena-border bg-arena-surface-el py-2 font-[family-name:var(--font-sora)] text-[15px] font-extrabold text-arena-text">
+      <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-[10px] border border-arena-border bg-arena-surface-el py-2 font-display text-[15px] font-extrabold text-arena-text">
         {time}
       </span>
       <span className="min-w-0 flex-1">

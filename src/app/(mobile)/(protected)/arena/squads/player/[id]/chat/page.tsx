@@ -24,7 +24,7 @@ export default async function AthleteChatComingSoonPage({
           <p className="text-xs font-bold uppercase tracking-widest text-arena-text-muted">
             {t("chat.badge")}
           </p>
-          <h1 className="mt-2 font-sora text-2xl font-bold text-arena-text">
+          <h1 className="mt-2 font-display text-2xl font-bold text-arena-text">
             {t("chat.title")}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-arena-text-sec">

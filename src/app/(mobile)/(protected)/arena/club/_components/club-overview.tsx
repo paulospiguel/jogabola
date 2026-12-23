@@ -65,7 +65,7 @@ function NextGame() {
                 ? `${base}/fixtures/new`
                 : `${base}/calendar`
         }
-        className="press group relative isolate flex min-h-56 flex-col items-start justify-between gap-6 overflow-hidden rounded-[20px] bg-[#071c17] p-5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary sm:min-h-64 sm:p-7"
+        className="press group relative isolate flex min-h-56 flex-col items-start justify-between gap-6 overflow-hidden rounded-[20px] bg-arena-night p-5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary sm:min-h-64 sm:p-7"
       >
         <Image
           priority
@@ -77,10 +77,10 @@ function NextGame() {
         />
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(115deg,rgba(3,18,15,.96)_5%,rgba(4,23,16,.68)_68%,rgba(4,21,15,.41))]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(115deg,rgba(8,18,14,.96)_5%,rgba(8,18,14,.68)_68%,rgba(8,18,14,.41))]"
         />
         <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs font-bold">
-          <span className="flex items-center gap-2 uppercase tracking-wider text-[#a2fc77]">
+          <span className="flex items-center gap-2 uppercase tracking-wider text-[#c6ff00]">
             <Trophy size={16} aria-hidden />
             {next ? labels("aside.nextFixture") : labels("nav.calendar")}
           </span>
@@ -126,7 +126,7 @@ function NextGame() {
           ) : (
             t("calendar")
           )}
-          <ArrowRight className="ml-auto shrink-0 text-[#a2fc77]" aria-hidden />
+          <ArrowRight className="ml-auto shrink-0 text-[#c6ff00]" aria-hidden />
         </div>
       </Link>
       <div className="flex items-center justify-between gap-3 py-2">

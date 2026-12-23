@@ -50,7 +50,7 @@ export function HistoricalClient() {
                 >
                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-sora text-[15px] font-bold text-arena-text">
+                      <span className="font-display text-[15px] font-bold text-arena-text">
                         {s.year}
                       </span>
                       {s.champion && (
@@ -113,7 +113,7 @@ export function HistoricalClient() {
                       >
                         <span
                           className={cn(
-                            "font-sora text-[14px] font-extrabold",
+                            "font-display text-[14px] font-extrabold",
                             stat.color,
                           )}
                         >

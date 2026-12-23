@@ -142,7 +142,7 @@ function AttachSheet({ pick, onClose }: { pick: Pick; onClose: () => void }) {
                   <label className="press flex min-h-14 cursor-pointer items-center gap-3 py-2 text-sm font-bold">
                     <input
                       type="checkbox"
-                      className="size-5 shrink-0 accent-arena-primary focus-visible:outline-2 focus-visible:outline-arena-primary"
+                      className="jb-check size-5 shrink-0 focus-visible:outline-2 focus-visible:outline-arena-primary"
                       disabled={pending}
                       checked={selected.includes(team.id)}
                       onChange={event =>

@@ -263,7 +263,7 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
               <Trophy size={12} strokeWidth={2} aria-hidden="true" />
               {fixture.competitionName}
             </div>
-            <h2 className="mt-2 font-[family-name:var(--font-sora)] text-2xl font-extrabold leading-tight text-arena-text">
+            <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-arena-text">
               {fixture.team.name}{" "}
               <span className="text-base text-arena-text-muted">{t("vs")}</span>{" "}
               {fixture.opponent.name}

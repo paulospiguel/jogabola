@@ -1,23 +1,3 @@
-.jb-arena:has(.squad-page) .arena-team-pick {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  gap: 10px;
-  font: 810 1.06rem / 1.2 var(--font-manrope);
-  letter-spacing: -0.02em;
-}
-.jb-arena:has(.squad-page) .arena-team-pick > span {
-  flex: 0 1 auto;
-}
-.jb-arena:has(.squad-page) .arena-team-pick small {
-  font-size: 0.82rem;
-  font-weight: 650;
-  margin-top: 3px;
-}
-.jb-arena:has(.squad-page) .arena-team-pick > div {
-  width: 32px;
-  height: 32px;
-}
 .jb-arena:has(.squad-page) .arena-mobile-header {
   border-bottom: 1px solid var(--arena-border);
 }
@@ -66,7 +46,7 @@
   border-radius: 18px;
   overflow: hidden;
   color: white;
-  background: #031039;
+  background: var(--arena-night);
 }
 .sq-hero {
   padding: 7px 16px 0;
@@ -114,8 +94,8 @@
   z-index: -1;
   background: linear-gradient(
     90deg,
-    #031039 39%,
-    #031039bd 50%,
+    var(--arena-night) 39%,
+    color-mix(in srgb, var(--arena-night) 74%, transparent) 50%,
     transparent 73%
   );
 }
@@ -312,7 +292,7 @@ html[data-arena-theme] .sq-search input:focus-visible {
 }
 .sq-grid .sq-person {
   border-radius: 16px;
-  background: #031039;
+  background: var(--arena-night);
   color: white;
   border: 1px solid #5f779866;
 }
@@ -333,8 +313,12 @@ html[data-arena-theme] .sq-search input:focus-visible {
   z-index: -2;
   height: 154px;
   background:
-    repeating-linear-gradient(66deg, #03103922 0 17px, transparent 17px 36px),
-    linear-gradient(32deg, #04133f, #06364a 50%, #0e804e);
+    repeating-linear-gradient(
+      66deg,
+      color-mix(in srgb, var(--arena-night) 13%, transparent) 0 17px,
+      transparent 17px 36px
+    ),
+    linear-gradient(32deg, var(--arena-night), #0b3323 50%, #0e804e);
 }
 .sq-grid a:after {
   background:
@@ -396,7 +380,7 @@ html[data-arena-theme] .sq-search input:focus-visible {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 62%, #031039);
+  background: linear-gradient(transparent 62%, var(--arena-night));
 }
 .sq-grid .sq-face svg {
   width: 24px;
@@ -413,7 +397,7 @@ html[data-arena-theme] .sq-search input:focus-visible {
   position: absolute;
   top: 115px;
   right: 32%;
-  background: #031039e6;
+  background: color-mix(in srgb, var(--arena-night) 90%, transparent);
   color: #c6ff00;
   border-radius: 7px;
   padding: 4px 6px;
@@ -443,7 +427,7 @@ html[data-arena-theme] .sq-search input:focus-visible {
   inset: 5px;
   border: 1px solid #ffffff80;
   border-radius: 50%;
-  background: #031039a6;
+  background: color-mix(in srgb, var(--arena-night) 65%, transparent);
 }
 .sq-grid .sq-mail svg {
   position: relative;
@@ -487,7 +471,10 @@ html[data-arena-theme] .sq-search input:focus-visible {
   align-items: end;
   padding: 18px;
   background:
-    linear-gradient(transparent 45%, #031039ed),
+    linear-gradient(
+      transparent 45%,
+      color-mix(in srgb, var(--arena-night) 93%, transparent)
+    ),
     url(/images/website/jb-chegada.webp) center / cover;
 }
 .sq-arrival strong,
@@ -548,7 +535,12 @@ html[data-arena-theme] .sq-search input:focus-visible {
 .sq-cover {
   min-height: 194px;
   background:
-    linear-gradient(90deg, #031039, #031039da 50%, #03103966),
+    linear-gradient(
+      90deg,
+      var(--arena-night),
+      color-mix(in srgb, var(--arena-night) 85%, transparent) 50%,
+      color-mix(in srgb, var(--arena-night) 40%, transparent)
+    ),
     url(/images/website/field.webp) center / cover;
   padding: 17px;
 }
@@ -556,7 +548,7 @@ html[data-arena-theme] .sq-search input:focus-visible {
   font: 700 2rem / 1.1 var(--sq-display);
   margin: 14px 0;
   width: 64%;
-  text-shadow: 0 2px 6px #031039;
+  text-shadow: 0 2px 6px var(--arena-night);
 }
 .sq-cover p {
   display: flex;
@@ -566,7 +558,7 @@ html[data-arena-theme] .sq-search input:focus-visible {
   font-size: 0.94rem;
   max-width: 69%;
   margin-top: 12px;
-  text-shadow: 0 1px 5px #031039;
+  text-shadow: 0 1px 5px var(--arena-night);
 }
 .sq-cover p:nth-of-type(2) {
   font-size: 0.89rem;
@@ -691,7 +683,7 @@ html[data-arena-theme] .sq-search input:focus-visible {
 }
 html[data-arena-theme="dark"] .sq-sheet .sq-danger {
   background: #ffb6b5;
-  color: #04114a;
+  color: var(--arena-night);
 }
 .sq-profile-grid #history + button:not(.sq-remove, .sq-main, .sq-more) {
   border: none;
@@ -726,8 +718,8 @@ html[data-arena-theme="dark"] .sq-sheet .sq-danger {
   .sq-hero:before {
     background: linear-gradient(
       90deg,
-      #031039 42%,
-      #031039bd 56%,
+      var(--arena-night) 42%,
+      color-mix(in srgb, var(--arena-night) 74%, transparent) 56%,
       transparent 87%
     );
   }

@@ -67,7 +67,7 @@ export function AthleteEventRsvpBar({
                 type="button"
                 disabled={actionLoading}
                 onClick={onResumePayment}
-                className="press flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-arena-primary text-[15px] arena-pilot:text-base font-bold text-arena-on-primary shadow-[0_0_24px_rgba(124,255,79,0.22)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
+                className="press flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-arena-primary text-[15px] arena-pilot:text-base font-bold text-arena-on-primary shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_22%,transparent)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
               >
                 <Banknote size={18} />
                 {t("payNow")}
@@ -86,7 +86,7 @@ export function AthleteEventRsvpBar({
                   ? "border border-arena-danger/30 bg-arena-danger/10 text-arena-danger"
                   : isFull
                     ? "border border-arena-info bg-arena-info text-arena-on-primary hover:bg-arena-info/90 arena-pilot:border-arena-primary arena-pilot:bg-arena-primary arena-pilot:text-arena-on-primary"
-                    : "bg-arena-primary text-arena-on-primary shadow-[0_0_24px_rgba(124,255,79,0.22)] hover:bg-arena-primary/90",
+                    : "bg-arena-primary text-arena-on-primary shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_22%,transparent)] hover:bg-arena-primary/90",
               )}
             >
               {isCancelled ? (

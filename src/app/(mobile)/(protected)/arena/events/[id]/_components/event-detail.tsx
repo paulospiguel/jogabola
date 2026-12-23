@@ -371,7 +371,7 @@ export function EventDetail({
               <TabsTrigger
                 key={id}
                 value={id}
-                className="press min-h-11 rounded-none px-0 text-[14px] font-medium text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-[#14532d] data-[state=active]:font-bold data-[state=active]:text-[#14532d] dark:after:bg-arena-primary dark:data-[state=active]:text-arena-text sm:text-base"
+                className="press min-h-11 rounded-none px-0 text-[14px] font-medium text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:font-bold data-[state=active]:text-arena-primary dark:after:bg-arena-primary dark:data-[state=active]:text-arena-text sm:text-base"
               >
                 {id === "chat" && !canChat && (
                   <LockKeyhole size={14} aria-hidden />

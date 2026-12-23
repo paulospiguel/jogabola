@@ -71,7 +71,7 @@
   overflow: hidden;
   isolation: isolate;
   position: relative;
-  background: #031039;
+  background: var(--arena-night);
 }
 .pf-header::before,
 .pf-cover::before {
@@ -80,8 +80,17 @@
   inset: -12% 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, #020c28cd, transparent 58%, #04123bd9),
-    linear-gradient(90deg, #010e2dd9, rgba(0, 17, 40, 0.28)),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--arena-night) 80%, transparent),
+      transparent 58%,
+      color-mix(in srgb, var(--arena-night) 85%, transparent)
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--arena-night) 85%, transparent),
+      color-mix(in srgb, var(--arena-night) 28%, transparent)
+    ),
     url("/images/website/field.webp") center 48% / cover;
 }
 .pf-head {
@@ -97,7 +106,7 @@
   min-width: 44px;
 }
 .pf-home[data-open="false"] .pf-head .pf-soft {
-  background: #031039ca;
+  background: color-mix(in srgb, var(--arena-night) 79%, transparent);
   color: white;
   border: 1px solid #ffffff85;
 }
@@ -111,7 +120,7 @@
   position: relative;
   z-index: 2;
   width: 61%;
-  text-shadow: 0 2px 6px #05112091;
+  text-shadow: 0 2px 6px color-mix(in srgb, var(--arena-night) 57%, transparent);
 }
 .pf-identity h2 {
   text-transform: uppercase;
@@ -183,7 +192,7 @@
   border-radius: 100%;
   box-shadow:
     0 0 0 2px #c6ff00,
-    0 0 0 9px #06123966;
+    0 0 0 9px color-mix(in srgb, var(--arena-night) 40%, transparent);
 }
 .pf-play {
   pointer-events: none;
@@ -288,7 +297,7 @@
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  background: #031039;
+  background: var(--arena-night);
   color: white;
   height: 62px;
   padding: 0 16px;
@@ -303,7 +312,12 @@
   position: absolute;
   inset: -60% -4% -60% 41%;
   background:
-    linear-gradient(90deg, #031039 0%, #031039ba 27%, transparent 68%),
+    linear-gradient(
+      90deg,
+      var(--arena-night) 0%,
+      color-mix(in srgb, var(--arena-night) 73%, transparent) 27%,
+      transparent 68%
+    ),
     url("/images/website/huddle.webp") center / cover;
   z-index: -1;
 }
@@ -315,7 +329,7 @@
   border-radius: 24px;
   padding: 0 7px;
   background: #c6ff00;
-  color: #031039;
+  color: var(--arena-night);
   font: bold 1rem var(--font-manrope);
 }
 .pf-team + .pf-team {
@@ -476,16 +490,6 @@
     .arena-mobile-header[data-top="true"]
     :is(.arena-team-pick, .arena-team-pick > svg, .arena-team-pick small, a) {
     color: white;
-  }
-  .jb-arena:has(.pf) .arena-team-pick {
-    background: none;
-    border: 0;
-    padding: 0;
-    gap: 9px;
-    font: 800 1rem / 1.25 var(--font-manrope);
-  }
-  .jb-arena:has(.pf) .arena-team-pick > span {
-    flex: 0 1 auto;
   }
   .pf-home[data-open="false"] .pf-header {
     padding-top: 73px;
@@ -718,7 +722,7 @@
 .pf-tabs button[aria-pressed="true"] {
   color: var(--arena-primary);
   background: var(--arena-bg);
-  box-shadow: 0 1px 5px #00133d17;
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--arena-night) 9%, transparent);
 }
 .pf-inline.pf-muted {
   display: flex;
@@ -922,7 +926,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   min-height: 145px;
   border-radius: 20px;
   color: white;
-  background: #051441;
+  background: var(--arena-night);
   padding: 18px 16px;
 }
 .pf-cover > div:first-child {

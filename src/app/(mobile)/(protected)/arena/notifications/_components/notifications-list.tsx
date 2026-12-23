@@ -126,7 +126,7 @@ export function NotificationsList({
           <div className="flex items-center gap-2.5">
             <h1 className="jb-title wrap-anywhere">{t("header.title")}</h1>
             {unreadCount > 0 && !loadError && (
-              <output className="jb-stat-value flex h-6 min-w-6 items-center justify-center rounded-full bg-arena-primary px-2 text-xs text-arena-on-primary shadow-[0_0_12px_rgba(124,255,79,0.4)]">
+              <output className="jb-stat-value flex h-6 min-w-6 items-center justify-center rounded-full bg-arena-primary px-2 text-xs text-arena-on-primary shadow-[0_0_12px_color-mix(in_srgb,var(--color-arena-primary)_40%,transparent)]">
                 <span aria-hidden="true">{unreadCount}</span>
                 <span className="sr-only">
                   {t("unreadCount", { count: unreadCount })}
@@ -281,7 +281,7 @@ function NotificationRow({
 
         {!notification.read && (
           <span className="mt-2 shrink-0 pl-2">
-            <span className="size-2 rounded-full bg-arena-primary shadow-[0_0_8px_rgba(124,255,79,0.7)] motion-safe:animate-pulse block" />
+            <span className="size-2 rounded-full bg-arena-primary shadow-[0_0_8px_color-mix(in_srgb,var(--color-arena-primary)_70%,transparent)] motion-safe:animate-pulse block" />
           </span>
         )}
         {!notification.read && (

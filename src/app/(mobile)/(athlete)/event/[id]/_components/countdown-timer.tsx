@@ -141,7 +141,7 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
 
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <div className="relative flex min-w-[54px] h-[54px] items-center justify-center rounded-[14px] border border-arena-primary/20 bg-arena-surface-el/40 backdrop-blur-md shadow-[0_0_20px_rgba(124,255,79,0.03)] overflow-hidden">
+      <div className="relative flex min-w-[54px] h-[54px] items-center justify-center rounded-[14px] border border-arena-primary/20 bg-arena-surface-el/40 backdrop-blur-md shadow-[0_0_20px_color-mix(in_srgb,var(--color-arena-primary)_3%,transparent)] overflow-hidden">
         {/* Glow effect */}
         <div className="absolute inset-0 bg-gradient-to-br from-arena-primary/5 to-transparent pointer-events-none" />
 
@@ -152,7 +152,7 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}
             transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-            className="text-[24px] font-black tabular-nums text-arena-primary drop-shadow-[0_0_10px_rgba(124,255,79,0.3)]"
+            className="text-[24px] font-black tabular-nums text-arena-primary drop-shadow-[0_0_10px_color-mix(in_srgb,var(--color-arena-primary)_30%,transparent)]"
           >
             {valStr}
           </motion.span>

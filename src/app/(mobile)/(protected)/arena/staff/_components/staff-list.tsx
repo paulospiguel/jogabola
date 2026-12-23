@@ -141,7 +141,7 @@ export function StaffList({
         {/* 2. Featured Midnight Hero (KPIs + Owner Row) */}
         <section
           aria-label={t("page.summaryLabel")}
-          className="relative overflow-hidden rounded-2xl border border-[#14256A] bg-[#04114A] p-4 text-white shadow-md"
+          className="relative overflow-hidden rounded-2xl border border-white/15 bg-arena-night p-4 text-white shadow-md"
         >
           {/* Subtle geometric pitch watermark */}
           <svg
@@ -202,11 +202,11 @@ export function StaffList({
                     image={ownerRow.image}
                     name={ownerRow.name}
                     size={44}
-                    className="!border-white/80 !bg-[#04114A] !text-white"
+                    className="!border-white/80 !bg-arena-night !text-white"
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full bg-[#F59E0B] text-[#04114A] ring-2 ring-[#04114A]"
+                    className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full bg-[#F59E0B] text-arena-night ring-2 ring-arena-night"
                   >
                     <Crown size={9} strokeWidth={2.6} />
                   </span>
@@ -218,7 +218,7 @@ export function StaffList({
                       {ownerRow.name}
                       {ownerRow.userId === viewerId ? ` ${t("list.you")}` : ""}
                     </span>
-                    <span className="inline-flex max-w-full items-center wrap-anywhere rounded-md bg-[#F59E0B] px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider text-[#04114A]">
+                    <span className="inline-flex max-w-full items-center wrap-anywhere rounded-md bg-[#F59E0B] px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider text-arena-night">
                       {t("owner")}
                     </span>
                   </div>

@@ -3,7 +3,7 @@
 .callup-draft,
 .callup-success,
 .callup-create-foot {
-  --accent: #14532d;
+  --accent: var(--arena-primary);
   --on: #fff;
   --edge: 1px solid var(--arena-border);
   font:
@@ -15,7 +15,7 @@
 html[data-arena-theme="dark"]
   :is(.callup-create, .callup-create-head, .callup-create-foot) {
   --accent: #c6ff00;
-  --on: #04114a;
+  --on: var(--arena-night);
 }
 .callup-create-head {
   border-bottom: var(--edge);
@@ -44,7 +44,7 @@ html[data-arena-theme="dark"]
   justify-content: center;
   gap: 12px;
   color: white;
-  background: #041136;
+  background: var(--arena-night);
 }
 .callup-banner > span {
   font-size: 0.77rem;
@@ -55,7 +55,7 @@ html[data-arena-theme="dark"]
 .callup-banner h3 {
   max-width: 85%;
   font: 700 2.4rem / 1.02 var(--font-barlow-condensed);
-  text-shadow: 0 1px 5px #041136;
+  text-shadow: 0 1px 5px var(--arena-night);
 }
 .callup-banner > div:last-child {
   display: flex;
@@ -68,7 +68,7 @@ html[data-arena-theme="dark"]
 .callup-banner b {
   padding: 8px 14px;
   white-space: nowrap;
-  background: #041136e6;
+  background: color-mix(in srgb, var(--arena-night) 90%, transparent);
   border-radius: 10px;
   font-size: 0.87rem;
 }
@@ -86,7 +86,7 @@ html[data-arena-theme="dark"]
   color: var(--accent);
   border: var(--edge);
   background: var(--arena-surface);
-  box-shadow: 0 1px 3px #04114a10;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--arena-night) 6%, transparent);
 }
 .callup-inputs,
 .callup-inputs > div {

@@ -50,7 +50,7 @@ export function CallupRoster({
               type="button"
               aria-pressed={view === mode}
               onClick={() => setView(mode)}
-              className="press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-arena-text-sec transition-colors aria-pressed:bg-[#14532d] aria-pressed:text-white dark:aria-pressed:bg-arena-primary dark:aria-pressed:text-arena-on-primary"
+              className="press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-arena-text-sec transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
             >
               {!viewerId && <Icon aria-hidden size={18} />}
               {t(mode)}
@@ -86,7 +86,7 @@ export function CallupRoster({
           </p>
           <div className="h-2 overflow-hidden rounded-full bg-arena-border/55">
             <div
-              className="h-full rounded-full bg-[#14532d] transition-[width] dark:bg-arena-primary"
+              className="h-full rounded-full bg-arena-primary transition-[width]"
               style={{ width: `${Math.min(100, (count / capacity) * 100)}%` }}
             />
           </div>
@@ -173,7 +173,7 @@ function RosterPitch({
                   <span
                     aria-hidden
                     key={slot}
-                    className="grid place-items-center rounded-full bg-[#14532d] text-white ring-1 ring-white"
+                    className="grid place-items-center rounded-full bg-arena-primary text-arena-on-primary ring-1 ring-white"
                     style={{ width: size, height: size }}
                   >
                     <UserRound size={16} />
