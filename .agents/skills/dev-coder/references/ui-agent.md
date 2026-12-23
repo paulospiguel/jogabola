@@ -21,24 +21,14 @@ For the usability pilot, follow the pilot section of .agents/context/DESIGN.md o
 
 ## Token Contract
 
-Define tokens once in `src/styles/globals.css` under `@theme`:
+Tokens live in `src/styles/globals.css`; their light and dark values and the
+colour rules are documented in `.agents/context/DESIGN.md` §2 (Noite de
+Relvado). Do not copy hex values here or into components:
 
-```css
---color-arena-bg: #0b0f14;
---color-arena-bg-sec: #111827;
---color-arena-surface: #151c26;
---color-arena-surface-el: #1b2430;
---color-arena-border: #263244;
---color-arena-text: #f5f7fa;
---color-arena-text-sec: #a7b0be;
---color-arena-text-muted: #6b7280;
---color-arena-primary: #c6ff00;
---color-arena-success: #22c55e;
---color-arena-warning: #f59e0b;
---color-arena-danger: #ef4444;
---color-arena-info: #38bdf8;
---color-arena-highlight: #facc15;
-```
+- One action colour per theme through `--arena-primary` (green in light, lime in
+  dark).
+- Heroes and photography use `bg-arena-night`; no navy surfaces.
+- A person's photo stays inside the round `JbAvatar` frame.
 
 Use Tailwind utilities generated from these tokens:
 

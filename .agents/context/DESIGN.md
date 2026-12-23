@@ -85,6 +85,18 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 | `--arena-highlight` (`text-arena-highlight`) | `#805B00` | `#FDE047` | Dono, campeão, troféus |
 | `--arena-verified` (`text-arena-verified`) | `#087A48` | `#4ADE80` | Exclusivo para selo de atleta verificado |
 
+### Regras de cor — Noite de Relvado (obrigatórias)
+
+1. **Sempre por token.** Usar `bg-arena-*`, `text-arena-*`, `border-arena-*` ou `var(--arena-*)`. Não escrever hex em componentes ou CSS de página. As únicas exceções são os valores listados em «Superfícies Especiais» e as cores escolhidas pela própria equipa.
+2. **Sem azul-marinho em superfícies.** `#04114A` só existe como cor de texto e título no tema claro. No tema escuro, fundos, cartões, sheets e backdrops são Noite de Relvado.
+3. **Heróis e fotografia** usam `--arena-night` (`bg-arena-night`) nos dois temas, incluindo véus e gradientes (`color-mix(in srgb, var(--arena-night) N%, transparent)`).
+4. **Um só verde de ação por tema:** `--arena-primary`. Nenhum ecrã define o seu. A lima `#C6FF00` no tema claro só aparece sobre Noite de Relvado.
+5. **Seleção e navegação ativa:** `bg-arena-primary/10` ou `/12` com `text-arena-primary`. O mesmo estilo em toda a Arena.
+6. **Estados** usam `success`, `warning`, `danger`, `info` e `highlight` conforme a tabela semântica, com fundo a `/10` para manter o contraste.
+7. **Componentes partilhados não se redefinem por página** (`.arena-team-pick`, bottom nav, `.jb-card`, `.jb-check`). Se falta uma variante, acrescenta-se ao componente.
+8. **Sem cores aleatórias** em avatares e emblemas.
+9. **Verificar os dois temas** em telemóvel e desktop: texto ≥ 4,5:1, bordas de controlos e indicadores ≥ 3:1, texto sobre fotografia confirmado a olho.
+
 ### Superfícies Especiais Aprovadas nos Mockups
 
 | Padrão | Valores exatos | Onde usar |
@@ -184,7 +196,8 @@ Desktop (`1280×800+`) **não** é mobile esticado: usa grelhas assimétricas (e
 | **Bento 2×2 Panorâmico** | `dashboard-panorama-bento.tsx` | 4 cartões modulares iguais (`PLANTEL`, `COBRANÇAS`, `CLUBE`, `AGENDA DA SEMANA`), `p-3`, `rounded-2xl`, sem truncamentos a meio da palavra |
 | **Bilhete de Convocatória** | `callup-ticket.tsx`, `callup-roster.tsx`, `attendance-ticket.tsx` | Recorte lateral de bilhete com capa ilustrada, ação em `--arena-primary`, filtro segmentado com ativo `#F1F5BD` |
 | **Credencial / ClubCard** | `club-card.tsx`, `player-card.tsx` | Proporção retangular (`min-h-[248px]`), cores dinâmicas da equipa (`kitColor`/`accentColor`), OVR + posição + `<NationalityFlag />`, ícone de cargo na borda do avatar, ação de email no canto superior direito |
-| **Avatares** | `avatar.tsx` (`JbAvatar`) | Fundo uniforme `bg-arena-surface-el text-arena-text border-arena-border` (ou `bg-arena-night` com anel branco dentro de heróis escuros) |
+| **Avatares** | `avatar.tsx` (`JbAvatar`) | Fundo uniforme `bg-arena-surface-el text-arena-text border-arena-border` (ou `bg-arena-night` com anel branco dentro de heróis escuros). A foto de uma pessoa fica sempre dentro da moldura redonda (`object-cover`), também nos heróis; nunca como recorte retangular |
+| **Foto no hero do Perfil** | `profile-header.tsx` (`Portrait`) | `JbAvatar` redondo com anel lima, `116–176px`; `56px` com o perfil em edição; sem foto, iniciais na mesma moldura |
 | **Preferências e Gestão** | `bottom-sheet.tsx`, `profile-preferences-sheet.tsx`, `staff-member-sheet.tsx` | Ações secundárias e formulários de edição abrem em `<BottomSheet />` sem poluir a tela principal |
 
 ---
