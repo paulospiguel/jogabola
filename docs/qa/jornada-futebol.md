@@ -30,5 +30,6 @@ Não existem intervalos históricos completos para a propriedade ou para o staff
 | 1 | Sem nota | Sem nota | Clarificar a origem das confirmações e a orientação para quem já não tem vínculo. | Corrigir antes da aprovação. |
 | 2 | 9,7/10 | 10/10 | As leituras mantêm-se isoladas, a cópia cobre os estados parciais e o histórico não apresenta presenças físicas. Foram corrigidas a orientação para a primeira equipa e a descrição das confirmações. | Aprovação dos dois revisores para o âmbito local. |
 | 3 | 9,7/10 | 10/10 | Corrigir o endereço ao voltar ao início do editor de perfil a partir de `?panel=history`. | Revalidado. Faltava confirmar a limpeza ao guardar. |
+| 4 | 9,8/10 | 10/10 | Limpar o parâmetro do endereço ao regressar e ao guardar com sucesso. | Aprovado. Sem pendências no âmbito local. |
 
-| 4 | 9,8/10 | 10/10 | Limpar o parâmetro do endereço ao regressar e ao guardar com sucesso. | Aprovado. Sem pendências no âmbito local. |\n\nAs revisões abrangeram código e cenários sintéticos. Não houve entrevistas, validação em telemóvel físico ou confirmação de dados em produção. A pontuação aplica-se à interface e às regras locais.
+As revisões abrangeram código e cenários sintéticos. Não houve entrevistas, validação em telemóvel físico ou confirmação de dados em produção. A pontuação aplica-se à interface e às regras locais.
