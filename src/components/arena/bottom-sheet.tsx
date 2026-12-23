@@ -168,13 +168,16 @@ export function BottomSheet({
         )}
 
         {title && (
-          <div className="flex items-center justify-between border-arena-border border-b px-5 pt-3 pb-2.5">
-            <span id={titleId} className="text-base font-bold text-arena-text">
+          <div className="flex items-center justify-between gap-2 border-arena-border border-b px-[min(1.25rem,6vw)] pt-3 pb-2.5">
+            <span
+              id={titleId}
+              className="min-w-0 text-base font-bold text-arena-text [overflow-wrap:anywhere]"
+            >
               {title}
             </span>
             {!hideClose && (
               <Button
-                className="size-11 min-h-11 min-w-11 rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el sm:size-9 sm:min-h-9 sm:min-w-9"
+                className="size-[44px] min-h-[44px] min-w-[44px] rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el sm:size-9 sm:min-h-9 sm:min-w-9"
                 onClick={onClose}
                 type="button"
                 variant="ghost"

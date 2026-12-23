@@ -121,10 +121,12 @@ export function useTeams() {
   return {
     activeTeamId,
     setActiveTeamId,
+    // createTeam already selected the team in the server transaction.
+    adoptCreatedTeam: applyTeam,
     // Wait for the session switch before navigating to a server-rendered team route.
-    async selectTeamForNavigation(id: number) {
+    async selectTeamForNavigation(id: number, expectedAccountId?: string) {
       const { switchActiveTeam } = await import("@/actions/teams.actions");
-      const result = await switchActiveTeam({ teamId: id });
+      const result = await switchActiveTeam({ teamId: id, expectedAccountId });
       if (result.success) applyTeam(id);
       return result.success;
     },

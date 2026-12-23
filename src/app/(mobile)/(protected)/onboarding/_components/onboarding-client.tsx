@@ -12,6 +12,7 @@ import { Cta } from "@/components/arena/cta";
 import { Logo } from "@/components/logo";
 import { useArenaTask } from "@/hooks/use-arena-task";
 import type { SurveyDraft, UserRole } from "@/lib/onboarding";
+import { onboardingDestination } from "@/lib/onboarding-continuation";
 import { useAnalytics } from "@/providers/analytics";
 import { OnboardingMenu } from "./onboarding-menu";
 import { RoleCards, SurveyStep } from "./survey-step";
@@ -44,7 +45,10 @@ export function OnboardingClient({
   const [pending, setPending] = useState<Operation | null>(null);
   const [error, setError] = useState<Operation | Failure | null>(null);
   const submitting = useRef(false);
-  const [leaving, setLeaving] = useState(false);
+  const [destination, setDestination] = useState<ReturnType<
+    typeof onboardingDestination
+  > | null>(null);
+  const leaving = destination !== null;
   const [backwards, setBackwards] = useState(false);
   const previous = useRef(step);
   const title = useRef<HTMLHeadingElement>(null);
@@ -77,13 +81,13 @@ export function OnboardingClient({
     if (error) focusError.current?.focus();
   }, [error]);
   useEffect(() => {
-    if (!leaving) return;
+    if (!destination) return;
     const timer = setTimeout(
-      () => window.location.replace("/arena"),
+      () => window.location.replace(destination),
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 340,
     );
     return () => clearTimeout(timer);
-  }, [leaving]);
+  }, [destination]);
   function move(next: Step) {
     setError(null);
     setBackwards(next < step);
@@ -96,16 +100,14 @@ export function OnboardingClient({
     setError(null);
     try {
       track("first_action");
+      const answers =
+        operation === "save" && hasAnswers
+          ? { role: selected, ...drafts[selected] }
+          : undefined;
       const result =
         operation === "role"
           ? await saveOnboardingRole(accountId, selected)
-          : await completeOnboarding(
-              accountId,
-              selected,
-              operation === "save" && hasAnswers
-                ? { role: selected, ...drafts[selected] }
-                : undefined,
-            );
+          : await completeOnboarding(accountId, selected, answers);
       if (!result.success) {
         if (result.reason === "roleChanged") move(1);
         setError(result.reason);
@@ -116,7 +118,7 @@ export function OnboardingClient({
         move(2);
         logEvent("onboarding_role_selected", undefined, { role: selected });
       } else {
-        setLeaving(true);
+        setDestination(onboardingDestination(answers));
         track("completed");
       }
     } catch {
@@ -138,7 +140,7 @@ export function OnboardingClient({
           : t("startTitle");
   function advance() {
     if (refresh) window.location.reload();
-    else if (completed) setLeaving(true);
+    else if (completed) setDestination("/arena");
     else if (step === 2) move(3);
     else void proceed(step === 1 ? "role" : "save");
   }

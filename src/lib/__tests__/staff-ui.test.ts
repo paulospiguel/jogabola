@@ -63,6 +63,9 @@ describe("labels and errors", () => {
   });
 
   it("maps known codes and falls back to UNKNOWN_ERROR", () => {
+    expect(staffErrorKey("PLAYER_LIMIT_REACHED")).toBe(
+      "errors.PLAYER_LIMIT_REACHED",
+    );
     expect(staffErrorKey("NOT_STAFF")).toBe("errors.NOT_STAFF");
     expect(staffErrorKey("TEAM_ARCHIVED")).toBe("errors.TEAM_ARCHIVED");
     expect(staffErrorKey("BOOM")).toBe("errors.UNKNOWN_ERROR");
@@ -80,6 +83,7 @@ describe("teamStaff locale coverage", () => {
     const messages = JSON.parse(
       readFileSync(resolve(__dirname, `../../locales/${locale}.json`), "utf8"),
     );
+    expect(messages.teamStaff.errors.PLAYER_LIMIT_REACHED).toMatch(/\S/);
     for (const title of STAFF_TITLES) {
       expect(messages.teamStaff.titles[title]).toBeTypeOf("string");
     }

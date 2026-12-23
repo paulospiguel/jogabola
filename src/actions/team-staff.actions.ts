@@ -2,9 +2,12 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { db } from "@/db/client";
+import { lockTeamForWrite } from "@/db/queries/team-authz";
 import { teamMembers, teamStaff, teams, user as userTable } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
+import { hasRosterCapacity } from "@/lib/plan-usage";
 import { type DbExecutor, recordStaffEvent } from "@/lib/staff-audit";
 import {
   isStaffPermission,
@@ -80,15 +83,27 @@ const sameList = (a: readonly string[], b: readonly string[]) =>
 
 /** Owner or staff joins/leaves the roster (Plantel) themselves. */
 export const setMyAthleteStatus = withAuthAction(
-  setMyAthleteStatusSchema,
-  async (user, data): Promise<ActionResult<{ isAthlete: boolean }>> => {
-    const access = await getTeamAccess(user.id, data.teamId);
-    if (!access.teamExists) return fail("TEAM_NOT_FOUND");
-    if (!access.isOwner && access.staff === null) return fail("FORBIDDEN");
-    if (await isTeamArchived(data.teamId)) return fail("TEAM_ARCHIVED");
+  setMyAthleteStatusSchema.extend({
+    expectedAccountId: z.string().min(1).optional(),
+  }),
+  async (
+    user,
+    { expectedAccountId, ...data },
+  ): Promise<ActionResult<{ isAthlete: boolean }>> => {
+    if (expectedAccountId && user.id !== expectedAccountId)
+      return fail("UNAUTHORIZED");
+    const denied = await db.transaction(async tx => {
+      await lockTeamForWrite(tx, data.teamId);
+      const access = await getTeamAccess(user.id, data.teamId, tx);
+      if (!access.teamExists) return fail("TEAM_NOT_FOUND");
+      if (!access.isOwner && access.staff === null) return fail("FORBIDDEN");
+      if (await isTeamArchived(data.teamId, tx)) return fail("TEAM_ARCHIVED");
 
-    await db.transaction(async tx => {
       if (data.isAthlete) {
+        if (access.isAthlete) return;
+        if (!(await hasRosterCapacity(data.teamId, tx))) {
+          return fail("PLAYER_LIMIT_REACHED");
+        }
         const inserted = await tx
           .insert(teamMembers)
           .values({
@@ -132,6 +147,7 @@ export const setMyAthleteStatus = withAuthAction(
       }
     });
 
+    if (denied) return denied;
     refreshArena();
     return { success: true, data: { isAthlete: data.isAthlete } };
   },

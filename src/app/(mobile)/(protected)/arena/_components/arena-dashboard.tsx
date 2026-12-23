@@ -153,7 +153,10 @@ export function ArenaDashboard({ userId }: { userId: string }) {
   ) : null;
   const createTeamSheet =
     sheet === "create-team" ? (
-      <CreateTeamSheet onClose={() => setSheet(null)} />
+      <CreateTeamSheet
+        expectedAccountId={userId}
+        onClose={() => setSheet(null)}
+      />
     ) : null;
 
   if (

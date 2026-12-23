@@ -16,13 +16,14 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
+import { FEATURES } from "@/lib/features";
 import {
   goals,
-  orientations,
   type SurveyDraft,
   situations,
   type UserRole,
 } from "@/lib/onboarding";
+import { offeredOrientations } from "@/lib/onboarding-continuation";
 import { ChoiceMark } from "./choice-sheet";
 import { toggleSurveyChoice } from "./survey-choices";
 import { SurveySelect } from "./survey-select";
@@ -71,7 +72,15 @@ export function RoleCards({
             priority
             fill
           />
-          <strong>{t(role)}</strong>
+          <strong>
+            {t(
+              role === "captain"
+                ? FEATURES.clubCalendar
+                  ? "manageRole"
+                  : "team"
+                : "playRole",
+            )}
+          </strong>
           <span>{t(`${role}Detail`)}</span>
           <ChoiceMark checked={selected === role} />
         </button>
@@ -143,7 +152,7 @@ export function SurveyStep({ role, draft, update, context }: SurveyProps) {
                 </button>
               );
             })
-          : orientations.map(item => {
+          : offeredOrientations().map(item => {
               const Icon = symbols[item];
               return (
                 <button

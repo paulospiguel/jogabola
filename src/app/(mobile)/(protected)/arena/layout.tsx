@@ -65,7 +65,12 @@ export default async function ArenaLayout({
 
   return (
     <SidebarProvider defaultOpen={false}>
-      <TeamGateProvider role={role} hasTeam={hasTeam}>
+      <TeamGateProvider
+        key={user.id}
+        accountId={user.id}
+        role={role}
+        hasTeam={hasTeam}
+      >
         <PasskeyPromptGate
           hasPasskey={hasPasskey}
           userId={user.id}
