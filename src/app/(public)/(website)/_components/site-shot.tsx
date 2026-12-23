@@ -33,7 +33,6 @@ const shots = {
     height: 260,
     route: "M331 170 C318 208 286 231 259 220",
   },
-  ai: { photo: "capitao" },
   contact: { photo: "jb-chegada" },
 } as const;
 

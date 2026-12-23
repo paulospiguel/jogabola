@@ -42,7 +42,7 @@ export default function Header() {
     : [
         ["/", t("menu.home")],
         ["/pricing", t("footer.links.plans")],
-        ["/ai", t("homePage.nav.evolution")],
+        ["/ai-secretary", t("homePage.nav.evolution")],
         ["/roadmap", t("footer.links.roadmap")],
         ["/contact", t("footer.links.contact")],
       ];

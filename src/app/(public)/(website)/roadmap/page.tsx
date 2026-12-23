@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { FEATURES } from "@/lib/features";
 import { isAppLaunched } from "@/lib/launch-gate";
 import { SiteLink } from "../_components/site-links";
 import { pageMetadata } from "../_components/site-metadata";
@@ -14,11 +15,15 @@ export default async function RoadmapPage() {
       state: "live",
       action: <SiteLink href="/pricing">{t("view")}</SiteLink>,
     },
-    { key: "club", state: "live" },
+    ...(FEATURES.clubCalendar
+      ? ([{ key: "club", state: "live" }] as const)
+      : []),
     {
       key: "assistant",
       state: "testing",
-      action: <SiteLink href="/ai">{site("homeSecretary.learn")}</SiteLink>,
+      action: (
+        <SiteLink href="/ai-secretary">{site("homeSecretary.learn")}</SiteLink>
+      ),
     },
     {
       key: "tiers",

@@ -1,17 +1,12 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  Check,
-  LockKeyhole,
-  PencilLine,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpRight, LockKeyhole, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useAnalytics } from "@/providers/analytics";
+import { SecretaryDraft } from "./secretary-draft";
 import { SecretarySignal } from "./secretary-signal";
 import "./secretary.css";
 
@@ -19,24 +14,13 @@ const replies = ["yes", "maybe", "silent"] as const;
 const tallyMarks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 type Reply = (typeof replies)[number];
 
-function focusReview(node: HTMLTextAreaElement | null) {
-  node?.focus();
-}
-
 function SecretaryDemo() {
   const t = useTranslations("homeSecretary.demo");
   const site = useTranslations("touchline");
   const [reply, setReply] = useState<Reply>("maybe");
   const [edits, setEdits] = useState<Partial<Record<Reply, string>>>({});
-  const [review, setReview] = useState<string | null>(null);
-  const reviewButton = useRef<HTMLButtonElement>(null);
   const count = reply === "yes" ? 9 : 8;
   const draft = edits[reply] ?? t(`${reply}Draft`);
-
-  function closeReview() {
-    setReview(null);
-    reviewButton.current?.focus({ preventScroll: true });
-  }
 
   return (
     <div className="pilot-demo">
@@ -67,11 +51,7 @@ function SecretaryDemo() {
                 className="press"
                 type="button"
                 aria-pressed={reply === option}
-                onClick={() => {
-                  if (reply === option) return;
-                  setReview(null);
-                  setReply(option);
-                }}
+                onClick={() => setReply(option)}
               >
                 {t(option)}
               </button>
@@ -92,55 +72,11 @@ function SecretaryDemo() {
             </div>
             <h3 key={reply}>{t(`${reply}Read`)}</h3>
           </div>
-          <div className="pilot-tools">
-            <span id="pilot-draft">{site("draft")}</span>
-            <button
-              type="button"
-              className="press"
-              ref={reviewButton}
-              aria-expanded={review !== null}
-              aria-controls="pilot-message"
-              onClick={() =>
-                review === null ? setReview(draft) : closeReview()
-              }
-            >
-              {review === null && <PencilLine size={15} aria-hidden />}
-              {t(review === null ? "review" : "cancel")}
-            </button>
-          </div>
-          <div id="pilot-message">
-            {review === null ? (
-              <p>{draft}</p>
-            ) : (
-              <>
-                <textarea
-                  ref={focusReview}
-                  autoComplete="off"
-                  rows={3}
-                  aria-labelledby="pilot-draft"
-                  aria-describedby="pilot-notice"
-                  maxLength={240}
-                  value={review}
-                  onKeyDown={event => {
-                    if (event.key === "Escape") closeReview();
-                  }}
-                  onChange={event => setReview(event.target.value)}
-                />
-                <button
-                  className="press"
-                  type="button"
-                  disabled={!review.trim()}
-                  onClick={() => {
-                    setEdits({ ...edits, [reply]: review.trim() });
-                    closeReview();
-                  }}
-                >
-                  <Check size={17} aria-hidden />
-                  {t("done")}
-                </button>
-              </>
-            )}
-          </div>
+          <SecretaryDraft
+            key={reply}
+            draft={draft}
+            onDone={message => setEdits({ ...edits, [reply]: message })}
+          />
         </div>
         <small id="pilot-notice">
           <LockKeyhole size={14} aria-hidden />
@@ -189,7 +125,7 @@ export function SecretarySection() {
           {t("cta")}
           <ArrowUpRight aria-hidden size={19} />
         </Link>
-        <Link className="press" href="/ai">
+        <Link className="press" href="/ai-secretary">
           {t("learn")}
         </Link>
         <p>{ui("touchline.general")}</p>

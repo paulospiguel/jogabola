@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { PLAN_LIMITS, PLAN_ORDER, PLAN_PRICING } from "@/constants/plans";
+import { FEATURES } from "@/lib/features";
 import { SiteLink } from "./site-links";
 import { useSiteEntry } from "./site-navigation";
 
@@ -31,8 +32,8 @@ export function PlansSection() {
             teams: free.maxTeams,
             players: free.maxPlayersPerTeam,
             events: free.maxEventsPerMonth,
-          })}{" "}
-          {t("touchline.free")}
+          })}
+          {FEATURES.clubCalendar && <> {t("touchline.free")}</>}
         </p>
         {limited && <b>{t("touchline.limited")}</b>}
         <SiteLink href={href} primary>
@@ -44,6 +45,17 @@ export function PlansSection() {
         </SiteLink>
       </section>
       <section className="site-upgrades">
+        <div className="site-capacity">
+          <h2>{t("touchline.capacity")}</h2>
+          <p>
+            {t(
+              FEATURES.clubCalendar
+                ? "insideGame.quota"
+                : "insideGame.teamQuota",
+            )}{" "}
+            {t("touchline.shared")}
+          </p>
+        </div>
         <div className="site-compare">
           <h2>{t("insideGame.grow")}</h2>
           <p>{t("touchline.paid")}</p>

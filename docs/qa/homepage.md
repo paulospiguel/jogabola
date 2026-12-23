@@ -2,6 +2,8 @@
 
 A [etapa 3 de Clube e Equipa](clubes-e-equipas-etapa-3.md) atualiza a entrada da V5 e substitui a prancheta da página inicial pela demonstração interativa do Secretário IA. As verificações anteriores ficam como referência.
 
+A [etapa 4](clubes-e-equipas-etapa-4.md) passa a demonstração completa para `/ai-secretary`. As ligações a `/ai` e `/ia` nos registos históricos continuam válidas por redirecionamento permanente.
+
 ## V5 · Oito páginas complementares
 
 | Ronda | UI | Negócio | Resultado da revisão |

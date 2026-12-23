@@ -28,7 +28,7 @@ export default function Footer() {
   const links = [
     ["/#product", translation("insideGame.product")],
     ["/pricing", t("links.plans")],
-    ["/ai", translation("homePage.nav.evolution")],
+    ["/ai-secretary", translation("homePage.nav.evolution")],
     ["/roadmap", t("links.roadmap")],
     ["/contact", t("links.contact")],
     ["/privacy", t("links.privacy")],

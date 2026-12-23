@@ -6,6 +6,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { joinWaitlist } from "@/actions/waitlist.actions";
 import { Loader } from "@/components/ui/loader";
 import { signOut } from "@/lib/auth-client";
+import { FEATURES } from "@/lib/features";
 import { useAnalytics, useAnalyticsConsent } from "@/providers/analytics";
 import { SiteLink } from "../_components/site-links";
 import { useSiteEntry } from "../_components/site-navigation";
@@ -105,7 +106,7 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
         </section>
       ) : (
         <div className="site-register">
-          <p>{t("waitIntro")}</p>
+          <p>{t(FEATURES.clubCalendar ? "waitIntro" : "teamWaitIntro")}</p>
           <form method="post" onSubmit={submit} noValidate>
             {(["name", "email"] as const).map(field => (
               <div key={field}>
