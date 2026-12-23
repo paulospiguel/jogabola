@@ -18,7 +18,7 @@
 
 Rever drift, ADRs 0004–0012 e os testes existentes antes de código. Não presumir que o PR documental ou os outros planos já foram implementados. Ler DESIGN e traduções PT/EN/ES/FR.
 
-## Fase 0 — contrato e validação de conceito (P0)
+## Fase 0 — contrato e validação de conceito (P0)\n\nEm 23 de dezembro de 2026, foi implementada localmente a leitura privada da jornada pessoal dos dados existentes (parte inicial de 2.2–2.3). Ver [ensaio local](../../qa/jornada-futebol.md) e [levantamento de pendências](../../qa/levantamento-develop-2026-12-23.md). As fases e critérios de campo continuam condicionados às decisões e validação previstas abaixo.
 
 - [ ] Auditar todos os usos de conta.role/profile.role, permissões e contexto ativo, origem/semântica dos dados de histórico, categorias, navegação e quotas. Registar que campos são factos atuais, histórico provado, declarados ou indisponíveis. Nenhum backfill de datas/roles fictícias.
 - [ ] Prototipar mentalmente/visual low fidelity a Visão geral do Clube com 0/1/várias Equipas visíveis, 1 conta com vários vínculos, e associação posterior opcional. Validar com organizador recreativo e dono/admin de Clube; medir baseline de primeira convocatória e compreensão. Investigar o que o responsável realmente precisa ver (não presumir acesso total).

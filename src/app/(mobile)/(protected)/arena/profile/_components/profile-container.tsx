@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Globe2,
   LockKeyhole,
+  Route,
   ShieldAlert,
   ShieldCheck,
   Target,
@@ -61,6 +62,7 @@ export function ProfileContainer({
   pendingTransfer,
 }: ProfileContainerProps) {
   const t = useTranslations("profileV5");
+  const journey = useTranslations("personalJourney");
   const assessment = useTranslations("arenaSelfAssessment");
   const format = useFormatter();
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -118,6 +120,14 @@ export function ProfileContainer({
               </button>
             )}
           </div>
+          <Link href="/arena/journey" prefetch={false} className="pf-row press">
+            <Route className="pf-icon" aria-hidden="true" />
+            <span>
+              <b>{journey("title")}</b>
+              <small>{journey("hint")}</small>
+            </span>
+            <ChevronRight size={19} aria-hidden="true" />
+          </Link>
           <Link
             href="/arena/profile/public"
             className="pf-row pf-visibility press"

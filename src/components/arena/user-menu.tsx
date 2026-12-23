@@ -1,6 +1,12 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOut,
+  Route,
+  Settings,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -43,6 +49,7 @@ export function UserMenu({
   const { data: session } = useSession();
   const router = useRouter();
   const t = useTranslations("arenaNav");
+  const journey = useTranslations("personalJourney");
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const resolvedUser = userProp ?? session?.user;
@@ -150,6 +157,16 @@ export function UserMenu({
           </Link>
         </DropdownMenuItem>
 
+        <DropdownMenuItem asChild>
+          <Link
+            href="/arena/journey"
+            prefetch={false}
+            className="press flex min-h-11 items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
+          >
+            <Route size={15} aria-hidden />
+            {journey("title")}
+          </Link>
+        </DropdownMenuItem>
         {FEATURES.clubCalendar && (
           <DropdownMenuItem asChild>
             <Link

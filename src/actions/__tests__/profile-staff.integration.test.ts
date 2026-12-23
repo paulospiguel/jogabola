@@ -17,6 +17,7 @@ import {
 } from "@/db/queries/player-profile";
 import { reactivateTeam } from "@/db/queries/team-lifecycle";
 import * as schema from "@/db/schema";
+import { getMyJourney } from "@/features/journey/server";
 import { saveTeamPage } from "@/features/team-page/actions";
 import { publishedTeam } from "@/features/team-page/data";
 import { initialPage } from "@/features/team-page/model";
@@ -751,5 +752,165 @@ describe.skipIf(!enabled)("profile, roster and ownership (PostgreSQL)", () => {
       mbwayPhone: data.mbwayPhone,
       payoutReconfigureRequiredAt: null,
     });
+  });
+
+  it("projects only the signed-in person's current links, without inferring access or tenure", async () => {
+    const actor = "journey-viewer";
+    await state.db.insert(schema.user).values({
+      id: actor,
+      name: actor,
+      email: "journey@example.test",
+      role: "athlete",
+    });
+    const [own, shared, hidden] = await state.db
+      .insert(schema.teams)
+      .values([
+        { slug: "journey-owned", name: "Owned", ownerId: actor },
+        { slug: "journey-shared", name: "Shared", ownerId: "staff" },
+        { slug: "journey-hidden", name: "Hidden", ownerId: "staff" },
+        {
+          slug: "journey-archived",
+          name: "Archived",
+          ownerId: actor,
+          archivedAt: new Date(),
+        },
+      ])
+      .returning();
+    await state.db
+      .insert(schema.teamMembers)
+      .values({ teamId: shared.id, playerId: actor });
+    await state.db.insert(schema.teamStaff).values({
+      teamId: shared.id,
+      userId: actor,
+      title: "coach",
+      permissions: ["events.manage"],
+    });
+    const [managed, owned, privateClub] = await state.db
+      .insert(schema.clubs)
+      .values([
+        { name: "Admin", ownerId: "staff" },
+        { name: "Owner", ownerId: actor },
+        { name: "Private club", ownerId: "staff" },
+      ])
+      .returning();
+    await state.db.insert(schema.clubMembers).values([
+      { clubId: managed.id, userId: actor, role: "admin" },
+      { clubId: owned.id, userId: actor, role: "admin" },
+    ]);
+    await state.db
+      .update(schema.teams)
+      .set({ clubId: privateClub.id })
+      .where(eq(schema.teams.id, shared.id));
+    await state.db
+      .insert(schema.playerCareerEntries)
+      .values({ userId: actor, teamName: "My declaration", startYear: 2020 });
+    const previous = state.actor;
+    state.actor = actor;
+    try {
+      const me = await getMyJourney();
+      expect(me?.data.teams).toEqual([
+        { id: own.id, name: "Owned", owner: true, athlete: false, staff: null },
+        {
+          id: shared.id,
+          name: "Shared",
+          owner: false,
+          athlete: true,
+          staff: "coach",
+        },
+      ]);
+      expect(me?.data.clubs).toEqual([
+        { id: managed.id, name: "Admin", role: "admin", owner: false },
+        { id: owned.id, name: "Owner", role: "admin", owner: true },
+      ]);
+      expect(me?.data.career).toEqual([
+        { teamName: "My declaration", startYear: 2020, endYear: null },
+      ]);
+      expect(me?.data.assessments).toEqual([]);
+      expect(JSON.stringify(me)).not.toMatch(
+        /events.manage|example.test|Private club|Hidden|Archived/,
+      );
+      await state.db
+        .delete(schema.teamStaff)
+        .where(eq(schema.teamStaff.userId, actor));
+      await state.db
+        .delete(schema.teamMembers)
+        .where(eq(schema.teamMembers.playerId, actor));
+      await state.db
+        .delete(schema.clubMembers)
+        .where(eq(schema.clubMembers.clubId, managed.id));
+      await state.db
+        .update(schema.clubs)
+        .set({ archivedAt: new Date() })
+        .where(eq(schema.clubs.id, owned.id));
+      const after = await getMyJourney();
+      expect(after?.data.teams?.map(t => t.id)).toEqual([own.id]);
+      expect(after?.data.clubs).toEqual([]);
+      state.actor = "staff";
+      const other = await getMyJourney();
+      expect(other?.data.career).toEqual([]);
+      expect(other?.data.teams?.some(t => t.id === hidden.id)).toBe(true);
+    } finally {
+      state.actor = previous;
+    }
+  });
+
+  it("only counts personal confirmed rows on past, non-cancelled call-ups without returning private event data", async () => {
+    const actor = "journey-history";
+    await state.db
+      .insert(schema.user)
+      .values({ id: actor, name: actor, email: "past@example.test" });
+    const [team] = await state.db
+      .insert(schema.teams)
+      .values({
+        name: "Former team",
+        slug: "journey-old",
+        ownerId: "staff",
+        archivedAt: new Date(),
+      })
+      .returning();
+    const previous = state.actor;
+    const past = new Date("2021-08-03T18:00:00Z");
+    const rows = [
+      ["scheduled", "confirmed", past, "game"],
+      ["completed", "confirmed", past, "training"],
+      ["confirmed", "confirmed", past, null],
+      ["cancelled", "confirmed", past, "challenge"],
+      ["canceled", "confirmed", past, "game"],
+      ["scheduled", "reserve", past, "game"],
+      ["scheduled", "cancelled", past, "game"],
+      ["scheduled", "confirmed", new Date("2099-01-01"), "training"],
+      ["scheduled", "confirmed", new Date("2019-01-02"), "challenge"],
+    ] as const;
+    for (const [status, response, startsAt, eventType] of rows) {
+      const [event] = await state.db
+        .insert(schema.matchSessions)
+        .values({
+          teamId: team.id,
+          startsAt,
+          status,
+          eventType,
+          title: "Secret title",
+          location: "Secret field",
+        })
+        .returning();
+      await state.db.insert(schema.attendance).values([
+        { matchSessionId: event.id, playerId: actor, status: response },
+        { matchSessionId: event.id, playerId: "staff", status: "confirmed" },
+      ]);
+    }
+    state.actor = actor;
+    try {
+      const me = await getMyJourney();
+      expect(me?.data.confirmations).toEqual([
+        { year: 2021, total: 3, games: 1, training: 1, challenges: 0 },
+        { year: 2019, total: 1, games: 0, training: 0, challenges: 1 },
+      ]);
+      expect(me?.data.teams).toEqual([]);
+      expect(JSON.stringify(me)).not.toMatch(
+        /Former team|Secret|staff|example.test/,
+      );
+    } finally {
+      state.actor = previous;
+    }
   });
 });
