@@ -1163,10 +1163,10 @@
     "errors": {
       "TEAM_NAME_ALREADY_EXISTS": "A team with this name already exists.",
       "TEAM_SLUG_ALREADY_EXISTS": "This identifier (slug) is already in use by another team.",
-      "TEAM_LIMIT_REACHED": "You have reached the {limit}-team limit on the free plan. Upgrade to create more teams.",
+      "TEAM_LIMIT_REACHED": "You’ve reached your plan’s limit of {limit} active teams.",
       "generic": "Error creating team."
     },
-    "limitReachedTitle": "Free plan limit",
+    "limitReachedTitle": "Team limit reached",
     "upgradeCta": "View plans",
     "athletePrompt": {
       "title": "Do you want to join the athlete squad?",
@@ -1827,7 +1827,7 @@
       "select": "Select team",
       "teamsLabel": "My Teams",
       "createNewTeam": "Create new team",
-      "upgradePlan": "Upgrade plan",
+      "upgradePlan": "View plans and limits",
       "lockedToTeam": "Team on this page",
       "teamSettings": "Team settings"
     },
@@ -5436,7 +5436,7 @@
     "paid": {
       "title": "Payment completed",
       "subtitle": "{amount} · {eventTitle}",
-      "caption": "Proof sent to captain."
+      "caption": "Your payment has been recorded for this event."
     },
     "paid_unverified": {
       "title": "Awaiting confirmation",
@@ -6033,7 +6033,7 @@
       "TRANSFER_EXPIRED": "This transfer request has expired.",
       "TRANSFER_NOT_FOR_YOU": "This request was sent to another account. Sign in with the email that got the invite.",
       "EMAIL_NOT_VERIFIED": "Verify your email before accepting the transfer.",
-      "TEAM_LIMIT_REACHED": "You've reached your plan's team limit. Upgrade to accept this team.",
+      "TEAM_LIMIT_REACHED": "Your plan’s active team limit has been reached. You need a free slot to accept this team.",
       "CANNOT_TRANSFER_TO_SELF": "You can't transfer the team to yourself.",
       "RECIPIENT_NOT_MEMBER": "This person is no longer in the squad or staff.",
       "TEAM_NOT_FOUND": "Team not found.",
@@ -6165,8 +6165,8 @@
     "create": {
       "title": "New fixture",
       "backToCalendar": "Back to calendar",
-      "forbiddenTitle": "Only the captain schedules fixtures",
-      "forbiddenDescription": "To schedule fixtures you must be the captain of a team in this club.",
+      "forbiddenTitle": "You can’t schedule fixtures",
+      "forbiddenDescription": "To schedule fixtures, you must belong to the club and either own the team or have the required permission on its staff.",
       "missingSetupTitle": "The club is not ready yet",
       "missingSetupAdmin": "Create at least one season and one opponent before scheduling fixtures.",
       "missingSetupMember": "Ask a club administrator to create seasons and opponents.",
@@ -6218,7 +6218,7 @@
       "timeZoneNote": "Time in the {zone} time zone.",
       "callupTitle": "Callup",
       "notLinkedOwner": "Link a callup to confirm attendance and split costs.",
-      "notLinkedReadOnly": "The captain has not linked a callup to this fixture yet.",
+      "notLinkedReadOnly": "No call-up has been linked to this fixture yet.",
       "linkCta": "Link callup",
       "callupFallback": "Callup #{id}",
       "openCallup": "Open callup",
@@ -6381,7 +6381,7 @@
       "TEAM_HAS_HISTORY": "This team has history and cannot be permanently deleted.",
       "TEAM_HAS_FUTURE_EVENTS": "Cancel active upcoming sessions before archiving.",
       "TEAM_HAS_PENDING_PAYMENTS": "Validate or reject pending payment proofs before archiving.",
-      "TEAM_LIMIT_REACHED": "You have reached your plan active team limit.",
+      "TEAM_LIMIT_REACHED": "You’ve reached your plan’s active team limit.",
       "TEAM_ARCHIVED": "This team is already archived.",
       "UNKNOWN": "Could not complete the operation.",
       "TEAM_HAS_PENDING_PAYMENT_REVIEWS": "Review pending payment proofs before archiving.",

@@ -587,7 +587,7 @@ describe("staff mutations after an ownership transfer", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("insert", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -603,7 +603,7 @@ describe("staff mutations after an ownership transfer", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("update", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
   });
@@ -614,7 +614,7 @@ describe("staff mutations after an ownership transfer", () => {
     const result = await demoteStaff({ teamId: 7, userId: "target" });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("delete", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
   });

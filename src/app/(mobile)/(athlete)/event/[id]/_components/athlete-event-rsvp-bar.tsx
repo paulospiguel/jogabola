@@ -7,6 +7,7 @@ import { LoadingStatus } from "@/components/ui/page-loader";
 
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { cn } from "@/lib/utils";
+import { eventAuthHref } from "../_utils/event-auth-href";
 
 interface AthleteEventRsvpBarProps {
   eventId: number;
@@ -105,7 +106,7 @@ export function AthleteEventRsvpBar({
               <p className="pt-0.5 text-center text-[12px] arena-pilot:text-base text-arena-text-sec">
                 {t("hasAccount")}{" "}
                 <Link
-                  href={`/auth?callbackURL=/event/${eventSlug || eventId}`}
+                  href={eventAuthHref({ eventId, eventSlug })}
                   className="press inline-flex min-h-11 items-center font-bold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
                 >
                   {t("login")}

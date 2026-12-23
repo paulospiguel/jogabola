@@ -1163,10 +1163,10 @@
     "errors": {
       "TEAM_NAME_ALREADY_EXISTS": "Ya existe un equipo con este nombre.",
       "TEAM_SLUG_ALREADY_EXISTS": "Este identificador (slug) ya está siendo usado por otro equipo.",
-      "TEAM_LIMIT_REACHED": "Has alcanzado el límite de {limit} equipos en el plan gratuito. Actualiza para crear más equipos.",
+      "TEAM_LIMIT_REACHED": "Has alcanzado el límite de {limit} equipos activos de tu plan.",
       "generic": "Error al crear equipo."
     },
-    "limitReachedTitle": "Límite del plan gratuito",
+    "limitReachedTitle": "Límite de equipos alcanzado",
     "upgradeCta": "Ver planes",
     "athletePrompt": {
       "title": "¿Quieres formar parte de la plantilla de atletas?",
@@ -1827,7 +1827,7 @@
       "select": "Seleccionar equipo",
       "teamsLabel": "Mis equipos",
       "createNewTeam": "Crear nuevo equipo",
-      "upgradePlan": "Mejorar plan",
+      "upgradePlan": "Ver planes y límites",
       "lockedToTeam": "Equipo de esta página",
       "teamSettings": "Ajustes del equipo"
     },
@@ -5436,7 +5436,7 @@
     "paid": {
       "title": "Pago completado",
       "subtitle": "{amount} · {eventTitle}",
-      "caption": "Comprobante enviado al capitán."
+      "caption": "Tu pago se ha registrado para esta convocatoria."
     },
     "paid_unverified": {
       "title": "Esperando confirmación",
@@ -6033,7 +6033,7 @@
       "TRANSFER_EXPIRED": "Esta solicitud de transferencia ha caducado.",
       "TRANSFER_NOT_FOR_YOU": "Esta solicitud se envió a otra cuenta. Entra con el email que recibió la invitación.",
       "EMAIL_NOT_VERIFIED": "Confirma tu email antes de aceptar la transferencia.",
-      "TEAM_LIMIT_REACHED": "Has llegado al límite de equipos de tu plan. Mejora tu plan para aceptar este equipo.",
+      "TEAM_LIMIT_REACHED": "Has alcanzado el límite de equipos activos de tu plan. Necesitas una plaza libre para aceptar este equipo.",
       "CANNOT_TRANSFER_TO_SELF": "No puedes transferirte el equipo a ti mismo.",
       "RECIPIENT_NOT_MEMBER": "Esta persona ya no forma parte de la plantilla ni del staff.",
       "TEAM_NOT_FOUND": "Equipo no encontrado.",
@@ -6165,8 +6165,8 @@
     "create": {
       "title": "Nuevo partido",
       "backToCalendar": "Volver al calendario",
-      "forbiddenTitle": "Solo el capitán programa partidos",
-      "forbiddenDescription": "Para programar partidos debes ser el capitán de un equipo de este club.",
+      "forbiddenTitle": "Sin permiso para programar partidos",
+      "forbiddenDescription": "Para programar partidos, debes pertenecer al club y ser dueño del equipo o tener el permiso correspondiente como miembro de su cuerpo técnico.",
       "missingSetupTitle": "Falta preparar el club",
       "missingSetupAdmin": "Crea al menos una temporada y un rival antes de programar partidos.",
       "missingSetupMember": "Pide a un administrador del club que cree temporadas y rivales.",
@@ -6218,7 +6218,7 @@
       "timeZoneNote": "Hora en la zona {zone}.",
       "callupTitle": "Convocatoria",
       "notLinkedOwner": "Asocia una convocatoria para confirmar asistencia y dividir gastos.",
-      "notLinkedReadOnly": "El capitán aún no ha asociado una convocatoria a este partido.",
+      "notLinkedReadOnly": "Este partido aún no tiene una convocatoria vinculada.",
       "linkCta": "Asociar convocatoria",
       "callupFallback": "Convocatoria n.º {id}",
       "openCallup": "Abrir convocatoria",

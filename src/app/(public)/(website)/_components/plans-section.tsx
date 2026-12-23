@@ -1,6 +1,6 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { PLAN_LIMITS, PLAN_ORDER, PLAN_PRICING } from "@/constants/plans";
 import { FEATURES } from "@/lib/features";
 import { SiteLink } from "./site-links";
@@ -10,11 +10,15 @@ export function PlansSection() {
   const t = useTranslations();
   const locale = useLocale();
   const { session, href, limited } = useSiteEntry();
-  const money = new Intl.NumberFormat(locale === "pt" ? "pt-PT" : locale, {
-    style: "currency",
-    currency: "EUR",
-    minimumFractionDigits: 0,
-  });
+  const money = useMemo(
+    () =>
+      new Intl.NumberFormat(locale === "pt" ? "pt-PT" : locale, {
+        style: "currency",
+        currency: "EUR",
+        minimumFractionDigits: 0,
+      }),
+    [locale],
+  );
   const [cycle, setCycle] = useState<"monthly" | "annual">("monthly");
   const annual = cycle === "annual";
 

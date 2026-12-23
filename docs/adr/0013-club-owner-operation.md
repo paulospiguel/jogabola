@@ -4,7 +4,7 @@ Data: 2026-12-23
 
 ## Estado
 
-Aceite em 2026-12-23 e implementado na branch `feat/clube-treinador-dono`, por integrar.
+Aceite em 2026-12-23. Implementação presente em `develop` na referência `1d8b7571` da etapa 5 de Clube e Equipa.
 
 ## Contexto
 
@@ -25,7 +25,7 @@ O ADR 0012 deixou em aberto a leitura estrutural das Equipas do Clube, e os ADRs
 
 ## Consequências
 
-O ponto 2 substitui, quando for entregue, a reserva das ações competitivas ao Dono nos ADRs 0005 e 0006. O ponto 3 aceita parte do ponto 4 do ADR 0012, só para o Dono do Clube.
+O ponto 2 substitui a reserva das ações competitivas ao Dono nos ADRs 0005 e 0006. O ponto 3 aceita parte do ponto 4 do ADR 0012, só para o Dono do Clube.
 
 ## Verificação
 

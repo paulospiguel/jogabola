@@ -1,6 +1,6 @@
 # Clube e Equipa — plano de implementação da clareza de produto
 
-20 de dezembro de 2026 · Active · Etapas 0 a 4 verificadas localmente a 23 de dezembro de 2026. Segue-se a etapa 5.
+20 de dezembro de 2026 · Active · Etapas 0 a 5 verificadas localmente a 23 de dezembro de 2026. A etapa 6 aguarda lançamento autorizado e medição de campo.
 
 Ver [referência visual, contratos e validação](../../qa/clubes-e-equipas.md). Base da etapa 0 em `a5cb8181` com as alterações locais da V5. A autoria da intenção opcional, do desenho da home e dos estados da Arena é anterior a esta etapa. A validação desta cópia não comprova a publicação dessas alterações.
 
@@ -29,7 +29,7 @@ O plano original tomou como referência `57e5680c`. Os pontos de entrada abaixo 
 - [x] **2. Entrada e contexto da Arena (CE-04 a 09, 12).** Atualizar perfil/definições de equipa, seletor/dashboard, ecrãs de clube e estados vazios. Mostrar apenas ações elegíveis e contexto autorizado; reaproveitar os sheets e ações existentes. Em eventos/calendário/staff/pagamentos, distinguir operação por equipa vs. clube. Cobrir seletores com múltiplos espaços, equipa associada, clube arquivado, erro e concorrência usando testes de domínio existentes. Não alargar privilégios.
 - [x] **3. Homepage (CE-01, 10, 11).** Rever hero, demonstração, secção de públicos, FAQ, planos e CTA final com a copy de referência e os estados reais. Colocar explicação antes dos planos sem acrescentar um passo ao primeiro evento. Garantir destinos válidos com intenção opcional, login e preservação de sessão. Manter design existente, sem depoimentos ou métricas inventados. A [verificação da etapa 3](../../qa/clubes-e-equipas-etapa-3.md) inclui a demonstração interativa do Secretário IA.
 - [x] **4. Páginas relacionadas (CE-08, 10, 11).** Alinhar planos, roadmap, IA, lista de espera, contacto e metadados. Rever a terminologia e a privacidade das páginas públicas de equipa. Distinguir o que está disponível, em piloto ou previsto. Manter preços e limites da fonte atual nas quatro línguas. A [verificação da etapa 4](../../qa/clubes-e-equipas-etapa-4.md) inclui a simulação em `/ai-secretary` e as ligações antigas.
-- [ ] **5. Integração e QA.** Integrar as quatro traduções; testar com utilizadores sintéticos representando dono de equipa, dono/admin de clube, membro de clube sem vínculo à equipa, staff, atleta e convidado. Rever transições de intenção e isolamento; validar CE-01–12. QA de jornadas e QA de integração independentes, sem escrita; registar evidências e desvios num relatório novo em `docs/qa/clubes-e-equipas.md`. Executar `pnpm lint`, `pnpm ts-check`, `pnpm test`, `pnpm build` e testes de integração com PostgreSQL local conforme regras do repositório, sem credenciais/dados de produção. Verificar Chromium 320/390/1440 px, temas existentes, teclado, movimento reduzido e ausência de overflow. Usar os contratos atuais como ponto de partida (abaixo).
+- [x] **5. Integração e QA.** Integrar as quatro traduções; testar com utilizadores sintéticos representando dono de equipa, dono/admin de clube, membro de clube sem vínculo à equipa, staff, atleta e convidado. Rever transições de intenção e isolamento; validar CE-01–12. QA de jornadas e QA de integração independentes, sem escrita; registar evidências e desvios num relatório novo em `docs/qa/clubes-e-equipas.md`. Executar `pnpm lint`, `pnpm ts-check`, `pnpm test`, `pnpm build` e testes de integração com PostgreSQL local conforme regras do repositório, sem credenciais/dados de produção. Verificar Chromium 320/390/1440 px, temas existentes, teclado, movimento reduzido e ausência de overflow. Usar os contratos atuais como ponto de partida (abaixo). O [relatório da etapa 5](../../qa/clubes-e-equipas.md) regista os 12 critérios, as capturas e as três rondas sobre a base `1d8b7571` da etapa 4. A última ronda aprovou a UI com 9,8/10 e o negócio com 10/10.
 - [ ] **6. Medição após lançamento autorizado.** Registar referência e comparação do funil das duas intenções e da primeira convocatória (com consentimento). Fazer teste de compreensão com organizadores recreativos e responsáveis de clubes; registar feedback e ajustes. Encerrar o plano apenas com evidência, não com o merge desta documentação.
 
 ## Testes de referência
@@ -37,7 +37,8 @@ O plano original tomou como referência `57e5680c`. Os pontos de entrada abaixo 
 - `src/app/(mobile)/(protected)/onboarding/_components/survey-choices.test.ts`
 - `src/app/(mobile)/(protected)/arena/club/_utils/club-calendar-utils.test.ts`
 - `src/actions/__tests__/club-calendar.auth.test.ts`
-- `src/db/queries/__tests__/club-calendar.integration.test.ts`
+- `src/db/queries/__tests__/club-calendar.integration.test.ts`, `src/actions/__tests__/profile-staff.integration.test.ts`
+- `src/app/(mobile)/(athlete)/event/[id]/_utils/event-auth-href.test.ts`, `src/components/arena/sidebar.test.ts`
 - `src/lib/__tests__/club-calendar-isolation-contract.test.ts`, `club-calendar-locale-contract.test.ts`, `create-team-sheet-mount-contract.test.ts`
 
 Complementar com testes de intenção e encaminhamento, visibilidade de ações por acesso/estado, paridade de locales e uma verificação de links públicos que não expõem dados competitivos. Os critérios de aceitação da especificação são a lista de verificação funcional.

@@ -4,12 +4,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronDown,
   ChevronsUpDown,
+  ListChecks,
   ListTree,
   Lock,
   Plus,
+  RefreshCw,
   Settings2,
   Shield,
-  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -81,23 +82,76 @@ function TeamGlyph({
   return <Shield className={iconClassName} strokeWidth={2} />;
 }
 
+function TeamCapacityAction({
+  plan,
+  onCreate,
+}: {
+  plan: Pick<
+    ReturnType<typeof useTeams>,
+    | "planError"
+    | "checkingPlan"
+    | "refetchPlan"
+    | "isPlanLoading"
+    | "canCreateTeam"
+  >;
+  onCreate: () => void;
+}) {
+  const t = useTranslations();
+  const style =
+    "press flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-arena-text transition-colors focus:bg-arena-surface-el focus:text-arena-text";
+  if (plan.planError) {
+    return (
+      <DropdownMenuItem
+        className={style}
+        disabled={plan.checkingPlan}
+        onSelect={event => {
+          event.preventDefault();
+          void plan.refetchPlan();
+        }}
+      >
+        <RefreshCw className="size-4 shrink-0" aria-hidden />
+        <span>
+          <span
+            className="block text-xs font-normal text-arena-text-sec"
+            role="alert"
+          >
+            {t("arenaCreateTeam.planError")}
+          </span>
+          {t("common.retry")}
+        </span>
+      </DropdownMenuItem>
+    );
+  }
+  if (plan.isPlanLoading) return null;
+  if (plan.canCreateTeam) {
+    return (
+      <DropdownMenuItem onSelect={onCreate} className={style}>
+        <Plus className="size-4" aria-hidden />
+        {t("arenaNav.teamSwitcher.createNewTeam")}
+      </DropdownMenuItem>
+    );
+  }
+  return (
+    <DropdownMenuItem asChild>
+      <Link href="/pricing" className={style}>
+        <ListChecks className="size-4" aria-hidden />
+        {t("arenaNav.teamSwitcher.upgradePlan")}
+      </Link>
+    </DropdownMenuItem>
+  );
+}
+
 function HeaderTeamMenuItems({
   myTeams,
   activeTeamId,
   canOpenTeamSettings,
-  isPlanLoading,
-  canCreateTeam,
   onSelectTeam,
-  onOpenCreate,
   t,
 }: {
   myTeams: Team[];
   activeTeamId: number | null | undefined;
   canOpenTeamSettings: boolean;
-  isPlanLoading: boolean;
-  canCreateTeam: boolean;
   onSelectTeam: (id: number) => void;
-  onOpenCreate: () => void;
   t: ReturnType<typeof useTranslations<"arenaNav.teamSwitcher">>;
 }) {
   return (
@@ -149,34 +203,6 @@ function HeaderTeamMenuItems({
           </Link>
         </DropdownMenuItem>
       )}
-      {!isPlanLoading &&
-        (canCreateTeam ? (
-          <DropdownMenuItem
-            onClick={onOpenCreate}
-            className="press flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-arena-text transition-colors focus:bg-arena-surface-el focus:text-arena-text"
-          >
-            <div className="flex size-5 shrink-0 items-center justify-center rounded bg-arena-surface-el text-arena-text-muted">
-              <Plus className="size-3" strokeWidth={2.5} />
-            </div>
-            <span className="ml-1 text-xs font-semibold">
-              {t("createNewTeam")}
-            </span>
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem asChild>
-            <Link
-              href="/arena/profile"
-              className="press flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors focus:bg-arena-surface-el focus:text-arena-text"
-            >
-              <div className="flex size-5 shrink-0 items-center justify-center rounded bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                <Zap className="size-3" />
-              </div>
-              <span className="ml-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
-                {t("upgradePlan")}
-              </span>
-            </Link>
-          </DropdownMenuItem>
-        ))}
     </>
   );
 }
@@ -242,15 +268,14 @@ function useTeamSelection() {
   };
 }
 function HeaderTeamSwitcher() {
+  const selection = useTeamSelection();
   const {
     activeTeamId,
     activeTeam: activeTeamSummary,
     setActiveTeamId,
     myTeams,
     isLoading,
-    canCreateTeam,
-    isPlanLoading,
-  } = useTeamSelection();
+  } = selection;
   const { lockedTeamId, lockedTeamName } = useLockedTeam();
   const t = useTranslations("arenaNav.teamSwitcher");
   const { openTeamCreation } = useTeamGate();
@@ -340,12 +365,10 @@ function HeaderTeamSwitcher() {
           myTeams={myTeams}
           activeTeamId={activeTeamId}
           canOpenTeamSettings={canOpenTeamSettings}
-          isPlanLoading={isPlanLoading}
-          canCreateTeam={canCreateTeam}
           onSelectTeam={setActiveTeamId}
-          onOpenCreate={openTeamCreation}
           t={t}
         />
+        <TeamCapacityAction plan={selection} onCreate={openTeamCreation} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -353,15 +376,14 @@ function HeaderTeamSwitcher() {
 
 // ── Sub-component for Desktop Sidebar ─────────────────────────────────────────────
 function SidebarTeamSwitcher() {
+  const selection = useTeamSelection();
   const {
     activeTeamId,
     activeTeam: activeTeamSummary,
     setActiveTeamId,
     myTeams,
     isLoading,
-    canCreateTeam,
-    isPlanLoading,
-  } = useTeamSelection();
+  } = selection;
   const { lockedTeamId, lockedTeamName } = useLockedTeam();
   const { state } = useSidebar();
   const t = useTranslations("arenaNav.teamSwitcher");
@@ -587,32 +609,7 @@ function SidebarTeamSwitcher() {
               </DropdownMenuItem>
             )}
 
-            {!isPlanLoading &&
-              (canCreateTeam ? (
-                <DropdownMenuItem
-                  onClick={openTeamCreation}
-                  className="press flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-sm text-arena-text transition-colors hover:bg-arena-surface-el focus:bg-arena-surface-el"
-                >
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-arena-surface-el text-arena-text-muted">
-                    <Plus className="size-3.5" />
-                  </div>
-                  <span className="font-medium">{t("createNewTeam")}</span>
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/arena/profile"
-                    className="press flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-sm transition-colors hover:bg-arena-surface-el focus:bg-arena-surface-el"
-                  >
-                    <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                      <Zap className="size-3.5" />
-                    </div>
-                    <span className="font-medium text-amber-800 dark:text-amber-300">
-                      {t("upgradePlan")}
-                    </span>
-                  </Link>
-                </DropdownMenuItem>
-              ))}
+            <TeamCapacityAction plan={selection} onCreate={openTeamCreation} />
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

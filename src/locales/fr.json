@@ -1163,10 +1163,10 @@
     "errors": {
       "TEAM_NAME_ALREADY_EXISTS": "Une équipe avec ce nom existe déjà.",
       "TEAM_SLUG_ALREADY_EXISTS": "Cet identifiant (slug) est déjà utilisé par une autre équipe.",
-      "TEAM_LIMIT_REACHED": "Vous avez atteint la limite de {limit} équipes sur le plan gratuit. Passez à un plan supérieur pour créer plus d'équipes.",
+      "TEAM_LIMIT_REACHED": "Tu as atteint la limite de {limit} équipes actives de ton forfait.",
       "generic": "Erreur lors de la création de l'équipe."
     },
-    "limitReachedTitle": "Limite du plan gratuit",
+    "limitReachedTitle": "Limite d’équipes atteinte",
     "upgradeCta": "Voir les plans",
     "athletePrompt": {
       "title": "Voulez-vous faire partie de l'effectif des athlètes ?",
@@ -1827,7 +1827,7 @@
       "select": "Sélectionner une équipe",
       "teamsLabel": "Mes équipes",
       "createNewTeam": "Créer une nouvelle équipe",
-      "upgradePlan": "Mettre à niveau",
+      "upgradePlan": "Voir les forfaits et les limites",
       "lockedToTeam": "Équipe de cette page",
       "teamSettings": "Paramètres de l’équipe"
     },
@@ -5436,7 +5436,7 @@
     "paid": {
       "title": "Paiement terminé",
       "subtitle": "{amount} · {eventTitle}",
-      "caption": "Justificatif envoyé au capitaine."
+      "caption": "Ton paiement a été enregistré pour cette convocation."
     },
     "paid_unverified": {
       "title": "En attente de confirmation",
@@ -6033,7 +6033,7 @@
       "TRANSFER_EXPIRED": "Cette demande de transfert a expiré.",
       "TRANSFER_NOT_FOR_YOU": "Cette demande a été envoyée à un autre compte. Connecte-toi avec l'email qui a reçu l'invitation.",
       "EMAIL_NOT_VERIFIED": "Confirme ton email avant d'accepter le transfert.",
-      "TEAM_LIMIT_REACHED": "Tu as atteint la limite d'équipes de ton plan. Passe à un plan supérieur pour accepter cette équipe.",
+      "TEAM_LIMIT_REACHED": "Tu as atteint la limite d’équipes actives de ton forfait. Il te faut une place libre pour accepter cette équipe.",
       "CANNOT_TRANSFER_TO_SELF": "Tu ne peux pas te transférer l'équipe à toi-même.",
       "RECIPIENT_NOT_MEMBER": "Cette personne ne fait plus partie de l'effectif ni du staff.",
       "TEAM_NOT_FOUND": "Équipe introuvable.",
@@ -6165,8 +6165,8 @@
     "create": {
       "title": "Nouveau match",
       "backToCalendar": "Retour au calendrier",
-      "forbiddenTitle": "Seul le capitaine programme les matchs",
-      "forbiddenDescription": "Pour programmer des matchs, vous devez être le capitaine d'une équipe de ce club.",
+      "forbiddenTitle": "Tu ne peux pas programmer de matchs",
+      "forbiddenDescription": "Pour programmer des matchs, tu dois être membre du club et propriétaire de l’équipe ou avoir reçu cette autorisation dans son staff.",
       "missingSetupTitle": "Le club n'est pas encore prêt",
       "missingSetupAdmin": "Créez au moins une saison et un adversaire avant de programmer des matchs.",
       "missingSetupMember": "Demandez à un administrateur du club de créer des saisons et des adversaires.",
@@ -6218,7 +6218,7 @@
       "timeZoneNote": "Heure dans le fuseau {zone}.",
       "callupTitle": "Convocation",
       "notLinkedOwner": "Associez une convocation pour confirmer les présences et partager les frais.",
-      "notLinkedReadOnly": "Le capitaine n'a pas encore associé de convocation à ce match.",
+      "notLinkedReadOnly": "Aucune convocation n’est encore associée à ce match.",
       "linkCta": "Associer une convocation",
       "callupFallback": "Convocation n° {id}",
       "openCallup": "Ouvrir la convocation",
@@ -6381,7 +6381,7 @@
       "TEAM_HAS_HISTORY": "L'équipe possède un historique et ne peut pas être supprimée.",
       "TEAM_HAS_FUTURE_EVENTS": "Annulez les événements à venir avant d'archiver.",
       "TEAM_HAS_PENDING_PAYMENTS": "Validez ou refusez les justificatifs en attente avant d'archiver.",
-      "TEAM_LIMIT_REACHED": "Vous avez atteint la limite d'équipes actives de votre forfait.",
+      "TEAM_LIMIT_REACHED": "Tu as atteint la limite d’équipes actives de ton forfait.",
       "TEAM_ARCHIVED": "Cette équipe est déjà archivée.",
       "UNKNOWN": "Impossible d'effectuer l'opération.",
       "TEAM_HAS_PENDING_PAYMENT_REVIEWS": "Validez ou refusez les justificatifs en attente avant d'archiver.",

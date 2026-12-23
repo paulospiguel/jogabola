@@ -1163,10 +1163,10 @@
     "errors": {
       "TEAM_NAME_ALREADY_EXISTS": "Já existe uma equipa com este nome.",
       "TEAM_SLUG_ALREADY_EXISTS": "Este identificador (slug) já está a ser utilizado por outra equipa.",
-      "TEAM_LIMIT_REACHED": "Atingiste o limite de {limit} equipas no plano gratuito. Atualiza o plano para criares mais equipas.",
+      "TEAM_LIMIT_REACHED": "Atingiste o limite de {limit} equipas ativas do teu plano.",
       "generic": "Erro ao criar equipa."
     },
-    "limitReachedTitle": "Limite do plano gratuito",
+    "limitReachedTitle": "Limite de equipas atingido",
     "upgradeCta": "Ver planos",
     "athletePrompt": {
       "title": "Queres fazer parte do plantel de atletas?",
@@ -1827,7 +1827,7 @@
       "select": "Selecionar equipa",
       "teamsLabel": "As Minhas Equipas",
       "createNewTeam": "Criar nova equipa",
-      "upgradePlan": "Atualizar plano",
+      "upgradePlan": "Ver planos e limites",
       "lockedToTeam": "Equipa desta página",
       "teamSettings": "Definições da equipa"
     },
@@ -5436,7 +5436,7 @@
     "paid": {
       "title": "Pagamento concluído",
       "subtitle": "{amount} · {eventTitle}",
-      "caption": "Comprovativo enviado ao capitão."
+      "caption": "O teu pagamento ficou registado nesta convocatória."
     },
     "paid_unverified": {
       "title": "A aguardar confirmação",
@@ -6033,7 +6033,7 @@
       "TRANSFER_EXPIRED": "Este pedido de transferência expirou.",
       "TRANSFER_NOT_FOR_YOU": "Este pedido foi enviado para outra conta. Entra com o email que recebeu o convite.",
       "EMAIL_NOT_VERIFIED": "Confirma o teu email antes de aceitares a transferência.",
-      "TEAM_LIMIT_REACHED": "Chegaste ao limite de equipas do teu plano. Atualiza o plano para aceitares esta equipa.",
+      "TEAM_LIMIT_REACHED": "O teu plano já atingiu o limite de equipas ativas. Precisas de uma vaga para aceitar esta equipa.",
       "CANNOT_TRANSFER_TO_SELF": "Não podes transferir a equipa para ti próprio.",
       "RECIPIENT_NOT_MEMBER": "Esta pessoa já não faz parte do plantel nem do staff.",
       "TEAM_NOT_FOUND": "Equipa não encontrada.",
@@ -6165,8 +6165,8 @@
     "create": {
       "title": "Novo jogo",
       "backToCalendar": "Voltar ao calendário",
-      "forbiddenTitle": "Só o capitão marca jogos",
-      "forbiddenDescription": "Para marcar jogos tens de ser o capitão de uma equipa deste clube.",
+      "forbiddenTitle": "Sem permissão para marcar jogos",
+      "forbiddenDescription": "Para marcar jogos, tens de pertencer ao clube e ser dono da equipa ou ter permissão no staff dessa equipa.",
       "missingSetupTitle": "Falta preparar o clube",
       "missingSetupAdmin": "Cria pelo menos uma época e um adversário antes de marcar jogos.",
       "missingSetupMember": "Pede a um administrador do clube que crie épocas e adversários.",
@@ -6218,7 +6218,7 @@
       "timeZoneNote": "Hora no fuso {zone}.",
       "callupTitle": "Convocatória",
       "notLinkedOwner": "Associa uma convocatória para confirmar presenças e dividir custos.",
-      "notLinkedReadOnly": "O capitão ainda não associou uma convocatória a este jogo.",
+      "notLinkedReadOnly": "Este jogo ainda não tem convocatória associada.",
       "linkCta": "Associar convocatória",
       "callupFallback": "Convocatória n.º {id}",
       "openCallup": "Abrir convocatória",

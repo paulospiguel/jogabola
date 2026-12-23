@@ -350,6 +350,66 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
     }
   });
 
+  it("keeps the original roster, staff, match, payment and proof when attaching a team", async () => {
+    const teamId = await insertTeam("it-history", U.adminA2);
+    const clubId = ids.clubA;
+    const eventId = await insertSession(teamId);
+    await client`INSERT INTO team_members (team_id, player_id) VALUES (${teamId}, ${U.athleteA})`;
+    await client`INSERT INTO team_staff (team_id, user_id, title, permissions)
+      VALUES (${teamId}, ${U.staffA}, 'coach', ARRAY['events.manage'])`;
+    const [reservation] =
+      await client`INSERT INTO match_reservations (match_session_id, player_id)
+      VALUES (${eventId}, ${U.athleteA}) RETURNING id`;
+    const [payment] =
+      await client`INSERT INTO payments (match_reservation_id, amount_cents, method)
+      VALUES (${reservation.id}, 450, 'transfer') RETURNING id`;
+    await client`INSERT INTO payment_proofs (payment_id, file_url)
+      VALUES (${payment.id}, 'https://example.test/receipt')`;
+    const history = () => client`
+      SELECT t.id, t.owner_id, m.player_id, s.user_id, s.permissions, e.id AS event_id,
+             r.id AS reservation_id, p.id AS payment_id, p.amount_cents, f.id AS proof_id, f.file_url,
+             (SELECT count(*) FROM teams WHERE owner_id=t.owner_id AND archived_at IS NULL) AS quota
+      FROM teams t
+      JOIN team_members m ON m.team_id=t.id
+      JOIN team_staff s ON s.team_id=t.id
+      JOIN match_sessions e ON e.team_id=t.id
+      JOIN match_reservations r ON r.match_session_id=e.id AND r.player_id=m.player_id
+      JOIN payments p ON p.match_reservation_id=r.id
+      JOIN payment_proofs f ON f.payment_id=p.id
+      WHERE t.id=${teamId}`;
+    const before = await history();
+    expect(before).toHaveLength(1);
+    expect(
+      unwrap(
+        await calendar.attachTeamToClub(db, U.adminA2, { teamId, clubId }),
+      ),
+    ).toEqual({ clubId, teamId });
+    expect(await history()).toEqual(before);
+  });
+
+  it("rejects archived teams and clubs before attaching and leaves the team independent", async () => {
+    const teamId = await insertTeam("it-archive", U.capA);
+    const [{ id: clubId }] =
+      await client`INSERT INTO clubs (name, owner_id, archived_at)
+      VALUES ('Archived', ${U.capA}, now()) RETURNING id`;
+    await addMember(clubId, U.capA, "admin");
+    const attach = () =>
+      calendar.attachTeamToClub(db, U.capA, { teamId, clubId });
+    expect(await attach()).toEqual({
+      success: false,
+      error: { code: "CLUB_ARCHIVED" },
+    });
+    await client`UPDATE clubs SET archived_at=NULL WHERE id=${clubId}`;
+    await client`UPDATE teams SET archived_at=now() WHERE id=${teamId}`;
+    expect(await attach()).toEqual({
+      success: false,
+      error: { code: "TEAM_ARCHIVED" },
+    });
+    expect(await client`SELECT club_id FROM teams WHERE id=${teamId}`).toEqual([
+      { club_id: null },
+    ]);
+  });
+
   it("serializes concurrent attachments of the same free team", async () => {
     const [{ id: clubC }] = await client<
       { id: number }[]

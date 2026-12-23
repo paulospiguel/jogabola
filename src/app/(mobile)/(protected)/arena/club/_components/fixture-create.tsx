@@ -31,6 +31,8 @@ const SECONDARY_LINK = cn(
 /** "Novo jogo": checks presentation-level prerequisites, then shows the form. */
 export function FixtureCreate() {
   const t = useTranslations("arenaClubCalendar.create");
+  const archived = useTranslations("clubLifecycle.closure");
+  const errors = useTranslations("arenaClubCalendar.errors");
   const { club, isAdmin, canCreateFixtures } = useClub();
   const seasonsQuery = useClubSeasons(club.id);
   const opponentsQuery = useClubOpponents(club.id);
@@ -45,8 +47,12 @@ export function FixtureCreate() {
     body = (
       <ArenaEmptyState
         icon={Lock}
-        title={t("forbiddenTitle")}
-        description={t("forbiddenDescription")}
+        title={
+          club.archivedAt ? archived("archivedTitle") : t("forbiddenTitle")
+        }
+        description={
+          club.archivedAt ? errors("CLUB_ARCHIVED") : t("forbiddenDescription")
+        }
         action={
           <Link href={calendarHref} className={SECONDARY_LINK}>
             {t("backToCalendar")}

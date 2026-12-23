@@ -60,9 +60,8 @@ function refreshArena() {
 }
 
 /**
- * Re-reads `teams.owner_id` inside the mutation's transaction with a share
- * lock, so an ownership transfer or archive that commits after the pre-check
- * cannot let the former owner finish an in-flight staff change.
+ * Serialize staff changes for the team before reading current permissions.
+ * Transfers, archives and another promotion cannot interleave with a grant.
  */
 async function checkActiveOwner(
   tx: DbExecutor,
@@ -73,7 +72,7 @@ async function checkActiveOwner(
     .select({ ownerId: teams.ownerId, archivedAt: teams.archivedAt })
     .from(teams)
     .where(eq(teams.id, teamId))
-    .for("share");
+    .for("no key update");
   if (team?.ownerId !== userId) return fail("FORBIDDEN");
   if (team.archivedAt != null) return fail("TEAM_ARCHIVED");
   return null;
@@ -171,12 +170,11 @@ export const promoteToStaff = withAuthAction(
       const current = await getTeamAccess(data.userId, data.teamId, tx);
       if (current.isOwner) return fail("CANNOT_MODIFY_OWNER");
       if (!current.isAthlete) return fail("NOT_AN_ATHLETE");
+      // Replaying a promotion must not grant membership or change permissions.
+      if (current.staff) return null;
       // Checked before any write: returning a failure does not roll back.
       let clubMembershipAdded = false;
-      if (
-        data.permissions.includes("fixtures.manage") &&
-        !current.staff?.permissions.includes("fixtures.manage")
-      ) {
+      if (data.permissions.includes("fixtures.manage")) {
         const grant = await grantFixtureClubMembership(tx, {
           actorId: user.id,
           targetId: data.userId,

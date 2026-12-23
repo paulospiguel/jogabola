@@ -310,6 +310,8 @@ export function AthleteRsvpSheet({
 
         {step === "choose" && (
           <ChooseStep
+            eventId={eventId}
+            eventSlug={eventSlug}
             onGuest={() => {
               clearError();
               setStep("guest-info");

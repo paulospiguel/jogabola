@@ -72,7 +72,11 @@ export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
 
   return (
     <div className="px-4 py-6">
-      <PaymentStatusChangeAnimation paymentId={payment.id} status={status} />
+      <PaymentStatusChangeAnimation
+        key={`${payment.id}-${status}`}
+        paymentId={payment.id}
+        status={status}
+      />
       <div className="flex flex-col items-center gap-5">
         {/* Status icon */}
         <div

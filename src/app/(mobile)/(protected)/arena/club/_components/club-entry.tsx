@@ -120,6 +120,11 @@ export function ClubEntry() {
   }, [targetClubId, router]);
 
   let body: React.ReactNode;
+  const listOnly =
+    decision?.kind === "club" ||
+    (decision?.kind === "none" &&
+      decision.reason === "noTeam" &&
+      activeClubs.length > 0);
   const failedQuery = clubsQuery.error
     ? clubsQuery
     : canCreate && attachableQuery.error
@@ -158,12 +163,8 @@ export function ClubEntry() {
     (canCreate && attachableQuery.isLoading)
   ) {
     body = <ClubSkeletonRows rows={3} />;
-  } else if (decision.kind === "club") {
-    body = (
-      <div className="flex justify-center py-4">
-        <MyClubLinks clubs={activeClubs} />
-      </div>
-    );
+  } else if (listOnly) {
+    body = null;
   } else if (decision.kind === "create") {
     body = (
       <ArenaEmptyState
@@ -190,7 +191,7 @@ export function ClubEntry() {
                 ? start("linkOrCreate")
                 : t("createCta")}
             </Cta>
-            <MyClubLinks clubs={decision.myClubs} />
+            {!choose && <MyClubLinks clubs={decision.myClubs} />}
           </div>
         }
       />
@@ -234,7 +235,7 @@ export function ClubEntry() {
             >
               {t("backToDashboard")}
             </Link>
-            <MyClubLinks clubs={activeClubs} />
+            {!choose && <MyClubLinks clubs={activeClubs} />}
           </div>
         }
       />
@@ -252,7 +253,17 @@ export function ClubEntry() {
             <h1 className="jb-title">{t("title")}</h1>
           </div>
         </header>
-        <div aria-live="polite">{body}</div>
+        <div aria-live="polite">
+          {decision &&
+            !targetClubId &&
+            activeClubs.length > 0 &&
+            (choose || listOnly) && (
+              <div className="flex justify-center py-4">
+                <MyClubLinks clubs={activeClubs} />
+              </div>
+            )}
+          {body}
+        </div>
 
         {incomingTransfersQuery.error ? (
           <ClubQueryProblem
@@ -273,7 +284,7 @@ export function ClubEntry() {
                     key={req.transferId}
                     className="flex flex-col justify-between gap-3 rounded-xl border border-arena-border bg-arena-bg/60 p-3 sm:flex-row sm:items-center"
                   >
-                    <div>
+                    <div className="min-w-0 wrap-anywhere">
                       <p className="text-sm font-bold text-arena-text">
                         {req.clubName}
                       </p>

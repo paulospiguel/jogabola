@@ -494,17 +494,17 @@ export async function reactivateTeam(
       return { success: false, error: { code: "TEAM_NOT_ARCHIVED" } };
     }
 
-    const [[userRow], [activeOwnedRow]] = await Promise.all([
-      tx
-        .select({ planTier: userTable.planTier })
-        .from(userTable)
-        .where(eq(userTable.id, userId))
-        .limit(1),
-      tx
-        .select({ value: count() })
-        .from(teams)
-        .where(and(eq(teams.ownerId, userId), isNull(teams.archivedAt))),
-    ]);
+    // Creation, transfer acceptance and reactivation share the same quota.
+    // Read the count in a new statement after acquiring the account lock.
+    const [userRow] = await tx
+      .select({ planTier: userTable.planTier })
+      .from(userTable)
+      .where(eq(userTable.id, userId))
+      .for("no key update");
+    const [activeOwnedRow] = await tx
+      .select({ value: count() })
+      .from(teams)
+      .where(and(eq(teams.ownerId, userId), isNull(teams.archivedAt)));
 
     const reactivation = evaluateTeamReactivation(
       userRow?.planTier,

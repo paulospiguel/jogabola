@@ -15,11 +15,52 @@ import { SiteShot } from "../_components/site-shot";
 interface WaitlistProps {
   initialEmail: string;
 }
+function WaitlistAccess({
+  busy,
+  logout,
+}: {
+  busy: "submit" | "logout" | null;
+  logout: () => void;
+}) {
+  const { session, isPending, limited, ready } = useSiteEntry();
+  const t = useTranslations("touchline");
+  const w = useTranslations("waitlist");
+  const site = useTranslations();
+  if (isPending) return null;
+  return session ? (
+    <div className="site-session">
+      <p>{w.rich("sessionActive", { email: () => session.user.email })}</p>
+      <button
+        type="button"
+        className="press site-link"
+        disabled={!ready || !!busy}
+        onClick={logout}
+      >
+        {busy === "logout" && <Loader />}
+        {w("logout")}
+      </button>
+      {limited ? (
+        <b>{t("inactive")}</b>
+      ) : (
+        <SiteLink href="/arena">{site("homePlans.arena")}</SiteLink>
+      )}
+    </div>
+  ) : (
+    <div className="site-login">
+      <span>{w("alreadyHaveAccess")}</span>
+      <Link className="press site-link" href="/auth">
+        {w("signIn")}
+        <ArrowUpRight size={18} aria-hidden />
+      </Link>
+    </div>
+  );
+}
+
 export function WaitlistForm({ initialEmail }: WaitlistProps) {
   const t = useTranslations("touchline");
   const w = useTranslations("waitlist");
   const site = useTranslations();
-  const { session, isPending, limited, ready } = useSiteEntry();
+  const { ready } = useSiteEntry();
   const analyticsAllowed = useAnalyticsConsent();
   const { logEvent } = useAnalytics();
   const [busy, setBusy] = useState<"submit" | "logout" | null>(null);
@@ -161,36 +202,7 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
               ),
             })}
           </p>
-          {!isPending &&
-            (session ? (
-              <div className="site-session">
-                <p>
-                  {w.rich("sessionActive", { email: () => session.user.email })}
-                </p>
-                <button
-                  type="button"
-                  className="press site-link"
-                  disabled={!ready || !!busy}
-                  onClick={logout}
-                >
-                  {busy === "logout" && <Loader />}
-                  {w("logout")}
-                </button>
-                {limited ? (
-                  <b>{t("inactive")}</b>
-                ) : (
-                  <SiteLink href="/arena">{site("homePlans.arena")}</SiteLink>
-                )}
-              </div>
-            ) : (
-              <div className="site-login">
-                <span>{w("alreadyHaveAccess")}</span>
-                <Link className="press site-link" href="/auth">
-                  {w("signIn")}
-                  <ArrowUpRight size={18} aria-hidden />
-                </Link>
-              </div>
-            ))}
+          <WaitlistAccess busy={busy} logout={logout} />
         </div>
       )}
     </main>

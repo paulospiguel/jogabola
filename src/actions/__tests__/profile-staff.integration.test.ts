@@ -6,10 +6,20 @@ import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  createClubWithTeam,
+  listVisibleClubTeams,
+} from "@/db/queries/club-calendar";
+import { archiveClub, reactivateClub } from "@/db/queries/club-lifecycle";
+import { createMatchSessionsWithPayout } from "@/db/queries/match-sessions";
+import {
   getPublicPlayerProfile,
   getVerifiedHistory,
 } from "@/db/queries/player-profile";
+import { reactivateTeam } from "@/db/queries/team-lifecycle";
 import * as schema from "@/db/schema";
+import { saveTeamPage } from "@/features/team-page/actions";
+import { publishedTeam } from "@/features/team-page/data";
+import { initialPage } from "@/features/team-page/model";
 import {
   hidePublicProfile,
   savePublicProfile,
@@ -53,6 +63,7 @@ vi.mock("@/lib/auth", () => ({
   },
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/email", () => ({
   sendTeamTransferEmail: async () => ({ success: true }),
@@ -402,6 +413,219 @@ describe.skipIf(!enabled)("profile, roster and ownership (PostgreSQL)", () => {
       payoutReconfigureRequiredAt: expect.any(Date),
       mbwayEnabled: false,
     });
+  });
+
+  async function associateTeam(teamId: number) {
+    const [club] = await state.db
+      .insert(schema.clubs)
+      .values({ name: `Club ${teamId}`, ownerId: "owner", createdBy: "owner" })
+      .returning();
+    await state.db
+      .insert(schema.clubMembers)
+      .values({ clubId: club.id, userId: "owner", role: "admin" });
+    await state.db
+      .update(schema.teams)
+      .set({ clubId: club.id })
+      .where(eq(schema.teams.id, teamId));
+    return club.id;
+  }
+
+  it("never adds a club member for a promotion that lost the race", async () => {
+    state.actor = "owner";
+    const teamId = await createTeam("staff-replay");
+    const clubId = await associateTeam(teamId);
+    await state.db
+      .insert(schema.teamMembers)
+      .values({ teamId, playerId: "player" });
+    const promote = () =>
+      promoteToStaff({
+        teamId,
+        userId: "player",
+        title: "coach",
+        permissions: ["fixtures.manage"],
+      });
+    const result = await whileTeamChanges(
+      teamId,
+      tx => tx`
+      insert into team_staff (team_id, user_id, title, permissions, created_by)
+      values (${teamId}, 'player', 'coach', array['events.manage'], 'owner')`,
+      promote,
+    );
+    expect(result.success).toBe(true);
+    expect((await promote()).success).toBe(true);
+    expect(
+      await client`select permissions from team_staff where team_id=${teamId} and user_id='player'`,
+    ).toEqual([{ permissions: ["events.manage"] }]);
+    expect(
+      await client`select 1 from club_members where club_id=${clubId} and user_id='player'`,
+    ).toHaveLength(0);
+    expect(
+      await client`select 1 from team_staff_events where team_id=${teamId}`,
+    ).toHaveLength(0);
+  });
+
+  it("grants membership and records a fixture promotion exactly once", async () => {
+    state.actor = "owner";
+    const teamId = await createTeam("staff-grant");
+    const clubId = await associateTeam(teamId);
+    await state.db
+      .insert(schema.teamMembers)
+      .values({ teamId, playerId: "player" });
+    const promote = () =>
+      promoteToStaff({
+        teamId,
+        userId: "player",
+        title: "coach",
+        permissions: ["fixtures.manage"],
+      });
+    const results = await Promise.all([promote(), promote()]);
+    expect(results.every(result => result.success)).toBe(true);
+    expect(
+      await client`select role from club_members where club_id=${clubId} and user_id='player'`,
+    ).toEqual([{ role: "member" }]);
+    expect(
+      await client`select type, payload from team_staff_events where team_id=${teamId}`,
+    ).toEqual([
+      {
+        type: "promoted",
+        payload: expect.objectContaining({ clubMembershipAdded: true }),
+      },
+    ]);
+  });
+
+  it("serializes reactivation against changes to the last free account slot", async () => {
+    state.actor = "private";
+    const archived = await state.db
+      .insert(schema.teams)
+      .values(
+        ["first", "second", "third", "fourth"].map((slug, index) => ({
+          slug: `quota-${slug}`,
+          name: `quota-${slug}`,
+          ownerId: state.actor,
+          archivedAt: index < 2 ? null : new Date(),
+        })),
+      )
+      .returning();
+    const results = await Promise.all(
+      archived
+        .slice(2)
+        .map(team =>
+          reactivateTeam(state.db, state.actor, { teamId: team.id }),
+        ),
+    );
+    expect(results.filter(result => result.success)).toHaveLength(1);
+    expect(results).toContainEqual({
+      success: false,
+      error: { code: "TEAM_LIMIT_REACHED" },
+    });
+    expect(await getUserPlanTier({})).toMatchObject({
+      data: { teamCount: 3, canCreateTeam: false },
+    });
+  });
+
+  it("keeps the team and its history in the club without transferring club access", async () => {
+    state.actor = "owner";
+    const slug = "club-handover";
+    const teamId = await createTeam(slug);
+    const page = {
+      teamId,
+      mode: "publish",
+      revision: 0,
+      page: initialPage("Published"),
+    };
+    expect(await saveTeamPage(page)).toEqual({ revision: 1 });
+    expect(
+      await saveTeamPage({
+        ...page,
+        mode: "save",
+        revision: 1,
+        page: initialPage("Private draft"),
+      }),
+    ).toEqual({ revision: 2 });
+    await state.db
+      .insert(schema.teamMembers)
+      .values({ teamId, playerId: "player" });
+    const [event] =
+      await client`insert into match_sessions (team_id,title,location,starts_at,capacity)
+      values (${teamId},'Practice','Field',now() - interval '1 month',10) returning id`;
+    const created = await createClubWithTeam(state.db, "owner", {
+      teamId,
+      name: "Club handover",
+    });
+    if (!created.success) throw new Error(created.error.code);
+    const clubId = created.data.club.id;
+    expect((await publishedTeam(slug))?.page.bio).toBe("Published");
+    const request = await requestOwnershipTransfer({
+      teamId,
+      toUserId: "player",
+      confirmTeamName: "club-handover",
+    });
+    if (!request.success) throw new Error(request.error.code);
+    state.actor = "player";
+    expect(
+      await acceptOwnershipTransferById({
+        transferId: request.data.transferId,
+      }),
+    ).toMatchObject({ success: true });
+    expect(
+      await client`select owner_id,club_id from teams where id=${teamId}`,
+    ).toEqual([{ owner_id: "player", club_id: clubId }]);
+    expect(
+      await client`select user_id, role from club_members where club_id=${clubId}`,
+    ).toEqual([{ user_id: "owner", role: "admin" }]);
+    expect(
+      await client`select id from match_sessions where team_id=${teamId}`,
+    ).toEqual([{ id: event.id }]);
+    expect(
+      await listVisibleClubTeams(state.db, "player", { clubId }),
+    ).toMatchObject({ success: true, data: [] });
+    expect(
+      await listVisibleClubTeams(state.db, "owner", { clubId }),
+    ).toMatchObject({
+      success: true,
+      data: [
+        { id: teamId, name: "club-handover", access: false, logoUrl: null },
+      ],
+    });
+    state.actor = "owner";
+    expect(await saveTeamPage({ ...page, revision: 2 })).toHaveProperty(
+      "error",
+    );
+    expect((await publishedTeam(slug))?.page.bio).toBe("Published");
+    expect((await archiveClub(state.db, "player", { clubId })).success).toBe(
+      false,
+    );
+    expect((await archiveClub(state.db, "owner", { clubId })).success).toBe(
+      true,
+    );
+    expect(await publishedTeam(slug)).toBeNull();
+    state.actor = "player";
+    expect(await saveTeamPage({ ...page, revision: 2 })).toHaveProperty(
+      "error",
+    );
+    const callup = await createMatchSessionsWithPayout(state.db, {
+      userId: state.actor,
+      defaultTeamName: slug,
+      checkCapacity: async () => true,
+      input: {
+        teamId,
+        requestId: randomUUID(),
+        type: "game",
+        title: "Friendly",
+        location: "Field",
+        startDate: new Date("2031-02-11T19:00:00Z"),
+      },
+    });
+    expect(callup.success).toBe(true);
+    expect((await reactivateClub(state.db, "owner", { clubId })).success).toBe(
+      true,
+    );
+    expect((await publishedTeam(slug))?.page.bio).toBe("Published");
+    expect(
+      await state.db.query.teamPages.findFirst({
+        where: eq(schema.teamPages.teamId, teamId),
+      }),
+    ).toMatchObject({ revision: 2, draft: { bio: "Private draft" } });
   });
 
   it("counts only owned teams and shares the last slot with transfer acceptance", async () => {

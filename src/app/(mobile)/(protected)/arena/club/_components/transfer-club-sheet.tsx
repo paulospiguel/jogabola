@@ -177,7 +177,7 @@ export function TransferClubSheet({
             />
             {pending ? t("pending.title") : t("title")}
           </SheetTitle>
-          <SheetDescription className="text-[12px] text-arena-text-muted">
+          <SheetDescription className="wrap-anywhere text-[12px] text-arena-text-muted">
             {t("description", { club: clubName })}
           </SheetDescription>
         </SheetHeader>
@@ -237,7 +237,7 @@ export function TransferClubSheet({
                 aria-pressed={mode === "member"}
                 onClick={() => setMode("member")}
                 className={cn(
-                  "press flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors",
+                  "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors",
                   mode === "member"
                     ? "bg-arena-surface-el text-arena-primary"
                     : "text-arena-text-muted hover:text-arena-text",
@@ -251,7 +251,7 @@ export function TransferClubSheet({
                 aria-pressed={mode === "email"}
                 onClick={() => setMode("email")}
                 className={cn(
-                  "press flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors",
+                  "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors",
                   mode === "email"
                     ? "bg-arena-surface-el text-arena-primary"
                     : "text-arena-text-muted hover:text-arena-text",
@@ -365,7 +365,7 @@ export function TransferClubSheet({
               type="button"
               disabled={!canSubmit}
               onClick={handleSubmit}
-              className="press mt-auto h-11 gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-arena-bg hover:bg-arena-primary/90"
+              className="press mt-auto h-auto min-h-11 whitespace-normal wrap-anywhere gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-arena-on-primary hover:bg-arena-primary/90"
             >
               {!busy && <ArrowLeftRight size={15} aria-hidden="true" />}
               {t("submit")}

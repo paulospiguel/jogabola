@@ -15,8 +15,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Loader } from "@/components/ui/loader";
 import { signOut, useSession } from "@/lib/auth-client";
+import { FEATURES } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import { JbAvatar } from "./avatar";
+import { ClubCrestIcon } from "./club-crest-icon";
 
 export interface UserMenuProps {
   collapsed?: boolean;
@@ -88,7 +90,7 @@ export function UserMenu({
             className={cn(
               "press flex h-auto items-center rounded-[12px] text-sm hover:bg-arena-surface/60 focus-visible:ring-0",
               collapsed
-                ? "size-10 justify-center gap-0 p-0"
+                ? "size-11 justify-center gap-0 p-0"
                 : "w-full justify-start gap-3 px-2.5 py-2",
             )}
           >
@@ -130,7 +132,7 @@ export function UserMenu({
           <DropdownMenuItem asChild>
             <Link
               href="/arena"
-              className="flex items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
+              className="press flex min-h-11 items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
             >
               <LayoutDashboard size={15} />
               {t("dashboard")}
@@ -141,17 +143,29 @@ export function UserMenu({
         <DropdownMenuItem asChild>
           <Link
             href="/arena/profile"
-            className="flex items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
+            className="press flex min-h-11 items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
           >
             <UserRound size={15} />
             {t("profile")}
           </Link>
         </DropdownMenuItem>
 
+        {FEATURES.clubCalendar && (
+          <DropdownMenuItem asChild>
+            <Link
+              href="/arena/club?choose=1"
+              className="press flex min-h-11 items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
+            >
+              <ClubCrestIcon className="size-4" />
+              {t("club")}
+            </Link>
+          </DropdownMenuItem>
+        )}
+
         <DropdownMenuItem asChild>
           <Link
             href="/arena/settings"
-            className="flex items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
+            className="press flex min-h-11 items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
           >
             <Settings size={15} />
             {t("settings")}
@@ -167,7 +181,7 @@ export function UserMenu({
             event.preventDefault();
             if (!isSigningOut) void handleSignOut();
           }}
-          className="flex items-center gap-2 cursor-pointer text-red-400 hover:text-red-300 focus:text-red-300"
+          className="press flex min-h-11 items-center gap-2 cursor-pointer text-arena-danger hover:text-arena-danger focus:text-arena-danger"
         >
           {isSigningOut ? <Loader /> : <LogOut size={15} />}
           {t("signOut")}

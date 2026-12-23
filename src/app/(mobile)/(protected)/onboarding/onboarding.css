@@ -886,8 +886,6 @@ body:has([data-cookie-banner]) .journey {
   .journey-stage h1,
   .journey-heading p,
   .journey-body,
-  .journey-failure,
-  .journey-tip,
   .journey-exit svg {
     animation: journey-slide 0.36s ease-out backwards;
   }
@@ -940,7 +938,7 @@ body:has([data-cookie-banner]) .journey {
 @keyframes journey-slide {
   from {
     opacity: 0;
-    translate: calc(var(--direction, 1) * 18px) 0;
+    translate: calc(var(--direction, 1) * min(18px, var(--gap))) 0;
   }
 }
 @keyframes journey-rise {

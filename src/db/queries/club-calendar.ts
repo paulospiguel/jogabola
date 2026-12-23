@@ -321,11 +321,12 @@ export async function grantFixtureClubMembership(
   if (actor?.role !== "admin" || club?.archivedAt != null) {
     return { ok: false, code: "STAFF_NOT_CLUB_MEMBER" };
   }
-  await tx
+  const added = await tx
     .insert(clubMembers)
     .values({ clubId, userId: targetId, role: "member" })
-    .onConflictDoNothing();
-  return { ok: true, added: true, clubId };
+    .onConflictDoNothing()
+    .returning({ clubId: clubMembers.clubId });
+  return { ok: true, added: added.length > 0, clubId };
 }
 
 // ─── Clubs ───────────────────────────────────────────────────────────────
@@ -780,12 +781,6 @@ export async function listVisibleClubTeams(
   userId: string,
   { clubId }: ClubScopeInput,
 ): Promise<ActionResult<VisibleClubTeam[]>> {
-  const [club] = await db
-    .select({ ownerId: clubs.ownerId })
-    .from(clubs)
-    .where(eq(clubs.id, clubId))
-    .limit(1);
-  const isClubOwner = club?.ownerId === userId;
   const readable = readableTeam(db, userId) as SQL;
   const rows = await db
     .select({
@@ -797,6 +792,7 @@ export async function listVisibleClubTeams(
       tag: teamCategories.name,
     })
     .from(teams)
+    .innerJoin(clubs, eq(clubs.id, teams.clubId))
     .innerJoin(
       clubMembers,
       and(eq(clubMembers.clubId, teams.clubId), eq(clubMembers.userId, userId)),
@@ -812,7 +808,7 @@ export async function listVisibleClubTeams(
     .where(
       and(
         eq(teams.clubId, clubId),
-        isClubOwner ? undefined : and(isNull(teams.archivedAt), readable),
+        or(eq(clubs.ownerId, userId), and(isNull(teams.archivedAt), readable)),
       ),
     )
     .orderBy(
