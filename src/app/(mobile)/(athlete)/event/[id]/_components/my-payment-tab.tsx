@@ -1,13 +1,12 @@
 "use client";
 
-import { Check, Clock, Info, X } from "lucide-react";
+import { Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
 import {
   getPaymentErrorTranslationKey,
-  isSettledPaymentStatus,
   resolvePaymentIntlLocale,
 } from "@/lib/payment-status";
 import { cn } from "@/lib/utils";
@@ -17,89 +16,11 @@ interface MyPaymentTabProps {
   eventId: number;
 }
 
-type StatusConfig = {
-  Icon: typeof Check | typeof Clock | typeof X;
-  iconBg: string;
-  iconColor: string;
-  iconBorder: string;
-  titleKey:
-    | "paid.title"
-    | "paid_unverified.title"
-    | "failed.title"
-    | "pending.title";
-  captionKey:
-    | "paid.caption"
-    | "paid_unverified.caption"
-    | "failed.caption"
-    | "pending.caption";
-};
-
-function getStatusConfig(status: string): StatusConfig {
-  switch (status) {
-    case PAYMENT_STATUS.PAID:
-    case PAYMENT_STATUS.APPROVED:
-    case PAYMENT_STATUS.CREDITED:
-      return {
-        Icon: Check,
-        iconBg: "bg-arena-success/15",
-        iconColor: "text-arena-success",
-        iconBorder: "border-arena-success/30",
-        titleKey: "paid.title",
-        captionKey: "paid.caption",
-      };
-    case PAYMENT_STATUS.PAID_UNVERIFIED:
-    case PAYMENT_STATUS.REVIEW_REQUIRED:
-      return {
-        Icon: Clock,
-        iconBg: "bg-arena-warning/15",
-        iconColor: "text-arena-warning",
-        iconBorder: "border-arena-warning/30",
-        titleKey: "paid_unverified.title",
-        captionKey: "paid_unverified.caption",
-      };
-    case PAYMENT_STATUS.FAILED:
-    case PAYMENT_STATUS.REJECTED:
-    case PAYMENT_STATUS.REFUNDED:
-      return {
-        Icon: X,
-        iconBg: "bg-arena-danger/15",
-        iconColor: "text-arena-danger",
-        iconBorder: "border-arena-danger/30",
-        titleKey: "failed.title",
-        captionKey: "failed.caption",
-      };
-    default:
-      return {
-        Icon: Clock,
-        iconBg: "bg-arena-warning/15",
-        iconColor: "text-arena-warning",
-        iconBorder: "border-arena-warning/30",
-        titleKey: "pending.title",
-        captionKey: "pending.caption",
-      };
-  }
-}
-
-function formatCurrency(
-  amountCents: number,
-  currency: string,
-  intlLocale: string,
-) {
-  return new Intl.NumberFormat(intlLocale, {
-    style: "currency",
-    currency: currency || "EUR",
-  }).format(amountCents / 100);
-}
-
-function formatMethod(
-  method: string,
-  t: ReturnType<typeof useTranslations<"paymentResult">>,
-) {
-  if (method === "mbway") return t("methods.mbway");
-  if (method === "cash") return t("methods.cash");
-  if (method === "stripe") return t("methods.stripe");
-  return t("methods.unknown");
-}
+import {
+  formatCurrency,
+  formatMethod,
+  getStatusConfig,
+} from "../_utils/event-payment-display";
 
 export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
   const locale = useLocale();
@@ -202,14 +123,7 @@ export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
             <span className="text-[13px] font-bold text-arena-text">
               {t("details.total")}
             </span>
-            <span
-              className={cn(
-                "text-[16px] font-bold",
-                isSettledPaymentStatus(status)
-                  ? "text-arena-primary"
-                  : "text-arena-warning",
-              )}
-            >
+            <span className={cn("text-[16px] font-bold", iconColor)}>
               {formattedCurrency}
             </span>
           </div>

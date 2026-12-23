@@ -4,9 +4,9 @@ import {
   getEventRoster,
   getUserEventAttendanceStatus,
 } from "@/actions/attendance.actions";
-import { getEventMessages } from "@/actions/event-chat.actions";
 import { getEvent } from "@/actions/match-sessions.actions";
 import { LockedTeamProvider } from "@/components/arena/locked-team-context";
+import { isChatRealtimeConfigured } from "@/lib/ably";
 import { getCachedSession } from "@/lib/get-session";
 import { accessCan, accessCanView, getTeamAccess } from "@/lib/team-authz";
 import { EventDetail } from "./_components/event-detail";
@@ -52,29 +52,24 @@ export default async function ArenaEventDetailPage({ params }: Params) {
     );
   }
 
-  const [rosterResult, chatResult, initialMyStatus] = await Promise.all([
+  const [rosterResult, initialMyStatus] = await Promise.all([
     getEventRoster(eventId),
-    getEventMessages(eventId),
     getUserEventAttendanceStatus(eventId, user.id),
   ]);
   return (
-    <div className="jb-page" style={{ paddingLeft: 0, paddingRight: 0 }}>
-      <div className="jb-page-inner max-w-5xl">
-        <LockedTeamProvider teamId={event.teamId}>
-          <EventDetail
-            event={event}
-            userId={user.id}
-            canEdit={accessCan(access, "events.manage")}
-            canManageAttendance={accessCan(access, "attendance.manage")}
-            isAthlete={access.isAthlete}
-            canManageNotices={accessCan(access, "communication.manage")}
-            mainRoster={rosterResult.success ? rosterResult.data.main : []}
-            canChat={chatResult.success}
-            initialChatMessages={chatResult.success ? chatResult.data : []}
-            initialMyStatus={initialMyStatus}
-          />
-        </LockedTeamProvider>
-      </div>
-    </div>
+    <LockedTeamProvider teamId={event.teamId}>
+      <EventDetail
+        key={event.id}
+        event={event}
+        userId={user.id}
+        canEdit={accessCan(access, "events.manage")}
+        canManageAttendance={accessCan(access, "attendance.manage")}
+        isAthlete={access.isAthlete}
+        canManageNotices={accessCan(access, "communication.manage")}
+        mainRoster={rosterResult.success ? rosterResult.data.main : []}
+        realtimeEnabled={isChatRealtimeConfigured()}
+        initialMyStatus={initialMyStatus}
+      />
+    </LockedTeamProvider>
   );
 }

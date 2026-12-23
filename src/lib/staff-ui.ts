@@ -140,6 +140,7 @@ export function togglePermission(
 }
 
 const STAFF_ERROR_CODES = new Set([
+  "PLAYER_LIMIT_REACHED",
   "FORBIDDEN",
   "TEAM_NOT_FOUND",
   "TEAM_ARCHIVED",

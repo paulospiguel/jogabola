@@ -1,367 +1,267 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import {
+  Ellipsis,
   Eye,
   EyeOff,
   Lock,
   MessageSquare,
+  Radio,
+  RefreshCw,
   Send,
   Trash2,
-  X,
+  WifiOff,
 } from "lucide-react";
-import type { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Loader } from "@/components/ui/loader";
 import { LoadingStatus } from "@/components/ui/page-loader";
-import type { EventChatMessage } from "@/hooks/use-event-chat";
+import type { useEventDetailChat } from "@/hooks/use-event-chat";
 import { cn } from "@/lib/utils";
+import { JbAvatar } from "./avatar";
 
-interface EventChatTabProps {
-  chatMessages: EventChatMessage[];
-  chatEndRef: React.RefObject<HTMLDivElement | null>;
-  inputMessage: string;
-  onInputChange: (value: string) => void;
-  onSend: () => void;
-  onDeleteMessage: (id: number) => void;
-  onCensorMessage: (id: number) => void;
+type EventChatTabProps = ReturnType<typeof useEventDetailChat> & {
   onRequestValidate?: () => void;
-  canChat: boolean;
-  isCaptain: boolean;
-  sending: boolean;
-  isLoadingHistory: boolean;
-  busyMessageIds: ReadonlySet<number>;
-  t: ReturnType<typeof useTranslations<"arenaEventDetail">>;
-}
-
-interface MessageMenuState {
-  messageId: number;
-  isSelf: boolean;
-}
-
-// Decorative placeholder bubbles for the blurred locked-chat teaser.
-const TEASER_BUBBLES: { id: string; self: boolean; w: number }[] = [
-  { id: "teaser-a", self: false, w: 180 },
-  { id: "teaser-b", self: true, w: 120 },
-  { id: "teaser-c", self: false, w: 150 },
-  { id: "teaser-d", self: false, w: 200 },
-  { id: "teaser-e", self: true, w: 90 },
-  { id: "teaser-f", self: false, w: 160 },
-];
+};
 
 export function EventChatTab({
   chatMessages,
-  chatEndRef,
-  inputMessage,
-  onInputChange,
-  onSend,
-  onDeleteMessage,
-  onCensorMessage,
-  onRequestValidate,
   canChat,
   isCaptain,
+  denied,
+  connection,
+  operationError,
+  refreshChat,
+  handleSendMessage,
+  handleMessageAction,
+  inputMessage,
+  setInputMessage,
   sending,
-  isLoadingHistory,
   busyMessageIds,
-  t,
+  refreshing,
+  historyFailed,
+  isLoadingHistory,
+  onRequestValidate,
 }: EventChatTabProps) {
-  const [activeMenu, setActiveMenu] = useState<MessageMenuState | null>(null);
+  const t = useTranslations("arenaEventDetail");
+  const list = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const latest = chatMessages.at(-1);
+  const lastId = latest?.id;
+  const lastSelf = latest?.self;
+  useEffect(() => {
+    const node = list.current;
+    if (node && lastId && (atBottom.current || lastSelf))
+      node.scrollTop = node.scrollHeight;
+  }, [lastId, lastSelf]);
 
-  const openMenu = useCallback(
-    (msg: EventChatMessage) => {
-      // Only open if this message can have actions
-      if ((msg.self || isCaptain) && !busyMessageIds.has(msg.id)) {
-        setActiveMenu({ messageId: msg.id, isSelf: msg.self });
-      }
-    },
-    [isCaptain, busyMessageIds],
-  );
-
-  const closeMenu = useCallback(() => setActiveMenu(null), []);
-
-  const handleDelete = useCallback(() => {
-    if (activeMenu) {
-      onDeleteMessage(activeMenu.messageId);
-      closeMenu();
-    }
-  }, [activeMenu, onDeleteMessage, closeMenu]);
-
-  const handleCensor = useCallback(() => {
-    if (activeMenu) {
-      onCensorMessage(activeMenu.messageId);
-      closeMenu();
-    }
-  }, [activeMenu, onCensorMessage, closeMenu]);
-
-  if (!canChat) {
+  if (!canChat || denied) {
     return (
-      <div className="relative flex flex-1 flex-col overflow-hidden">
-        {/* Blurred teaser bubbles — sense of activity, content unreadable */}
-        <div
-          aria-hidden="true"
-          className="flex flex-1 flex-col gap-3.5 p-4 blur-[7px] select-none pointer-events-none opacity-60"
-        >
-          {TEASER_BUBBLES.map(b => (
-            <div
-              key={b.id}
-              className={cn(
-                "flex items-start gap-2.5 max-w-[80%]",
-                b.self ? "self-end flex-row-reverse" : "self-start",
-              )}
-            >
-              {!b.self && (
-                <div className="w-7 h-7 rounded-full shrink-0 bg-arena-surface-el" />
-              )}
-              <div
-                className={cn(
-                  "rounded-2xl px-3.5 py-2.5",
-                  b.self ? "bg-arena-primary/40" : "bg-arena-surface",
-                )}
-                style={{ width: b.w }}
-              >
-                <div className="h-2.5 rounded bg-arena-text/20" />
-              </div>
-            </div>
-          ))}
+      <div className="m-auto flex min-h-64 max-w-sm flex-col items-center justify-center gap-3 p-6 text-center">
+        <div className="grid size-14 place-items-center rounded-2xl border border-arena-border bg-arena-surface text-arena-primary">
+          <Lock aria-hidden />
         </div>
-
-        {/* CTA overlay in front of blur */}
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-arena-bg/55 px-6 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-arena-primary/25 bg-arena-primary/10">
-            <Lock className="w-5 h-5 text-arena-primary" strokeWidth={2} />
-          </div>
-          <span className="text-sm font-bold text-arena-text">
-            {t("interactive.chatLockedTitle")}
-          </span>
-          <span className="text-xs text-arena-text-muted max-w-[260px]">
-            {t("interactive.chatLockedSub")}
-          </span>
-          {onRequestValidate && (
-            <Button
-              onClick={onRequestValidate}
-              className="mt-1 h-10 rounded-xl bg-arena-primary px-5 text-[13px] font-bold text-arena-on-primary hover:bg-arena-primary/90"
-            >
-              {t("interactive.chatLockedCta")}
-            </Button>
-          )}
-        </div>
+        <p className="text-lg font-extrabold text-arena-text">
+          {denied ? t("chatDenied") : t("interactive.chatLockedTitle")}
+        </p>
+        <p className="text-sm text-arena-text-sec">
+          {onRequestValidate && !denied
+            ? t("interactive.chatLockedSub")
+            : t("chatMembers")}
+        </p>
+        {(denied || onRequestValidate) && (
+          <button
+            type="button"
+            className="press mt-1 min-h-12 rounded-xl bg-arena-primary px-5 text-base font-bold text-arena-on-primary"
+            onClick={denied ? refreshChat : onRequestValidate}
+            disabled={refreshing}
+          >
+            {denied ? t("chatRetry") : t("interactive.chatLockedCta")}
+          </button>
+        )}
       </div>
     );
   }
-
-  const activeMenuMsg = chatMessages.find(m => m.id === activeMenu?.messageId);
-  const canCensorActive = isCaptain && activeMenu && !activeMenu.isSelf;
-  const isActiveCensored = activeMenuMsg?.censored ?? false;
-
+  const offline = historyFailed || connection === "delayed";
+  const Signal = offline ? WifiOff : Radio;
   return (
-    <>
-      {/* Context menu overlay */}
-      <AnimatePresence>
-        {activeMenu && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            onClick={closeMenu}
-          >
-            <div
-              className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
-              aria-hidden="true"
-            />
-            <motion.div
-              className="relative z-10 w-full max-w-sm mx-4 mb-8 bg-arena-surface border border-arena-border rounded-2xl overflow-hidden shadow-2xl"
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              onClick={e => e.stopPropagation()}
-            >
-              {/* Preview of message */}
-              {activeMenuMsg && (
-                <div className="px-4 pt-3 pb-2 border-b border-arena-border/40">
-                  <p className="text-[11px] text-arena-text-muted line-clamp-2 italic">
-                    {activeMenuMsg.censored
-                      ? t("interactive.messageCensored")
-                      : activeMenuMsg.text}
-                  </p>
-                </div>
+    <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col text-arena-text">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-arena-border px-3 text-sm sm:px-5">
+        <div
+          role={historyFailed ? "alert" : "status"}
+          className={cn(
+            "flex items-center gap-2 py-2 font-medium leading-tight",
+            historyFailed ? "text-arena-danger" : "text-arena-text-sec",
+          )}
+        >
+          <Signal
+            aria-hidden
+            size={17}
+            className={cn("shrink-0", !offline && "text-arena-primary")}
+          />
+          {historyFailed
+            ? t("chatReadFailed")
+            : t(
+                connection === "connecting"
+                  ? "chatConnecting"
+                  : offline
+                    ? "chatDelayed"
+                    : "chatLive",
               )}
-
-              {activeMenu.isSelf && (
-                <button
-                  onClick={handleDelete}
-                  className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-semibold text-red-400 hover:bg-red-500/10 transition-colors"
-                >
-                  <Trash2 size={16} className="shrink-0" />
-                  {t("interactive.deleteMessage")}
-                </button>
-              )}
-
-              {canCensorActive && (
-                <button
-                  onClick={handleCensor}
-                  className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-semibold text-amber-400 hover:bg-amber-500/10 transition-colors"
-                >
-                  {isActiveCensored ? (
-                    <>
-                      <Eye size={16} className="shrink-0" />
-                      {t("interactive.uncensorMessage")}
-                    </>
-                  ) : (
-                    <>
-                      <EyeOff size={16} className="shrink-0" />
-                      {t("interactive.censorMessage")}
-                    </>
-                  )}
-                </button>
-              )}
-
-              <button
-                onClick={closeMenu}
-                className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-arena-text-muted hover:bg-arena-surface-el transition-colors"
-              >
-                <X size={16} className="shrink-0" />
-                {t("interactive.cancel")}
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Chat layout: scrollable messages + fixed input */}
-      <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-        {/* Scrollable message list */}
-        <div className="flex-1 overflow-y-auto px-4 pt-3 flex flex-col gap-3.5 scrollbar-none pb-3">
-          {isLoadingHistory ? (
-            <div className="flex flex-1 items-center justify-center p-4">
-              <LoadingStatus />
-            </div>
-          ) : chatMessages.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-4">
-              <MessageSquare
-                className="w-8 h-8 text-arena-text-muted mb-2"
-                strokeWidth={1.5}
-              />
-              <span className="text-xs text-arena-text-muted">
-                {t("interactive.chatEmpty")}
-              </span>
-            </div>
-          ) : (
-            chatMessages.map(msg => (
-              <motion.div
+        </div>
+        <button
+          type="button"
+          disabled={refreshing}
+          aria-busy={refreshing}
+          className="press flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-2 font-bold hover:bg-arena-surface-el"
+          onClick={refreshChat}
+        >
+          {refreshing ? <Loader /> : <RefreshCw size={16} aria-hidden />}
+          {historyFailed ? t("chatRetry") : t("chatRefresh")}
+        </button>
+      </div>
+      <div
+        role="log"
+        aria-label={t("tabs.chat")}
+        ref={list}
+        onScroll={ev => {
+          const el = ev.currentTarget;
+          atBottom.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight < 72;
+        }}
+        className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 py-5 sm:px-5"
+      >
+        {isLoadingHistory ? (
+          <LoadingStatus className="m-auto" />
+        ) : !chatMessages.length && !historyFailed ? (
+          <div className="m-auto flex max-w-xs flex-col items-center gap-3 text-center text-base font-medium text-arena-text-sec">
+            <MessageSquare aria-hidden size={28} />
+            {t("interactive.chatEmpty")}
+          </div>
+        ) : (
+          chatMessages.map(msg => {
+            const Glyph = msg.self ? Trash2 : msg.censored ? Eye : EyeOff;
+            const busy = busyMessageIds.has(msg.id);
+            return (
+              <div
                 key={msg.id}
-                layout
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18 }}
+                aria-busy={busy}
                 className={cn(
-                  "flex items-start gap-2.5 max-w-[85%] select-none",
-                  msg.self ? "self-end flex-row-reverse" : "self-start",
-                  msg.self || isCaptain ? "cursor-pointer" : "",
+                  "flex shrink-0 items-start gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1",
+                  msg.self && "flex-row-reverse",
                 )}
-                onClick={() => openMenu(msg)}
-                aria-busy={busyMessageIds.has(msg.id)}
               >
                 {!msg.self && (
-                  <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 border border-black/10 text-arena-bg shadow-sm"
-                    style={{ backgroundColor: msg.color }}
-                  >
-                    {msg.initials}
+                  <div aria-hidden className="mt-1 shrink-0">
+                    <JbAvatar name={msg.name} size={34} />
                   </div>
                 )}
-
-                {busyMessageIds.has(msg.id) && (
-                  <Loader className="self-center text-arena-primary" />
-                )}
-
-                <div className="flex flex-col">
-                  {!msg.self && (
-                    <span className="text-[10px] font-bold text-arena-text-muted ml-1.5 mb-0.5">
-                      {msg.name}
-                    </span>
+                <div
+                  className={cn(
+                    "min-w-0 max-w-[78%] rounded-2xl border px-3.5 py-2.5 sm:max-w-[70%]",
+                    msg.self
+                      ? "rounded-tr-sm border-arena-primary/20 bg-arena-primary/10"
+                      : "rounded-tl-sm border-arena-border bg-arena-surface",
                   )}
-                  <div
-                    className={cn(
-                      "rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-sm relative",
-                      msg.self
-                        ? "bg-arena-primary text-arena-on-primary font-semibold rounded-tr-none"
-                        : "bg-arena-surface border border-arena-border text-arena-text rounded-tl-none",
-                      msg.censored && !msg.self && "overflow-hidden",
-                    )}
-                  >
-                    {msg.censored && !msg.self ? (
-                      <>
-                        {/* Blurred text */}
-                        <span
-                          className="block select-none"
-                          style={{ filter: "blur(6px)", userSelect: "none" }}
-                          aria-hidden="true"
-                        >
-                          {msg.text}
-                        </span>
-                        {/* Censurado label overlay */}
-                        <div className="absolute inset-0 flex items-center justify-center gap-1.5">
-                          <EyeOff
-                            size={11}
-                            className="text-arena-text-muted shrink-0"
-                          />
-                          <span className="text-[10px] font-bold text-arena-text-muted">
-                            {t("interactive.messageCensored")}
-                          </span>
-                        </div>
-                      </>
+                >
+                  {!msg.self && (
+                    <strong className="mb-1 block wrap-anywhere text-sm font-bold">
+                      {msg.name}
+                    </strong>
+                  )}
+                  <p className="whitespace-pre-wrap wrap-anywhere text-[0.975rem] leading-snug sm:text-base">
+                    {msg.censored ? (
+                      <span className="flex items-center gap-2 text-sm text-arena-text-sec">
+                        <EyeOff size={16} aria-hidden />
+                        {t("interactive.messageCensored")}
+                      </span>
                     ) : (
                       msg.text
                     )}
-                  </div>
-                  <span
-                    className={cn(
-                      "text-[10px] text-arena-text-muted mt-0.5 px-1.5",
-                      msg.self ? "text-right" : "text-left",
-                    )}
-                  >
+                  </p>
+                  <time className="mt-1 block text-right text-xs font-medium tabular-nums text-arena-text-sec">
                     {msg.time}
-                  </span>
+                  </time>
                 </div>
-              </motion.div>
-            ))
-          )}
-          <div ref={chatEndRef} />
-        </div>
-
-        {/* Fixed input bar at bottom */}
-        <div className="shrink-0 px-4 pb-4 pt-2 border-t border-arena-border/30 flex items-center gap-2 bg-arena-bg">
-          <Input
-            aria-label={t("interactive.chatPlaceholder")}
-            placeholder={t("interactive.chatPlaceholder")}
-            value={inputMessage}
-            onChange={e => onInputChange(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                onSend();
-              }
-            }}
-            className="flex-1 bg-arena-surface-el border-arena-border text-arena-text h-11 rounded-xl px-3.5 text-xs"
-          />
-          <Button
-            type="button"
-            aria-label={t("interactive.sendMessage")}
-            onClick={onSend}
-            loading={sending}
-            disabled={!inputMessage.trim()}
-            size="icon"
-            className="w-11 h-11 bg-arena-primary hover:bg-arena-primary/90 text-arena-on-primary flex items-center justify-center shrink-0 rounded-xl disabled:opacity-50 transition-all active:scale-95"
-          >
-            <Send aria-hidden="true" className="w-4.5 h-4.5" />
-          </Button>
-        </div>
+                {(msg.self || isCaptain) && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      disabled={busy}
+                      aria-label={t("chatActions", {
+                        name: msg.name,
+                        time: msg.time,
+                      })}
+                      className="press grid size-11 shrink-0 place-items-center self-center rounded-full text-arena-text-sec hover:bg-arena-surface-el focus-visible:ring-2 focus-visible:ring-arena-primary"
+                    >
+                      <Ellipsis size={20} aria-hidden />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      className="z-[110]"
+                      align={msg.self ? "end" : "start"}
+                    >
+                      <DropdownMenuItem
+                        className={cn(
+                          "press min-h-11 gap-2 px-4 font-semibold",
+                          msg.self && "text-arena-danger",
+                        )}
+                        onSelect={() => void handleMessageAction(msg)}
+                      >
+                        <Glyph aria-hidden size={18} />
+                        {t(
+                          msg.self
+                            ? "interactive.deleteMessage"
+                            : msg.censored
+                              ? "interactive.uncensorMessage"
+                              : "interactive.censorMessage",
+                        )}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+            );
+          })
+        )}
       </div>
-    </>
+      {operationError && (
+        <p
+          role="alert"
+          className="px-4 py-2 text-sm font-semibold text-arena-danger"
+        >
+          {t(operationError)}
+        </p>
+      )}
+      <form
+        className="flex shrink-0 items-center gap-2 border-t border-arena-border bg-arena-bg px-3 py-3 sm:px-5 sm:py-4"
+        onSubmit={ev => {
+          ev.preventDefault();
+          void handleSendMessage();
+        }}
+      >
+        <input
+          aria-label={t("interactive.chatPlaceholder")}
+          placeholder={t("interactive.chatPlaceholder")}
+          value={inputMessage}
+          onChange={ev => setInputMessage(ev.target.value)}
+          maxLength={2000}
+          className="h-12 min-w-0 flex-1 rounded-2xl border border-arena-border bg-arena-surface px-4 text-base placeholder:text-arena-text-sec focus-visible:outline-2 focus-visible:outline-arena-primary"
+        />
+        <button
+          type="submit"
+          className="press grid size-12 shrink-0 place-items-center rounded-2xl bg-arena-primary text-arena-on-primary disabled:bg-arena-surface-el disabled:text-arena-text-sec"
+          disabled={sending || !inputMessage.trim()}
+          aria-busy={sending}
+          aria-label={t("interactive.sendMessage")}
+        >
+          <Send size={20} aria-hidden />
+        </button>
+      </form>
+    </div>
   );
 }

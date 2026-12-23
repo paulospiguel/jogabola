@@ -71,6 +71,8 @@ export interface SquadMember {
 
 /** Roster row as listed in the Plantel, with the member's team ownership and staff title. */
 export interface SquadListMember extends SquadMember {
+  isRegistered: boolean;
+  canInvite: boolean;
   shirtNumber?: number | null;
   /** Whether this registered athlete is also the team owner. */
   isTeamOwner: boolean;
@@ -113,86 +115,103 @@ function escapeHtml(value: string) {
 }
 
 export const createTeam = withAuthAction(
-  createTeamSchema,
-  async (user, data) => {
-    const [userRecord] = await db
-      .select({ planTier: userTable.planTier })
-      .from(userTable)
-      .where(eq(userTable.id, user.id))
-      .limit(1);
+  createTeamSchema.extend({ expectedAccountId: z.string().min(1).optional() }),
+  async (user, { expectedAccountId, ...data }) => {
+    if (expectedAccountId && expectedAccountId !== user.id)
+      return { success: false as const, error: { code: "UNAUTHORIZED" } };
+    const result = await db.transaction(async tx => {
+      // Transfer acceptance locks the same account before counting active teams.
+      const [userRecord] = await tx
+        .select({ planTier: userTable.planTier })
+        .from(userTable)
+        .where(eq(userTable.id, user.id))
+        .for("no key update");
 
-    const planTier = normalizePlanTier(userRecord?.planTier);
+      const planTier = normalizePlanTier(userRecord?.planTier);
 
-    const [{ teamCount }] = await db
-      .select({ teamCount: sql<number>`count(*)::int` })
-      .from(teams)
-      .where(and(eq(teams.ownerId, user.id), isNull(teams.archivedAt)));
+      const [{ teamCount }] = await tx
+        .select({ teamCount: sql<number>`count(*)::int` })
+        .from(teams)
+        .where(and(eq(teams.ownerId, user.id), isNull(teams.archivedAt)));
 
-    if (!canCreateTeam(planTier, teamCount)) {
-      return { success: false, error: { code: "PLAN_LIMIT_REACHED" } };
-    }
+      if (!canCreateTeam(planTier, teamCount)) {
+        return {
+          success: false as const,
+          error: { code: "PLAN_LIMIT_REACHED" },
+        };
+      }
 
-    const existingName = await db.query.teams.findFirst({
-      where: eq(teams.name, data.name.trim()),
+      const existingName = await tx.query.teams.findFirst({
+        where: eq(teams.name, data.name.trim()),
+      });
+
+      if (existingName) {
+        return {
+          success: false as const,
+          error: { code: "TEAM_NAME_ALREADY_EXISTS" },
+        };
+      }
+
+      const existingSlug = await tx.query.teams.findFirst({
+        where: eq(teams.slug, data.slug.trim()),
+      });
+
+      if (existingSlug) {
+        return {
+          success: false as const,
+          error: { code: "TEAM_SLUG_ALREADY_EXISTS" },
+        };
+      }
+
+      const { categoryIds, ...teamFields } = data;
+      const uniqueCategoryIds = categoryIds
+        ? Array.from(new Set(categoryIds))
+        : [];
+
+      const matchedCategories = uniqueCategoryIds.length
+        ? await tx
+            .select({ id: teamCategories.id, name: teamCategories.name })
+            .from(teamCategories)
+            .where(inArray(teamCategories.id, uniqueCategoryIds))
+        : [];
+
+      if (matchedCategories.length !== uniqueCategoryIds.length) {
+        return { success: false as const, error: { code: "INVALID_CATEGORY" } };
+      }
+
+      const categorySummary = matchedCategories.length
+        ? matchedCategories.map(c => c.name).join(", ")
+        : teamFields.category.trim() || null;
+
+      const [team] = await tx
+        .insert(teams)
+        .values({
+          ...teamFields,
+          category: categorySummary,
+          ownerId: user.id,
+        })
+        .returning();
+
+      if (uniqueCategoryIds.length > 0) {
+        await tx.insert(teamCategoryAssignments).values(
+          uniqueCategoryIds.map(categoryId => ({
+            teamId: team.id,
+            categoryId,
+          })),
+        );
+      }
+
+      // Ownership lives in `teams.owner_id`; the owner joins the roster only
+      // by opting in (`setMyAthleteStatus`).
+      await tx
+        .update(session)
+        .set({ teamId: team.id, updatedAt: new Date() })
+        .where(eq(session.userId, user.id));
+
+      return { success: true as const, team, planTier };
     });
-
-    if (existingName) {
-      return { success: false, error: { code: "TEAM_NAME_ALREADY_EXISTS" } };
-    }
-
-    const existingSlug = await db.query.teams.findFirst({
-      where: eq(teams.slug, data.slug.trim()),
-    });
-
-    if (existingSlug) {
-      return { success: false, error: { code: "TEAM_SLUG_ALREADY_EXISTS" } };
-    }
-
-    const { categoryIds, ...teamFields } = data;
-    const uniqueCategoryIds = categoryIds
-      ? Array.from(new Set(categoryIds))
-      : [];
-
-    const matchedCategories = uniqueCategoryIds.length
-      ? await db
-          .select({ id: teamCategories.id, name: teamCategories.name })
-          .from(teamCategories)
-          .where(inArray(teamCategories.id, uniqueCategoryIds))
-      : [];
-
-    if (matchedCategories.length !== uniqueCategoryIds.length) {
-      return { success: false, error: { code: "INVALID_CATEGORY" } };
-    }
-
-    const categorySummary = matchedCategories.length
-      ? matchedCategories.map(c => c.name).join(", ")
-      : teamFields.category.trim() || null;
-
-    const [team] = await db
-      .insert(teams)
-      .values({
-        ...teamFields,
-        category: categorySummary,
-        ownerId: user.id,
-      })
-      .returning();
-
-    if (uniqueCategoryIds.length > 0) {
-      await db.insert(teamCategoryAssignments).values(
-        uniqueCategoryIds.map(categoryId => ({
-          teamId: team.id,
-          categoryId,
-        })),
-      );
-    }
-
-    // Ownership lives in `teams.owner_id`; the owner joins the roster only
-    // by opting in (`setMyAthleteStatus`).
-    await db
-      .update(session)
-      .set({ teamId: team.id, updatedAt: new Date() })
-      .where(eq(session.userId, user.id));
-
+    if (!result.success) return result;
+    const { team, planTier } = result;
     await trackServerEvent(user.id, "team_created", {
       team_id: team.id,
       plan_tier: planTier,
@@ -321,8 +340,13 @@ export const getMyTeams = withAuthAction(z.any(), async user => {
 });
 
 export const switchActiveTeam = withAuthAction(
-  z.object({ teamId: z.number() }),
-  async (user, { teamId }) => {
+  z.object({
+    teamId: z.number(),
+    expectedAccountId: z.string().min(1).optional(),
+  }),
+  async (user, { teamId, expectedAccountId }) => {
+    if (expectedAccountId && expectedAccountId !== user.id)
+      return { success: false as const, error: { code: "UNAUTHORIZED" } };
     const canAccessTeam = await canViewTeam(user.id, teamId);
     if (!canAccessTeam) {
       return { success: false, error: { code: "TEAM_NOT_FOUND" } };
@@ -419,6 +443,7 @@ export const getTeamSquad = withAuthAction(
       return { success: false, error: { code: "TEAM_NOT_FOUND" } };
     }
 
+    const showContacts = await can(user.id, teamId, "roster.manage");
     const registeredMembers = await db
       .select({
         id: userTable.id,
@@ -522,6 +547,9 @@ export const getTeamSquad = withAuthAction(
       const isTeamStaff = staffTitle !== null;
       return {
         ...member,
+        isRegistered: registeredIds.has(member.id),
+        canInvite: registeredIds.has(member.id) || !!member.email,
+        email: showContacts ? member.email : null,
         nationality: details?.nationality ?? member.nationality ?? null,
         shirtNumber: details?.shirtNumber ?? null,
         position: member.position ?? selfAssessment?.primaryPosition ?? null,

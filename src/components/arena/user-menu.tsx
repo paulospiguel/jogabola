@@ -74,7 +74,7 @@ export function UserMenu({
               name && name !== "?" ? `${t("profile")} (${name})` : t("profile")
             }
             className={cn(
-              "press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full outline-none transition-transform hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-arena-primary",
+              "press inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full outline-none transition-transform hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-arena-primary",
               className,
             )}
           >

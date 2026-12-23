@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
+
 import type { WeekStripDay } from "../_utils/events-view";
 
 interface EventsWeekStripProps {
@@ -25,10 +25,7 @@ export function EventsWeekStrip({
   const t = useTranslations("arenaEvents");
 
   return (
-    <fieldset
-      aria-label={t("weekStrip.label")}
-      className="grid grid-cols-7 gap-1.5 border-0 p-0"
-    >
+    <fieldset aria-label={t("weekStrip.label")} className="callup-week">
       {days.map(day => {
         const isSelected = selectedDateKey === day.dateKey;
         const isHighlighted = isSelected || (!selectedDateKey && day.isToday);
@@ -46,50 +43,15 @@ export function EventsWeekStrip({
               count: day.eventCount,
             })}
             onClick={() => onSelectDay(isSelected ? null : day.dateKey)}
-            className={cn(
-              "press flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-2 text-center transition-colors",
-              isHighlighted
-                ? "border-arena-primary bg-arena-primary text-arena-on-primary shadow-sm"
-                : "border-arena-border/60 bg-arena-surface-el/70 text-arena-text hover:border-arena-control",
-            )}
+            className="press"
+            data-highlight={isHighlighted}
+            aria-current={day.isToday ? "date" : undefined}
           >
-            <span
-              className={cn(
-                "text-[11px] font-medium leading-none",
-                isHighlighted
-                  ? "text-arena-on-primary/90"
-                  : "text-arena-text-muted",
-              )}
-            >
-              {weekdayLabel}
+            <span>
+              {day.isToday ? t("weekStrip.todayShort") : weekdayLabel}
             </span>
-            <span className="jb-font-esports text-lg font-bold leading-tight">
-              {dayNumber}
-            </span>
-            {day.isToday ? (
-              <span
-                className={cn(
-                  "rounded px-1 py-px text-[9px] font-bold uppercase leading-none tracking-wide",
-                  isHighlighted
-                    ? "bg-arena-on-primary/15 text-arena-on-primary"
-                    : "bg-arena-primary/15 text-arena-primary",
-                )}
-              >
-                {t("weekStrip.todayShort")}
-              </span>
-            ) : (
-              <span className="flex h-2.5 items-center justify-center">
-                {day.hasEvents && (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      isHighlighted ? "bg-arena-on-primary" : "bg-arena-text",
-                    )}
-                  />
-                )}
-              </span>
-            )}
+            <strong>{dayNumber}</strong>
+            <i aria-hidden data-event={day.hasEvents} />
           </button>
         );
       })}

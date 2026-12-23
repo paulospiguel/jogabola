@@ -28,13 +28,16 @@ export function isPilotRoute(path: string) {
 
 // Static values only. Runs before the app can paint, even if storage is blocked.
 export function themeBootstrap(mode: ArenaThemeMode, enabled: boolean) {
-  if (mode === "prepare") {
-    return `try{if(localStorage.getItem('${ARENA_THEME_KEY}')===null)localStorage.setItem('${ARENA_THEME_KEY}','dark')}catch{}`;
-  }
-  if (!enabled || (mode !== "pilot" && mode !== "standard")) return "";
+  if (!enabled) return "";
+  const locked = mode === "off" || mode === "prepare";
+  const prepare =
+    mode === "prepare"
+      ? `try{if(localStorage.getItem('${ARENA_THEME_KEY}')===null)localStorage.setItem('${ARENA_THEME_KEY}','dark')}catch{}`
+      : "";
   return `(()=>{
-    let choice;
-    try{choice=localStorage.getItem('${ARENA_THEME_KEY}')}catch{}
+    ${prepare}
+    let choice = ${locked ? "'dark'" : "undefined"};
+    try{choice??=localStorage.getItem('${ARENA_THEME_KEY}')}catch{}
     choice ??= '${mode === "standard" ? "light" : "system"}';
     const theme=choice==='dark'||choice==='light'?choice:
       matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';

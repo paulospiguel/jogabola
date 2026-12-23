@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, CalendarX2, Plus } from "lucide-react";
+import { CalendarPlus, CalendarX2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -90,7 +90,7 @@ export function ClubCalendar() {
       href={newFixtureHref}
       className={cn(
         CLUB_LINK_BUTTON_CLASS,
-        "h-11 rounded-[10px] bg-arena-primary px-4 md:h-9 text-xs text-arena-bg hover:bg-arena-primary/90",
+        "min-h-11 w-full rounded-[10px] bg-arena-primary px-4 py-2 text-sm whitespace-normal wrap-anywhere text-arena-on-primary sm:w-auto hover:bg-arena-primary/90",
       )}
     >
       <CalendarPlus size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -157,20 +157,19 @@ export function ClubCalendar() {
   }
 
   return (
-    <div
-      className={cn(
-        "grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:items-start lg:grid-cols-[minmax(0,1fr)_340px]",
-        // Keep the last rows clear of the mobile floating button.
-        canCreateFixtures && "pb-24 md:pb-0",
-      )}
-    >
+    <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:items-start lg:grid-cols-[minmax(0,1fr)_340px]">
       <section aria-labelledby="club-calendar-heading" className="min-w-0">
         <h2 id="club-calendar-heading" className="sr-only">
           {t("heading")}
         </h2>
         <div className="mb-3 flex flex-col gap-2.5">
+          {createAction &&
+            allFixtures.length > 0 &&
+            (visible.length > 0 || hasFilters) && (
+              <div className="md:hidden">{createAction}</div>
+            )}
           <SegmentedControl
-            buttonClassName="h-11 md:h-9"
+            buttonClassName="h-auto min-h-11 min-w-0 flex-auto px-2 py-2 whitespace-normal wrap-anywhere"
             ariaLabel={t("scopeLabel")}
             value={scope}
             onChange={setScope}
@@ -181,7 +180,7 @@ export function ClubCalendar() {
               },
               { id: "past", label: t("past", { count: past.length }) },
             ]}
-            className="self-start"
+            className="max-w-full flex-wrap self-start"
           />
           {seasons.length > 1 && (
             <FilterChips
@@ -216,19 +215,6 @@ export function ClubCalendar() {
         totalCount={allFixtures.length}
         isLoading={fixturesQuery.isLoading}
       />
-
-      {canCreateFixtures && (
-        <Link
-          href={newFixtureHref}
-          aria-label={t("newFixture")}
-          className={cn(
-            CLUB_LINK_BUTTON_CLASS,
-            "fixed right-5 bottom-[96px] z-30 size-14 rounded-full bg-arena-primary text-arena-bg shadow-[0_0_32px_rgba(124,255,79,0.25)] md:hidden",
-          )}
-        >
-          <Plus size={22} strokeWidth={2.4} aria-hidden="true" />
-        </Link>
-      )}
     </div>
   );
 }

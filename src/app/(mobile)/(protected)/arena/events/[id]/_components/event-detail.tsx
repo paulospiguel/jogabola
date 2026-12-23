@@ -1,10 +1,16 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, MessageSquare, Settings2 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ChevronLeft,
+  LockKeyhole,
+  MapPin,
+  MessageSquare,
+  Settings2,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useNow, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -13,21 +19,25 @@ import {
   type EventRosterEntry,
   upsertAttendance,
 } from "@/actions/attendance.actions";
-import type { ChatMessage } from "@/actions/event-chat.actions";
-import { AttendanceTicket } from "@/components/arena/attendance-ticket";
-import { CallupTicket } from "@/components/arena/callup-ticket";
+import {
+  AttendanceTicket,
+  EndedAttendance,
+} from "@/components/arena/attendance-ticket";
 import { EditEventSheet } from "@/components/arena/edit-event-sheet";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
 import { EventNoticeWall } from "@/components/arena/event-notice-wall";
+import { FixturePhoto } from "@/components/arena/fixture-photo";
 import { attachDialogFocusTrap } from "@/components/arena/focus-trap";
 import { ShareEventSheet } from "@/components/arena/share-event-sheet";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ATTENDANCE_STATUS, isCancelledStatus } from "@/constants/attendance";
+import { useArenaTask } from "@/hooks/use-arena-task";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
 import { useTeams } from "@/hooks/use-teams";
 
-import { cn } from "@/lib/utils";
+import { hasEventEnded } from "@/lib/event-time";
+import { eventChatState } from "@/lib/features";
 import type { EventStatus } from "@/types/events";
 import { EventActionBar } from "./event-action-bar";
 import { EventLocationTab } from "./event-location-tab";
@@ -44,12 +54,14 @@ interface EventDetailProps {
     type: string;
     location: string;
     startDate: Date | string;
+    endDate?: Date | string | null;
     status: EventStatus;
     recurrence: string;
     recurrenceGroupId: string | null;
     teamId: number;
     maxParticipants?: string | null;
     priceCents?: number;
+    currency?: string;
     paymentRequired?: boolean;
     paymentDeadlineHours?: number | null;
     rosterOnly?: boolean;
@@ -63,8 +75,7 @@ interface EventDetailProps {
   canManageAttendance: boolean;
   canManageNotices?: boolean;
   mainRoster: EventRosterEntry[];
-  canChat: boolean;
-  initialChatMessages: ChatMessage[];
+  realtimeEnabled: boolean;
   initialMyStatus?: string | null;
 }
 
@@ -78,12 +89,18 @@ export function EventDetail({
   isAthlete,
   canManageNotices = false,
   mainRoster,
-  canChat,
-  initialChatMessages,
+  realtimeEnabled,
   initialMyStatus,
 }: EventDetailProps) {
   const { myTeams } = useTeams();
   const team = myTeams?.find(item => item.id === event.teamId);
+  const c = useTranslations("callups");
+  const date = new Date(event.startDate);
+  const now = useNow({ updateInterval: 30000 });
+  const [closedByServer, setClosedByServer] = useState(false);
+  const ended =
+    closedByServer ||
+    hasEventEnded({ startsAt: event.startDate, endsAt: event.endDate }, now);
   const ticket = useTranslations("ticket");
   const queryClient = useQueryClient();
   const submitting = useRef(false);
@@ -94,12 +111,13 @@ export function EventDetail({
   const locale = useLocale();
   const router = useRouter();
 
+  const reduceMotion = useReducedMotion();
   const beforeChat = useRef<Tab>("roster");
   const [activeTab, setActiveTab] = useState<Tab>("roster");
   const [myStatus, setMyStatus] = useState<string | null>(
     initialMyStatus ?? null,
   );
-  const [_isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -118,23 +136,17 @@ export function EventDetail({
     });
   }, [activeTab, mounted]);
 
-  const {
-    chatEndRef,
-    chatMessages,
-    handleSendMessage,
-    handleDeleteMessage,
-    handleCensorMessage,
-    isLoadingHistory,
-    busyMessageIds,
-    inputMessage,
-    setInputMessage,
-    sending,
-  } = useEventDetailChat({
+  const chatState = eventChatState({
+    eligible: canEdit || myStatus === ATTENDANCE_STATUS.CONFIRMED,
+    teaser: true,
+  });
+  const canChat = chatState === "available";
+  const chat = useEventDetailChat({
     eventId: event.id,
     currentUserId: userId,
     canChat,
+    realtimeEnabled,
     isCaptain: canEdit,
-    initialMessages: initialChatMessages,
     active: activeTab === "chat",
     locale,
   });
@@ -144,6 +156,12 @@ export function EventDetail({
     Number(event.maxParticipants) > 0 ? Number(event.maxParticipants) : 14;
   const playing = isAthlete || Boolean(initialMyStatus);
   const cancelled = isCancelledStatus(event.status);
+  const trackResponse = useArenaTask(
+    "attendance",
+    event.id,
+    playing && !cancelled && !ended,
+    true,
+  );
   const resolveAttendanceError = (error?: string) => {
     switch (error) {
       case "EVENT_NOT_FOUND":
@@ -192,19 +210,23 @@ export function EventDetail({
   };
 
   const handleConfirmAttendance = async () => {
-    if (submitting.current) return;
+    if (submitting.current || ended || cancelled) return;
     submitting.current = true;
     setActionLoading(true);
     setActionError(null);
+    trackResponse("first_action");
     try {
       const result = await confirmUserAttendance(event.id);
+      trackResponse(result.success ? "completed" : "error");
       if (result.success) {
         setMyStatus(result.status ?? ATTENDANCE_STATUS.CONFIRMED);
         refreshAttendance();
       } else {
+        if (result.error === "EVENT_ENDED") setClosedByServer(true);
         setActionError(resolveAttendanceError(result.error));
       }
     } catch {
+      trackResponse("error");
       setActionError(tRsvpErrors("confirmAttendance"));
     } finally {
       submitting.current = false;
@@ -217,6 +239,7 @@ export function EventDetail({
     submitting.current = true;
     setActionLoading(true);
     setActionError(null);
+    trackResponse("first_action");
     try {
       const hasSpot =
         myStatus === ATTENDANCE_STATUS.CONFIRMED ||
@@ -228,17 +251,22 @@ export function EventDetail({
             playerId: userId,
             status: "unavailable",
           });
+      trackResponse(result.success ? "completed" : "error");
       if (result.success) {
         setMyStatus(hasSpot ? null : "unavailable");
         refreshAttendance();
       } else {
+        const code =
+          typeof result.error === "string" ? result.error : result.error.code;
+        if (code === "EVENT_ENDED") setClosedByServer(true);
         setActionError(
-          resolveCancelError(
-            typeof result.error === "string" ? result.error : result.error.code,
-          ),
+          code === "EVENT_ENDED"
+            ? tRsvpErrors("eventEnded")
+            : resolveCancelError(code),
         );
       }
     } catch {
+      trackResponse("error");
       setActionError(tEvents("errorUpdating"));
     } finally {
       submitting.current = false;
@@ -250,51 +278,75 @@ export function EventDetail({
     ["roster", t("callup.roster")],
     ["teams", t("tabs.teams")],
     ["location", t("callup.location")],
-    ["chat", t("tabs.chat")],
+    ...(chatState === "hidden" ? [] : [["chat", t("tabs.chat")] as const]),
   ] as const;
 
   return (
-    <motion.div
-      className="px-4 pb-24 md:pb-8"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.22 }}
-    >
-      <div className="mx-auto grid max-w-xl gap-3 lg:max-w-5xl lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:grid-rows-[auto_1fr]">
+    <div className="callups">
+      <div className="fixture-detail">
         <div className="min-w-0">
-          <div className="mb-3 flex items-center justify-between gap-1">
+          <header className="fixture-tools">
             <button
               type="button"
-              className="press flex min-h-11 items-center gap-2 text-left text-arena-text"
+              className="press"
+              aria-label={tCommon("back")}
               onClick={() => router.push("/arena/events")}
             >
               <ChevronLeft aria-hidden />
-              <span>
-                <span className="jb-font-esports block text-[30px] font-bold leading-none tracking-tight text-arena-text">
-                  {ticket("title")}
-                </span>
-                {!playing && (
-                  <span className="block text-xs text-arena-text-sec">
-                    {t("callup.nonPlaying")}
-                  </span>
-                )}
-              </span>
             </button>
-            <div className="flex items-center gap-1">
-              <EventActionBar onShare={() => setShareOpen(true)} />
-              {canEdit && (
-                <Button
-                  type="button"
-                  aria-label={tEvents("editInfo")}
-                  onClick={() => setIsEditing(true)}
-                  className="press size-11 rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el"
-                >
-                  <Settings2 aria-hidden size={16} />
-                </Button>
-              )}
-            </div>
-          </div>
-          <CallupTicket event={event} teamName={team?.name} />
+            <h1>{ticket("title")}</h1>
+            <EventActionBar onShare={() => setShareOpen(true)} />
+            {canEdit && (
+              <button
+                type="button"
+                aria-label={tEvents("editInfo")}
+                onClick={() => setIsEditing(true)}
+                className="press"
+              >
+                <Settings2 aria-hidden size={21} />
+              </button>
+            )}
+          </header>
+          <article className="fixture-face fixture-stub">
+            <FixturePhoto cover={event.coverImageUrl} />
+            {mounted && team?.name && (
+              <span className="sr-only">{team.name}</span>
+            )}
+            <span className="fixture-label">
+              {new Intl.DateTimeFormat(locale, {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+                .formatToParts(date)
+                .filter(part => part.type !== "literal")
+                .map(part => part.value.replaceAll(".", ""))
+                .join(" ")}
+            </span>
+            <h2>{event.title}</h2>
+            <time dateTime={date.toISOString()}>
+              {date.toLocaleTimeString(locale, {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              })}
+            </time>
+            {event.location && (
+              <p>
+                <MapPin aria-hidden />
+                {event.location}
+              </p>
+            )}
+          </article>
+          {!cancelled && ended && (
+            <EndedAttendance
+              status={myStatus}
+              loading={actionLoading}
+              onDecline={playing ? handleDeclineAttendance : undefined}
+              error={actionError}
+            />
+          )}
           {cancelled && (
             <output className="mt-2 text-center font-bold text-arena-danger">
               {t("actions.cancelled")}
@@ -309,7 +361,7 @@ export function EventDetail({
             if (val === "chat") beforeChat.current = activeTab;
             setActiveTab(val as Tab);
           }}
-          className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          className="fixture-tabs min-w-0"
         >
           <TabsList
             variant="line"
@@ -321,6 +373,9 @@ export function EventDetail({
                 value={id}
                 className="press min-h-11 rounded-none px-0 text-[14px] font-medium text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-[#14532d] data-[state=active]:font-bold data-[state=active]:text-[#14532d] dark:after:bg-arena-primary dark:data-[state=active]:text-arena-text sm:text-base"
               >
+                {id === "chat" && !canChat && (
+                  <LockKeyhole size={14} aria-hidden />
+                )}
                 {label}
               </TabsTrigger>
             ))}
@@ -330,18 +385,41 @@ export function EventDetail({
             forceMount
             className="pt-1 data-[state=inactive]:hidden"
           >
+            {playing && !cancelled && !ended && activeTab === "roster" && (
+              <div className="fixture-reply">
+                {actionError && (
+                  <p role="alert" className="mb-2 text-arena-danger">
+                    {actionError}
+                  </p>
+                )}
+                <AttendanceTicket
+                  compact
+                  event={event}
+                  chatLocked={chatState === "locked"}
+                  status={myStatus}
+                  full={filledSpots >= totalSpots}
+                  loading={actionLoading}
+                  onConfirm={handleConfirmAttendance}
+                  onDecline={handleDeclineAttendance}
+                />
+              </div>
+            )}
             <EventRosterTab
+              closed={ended || cancelled}
               eventId={event.id}
               userId={userId}
               isManager={canManageAttendance}
-              canRemind={canManageNotices && !cancelled}
-              eventTitle={event.title}
-              eventSlug={event.slug}
+              canRemind={canManageNotices && !cancelled && !ended}
               capacity={totalSpots}
               priceCents={event.priceCents ?? 0}
             />
-            <div className="mt-5">
+            {!playing &&
+              (canEdit || canManageAttendance || canManageNotices) && (
+                <p className="fixture-role">{c("organiser")}</p>
+              )}
+            <div className="mt-3">
               <EventNoticeWall
+                collapsible
                 eventId={event.id}
                 isManager={canManageNotices}
               />
@@ -373,30 +451,6 @@ export function EventDetail({
             />
           </TabsContent>
         </Tabs>
-        {playing && !cancelled && activeTab === "roster" && (
-          <div
-            className={cn(
-              "border-t border-arena-border bg-arena-bg py-3 lg:static lg:col-start-1 lg:row-start-2",
-              !canManageAttendance &&
-                !canManageNotices &&
-                "sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 md:bottom-0",
-            )}
-          >
-            {actionError && (
-              <p role="alert" className="mb-2 text-arena-danger">
-                {actionError}
-              </p>
-            )}
-            <AttendanceTicket
-              compact
-              status={myStatus}
-              full={filledSpots >= totalSpots}
-              loading={actionLoading}
-              onConfirm={handleConfirmAttendance}
-              onDecline={handleDeclineAttendance}
-            />
-          </div>
-        )}
       </div>
 
       {shareOpen && (
@@ -411,7 +465,7 @@ export function EventDetail({
         />
       )}
 
-      {_isEditing && (
+      {isEditing && (
         <EditEventSheet event={event} onClose={() => setIsEditing(false)} />
       )}
 
@@ -419,27 +473,27 @@ export function EventDetail({
         typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
-            {activeTab === "chat" && (
+            {chatState !== "hidden" && activeTab === "chat" && (
               <motion.div
                 ref={chatDialogRef}
                 tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-label={t("tabs.chat")}
-                initial={{ y: "100%" }}
+                initial={reduceMotion ? false : { y: "100%" }}
                 animate={{ y: 0 }}
-                exit={{ y: "100%" }}
+                exit={reduceMotion ? undefined : { y: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
                 className="fixed inset-0 z-[90] flex flex-col bg-arena-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] outline-none"
               >
                 {/* Custom chat header */}
-                <div className="flex shrink-0 items-center gap-3 border-b border-arena-border bg-arena-surface px-4 py-3">
+                <div className="flex shrink-0 items-center gap-3 border-b border-arena-border bg-arena-surface px-4 py-2 sm:px-[max(1.5rem,calc(50%-24rem))] sm:py-3">
                   <Button
                     type="button"
                     variant="ghost"
                     aria-label={tCommon("back")}
                     onClick={() => setActiveTab(beforeChat.current)}
-                    className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-0 text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
+                    className="press -ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-0 text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
                   >
                     <ChevronLeft aria-hidden="true" size={24} />
                   </Button>
@@ -462,26 +516,21 @@ export function EventDetail({
                 </div>
 
                 <EventChatTab
-                  chatMessages={chatMessages}
-                  chatEndRef={chatEndRef}
-                  inputMessage={inputMessage}
-                  onInputChange={setInputMessage}
-                  onSend={handleSendMessage}
-                  onDeleteMessage={handleDeleteMessage}
-                  onCensorMessage={handleCensorMessage}
-                  onRequestValidate={() => setActiveTab("roster")}
-                  canChat={canChat}
-                  isCaptain={canEdit}
-                  sending={sending}
-                  isLoadingHistory={isLoadingHistory}
-                  busyMessageIds={busyMessageIds}
-                  t={t}
+                  {...chat}
+                  onRequestValidate={
+                    playing &&
+                    !ended &&
+                    !cancelled &&
+                    myStatus !== ATTENDANCE_STATUS.RESERVE
+                      ? () => setActiveTab("roster")
+                      : undefined
+                  }
                 />
               </motion.div>
             )}
           </AnimatePresence>,
           document.body,
         )}
-    </motion.div>
+    </div>
   );
 }

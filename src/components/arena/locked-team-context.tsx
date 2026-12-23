@@ -1,37 +1,45 @@
 "use client";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useLayoutEffect,
+  useState,
+} from "react";
 
-import { createContext, useContext } from "react";
-
-interface LockedTeamContextValue {
-  lockedTeamId: number | null;
-}
-
-const LockedTeamContext = createContext<LockedTeamContextValue>({
-  lockedTeamId: null,
-});
-
+type LockedTeam = { id: number; name?: string };
+const Team = createContext<LockedTeam | null>(null);
+const SetTeam = createContext<((team: LockedTeam | null) => void) | null>(null);
 export function useLockedTeam() {
-  return useContext(LockedTeamContext);
+  const team = useContext(Team);
+  return { lockedTeamId: team?.id ?? null, lockedTeamName: team?.name };
 }
-
-interface LockedTeamProviderProps {
-  teamId: number;
-  children: React.ReactNode;
+// The shell owns the displayed team. An event must not change the account's active team.
+export function ArenaTeamScope({ children }: { children: ReactNode }) {
+  const [team, setTeam] = useState<LockedTeam | null>(null);
+  return (
+    <SetTeam.Provider value={setTeam}>
+      <Team.Provider value={team}>{children}</Team.Provider>
+    </SetTeam.Provider>
+  );
 }
-
-/**
- * Wraps a page or section that belongs to a specific team.
- * While active, the TeamSwitcher in the top header and sidebar
- * will render as read-only (disabled), because the context
- * belongs to a single team and switching makes no sense here.
- */
 export function LockedTeamProvider({
   teamId,
+  teamName,
   children,
-}: LockedTeamProviderProps) {
+}: {
+  teamId: number;
+  teamName?: string;
+  children: ReactNode;
+}) {
+  const lock = useContext(SetTeam);
+  useLayoutEffect(() => {
+    lock?.({ id: teamId, name: teamName });
+    return () => lock?.(null);
+  }, [lock, teamId, teamName]);
   return (
-    <LockedTeamContext.Provider value={{ lockedTeamId: teamId }}>
+    <Team.Provider value={{ id: teamId, name: teamName }}>
       {children}
-    </LockedTeamContext.Provider>
+    </Team.Provider>
   );
 }

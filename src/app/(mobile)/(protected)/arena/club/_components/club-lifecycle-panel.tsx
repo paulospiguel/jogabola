@@ -193,7 +193,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
     teamNameMatches(confirmDeleteName, data.club.name);
 
   return (
-    <section className="mt-2 flex flex-col gap-5 border-t border-dashed border-arena-border/80 pt-6">
+    <section className="mt-2 flex min-w-0 flex-col gap-5 wrap-anywhere border-t border-dashed border-arena-border/80 pt-6">
       <div className="flex items-center justify-between gap-3">
         <div>
           <span className="jb-kicker">{t("kicker")}</span>
@@ -211,9 +211,9 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
         )}
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 md:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:items-start">
         {/* Club owner & profile name */}
-        <div className="jb-card flex flex-col gap-4 p-5">
+        <div className="jb-card flex min-w-0 flex-col gap-4 p-3 sm:p-5">
           <div className="flex items-center gap-3 rounded-xl border border-arena-border/80 bg-arena-bg/60 p-3">
             {data.owner ? (
               <JbAvatar
@@ -231,11 +231,11 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
               <p className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
                 {t("ownerLabel")}
               </p>
-              <p className="truncate text-sm font-bold text-arena-text">
+              <p className="wrap-anywhere text-sm font-bold text-arena-text">
                 {data.owner?.name ?? t("archivedNoOwner")}
               </p>
               {data.owner?.email && (
-                <p className="truncate text-xs text-arena-text-muted">
+                <p className="wrap-anywhere text-xs text-arena-text-muted">
                   {data.owner.email}
                 </p>
               )}
@@ -249,13 +249,13 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
             >
               {t("nameLabel")}
             </Label>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row md:flex-col xl:flex-row">
               <Input
                 id="club-profile-name"
                 disabled={!isOwner || isArchived}
                 value={clubNameInput}
                 onChange={e => setDraftClubName(e.target.value)}
-                className="h-10 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
+                className="min-h-11 rounded-xl border-arena-border bg-arena-surface-el/50 text-arena-text"
               />
               {isOwner && !isArchived && (
                 <Button
@@ -267,7 +267,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                     clubNameInput.trim() === data.club.name
                   }
                   onClick={handleSaveClubName}
-                  className="press h-10 shrink-0 gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
+                  className="press h-auto min-h-11 min-w-0 shrink-0 whitespace-normal wrap-anywhere gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
                 >
                   {!isSaving && <Save size={14} aria-hidden="true" />}
                   {t("actions.save")}
@@ -328,7 +328,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                 <button
                   type="button"
                   onClick={() => setTransferSheetOpen(true)}
-                  className="press btn-press mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface-el px-4 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/30 hover:bg-arena-primary/5"
+                  className="press btn-press mt-3 inline-flex min-h-11 w-full min-w-0 whitespace-normal wrap-anywhere items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface-el px-4 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/30 hover:bg-arena-primary/5"
                 >
                   <ArrowLeftRight size={14} aria-hidden="true" />
                   {pendingTransferQuery.data
@@ -370,7 +370,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                     type="button"
                     disabled={isReactivating}
                     onClick={handleReactivateClub}
-                    className="press h-10 w-full gap-1.5 rounded-xl bg-arena-primary text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
+                    className="press h-auto min-h-11 min-w-0 w-full whitespace-normal wrap-anywhere gap-1.5 rounded-xl bg-arena-primary text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
                   >
                     {!isReactivating && (
                       <ArchiveRestore size={14} aria-hidden="true" />
@@ -426,7 +426,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                           value={confirmDeleteName}
                           onChange={e => setConfirmDeleteName(e.target.value)}
                           placeholder={data.club.name}
-                          className="h-10 rounded-xl border-arena-border bg-arena-bg text-sm text-arena-text"
+                          className="min-h-11 rounded-xl border-arena-border bg-arena-bg text-sm text-arena-text"
                         />
                       </div>
                       <Button
@@ -435,7 +435,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                         variant="outline"
                         disabled={!canSubmitDelete || isDeleting}
                         onClick={handleDeleteClub}
-                        className="press h-10 w-full gap-1.5 rounded-xl border-arena-danger/45 bg-arena-danger/10 text-xs font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
+                        className="press h-auto min-h-11 min-w-0 w-full whitespace-normal wrap-anywhere gap-1.5 rounded-xl border-arena-danger/45 bg-arena-danger/10 text-xs font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
                       >
                         {!isDeleting && <Trash2 size={14} aria-hidden="true" />}
                         {t("actions.deletePermanently")}
@@ -457,7 +457,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
                         variant="outline"
                         disabled={isArchiving}
                         onClick={handleArchiveClub}
-                        className="press h-10 w-full gap-1.5 rounded-xl border-arena-warning/45 bg-arena-warning/10 text-xs font-bold text-arena-warning hover:bg-arena-warning hover:text-arena-bg"
+                        className="press h-auto min-h-11 min-w-0 w-full whitespace-normal wrap-anywhere gap-1.5 rounded-xl border-arena-warning/45 bg-arena-warning/10 text-xs font-bold text-arena-warning hover:bg-arena-warning hover:text-arena-bg"
                       >
                         {!isArchiving && (
                           <Archive size={14} aria-hidden="true" />

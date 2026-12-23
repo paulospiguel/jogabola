@@ -17,8 +17,8 @@ export function AthleteHeader() {
         <Logo
           href="/"
           size="mini"
-          variant={effectiveTheme === "light" ? "default" : "white"}
-          className="opacity-90"
+          variant={mounted && effectiveTheme === "light" ? "default" : "white"}
+          className="h-11 opacity-90"
         />
 
         <div className="flex items-center gap-2">

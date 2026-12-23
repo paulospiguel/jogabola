@@ -25,13 +25,25 @@ const listClubsInput = z
   .optional();
 
 export const createClubWithTeam = withAuthAction(
-  createClubWithTeamSchema,
-  (user, input) => clubCalendar.createClubWithTeam(db, user.id, input),
+  createClubWithTeamSchema.extend({
+    expectedAccountId: z.string().min(1).optional(),
+  }),
+  async (user, { expectedAccountId, ...input }) => {
+    if (expectedAccountId && expectedAccountId !== user.id)
+      return { success: false, error: { code: "UNAUTHORIZED" } };
+    return clubCalendar.createClubWithTeam(db, user.id, input);
+  },
 );
 
 export const attachTeamToClub = withAuthAction(
-  attachTeamToClubSchema,
-  (user, input) => clubCalendar.attachTeamToClub(db, user.id, input),
+  attachTeamToClubSchema.extend({
+    expectedAccountId: z.string().min(1).optional(),
+  }),
+  async (user, { expectedAccountId, ...input }) => {
+    if (expectedAccountId && expectedAccountId !== user.id)
+      return { success: false, error: { code: "UNAUTHORIZED" } };
+    return clubCalendar.attachTeamToClub(db, user.id, input);
+  },
 );
 
 export const listMyClubs = withAuthAction(listClubsInput, (user, input) =>

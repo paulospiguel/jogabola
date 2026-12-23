@@ -2,6 +2,15 @@ import { z } from "zod";
 
 export const PAYMENT_METHODS = ["stripe", "mbway", "cash", "transfer"] as const;
 
+export const paymentReviewSchema = z.object({
+  paymentId: z.number().int().positive(),
+  reviewerId: z.string().min(1),
+  version: z
+    .string()
+    .max(96)
+    .regex(/^\d+:\d*:\d+:\d+:\d*$/),
+});
+
 export const createPaymentSchema = z.object({
   matchReservationId: z
     .number()

@@ -69,6 +69,24 @@ beforeEach(() => {
   mocks.memberFindFirst.mockResolvedValue({ id: 1 });
 });
 
+describe("management setup account", () => {
+  it("rejects a stale session before team creation or selection", async () => {
+    const expectedAccountId = "previous-user";
+    const denied = { success: false, error: { code: "UNAUTHORIZED" } };
+    await expect(
+      mod.createTeam({
+        name: "Equipa de teste",
+        slug: "equipa-teste",
+        expectedAccountId,
+      }),
+    ).resolves.toEqual(denied);
+    await expect(
+      mod.switchActiveTeam({ teamId: 7, expectedAccountId }),
+    ).resolves.toEqual(denied);
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+});
+
 describe("addPlayerToRoster authorization", () => {
   it("rejects an athlete without roster.manage", async () => {
     mocks.can.mockResolvedValue(false);

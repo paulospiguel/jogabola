@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
       { source: "/ia", destination: "/ai" },
       { source: "/j/:handle", destination: "/players/:handle" },
       { source: "/equipas/:slug", destination: "/teams/:slug" },
+      // Resolve the legacy calendar URL before streaming the protected layout.
+      { source: "/arena/calendar", destination: "/arena/events?view=calendar" },
       { source: "/timer/jogo/:id", destination: "/timer/match/:id" },
       { source: "/timer/resultado", destination: "/timer/result" },
       {

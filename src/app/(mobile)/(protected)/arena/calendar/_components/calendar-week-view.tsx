@@ -78,18 +78,17 @@ export function CalendarWeekView({
               </div>
               {dayEvents.length === 0 ? (
                 <div className="flex items-center justify-center h-full min-h-15 rounded-xl border border-dashed border-arena-border/50">
-                  <span className="text-[11px] text-arena-text-muted/50">
-                    —
-                  </span>
+                  <span className="text-[11px] text-arena-text-sec">—</span>
                 </div>
               ) : (
                 dayEvents.map(event => {
-                  const cfg = TYPE_CONFIG[inferType(event.title)];
+                  const cfg =
+                    TYPE_CONFIG[inferType(event.title, event.eventType)];
                   return (
                     <Link
                       key={event.id}
                       href={`/arena/events/${event.id}`}
-                      className="block rounded-xl px-3 py-2.5 transition-all hover:brightness-110"
+                      className="press block rounded-xl px-3 py-2.5 transition-all hover:brightness-110"
                       style={{
                         backgroundColor: cfg.bg,
                         border: `1px solid ${cfg.border}`,
@@ -177,7 +176,7 @@ export function CalendarWeekView({
                 )}
               </div>
               {dayEvents.length === 0 ? (
-                <p className="px-4 text-[12px] text-arena-text-muted/60">
+                <p className="px-4 text-[12px] text-arena-text-sec">
                   {emptyLabel}
                 </p>
               ) : (

@@ -27,10 +27,11 @@ import {
  * Plan usage is billed to the team owner: staff acting on a team consume the
  * owner's quota, never their own.
  */
-async function getTeamOwnerPlan(
+export async function getTeamOwnerPlan(
   teamId: number,
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<{ ownerId: string; planTier: PlanTier } | null> {
-  const [row] = await db
+  const [row] = await executor
     .select({ ownerId: teams.ownerId, planTier: userTable.planTier })
     .from(teams)
     .innerJoin(userTable, eq(userTable.id, teams.ownerId))
@@ -42,16 +43,19 @@ async function getTeamOwnerPlan(
 }
 
 /** Roster members plus pending invites not yet linked to an account. */
-export async function hasRosterCapacity(teamId: number): Promise<boolean> {
-  const plan = await getTeamOwnerPlan(teamId);
+export async function hasRosterCapacity(
+  teamId: number,
+  executor: Pick<typeof db, "select"> = db,
+): Promise<boolean> {
+  const plan = await getTeamOwnerPlan(teamId, executor);
   if (!plan) return false;
 
   const [[members], [pending]] = await Promise.all([
-    db
+    executor
       .select({ value: count() })
       .from(teamMembers)
       .where(eq(teamMembers.teamId, teamId)),
-    db
+    executor
       .select({ value: count() })
       .from(players)
       .where(and(eq(players.teamId, teamId), isNull(players.userId))),
@@ -68,9 +72,10 @@ export async function hasRosterCapacity(teamId: number): Promise<boolean> {
 export async function hasEventCapacity(
   teamId: number,
   newStarts: readonly Date[],
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<boolean> {
   if (newStarts.length === 0) return true;
-  const plan = await getTeamOwnerPlan(teamId);
+  const plan = await getTeamOwnerPlan(teamId, executor);
   if (!plan) return false;
 
   const times = newStarts.map(start => start.getTime());
@@ -83,12 +88,12 @@ export async function hasEventCapacity(
     Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + 1, 1),
   );
 
-  const ownedTeamIds = db
+  const ownedTeamIds = executor
     .select({ id: teams.id })
     .from(teams)
     .where(and(eq(teams.ownerId, plan.ownerId), isNull(teams.archivedAt)));
 
-  const existing = await db
+  const existing = await executor
     .select({ startsAt: matchSessions.startsAt })
     .from(matchSessions)
     .where(

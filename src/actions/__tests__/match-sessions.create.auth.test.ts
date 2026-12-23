@@ -32,7 +32,7 @@ vi.mock("@/lib/plan-usage", () => ({
 const mod = await import("@/actions/match-sessions.actions");
 const { createEvent, updateEvent } = mod;
 
-const startDate = new Date("2026-12-01T20:00:00Z");
+const startDate = new Date(Date.now() + 86400000);
 
 const fakeEventRow = {
   id: 1,
@@ -108,6 +108,36 @@ describe("createEvent action boundary", () => {
     );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/arena/events");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/event/1");
+  });
+
+  it("rejects malformed or incomplete creation before writing", async () => {
+    for (const invalid of [
+      { title: " " },
+      { location: "" },
+      { type: "unknown" },
+      { priceCents: -30 },
+      { maxParticipants: "14x" },
+      { teamId: 0 },
+      { requestId: "invalid" },
+      { recurrenceFrequency: "weekly" },
+      { startDate: new Date("invalid") },
+      { endDate: startDate },
+      { timeZone: "Unknown/Place" },
+    ]) {
+      expect(
+        (await createEvent({ ...input, ...invalid } as typeof input)).success,
+      ).toBe(false);
+    }
+    expect(mocks.createMatchSessionsWithPayout).not.toHaveBeenCalled();
+  });
+
+  it("does not repeat analytics for a replay", async () => {
+    mocks.createMatchSessionsWithPayout.mockResolvedValue({
+      success: true,
+      data: { event: fakeEventRow, events: [fakeEventRow], replayed: true },
+    });
+    expect((await createEvent(input)).success).toBe(true);
+    expect(mocks.trackServerEvent).not.toHaveBeenCalled();
   });
 
   it("propagates domain errors without tracking or revalidating", async () => {

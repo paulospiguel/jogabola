@@ -46,17 +46,17 @@ function DetailItem({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-3 px-3.5 py-3">
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-3.5 py-3 sm:grid-cols-[auto_6rem_minmax(0,1fr)]">
       <Icon
         size={16}
         strokeWidth={1.8}
         className="shrink-0 text-arena-text-muted"
         aria-hidden="true"
       />
-      <dt className="w-24 shrink-0 text-[11px] font-bold uppercase tracking-[0.5px] text-arena-text-muted">
+      <dt className="min-w-0 wrap-anywhere text-xs font-bold uppercase tracking-[0.5px] text-arena-text-muted">
         {label}
       </dt>
-      <dd className="min-w-0 flex-1 truncate text-sm font-semibold text-arena-text">
+      <dd className="col-start-2 min-w-0 wrap-anywhere text-sm sm:col-start-3 font-semibold text-arena-text">
         {value}
       </dd>
     </div>
@@ -256,18 +256,16 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
   } else {
     const startsAt = new Date(fixture.startsAt);
     body = (
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)] md:items-start">
-        <div className="flex flex-col gap-3">
+      <div className="grid min-w-0 grid-cols-1 gap-4 wrap-anywhere md:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)] md:items-start">
+        <div className="flex min-w-0 flex-col gap-3">
           <div className="jb-hero-card">
             <div className="jb-kicker flex items-center gap-1.5 text-arena-primary">
               <Trophy size={12} strokeWidth={2} aria-hidden="true" />
               {fixture.competitionName}
             </div>
             <h2 className="mt-2 font-[family-name:var(--font-sora)] text-2xl font-extrabold leading-tight text-arena-text">
-              {fixture.team.name}
-              <span className="mx-2 text-base text-arena-text-muted">
-                {t("vs")}
-              </span>
+              {fixture.team.name}{" "}
+              <span className="text-base text-arena-text-muted">{t("vs")}</span>{" "}
               {fixture.opponent.name}
             </h2>
             <p className="mt-3 text-sm font-semibold text-arena-text-sec">
@@ -279,7 +277,7 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
                 timeZone: CLUB_CALENDAR_TIME_ZONE,
               })}
               {" · "}
-              <span className="text-arena-text">
+              <span className="whitespace-nowrap text-arena-text">
                 {format.dateTime(startsAt, {
                   hour: "2-digit",
                   minute: "2-digit",

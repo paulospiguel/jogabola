@@ -1,5 +1,6 @@
 import { Statsig, StatsigUser } from "@statsig/statsig-node-core";
 import { cookies } from "next/headers";
+import { arenaThemeMode } from "@/lib/arena-theme";
 import { CONSENT_SETTINGS_COOKIE, parseAnalyticsConsent } from "@/lib/consent";
 
 const INIT_TIMEOUT_MS = 250;
@@ -242,7 +243,12 @@ export async function trackServerEvent(
   event: string,
   properties?: Record<string, unknown>,
 ): Promise<void> {
-  if (!(await hasAnalyticsConsent())) return;
+  // The isolated Arena pilot only emits the consented, allowlisted browser events.
+  if (
+    arenaThemeMode(process.env.ARENA_THEME_MODE) !== "standard" ||
+    !(await hasAnalyticsConsent())
+  )
+    return;
 
   let client: Statsig | null;
   try {

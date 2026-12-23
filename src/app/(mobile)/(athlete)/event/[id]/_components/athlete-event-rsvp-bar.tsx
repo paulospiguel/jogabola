@@ -106,7 +106,7 @@ export function AthleteEventRsvpBar({
                 {t("hasAccount")}{" "}
                 <Link
                   href={`/auth?callbackURL=/event/${eventSlug || eventId}`}
-                  className="inline-flex min-h-9 items-center font-bold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
+                  className="press inline-flex min-h-11 items-center font-bold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
                 >
                   {t("login")}
                 </Link>

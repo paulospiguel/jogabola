@@ -1,27 +1,31 @@
 # Clube e Equipa — plano de implementação da clareza de produto
 
-20 de dezembro de 2026 · Active · Por iniciar (PR de documentação, sem alterações de runtime)
+20 de dezembro de 2026 · Active · Etapas 0 e 1 verificadas localmente a 23 de dezembro de 2026. Segue-se a etapa 2.
+
+Ver [referência visual, contratos e validação](../../qa/clubes-e-equipas.md). Base da etapa 0 em `a5cb8181` com as alterações locais da V5. A autoria da intenção opcional, do desenho da home e dos estados da Arena é anterior a esta etapa. A validação desta cópia não comprova a publicação dessas alterações.
 
 **Resultado:** tornar explícita a relação opcional entre Clube e Equipa no produto, diminuir a fricção para organizadores de futebol recreativo e orientar quem pretende gerir a estrutura competitiva. Aplicar a [especificação de jornadas](../specs/2026-12-20-clubes-e-equipas-jornadas.md) e os seus critérios CE-01 a CE-12. Preservar o [plano Homepage anterior](2026-12-14-homepage.md) e o estado atual do [AI Club OS](2026-11-25-ai-club-os.md).
+
+A referência da etapa 0 está no [PR #64](https://github.com/paulospiguel/jogabola/pull/64), commit `99100663`. A [validação da etapa 1](../../qa/clubes-e-equipas-etapa-1.md) documenta as escolhas, a retoma, as saídas sem associação e as três rondas de revisão.
 
 ## Continuidade — jornada no futebol
 
 A [visão transversal de jornada](../specs/2026-12-20-jornada-futebol.md) aprofunda duas partes sem invalidar os critérios CE-01–12: múltiplas perspetivas numa conta e gestão estrutural de Equipas do Clube. Coordenar a etapa 2 deste plano com a fase 1 do [plano de jornada](2026-12-20-jornada-futebol.md) (Visão geral, Equipas e associação opcional após primeira Equipa); não duplicar implementação. O onboarding conserva role principal e primeira convocatória, com evolução multi-intenção na fase 2 da jornada. Copy funcional mantém prioridade; hipótese de marca testada gradualmente. O [ADR 0012 proposto](../../adr/0012-journey-and-club-structure.md) não altera autorizações existentes; novos contratos têm gate próprio.
 
-## Referência de código revista em master
+## Referência de código revista na etapa 0
 
-Base: `57e5680cfbde8c9e451703e5fb49eab3a1d18175`. A implementação deve rever novamente os pontos de entrada caso a base tenha evoluído. Caminhos relativos à raiz:
+O plano original tomou como referência `57e5680c`. Os pontos de entrada abaixo refletem a V5 local e são relativos à raiz.
 
-- Onboarding: `src/app/(mobile)/(protected)/onboarding/page.tsx`, `_components/onboarding-client.tsx`, `survey-step.tsx`, `survey-choices.ts`; `src/actions/onboarding.actions.ts`. O fluxo atual usa `role`, `survey`, `context`, com escolha de `captain`/`athlete` e saída para `/arena`.
-- Equipa: `src/components/arena/create-team-sheet.tsx`; rotas `src/app/(mobile)/(protected)/arena/team`, `team-settings`, `events`, `calendar`, `payments`, `staff` e dashboard `arena/page.tsx`.
+- Onboarding: `src/app/(mobile)/(protected)/onboarding/page.tsx`, `_components/onboarding-client.tsx`, `survey-step.tsx`, `survey-choices.ts`; `src/actions/onboarding.actions.ts`. O fluxo atual usa `captain`/`athlete`, objetivos e contexto, com saída para `/arena`. O esquema em `src/lib/onboarding.ts` já aceita `managementIntent` opcional para `captain`.
+- Equipa: `src/components/arena/create-team-sheet.tsx`; rotas `src/app/(mobile)/(protected)/arena/team`, `team-settings`, `events` (agenda em `?view=calendar`), `payments`, `staff` e dashboard `arena/page.tsx`.
 - Clube: `src/app/(mobile)/(protected)/arena/club` (entrada `_components/club-entry.tsx`, decisão `_utils/club-entry.ts`, `create-club-sheet.tsx`, `join-club-options.tsx`, `[clubId]/page.tsx`, `[clubId]/settings/page.tsx`). A ação `createClubWithTeam` já exige uma equipa elegível e gera a época inicial; `attachTeamToClub` valida admin + Dono e equipa livre. Reutilizar `src/actions/clubs.actions.ts` e `src/db/queries/club-calendar.ts`.
-- Website: `src/app/(public)/(website)/page.tsx` e `_components/hero-section.tsx`, `product-showcase-section.tsx`, `impact-section.tsx`, `faq-section.tsx`, `plans-teaser-section.tsx`, `plans-section.tsx`, `secretary-section.tsx`, `final-cta-section.tsx`; rotas `pricing`, `roadmap`, `ia`, `waitlist`, `contact`. Página pública de equipa: `src/app/(public)/equipas/[slug]/page.tsx`.
+- Website: `src/app/(public)/(website)/page.tsx` e `_components/hero-section.tsx`, `product-showcase-section.tsx`, `impact-section.tsx`, `faq-section.tsx`, `plans-teaser-section.tsx`, `plans-section.tsx`, `secretary-section.tsx`, `game-closing.tsx`, `site-access.ts` e `entry-destination.ts`. Rotas `pricing`, `roadmap`, `ai`, `waitlist`, `contact`. A página pública fica em `src/app/(public)/teams/[slug]/page.tsx`.
 - Traduções: `src/locales/pt.json`, `en.json`, `es.json`, `fr.json`. Limites: `src/constants/plans.ts`. Não alterar limites nem preços.
 
 ## Sequência e entregáveis
 
-- [ ] **0. Baseline e contratos.** Rever código, ADRs 0004–0007 e 0010, resolver as diferenças de estado/flags e registar screenshots da homepage, onboarding e estados da Arena em mobile/desktop. Registar o percurso de primeira convocatória e contratos existentes; validar a copy e destinos sem sessão/com sessão. Sem migração de BD. Se uma capacidade não estiver disponível, não a anunciar como tal.
-- [ ] **1. Onboarding (CE-02, 03, 08, 12).** Manter as duas funções existentes, integrar opção de intenção no contexto, validar transições e skip/back/reload. Ligar à criação/seleção de equipa existente; para intenção clube, continuar para a confirmação da primeira associação após sucesso, com saída segura. Estado de intenção não é autorização. Testar escolhas, cancelamento e sessão. Respeitar o plano de UX Arena e as flags existentes.
+- [x] **0. Baseline e contratos.** Rever código, ADRs 0004–0007 e 0010, resolver as diferenças de estado/flags e registar screenshots da homepage, onboarding e estados da Arena em mobile/desktop. Registar o percurso de primeira convocatória e contratos existentes; validar a copy e destinos sem sessão/com sessão. Sem migração de BD. Se uma capacidade não estiver disponível, não a anunciar como tal.
+- [x] **1. Onboarding (CE-02, 03, 08, 12).** Manter as duas funções existentes e reutilizar a escolha de intenção já presente no contexto. Validar transições e skip/back/reload. Ligar à criação/seleção de equipa existente; para intenção clube, continuar para a confirmação da primeira associação após sucesso, com saída segura. Estado de intenção não é autorização. Testar escolhas, cancelamento e sessão. Respeitar o plano de UX Arena e as flags existentes.
 - [ ] **2. Entrada e contexto da Arena (CE-04 a 09, 12).** Atualizar perfil/definições de equipa, seletor/dashboard, ecrãs de clube e estados vazios. Mostrar apenas ações elegíveis e contexto autorizado; reaproveitar os sheets e ações existentes. Em eventos/calendário/staff/pagamentos, distinguir operação por equipa vs. clube. Cobrir seletores com múltiplos espaços, equipa associada, clube arquivado, erro e concorrência usando testes de domínio existentes. Não alargar privilégios.
 - [ ] **3. Homepage (CE-01, 10, 11).** Rever hero, demonstração, secção de públicos, FAQ, planos e CTA final com a copy de referência e os estados reais. Colocar explicação antes dos planos sem acrescentar um passo ao primeiro evento. Garantir destinos válidos com intenção opcional, login e preservação de sessão. Manter design existente, sem depoimentos ou métricas inventados.
 - [ ] **4. Páginas relacionadas (CE-08, 10, 11).** Alinhar pricing, roadmap, IA, waitlist, contacto e metadados; avaliar páginas públicas de equipas apenas para evitar termos inconsistentes e preservar privacidade. Não mostrar capacidades futuras como disponíveis. Limites das quatro traduções e de planos vêm da fonte atual; sem novos degraus comerciais.

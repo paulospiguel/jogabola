@@ -240,6 +240,23 @@ describe("confirmUserAttendance server-side capacity (QA-034)", () => {
 });
 
 describe("cancelUserAttendance idempotency and reservation release (QA-044)", () => {
+  it.each([
+    null,
+    new Date(now.getTime() - 1),
+  ])("protects the attendance and reservation after the event (end %s)", async endsAt => {
+    mocks.tx.query.matchSessions.findFirst.mockResolvedValue({
+      teamId: 5,
+      startsAt: new Date(now.getTime() - 3600000),
+      endsAt,
+      priceCents: 800,
+    });
+    expect(await cancelUserAttendance(99)).toEqual({
+      success: false,
+      error: "EVENT_ENDED",
+    });
+    expect(mocks.ops).toEqual([]);
+  });
+
   it("creates at most one fine on double cancellation and releases unpaid reservation", async () => {
     const lateEvent = {
       teamId: 5,

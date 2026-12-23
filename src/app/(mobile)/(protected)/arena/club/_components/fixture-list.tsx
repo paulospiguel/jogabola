@@ -61,18 +61,18 @@ function FixtureRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <span className="min-w-0 break-words text-[10px] font-bold uppercase tracking-[0.6px] text-arena-primary">
+          <span className="min-w-0 wrap-anywhere text-xs font-bold uppercase tracking-[0.6px] text-arena-primary">
             {fixture.competitionName}
           </span>
           {fixture.linkedMatchSessionId !== null && <LinkedCallupBadge />}
         </span>
-        <span className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-arena-text">
+        <span className="mt-0.5 block wrap-anywhere text-sm font-bold leading-snug text-arena-text">
           {t("versus", {
             team: fixture.team.name,
             opponent: fixture.opponent.name,
           })}
         </span>
-        <span className="mt-0.5 block truncate text-[11px] text-arena-text-muted">
+        <span className="mt-0.5 block wrap-anywhere text-xs text-arena-text-muted">
           {fixture.season.name}
         </span>
       </span>

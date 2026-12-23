@@ -11,7 +11,7 @@ import {
 } from "../_simulation/match";
 
 export const controlClass =
-  "press min-h-11 w-full rounded-lg border border-arena-border bg-arena-bg px-2 text-arena-text";
+  "press min-h-11 w-full min-w-0 rounded-lg border border-arena-border bg-arena-bg px-2 text-arena-text";
 const labelClass = "grid min-w-0 gap-1 text-sm font-medium text-arena-text-sec";
 
 interface ScenarioControlsProps {
@@ -50,8 +50,8 @@ export function ScenarioControls({
   }
 
   return (
-    <div className="grid gap-4">
-      <section className="grid gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
+      <section className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
         <h2 className="font-semibold">{t("opponent")}</h2>
         <label className={labelClass}>
           {t("profile")}
@@ -103,7 +103,7 @@ export function ScenarioControls({
         <p className="text-sm text-arena-text-sec">{t("parameters", params)}</p>
       </section>
 
-      <section className="grid gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
+      <section className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
         <h2 className="font-semibold">{t("lineup")}</h2>
         <label className={labelClass}>
           {t("formation")}

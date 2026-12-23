@@ -1,0 +1,40 @@
+/* Shared theme and text sizing rules for the V5 authentication and profile screens. */
+html .entry-shell {
+  container: entry / inline-size;
+}
+
+html .entry-pane footer a {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+@container entry (width < 18rem) {
+  html .entry-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    padding-block: 4px 8px;
+  }
+  html .entry-head > a:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+  html .entry-head > a:first-child,
+  html .entry-head button {
+    white-space: nowrap;
+  }
+}
+
+html .pf-verified {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  row-gap: 6px;
+}
+
+html .pf-verified .pf-soft {
+  max-width: 100%;
+}

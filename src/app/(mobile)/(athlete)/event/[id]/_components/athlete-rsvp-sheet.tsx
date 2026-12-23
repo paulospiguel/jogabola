@@ -2,14 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { confirmUserAttendance } from "@/actions/attendance.actions";
 import { requestAuthSignInOTP } from "@/actions/auth-otp.actions";
 import { requestGuestOTP, verifyGuestOTP } from "@/actions/guest-rsvp.actions";
 import { createPayment } from "@/actions/payments/payments.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
-import { ATTENDANCE_STATUS } from "@/constants/attendance";
-import { useEvent } from "@/hooks/use-events";
 import { useGuestSession } from "@/hooks/use-guest-session";
 import { usePublicTeamPaymentSettings } from "@/hooks/use-team-payment-settings";
 import { signIn } from "@/lib/auth-client";
@@ -36,104 +34,62 @@ type Step =
   | "welcome-back";
 
 interface AthleteRsvpSheetProps {
-  eventId: number;
-  eventSlug?: string | null;
-  userId?: string | null;
+  event: {
+    id: number;
+    slug: string | null;
+    teamId: number;
+    priceCents: number;
+    currency: string;
+    paymentRequired: boolean | null;
+    rosterPriorityHours: number;
+  };
+  reservation?: { id: number; token?: string };
   onClose: () => void;
-  onSuccess: (status: string, reservationId?: number) => void;
-  resumePayment?: boolean;
-  guestReservationId?: number | null;
+  onEnded: () => void;
+  onSuccess: (
+    status: string,
+    reservationId?: number,
+    token?: string,
+    protectedPaymentStatus?: string,
+  ) => void;
 }
 
 export function AthleteRsvpSheet({
-  eventId,
-  eventSlug,
-  userId,
+  event,
+  reservation,
   onClose,
+  onEnded,
   onSuccess,
-  resumePayment = false,
-  guestReservationId = null,
 }: AthleteRsvpSheetProps) {
+  const { id: eventId, slug: eventSlug } = event;
+  const guestAccessToken = reservation?.token;
+  const reservationId = reservation?.id;
   const t = useTranslations("athleteRsvp");
   const router = useRouter();
   const { guest, saveGuest, isLoaded } = useGuestSession();
 
-  const [step, setStep] = useState<Step>("choose");
+  const [step, setStep] = useState<Step>(reservation ? "payment" : "choose");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [guestOtp, setGuestOtp] = useState("");
-  const [guestAccessToken, setGuestAccessToken] = useState<string>();
 
   const [loginEmail, setLoginEmail] = useState("");
   const [loginOtp, setLoginOtp] = useState("");
 
-  const [reservationId, setReservationId] = useState<number | null>(
-    guestReservationId,
-  );
-  const autoConfirmKeyRef = useRef<string | null>(null);
-
-  const { event } = useEvent(eventId);
-  const { settings } = usePublicTeamPaymentSettings(event?.teamId);
+  const { settings } = usePublicTeamPaymentSettings(event.teamId);
 
   useEffect(() => {
-    if (!isLoaded) return;
-    if (resumePayment || userId) {
+    if (reservation) {
       setStep("payment");
-    } else if (guest) {
+    } else if (isLoaded && guest) {
       setGuestName(guest.name);
       setGuestEmail(guest.email);
       setStep("welcome-back");
-    } else {
-      setStep("choose");
     }
-  }, [resumePayment, userId, guest, isLoaded]);
-
-  useEffect(() => {
-    const autoConfirmKey = `${eventId}:${userId ?? ""}:${resumePayment}`;
-    if (
-      userId &&
-      step === "payment" &&
-      !reservationId &&
-      autoConfirmKeyRef.current !== autoConfirmKey
-    ) {
-      autoConfirmKeyRef.current = autoConfirmKey;
-      setLoading(true);
-      const showFailure = () => setError(t("errors.confirmAttendance"));
-      confirmUserAttendance(eventId)
-        .catch(() => null)
-        .then(res => {
-          setLoading(false);
-          if (!res) {
-            autoConfirmKeyRef.current = null;
-            showFailure();
-          } else if (res.success) {
-            setReservationId(res.reservationId);
-            if (!resumePayment) onSuccess(ATTENDANCE_STATUS.CONFIRMED);
-          } else {
-            setError(
-              getAttendanceErrorMessage(
-                t,
-                res.error,
-                t("errors.confirmAttendance"),
-                event?.rosterPriorityHours,
-              ),
-            );
-          }
-        });
-    }
-  }, [
-    eventId,
-    event?.rosterPriorityHours,
-    onSuccess,
-    reservationId,
-    resumePayment,
-    step,
-    t,
-    userId,
-  ]);
+  }, [reservation, guest, isLoaded]);
 
   function clearError() {
     setError("");
@@ -157,18 +113,6 @@ export function AthleteRsvpSheet({
     return getGuestOtpErrorMessage(t, result, fallback);
   }
 
-  const handleNextAfterRsvp = useCallback(
-    (resId?: number) => {
-      if (event?.priceCents && event.priceCents > 0) {
-        if (resId) setReservationId(resId);
-        setStep("payment");
-      } else {
-        setStep("success");
-      }
-    },
-    [event],
-  );
-
   async function handleGuestSendOTP(e?: React.FormEvent) {
     if (e) e.preventDefault();
     if (
@@ -184,8 +128,10 @@ export function AthleteRsvpSheet({
       eventId,
       guestName.trim(),
       guestEmail.trim(),
-    );
+    ).catch(() => null);
     setLoading(false);
+    if (!res) return setError(t("errors.sendCode"));
+    if (res.error === "EVENT_ENDED") return onEnded();
     if (res.success) {
       setStep("guest-otp");
     } else {
@@ -208,13 +154,23 @@ export function AthleteRsvpSheet({
     }
     setLoading(true);
     clearError();
-    const res = await verifyGuestOTP(eventId, guestEmail, guestOtp, guestName);
+    const res = await verifyGuestOTP(
+      eventId,
+      guestEmail,
+      guestOtp,
+      guestName,
+    ).catch(() => null);
     setLoading(false);
-    if (res.success) {
+    if (!res) return setError(t("errors.confirmAttendance"));
+    if (res.error === "EVENT_ENDED") return onEnded();
+    if (res.success && res.status) {
       if (res.guestData) saveGuest(res.guestData);
-      setGuestAccessToken(res.guestAccessToken);
-      onSuccess(res.status ?? "confirmed", res.reservationId);
-      handleNextAfterRsvp(res.reservationId);
+      onSuccess(
+        res.status,
+        res.reservationId,
+        res.guestAccessToken,
+        res.protectedPaymentStatus,
+      );
     } else {
       setError(getGuestOtpErrorMessage(t, res, t("invalidCode")));
     }
@@ -228,7 +184,11 @@ export function AthleteRsvpSheet({
     }
     setLoading(true);
     clearError();
-    const result = await requestAuthSignInOTP(loginEmail);
+    const result = await requestAuthSignInOTP(loginEmail).catch(() => null);
+    if (!result) {
+      setLoading(false);
+      return setError(t("errors.sendCode"));
+    }
     setLoading(false);
     if (!result.success) {
       setError(getLoginOtpErrorMessage(result, t("errors.sendCode")));
@@ -250,21 +210,30 @@ export function AthleteRsvpSheet({
         .split("@")[0]
         ?.replace(/[._-]+/g, " ")
         .trim() || t("defaultName");
-    const result = await signIn.emailOtp({
-      email: loginEmail,
-      otp: loginOtp,
-      name,
-    });
-    if (result.error) {
-      setError(result.error.message || t("invalidCode"));
+    const result = await signIn
+      .emailOtp({
+        email: loginEmail,
+        otp: loginOtp,
+        name,
+      })
+      .catch(() => null);
+    if (!result || result.error) {
+      setError(t("invalidCode"));
       setLoading(false);
       return;
     }
-    const confirm = await confirmUserAttendance(eventId);
+    const confirm = await confirmUserAttendance(eventId).catch(() => null);
+    router.refresh();
     setLoading(false);
+    if (!confirm) return setError(t("errors.sessionCreatedAttendanceFailed"));
+    if (confirm.error === "EVENT_ENDED") return onEnded();
     if (confirm.success) {
-      onSuccess(confirm.status ?? "confirmed", confirm.reservationId);
-      handleNextAfterRsvp(confirm.reservationId);
+      onSuccess(
+        confirm.status,
+        confirm.reservationId,
+        undefined,
+        confirm.protectedPaymentStatus,
+      );
     } else {
       setError(
         getAttendanceErrorMessage(
@@ -318,7 +287,10 @@ export function AthleteRsvpSheet({
     <BottomSheet title={TITLES[step]} onClose={onClose}>
       <div className="flex flex-col p-5">
         {error && (
-          <div className="mb-4 rounded-[10px] bg-arena-danger/10 p-3 text-[13px] text-arena-danger">
+          <div
+            role="alert"
+            className="mb-4 rounded-xl bg-arena-danger/10 p-3 text-sm text-arena-danger"
+          >
             {error}
           </div>
         )}
@@ -374,7 +346,13 @@ export function AthleteRsvpSheet({
             onLoginOtpChange={setLoginOtp}
             onResend={async () => {
               clearError();
-              const result = await requestAuthSignInOTP(loginEmail);
+              const result = await requestAuthSignInOTP(loginEmail).catch(
+                () => null,
+              );
+              if (!result) {
+                setLoading(false);
+                return setError(t("errors.sendCode"));
+              }
               if (!result.success)
                 setError(getLoginOtpErrorMessage(result, t("errors.resend")));
             }}
@@ -414,7 +392,9 @@ export function AthleteRsvpSheet({
                 eventId,
                 guestName.trim(),
                 guestEmail.trim(),
-              );
+              ).catch(() => null);
+              if (!res) return setError(t("errors.resendPin"));
+              if (res.error === "EVENT_ENDED") return onEnded();
               if (!res.success)
                 setError(
                   getGuestOtpErrorMessage(t, res, t("errors.resendPin")),
@@ -423,37 +403,27 @@ export function AthleteRsvpSheet({
           />
         )}
 
-        {step === "payment" && event && (
+        {step === "payment" && reservationId && (
           <RsvpPaymentStep
             amountCents={event.priceCents}
             currency={event.currency}
             paymentConfig={paymentConfig}
-            onCashIntent={async () => {
-              return Boolean(await handlePaymentIntent("cash"));
-            }}
-            onMbwayProof={async () => {
-              const p = await handlePaymentIntent("mbway");
-              if (p)
-                router.push(
-                  `/event/${eventSlug || eventId}/payment/result/${p.id}${guestAccessToken ? `?guestAccessToken=${encodeURIComponent(guestAccessToken)}` : ""}`,
-                );
-              return Boolean(p);
-            }}
-            onTransferProof={async () => {
-              const p = await handlePaymentIntent("transfer");
-              if (p)
-                router.push(
-                  `/event/${eventSlug || eventId}/payment/result/${p.id}${guestAccessToken ? `?guestAccessToken=${encodeURIComponent(guestAccessToken)}` : ""}`,
-                );
-              return Boolean(p);
-            }}
+            onCashIntent={async () =>
+              Boolean(await handlePaymentIntent("cash"))
+            }
+            onMbwayProof={async () =>
+              Boolean(await handlePaymentIntent("mbway"))
+            }
+            onTransferProof={async () =>
+              Boolean(await handlePaymentIntent("transfer"))
+            }
             onPayLater={() => setStep("success")}
-            preparing={loading && !reservationId}
           />
         )}
 
         {step === "success" && (
           <RsvpSuccessStep
+            eventSlug={eventSlug}
             eventId={eventId}
             guestName={guestName}
             guestEmail={guestEmail}

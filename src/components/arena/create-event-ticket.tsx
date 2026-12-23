@@ -1,7 +1,14 @@
 "use client";
 
 import { format } from "date-fns";
-import { MapPin, Users } from "lucide-react";
+import {
+  Calendar,
+  ChevronRight,
+  Clock,
+  MapPin,
+  Pencil,
+  Users,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
@@ -9,8 +16,10 @@ import type {
   CreateEventFormState,
   SetFormField,
 } from "./create-event-form-types";
+import { FixturePhoto } from "./fixture-photo";
 
 interface TicketProps {
+  teamName?: string;
   form: CreateEventFormState;
   set: SetFormField;
   audience: string;
@@ -21,6 +30,7 @@ interface TicketProps {
 
 export function CreateEventTicket({
   form,
+  teamName,
   set,
   audience,
   onInvite,
@@ -36,16 +46,30 @@ export function CreateEventTicket({
     "min-w-0 w-full p-0! min-h-0! bg-transparent font-semibold text-base text-arena-text outline-none";
   return (
     <>
-      <div className="overflow-hidden rounded-xl border border-arena-border/70 bg-arena-surface shadow-sm">
-        {/* biome-ignore lint/performance/noImgElement: covers may use a user-provided storage URL */}
-        <img
-          src={form.coverImageUrl || "/images/callup-field.webp"}
-          alt=""
-          className="aspect-[2.56] w-full object-cover object-[center_30%]"
-        />
-        <div className="px-5">
+      <div className="callup-banner">
+        <FixturePhoto cover={form.coverImageUrl} />
+        <span>{teamName}</span>
+        <h3>{form.title.trim() || t(`types.${form.type}.label`)}</h3>
+      </div>
+      <div className="callup-types grid grid-cols-3 rounded-xl border border-arena-border p-0.5">
+        {(["game", "training", "other"] as const).map(type => (
+          <button
+            type="button"
+            key={type}
+            onClick={() => set("type", type)}
+            aria-pressed={form.type === type}
+            className="press min-h-11 rounded-lg text-base font-bold text-arena-text transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
+          >
+            {t(`types.${type}.label`)}
+          </button>
+        ))}
+      </div>
+
+      <div className="callup-fields">
+        <div className="callup-inputs">
           <label className={cn(row, "min-h-[4.75rem]")}>
             {t("ticket.title")}
+            <Pencil size={17} aria-hidden />
             <input
               required
               className={cn(value, "jb-font-esports text-2xl font-bold")}
@@ -67,16 +91,22 @@ export function CreateEventTicket({
                   className={cn(row, "relative min-w-0", !date && "pl-4")}
                 >
                   {t(`labels.${kind}`)}
+                  {date ? <Calendar size={18} /> : <Clock size={18} />}
                   <span
                     aria-hidden
                     className="text-base font-semibold text-arena-text"
                   >
                     {start &&
                       (date
-                        ? start.toLocaleDateString(locale, {
+                        ? new Intl.DateTimeFormat(locale, {
                             day: "numeric",
-                            month: "long",
+                            month: "short",
+                            year: "numeric",
                           })
+                            .formatToParts(start)
+                            .filter(part => part.type !== "literal")
+                            .map(part => part.value.replaceAll(".", ""))
+                            .join(" ")
                         : format(start, "HH:mm"))}
                   </span>
                   <input
@@ -123,16 +153,8 @@ export function CreateEventTicket({
             </span>
           </label>
         </div>
-        <div className="relative mx-4 border-t border-dashed border-arena-border">
-          {["-left-8", "-right-8"].map(side => (
-            <span
-              key={side}
-              className={cn(
-                "absolute top-0 size-7 -translate-y-1/2 rounded-full border border-arena-border/70 bg-arena-bg arena-light:bg-arena-primary/5",
-                side,
-              )}
-            />
-          ))}
+        <div className="callup-invite">
+          {" "}
           <button
             type="button"
             className={cn(
@@ -144,25 +166,13 @@ export function CreateEventTicket({
             onClick={onInvite}
           >
             {t("ticket.invite")}
+            <ChevronRight size={18} />
             <span className="flex items-center gap-1 text-base font-semibold text-arena-text">
               {busy ? <Loader /> : <Users size={17} />}
               {audience}
             </span>
           </button>
         </div>
-      </div>
-      <div className="mt-5 grid grid-cols-3 rounded-xl border border-arena-border p-0.5">
-        {(["game", "training", "other"] as const).map(type => (
-          <button
-            type="button"
-            key={type}
-            onClick={() => set("type", type)}
-            aria-pressed={form.type === type}
-            className="press min-h-11 rounded-lg text-base font-bold text-arena-text transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
-          >
-            {t(`types.${type}.label`)}
-          </button>
-        ))}
       </div>
     </>
   );

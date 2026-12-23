@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ImagePlus, Shield, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@/actions/team-settings.actions";
 import { createTeam } from "@/actions/teams.actions";
 import { Loader } from "@/components/ui/loader";
-import { FREE_PLAN_LIMITS } from "@/constants/plans";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
 import { authClient } from "@/lib/auth-client";
@@ -29,6 +29,8 @@ import { TeamCategoryMultiSelect } from "./team-category-multi-select";
 
 interface CreateTeamSheetProps {
   onClose: () => void;
+  expectedAccountId?: string;
+  onCreated?: (team: { id: number; name: string }) => void;
 }
 
 interface FormState {
@@ -123,8 +125,8 @@ function TeamLogoPickerField({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-surface/70 p-3">
-      <div className="flex min-w-0 items-center gap-3">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-surface/70 p-3">
+      <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-3">
         {logoFile ? (
           <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-arena-border bg-arena-surface-el">
             <LocalImagePreview file={logoFile} label={teamName || title} />
@@ -138,20 +140,18 @@ function TeamLogoPickerField({
           />
         )}
         <div className="min-w-0">
-          <p className="truncate text-xs font-bold text-arena-text">{title}</p>
-          <p className="truncate text-[11px] text-arena-text-muted">
-            {formatsHint}
-          </p>
+          <p className="text-xs font-bold text-arena-text">{title}</p>
+          <p className="text-[11px] text-arena-text-muted">{formatsHint}</p>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex grow items-center gap-1.5">
         <input
           ref={inputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={onSelectFile}
-          className="sr-only"
+          className="hidden"
           aria-label={uploadAria}
           disabled={disabled}
         />
@@ -159,7 +159,7 @@ function TeamLogoPickerField({
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
-          className="press inline-flex h-9 items-center gap-1.5 rounded-lg border border-arena-primary/35 bg-arena-primary/10 px-3 text-xs font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
+          className="press inline-flex min-h-11 grow items-center justify-center gap-1.5 rounded-lg border border-arena-primary/35 bg-arena-primary/10 px-3 text-xs font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
         >
           <ImagePlus size={14} strokeWidth={2.1} />
           {logoFile ? changeCta : uploadCta}
@@ -170,7 +170,7 @@ function TeamLogoPickerField({
             disabled={disabled}
             onClick={onClear}
             aria-label={removeAria}
-            className="press flex size-9 items-center justify-center rounded-lg border border-arena-border bg-arena-surface-el text-arena-text-sec hover:border-arena-danger/40 hover:text-arena-danger"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-lg border border-arena-border bg-arena-surface-el text-arena-text-sec hover:border-arena-danger/40 hover:text-arena-danger"
           >
             <Trash2 size={14} />
           </button>
@@ -180,12 +180,29 @@ function TeamLogoPickerField({
   );
 }
 
-export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
+export function CreateTeamSheet({
+  onClose,
+  expectedAccountId,
+  onCreated,
+}: CreateTeamSheetProps) {
+  const entry = useTranslations("entry");
   const t = useTranslations("arenaCreateTeam");
   const tLogo = useTranslations("teamSettings.logo");
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { myTeams, refetch, setActiveTeamId } = useTeams();
+  const tTeam = useTranslations("teamProfile");
+  const common = useTranslations("common");
+  const {
+    refetch,
+    adoptCreatedTeam,
+    canCreateTeam,
+    isPlanLoading,
+    planError,
+    refetchPlan,
+    checkingPlan,
+  } = useTeams();
+  const submitting = useRef(false);
+  const [limitReached, setLimitReached] = useState(false);
   const { data: categories = [] } = useQuery<TeamCategoryOption[]>({
     queryKey: ["team-categories"],
     queryFn: async () => {
@@ -204,6 +221,7 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
   });
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const [sessionChanged, setSessionChanged] = useState(false);
   const [createdTeamId, setCreatedTeamId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -259,43 +277,52 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
     }));
   };
 
+  const canSave =
+    canCreateTeam &&
+    !planError &&
+    !isPlanLoading &&
+    form.name.trim().length >= 2 &&
+    form.slug.trim().length >= 3;
   const handleSave = async () => {
-    if (!form.name.trim() || !form.slug.trim()) return;
-    setSaving(true);
-    setError(null);
-
-    const result = await createTeam({
-      name: form.name.trim(),
-      slug: form.slug.trim(),
-      location: form.location.trim(),
-      description: form.description.trim(),
-      categoryIds: form.categoryIds,
-      homeGround: form.homeGround.trim(),
-    });
-
-    setSaving(false);
-
-    if (!result.success) {
-      const code = result.error.code;
-      let message: string;
-
-      if (code === "TEAM_LIMIT_REACHED") {
-        const limit =
-          typeof result.error.limit === "number"
-            ? result.error.limit
-            : FREE_PLAN_LIMITS.maxTeams;
-        message = t("errors.TEAM_LIMIT_REACHED", { limit });
-      } else if (t.has(`errors.${code}`)) {
-        message = t(`errors.${code}`);
-      } else {
-        message = result.error.message ?? code ?? t("errors.generic");
-      }
-
-      setError(message);
+    if (sessionChanged) {
+      window.location.reload();
       return;
     }
+    if (submitting.current || !canSave) return;
+    submitting.current = true;
+    setSaving(true);
+    setError(null);
+    try {
+      const result = await createTeam({
+        expectedAccountId,
+        name: form.name.trim(),
+        slug: form.slug.trim(),
+        location: form.location.trim(),
+        description: form.description.trim(),
+        categoryIds: form.categoryIds,
+        homeGround: form.homeGround.trim(),
+      });
+      if (!result.success) {
+        const { code } = result.error;
+        if (code === "UNAUTHORIZED") {
+          setSessionChanged(true);
+          setError(entry("sessionChanged"));
+        } else if (
+          code === "PLAN_LIMIT_REACHED" ||
+          code === "TEAM_LIMIT_REACHED"
+        ) {
+          setLimitReached(true);
+          void refetchPlan();
+        } else if (code === "INVALID_CATEGORY" || code === "VALIDATION_ERROR") {
+          setError(tTeam(`errors.${code}`));
+        } else {
+          setError(
+            t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.generic"),
+          );
+        }
+        return;
+      }
 
-    if (result.data) {
       if (logoFile) {
         try {
           const uploadResult = await uploadTeamLogoFile(
@@ -311,10 +338,17 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
       }
 
       setCreatedTeamId(result.data.id);
-      await refetch();
-      // Force refresh the session cookie/data on the client
-      await authClient.getSession();
-      setActiveTeamId(result.data.id);
+      await Promise.allSettled([
+        refetch(),
+        authClient.getSession(),
+        queryClient.invalidateQueries({ queryKey: ["dashboard", "planTier"] }),
+      ]);
+      adoptCreatedTeam(result.data.id);
+    } catch {
+      setError(t("errors.generic"));
+    } finally {
+      submitting.current = false;
+      setSaving(false);
     }
   };
 
@@ -322,17 +356,19 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
   if (createdTeamId !== null) {
     return (
       <AthletePromptStep
-        onClose={onClose}
+        expectedAccountId={expectedAccountId}
+        onClose={
+          onCreated
+            ? () => onCreated({ id: createdTeamId, name: form.name.trim() })
+            : onClose
+        }
         teamId={createdTeamId}
         teamName={form.name}
       />
     );
   }
 
-  const canSave = form.name.trim().length >= 2 && form.slug.trim().length >= 3;
-  const isAtLimit = myTeams.length >= FREE_PLAN_LIMITS.maxTeams;
-
-  if (isAtLimit) {
+  if (limitReached || (!isPlanLoading && !planError && !canCreateTeam)) {
     return (
       <BottomSheet onClose={onClose} noPad title={t("limitReachedTitle")}>
         <div className="flex flex-col items-center gap-4 px-5 pb-12 pt-10 text-center">
@@ -340,16 +376,13 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
             <Shield size={32} />
           </div>
           <p className="text-base font-bold text-arena-text">
-            {t("errors.TEAM_LIMIT_REACHED", {
-              limit: FREE_PLAN_LIMITS.maxTeams,
-            })}
+            {tTeam("errors.TEAM_LIMIT_REACHED")}
           </p>
           <Button
-            className="mt-2 h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg"
-            onClick={onClose}
-            type="button"
+            className="press mt-2 h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-on-primary"
+            asChild
           >
-            {t("upgradeCta")}
+            <Link href="/pricing">{t("upgradeCta")}</Link>
           </Button>
         </div>
       </BottomSheet>
@@ -357,12 +390,22 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
   }
 
   return (
-    <BottomSheet onClose={onClose} noPad title={t("title")}>
-      <div className="min-h-0 flex-1 overflow-auto px-5 pb-8 pt-4">
+    <BottomSheet
+      onClose={() => {
+        if (!submitting.current) onClose();
+      }}
+      hideClose={saving}
+      noPad
+      title={t("title")}
+    >
+      <fieldset
+        disabled={saving || sessionChanged}
+        className="min-h-0 min-w-0 flex-1 overflow-auto px-5 pb-8 pt-4"
+      >
         <TeamLogoPickerField
           teamName={form.name}
           logoFile={logoFile}
-          disabled={saving}
+          disabled={saving || sessionChanged}
           title={tLogo("title")}
           formatsHint={tLogo("formatsHint")}
           uploadAria={tLogo("uploadAria")}
@@ -456,31 +499,53 @@ export function CreateTeamSheet({ onClose }: CreateTeamSheetProps) {
             value={form.description}
           />
         </div>
+      </fieldset>
 
-        {/* Error */}
-        {error && (
-          <div className="mb-3 rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-[13px] text-arena-danger">
-            {error}
-          </div>
-        )}
-      </div>
-
-      {/* ── Footer action ────────────────────────────────────── */}
       <div className="px-5 pt-3 pb-5">
+        {planError && !sessionChanged ? (
+          <div
+            role="alert"
+            className="mb-3 text-center text-sm text-arena-text"
+          >
+            <p>{t("planError")}</p>
+            <Button
+              className="press mt-2"
+              variant="outline"
+              type="button"
+              disabled={checkingPlan}
+              onClick={() => void refetchPlan()}
+            >
+              {common("retry")}
+            </Button>
+          </div>
+        ) : (
+          error && (
+            <div
+              role="alert"
+              className="mb-3 rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-[13px] text-arena-danger"
+            >
+              {error}
+            </div>
+          )
+        )}
         <Button
-          aria-busy={saving}
+          aria-busy={saving || isPlanLoading}
           className={cn(
-            "h-[50px] w-full rounded-[14px] text-[15px] font-bold",
-            canSave
-              ? "bg-arena-primary text-arena-bg hover:bg-arena-primary/90"
+            "press h-[50px] w-full rounded-[14px] text-[15px] font-bold",
+            canSave || sessionChanged
+              ? "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90"
               : "cursor-not-allowed bg-arena-border text-arena-text-muted opacity-100",
           )}
-          disabled={!canSave || saving}
+          disabled={(!canSave && !sessionChanged) || saving}
           onClick={handleSave}
           type="button"
         >
-          {saving ? <Loader /> : <Check size={16} strokeWidth={2.5} />}
-          {t("actions.create")}
+          {saving || isPlanLoading ? (
+            <Loader />
+          ) : (
+            !sessionChanged && <Check size={16} strokeWidth={2.5} />
+          )}
+          {sessionChanged ? entry("refresh") : t("actions.create")}
         </Button>
       </div>
     </BottomSheet>

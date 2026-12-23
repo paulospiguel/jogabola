@@ -4,13 +4,18 @@ import { sql as drizzleSql, eq } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
+import { hasEventCapacity } from "@/lib/plan-usage";
 import {
   createMatchSessionsWithPayout,
   type MatchSessionDb,
   updateMatchSessionWithPayout,
 } from "../match-sessions";
+import { latestProofId, reviewGuard, reviewVersion } from "../payment-review";
+
+// All capacity checks must use the transaction, never the application pool.
+vi.mock("@/db/client", () => ({ db: null }));
 
 /**
  * Integration tests for atomic MatchSession + Racha payout persistence
@@ -132,6 +137,171 @@ describe.skipIf(!enabled)("match-sessions + payout (PostgreSQL)", () => {
     }
   });
 
+  it("serializes the last place in a month across teams belonging to the same owner", async () => {
+    const [team] = await db
+      .insert(schema.teams)
+      .values({ ownerId: U.owner, slug: randomUUID(), name: "Quota" })
+      .returning();
+    const date = new Date("2040-04-15T16:00:00Z");
+    await db.insert(schema.matchSessions).values(
+      Array.from({ length: 9 }, (_, i) => ({
+        teamId: ownerTeamId,
+        title: `Quota ${i}`,
+        location: "Pitch",
+        startsAt: date,
+      })),
+    );
+    const create = (teamId: number) =>
+      createMatchSessionsWithPayout(db, {
+        userId: U.owner,
+        defaultTeamName: "X",
+        input: {
+          teamId,
+          requestId: randomUUID(),
+          type: "game",
+          title: "Quota",
+          startDate: date,
+          location: "Pitch",
+        },
+        checkCapacity: hasEventCapacity,
+      });
+    const results = await Promise.all([create(team.id), create(ownerTeamId)]);
+    expect(results.filter(result => result.success)).toHaveLength(1);
+    expect(results).toContainEqual({
+      success: false,
+      error: { code: "EVENT_LIMIT_REACHED" },
+    });
+  });
+  it("stores the same local kick-off time across a change to summer time", async () => {
+    const result = await createMatchSessionsWithPayout(db, {
+      userId: U.owner,
+      defaultTeamName: "X",
+      checkCapacity: hasEventCapacity,
+      input: {
+        teamId: ownerTeamId,
+        type: "training",
+        title: "Time zone",
+        location: "Pitch",
+        startDate: new Date("2027-03-22T18:00:00Z"),
+        timeZone: "Europe/Lisbon",
+        recurrenceFrequency: "weekly",
+        recurrenceEndDate: new Date("2027-03-29T11:00:00Z"),
+      },
+    });
+    expect(
+      result.success && result.data.events.map(e => e.startsAt.toISOString()),
+    ).toEqual(["2027-03-22T18:00:00.000Z", "2027-03-29T17:00:00.000Z"]);
+  });
+  it("replays a series once, preserves payout settings and checks authorization on retry", async () => {
+    const before = await db.query.teamPaymentSettings.findFirst({
+      where: eq(schema.teamPaymentSettings.teamId, ownerTeamId),
+    });
+    const input: import("../match-sessions").CreateMatchSessionInput = {
+      requestId: randomUUID(),
+      teamId: ownerTeamId,
+      title: "Ball control",
+      type: "training",
+      location: "Pitch",
+      priceCents: 700,
+      startDate: new Date("2041-03-01T10:00:00Z"),
+      recurrenceFrequency: "weekly",
+      recurrenceEndDate: new Date("2041-03-18T10:00:00Z"),
+    };
+    const send = () =>
+      createMatchSessionsWithPayout(db, {
+        userId: U.coach,
+        defaultTeamName: "X",
+        input,
+        checkCapacity: hasEventCapacity,
+      });
+    const results = await Promise.all([send(), send()]);
+    expect(results.every(r => r.success)).toBe(true);
+    expect(new Set(results.map(r => r.success && r.data.event.id)).size).toBe(
+      1,
+    );
+    expect(
+      await db
+        .select()
+        .from(schema.matchSessions)
+        .where(eq(schema.matchSessions.title, input.title)),
+    ).toHaveLength(3);
+    expect(
+      await db.query.teamPaymentSettings.findFirst({
+        where: eq(schema.teamPaymentSettings.teamId, ownerTeamId),
+      }),
+    ).toEqual(before);
+    await client`UPDATE team_staff SET permissions='{}' WHERE team_id=${ownerTeamId} AND user_id=${U.coach}`;
+    try {
+      expect(await send()).toEqual({
+        success: false,
+        error: { code: "FORBIDDEN" },
+      });
+    } finally {
+      await client`UPDATE team_staff SET permissions=ARRAY['events.manage','attendance.manage'] WHERE team_id=${ownerTeamId} AND user_id=${U.coach}`;
+    }
+  });
+  it("resolves invites by membership, including an unverified account and a guest", async () => {
+    const guestId = randomUUID(),
+      athleteId = randomUUID();
+    await db.insert(schema.user).values({
+      id: athleteId,
+      name: "Member",
+      email: "member@example.test",
+      emailVerified: false,
+      role: "user",
+    });
+    await db
+      .insert(schema.teamMembers)
+      .values({ teamId: ownerTeamId, playerId: athleteId });
+    await db.insert(schema.players).values({
+      id: guestId,
+      teamId: ownerTeamId,
+      email: "pending@example.test",
+      displayName: "Guest",
+    });
+    const invite = (ids: string[]) =>
+      createMatchSessionsWithPayout(db, {
+        userId: U.coach,
+        defaultTeamName: "Team",
+        input: {
+          teamId: ownerTeamId,
+          title: "Invites",
+          type: "training",
+          location: "Campo",
+          startDate,
+          invitedPlayers: ids.map(id => ({ id })),
+        },
+        checkCapacity: async () => true,
+      });
+    const result = await invite([guestId, athleteId, athleteId]);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    const rows = await db
+      .select({
+        playerId: schema.attendance.playerId,
+        guestEmail: schema.attendance.guestEmail,
+      })
+      .from(schema.attendance)
+      .where(eq(schema.attendance.matchSessionId, result.data.event.id));
+    expect(rows).toHaveLength(2);
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        { playerId: athleteId, guestEmail: null },
+        { playerId: null, guestEmail: "pending@example.test" },
+      ]),
+    );
+    const other = await invite([U.owner, athleteId]);
+    expect(other).toEqual({
+      success: false,
+      error: { code: "ROSTER_CHANGED" },
+    });
+    expect(
+      await db
+        .select()
+        .from(schema.matchSessions)
+        .where(eq(schema.matchSessions.title, "Invites")),
+    ).toHaveLength(1);
+  });
   it("skips roster-only teams and uses the first team with events.manage", async () => {
     const res = await createMatchSessionsWithPayout(db, {
       userId: U.owner,
@@ -160,7 +330,7 @@ describe.skipIf(!enabled)("match-sessions + payout (PostgreSQL)", () => {
         location: "Campo",
         startDate,
       },
-      checkCapacity: async () => true,
+      checkCapacity: hasEventCapacity,
     });
 
     expect(res.success).toBe(true);
@@ -273,5 +443,78 @@ describe.skipIf(!enabled)("match-sessions + payout (PostgreSQL)", () => {
       success: false,
       error: { code: "PAYOUT_RECONFIGURE_REQUIRED" },
     });
+  });
+  it("reviews the latest proof once and rejects competing decisions", async () => {
+    const [event] = await db
+      .insert(schema.matchSessions)
+      .values({
+        teamId: ownerTeamId,
+        title: "Review",
+        location: "Test",
+        startsAt: startDate,
+      })
+      .returning();
+    const [reservation] = await db
+      .insert(schema.matchReservations)
+      .values({ matchSessionId: event.id, playerId: U.athlete })
+      .returning();
+    const [payment] = await db
+      .insert(schema.payments)
+      .values({
+        matchReservationId: reservation.id,
+        amountCents: 500,
+        status: "review_required",
+        method: "transfer",
+      })
+      .returning();
+    const read = () =>
+      db
+        .select({ version: reviewVersion, file: schema.paymentProofs.fileUrl })
+        .from(schema.payments)
+        .leftJoin(
+          schema.paymentProofs,
+          eq(schema.paymentProofs.id, latestProofId),
+        )
+        .where(eq(schema.payments.id, payment.id));
+    const write = (userId: string, version: string, status: string) =>
+      db
+        .update(schema.payments)
+        .set({ status })
+        .where(
+          reviewGuard(
+            payment.id,
+            ownerTeamId,
+            userId,
+            version,
+            status === "approved",
+          ),
+        )
+        .returning();
+    const [initial] = await read();
+    await db.insert(schema.paymentProofs).values(
+      ["a", "b"].map(fileUrl => ({
+        paymentId: payment.id,
+        fileUrl,
+        createdAt: startDate,
+      })),
+    );
+    const rows = await read();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].file).toBe("b");
+    expect(await write(U.owner, initial.version, "approved")).toHaveLength(0);
+    expect(await write(U.coach, rows[0].version, "approved")).toHaveLength(0);
+    const results = await Promise.all(
+      ["approved", "rejected"].map(status =>
+        write(U.owner, rows[0].version, status),
+      ),
+    );
+    expect(results.flat()).toHaveLength(1);
+    await db
+      .update(schema.payments)
+      .set({ status: "refunded" })
+      .where(eq(schema.payments.id, payment.id));
+    expect(
+      await write(U.owner, (await read())[0].version, "approved"),
+    ).toHaveLength(0);
   });
 });

@@ -270,3 +270,17 @@ describe("parseParticipantProgress", () => {
     });
   });
 });
+
+it("finds a later occurrence in the selected day before collapsing recurring events", () => {
+  const now = new Date(2026, 1, 1);
+  const first: EventPartitionInput = {
+    id: 1,
+    startDate: new Date(2026, 1, 2),
+    status: "scheduled",
+    recurrenceGroupId: "series",
+  };
+  const next = { ...first, id: 2, startDate: new Date(2026, 1, 3) };
+  expect(
+    partitionEventsByDate([first, next], now, toLocalDateKey(next.startDate)),
+  ).toEqual({ upcoming: [next], past: [] });
+});

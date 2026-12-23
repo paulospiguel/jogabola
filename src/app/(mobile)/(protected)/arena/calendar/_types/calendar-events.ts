@@ -1,6 +1,8 @@
 export type SessionRow = {
   id: number;
+  coverImageUrl?: string | null;
   title: string;
+  eventType?: import("@/lib/event-type").CallupType | null;
   location: string;
   startsAt: Date | string;
   endsAt: Date | string | null;

@@ -1,6 +1,6 @@
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import type { DateRange } from "react-day-picker";
-import { SegmentedControl } from "@/components/arena/segmented-control";
+
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import {
@@ -51,40 +51,39 @@ export function CalendarControls({
 }: CalendarControlsProps) {
   return (
     <>
-      <div className="mb-4 flex">
-        <SegmentedControl
-          ariaLabel={ariaLabel}
-          onChange={onViewModeChange}
-          options={viewOptions}
-          value={viewMode}
-        />
-      </div>
+      <fieldset aria-label={ariaLabel} className="fixture-switch fixture-modes">
+        {viewOptions.map(mode => (
+          <button
+            type="button"
+            className="press"
+            key={mode.id}
+            onClick={() => onViewModeChange(mode.id)}
+            aria-pressed={mode.id === viewMode}
+          >
+            {mode.label}
+          </button>
+        ))}
+      </fieldset>
 
       {viewMode !== "range" && (
-        <div
-          className="flex items-center justify-between gap-3 rounded-xl px-4 py-3 mb-5"
-          style={{
-            backgroundColor: "var(--color-arena-surface)",
-            border: "1px solid var(--color-arena-border)",
-          }}
-        >
+        <div className="fixture-nav">
           <button
             type="button"
             onClick={() => navigate("prev")}
             disabled={isPending}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
+            className="press flex h-11 w-11 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
             aria-label={prevLabel}
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
           <div className="flex flex-col items-center gap-0.5">
-            <span className="text-[13px] font-bold text-arena-text">
+            <span className="fixture-period" aria-live="polite">
               {navLabel}
             </span>
             {isPending ? (
               <LoadingStatus className="text-[11px]" />
             ) : (
-              <span className="text-[11px] text-arena-text-muted">
+              <span className="sr-only">
                 {totalEvents === 0 ? noEventsLabel : eventCountLabel}
               </span>
             )}
@@ -93,7 +92,7 @@ export function CalendarControls({
             type="button"
             onClick={() => navigate("next")}
             disabled={isPending}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
+            className="press flex h-11 w-11 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
             aria-label={nextLabel}
           >
             <ChevronRight size={18} aria-hidden="true" />

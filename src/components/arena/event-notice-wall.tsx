@@ -2,7 +2,7 @@
 
 import { formatDistanceToNow } from "date-fns";
 import { enUS, es, fr, pt } from "date-fns/locale";
-import { Megaphone, Send, Trash2 } from "lucide-react";
+import { ChevronRight, Megaphone, Send, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -43,6 +43,7 @@ interface Notice {
 interface EventNoticeWallProps {
   eventId: number;
   isManager?: boolean;
+  collapsible?: boolean;
 }
 
 const LOCALE_MAP = {
@@ -52,7 +53,11 @@ const LOCALE_MAP = {
   fr: fr,
 };
 
-export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
+export function EventNoticeWall({
+  eventId,
+  isManager,
+  collapsible,
+}: EventNoticeWallProps) {
   const t = useTranslations("arenaEventDetail.noticeWall");
   const tCommon = useTranslations("common");
   const locale = useLocale() as keyof typeof LOCALE_MAP;
@@ -127,7 +132,7 @@ export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
     }
   }
 
-  return (
+  const wall = (
     <section className="mb-6 flex flex-col gap-3 rounded-[14px] border border-arena-border/80 bg-arena-surface/40 p-3.5 sm:p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -317,5 +322,17 @@ export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
         </div>
       )}
     </section>
+  );
+  if (!collapsible || loadError || loading) return wall;
+  if (!isManager && !notices.length) return null;
+  return (
+    <details className="fixture-notices">
+      <summary className="press">
+        <Megaphone size={18} />
+        <span>{notices[0]?.message || t("title")}</span>
+        <ChevronRight size={17} />
+      </summary>
+      {wall}
+    </details>
   );
 }

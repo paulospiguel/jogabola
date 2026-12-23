@@ -1,8 +1,8 @@
 "use client";
 
-import { X } from "lucide-react";
+import { format } from "date-fns";
 import type { useTranslations } from "next-intl";
-import { EventDatePicker } from "@/components/ui/event-date-picker";
+
 import { cn } from "@/lib/utils";
 import { Label } from "../ui/label";
 import {
@@ -35,6 +35,7 @@ interface ScheduleTypeFieldsProps {
 
 export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
   function handleScheduleTypeChange(next: ScheduleType) {
+    if (next === form.scheduleType) return;
     set("scheduleType", next);
     set("endDate", null);
     set("recurrenceEndDate", null);
@@ -44,7 +45,7 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
   return (
     <>
       <div>
-        <Label className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5">
+        <Label className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5">
           {t("labels.scheduleType")}
         </Label>
         <div className="grid grid-cols-3 gap-2">
@@ -55,7 +56,7 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
               aria-pressed={form.scheduleType === option}
               onClick={() => handleScheduleTypeChange(option)}
               className={cn(
-                "press min-h-11 rounded-xl border px-2 py-2.5 text-center text-[11px] font-bold transition-all",
+                "press min-h-11 rounded-xl border px-2 py-2.5 text-center text-[0.8125rem] font-bold transition-all",
                 form.scheduleType === option
                   ? "border-arena-primary bg-arena-primary/10 text-arena-primary"
                   : "border-arena-border bg-arena-bg/30 text-arena-text-sec hover:bg-arena-surface-el",
@@ -70,16 +71,29 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
       {form.scheduleType === "range" && (
         <div>
           <Label
-            className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
+            className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5"
             htmlFor="event-end-date-picker"
           >
             {t("labels.until")}
           </Label>
-          <EventDatePicker
+          <input
             id="event-end-date-picker"
-            value={form.endDate}
-            onChange={date => set("endDate", date)}
-            placeholder={t("placeholders.selectEndDate")}
+            className="callup-until"
+            type="datetime-local"
+            min={
+              form.startDate
+                ? format(form.startDate, "yyyy-MM-dd'T'HH:mm")
+                : undefined
+            }
+            value={
+              form.endDate ? format(form.endDate, "yyyy-MM-dd'T'HH:mm") : ""
+            }
+            onChange={event =>
+              set(
+                "endDate",
+                event.target.value ? new Date(event.target.value) : null,
+              )
+            }
           />
         </div>
       )}
@@ -88,7 +102,7 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
         <>
           <div>
             <Label
-              className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
+              className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5"
               htmlFor="event-recurrence-frequency"
             >
               {t("labels.recurrence")}
@@ -106,10 +120,10 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-arena-bg-sec border-arena-border">
-                <SelectItem value="weekly" className="text-xs">
+                <SelectItem value="weekly" className="press min-h-11 text-sm">
                   {t("recurrence.weekly")}
                 </SelectItem>
-                <SelectItem value="monthly" className="text-xs">
+                <SelectItem value="monthly" className="press min-h-11 text-sm">
                   {t("recurrence.monthly")}
                 </SelectItem>
               </SelectContent>
@@ -118,29 +132,35 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
 
           <div>
             <Label
-              className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
+              className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5"
               htmlFor="event-recurrence-end-date-picker"
             >
               {t("labels.repeatUntil")}
             </Label>
-            <div className="relative flex items-center">
-              <EventDatePicker
-                id="event-recurrence-end-date-picker"
-                value={form.recurrenceEndDate}
-                onChange={date => set("recurrenceEndDate", date)}
-                placeholder={t("placeholders.indeterminate")}
-              />
-              {form.recurrenceEndDate && (
-                <button
-                  type="button"
-                  onClick={() => set("recurrenceEndDate", null)}
-                  aria-label={t("invite.clear")}
-                  className="press absolute right-2.5 flex size-7 items-center justify-center rounded-lg text-arena-text-muted hover:bg-arena-surface-el hover:text-arena-text transition-colors"
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </div>
+            <input
+              id="event-recurrence-end-date-picker"
+              className="callup-until"
+              type="date"
+              required
+              min={
+                form.startDate
+                  ? format(form.startDate, "yyyy-MM-dd")
+                  : undefined
+              }
+              value={
+                form.recurrenceEndDate
+                  ? format(form.recurrenceEndDate, "yyyy-MM-dd")
+                  : ""
+              }
+              onChange={event =>
+                set(
+                  "recurrenceEndDate",
+                  event.target.value
+                    ? new Date(`${event.target.value}T12:00`)
+                    : null,
+                )
+              }
+            />
           </div>
         </>
       )}

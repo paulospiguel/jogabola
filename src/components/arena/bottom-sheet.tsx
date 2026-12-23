@@ -66,6 +66,12 @@ export function BottomSheet({
     (initial?.isConnected ? initial : dialog).focus({ preventScroll: true });
 
     function handleKeyDown(event: KeyboardEvent) {
+      // A portalled Radix alert owns keyboard interaction until dismissed.
+      if (
+        event.defaultPrevented ||
+        document.querySelector('[role="alertdialog"][data-state="open"]')
+      )
+        return;
       const openDialogs = document.querySelectorAll<HTMLElement>(
         '[role="dialog"][aria-modal="true"]',
       );
@@ -130,7 +136,12 @@ export function BottomSheet({
       role="dialog"
       className="fixed inset-0 z-[9999] flex flex-col justify-end bg-[#04070A]/75 arena-light:bg-arena-text/30 backdrop-blur-sm animate-[fadeIn_.15s_ease] sm:justify-center sm:items-center sm:p-6"
       onKeyDown={event => {
-        if (event.key !== "Escape") return;
+        if (
+          event.key !== "Escape" ||
+          event.defaultPrevented ||
+          document.querySelector('[role="alertdialog"][data-state="open"]')
+        )
+          return;
         if (document.querySelector("[data-radix-popper-content-wrapper]")) {
           return;
         }
@@ -157,13 +168,16 @@ export function BottomSheet({
         )}
 
         {title && (
-          <div className="flex items-center justify-between border-arena-border border-b px-5 pt-3 pb-2.5">
-            <span id={titleId} className="text-base font-bold text-arena-text">
+          <div className="flex items-center justify-between gap-2 border-arena-border border-b px-[min(1.25rem,6vw)] pt-3 pb-2.5">
+            <span
+              id={titleId}
+              className="min-w-0 text-base font-bold text-arena-text [overflow-wrap:anywhere]"
+            >
               {title}
             </span>
             {!hideClose && (
               <Button
-                className="size-11 min-h-11 min-w-11 rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el sm:size-9 sm:min-h-9 sm:min-w-9"
+                className="size-[44px] min-h-[44px] min-w-[44px] rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el sm:size-9 sm:min-h-9 sm:min-w-9"
                 onClick={onClose}
                 type="button"
                 variant="ghost"

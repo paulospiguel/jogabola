@@ -7,6 +7,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import type { ProofRequestStatus } from "@/lib/payment-review";
 import type { AiPaymentCheck } from "@/types/payments";
 import { matchReservations } from "./match-sessions";
 import { user } from "./users";
@@ -23,6 +24,13 @@ export const payments = pgTable(
     method: text("method").notNull(),
     status: text("status").notNull().default("pending"),
     providerReference: text("provider_reference"),
+    // Tracks the latest email request independently of the payment decision.
+    proofRequestStatus: text(
+      "proof_request_status",
+    ).$type<ProofRequestStatus>(),
+    proofRequestStartedAt: timestamp("proof_request_started_at", {
+      withTimezone: true,
+    }),
     markedByUserId: text("marked_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),

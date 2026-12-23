@@ -9,9 +9,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAppearanceChoice } from "@/hooks/use-appearance-choice";
 import { APPEARANCES, type Appearance } from "@/lib/arena-theme";
 import { cn } from "@/lib/utils";
-import { useArenaTheme } from "@/providers/arena-theme";
 
 const subscribe = () => () => {};
 
@@ -31,8 +31,8 @@ export function ArenaAppearance({
   variant,
 }: ArenaAppearanceProps) {
   const t = useTranslations("ArenaAppearance");
-  const { customizable, preference, effectiveTheme, setPreference } =
-    useArenaTheme();
+  const { preference, effectiveTheme, customizable, choose } =
+    useAppearanceChoice();
   const name = useId();
   const ready = useSyncExternalStore(
     subscribe,
@@ -73,9 +73,9 @@ export function ArenaAppearance({
             return (
               <DropdownMenuItem
                 key={value}
-                onClick={() => setPreference(value)}
+                onClick={() => choose(value)}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between gap-2 text-sm",
+                  "press flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm",
                   isSelected
                     ? "font-semibold text-arena-primary"
                     : "text-arena-text-sec hover:text-arena-text",
@@ -103,7 +103,7 @@ export function ArenaAppearance({
         <select
           className="min-h-11 rounded-lg border border-arena-border bg-arena-surface px-2 text-base"
           value={ready ? preference : "system"}
-          onChange={event => setPreference(event.target.value as Appearance)}
+          onChange={event => choose(event.target.value as Appearance)}
         >
           {APPEARANCES.map(value => (
             <option key={value} value={value}>
@@ -133,7 +133,7 @@ export function ArenaAppearance({
               name={name}
               value={value}
               checked={ready && preference === value}
-              onChange={() => setPreference(value)}
+              onChange={() => choose(value)}
             />
             {t(value)}
           </label>

@@ -2,11 +2,13 @@ import {
   boolean,
   integer,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
   unique,
   uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { teams } from "./teams";
 import { user } from "./users";
@@ -19,6 +21,7 @@ export const matchSessions = pgTable(
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    eventType: text("event_type").$type<"game" | "training" | "challenge">(),
     slug: text("slug").unique(),
     coverImageUrl: text("cover_image_url"),
     location: text("location").notNull(),
@@ -47,6 +50,22 @@ export const matchSessions = pgTable(
       table.teamId,
     ),
   }),
+);
+
+// A retry returns the original event, including for a recurring series.
+export const matchCreationRequests = pgTable(
+  "match_creation_requests",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    requestId: uuid("request_id").notNull(),
+    eventId: integer("event_id")
+      .notNull()
+      .references(() => matchSessions.id, { onDelete: "cascade" }),
+    fingerprint: text("fingerprint").notNull(),
+  },
+  table => [primaryKey({ columns: [table.userId, table.requestId] })],
 );
 
 export const matchReservations = pgTable(

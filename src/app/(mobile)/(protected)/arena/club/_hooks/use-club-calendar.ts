@@ -48,10 +48,14 @@ function retryOnce(failureCount: number, error: unknown) {
     : false;
 }
 
-export function useMyClubs() {
+export function useMyClubs(enabled = true, includeArchived = false) {
   return useQuery({
-    queryKey: clubCalendarKeys.myClubs(),
-    queryFn: async () => unwrapClubResult(await listMyClubs({})),
+    enabled,
+    queryKey: includeArchived
+      ? [...clubCalendarKeys.myClubs(), "with-archived"]
+      : clubCalendarKeys.myClubs(),
+    queryFn: async () =>
+      unwrapClubResult(await listMyClubs({ includeArchived })),
     staleTime: STALE_TIME,
     retry: retryOnce,
   });

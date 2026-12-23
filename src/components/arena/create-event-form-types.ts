@@ -14,13 +14,7 @@ export interface CreateEventFormState {
   recurrenceEndDate: Date | null;
   recurrence: "once" | "weekly" | "monthly";
   priceCents: number;
-  paymentRequired: boolean;
-  paymentDeadlineHours: string;
   rosterOnly: boolean;
-  rosterPriorityHours: number;
-  mbwayEnabled: boolean;
-  mbwayPhone: string;
-  transferRequiresProof: boolean;
 }
 
 export type SetFormField = <K extends keyof CreateEventFormState>(

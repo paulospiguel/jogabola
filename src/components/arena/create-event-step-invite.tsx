@@ -1,10 +1,10 @@
 "use client";
 
 import { Check, Search } from "lucide-react";
-import type { useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Input } from "../ui/input";
-import { getAvatarColor } from "./create-event-avatar-color";
+import { JbAvatar } from "./avatar";
 
 interface Player {
   id: string;
@@ -36,13 +36,14 @@ export function CreateEventStepInvite({
   onClearAll,
   t,
 }: CreateEventStepInviteProps) {
+  const c = useTranslations("callups");
   const allSelected = selectedPlayerIds.length === rosterPlayers.length;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-between px-1">
-        <span className="text-[11px] font-bold text-arena-text-muted">
-          {t("invite.summary", { count: selectedPlayerIds.length })}
+        <span className="text-sm font-bold text-arena-text-sec">
+          {c("selected", { count: selectedPlayerIds.length })}
         </span>
         <button
           type="button"
@@ -64,7 +65,7 @@ export function CreateEventStepInvite({
         />
       </div>
 
-      <div className="flex flex-col gap-2 mt-1.5 overflow-y-auto max-h-[36vh] pr-1">
+      <div className="grid content-start gap-2 mt-1.5 overflow-y-auto pr-1 lg:grid-cols-2">
         {filteredPlayers.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-arena-border px-4 py-8 text-center text-xs text-arena-text-muted font-medium bg-arena-bg/10">
             {t(rosterPlayers.length ? "ticket.noResults" : "invite.empty")}
@@ -72,14 +73,6 @@ export function CreateEventStepInvite({
         ) : (
           filteredPlayers.map(player => {
             const checked = selectedPlayerIds.includes(player.id);
-            const initials = player.name
-              .split(" ")
-              .map(n => n[0])
-              .slice(0, 2)
-              .join("")
-              .toUpperCase();
-            const initialsBg = getAvatarColor(initials);
-
             return (
               <button
                 key={player.id}
@@ -94,14 +87,7 @@ export function CreateEventStepInvite({
                 )}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={cn(
-                      "size-8 rounded-full flex items-center justify-center text-[10px] font-black shrink-0",
-                      initialsBg,
-                    )}
-                  >
-                    {initials}
-                  </div>
+                  <JbAvatar name={player.name} size={34} />
                   <div className="min-w-0">
                     <span className="block text-[13px] font-extrabold text-arena-text leading-none">
                       {player.name}
