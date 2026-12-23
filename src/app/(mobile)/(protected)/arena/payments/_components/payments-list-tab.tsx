@@ -1,310 +1,238 @@
 "use client";
-
-import { Wallet } from "lucide-react";
-import Link from "next/link";
-import { JbAvatar } from "@/components/arena/avatar";
-import { ArenaEmptyState } from "@/components/arena/empty-state";
 import {
-  ArenaQueryError,
-  deriveQueryViewState,
-} from "@/components/arena/query-state";
-import { LoadingStatus } from "@/components/ui/page-loader";
-import { Skeleton } from "@/components/ui/skeleton";
-import { PAYMENT_OVERVIEW_STATUS } from "@/constants/payments";
-import type { Payment } from "@/hooks/use-payments";
-import { cn } from "@/lib/utils";
-import type {
-  PaymentsFilter,
-  PaymentsSectionState,
-} from "../_hooks/use-payments-page-state";
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  FileSearch,
+} from "lucide-react";
+import { useState } from "react";
+import { JbAvatar } from "@/components/arena/avatar";
+import type { Charge } from "@/hooks/use-payments";
+import { useChargeFormat } from "../_hooks/use-charge-format";
+import { groupCharges, isCurrent, order, totalLabel, totals } from "../ledger";
+import { Meter } from "./payment-summary-card";
 
-type TranslationFn = (
-  key: string,
-  values?: Record<string, string | number | Date>,
-) => string;
-
-interface PaymentsStatusCounts {
-  validating: number;
-  pending: number;
-  confirmed: number;
+type PickRow = (row: Charge) => void;
+interface ListProps {
+  rows: Charge[];
+  open: PickRow;
+  manage: boolean;
+  history: boolean;
+  byEvent: boolean;
+  filtered: boolean;
 }
-
-interface PaymentsListTabProps {
-  activeFilter: PaymentsFilter;
-  badgeT: TranslationFn;
-  filteredPayments: Payment[];
-  onSelectProofPayment: (payment: Payment) => void;
-  paymentsState: PaymentsSectionState;
-  setActiveFilter: (filter: PaymentsFilter) => void;
-  statusCounts: PaymentsStatusCounts;
-  t: TranslationFn;
-}
-
-function PaymentsListSkeleton() {
+export function PaymentsList({
+  rows,
+  open,
+  manage,
+  byEvent,
+  history,
+  filtered,
+}: ListProps) {
+  const { t, money } = useChargeFormat();
+  const groups = groupCharges(rows, r => r.event.id);
+  const count = rows.length;
+  if (!manage || history)
+    return (
+      <section className="pay-section">
+        <h2>
+          {manage ? t("records") : t("personal")}{" "}
+          <small>{t("count", { count })}</small>
+        </h2>
+        {rows.map((row, i) => (
+          <Row key={row.id} {...{ row, open, i }} personal={!manage} />
+        ))}
+      </section>
+    );
+  if (byEvent)
+    return (
+      <section className="pay-section">
+        <h2>
+          {t("callups")} · {groups.length}
+          <small>
+            {filtered
+              ? totalLabel(rows, money)
+              : t("pendingSum", {
+                  value: money(totals(rows).pending, rows[0].currency),
+                })}
+          </small>
+        </h2>
+        {groups.map((group, i) => (
+          <EventCard
+            key={group[0].event.id}
+            rows={group}
+            open={open}
+            initial={i === 0}
+            filtered={filtered}
+          />
+        ))}
+      </section>
+    );
+  const sections = groupCharges(rows, r => r.status).sort(
+    ([a], [b]) => order.indexOf(a.status) - order.indexOf(b.status),
+  );
   return (
     <>
-      <LoadingStatus className="flex justify-center" />
-      <div className="space-y-3" aria-hidden="true">
-        {[0, 1, 2, 3].map(i => (
-          <div
-            key={`payment-skeleton-${i}`}
-            className="flex items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface p-3.5"
-          >
-            <Skeleton className="size-10 shrink-0 rounded-full" />
-            <div className="min-w-0 flex-1 space-y-2">
-              <Skeleton className="h-3.5 w-1/2 rounded-full" />
-              <Skeleton className="h-3 w-1/3 rounded-full" />
-            </div>
-            <Skeleton className="h-8 w-16 shrink-0 rounded-xl" />
-          </div>
-        ))}
-      </div>
+      {sections.map(group => {
+        const status = group[0].status;
+        return (
+          <section className="pay-section" key={status}>
+            <h2>
+              {order.includes(status) ? t(`group_${status}`) : t("other")} ·{" "}
+              {group.length}
+              <small>{totalLabel(group, money)}</small>
+            </h2>
+            {group.map((row, i) => (
+              <Row
+                key={row.id}
+                {...{ row, open, i }}
+                review={status === "validating"}
+              />
+            ))}
+          </section>
+        );
+      })}
     </>
   );
 }
-
-function ValidatingPaymentRow({
-  payment,
-  onSelectProofPayment,
-  t,
+function EventCard({
+  rows,
+  initial,
+  open,
+  filtered,
 }: {
-  payment: Payment;
-  onSelectProofPayment: (payment: Payment) => void;
-  t: TranslationFn;
+  rows: Charge[];
+  initial: boolean;
+  open: PickRow;
+  filtered: boolean;
 }) {
+  const { t, money, event } = useChargeFormat(),
+    [expanded, setExpanded] = useState(initial),
+    [full, setFull] = useState(false);
+  const stats = totals(rows),
+    active = rows.some(isCurrent);
+  const fmt = (n: number) => money(n, rows[0].currency);
+  const waiting = rows.filter(p => p.status === "validating");
+  const preview = full || filtered ? rows : waiting.slice(0, 1);
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-arena-border border-l-4 border-l-arena-primary bg-arena-surface px-3.5 py-3 shadow-xs">
-      <Link
-        href={`/arena/payments/${payment.id}`}
-        className="press flex min-w-0 flex-1 items-center gap-3"
+    <article className="pay-card">
+      <button
+        className="press pay-group"
+        type="button"
+        onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
       >
-        <JbAvatar
-          id={payment.player.id}
-          name={payment.player.name}
-          size={38}
-          verified={payment.player.isVerified}
-        />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-arena-text">
-            {payment.player.name}
-          </p>
-          <p className="mt-0.5 truncate text-xs text-arena-text-sec">
-            {payment.event.title} · {t(`methods.${payment.method}`)}
-          </p>
-        </div>
-      </Link>
-
-      <div className="flex shrink-0 items-center gap-2.5">
-        <strong className="whitespace-nowrap text-sm font-bold tabular-nums text-arena-text">
-          {payment.amount}
-        </strong>
-        <button
-          type="button"
-          onClick={() => onSelectProofPayment(payment)}
-          className="press inline-flex min-h-10 items-center justify-center rounded-xl bg-arena-primary px-3.5 text-xs font-bold text-arena-on-primary transition-opacity hover:opacity-95"
-        >
-          {t("actions.validate")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function StandardPaymentRow({
-  payment,
-  badgeT,
-}: {
-  payment: Payment;
-  badgeT: TranslationFn;
-}) {
-  const isConfirmed = payment.status === PAYMENT_OVERVIEW_STATUS.CONFIRMED;
-  const isRefused = payment.status === PAYMENT_OVERVIEW_STATUS.REFUSED;
-
-  const badgeLabel = isConfirmed
-    ? badgeT("confirmed")
-    : isRefused
-      ? badgeT("refused")
-      : badgeT("pending");
-
-  const badgeStyle = isConfirmed
-    ? "bg-arena-primary/15 text-arena-primary"
-    : isRefused
-      ? "bg-arena-danger/15 text-arena-danger"
-      : "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300";
-
-  return (
-    <Link
-      href={`/arena/payments/${payment.id}`}
-      className="press flex items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface px-3.5 py-3 shadow-xs transition-colors hover:border-arena-primary/50"
-    >
-      <JbAvatar
-        id={payment.player.id}
-        name={payment.player.name}
-        size={38}
-        verified={payment.player.isVerified}
-      />
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-arena-text">
-          {payment.player.name}
-        </p>
-        <p className="mt-0.5 truncate text-xs text-arena-text-sec">
-          {payment.event.title}
-        </p>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2.5">
-        <strong className="whitespace-nowrap text-sm font-bold tabular-nums text-arena-text">
-          {payment.amount}
-        </strong>
-        <span
-          className={cn(
-            "inline-flex min-w-[68px] items-center justify-center rounded-full px-2.5 py-1 text-xs font-bold leading-none",
-            badgeStyle,
-          )}
-        >
-          {badgeLabel}
+        <span>
+          <strong>{event(rows[0])}</strong>
+          <b>
+            {filtered || !active
+              ? t("count", { count: rows.length })
+              : fmt(stats.confirmed) +
+                " " +
+                t("of", { value: fmt(stats.expected) })}
+          </b>
+          <ChevronDown size={20} />
         </span>
-      </div>
-    </Link>
-  );
-}
-
-export function PaymentsListTab({
-  activeFilter,
-  badgeT,
-  filteredPayments,
-  onSelectProofPayment,
-  paymentsState,
-  setActiveFilter,
-  statusCounts,
-  t,
-}: PaymentsListTabProps) {
-  const paymentsViewState = deriveQueryViewState({
-    hasData: paymentsState.payments.length > 0,
-    isInitialLoading: paymentsState.isInitialLoading,
-    isFetching: paymentsState.isFetching,
-    error: paymentsState.error,
-  });
-
-  const refusedCount = paymentsState.payments.filter(
-    p => p.status === PAYMENT_OVERVIEW_STATUS.REFUSED,
-  ).length;
-
-  const filterPills: { key: PaymentsFilter; label: string }[] = [
-    { key: "all", label: t("filters.all") },
-    {
-      key: PAYMENT_OVERVIEW_STATUS.VALIDATING,
-      label: `${t("filters.validating")} (${statusCounts.validating})`,
-    },
-    {
-      key: PAYMENT_OVERVIEW_STATUS.PENDING,
-      label: `${t("filters.pending")} (${statusCounts.pending})`,
-    },
-    {
-      key: PAYMENT_OVERVIEW_STATUS.CONFIRMED,
-      label: `${t("filters.confirmed")} (${statusCounts.confirmed})`,
-    },
-    ...(refusedCount > 0
-      ? [
-          {
-            key: PAYMENT_OVERVIEW_STATUS.REFUSED as PaymentsFilter,
-            label: `${t("filters.refused")} (${refusedCount})`,
-          },
-        ]
-      : []),
-  ];
-
-  const validatingPayments = filteredPayments.filter(
-    p => p.status === PAYMENT_OVERVIEW_STATUS.VALIDATING,
-  );
-  const otherPayments = filteredPayments.filter(
-    p => p.status !== PAYMENT_OVERVIEW_STATUS.VALIDATING,
-  );
-
-  return (
-    <div className="space-y-4">
-      <fieldset
-        aria-label={t("title")}
-        className="flex items-center gap-1 overflow-x-auto border-0 p-0 pb-1 scrollbar-none sm:gap-1.5"
-      >
-        {filterPills.map(pill => {
-          const active = activeFilter === pill.key;
-          return (
+        {active && !filtered && <Meter value={stats.percent} />}
+        <span className="pay-breakdown">
+          {groupCharges(rows, p => p.status)
+            .sort(
+              ([a], [b]) => order.indexOf(a.status) - order.indexOf(b.status),
+            )
+            .map(group => (
+              <span key={group[0].status} data-status={group[0].status}>
+                {group.length}{" "}
+                {order.includes(group[0].status)
+                  ? t(
+                      group.length === 1
+                        ? group[0].status
+                        : `group_${group[0].status}`,
+                    ).toLocaleLowerCase()
+                  : t("other")}
+              </span>
+            ))}
+        </span>
+      </button>
+      {expanded && (
+        <div>
+          {preview.map((row, i) => (
+            <Row
+              key={row.id}
+              {...{ row, open, i }}
+              compact
+              review={row.status === "validating"}
+            />
+          ))}
+          {!filtered && rows.length > preview.length && !full && (
             <button
-              key={pill.key}
               type="button"
-              onClick={() => setActiveFilter(pill.key)}
-              aria-pressed={active}
-              className={cn(
-                "press inline-flex min-h-10 shrink-0 items-center rounded-full px-2.5 text-xs font-bold transition-colors sm:px-3.5",
-                active
-                  ? "bg-arena-primary text-arena-on-primary"
-                  : "bg-arena-surface-el text-arena-text-sec hover:text-arena-text",
-              )}
+              className="press pay-link"
+              onClick={() => setFull(true)}
             >
-              {pill.label}
+              {t("show", { count: rows.length })}
+              <ArrowRight size={17} />
             </button>
-          );
-        })}
-      </fieldset>
-
-      {paymentsViewState.status === "loading" ? (
-        <PaymentsListSkeleton />
-      ) : paymentsViewState.status === "error" ? (
-        <ArenaQueryError
-          title={t("empty.errorTitle")}
-          description={t("empty.errorDescription")}
-          retryLabel={t("actions.retry")}
-          onRetry={paymentsState.refetch}
-          isRetrying={paymentsState.isFetching}
-        />
-      ) : filteredPayments.length === 0 ? (
-        <ArenaEmptyState
-          icon={Wallet}
-          title={t("noPayments")}
-          description={t("noPaymentsSub")}
-        />
-      ) : (
-        <div className="space-y-5">
-          {validatingPayments.length > 0 && (
-            <section className="space-y-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
-                {t("sections.toValidate")} · {validatingPayments.length}
-              </h2>
-              <div className="space-y-2.5">
-                {validatingPayments.map(payment => (
-                  <ValidatingPaymentRow
-                    key={payment.id}
-                    payment={payment}
-                    onSelectProofPayment={onSelectProofPayment}
-                    t={t}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {otherPayments.length > 0 && (
-            <section className="space-y-2.5">
-              {validatingPayments.length > 0 && activeFilter === "all" && (
-                <h2 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
-                  {t("sections.pendingAndPaid")}
-                </h2>
-              )}
-              <div className="space-y-2.5">
-                {otherPayments.map(payment => (
-                  <StandardPaymentRow
-                    key={payment.id}
-                    payment={payment}
-                    badgeT={badgeT}
-                  />
-                ))}
-              </div>
-            </section>
           )}
         </div>
       )}
-    </div>
+    </article>
+  );
+}
+export function StateLabel({ row }: { row: Charge }) {
+  const { t } = useChargeFormat();
+  return (
+    <span data-status={row.status}>
+      {order.includes(row.status) ? t(row.status) : t("other")}
+    </span>
+  );
+}
+function Row({
+  row,
+  open,
+  i,
+  review = false,
+  compact = false,
+  personal = false,
+}: {
+  row: Charge;
+  open: PickRow;
+  i: number;
+  review?: boolean;
+  compact?: boolean;
+  personal?: boolean;
+}) {
+  const { amount, event, method, t } = useChargeFormat();
+  return (
+    <button
+      type="button"
+      data-charge={row.id}
+      className={`press pay-row ${personal ? "personal" : ""}`}
+      style={{ animationDelay: `${Math.min(i, 8) * 28}ms` }}
+      onClick={() => open(row)}
+    >
+      {!personal && (
+        <JbAvatar image={row.player.image} name={row.player.name} size={40} />
+      )}
+      <span className="pay-id">
+        <strong>{personal ? event(row) : row.player.name}</strong>
+        <span>
+          {personal && <StateLabel row={row} />}
+          {personal || compact ? method(row.method) : event(row)}
+        </span>
+      </span>
+      <span className="pay-value">
+        <strong>{amount(row)}</strong>
+        {!review && !personal && <StateLabel row={row} />}
+      </span>
+      {review ? (
+        <span className="pay-main">
+          <span className="sr-only">{t("validating")}</span>
+          <FileSearch size={18} />
+          {t("review")}
+        </span>
+      ) : (
+        <ChevronRight size={18} />
+      )}
+    </button>
   );
 }

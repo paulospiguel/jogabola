@@ -7,6 +7,12 @@ import { z } from "zod";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
 import {
+  proofRequestState,
+  reviewGuard,
+  reviewVersion,
+} from "@/db/queries/payment-review";
+import { lockTeamForWrite } from "@/db/queries/team-authz";
+import {
   matchReservations,
   matchSessions,
   paymentProofs,
@@ -20,6 +26,8 @@ import { trackServerEvent } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth";
 import { sendPaymentProofRequest } from "@/lib/email";
 import { notifyPaymentValidationRequired } from "@/lib/notifications";
+import { paymentProofUrl } from "@/lib/payment-proof-url";
+import { supportsProof } from "@/lib/payment-review";
 import {
   isTerminalPaymentStatus,
   TERMINAL_PAYMENT_STATUSES,
@@ -29,13 +37,10 @@ import { getPresignedUploadUrl, getR2PublicUrl } from "@/lib/s3";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { can } from "@/lib/team-authz";
 import {
+  paymentReviewSchema,
   requestPresignedUrlSchema,
   submitPaymentProofSchema,
 } from "@/schemas/payments.schema";
-
-const requestPaymentProofSchema = z.object({
-  paymentId: z.number().int().positive(),
-});
 
 async function isReservationTeamArchived(
   matchReservationId: number,
@@ -78,26 +83,35 @@ export const submitPaymentProof = withAction(
       return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
+    if (!paymentProofUrl(data.fileUrl, data.paymentId))
+      return { success: false, error: { code: "INVALID_PROOF_URL" } };
     const { guestAccessToken: _, ...proofData } = data;
-    const updatedPayment = await db
-      .update(payments)
-      .set({ status: PAYMENT_STATUS.PAID_UNVERIFIED, updatedAt: new Date() })
-      .where(
-        and(
-          eq(payments.id, data.paymentId),
-          notInArray(payments.status, [...TERMINAL_PAYMENT_STATUSES]),
-        ),
-      )
-      .returning({ id: payments.id });
+    const proof = await db.transaction(async tx => {
+      const updatedPayment = await tx
+        .update(payments)
+        .set({
+          status: PAYMENT_STATUS.PAID_UNVERIFIED,
+          proofRequestStatus: null,
+          proofRequestStartedAt: null,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(payments.id, data.paymentId),
+            notInArray(payments.status, [...TERMINAL_PAYMENT_STATUSES]),
+          ),
+        )
+        .returning({ id: payments.id });
 
-    if (updatedPayment.length === 0) {
+      if (!updatedPayment.length) return null;
+      const [saved] = await tx
+        .insert(paymentProofs)
+        .values(proofData)
+        .returning();
+      return saved;
+    });
+    if (!proof)
       return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
-    }
-
-    const [proof] = await db
-      .insert(paymentProofs)
-      .values(proofData)
-      .returning();
 
     // Notify team manager that proof needs validation
     try {
@@ -284,8 +298,10 @@ export const requestPresignedUrl = withAction(
 );
 
 export const requestPaymentProof = withAuthAction(
-  requestPaymentProofSchema,
-  async (currentUser, { paymentId }) => {
+  paymentReviewSchema.extend({ confirmResend: z.boolean().optional() }),
+  async (currentUser, { paymentId, version, reviewerId, confirmResend }) => {
+    if (currentUser.id !== reviewerId)
+      return { success: false, error: { code: "FORBIDDEN" } };
     const [paymentRow] = await db
       .select({
         id: payments.id,
@@ -298,6 +314,10 @@ export const requestPaymentProof = withAuthAction(
         eventStartsAt: matchSessions.startsAt,
         playerName: user.name,
         playerEmail: user.email,
+        requestStatus: proofRequestState,
+        version: reviewVersion,
+        status: payments.status,
+        method: payments.method,
       })
       .from(payments)
       .innerJoin(
@@ -330,6 +350,37 @@ export const requestPaymentProof = withAuthAction(
       return { success: false, error: { code: "FORBIDDEN" } };
     }
 
+    if (
+      paymentRow.version !== version ||
+      !supportsProof(paymentRow.method, paymentRow.status) ||
+      paymentRow.requestStatus === "sending" ||
+      (paymentRow.requestStatus !== null && !confirmResend)
+    )
+      return { success: false, error: { code: "PAYMENT_CHANGED" } };
+
+    // Claim this exact version before contacting the provider. The row version
+    // changes immediately, so another tab cannot send the same request.
+    const [claimed] = await db.transaction(async tx => {
+      await lockTeamForWrite(tx, paymentRow.teamId);
+      return tx
+        .update(payments)
+        .set({
+          proofRequestStatus: "sending",
+          proofRequestStartedAt: sql`now()`,
+        })
+        .where(
+          reviewGuard(
+            paymentId,
+            paymentRow.teamId,
+            currentUser.id,
+            version,
+            true,
+          ),
+        )
+        .returning({ revision: sql<string>`xmin::text` });
+    });
+    if (!claimed) return { success: false, error: { code: "PAYMENT_CHANGED" } };
+
     const emailResult = await sendPaymentProofRequest(paymentRow.playerEmail, {
       name: paymentRow.playerName,
       eventTitle: paymentRow.eventTitle,
@@ -346,12 +397,19 @@ export const requestPaymentProof = withAuthAction(
       currency: paymentRow.currency,
       eventId: paymentRow.eventId,
       paymentId: paymentRow.id,
-    });
+    }).catch(() => ({ success: false }));
 
-    if (!emailResult.success) {
+    // A replacement proof or decision supersedes this attempt.
+    const [closed] = await db
+      .update(payments)
+      .set({ proofRequestStatus: emailResult.success ? "sent" : "unknown" })
+      .where(
+        and(eq(payments.id, paymentId), sql`xmin::text=${claimed.revision}`),
+      )
+      .returning({ id: payments.id });
+    if (!closed) return { success: false, error: { code: "PAYMENT_CHANGED" } };
+    if (!emailResult.success)
       return { success: false, error: { code: "EMAIL_SEND_FAILED" } };
-    }
-
     return { success: true, data: { sent: true } };
   },
 );

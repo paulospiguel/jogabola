@@ -12,6 +12,7 @@ import {
   type MatchSessionDb,
   updateMatchSessionWithPayout,
 } from "../match-sessions";
+import { latestProofId, reviewGuard, reviewVersion } from "../payment-review";
 
 // All capacity checks must use the transaction, never the application pool.
 vi.mock("@/db/client", () => ({ db: null }));
@@ -442,5 +443,78 @@ describe.skipIf(!enabled)("match-sessions + payout (PostgreSQL)", () => {
       success: false,
       error: { code: "PAYOUT_RECONFIGURE_REQUIRED" },
     });
+  });
+  it("reviews the latest proof once and rejects competing decisions", async () => {
+    const [event] = await db
+      .insert(schema.matchSessions)
+      .values({
+        teamId: ownerTeamId,
+        title: "Review",
+        location: "Test",
+        startsAt: startDate,
+      })
+      .returning();
+    const [reservation] = await db
+      .insert(schema.matchReservations)
+      .values({ matchSessionId: event.id, playerId: U.athlete })
+      .returning();
+    const [payment] = await db
+      .insert(schema.payments)
+      .values({
+        matchReservationId: reservation.id,
+        amountCents: 500,
+        status: "review_required",
+        method: "transfer",
+      })
+      .returning();
+    const read = () =>
+      db
+        .select({ version: reviewVersion, file: schema.paymentProofs.fileUrl })
+        .from(schema.payments)
+        .leftJoin(
+          schema.paymentProofs,
+          eq(schema.paymentProofs.id, latestProofId),
+        )
+        .where(eq(schema.payments.id, payment.id));
+    const write = (userId: string, version: string, status: string) =>
+      db
+        .update(schema.payments)
+        .set({ status })
+        .where(
+          reviewGuard(
+            payment.id,
+            ownerTeamId,
+            userId,
+            version,
+            status === "approved",
+          ),
+        )
+        .returning();
+    const [initial] = await read();
+    await db.insert(schema.paymentProofs).values(
+      ["a", "b"].map(fileUrl => ({
+        paymentId: payment.id,
+        fileUrl,
+        createdAt: startDate,
+      })),
+    );
+    const rows = await read();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].file).toBe("b");
+    expect(await write(U.owner, initial.version, "approved")).toHaveLength(0);
+    expect(await write(U.coach, rows[0].version, "approved")).toHaveLength(0);
+    const results = await Promise.all(
+      ["approved", "rejected"].map(status =>
+        write(U.owner, rows[0].version, status),
+      ),
+    );
+    expect(results.flat()).toHaveLength(1);
+    await db
+      .update(schema.payments)
+      .set({ status: "refunded" })
+      .where(eq(schema.payments.id, payment.id));
+    expect(
+      await write(U.owner, (await read())[0].version, "approved"),
+    ).toHaveLength(0);
   });
 });

@@ -74,7 +74,7 @@ Cada linha começa no respetivo `page.tsx` sob `src/app/(mobile)`. Implementar p
 - [x] B concluída e revista tecnicamente em 22 de dezembro de 2026. [Provas da tarefa do capitão](../../qa/convocatorias-v5.md#piloto-b--quem-ainda-não-respondeu). A validação com participantes continua na etapa 4.
 - [x] C concluída e revista tecnicamente em 22 de dezembro de 2026. [Provas da Arena e da criação](../../qa/arena-usabilidade/etapa-c.md). A validação com participantes continua na etapa 4.
 - [x] D concluída e revista tecnicamente em 23 de dezembro de 2026. [Provas da entrada na Arena](../../qa/arena-usabilidade/etapa-d.md). A validação com participantes continua na etapa 4.
-- [ ] E concluída e revista
+- [x] E concluída e revista tecnicamente em 23 de dezembro de 2026. [Provas das cobranças](../../qa/arena-usabilidade/etapa-e.md). A validação com participantes continua na etapa 4.
 
 ## 4 · Verificar antes de expandir
 

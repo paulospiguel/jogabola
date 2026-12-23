@@ -65,18 +65,22 @@ function ProofUpload({
     onSuccess: async publicUrl => {
       // After R2 upload succeeds, record the proof URL in our DB
       setSubmitting(true);
-      const res = await submitPaymentProof({
-        paymentId,
-        fileUrl: publicUrl,
-        guestAccessToken,
-      });
-      setSubmitting(false);
-
-      if (res.success) {
-        setDone(true);
-        setTimeout(() => onUploaded(), 1200);
-      } else {
+      try {
+        const res = await submitPaymentProof({
+          paymentId,
+          fileUrl: publicUrl,
+          guestAccessToken,
+        });
+        if (res.success) {
+          setDone(true);
+          setTimeout(() => onUploaded(), 1200);
+        } else {
+          setSubmitError(t("proof.submitError"));
+        }
+      } catch {
         setSubmitError(t("proof.submitError"));
+      } finally {
+        setSubmitting(false);
       }
     },
   });
@@ -295,14 +299,7 @@ export function PaymentResultClient({
     intlLocale,
   );
 
-  // Show upload section when payment is pending (mbway/transfer) and proof not yet uploaded
-  const showUpload =
-    !proofUploaded &&
-    !isTerminalPaymentStatus(status) &&
-    (status === PAYMENT_STATUS.PENDING ||
-      status === PAYMENT_STATUS.PAID_UNVERIFIED) &&
-    (payment.method === "mbway" ||
-      (payment.method === "transfer" && payment.transferRequiresProof));
+  const showUpload = !proofUploaded && payment.canSubmitProof;
 
   let caption = t(captionKey);
   if (payment.method === "transfer") {
