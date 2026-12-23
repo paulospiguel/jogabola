@@ -80,10 +80,7 @@ export function ArenaSidebar() {
                 <SidebarMenu className="gap-1 group-data-[collapsible=icon]:gap-2">
                   {group.items.map(item => {
                     const isActive = isSidebarItemActive(item.href, pathname);
-                    const isDisabled = Boolean(item.disabled);
-                    const isLocked =
-                      !isDisabled && isCaptainWithoutTeam && item.requiresTeam;
-                    const isInteractive = !isLocked && !isDisabled;
+                    const isLocked = isCaptainWithoutTeam && item.requiresTeam;
                     const Icon = item.icon;
 
                     return (
@@ -92,52 +89,30 @@ export function ArenaSidebar() {
                         className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
                       >
                         <SidebarMenuButton
-                          asChild={isInteractive}
-                          disabled={isDisabled}
-                          aria-disabled={isDisabled || undefined}
-                          isActive={isActive && isInteractive}
+                          asChild={!isLocked}
+                          isActive={isActive && !isLocked}
                           tooltip={
-                            isDisabled
-                              ? `${t(item.labelKey)} · ${t("soon")}`
-                              : isLocked
-                                ? t("teamSwitcher.createTeam")
-                                : t(item.labelKey)
+                            isLocked
+                              ? t("teamSwitcher.createTeam")
+                              : t(item.labelKey)
                           }
                           aria-label={
                             isLocked && collapsed
                               ? t("teamSwitcher.createTeam")
-                              : isDisabled
-                                ? `${t(item.labelKey)} (${t("soon")})`
-                                : undefined
+                              : undefined
                           }
                           className={cn(
-                            "h-11 rounded-[12px] px-3 transition-all duration-200",
-                            isDisabled
-                              ? "cursor-not-allowed opacity-45 hover:bg-transparent hover:text-arena-text-sec"
-                              : isLocked
-                                ? "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-arena-text-sec"
-                                : isActive
-                                  ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-on-primary group-data-[collapsible=icon]:shadow-[0_0_20px_color-mix(in_srgb,var(--color-arena-primary)_32%,transparent)] arena-light:shadow-none group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-on-primary"
-                                  : "text-arena-text-sec hover:bg-arena-surface/80 hover:text-arena-text",
+                            "press h-11 rounded-arena-control px-3 transition-all duration-200",
+                            isLocked
+                              ? "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-arena-text-sec"
+                              : isActive
+                                ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-on-primary group-data-[collapsible=icon]:shadow-[0_0_20px_color-mix(in_srgb,var(--color-arena-primary)_32%,transparent)] arena-light:shadow-none group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-on-primary"
+                                : "text-arena-text-sec hover:bg-arena-surface/80 hover:text-arena-text",
                             "group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!",
                           )}
                           onClick={isLocked ? () => requireTeam() : undefined}
                         >
-                          {isDisabled ? (
-                            <span className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
-                              <Icon className="size-[18px] shrink-0 stroke-[1.8px]" />
-                              {!collapsed && (
-                                <span className="flex flex-1 items-center justify-between gap-2 truncate font-semibold">
-                                  <span className="truncate">
-                                    {t(item.labelKey)}
-                                  </span>
-                                  <span className="shrink-0 rounded-full border border-arena-border bg-arena-surface-el px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
-                                    {t("soon")}
-                                  </span>
-                                </span>
-                              )}
-                            </span>
-                          ) : isLocked ? (
+                          {isLocked ? (
                             <span className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
                               <Icon className="size-[18px] shrink-0 stroke-[1.8px]" />
                               {!collapsed && (
@@ -150,6 +125,7 @@ export function ArenaSidebar() {
                           ) : (
                             <Link
                               href={item.href}
+                              aria-current={isActive ? "page" : undefined}
                               aria-label={t(item.labelKey)}
                               className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
                             >
@@ -179,10 +155,10 @@ export function ArenaSidebar() {
               size="lg"
               tooltip={collapsed ? t("expand") : undefined}
               aria-label={collapsed ? t("expand") : t("collapse")}
-              className="h-11 rounded-[12px] px-2.5 text-arena-text-sec hover:bg-arena-surface/60 hover:text-arena-text group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!"
+              className="h-11 rounded-arena-control px-2.5 text-arena-text-sec hover:bg-arena-surface/60 hover:text-arena-text group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!"
               onClick={toggleSidebar}
             >
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-surface-el text-arena-primary">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-arena-control bg-arena-surface-el text-arena-primary">
                 {collapsed ? (
                   <ChevronsRight className="size-4" />
                 ) : (
@@ -190,7 +166,7 @@ export function ArenaSidebar() {
                 )}
               </div>
               {!collapsed && (
-                <div className="grid flex-1 text-left text-sm leading-tight">
+                <div className="grid flex-1 text-left text-arena-body leading-tight">
                   <span className="truncate font-semibold">
                     {t("collapse")}
                   </span>

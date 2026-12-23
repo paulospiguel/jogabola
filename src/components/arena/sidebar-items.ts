@@ -1,10 +1,9 @@
 import {
+  CalendarDays,
   type LucideIcon,
-  ScanLine,
   Settings,
   Shield,
   ShieldCheck,
-  Timer,
   Users,
   Wallet,
 } from "lucide-react";
@@ -21,7 +20,6 @@ export interface SidebarNavItem {
   icon: SidebarIconComponent;
   labelKey: string;
   requiresTeam: boolean;
-  disabled?: boolean;
 }
 
 export interface SidebarNavGroup {
@@ -57,6 +55,13 @@ export const SIDEBAR_STAFF_ITEM: SidebarNavItem = {
   requiresTeam: true,
 };
 
+export const SIDEBAR_EVENTS_ITEM: SidebarNavItem = {
+  href: "/arena/events",
+  icon: CalendarDays,
+  labelKey: "events",
+  requiresTeam: false,
+};
+
 export const SIDEBAR_PAYMENTS_ITEM: SidebarNavItem = {
   href: "/arena/payments",
   icon: Wallet,
@@ -71,26 +76,8 @@ export const SIDEBAR_SECONDARY_ITEMS: SidebarNavItem[] = [
     labelKey: "settings",
     requiresTeam: false,
   },
-  {
-    href: "/arena/simulator",
-    icon: ScanLine,
-    labelKey: "simulator",
-    requiresTeam: false,
-    disabled: true,
-  },
-  {
-    href: "/timer",
-    icon: Timer,
-    labelKey: "timer",
-    requiresTeam: false,
-    disabled: true,
-  },
 ];
 
-/**
- * Builds the sidebar navigation groups for the current team context:
- * Clube, Equipa, Plantel, Staff, Cobranças | Definições, Simulador (off), Cronómetro (off).
- */
 export function getSidebarGroups({
   showStaff,
   clubCalendarEnabled = FEATURES.clubCalendar,
@@ -102,6 +89,7 @@ export function getSidebarGroups({
     ...(clubCalendarEnabled ? [SIDEBAR_CLUB_ITEM] : []),
     SIDEBAR_TEAM_HOME_ITEM,
     SIDEBAR_SQUADS_ITEM,
+    SIDEBAR_EVENTS_ITEM,
     ...(showStaff ? [SIDEBAR_STAFF_ITEM] : []),
     SIDEBAR_PAYMENTS_ITEM,
   ];
@@ -119,5 +107,7 @@ export function getSidebarGroups({
 }
 
 export function isSidebarItemActive(href: string, pathname: string): boolean {
-  return pathname === href || (href !== "/arena" && pathname.startsWith(href));
+  return (
+    pathname === href || (href !== "/arena" && pathname.startsWith(`${href}/`))
+  );
 }

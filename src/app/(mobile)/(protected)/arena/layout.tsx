@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/arena/bottom-nav";
@@ -9,6 +10,7 @@ import { PasskeyPromptGate } from "@/components/arena/passkey-prompt-gate";
 import { ArenaSidebar } from "@/components/arena/sidebar";
 import { TeamGateProvider } from "@/components/arena/team-gate-context";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { SIDEBAR_COOKIE_NAME } from "@/components/ui/sidebar-state";
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
 import { getCachedSession } from "@/lib/get-session";
@@ -47,6 +49,8 @@ export default async function ArenaLayout({
   };
   const hasTeam = accessibleTeams.length > 0;
   const hasPasskey = Boolean(passkeyRecord);
+  const sidebarOpen =
+    (await cookies()).get(SIDEBAR_COOKIE_NAME)?.value !== "false";
 
   const t = await getTranslations("passkeyPrompt");
   const passkeyTranslations = {
@@ -64,7 +68,7 @@ export default async function ArenaLayout({
   };
 
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider defaultOpen={sidebarOpen}>
       <TeamGateProvider
         key={user.id}
         accountId={user.id}

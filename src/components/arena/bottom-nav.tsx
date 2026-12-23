@@ -54,7 +54,7 @@ export function BottomNav() {
                   className="absolute -right-1.5 -bottom-1 text-arena-text-muted"
                 />
               </div>
-              <span className="max-w-full truncate text-[clamp(10px,3vw,0.75rem)] font-medium text-arena-text-muted">
+              <span className="max-w-full truncate text-arena-meta font-medium text-arena-text-muted">
                 {t(item.labelKey)}
               </span>
             </button>
@@ -94,7 +94,7 @@ function BottomNavLinkContent({
   return (
     <span
       className={cn(
-        "flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-xl text-arena-text transition-colors",
+        "flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-arena-control text-arena-text transition-colors",
         isActive && "bg-arena-primary/12 text-arena-primary",
       )}
     >
@@ -106,7 +106,7 @@ function BottomNavLinkContent({
       ) : (
         <Icon aria-hidden="true" size={22} strokeWidth={isActive ? 2.4 : 1.9} />
       )}
-      <span className="max-w-full truncate text-[clamp(10px,3vw,0.75rem)] font-bold leading-tight tracking-normal">
+      <span className="max-w-full truncate text-arena-meta font-bold leading-tight tracking-normal">
         {label}
       </span>
     </span>

@@ -68,35 +68,35 @@ beforeEach(() => {
 });
 
 describe("getPaymentById authorization (QA-001)", () => {
-  it("rejects anonymous caller without guestAccessToken", async () => {
+  it("rejects anonymous caller without a guest cookie", async () => {
     const res = await getPaymentById(42);
 
     expect(res).toEqual({ success: false, error: "UNAUTHORIZED" });
     expect(mocks.canActOnReservation).not.toHaveBeenCalled();
   });
 
-  it("rejects anonymous caller with invalid guestAccessToken", async () => {
+  it("rejects anonymous caller with an invalid guest cookie", async () => {
     mocks.selectResults.push([paymentRow]);
     mocks.canActOnReservation.mockResolvedValue(false);
 
-    const res = await getPaymentById(42, "wrong-token");
+    const res = await getPaymentById(42);
 
-    expect(res).toEqual({ success: false, error: "FORBIDDEN" });
-    expect(mocks.canActOnReservation).toHaveBeenCalledWith(77, "wrong-token");
+    expect(res).toEqual({ success: false, error: "UNAUTHORIZED" });
+    expect(mocks.canActOnReservation).toHaveBeenCalledWith(77);
   });
 
-  it("allows anonymous caller with valid guestAccessToken", async () => {
+  it("allows anonymous caller with a valid guest cookie", async () => {
     mocks.selectResults.push([paymentRow]);
     mocks.canActOnReservation.mockResolvedValue(true);
 
-    const res = await getPaymentById(42, "valid-token");
+    const res = await getPaymentById(42);
 
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data.id).toBe(42);
       expect(res.data.eventSlug).toBe("pelada");
     }
-    expect(mocks.canActOnReservation).toHaveBeenCalledWith(77, "valid-token");
+    expect(mocks.canActOnReservation).toHaveBeenCalledWith(77);
   });
 
   it("rejects authenticated non-payer without payments.manage", async () => {

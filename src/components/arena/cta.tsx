@@ -25,9 +25,9 @@ const variantStyles: Record<CtaVariant, string> = {
 };
 
 const sizeStyles: Record<CtaSize, string> = {
-  sm: "min-h-11 px-4 text-sm rounded-[10px]",
-  md: "min-h-11 px-5 text-sm rounded-[12px]",
-  lg: "min-h-12 px-6 text-base rounded-[14px]",
+  sm: "min-h-11 px-4 text-arena-body rounded-arena-control",
+  md: "min-h-11 px-5 text-arena-body rounded-arena-control",
+  lg: "min-h-12 px-6 text-arena-section rounded-arena-card",
 };
 
 export const Cta = forwardRef<HTMLButtonElement, CtaProps>(function Cta(

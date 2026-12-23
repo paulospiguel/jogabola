@@ -1,4 +1,48 @@
 {
+  "teamInvitation": {
+    "title": "Team invitation",
+    "rosterTitle": "Invite a player",
+    "staffTitle": "Invite to staff",
+    "staffRole": "Staff",
+    "roleLabel": "Role",
+    "rosterRole": "Squad player",
+    "alsoInRoster": "Squad participation",
+    "staffOnly": "I do not play",
+    "plays": "I also play",
+    "staffAndRoster": "Staff and squad",
+    "accept": "Accept invitation",
+    "accepting": "Accepting…",
+    "accepted": "Invitation accepted",
+    "unavailable": "Invitation unavailable",
+    "unavailableDescription": "Open the invitation with the account that received it or ask the team for a new one.",
+    "acceptError": "Could not accept the invitation right now. Try again.",
+    "openTeam": "Open team",
+    "open": "Open invitation",
+    "emailSubject": "Invitation to {team}",
+    "emailGreeting": "Hi, {name}.",
+    "emailBody": "{team} has invited you to join as {role}.",
+    "emailExpiry": "The invitation is available for 7 days. Sign in with the address that received this email and confirm your choice.",
+    "sent": "We sent the invitation to {name}. Their membership is pending acceptance.",
+    "readyToShare": "The invitation for {name} is ready. Copy the link to share it.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "invitationLink": "Invitation link",
+    "rosterNote": "The player receives an email and joins the squad when they accept the invitation.",
+    "send": "Send invitation",
+    "sending": "Sending…",
+    "sendError": "Could not create the invitation. Try again.",
+    "alreadyStaff": "This person is already a staff member.",
+    "alreadyInvited": "This team already has an active invitation for this email address.",
+    "rosterFull": "The squad is full. Free a place to continue.",
+    "dailyLimit": "The team has reached its invitation limit for the past 24 hours."
+  },
+  "athleteTeam": {
+    "title": "My team",
+    "leave": "Leave team",
+    "leaveDescription": "You are leaving {team}. Your attendance and payment history will be kept.",
+    "leaving": "Leaving…",
+    "leaveError": "Could not leave the team. Try again."
+  },
   "clubWorkspace": {
     "overview": "Overview",
     "teams": "Teams",
@@ -183,14 +227,14 @@
     "perMonth": "per month",
     "annual": "per month on the annual plan",
     "basic": "For weekly games, with payment receipts and reminders for outstanding payments.",
-    "amateur": "For organising multiple squads and games. Access to the AI Secretary pilot is subject to approval.",
-    "pro": "For managing more teams in one account. Season reports are planned. The AI Secretary is in pilot.",
+    "amateur": "For organising several squads and call-ups.",
+    "pro": "For managing more teams in one account. Season reports are planned.",
     "teams": "Active teams",
     "players": "Players / team",
     "events": "Events / month",
     "quote": "On request",
     "tailored": "A quote based on your teams’ needs, with help getting set up.",
-    "pilot": "Pilot project",
+    "pilot": "In development",
     "sample": "Thursday game · Fictional example",
     "draft": "Secretary’s draft",
     "control": "You have the final say.",
@@ -200,8 +244,8 @@
     "access": "Even in a club, the Secretary can only access the authorised team. Managing a club doesn’t grant access to other squads.",
     "budgetTitle": "Access with limits",
     "budget": "The pilot includes plans for an activity log and usage limits. Revoking access prevents further actions.",
-    "try": "Want updates on the pilot?",
-    "general": "This is a general waitlist. Joining does not guarantee pilot access.",
+    "try": "Want updates on the Secretary?",
+    "general": "Get Secretary updates through the general waitlist.",
     "passLead": "The next",
     "passEnd": "pass.",
     "dates": "There are no fixed dates for the next steps yet.",
@@ -226,11 +270,11 @@
     "updates": "Want to hear when there’s news about access?",
     "waitLead": "Waiting",
     "waitEnd": "list.",
-    "waitIntro": "Organising a team or running a club? Get JogaBola access updates. Joining the general waitlist doesn’t guarantee a place in the AI Secretary pilot.",
+    "waitIntro": "Sign up for updates on access to JogaBola.",
     "joinedLead": "You’re",
     "joinedEnd": "on the list!",
     "received": "Sign-up received.",
-    "notice": "We’ll email you with access updates. Signing up does not activate a plan or guarantee entry to the pilot.",
+    "notice": "We’ll email you with access updates.",
     "seeRoad": "View roadmap",
     "policy": "Read our <link>Privacy Policy</link>",
     "inactive": "Arena access is not active yet.",
@@ -249,15 +293,15 @@
     "top": "Back to top",
     "meta": {
       "pricing": "Compare JogaBola prices and limits for teams, players and events. Paid plans are in early access.",
-      "roadmap": "See what you can do with your team today, which pilots are running and what’s planned for JogaBola.",
-      "ai-secretary": "Try a fictional call-up with the AI Secretary. See how the pilot interprets replies and drafts messages for you to review.",
-      "waitlist": "Get updates on JogaBola access for your team or club. Joining the general waitlist doesn’t guarantee access to the AI pilot.",
+      "roadmap": "See what you can do with your team today and what’s in development.",
+      "ai-secretary": "Explore a fictional call-up and see how message review will work.",
+      "waitlist": "Sign up for updates on access to JogaBola.",
       "contact": "Talk to JogaBola about your team, your club or a tailored quote."
     },
     "secretary": {
       "lead": "Your AI",
       "accent": "Secretary.",
-      "intro": "See who’s playing, who’s unsure and who needs a follow-up. Your Secretary drafts the message. You decide what to send.",
+      "intro": "Explore a fictional call-up and see how message review will work.",
       "explore": "See the AI in action",
       "steps": "Sample call-up stages",
       "opening": "Hi team! Who can play on Thursday at 9 pm at Campo do Bairro?",
@@ -290,7 +334,8 @@
     "shared": "The monthly event limit is shared across your teams. The player limit applies to each squad.",
     "teamAccess": "The Secretary can only access the authorised team. Other squads require separate permission.",
     "teamContact": "Need help organising your team or choosing a plan?",
-    "teamWaitIntro": "Get JogaBola access updates for your team. Joining the general waitlist doesn’t guarantee a place in the AI Secretary pilot."
+    "teamWaitIntro": "Sign up for updates on access to JogaBola.",
+    "development": "In development"
   },
   "insideGame": {
     "player": "Tiago Rocha",
@@ -727,6 +772,7 @@
         "EMAIL_SEND_FAILED": "Could not send the code by email. Check the email or try again."
       },
       "loginSuccessTransfer": "Opening the transfer request.",
+      "loginSuccessInvitation": "Opening the team invitation.",
       "rateLimited": "Too many requests. Try again in {seconds}s.",
       "rateLimitedGeneric": "Too many requests. Please wait a moment before trying again."
     },
@@ -2418,6 +2464,7 @@
       "count": "{count} athlete{count, plural, =1 {} other {s}}"
     },
     "email": {
+      "cooldown": "Wait a few seconds and try again.",
       "open": "Send email",
       "title": "Email to {name}",
       "defaultSubject": "Team message",
@@ -2619,7 +2666,6 @@
   "company": {
     "name": "JogaBola",
     "description": "Find your ideal team or create your own, manage your athletes and participate in legendary leagues!",
-    "legalName": "JogaBola Inc",
     "slogan": "Amateur football team and club management."
   },
   "contact": {
@@ -4130,6 +4176,12 @@
     }
   },
   "profileV5": {
+    "accountExport": {
+      "title": "Export my data",
+      "description": "Download your account data and records as JSON.",
+      "busy": "Preparing your export…",
+      "error": "We could not download your data. Try again."
+    },
     "athletePage": "Player profile",
     "privateHint": "Private · Only you can see this page",
     "publicHint": "Published · Manage and share",
@@ -4824,7 +4876,7 @@
       "button": "Delete Account",
       "confirm": {
         "title": "Are you absolutely sure?",
-        "description": "This will permanently delete your account and remove your data from our servers.",
+        "description": "Your account and identifying information are removed. Records needed for team history are kept with the account contact details removed. This action is permanent.",
         "cancel": "Cancel",
         "action": "Delete Permanently"
       },
@@ -4921,7 +4973,8 @@
     "logout": "Log out",
     "alreadyHaveAccess": "Already have access?",
     "signIn": "Sign in",
-    "error": "Error registering."
+    "error": "Error registering.",
+    "interestedPlan": "Plan of interest · {plan}"
   },
   "legal": {
     "terms": {
@@ -4956,9 +5009,19 @@
         }
       ]
     },
+    "controller": {
+      "privacyTitle": "Data controller",
+      "termsTitle": "Service operator",
+      "name": "Name",
+      "email": "Privacy contact",
+      "taxNumber": "Tax number",
+      "address": "Address",
+      "pendingName": "Name pending configuration",
+      "pendingEmail": "Contact pending configuration"
+    },
     "privacy": {
       "title": "Privacy Policy",
-      "subtitle": "Your privacy is our priority.",
+      "subtitle": "How we handle your data and how you can exercise your rights.",
       "backHome": "Back to Home",
       "cookieSettings": {
         "title": "Cookie settings",
@@ -4967,20 +5030,28 @@
       },
       "sections": [
         {
-          "title": "Information We Collect",
-          "body": "We collect information to provide better services to all our users. This includes your name, email address, and event participation data."
+          "title": "Data and purposes",
+          "body": "We use account details, preferences, device information and team, event, attendance, chat and payment records to provide the service you request. We process security data to protect accounts and prevent abuse. We use data required by law to meet those obligations. Product analytics and the waitlist depend on your choice."
         },
         {
-          "title": "How We Use Information",
-          "body": "We use the information collected to provide, maintain, protect, and improve our services, as well as to develop new services."
+          "title": "Who can access your data",
+          "body": "Squad and staff members see information needed for their roles. People who manage collections can see the team's payments and proofs of payment. Guests can access their own attendance and payments. Information you choose to publish on your profile is accessible to people who have the link."
         },
         {
-          "title": "Information Sharing",
-          "body": "We do not share personal information with companies, organizations, or individuals outside of JogaBola, unless we have your consent or for legal reasons."
+          "title": "Providers and transfers",
+          "body": "Depending on the features you use and the configuration, we use Vercel for hosting, Neon for the database, Resend for email, Ably for chat, Cloudflare R2 for files, Statsig for consented analytics and Notion for the waitlist. Google or Apple handle external sign-in when you choose it. OpenStreetMap provides locations and maps. You can ask the privacy contact about processing locations and safeguards for transfers outside the European Economic Area."
         },
         {
-          "title": "Data Security",
-          "body": "We work hard to protect JogaBola and our users from unauthorized access, alteration, disclosure, or destruction of information we hold."
+          "title": "Retention",
+          "body": "We keep account information while you use the account. Login codes expire in minutes and proofs of payment are available for 90 days. After you close an account, we retain amounts, statuses and dates necessary for team history, resolving requests and applicable obligations, with profile and contact details removed. You can ask about the period that applies to each category."
+        },
+        {
+          "title": "Children's data",
+          "body": "Only adults aged 18 or over can publish a profile. If you are responsible for a child and need to access, correct or remove their data, write to the privacy contact."
+        },
+        {
+          "title": "Your rights",
+          "body": "In profile preferences you can download a JSON copy and request account closure. Use the privacy contact to exercise your access, rectification, erasure, restriction, objection and portability rights where applicable. You can withdraw consent in cookie settings and lodge a complaint with Portugal's data protection authority, the CNPD."
         }
       ]
     },
@@ -5072,7 +5143,8 @@
     "paymentStatus": "Payment",
     "paymentConfirmed": "Confirmed",
     "paymentPending": "Pending",
-    "confirmedSummaryPrivate": "{count, plural, =1 {# confirmed athlete} other {# confirmed athletes}} · Sign in to view the list."
+    "confirmedSummaryPrivate": "{count, plural, =1 {# confirmed athlete} other {# confirmed athletes}} · Sign in to view the list.",
+    "manageGuest": "Manage my attendance"
   },
   "athleteRsvp": {
     "back": "Back",
@@ -5207,7 +5279,12 @@
       "emailRequired": "Enter your email address to receive the code.",
       "emailInvalid": "Enter a valid email address.",
       "otpIncomplete": "Enter the full 6-digit code."
-    }
+    },
+    "guestManage": "Manage my attendance",
+    "guestManageHint": "Enter the email you used to confirm. We’ll send you a code to get back to your booking.",
+    "guestManageNotFound": "We couldn’t find a booking for this email in this call-up.",
+    "guestManageContinue": "Open my booking",
+    "guestCodeSentTo": "If the request is valid, you’ll receive a code at"
   },
   "contactPage": {
     "backHome": "Back to home",
@@ -5249,7 +5326,7 @@
         "price": "€0",
         "period": "/month",
         "cta": "Start for free",
-        "aiSummary": "No AI Virtual Staff",
+        "aiSummary": "In development",
         "features": [
           "Up to 3 active teams & 25 athletes per team",
           "10 call-ups per month with automatic waitlist",
@@ -5265,7 +5342,7 @@
         "price": "€4.99",
         "period": "/month",
         "cta": "Request Basic access",
-        "aiSummary": "No AI Virtual Staff",
+        "aiSummary": "In development",
         "features": [
           "Everything in Free",
           "Receipt validation & pending payment nudges",
@@ -5281,7 +5358,7 @@
         "price": "€9.99",
         "period": "/month",
         "cta": "Request Amateur access",
-        "aiSummary": "AI Secretary pilot with human review",
+        "aiSummary": "In development",
         "features": [
           "Everything in Basic",
           "Seasons & competitive fixtures management",
@@ -5297,7 +5374,7 @@
         "price": "€24.99",
         "period": "/month",
         "cta": "Request Professional access",
-        "aiSummary": "Expanded AI Secretary quota",
+        "aiSummary": "In development",
         "features": [
           "Everything in Amateur",
           "Centralised multi-team club operations",
@@ -5314,7 +5391,7 @@
         "period": "· custom proposal",
         "cta": "Contact us",
         "responseHint": "Direct response from the JogaBola team",
-        "aiSummary": "Bespoke virtual staff",
+        "aiSummary": "In development",
         "features": [
           "Custom team, roster, and monthly event capacity",
           "Exclusive capabilities & early access to new AI modules",
@@ -5439,7 +5516,7 @@
       "caption": "Your payment has been recorded for this event."
     },
     "paid_unverified": {
-      "title": "Awaiting confirmation",
+      "title": "Declared · awaiting review",
       "subtitle": "{amount} · {eventTitle}",
       "caption": "The captain will validate your payment."
     },
@@ -5465,7 +5542,8 @@
       "cash": "Cash",
       "stripe": "Card",
       "transfer": "Bank Transfer",
-      "unknown": "Other"
+      "unknown": "Other",
+      "unselected": "Not selected"
     },
     "backToEvent": "Back to event",
     "tryAgain": "Try again",
@@ -5492,7 +5570,8 @@
       "unauthorized": "Sign in or use a valid access link to view this payment.",
       "forbidden": "You do not have permission to view this payment.",
       "notFound": "Payment not found."
-    }
+    },
+    "viewPayment": "View payment"
   },
   "videoDemo": {
     "closeModal": "Close demo",
@@ -5622,6 +5701,8 @@
     }
   },
   "arenaRankings": {
+    "unavailable": "Rankings unavailable",
+    "unavailableDescription": "You can find recorded results in your events.",
     "positions": {
       "forward": "Forward",
       "midfielder": "Midfielder",
@@ -5652,6 +5733,8 @@
     }
   },
   "arenaHistorical": {
+    "resultsInEvents": "Results in your events",
+    "resultsInEventsDescription": "Open a completed event to see its recorded result.",
     "home": "Home",
     "away": "Away",
     "title": "History",
@@ -6072,7 +6155,9 @@
       "MATCH_SESSION_ALREADY_LINKED": "This call-up is already linked to another match.",
       "UNKNOWN_ERROR": "Could not complete the operation. Please try again.",
       "CLUB_ARCHIVED": "This club is archived and read-only.",
-      "TEAM_ARCHIVED": "This team is archived and cannot be modified."
+      "TEAM_ARCHIVED": "This team is archived and cannot be modified.",
+      "FIXTURE_CHANGED": "The fixture changed. Close and reopen the form to see the latest details.",
+      "FIXTURE_CLOSED": "This fixture is already completed or cancelled."
     },
     "kicker": "Club",
     "nav": {
@@ -6150,7 +6235,8 @@
     "fixture": {
       "linkedBadge": "Callup",
       "versus": "{team} vs {opponent}",
-      "rowLabel": "{competition}: {team} vs {opponent}, {day} at {hour}, season {season}{linked, select, yes {, with callup} other {, no callup}}"
+      "rowLabel": "{competition}: {team} vs {opponent}, {day} at {hour}, season {season}{linked, select, yes {, with callup} other {, no callup}}",
+      "cancelled": "Fixture cancelled"
     },
     "aside": {
       "label": "Calendar summary",
@@ -6286,6 +6372,22 @@
       "cancel": "Cancel",
       "save": "Save",
       "saving": "Saving…"
+    },
+    "change": {
+      "edit": "Edit fixture",
+      "cancel": "Cancel fixture",
+      "cancelled": "Fixture cancelled",
+      "cancelLinked": "The linked call-up will also be cancelled. Game and payment records are kept.",
+      "cancelBody": "The fixture stays in the calendar as cancelled.",
+      "saving": "Saving…",
+      "back": "Back",
+      "opponent": "Opponent",
+      "competition": "Competition",
+      "date": "Date",
+      "time": "Time",
+      "editLinked": "Changing the date or time also reschedules the linked call-up.",
+      "invalidTime": "Choose a valid date and time in Lisbon.",
+      "save": "Save fixture"
     }
   },
   "teamProfile": {
@@ -6789,7 +6891,7 @@
     "pageTitle": "JogaBola | Amateur football team and club management",
     "description": "Send your first call-up, check attendance and split costs without a club. Manage seasons, opponents and competitive fixtures for your club’s teams.",
     "photoAlt": "Players greeting each other at the pitch.",
-    "pilot": "AI Secretary · Pilot",
+    "pilot": "In development",
     "title": "Who hasn’t replied yet?",
     "body": "The Secretary drafts availability requests and summarises replies. If anything is unclear, it asks for clarification. You review every message before it goes out.",
     "cta": "Join the waiting list",
@@ -7035,7 +7137,7 @@
     },
     "q4": {
       "question": "Is the AI Secretary available now?",
-      "answer": "The AI Secretary is in a pilot. You review each message before it is sent. Joining the general waiting list does not guarantee access to the pilot."
+      "answer": "The AI Secretary is in development. The demo shows how you review each message before sending it."
     },
     "q5": {
       "question": "Do athletes need to pay or create an account?",
@@ -7059,5 +7161,116 @@
     "pending": "Pending",
     "waiting": "{count} awaiting confirmation",
     "payments": "{count, plural, one {# payment} other {# payments}}"
+  },
+  "callupWorkflow": {
+    "recordedBy": "Recorded by {name}",
+    "priceLocked": "The fee is fixed after the first confirmation or payment.",
+    "inviteRoster": "Call up players",
+    "inviteReview": "Review the players before sending the call-up.",
+    "inviteSent": "{count, plural, one {# player invited.} other {# players invited.}}",
+    "inviteEmpty": "All eligible players have been invited.",
+    "inviteButton": "Send call-up",
+    "remind": "Remind players who haven’t replied",
+    "reminderIntro": "Review who is still to reply and confirm the reminder.",
+    "reminderSent": "{count, plural, one {Reminder queued for # player.} other {Reminder queued for # players.}}",
+    "noneToRemind": "You’ve reminded everyone who is still to reply.",
+    "askOwner": "Ask {name}, the team owner, to send the reminder.",
+    "askOwnerFallback": "Ask the team owner to send the reminder.",
+    "invitationTitle": "Call-up · {title}",
+    "invitationBody": "Respond to your call-up for {title}.",
+    "reminderTitle": "Your reply is pending · {title}",
+    "reminderBody": "Let the staff know if you can make it to {title}.",
+    "promotionTitle": "You have a place · {title}",
+    "promotionBody": "A place has opened for you at {title}. View the call-up.",
+    "responseNoticeTitle": "Reply · {title}",
+    "response": {
+      "yes": "{name} confirmed they’re coming.",
+      "no": "{name} said they can’t make it.",
+      "waiting": "{name} joined the waiting list."
+    },
+    "participant": "A player",
+    "going": "I’m in",
+    "notGoing": "I can’t make it",
+    "openEvent": "View call-up",
+    "willAttend": "Attending",
+    "willNotAttend": "Not attending",
+    "cashReceived": "Cash received",
+    "cashTitle": "Record a cash payment?",
+    "cashDescription": "Confirm that you received the cash payment from {name}.",
+    "respondTitle": "Reply to the call-up",
+    "respondGoing": "Confirm that you’re coming",
+    "respondNotGoing": "Confirm that you can’t make it",
+    "respondIntro": "Confirm your reply. If this event is full, you’ll join the waiting list.",
+    "responseSaved": "Reply recorded.",
+    "responseUnavailable": "This call-up is no longer accepting your reply.",
+    "waitlistPosition": "Waiting list position {position, number}",
+    "capacityError": "Capacity must include everyone who has confirmed.",
+    "editClosed": "This call-up is closed."
+  },
+  "growth": {
+    "createTeam": "Create your team",
+    "askToPlay": "I want to play"
+  },
+  "finePolicy": {
+    "title": "Cancellation fines",
+    "back": "Back to the team",
+    "hint": "Fines apply to confirmed places at paid events cancelled in the 24 hours before the start. Set €0 to switch them off.",
+    "amount": "Fine in euros",
+    "save": "Save",
+    "saved": "Amount updated.",
+    "waived": "Fine waived.",
+    "failed": "Couldn’t complete the request. Try again.",
+    "pending": "Outstanding fines",
+    "empty": "No outstanding fines.",
+    "waive": "Waive"
+  },
+  "personalCallups": {
+    "personal": "My activity",
+    "games": "My games",
+    "payments": "My payments",
+    "due": "{amount} due",
+    "pay": "Pay",
+    "back": "Back to the Arena",
+    "cancelled": "Cancelled",
+    "completed": "Completed",
+    "confirmed": "Confirmed",
+    "waitlisted": "On the waiting list",
+    "invited": "Awaiting reply",
+    "emptyGames": "No games yet",
+    "emptyGamesHint": "Your call-ups appear here when you’re invited or confirm via a game link.",
+    "emptyPayments": "No payments yet",
+    "emptyPaymentsHint": "Your payments appear here once you confirm a place at a paid event.",
+    "paymentState": {
+      "pending": "Due",
+      "validating": "In review",
+      "confirmed": "Paid",
+      "refused": "Refused",
+      "refunded": "Refunded",
+      "credited": "Credited"
+    }
+  },
+  "matchReport": {
+    "view": "View match report",
+    "close": "Close call-up",
+    "failed": "The report couldn’t be loaded or saved.",
+    "closedBy": "Closed by {name}",
+    "score": "Score",
+    "goalsFor": "Goals for",
+    "goalsAgainst": "Goals against",
+    "scoreLine": "{goalsFor} – {goalsAgainst}",
+    "scoreError": "Check the goals for and against.",
+    "scorers": "The listed scorers must fit the team’s total score.",
+    "rosterChanged": "The squad changed. Check who was there.",
+    "physical": "Who was there",
+    "physicalHint": "Mark the players you saw attend or miss the event. You can leave anyone else as unknown.",
+    "present": "Present",
+    "absent": "Absent",
+    "unknown": "Unknown",
+    "player": "Player",
+    "playerGoals": "Goals by {name}",
+    "goalCount": "{count, plural, one {# goal} other {# goals}}",
+    "noPlayers": "There are no players linked to this call-up yet.",
+    "received": "Received",
+    "outstanding": "Outstanding"
   }
 }

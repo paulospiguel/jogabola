@@ -8,12 +8,14 @@ import {
   confirmUserAttendance,
   upsertAttendance,
 } from "@/actions/attendance.actions";
+import { cancelGuestAttendance } from "@/actions/guest-rsvp.actions";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { useArenaTask } from "@/hooks/use-arena-task";
 import { getAttendanceErrorMessage } from "../_utils/athlete-rsvp-errors";
 
 interface UseAthleteEventDetailOptions {
   eventId: number;
+  shareToken?: string;
   canRespond: boolean;
   userId: string;
   initialMyStatus: string | null;
@@ -26,6 +28,7 @@ interface UseAthleteEventDetailOptions {
 
 export function useAthleteEventDetail({
   eventId,
+  shareToken,
   canRespond,
   userId,
   initialMyStatus,
@@ -37,11 +40,17 @@ export function useAthleteEventDetail({
 }: UseAthleteEventDetailOptions) {
   const queryClient = useQueryClient();
 
-  const [myStatus, setMyStatus] = useState<string | null>(initialMyStatus);
   const tRsvp = useTranslations("athleteRsvp");
-  const [reservation, setReservation] = useState<
-    { id: number; token?: string; protectedPaymentStatus?: string } | undefined
-  >(initialReservationId ? { id: initialReservationId } : undefined);
+  const [response, setResponse] = useState<{
+    status: string | null;
+    reservation?: { id: number; protectedPaymentStatus?: string };
+  } | null>(null);
+  const myStatus = response ? response.status : initialMyStatus;
+  const reservation = response
+    ? response.reservation
+    : initialReservationId
+      ? { id: initialReservationId }
+      : undefined;
   const [closedByServer, setClosedByServer] = useState(false);
   const trackTask = useArenaTask(
     "attendance",
@@ -57,16 +66,16 @@ export function useAthleteEventDetail({
   function handleAttendanceSuccess(
     status: string,
     reservationId?: number,
-    token?: string,
     protectedPaymentStatus?: string,
   ) {
     const confirmed = status === ATTENDANCE_STATUS.CONFIRMED;
-    setReservation(
-      confirmed && reservationId
-        ? { id: reservationId, token, protectedPaymentStatus }
-        : undefined,
-    );
-    setMyStatus(status);
+    setResponse({
+      status,
+      reservation:
+        confirmed && reservationId
+          ? { id: reservationId, protectedPaymentStatus }
+          : undefined,
+    });
     setShowRsvpSheet(
       Boolean(
         confirmed && priceCents > 0 && reservationId && !protectedPaymentStatus,
@@ -88,13 +97,14 @@ export function useAthleteEventDetail({
     submitting.current = true;
     setActionLoading(true);
     trackTask("first_action");
-    const res = await confirmUserAttendance(eventId).catch(() => null);
+    const res = await confirmUserAttendance(eventId, { shareToken }).catch(
+      () => null,
+    );
     trackTask(res?.success ? "completed" : "error");
     if (res?.success) {
       handleAttendanceSuccess(
         res.status,
         res.reservationId,
-        undefined,
         res.protectedPaymentStatus,
       );
     } else {
@@ -123,13 +133,14 @@ export function useAthleteEventDetail({
         matchSessionId: eventId,
         playerId: userId,
         status: "unavailable",
+        shareToken,
       });
       if (!result.success) {
         trackTask("error");
         setActionError(t("errors.cancelAttendance"));
         return;
       }
-      setMyStatus("unavailable");
+      setResponse({ status: "unavailable" });
       trackTask("completed");
       void refetch();
     } catch {
@@ -147,11 +158,13 @@ export function useAthleteEventDetail({
     submitting.current = true;
     setActionLoading(true);
     trackTask("first_action");
-    const res = await cancelUserAttendance(eventId).catch(() => null);
+    const res = await (userId
+      ? cancelUserAttendance(eventId)
+      : cancelGuestAttendance(eventId)
+    ).catch(() => null);
     trackTask(res?.success ? "completed" : "error");
     if (res?.success) {
-      setMyStatus(null);
-      setReservation(undefined);
+      setResponse({ status: null });
       void refetch();
     } else {
       if (res?.error === "EVENT_ENDED") setClosedByServer(true);

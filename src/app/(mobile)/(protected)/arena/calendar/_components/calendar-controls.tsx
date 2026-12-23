@@ -71,7 +71,7 @@ export function CalendarControls({
             type="button"
             onClick={() => navigate("prev")}
             disabled={isPending}
-            className="press flex h-11 w-11 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
+            className="press flex h-11 w-11 items-center justify-center rounded-arena-control text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
             aria-label={prevLabel}
           >
             <ChevronLeft size={18} aria-hidden="true" />
@@ -81,7 +81,7 @@ export function CalendarControls({
               {navLabel}
             </span>
             {isPending ? (
-              <LoadingStatus className="text-[11px]" />
+              <LoadingStatus className="text-arena-label" />
             ) : (
               <span className="sr-only">
                 {totalEvents === 0 ? noEventsLabel : eventCountLabel}
@@ -92,7 +92,7 @@ export function CalendarControls({
             type="button"
             onClick={() => navigate("next")}
             disabled={isPending}
-            className="press flex h-11 w-11 items-center justify-center rounded-lg text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
+            className="press flex h-11 w-11 items-center justify-center rounded-arena-control text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text transition-colors disabled:opacity-40"
             aria-label={nextLabel}
           >
             <ChevronRight size={18} aria-hidden="true" />
@@ -106,7 +106,7 @@ export function CalendarControls({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold transition-colors hover:bg-arena-surface-el w-full"
+                className="flex items-center gap-2.5 rounded-arena-control px-4 py-3 text-arena-body font-semibold transition-colors hover:bg-arena-surface-el w-full"
                 style={{
                   backgroundColor: "var(--color-arena-surface)",
                   border: "1px solid var(--color-arena-border)",
@@ -145,11 +145,11 @@ export function CalendarControls({
             </PopoverContent>
           </Popover>
           {isPending ? (
-            <LoadingStatus className="px-1 text-[11px]" />
+            <LoadingStatus className="px-1 text-arena-label" />
           ) : (
             customRange?.from &&
             customRange?.to && (
-              <p className="text-[11px] text-arena-text-muted px-1">
+              <p className="text-arena-label text-arena-text-muted px-1">
                 {totalEvents === 0 ? noEventsLabel : eventCountLabel}
               </p>
             )

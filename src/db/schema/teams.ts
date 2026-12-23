@@ -33,6 +33,9 @@ export const teams = pgTable(
       onDelete: "restrict",
     }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
+    cancellationFineCents: integer("cancellation_fine_cents")
+      .default(0)
+      .notNull(),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },

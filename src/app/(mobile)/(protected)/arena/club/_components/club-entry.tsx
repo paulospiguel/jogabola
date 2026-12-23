@@ -16,6 +16,7 @@ import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { CreateTeamSheet } from "@/components/arena/create-team-sheet";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { ScreenHeader } from "@/components/arena/screen-header";
 import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
@@ -230,7 +231,7 @@ export function ClubEntry() {
               href="/arena"
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "min-h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
+                "min-h-11 rounded-arena-control border border-arena-border bg-arena-surface px-4 text-arena-meta text-arena-text-sec hover:bg-arena-surface-el",
               )}
             >
               {t("backToDashboard")}
@@ -245,14 +246,11 @@ export function ClubEntry() {
   return (
     <div className="jb-page">
       <div className="jb-page-inner mx-auto max-w-xl">
-        <header className="jb-topbar">
-          <div className="min-w-0">
-            {activeTeam && (
-              <p className="jb-kicker wrap-anywhere">{activeTeam.name}</p>
-            )}
-            <h1 className="jb-title">{t("title")}</h1>
-          </div>
-        </header>
+        <ScreenHeader
+          className="mb-4"
+          title={t("title")}
+          eyebrow={activeTeam?.name}
+        />
         <div aria-live="polite">
           {decision &&
             !targetClubId &&
@@ -273,8 +271,8 @@ export function ClubEntry() {
           />
         ) : (
           (incomingTransfersQuery.data?.length ?? 0) > 0 && (
-            <section className="mt-6 rounded-2xl border border-arena-primary/30 bg-arena-surface p-4">
-              <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-arena-primary">
+            <section className="mt-6 rounded-arena-card border border-arena-primary/30 bg-arena-surface p-4">
+              <div className="mb-3 flex items-center gap-2 text-arena-meta font-bold uppercase tracking-wider text-arena-primary">
                 <ArrowLeftRight size={14} aria-hidden="true" />
                 {tLifecycle("incoming.title")}
               </div>
@@ -282,13 +280,13 @@ export function ClubEntry() {
                 {incomingTransfersQuery.data?.map(req => (
                   <div
                     key={req.transferId}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-arena-border bg-arena-bg/60 p-3 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-3 rounded-arena-control border border-arena-border bg-arena-bg/60 p-3 sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0 wrap-anywhere">
-                      <p className="text-sm font-bold text-arena-text">
+                      <p className="text-arena-body font-bold text-arena-text">
                         {req.clubName}
                       </p>
-                      <p className="text-xs text-arena-text-sec">
+                      <p className="text-arena-meta text-arena-text-sec">
                         {tLifecycle("incoming.subtitle", {
                           from: req.fromName,
                           date: format.dateTime(new Date(req.expiresAt), {
@@ -321,7 +319,7 @@ export function ClubEntry() {
                             }
                           });
                         }}
-                        className="press inline-flex min-h-11 items-center gap-1 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-semibold text-arena-text-sec hover:text-arena-text"
+                        className="press inline-flex min-h-11 items-center gap-1 rounded-arena-control border border-arena-border bg-arena-surface px-3 text-arena-meta font-semibold text-arena-text-sec hover:text-arena-text"
                       >
                         {isBusy(`decline:${req.transferId}`) ? (
                           <Loader className="size-3.25" />
@@ -361,7 +359,7 @@ export function ClubEntry() {
                             }
                           });
                         }}
-                        className="press inline-flex min-h-11 items-center gap-1 rounded-xl bg-arena-primary px-3 text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
+                        className="press inline-flex min-h-11 items-center gap-1 rounded-arena-control bg-arena-primary px-3 text-arena-meta font-bold text-arena-on-primary hover:bg-arena-primary/90"
                       >
                         {isBusy(`accept:${req.transferId}`) ? (
                           <Loader className="size-3.25" />
@@ -379,8 +377,8 @@ export function ClubEntry() {
         )}
 
         {archivedClubs.length > 0 && (
-          <section className="mt-6 rounded-2xl border border-arena-border bg-arena-surface p-4">
-            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-arena-text-muted">
+          <section className="mt-6 rounded-arena-card border border-arena-border bg-arena-surface p-4">
+            <div className="mb-3 flex items-center gap-2 text-arena-meta font-bold uppercase tracking-wider text-arena-text-muted">
               <Archive size={14} aria-hidden="true" />
               {tLifecycle("archivedSection.title")}
             </div>
@@ -389,19 +387,19 @@ export function ClubEntry() {
                 <Link
                   key={club.id}
                   href={`/arena/club/${club.id}/settings`}
-                  className="press flex items-center justify-between gap-3 rounded-xl border border-arena-border/80 bg-arena-bg/60 px-3.5 py-2.5 text-sm font-semibold text-arena-text hover:border-arena-primary/40"
+                  className="press flex items-center justify-between gap-3 rounded-arena-control border border-arena-border/80 bg-arena-bg/60 px-3.5 py-2.5 text-arena-body font-semibold text-arena-text hover:border-arena-primary/40"
                 >
                   <div className="min-w-0">
                     <p className="wrap-anywhere">{club.name}</p>
                     {club.archivedAt && (
-                      <p className="text-[11px] font-normal text-arena-text-muted">
+                      <p className="text-arena-label font-normal text-arena-text-muted">
                         {format.dateTime(new Date(club.archivedAt), {
                           dateStyle: "medium",
                         })}
                       </p>
                     )}
                   </div>
-                  <span className="shrink-0 text-xs font-bold text-arena-primary">
+                  <span className="shrink-0 text-arena-meta font-bold text-arena-primary">
                     {club.isOwner
                       ? tLifecycle("archivedSection.manage")
                       : tLifecycle("archivedSection.view")}

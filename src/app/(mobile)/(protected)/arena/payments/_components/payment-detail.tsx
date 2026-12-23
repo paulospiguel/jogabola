@@ -58,7 +58,7 @@ export function Proof({
       </p>
     );
   if (!url) return null;
-  if (!/^https:\/\//i.test(url) || failed)
+  if (!/^\/api\/payment-proofs\/\d+\?file=proof\./.test(url) || failed)
     return (
       <p className="pay-note" role="alert">
         {p("detail.brokenProof")}

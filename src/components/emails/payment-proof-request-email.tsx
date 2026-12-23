@@ -16,7 +16,9 @@ interface PaymentProofRequestEmailProps {
   eventTime: string;
   amountCents: number;
   currency: string;
-  eventId: number;
+  eventRef: string;
+  isGuest?: boolean;
+  rosterOnly?: boolean;
   paymentId: number;
 }
 
@@ -27,11 +29,18 @@ export function PaymentProofRequestEmail({
   eventTime,
   amountCents,
   currency,
-  eventId,
+  eventRef,
+  isGuest,
+  rosterOnly,
   paymentId,
 }: PaymentProofRequestEmailProps) {
   const firstName = name.split(" ")[0] ?? name;
-  const proofUrl = `${APP_URL}/event/${eventId}/payment/result/${paymentId}`;
+  const eventPath = `/event/${eventRef}`;
+  const proofPath = `${eventPath}/payment/result/${paymentId}`;
+  const proofUrl =
+    isGuest && !rosterOnly
+      ? `${APP_URL}${eventPath}?manage=1`
+      : `${APP_URL}/auth?next=${encodeURIComponent(proofPath)}`;
   const formattedAmount = `${currency === "EUR" ? "EUR " : `${currency} `}${(
     amountCents / 100
   )
@@ -117,7 +126,7 @@ PaymentProofRequestEmail.PreviewProps = {
   eventTime: "16:34",
   amountCents: 400,
   currency: "EUR",
-  eventId: 42,
+  eventRef: "8367e10f-25f9-4afa-a9c2-095f122b4b22",
   paymentId: 1,
 } satisfies PaymentProofRequestEmailProps;
 

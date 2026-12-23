@@ -6,6 +6,7 @@ import {
   gte,
   lt,
   notInArray,
+  or,
 } from "drizzle-orm";
 import { db } from "@/db/client";
 import { attendance, matchSessions, teams, user } from "@/db/schema";
@@ -122,13 +123,22 @@ export async function queryEventById(id: number) {
 }
 
 export async function queryEventByIdOrSlug(idOrSlug: number | string) {
+  const reference = String(idOrSlug);
+  const isShareToken = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(
+    reference,
+  );
   const [event] = await db
     .select()
     .from(matchSessions)
     .where(
-      typeof idOrSlug === "number" || !Number.isNaN(Number(idOrSlug))
+      /^\d{1,10}$/.test(reference) && Number(reference) <= 2147483647
         ? eq(matchSessions.id, Number(idOrSlug))
-        : eq(matchSessions.slug, String(idOrSlug)),
+        : isShareToken
+          ? or(
+              eq(matchSessions.shareToken, reference),
+              eq(matchSessions.slug, reference),
+            )
+          : eq(matchSessions.slug, reference),
     )
     .limit(1);
   return event ?? null;

@@ -46,6 +46,13 @@ const socialProviders = {
     }),
 };
 
+function getAccountDeletionState(id: string) {
+  return db.query.user.findFirst({
+    columns: { anonymizedAt: true },
+    where: eq(schema.user.id, id),
+  });
+}
+
 export const auth = betterAuth({
   onAPIError: {
     onError: error => {
@@ -87,14 +94,6 @@ export const auth = betterAuth({
             message: rateLimitResult.errorCode,
           });
         }
-        if (
-          !process.env.RESEND_API_KEY &&
-          !process.env.SMTP_HOST &&
-          process.env.NODE_ENV !== "production"
-        ) {
-          console.info(`[auth:email-otp] ${email} -> ${otp}`);
-          return;
-        }
         const { sendAuthOtp } = await import("@/lib/email");
         const result = await sendAuthOtp(email, otp);
         if (!result.success) {
@@ -118,6 +117,9 @@ export const auth = betterAuth({
     session: {
       create: {
         before: async session => {
+          const account = await getAccountDeletionState(session.userId);
+          if (!account || account.anonymizedAt) return false;
+
           const userTeams = await db
             .select({ id: schema.teams.id })
             .from(schema.teams)
@@ -138,6 +140,14 @@ export const auth = betterAuth({
             };
           }
           return { data: session };
+        },
+        after: async session => {
+          const account = await getAccountDeletionState(session.userId);
+          if (account?.anonymizedAt) {
+            await db
+              .delete(schema.session)
+              .where(eq(schema.session.id, session.id));
+          }
         },
       },
     },

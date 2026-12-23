@@ -41,7 +41,7 @@ export function MobileTopBar({ user }: Pick<UserMenuProps, "user">) {
               ? `${t("notifications")} (${unreadCount > 9 ? "9+" : unreadCount})`
               : t("notifications")
           }
-          className="press relative flex min-h-11 min-w-[44px] items-center justify-center rounded-xl text-arena-text transition-colors hover:bg-arena-surface-el"
+          className="press relative flex min-h-11 min-w-[44px] items-center justify-center rounded-arena-control text-arena-text transition-colors hover:bg-arena-surface-el"
         >
           <Bell aria-hidden="true" size={24} strokeWidth={2} />
           {unreadCount > 0 && (

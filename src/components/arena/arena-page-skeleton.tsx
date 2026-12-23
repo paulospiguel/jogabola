@@ -33,7 +33,7 @@ export function ArenaPageSkeleton({
         <header className="jb-topbar">
           <div className="flex flex-col gap-2" aria-hidden="true">
             <Skeleton className="h-3 w-24 rounded-full" />
-            <Skeleton className="h-6 w-40 rounded-lg" />
+            <Skeleton className="h-6 w-40 rounded-arena-control" />
           </div>
           <LoadingStatus />
         </header>
@@ -69,7 +69,7 @@ export function ArenaPageSkeleton({
 
 function PitchPlaceholder() {
   return (
-    <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-arena-surface-el">
+    <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-arena-control bg-arena-surface-el">
       <svg
         viewBox="0 0 64 44"
         fill="none"

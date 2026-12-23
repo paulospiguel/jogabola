@@ -124,7 +124,7 @@ export function LocationMap({
   return (
     <div className="flex flex-col gap-3.5">
       {/* Map */}
-      <div className="overflow-hidden rounded-[16px] border border-arena-border bg-arena-surface">
+      <div className="overflow-hidden rounded-arena-card border border-arena-border bg-arena-surface">
         <div className="relative h-52 w-full overflow-hidden">
           {loading ? (
             <div className="flex h-full items-center justify-center bg-arena-bg-sec">
@@ -159,7 +159,7 @@ export function LocationMap({
                   className="mx-auto mb-2 text-arena-text-muted"
                   strokeWidth={1.5}
                 />
-                <p className="text-[12px] text-arena-text-muted">
+                <p className="text-arena-meta text-arena-text-muted">
                   {t("locationMap.notFound")}
                 </p>
               </div>
@@ -171,14 +171,14 @@ export function LocationMap({
         <div className="px-3.5 py-3">
           {editing ? (
             <div className="mb-2.5">
-              <div className="flex items-center gap-1.5 rounded-[10px] border border-arena-primary/50 bg-arena-bg px-3 py-2">
+              <div className="flex items-center gap-1.5 rounded-arena-control border border-arena-primary/50 bg-arena-bg px-3 py-2">
                 <MapPin size={14} className="shrink-0 text-arena-primary" />
                 <input
                   ref={inputRef}
                   value={draft}
                   onChange={e => setDraft(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="flex-1 bg-transparent text-[13px] font-semibold text-arena-text placeholder:text-arena-text-muted focus:outline-none"
+                  className="flex-1 bg-transparent text-arena-body font-semibold text-arena-text placeholder:text-arena-text-muted focus:outline-none"
                   placeholder={t("locationMap.placeholder")}
                 />
                 {saving ? (
@@ -208,18 +208,18 @@ export function LocationMap({
                 )}
               </div>
               {editError && (
-                <p className="mt-1 px-1 text-[11px] text-arena-danger">
+                <p className="mt-1 px-1 text-arena-label text-arena-danger">
                   {editError}
                 </p>
               )}
             </div>
           ) : (
-            <div className="mb-2.5 flex items-start gap-2 rounded-[10px] border border-arena-border bg-arena-bg px-3 py-2.5">
+            <div className="mb-2.5 flex items-start gap-2 rounded-arena-control border border-arena-border bg-arena-bg px-3 py-2.5">
               <MapPin
                 size={14}
                 className="mt-0.5 shrink-0 text-arena-primary"
               />
-              <span className="flex-1 text-[13px] font-semibold leading-snug text-arena-text">
+              <span className="flex-1 text-arena-body font-semibold leading-snug text-arena-text">
                 {location}
               </span>
               <div className="mt-0.5 flex shrink-0 items-center gap-1.5">
@@ -258,7 +258,7 @@ export function LocationMap({
               href={mapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface-el text-[12px] font-semibold text-arena-text-sec no-underline transition-colors hover:bg-arena-surface hover:text-arena-text"
+              className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface-el text-arena-meta font-semibold text-arena-text-sec no-underline transition-colors hover:bg-arena-surface hover:text-arena-text"
             >
               <ExternalLink size={12} />
               Google
@@ -267,7 +267,7 @@ export function LocationMap({
               href={appleMapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface-el text-[12px] font-semibold text-arena-text-sec no-underline transition-colors hover:bg-arena-surface hover:text-arena-text"
+              className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface-el text-arena-meta font-semibold text-arena-text-sec no-underline transition-colors hover:bg-arena-surface hover:text-arena-text"
             >
               <ExternalLink size={12} />
               Apple Maps
@@ -277,15 +277,15 @@ export function LocationMap({
       </div>
 
       {/* Share Location */}
-      <div className="rounded-[14px] border border-arena-border bg-arena-surface p-3.5">
-        <div className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+      <div className="rounded-arena-card border border-arena-border bg-arena-surface p-3.5">
+        <div className="mb-2.5 text-arena-label font-bold uppercase tracking-wider text-arena-text-muted">
           {t("locationMap.shareTitle")}
         </div>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={copyLink}
-            className="flex flex-1 flex-col items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface-el py-2.5 text-[11px] font-semibold text-arena-text-sec transition-colors hover:border-arena-primary/30 hover:bg-arena-primary/10 hover:text-arena-primary"
+            className="flex flex-1 flex-col items-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface-el py-2.5 text-arena-label font-semibold text-arena-text-sec transition-colors hover:border-arena-primary/30 hover:bg-arena-primary/10 hover:text-arena-primary"
           >
             {copiedLink ? (
               <Check
@@ -303,7 +303,7 @@ export function LocationMap({
             href={waUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex flex-1 flex-col items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface-el py-2.5 text-[11px] font-semibold text-arena-text-sec no-underline transition-colors hover:border-[#25d366]/30 hover:bg-[#25d366]/10 hover:text-[#25d366]"
+            className="flex flex-1 flex-col items-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface-el py-2.5 text-arena-label font-semibold text-arena-text-sec no-underline transition-colors hover:border-[#25d366]/30 hover:bg-[#25d366]/10 hover:text-[#25d366]"
           >
             <svg
               width="18"
@@ -321,7 +321,7 @@ export function LocationMap({
             href={tgUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex flex-1 flex-col items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface-el py-2.5 text-[11px] font-semibold text-arena-text-sec no-underline transition-colors hover:border-[#2ca5e0]/30 hover:bg-[#2ca5e0]/10 hover:text-[#2ca5e0]"
+            className="flex flex-1 flex-col items-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface-el py-2.5 text-arena-label font-semibold text-arena-text-sec no-underline transition-colors hover:border-[#2ca5e0]/30 hover:bg-[#2ca5e0]/10 hover:text-[#2ca5e0]"
           >
             <Send size={18} />
             Telegram

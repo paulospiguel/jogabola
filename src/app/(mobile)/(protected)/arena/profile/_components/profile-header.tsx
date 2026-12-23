@@ -3,6 +3,11 @@ import { Pencil, Settings } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { NationalityFlag } from "@/components/arena/nationality-flag";
+import {
+  SCREEN_HEADER_ACTION,
+  SCREEN_HEADER_ICON_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { getRegionDisplayName } from "@/lib/profile-details";
 import type { SelfAssessment } from "@/lib/self-assessment";
 import type { ProfileUser } from "./profile-container";
@@ -46,22 +51,31 @@ export function ProfileHeader({ user, rating, edit, preferences }: Props) {
     ? getRegionDisplayName(user.nationality, locale)
     : null;
   return (
-    <header className="pf-header">
-      <div className="pf-head">
-        <h1>{t("arenaNav.profile")}</h1>
-        <button type="button" className="press pf-soft" onClick={edit}>
-          <Pencil size={17} />
-          {t("profilePage.profileCard.edit")}
-        </button>
-        <button
-          type="button"
-          className="press pf-soft"
-          aria-label={t("profilePage.preferences.open")}
-          onClick={preferences}
-        >
-          <Settings size={19} />
-        </button>
-      </div>
+    <div className="pf-header">
+      <ScreenHeader
+        className="pf-head"
+        title={t("arenaNav.profile")}
+        actions={
+          <>
+            <button
+              type="button"
+              className={SCREEN_HEADER_ACTION}
+              onClick={edit}
+            >
+              <Pencil size={17} aria-hidden />
+              {t("profilePage.profileCard.edit")}
+            </button>
+            <button
+              type="button"
+              className={SCREEN_HEADER_ICON_ACTION}
+              aria-label={t("profilePage.preferences.open")}
+              onClick={preferences}
+            >
+              <Settings size={19} aria-hidden />
+            </button>
+          </>
+        }
+      />
       <div className="pf-bio">
         <div className="pf-identity">
           {(number || position) && (
@@ -101,6 +115,6 @@ export function ProfileHeader({ user, rating, edit, preferences }: Props) {
           <path d="M43 40l11 6 1-12" />
         </svg>
       </div>
-    </header>
+    </div>
   );
 }

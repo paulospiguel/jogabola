@@ -306,6 +306,9 @@ describe("deleteAccount ownership protection", () => {
     queue(teams, [{ id: 7, name: "Os Craques" }]);
     queue(clubs, []);
 
+    queue(userTable, [
+      { id: "owner-1", email: "private@example.test", anonymizedAt: null },
+    ]);
     const res = await deleteAccount({});
 
     expect(res).toEqual({
@@ -315,14 +318,27 @@ describe("deleteAccount ownership protection", () => {
     expect(mocks.deletedTables).toEqual([]);
   });
 
-  it("detaches archived teams/clubs ownership cleanly and deletes the user account", async () => {
+  it("detaches archived ownership and removes personal data without deleting financial history", async () => {
     queue(teams, []);
     queue(clubs, []);
 
+    queue(userTable, [
+      { id: "owner-1", email: "private@example.test", anonymizedAt: null },
+    ]);
     const res = await deleteAccount({});
 
     expect(res).toEqual({ success: true, data: null });
-    expect(mocks.updatedTables.map(u => u.table)).toEqual([teams, clubs]);
-    expect(mocks.deletedTables).toContain(userTable);
+    expect(mocks.updatedTables.map(u => u.table)).toEqual(
+      expect.arrayContaining([teams, clubs, userTable]),
+    );
+    expect(
+      mocks.updatedTables.find(update => update.table === userTable)?.values,
+    ).toMatchObject({
+      email: expect.stringMatching(/@deleted\.invalid$/),
+      image: null,
+      anonymizedAt: expect.any(Date),
+    });
+    expect(mocks.deletedTables).not.toContain(userTable);
+    expect(mocks.deletedTables).not.toContain(payments);
   });
 });

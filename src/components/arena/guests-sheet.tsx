@@ -104,13 +104,13 @@ export function GuestsSheet({
       <div className="flex max-h-[80dvh] min-h-0 w-full min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
           {/* Info banner */}
-          <div className="mb-4 flex items-start gap-2.5 rounded-[11px] border border-arena-info/33 bg-arena-info/10 px-3 py-2.5">
+          <div className="mb-4 flex items-start gap-2.5 rounded-arena-control border border-arena-info/33 bg-arena-info/10 px-3 py-2.5">
             <AlertCircle
               size={14}
               className="mt-0.5 shrink-0 text-arena-info"
               strokeWidth={2}
             />
-            <p className="min-w-0 flex-1 break-words text-[11px] leading-relaxed text-arena-text-sec">
+            <p className="min-w-0 flex-1 break-words text-arena-label leading-relaxed text-arena-text-sec">
               {t.rich("guests.infoText", {
                 strong: chunks => (
                   <strong className="font-bold text-arena-text">
@@ -125,10 +125,10 @@ export function GuestsSheet({
             {local.map((g, i) => (
               <div
                 key={g.id}
-                className="flex w-full min-w-0 items-center gap-2 rounded-[12px] border border-arena-border bg-arena-surface px-2.5 py-2.5 sm:gap-2.5 sm:px-3 sm:py-3"
+                className="flex w-full min-w-0 items-center gap-2 rounded-arena-control border border-arena-border bg-arena-surface px-2.5 py-2.5 sm:gap-2.5 sm:px-3 sm:py-3"
               >
                 {/* Number */}
-                <div className="flex size-[28px] shrink-0 items-center justify-center rounded-full border border-dashed border-arena-border bg-arena-surface-el/50 text-[11px] font-bold tabular-nums text-arena-text-muted sm:size-[30px]">
+                <div className="flex size-[28px] shrink-0 items-center justify-center rounded-full border border-dashed border-arena-border bg-arena-surface-el/50 text-arena-label font-bold tabular-nums text-arena-text-muted sm:size-[30px]">
                   {i + 1}
                 </div>
 
@@ -138,11 +138,11 @@ export function GuestsSheet({
                   aria-label={t("guests.guestNumberPlaceholder", { n: i + 1 })}
                   onChange={e => updateName(g.id, e.target.value)}
                   placeholder={t("guests.guestNumberPlaceholder", { n: i + 1 })}
-                  className="w-full min-w-0 flex-1 bg-transparent text-sm font-bold text-arena-text outline-none placeholder:text-arena-text-muted"
+                  className="w-full min-w-0 flex-1 bg-transparent text-arena-body font-bold text-arena-text outline-none placeholder:text-arena-text-muted"
                 />
 
                 {/* Level selector */}
-                <div className="flex shrink-0 gap-0.5 rounded-[9px] border border-arena-border bg-arena-surface-el p-0.5">
+                <div className="flex shrink-0 gap-0.5 rounded-arena-control border border-arena-border bg-arena-surface-el p-0.5">
                   {LEVELS.map(lv => (
                     <button
                       key={lv.id}
@@ -150,7 +150,7 @@ export function GuestsSheet({
                       aria-pressed={g.level === lv.id}
                       onClick={() => setLevel(g.id, lv.id)}
                       className={cn(
-                        "press min-h-11 rounded-lg px-2 py-1.5 text-xs font-bold transition-all duration-150 active:scale-[0.95] sm:px-2.5",
+                        "press min-h-11 rounded-arena-control px-2 py-1.5 text-arena-meta font-bold transition-all duration-150 active:scale-[0.95] sm:px-2.5",
                         g.level === lv.id
                           ? "font-extrabold ring-1 ring-current"
                           : "bg-transparent text-arena-text-muted hover:text-arena-text-sec",
@@ -174,7 +174,7 @@ export function GuestsSheet({
                   type="button"
                   aria-label={tCommon("delete")}
                   onClick={() => remove(g.id)}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-lg text-arena-text-muted transition-colors active:scale-[0.97] hover:text-arena-danger sm:size-9"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-arena-control text-arena-text-muted transition-colors active:scale-[0.97] hover:text-arena-danger sm:size-9"
                 >
                   <X size={13} strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -184,7 +184,7 @@ export function GuestsSheet({
             <button
               type="button"
               onClick={add}
-              className="flex w-full items-center justify-center gap-1.5 rounded-[11px] border border-dashed border-arena-border py-2.5 text-[12px] font-semibold text-arena-text-sec transition-all duration-150 active:scale-[0.97] hover:bg-arena-surface-el/40 hover:border-arena-text-muted/30 hover:text-arena-text"
+              className="flex w-full items-center justify-center gap-1.5 rounded-arena-control border border-dashed border-arena-border py-2.5 text-arena-meta font-semibold text-arena-text-sec transition-all duration-150 active:scale-[0.97] hover:bg-arena-surface-el/40 hover:border-arena-text-muted/30 hover:text-arena-text"
             >
               <Plus size={13} strokeWidth={2.2} />
               {t("guests.addMore")}

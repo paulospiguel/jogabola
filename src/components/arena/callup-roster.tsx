@@ -39,7 +39,7 @@ export function CallupRoster({
         className={
           viewerId
             ? "fixture-switch"
-            : "flex rounded-xl border border-arena-border p-0.5"
+            : "flex rounded-arena-control border border-arena-border p-0.5"
         }
       >
         {(["field", "list"] as const).map(mode => {
@@ -50,7 +50,7 @@ export function CallupRoster({
               type="button"
               aria-pressed={view === mode}
               onClick={() => setView(mode)}
-              className="press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-arena-text-sec transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
+              className="press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-arena-control text-arena-body font-semibold text-arena-text-sec transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
             >
               {!viewerId && <Icon aria-hidden size={18} />}
               {t(mode)}
@@ -76,7 +76,7 @@ export function CallupRoster({
         </>
       ) : (
         <div>
-          <p className="mb-2 text-sm text-arena-text-sec">
+          <p className="mb-2 text-arena-body text-arena-text-sec">
             <strong className="text-arena-text">
               {t("filled", { count, capacity })}
             </strong>{" "}
@@ -126,7 +126,7 @@ function RosterPitch({
   return (
     <div
       aria-hidden="true"
-      className="fixture-field relative aspect-[1.7] sm:aspect-[1.58] overflow-hidden rounded-xl bg-[#5a9f58] bg-[repeating-linear-gradient(90deg,transparent_0_8.33%,#ffffff14_8.33%_16.66%)] shadow-inner"
+      className="fixture-field relative aspect-[1.7] sm:aspect-[1.58] overflow-hidden rounded-arena-control bg-[#5a9f58] bg-[repeating-linear-gradient(90deg,transparent_0_8.33%,#ffffff14_8.33%_16.66%)] shadow-inner"
     >
       <svg
         aria-hidden="true"

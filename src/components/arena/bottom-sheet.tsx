@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,10 @@ const FOCUSABLE_SELECTOR = [
   "textarea:not([disabled])",
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
+
+function subscribeToPortalContainer() {
+  return () => {};
+}
 
 interface BottomSheetProps {
   onClose: () => void;
@@ -48,6 +52,11 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const t = useTranslations("common");
   const titleId = useId();
+  const portalContainer = useSyncExternalStore(
+    subscribeToPortalContainer,
+    () => document.body,
+    () => null,
+  );
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const initialFocusTarget = useRef(initialFocusRef);
   const onCloseRef = useRef(onClose);
@@ -56,6 +65,7 @@ export function BottomSheet({
   }, [onClose]);
 
   useEffect(() => {
+    if (!portalContainer) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
 
@@ -128,7 +138,7 @@ export function BottomSheet({
         previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, []);
+  }, [portalContainer]);
 
   const sheet = (
     <div
@@ -159,11 +169,11 @@ export function BottomSheet({
     >
       <div
         className={cn(
-          "mx-auto flex max-h-[88%] w-full max-w-[480px] flex-col rounded-t-[20px] bg-arena-bg-sec shadow-[0_-8px_40px_rgba(0,0,0,.5)] arena-light:shadow-xl animate-[slideUp_.22s_cubic-bezier(.16,1,.3,1)_forwards] sm:mb-6 sm:rounded-[20px]",
+          "mx-auto flex max-h-[88%] w-full max-w-[480px] flex-col rounded-t-arena-card bg-arena-bg-sec shadow-[0_-8px_40px_rgba(0,0,0,.5)] arena-light:shadow-xl animate-[slideUp_.22s_cubic-bezier(.16,1,.3,1)_forwards] sm:mb-6 sm:rounded-arena-card",
           scrollHeader &&
             "[@media(max-height:460px)]:max-h-[96%] [@media(max-height:460px)]:overflow-y-auto [@media(max-height:460px)]:mb-0",
           fullScreenLabel &&
-            "h-dvh max-h-full rounded-none sm:h-[790px] sm:rounded-[20px] sm:mb-0",
+            "h-dvh max-h-full rounded-none sm:h-[790px] sm:rounded-arena-card sm:mb-0",
         )}
       >
         {!fullScreenLabel && (
@@ -187,13 +197,13 @@ export function BottomSheet({
           >
             <span
               id={titleId}
-              className="min-w-0 text-base font-bold text-arena-text [overflow-wrap:anywhere]"
+              className="min-w-0 text-arena-section font-bold text-arena-text [overflow-wrap:anywhere]"
             >
               {title}
             </span>
             {!hideClose && (
               <Button
-                className="size-[44px] min-h-[44px] min-w-[44px] rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el "
+                className="size-[44px] min-h-[44px] min-w-[44px] rounded-arena-control border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el "
                 onClick={onClose}
                 type="button"
                 variant="ghost"
@@ -221,7 +231,6 @@ export function BottomSheet({
   );
 
   // Render via portal at document.body to escape any parent stacking contexts
-  // (e.g. SidebarProvider, jb-arena-shell with z-index, etc.)
-  if (typeof window === "undefined") return null;
-  return createPortal(sheet, document.body);
+  // and wait for hydration before attaching a sheet opened by a deep link.
+  return portalContainer ? createPortal(sheet, portalContainer) : null;
 }

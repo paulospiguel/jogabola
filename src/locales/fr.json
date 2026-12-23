@@ -1,4 +1,48 @@
 {
+  "teamInvitation": {
+    "title": "Invitation dans l’équipe",
+    "rosterTitle": "Inviter un joueur",
+    "staffTitle": "Inviter dans le staff",
+    "staffRole": "Staff",
+    "roleLabel": "Rôle",
+    "rosterRole": "Joueur de l’effectif",
+    "alsoInRoster": "Participation à l’effectif",
+    "staffOnly": "Je ne joue pas",
+    "plays": "Je joue aussi",
+    "staffAndRoster": "Staff et effectif",
+    "accept": "Accepter l’invitation",
+    "accepting": "Acceptation…",
+    "accepted": "Invitation acceptée",
+    "unavailable": "Invitation indisponible",
+    "unavailableDescription": "Ouvre l’invitation avec le compte qui l’a reçue ou demande une nouvelle invitation à l’équipe.",
+    "acceptError": "Impossible d’accepter l’invitation pour le moment. Réessaie.",
+    "openTeam": "Ouvrir l’équipe",
+    "open": "Ouvrir l’invitation",
+    "emailSubject": "Invitation de {team}",
+    "emailGreeting": "Bonjour, {name}.",
+    "emailBody": "L’équipe {team} t’invite à la rejoindre en tant que {role}.",
+    "emailExpiry": "L’invitation est valable 7 jours. Connecte-toi avec l’adresse qui a reçu ce message pour confirmer ton choix.",
+    "sent": "Nous avons envoyé l’invitation à {name}. Son arrivée reste en attente de son accord.",
+    "readyToShare": "L’invitation pour {name} est prête. Copie le lien pour la partager.",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "invitationLink": "Lien de l’invitation",
+    "rosterNote": "La personne reçoit un e-mail et rejoint l’effectif lorsqu’elle accepte l’invitation.",
+    "send": "Envoyer l’invitation",
+    "sending": "Envoi…",
+    "sendError": "Impossible de créer l’invitation. Réessaie.",
+    "alreadyStaff": "Cette personne fait déjà partie du staff.",
+    "alreadyInvited": "Cette équipe a déjà une invitation active pour cette adresse.",
+    "rosterFull": "L’effectif est complet. Libère une place pour continuer.",
+    "dailyLimit": "L’équipe a atteint sa limite d’invitations pour les dernières 24 heures."
+  },
+  "athleteTeam": {
+    "title": "Mon équipe",
+    "leave": "Quitter l’équipe",
+    "leaveDescription": "Tu vas quitter {team}. Ton historique de présences et de paiements est conservé.",
+    "leaving": "Départ…",
+    "leaveError": "Impossible de quitter l’équipe. Réessaie."
+  },
   "clubWorkspace": {
     "overview": "Aperçu",
     "teams": "Équipes",
@@ -183,14 +227,14 @@
     "perMonth": "par mois",
     "annual": "par mois avec l’offre annuelle",
     "basic": "Pour le match de la semaine, avec justificatifs et rappels des paiements en attente.",
-    "amateur": "Pour organiser plusieurs effectifs et matchs. L’accès au projet pilote du Secrétaire IA est soumis à confirmation.",
-    "pro": "Pour gérer plus d’équipes avec le même compte. Les bilans de saison sont prévus. Le Secrétaire IA est en phase pilote.",
+    "amateur": "Pour organiser plusieurs effectifs et convocations.",
+    "pro": "Pour gérer davantage d’équipes depuis un seul compte. Les bilans de saison sont prévus.",
     "teams": "Équipes actives",
     "players": "Joueurs / équipe",
     "events": "Événements / mois",
     "quote": "Sur demande",
     "tailored": "Une offre adaptée à tes équipes, avec un accompagnement pour démarrer.",
-    "pilot": "Projet pilote",
+    "pilot": "En développement",
     "sample": "Match du jeudi · Exemple fictif",
     "draft": "Brouillon du Secrétaire",
     "control": "Tu as le dernier mot.",
@@ -200,8 +244,8 @@
     "access": "Même dans un club, le Secrétaire ne peut consulter que l’équipe autorisée. Gérer le club ne donne pas accès aux autres effectifs.",
     "budgetTitle": "Un accès encadré",
     "budget": "Le projet pilote prévoit un journal des actions et des limites d’utilisation. Révoquer l’accès bloque les nouvelles actions.",
-    "try": "Envie de suivre le projet pilote ?",
-    "general": "La liste est commune. L’inscription ne garantit pas l’accès au pilote.",
+    "try": "Envie de suivre le développement du Secrétaire ?",
+    "general": "Suis les nouveautés du Secrétaire via la liste d’attente générale.",
     "passLead": "La prochaine",
     "passEnd": "passe.",
     "dates": "Les prochaines étapes n’ont pas encore de date prévue.",
@@ -226,11 +270,11 @@
     "updates": "Envie de recevoir les nouveautés sur l’accès ?",
     "waitLead": "Liste",
     "waitEnd": "d’attente.",
-    "waitIntro": "Tu organises une équipe ou tu gères un club ? Suis les nouveautés sur l’accès à JogaBola. La liste commune ne garantit pas l’accès au projet pilote du Secrétaire IA.",
+    "waitIntro": "Inscris-toi pour suivre les nouveautés sur l’accès à JogaBola.",
     "joinedLead": "Tu es sur",
     "joinedEnd": "la liste !",
     "received": "Inscription reçue.",
-    "notice": "Tu recevras les nouvelles par email. L’inscription n’active aucune offre et ne garantit pas l’accès au pilote.",
+    "notice": "Tu recevras les nouveautés sur l’accès par email.",
     "seeRoad": "Voir la feuille de route",
     "policy": "Consulte la <link>Politique de confidentialité</link>",
     "inactive": "L’accès à l’Arène n’est pas encore actif.",
@@ -249,15 +293,15 @@
     "top": "Retour en haut",
     "meta": {
       "pricing": "Compare les prix et les limites par équipe, joueur et événement sur JogaBola. Les offres payantes sont en accès anticipé.",
-      "roadmap": "Découvre les fonctions disponibles pour ton équipe, les projets pilotes et les évolutions prévues sur JogaBola.",
-      "ai-secretary": "Essaie une convocation fictive avec le Secrétaire IA. Découvre comment il interprète les réponses et prépare des messages à relire.",
-      "waitlist": "Suis les nouveautés sur l’accès à JogaBola pour ton équipe ou ton club. La liste commune ne garantit pas l’accès au projet pilote d’IA.",
+      "roadmap": "Découvre les fonctions déjà disponibles et celles en développement.",
+      "ai-secretary": "Découvre une convocation fictive et le futur fonctionnement de la relecture des messages.",
+      "waitlist": "Inscris-toi pour suivre les nouveautés sur l’accès à JogaBola.",
       "contact": "Parle à JogaBola de ton équipe, de ton club ou d’une offre sur mesure."
     },
     "secretary": {
       "lead": "Ton Secrétaire",
       "accent": "IA.",
-      "intro": "Repère les joueurs disponibles, ceux qui hésitent et ceux à relancer. Le Secrétaire prépare le message. Tu décides de l’envoyer.",
+      "intro": "Découvre une convocation fictive et le futur fonctionnement de la relecture des messages.",
       "explore": "Voir l’IA en action",
       "steps": "Étapes de la convocation fictive",
       "opening": "Salut l’équipe ! Qui peut jouer jeudi à 21 h au Campo do Bairro ?",
@@ -290,7 +334,8 @@
     "shared": "Tes équipes se partagent la limite mensuelle d’événements. La limite de joueurs s’applique à chaque effectif.",
     "teamAccess": "Le Secrétaire ne peut consulter que l’équipe autorisée. Chaque autre effectif nécessite sa propre autorisation.",
     "teamContact": "Besoin d’aide pour organiser ton équipe ou choisir une offre ?",
-    "teamWaitIntro": "Suis les nouveautés sur l’accès à JogaBola pour ton équipe. La liste commune ne garantit pas l’accès au projet pilote du Secrétaire IA."
+    "teamWaitIntro": "Inscris-toi pour suivre les nouveautés sur l’accès à JogaBola.",
+    "development": "En développement"
   },
   "insideGame": {
     "player": "Tiago Rocha",
@@ -727,6 +772,7 @@
         "EMAIL_SEND_FAILED": "Impossible d'envoyer le code par email. Vérifiez l'email ou réessayez."
       },
       "loginSuccessTransfer": "Ouverture de la demande de transfert.",
+      "loginSuccessInvitation": "Ouverture de l’invitation dans l’équipe.",
       "rateLimited": "Trop de demandes rapprochées. Réessayez dans {seconds}s.",
       "rateLimitedGeneric": "Trop de demandes rapprochées. Veuillez patienter avant de réessayer."
     },
@@ -2418,6 +2464,7 @@
       "count": "{count} athlète{count, plural, =1 {} other {s}}"
     },
     "email": {
+      "cooldown": "Attends quelques secondes avant de réessayer.",
       "open": "Envoyer un email",
       "title": "Email à {name}",
       "defaultSubject": "Message de l'équipe",
@@ -2619,7 +2666,6 @@
   "company": {
     "name": "JogaBola",
     "description": "Trouvez votre équipe idéale ou créez la vôtre, gérez vos athlètes et participez à des ligues légendaires !",
-    "legalName": "JogaBola Foundation LLC",
     "slogan": "Gestion des équipes et clubs de football amateur."
   },
   "contact": {
@@ -4130,6 +4176,12 @@
     }
   },
   "profileV5": {
+    "accountExport": {
+      "title": "Exporter mes données",
+      "description": "Télécharge les données de ton compte et tes enregistrements au format JSON.",
+      "busy": "Préparation de l’export…",
+      "error": "Le téléchargement a échoué. Réessaie."
+    },
     "athletePage": "Profil de joueur",
     "privateHint": "Privé · Toi seul peux voir cette page",
     "publicHint": "Publié · Gérer et partager",
@@ -4824,7 +4876,7 @@
       "button": "Supprimer le Compte",
       "confirm": {
         "title": "Êtes-vous absolument sûr ?",
-        "description": "Cela supprimera définitivement votre compte et supprimera vos données de nos serveurs.",
+        "description": "Le compte et les données d’identification sont supprimés. Les enregistrements nécessaires à l’historique des équipes sont conservés sans les coordonnées du compte. Cette action est définitive.",
         "cancel": "Annuler",
         "action": "Supprimer Définitivement"
       },
@@ -4921,7 +4973,8 @@
     "logout": "Se déconnecter",
     "alreadyHaveAccess": "Tu as déjà accès ?",
     "signIn": "Se connecter",
-    "error": "Erreur lors de l'enregistrement."
+    "error": "Erreur lors de l'enregistrement.",
+    "interestedPlan": "Offre souhaitée · {plan}"
   },
   "legal": {
     "terms": {
@@ -4956,9 +5009,19 @@
         }
       ]
     },
+    "controller": {
+      "privacyTitle": "Responsable du traitement",
+      "termsTitle": "Exploitant du service",
+      "name": "Nom",
+      "email": "Contact pour la confidentialité",
+      "taxNumber": "Identifiant fiscal",
+      "address": "Adresse",
+      "pendingName": "Nom à configurer",
+      "pendingEmail": "Contact à configurer"
+    },
     "privacy": {
       "title": "Politique de Confidentialité",
-      "subtitle": "Votre vie privée est notre priorité.",
+      "subtitle": "Comment nous traitons tes données et comment exercer tes droits.",
       "backHome": "Retour à l'Accueil",
       "cookieSettings": {
         "title": "Paramètres des cookies",
@@ -4967,20 +5030,28 @@
       },
       "sections": [
         {
-          "title": "Informations que Nous Collectons",
-          "body": "Nous collectons des informations pour fournir de meilleurs services à tous nos utilisateurs. Cela inclut votre nom, votre adresse e-mail et vos données de participation aux événements."
+          "title": "Données et finalités",
+          "body": "Nous utilisons les données de compte, les préférences, les informations sur l’appareil et les enregistrements d’équipes, d’événements, de présence, de chat et de paiements pour fournir le service demandé. Nous traitons les données de sécurité pour protéger les comptes et prévenir les abus. Nous utilisons les données exigées par la loi pour respecter ces obligations. L’analyse d’utilisation et la liste d’attente dépendent de ton choix."
         },
         {
-          "title": "Comment Nous Utilisons les Informations",
-          "body": "Nous utilisons les informations collectées pour fournir, maintenir, protéger et améliorer nos services, ainsi que pour développer de nouveaux services."
+          "title": "Qui peut accéder à tes données",
+          "body": "Les membres de l’équipe et du staff voient les données nécessaires à leur rôle. Les responsables des encaissements voient les paiements et justificatifs de leur équipe. Les invités accèdent à leurs propres présences et paiements. Les informations que tu publies sur ton profil sont accessibles aux personnes disposant du lien."
         },
         {
-          "title": "Partage d'Informations",
-          "body": "Nous ne partageons pas d'informations personnelles avec des entreprises, des organisations ou des personnes externes à JogaBola, sauf si nous avons votre consentement ou pour des raisons légales."
+          "title": "Prestataires et transferts",
+          "body": "Selon les fonctions utilisées et la configuration, nous utilisons Vercel pour l’hébergement, Neon pour la base de données, Resend pour les e-mails, Ably pour le chat, Cloudflare R2 pour les fichiers, Statsig pour l’analyse consentie et Notion pour la liste d’attente. Google ou Apple gère la connexion externe si tu la choisis. OpenStreetMap fournit les lieux et cartes. Tu peux demander au contact de confidentialité des informations sur les lieux de traitement et les garanties des transferts hors de l’Espace économique européen."
         },
         {
-          "title": "Sécurité des Données",
-          "body": "Nous travaillons dur pour protéger JogaBola et nos utilisateurs contre l'accès non autorisé, la modification, la divulgation ou la destruction des informations que nous détenons."
+          "title": "Durées de conservation",
+          "body": "Nous conservons les données du compte pendant son utilisation. Les codes de connexion expirent en quelques minutes et les justificatifs sont disponibles pendant 90 jours. Après la clôture du compte, nous conservons les montants, états et dates nécessaires à l’historique des équipes, au traitement des demandes et aux obligations applicables, avec les données de profil et de contact supprimées. Tu peux demander la durée applicable à chaque catégorie."
+        },
+        {
+          "title": "Données des mineurs",
+          "body": "La publication du profil est réservée aux adultes de 18 ans ou plus. Si tu es responsable d’un enfant et souhaites consulter, corriger ou retirer ses données, écris au contact de confidentialité."
+        },
+        {
+          "title": "Tes droits",
+          "body": "Dans les préférences du profil, tu peux télécharger une copie JSON et demander la clôture du compte. Utilise le contact de confidentialité pour exercer tes droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité, le cas échéant. Tu peux retirer ton consentement dans les paramètres de cookies et déposer une réclamation auprès de la CNPD, l’autorité portugaise de protection des données."
         }
       ]
     },
@@ -5072,7 +5143,8 @@
     "paymentStatus": "Paiement",
     "paymentConfirmed": "Confirmé",
     "paymentPending": "En attente",
-    "confirmedSummaryPrivate": "{count, plural, =1 {# athlète confirmé} other {# athlètes confirmés}} · Connecte-toi pour voir la liste."
+    "confirmedSummaryPrivate": "{count, plural, =1 {# athlète confirmé} other {# athlètes confirmés}} · Connecte-toi pour voir la liste.",
+    "manageGuest": "Gérer ma présence"
   },
   "athleteRsvp": {
     "back": "Retour",
@@ -5207,7 +5279,12 @@
       "emailRequired": "Indiquez votre adresse email pour recevoir le code.",
       "emailInvalid": "Saisissez une adresse email valide.",
       "otpIncomplete": "Saisissez le code complet à 6 chiffres."
-    }
+    },
+    "guestManage": "Gérer ma présence",
+    "guestManageHint": "Saisis l’email utilisé pour confirmer. Nous t’enverrons un code pour retrouver ta réservation.",
+    "guestManageNotFound": "Nous n’avons trouvé aucune réservation pour cet email dans cette convocation.",
+    "guestManageContinue": "Accéder à ma réservation",
+    "guestCodeSentTo": "Si la demande est valide, tu recevras un code à"
   },
   "contactPage": {
     "backHome": "Retour à l'accueil",
@@ -5249,7 +5326,7 @@
         "price": "0€",
         "period": "/mois",
         "cta": "Commencer gratuitement",
-        "aiSummary": "Sans Staff Virtuel IA",
+        "aiSummary": "En développement",
         "features": [
           "Jusqu'à 3 équipes actives et 25 joueurs par équipe",
           "10 convocations par mois avec liste d'attente",
@@ -5265,7 +5342,7 @@
         "price": "4,99€",
         "period": "/mois",
         "cta": "Demander l'accès Basique",
-        "aiSummary": "Sans Staff Virtuel IA",
+        "aiSummary": "En développement",
         "features": [
           "Tout l'essentiel de l'offre Gratuite",
           "Validation des justificatifs et relances ciblées",
@@ -5281,7 +5358,7 @@
         "price": "9,99€",
         "period": "/mois",
         "cta": "Demander l'accès Amateur",
-        "aiSummary": "Secrétaire IA en phase pilote avec validation humaine",
+        "aiSummary": "En développement",
         "features": [
           "Tout le contenu de l'offre Basique",
           "Saisons et calendrier compétitif (fixtures)",
@@ -5297,7 +5374,7 @@
         "price": "24,99€",
         "period": "/mois",
         "cta": "Demander l'accès Professionnel",
-        "aiSummary": "Quota étendu du Secrétaire IA",
+        "aiSummary": "En développement",
         "features": [
           "Tout le contenu de l'offre Amateur",
           "Pilotage multi-équipes centralisé au club",
@@ -5314,7 +5391,7 @@
         "period": "· offre sur mesure",
         "cta": "Nous contacter",
         "responseHint": "Réponse directe de l'équipe JogaBola",
-        "aiSummary": "Staff virtuel sur mesure",
+        "aiSummary": "En développement",
         "features": [
           "Nombre d'équipes, joueurs et matchs sur mesure",
           "Fonctionnalités exclusives et accès anticipé aux modules IA",
@@ -5439,7 +5516,7 @@
       "caption": "Ton paiement a été enregistré pour cette convocation."
     },
     "paid_unverified": {
-      "title": "En attente de confirmation",
+      "title": "Déclaré · en attente de vérification",
       "subtitle": "{amount} · {eventTitle}",
       "caption": "Le capitaine va valider votre paiement."
     },
@@ -5465,7 +5542,8 @@
       "cash": "Espèces",
       "stripe": "Carte",
       "transfer": "Virement Bancaire",
-      "unknown": "Autre"
+      "unknown": "Autre",
+      "unselected": "À choisir"
     },
     "backToEvent": "Retour à l'événement",
     "tryAgain": "Réessayer",
@@ -5492,7 +5570,8 @@
       "unauthorized": "Connectez-vous ou utilisez un lien d'accès valide pour consulter ce paiement.",
       "forbidden": "Vous n'êtes pas autorisé à consulter ce paiement.",
       "notFound": "Paiement introuvable."
-    }
+    },
+    "viewPayment": "Voir le paiement"
   },
   "videoDemo": {
     "closeModal": "Fermer la démo",
@@ -5622,6 +5701,8 @@
     }
   },
   "arenaRankings": {
+    "unavailable": "Classements indisponibles",
+    "unavailableDescription": "Tu peux consulter les résultats enregistrés dans les convocations.",
     "positions": {
       "forward": "Attaquant",
       "midfielder": "Milieu",
@@ -5652,6 +5733,8 @@
     }
   },
   "arenaHistorical": {
+    "resultsInEvents": "Résultats dans les convocations",
+    "resultsInEventsDescription": "Ouvre une convocation terminée pour consulter le résultat enregistré.",
     "home": "Domicile",
     "away": "Extérieur",
     "title": "Historique",
@@ -6072,7 +6155,9 @@
       "MATCH_SESSION_ALREADY_LINKED": "Cette convocation est déjà associée à un autre match.",
       "UNKNOWN_ERROR": "Impossible de terminer l’opération. Réessayez.",
       "CLUB_ARCHIVED": "Ce club est archivé et en lecture seule.",
-      "TEAM_ARCHIVED": "Cette équipe est archivée et ne peut plus être modifiée."
+      "TEAM_ARCHIVED": "Cette équipe est archivée et ne peut plus être modifiée.",
+      "FIXTURE_CHANGED": "Le match a changé. Ferme et rouvre le formulaire pour voir les dernières informations.",
+      "FIXTURE_CLOSED": "Ce match est déjà terminé ou annulé."
     },
     "kicker": "Club",
     "nav": {
@@ -6150,7 +6235,8 @@
     "fixture": {
       "linkedBadge": "Convocation",
       "versus": "{team} vs {opponent}",
-      "rowLabel": "{competition} : {team} contre {opponent}, {day} à {hour}, saison {season}{linked, select, yes {, avec convocation} other {, sans convocation}}"
+      "rowLabel": "{competition} : {team} contre {opponent}, {day} à {hour}, saison {season}{linked, select, yes {, avec convocation} other {, sans convocation}}",
+      "cancelled": "Match annulé"
     },
     "aside": {
       "label": "Résumé du calendrier",
@@ -6286,6 +6372,22 @@
       "cancel": "Annuler",
       "save": "Enregistrer",
       "saving": "Enregistrement…"
+    },
+    "change": {
+      "edit": "Modifier le match",
+      "cancel": "Annuler le match",
+      "cancelled": "Match annulé",
+      "cancelLinked": "La convocation associée sera aussi annulée. Le match et les paiements restent dans l’historique.",
+      "cancelBody": "Le match reste dans le calendrier avec le statut annulé.",
+      "saving": "Enregistrement…",
+      "back": "Retour",
+      "opponent": "Adversaire",
+      "competition": "Compétition",
+      "date": "Date",
+      "time": "Heure",
+      "editLinked": "Un changement de date ou d’heure reporte aussi la convocation associée.",
+      "invalidTime": "Choisis une date et une heure valides à Lisbonne.",
+      "save": "Enregistrer le match"
     }
   },
   "teamProfile": {
@@ -6789,7 +6891,7 @@
     "pageTitle": "JogaBola | Gestion des équipes et clubs de football amateur",
     "description": "Envoie ta première convocation, vérifie les présences et partage les frais sans avoir besoin d’un club. Gère les saisons, les adversaires et les matchs de compétition de ton club.",
     "photoAlt": "Des joueurs se saluent en arrivant sur le terrain.",
-    "pilot": "Secrétaire IA · Projet pilote",
+    "pilot": "En développement",
     "title": "Qui n’a pas encore répondu ?",
     "body": "Le Secrétaire prépare les demandes de disponibilité et résume les réponses. En cas de doute, il demande une précision. Tu relis chaque message avant son envoi.",
     "cta": "Rejoindre la liste d’attente",
@@ -7035,7 +7137,7 @@
     },
     "q4": {
       "question": "Le Secrétaire IA est-il déjà disponible ?",
-      "answer": "Le Secrétaire IA est en phase pilote. Tu relis chaque message avant l’envoi. L’inscription sur la liste d’attente générale ne garantit pas l’accès au pilote."
+      "answer": "Le Secrétaire IA est en développement. La démonstration montre comment relire chaque message avant son envoi."
     },
     "q5": {
       "question": "Les joueurs doivent-ils payer ou créer un compte ?",
@@ -7059,5 +7161,116 @@
     "pending": "En attente",
     "waiting": "{count} à confirmer",
     "payments": "{count, plural, one {# paiement} other {# paiements}}"
+  },
+  "callupWorkflow": {
+    "recordedBy": "Enregistré par {name}",
+    "priceLocked": "Le montant est fixé après la première confirmation ou le premier paiement.",
+    "inviteRoster": "Convoquer des joueurs",
+    "inviteReview": "Vérifie les joueurs avant d’envoyer la convocation.",
+    "inviteSent": "{count, plural, one {# joueur convoqué.} other {# joueurs convoqués.}}",
+    "inviteEmpty": "Tous les joueurs éligibles ont été convoqués.",
+    "inviteButton": "Envoyer la convocation",
+    "remind": "Relancer les joueurs sans réponse",
+    "reminderIntro": "Vérifie qui doit encore répondre et confirme l’envoi.",
+    "reminderSent": "{count, plural, one {Rappel prévu pour # joueur.} other {Rappel prévu pour # joueurs.}}",
+    "noneToRemind": "Tous les joueurs sans réponse ont déjà reçu un rappel.",
+    "askOwner": "Demande à {name}, responsable de l’équipe, d’envoyer le rappel.",
+    "askOwnerFallback": "Demande au responsable de l’équipe d’envoyer le rappel.",
+    "invitationTitle": "Convocation · {title}",
+    "invitationBody": "Réponds à la convocation pour {title}.",
+    "reminderTitle": "Ta réponse est attendue · {title}",
+    "reminderBody": "Indique si tu peux participer à {title} pour aider le staff à organiser l’équipe.",
+    "promotionTitle": "Tu as une place · {title}",
+    "promotionBody": "Une place s’est libérée pour toi à {title}. Consulte la convocation.",
+    "responseNoticeTitle": "Réponse · {title}",
+    "response": {
+      "yes": "{name} a confirmé sa présence.",
+      "no": "{name} a indiqué ne pas pouvoir venir.",
+      "waiting": "{name} a rejoint la liste d’attente."
+    },
+    "participant": "Un joueur",
+    "going": "Je viens",
+    "notGoing": "Je ne peux pas",
+    "openEvent": "Voir la convocation",
+    "willAttend": "Présent",
+    "willNotAttend": "Absent",
+    "cashReceived": "Espèces reçues",
+    "cashTitle": "Enregistrer un paiement en espèces ?",
+    "cashDescription": "Confirme avoir reçu le paiement en espèces de {name}.",
+    "respondTitle": "Répondre à la convocation",
+    "respondGoing": "Confirmer ta présence",
+    "respondNotGoing": "Confirmer ton absence",
+    "respondIntro": "Confirme ta réponse. Si l’événement est complet, tu rejoindras la liste d’attente.",
+    "responseSaved": "Réponse enregistrée.",
+    "responseUnavailable": "Cette convocation n’accepte plus ta réponse.",
+    "waitlistPosition": "Place {position, number} sur la liste d’attente",
+    "capacityError": "La capacité doit inclure tous les joueurs qui ont confirmé.",
+    "editClosed": "Cette convocation est terminée."
+  },
+  "growth": {
+    "createTeam": "Crée ton équipe",
+    "askToPlay": "Je veux jouer"
+  },
+  "finePolicy": {
+    "title": "Pénalités d’annulation",
+    "back": "Retour à l’équipe",
+    "hint": "La pénalité s’applique si une place confirmée pour un événement payant est annulée dans les 24 heures précédant le début. Indique 0 € pour la désactiver.",
+    "amount": "Pénalité en euros",
+    "save": "Enregistrer",
+    "saved": "Montant mis à jour.",
+    "waived": "Pénalité annulée.",
+    "failed": "La demande a échoué. Réessaie.",
+    "pending": "Pénalités en attente",
+    "empty": "Aucune pénalité en attente.",
+    "waive": "Annuler la pénalité"
+  },
+  "personalCallups": {
+    "personal": "Mon activité",
+    "games": "Mes matchs",
+    "payments": "Mes paiements",
+    "due": "{amount} à payer",
+    "pay": "Payer",
+    "back": "Retour à l’Arena",
+    "cancelled": "Annulé",
+    "completed": "Terminé",
+    "confirmed": "Confirmé",
+    "waitlisted": "En liste d’attente",
+    "invited": "En attente de réponse",
+    "emptyGames": "Aucun match pour le moment",
+    "emptyGamesHint": "Tes convocations apparaissent ici après une invitation ou une confirmation via le lien du match.",
+    "emptyPayments": "Aucun paiement pour le moment",
+    "emptyPaymentsHint": "Tes paiements apparaissent ici après la confirmation d’une place à un événement payant.",
+    "paymentState": {
+      "pending": "À payer",
+      "validating": "En cours de vérification",
+      "confirmed": "Payé",
+      "refused": "Refusé",
+      "refunded": "Remboursé",
+      "credited": "Crédité"
+    }
+  },
+  "matchReport": {
+    "view": "Voir la feuille de match",
+    "close": "Clore la convocation",
+    "failed": "Impossible de charger ou d’enregistrer la feuille de match.",
+    "closedBy": "Clôturé par {name}",
+    "score": "Score",
+    "goalsFor": "Buts pour",
+    "goalsAgainst": "Buts contre",
+    "scoreLine": "{goalsFor} – {goalsAgainst}",
+    "scoreError": "Vérifie les buts pour et les buts contre.",
+    "scorers": "Les buts des joueurs doivent correspondre au total de l’équipe.",
+    "rosterChanged": "L’effectif a changé. Vérifie les présences.",
+    "physical": "Qui était présent",
+    "physicalHint": "Indique les présences et absences que tu as observées. Les autres peuvent rester indéterminées.",
+    "present": "Présent",
+    "absent": "Absent",
+    "unknown": "Indéterminé",
+    "player": "Joueur",
+    "playerGoals": "Buts de {name}",
+    "goalCount": "{count, plural, one {# but} other {# buts}}",
+    "noPlayers": "Aucun joueur n’est encore lié à cette convocation.",
+    "received": "Reçu",
+    "outstanding": "À recevoir"
   }
 }

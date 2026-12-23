@@ -61,9 +61,9 @@ export function PitchView({
 
   return (
     <div>
-      <div className="relative isolate aspect-[3/2] overflow-hidden rounded-xl bg-[#111e1b] sm:aspect-[2/1]">
+      <div className="relative isolate aspect-[3/2] overflow-hidden rounded-arena-control bg-[#111e1b] sm:aspect-[2/1]">
         {view === "two" ? (
-          <div className="absolute inset-[8%] rounded-sm border border-white/55 bg-[#326737]">
+          <div className="absolute inset-[8%] rounded-arena-badge border border-white/55 bg-[#326737]">
             <div className="absolute inset-y-0 left-1/2 border-white/55 border-l" />
             <div className="absolute top-1/2 left-1/2 aspect-square w-[17%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/55" />
             <div
@@ -142,7 +142,7 @@ export function PitchView({
               ) : (
                 <span
                   className={cn(
-                    "grid size-4 place-items-center rounded-full font-display text-xs font-bold leading-none text-arena-night shadow-sm ring-1 ring-arena-night",
+                    "grid size-4 place-items-center rounded-full font-display text-arena-meta font-bold leading-none text-arena-night shadow-sm ring-1 ring-arena-night",
                     player.side === 0 ? "bg-[#c6ff00]" : "bg-[#ff9757]",
                   )}
                 >
@@ -162,20 +162,20 @@ export function PitchView({
             disabled={unavailable && option !== "two"}
             aria-pressed={view === option}
             onClick={() => setView(option)}
-            className="press min-h-11 rounded-lg px-3 text-sm text-arena-text-sec aria-pressed:bg-arena-primary/10 aria-pressed:text-arena-primary disabled:opacity-40"
+            className="press min-h-11 rounded-arena-control px-3 text-arena-body text-arena-text-sec aria-pressed:bg-arena-primary/10 aria-pressed:text-arena-primary disabled:opacity-40"
           >
             {t(`views.${option}`)}
           </button>
         ))}
         {unavailable && (
-          <output className="text-sm text-arena-text-sec">
+          <output className="text-arena-body text-arena-text-sec">
             {t("fallback")}
           </output>
         )}
       </fieldset>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="w-[calc(100%-2rem)] max-w-sm rounded-xl"
+          className="w-[calc(100%-2rem)] max-w-sm rounded-arena-control"
           onCloseAutoFocus={event => {
             event.preventDefault();
             trigger.current?.focus();

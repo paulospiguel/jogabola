@@ -1,13 +1,6 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  Check,
-  Info,
-  Mail,
-  UserPlus,
-  UserRound,
-} from "lucide-react";
+import { ArrowLeft, Info, Mail, UserPlus, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { addPlayerToRoster } from "@/actions/teams.actions";
@@ -16,6 +9,7 @@ import { useTeams } from "@/hooks/use-teams";
 import { POSITIONS } from "@/lib/self-assessment";
 import { addPlayerErrorKey, invalidateRosterQueries } from "@/lib/staff-ui";
 import { BottomSheet } from "./bottom-sheet";
+import { TeamInvitationReceipt } from "./team-invitation-receipt";
 import "./roster-sheet.css";
 
 interface Props {
@@ -26,6 +20,7 @@ interface Props {
 
 export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
   const t = useTranslations("arenaAddPlayer"),
+    invite = useTranslations("teamInvitation"),
     s = useTranslations("plantel"),
     c = useTranslations("common");
   const { activeTeam, activeTeamCan } = useTeams();
@@ -33,7 +28,11 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
   const email = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [added, setAdded] = useState("");
+  const [added, setAdded] = useState<{
+    name: string;
+    path: string;
+    emailSent: boolean;
+  } | null>(null);
   const limit = error === "PLAYER_LIMIT_REACHED";
   const { data: limits } = useRosterLimits(teamId, limit);
   const duplicate =
@@ -60,7 +59,7 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
         setError(result.error.code);
         return;
       }
-      setAdded(result.data.name || name);
+      setAdded(result.data);
       onAdded?.();
       await invalidateRosterQueries(query);
     } catch {
@@ -71,22 +70,14 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
   }
   return (
     <BottomSheet
-      title={s("add")}
+      title={invite("rosterTitle")}
       onClose={() => {
         if (!saving) onClose();
       }}
       noPad
     >
       {added ? (
-        <div className="sq-sheet">
-          <p aria-live="polite" className="sq-note">
-            <Check />
-            {s("added", { name: added })}
-          </p>
-          <button className="press sq-main" type="button" onClick={onClose}>
-            {c("close")}
-          </button>
-        </div>
+        <TeamInvitationReceipt invitation={added} onClose={onClose} />
       ) : (
         <form
           className="sq-sheet"
@@ -143,15 +134,14 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
             <div className="sq-note" role="alert">
               {limit && limits
                 ? s("limit", { count: limits.maxPlayersPerTeam })
-                : t(addPlayerErrorKey(error))}
+                : error === "INVITATION_DAILY_LIMIT"
+                  ? invite("dailyLimit")
+                  : t(addPlayerErrorKey(error))}
             </div>
           ) : (
             <div className="sq-note">
               <Info size={19} />
-              <span>
-                {s("access")}
-                <span className="block mt-2">{s("noSend")}</span>
-              </span>
+              <span>{invite("rosterNote")}</span>
             </div>
           )}
           {limit ? (
@@ -177,7 +167,7 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
               aria-busy={saving}
               type="submit"
             >
-              {saving ? s("adding") : s("join")}
+              {invite(saving ? "sending" : "send")}
               <UserPlus size={19} />
             </button>
           )}

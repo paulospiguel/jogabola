@@ -55,18 +55,18 @@ export function EventRow({
     <Link className="jb-card jb-list-row group" href={href}>
       <span
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-xl border",
+          "flex size-9 shrink-0 items-center justify-center rounded-arena-control border",
           className,
         )}
       >
         <Icon size={16} strokeWidth={2.4} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-arena-text">
+        <span className="block truncate text-arena-body font-semibold text-arena-text">
           {title}
         </span>
         {metadata && (
-          <span className="mt-0.5 block truncate text-[11px] text-arena-text-muted">
+          <span className="mt-0.5 block truncate text-arena-label text-arena-text-muted">
             {metadata}
           </span>
         )}
@@ -74,12 +74,12 @@ export function EventRow({
       {(resultLabel || statusLabel) && (
         <span className="shrink-0 text-right">
           {resultLabel && (
-            <span className="block text-xs font-bold text-arena-text">
+            <span className="block text-arena-meta font-bold text-arena-text">
               {resultLabel}
             </span>
           )}
           {statusLabel && (
-            <span className="block text-[10px] font-semibold text-arena-text-muted">
+            <span className="block text-arena-label font-semibold text-arena-text-muted">
               {statusLabel}
             </span>
           )}

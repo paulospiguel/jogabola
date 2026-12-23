@@ -76,7 +76,7 @@ export function CreateEventStepConfirm({
   return (
     <div className="callup-review">
       <div className="callup-banner">
-        <FixturePhoto cover={form.coverImageUrl} />
+        <FixturePhoto cover={form.coverImageUrl} eventType={form.type} />
         <span>{t(`types.${form.type}.label`)}</span>
         <h3>{form.title}</h3>
         <div>

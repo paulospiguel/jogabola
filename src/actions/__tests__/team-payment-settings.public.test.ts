@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   settingsFindFirst: vi.fn(),
+  canActOnReservation: vi.fn(),
+  findPaidEvent: vi.fn(),
   insert: vi.fn(),
   update: vi.fn(),
   can: vi.fn(),
@@ -14,6 +16,15 @@ vi.mock("@/db/client", () => ({
   db: {
     insert: mocks.insert,
     update: mocks.update,
+    select: () => {
+      const chain = {
+        from: () => chain,
+        innerJoin: () => chain,
+        where: () => chain,
+        limit: mocks.findPaidEvent,
+      };
+      return chain;
+    },
     query: { teamPaymentSettings: { findFirst: mocks.settingsFindFirst } },
   },
 }));
@@ -27,7 +38,11 @@ vi.mock("@/lib/team-authz", () => ({
   isTeamOwner: mocks.isTeamOwner,
 }));
 
-const { getPublicTeamPaymentSettings } = await import(
+vi.mock("@/lib/reservation-access", () => ({
+  canActOnReservation: mocks.canActOnReservation,
+}));
+
+const { getEventPaymentSettings } = await import(
   "@/actions/team-payment-settings.actions"
 );
 
@@ -51,14 +66,33 @@ const storedSettings = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.canActOnReservation.mockResolvedValue(true);
+  mocks.findPaidEvent.mockResolvedValue([{ teamId: 7 }]);
 });
 
-describe("getPublicTeamPaymentSettings", () => {
+describe("getEventPaymentSettings", () => {
+  it("refuses requests without access to the reservation", async () => {
+    mocks.canActOnReservation.mockResolvedValue(false);
+    expect(await getEventPaymentSettings({ reservationId: 23 })).toEqual({
+      success: false,
+      error: { code: "FORBIDDEN" },
+    });
+    expect(mocks.settingsFindFirst).not.toHaveBeenCalled();
+  });
+
+  it("refuses a reservation without a confirmed place in a paid event", async () => {
+    mocks.findPaidEvent.mockResolvedValue([]);
+    expect(await getEventPaymentSettings({ reservationId: 23 })).toEqual({
+      success: false,
+      error: { code: "FORBIDDEN" },
+    });
+    expect(mocks.settingsFindFirst).not.toHaveBeenCalled();
+  });
   it("exposes only enabled payment details and no internal fields", async () => {
     mocks.getSession.mockResolvedValue(null);
     mocks.settingsFindFirst.mockResolvedValue(storedSettings);
 
-    const result = await getPublicTeamPaymentSettings({ teamId: 7 });
+    const result = await getEventPaymentSettings({ reservationId: 23 });
 
     expect(result).toEqual({
       success: true,
@@ -85,7 +119,7 @@ describe("getPublicTeamPaymentSettings", () => {
       payoutReconfigureRequiredAt: new Date("2026-11-27T10:00:00Z"),
     });
 
-    const result = await getPublicTeamPaymentSettings({ teamId: 7 });
+    const result = await getEventPaymentSettings({ reservationId: 23 });
 
     expect(result).toMatchObject({
       success: true,
@@ -105,7 +139,9 @@ describe("getPublicTeamPaymentSettings", () => {
     mocks.getSession.mockResolvedValue(null);
     mocks.settingsFindFirst.mockResolvedValue(undefined);
 
-    await expect(getPublicTeamPaymentSettings({ teamId: 7 })).resolves.toEqual({
+    await expect(
+      getEventPaymentSettings({ reservationId: 23 }),
+    ).resolves.toEqual({
       success: true,
       data: null,
     });

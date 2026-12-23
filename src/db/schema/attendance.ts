@@ -23,6 +23,7 @@ export const attendance = pgTable(
     guestEmail: text("guest_email"),
     status: text("status").notNull(),
     note: text("note"),
+    waitlistedAt: timestamp("waitlisted_at", { withTimezone: true }),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },

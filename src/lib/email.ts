@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { render } from "@react-email/components";
 import nodemailer from "nodemailer";
 import * as React from "react";
@@ -52,14 +53,16 @@ function isDev() {
 }
 
 function errorText(error: unknown) {
-  if (!error) return "";
-  if (error instanceof Error) {
-    return `${error.name} ${error.message} ${String(error.cause ?? "")}`;
+  if (typeof error === "string") return error;
+  if (!error || typeof error !== "object") return "";
+  try {
+    const { name, message, cause } = error as Record<string, unknown>;
+    return [name, message, cause]
+      .filter(value => typeof value === "string")
+      .join(" ");
+  } catch {
+    return "";
   }
-  if (typeof error === "object") {
-    return JSON.stringify(normalizeEmailError(error));
-  }
-  return String(error);
 }
 
 export function getEmailDeliveryErrorCode(
@@ -99,96 +102,10 @@ export function getEmailDeliveryErrorCode(
   return "EMAIL_SEND_FAILED";
 }
 
-function normalizeEmailError(error: unknown) {
-  if (!error) return { message: "Unknown email error" };
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: error.message,
-      cause: error.cause,
-    };
-  }
-  if (typeof error === "object") {
-    return Object.fromEntries(
-      Object.getOwnPropertyNames(error).map(key => [
-        key,
-        (error as Record<string, unknown>)[key],
-      ]),
-    );
-  }
-  return { message: String(error) };
-}
-
-async function send({
-  to,
-  subject,
-  react,
-}: {
-  to: string;
-  subject: string;
-  react: React.ReactElement;
-}) {
-  if (isDev()) {
-    console.log(`[email:dev] to=${to} subject="${subject}"`);
-    return { success: true as const };
-  }
-
-  if (!process.env.RESEND_API_KEY && smtpTransport) {
-    try {
-      await smtpTransport.sendMail({
-        from: FROM_EMAIL,
-        to,
-        subject,
-        html: await render(react),
-      });
-      console.info("[email:smtp] captured locally:", { to });
-      return { success: true as const };
-    } catch (error) {
-      console.error("[email:smtp] send failed:", normalizeEmailError(error));
-      return { success: false as const, error };
-    }
-  }
-
-  if (!resend) {
-    const error = new Error("RESEND_API_KEY is not configured");
-    console.error("[email] send failed:", error.message);
-    return { success: false as const, error };
-  }
-
-  try {
-    const response = await resend.emails.send({
-      from: FROM_EMAIL,
-      to,
-      subject,
-      react,
-    });
-
-    if (response.error) {
-      console.error(
-        "[email] resend rejected:",
-        normalizeEmailError(response.error),
-      );
-      return { success: false as const, error: response.error };
-    }
-
-    console.info("[email] sent:", {
-      id: response.data?.id,
-      to,
-      subject,
-      from: FROM_EMAIL,
-    });
-
-    return { success: true as const, data: response.data };
-  } catch (error) {
-    console.error("[email] send failed:", normalizeEmailError(error));
-    return { success: false as const, error };
-  }
-}
-
 // ── Public send functions ─────────────────────────────────────────────────
 
 export async function sendAuthOtp(to: string, otp: string) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `${otp} — Código de acesso JogaBola`,
     react: React.createElement(AuthOtpEmail, { otp, email: to }),
@@ -196,7 +113,7 @@ export async function sendAuthOtp(to: string, otp: string) {
 }
 
 export async function sendWelcomeEmail(to: string, name: string) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: "Bem-vindo à Arena JogaBola! ⚽",
     react: React.createElement(WelcomeEmail, { name, email: to }),
@@ -209,7 +126,7 @@ export async function sendGuestRsvpOtp(
   otp: string,
   event?: { title?: string; date?: string; location?: string },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `${otp} — PIN de confirmação de presença`,
     react: React.createElement(GuestRsvpOtpEmail, {
@@ -227,6 +144,8 @@ export async function sendAttendanceConfirmed(
   name: string,
   event: {
     id: number;
+    eventRef?: string;
+    actionLabel?: string;
     title: string;
     date: string;
     time: string;
@@ -235,7 +154,7 @@ export async function sendAttendanceConfirmed(
   },
   isGuest = false,
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `✅ Presença confirmada — ${event.title}`,
     react: React.createElement(AttendanceConfirmedEmail, {
@@ -245,6 +164,8 @@ export async function sendAttendanceConfirmed(
       eventTime: event.time,
       eventLocation: event.location,
       eventId: event.id,
+      eventRef: event.eventRef,
+      actionLabel: event.actionLabel,
       isGuest,
       spotsLeft: event.spotsLeft,
     }),
@@ -255,7 +176,9 @@ export async function sendEventReminder(
   to: string,
   name: string,
   event: {
-    id: number;
+    eventRef: string;
+    isGuest?: boolean;
+    rosterOnly?: boolean;
     title: string;
     date: string;
     time: string;
@@ -265,7 +188,7 @@ export async function sendEventReminder(
     totalSpots: number;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `🏆 Lembrete: ${event.title} ${event.hoursUntil <= 24 ? "amanhã" : `dentro de ${Math.round(event.hoursUntil / 24)} dias`}`,
     react: React.createElement(EventReminderEmail, {
@@ -274,7 +197,9 @@ export async function sendEventReminder(
       eventDate: event.date,
       eventTime: event.time,
       eventLocation: event.location,
-      eventId: event.id,
+      eventRef: event.eventRef,
+      isGuest: event.isGuest,
+      rosterOnly: event.rosterOnly,
       hoursUntil: event.hoursUntil,
       confirmedCount: event.confirmedCount,
       totalSpots: event.totalSpots,
@@ -291,11 +216,13 @@ export async function sendPaymentProofRequest(
     eventTime: string;
     amountCents: number;
     currency: string;
-    eventId: number;
+    eventRef: string;
+    isGuest?: boolean;
+    rosterOnly?: boolean;
     paymentId: number;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Comprovativo em falta — ${payment.eventTitle}`,
     react: React.createElement(PaymentProofRequestEmail, payment),
@@ -311,7 +238,7 @@ export async function sendTeamTransferEmail(
     token: string;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Transferência da equipa ${transfer.teamName}`,
     react: React.createElement(TeamTransferEmail, {
@@ -337,7 +264,7 @@ export async function sendClubTransferEmail(
     token: string;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Transferência do clube ${transfer.clubName}`,
     react: React.createElement(ClubTransferEmail, {
@@ -354,43 +281,53 @@ export async function sendClubTransferEmail(
   });
 }
 
-// Legacy: kept for backwards compat with direct html sends
-export async function sendEmail({
+function logDeliveryFailure(error: unknown) {
+  console.error("[email] delivery failed", {
+    code: getEmailDeliveryErrorCode(error),
+  });
+}
+
+export async function sendTransactionalEmail({
   to,
   subject,
   html,
   react,
+  idempotencyKey,
 }: {
   to: string;
   subject: string;
   html?: string;
   react?: React.ReactElement;
+  idempotencyKey?: string;
 }) {
   if (isDev()) {
-    console.log(`[email:dev] to=${to} subject="${subject}"`);
-    return { success: true };
+    console.info("[email] simulated delivery");
+    return { success: true as const };
   }
 
-  if (!process.env.RESEND_API_KEY && smtpTransport) {
+  if (!resend && smtpTransport) {
     try {
-      await smtpTransport.sendMail({
+      const delivery = await smtpTransport.sendMail({
         from: FROM_EMAIL,
         to,
         subject,
         html: react ? await render(react) : (html ?? ""),
+        messageId: idempotencyKey
+          ? `<${createHash("sha256").update(idempotencyKey).digest("hex")}@jogabola.app>`
+          : undefined,
       });
-      console.info("[email:smtp] captured locally:", { to });
-      return { success: true };
+      console.info("[email:smtp] delivered", { id: delivery.messageId });
+      return { success: true as const };
     } catch (error) {
-      console.error("[email:smtp] send failed:", normalizeEmailError(error));
-      return { success: false, error };
+      logDeliveryFailure(error);
+      return { success: false as const, error };
     }
   }
 
   if (!resend) {
     const error = new Error("RESEND_API_KEY is not configured");
-    console.error("[email] sendEmail failed:", error.message);
-    return { success: false, error };
+    logDeliveryFailure(error);
+    return { success: false as const, error };
   }
 
   try {
@@ -398,18 +335,19 @@ export async function sendEmail({
       ? { from: FROM_EMAIL, to, subject, react }
       : { from: FROM_EMAIL, to, subject, html: html ?? "" };
     const response = await resend.emails.send(
-      payload as Parameters<NonNullable<typeof resend>["emails"]["send"]>[0],
+      payload,
+      idempotencyKey ? { idempotencyKey } : undefined,
     );
     if (response.error) {
-      console.error(
-        "[email] resend rejected:",
-        normalizeEmailError(response.error),
-      );
-      return { success: false, error: response.error };
+      logDeliveryFailure(response.error);
+      return { success: false as const, error: response.error };
     }
-    return { success: true, data: response.data };
+    console.info("[email] delivered", { id: response.data?.id });
+    return { success: true as const, data: response.data };
   } catch (error) {
-    console.error("[email] sendEmail failed:", normalizeEmailError(error));
-    return { success: false, error };
+    logDeliveryFailure(error);
+    return { success: false as const, error };
   }
 }
+
+export { sendTransactionalEmail as sendEmail };

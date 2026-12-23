@@ -134,12 +134,14 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 
 | Nível | Família | Tamanho | Peso | Estilo / Notas |
 |---|---|---|---|---|
-| **Título de Ecrã / Hero** | Barlow Condensed | `24–30px` (`text-[26px]`–`30px`) | 700–800 | `uppercase leading-none tracking-tight` (em `Convocatória`, Title Case) |
-| **KPI / Número Destaque** | Barlow Condensed | `26–34px` | 800 | `leading-none tabular-nums` |
-| **Título de Cartão / Secção** | Manrope | `14–16px` | 700 | `leading-tight text-arena-text` |
-| **Corpo / Itens de Lista** | Manrope | `13–14px` | 500–600 | `leading-snug` |
-| **Subtítulos / Metadados** | Manrope | `11–12px` | 500–600 | `text-arena-text-sec` / `text-arena-text-muted` |
-| **Kickers / Etiquetas / Badges** | Manrope | `10–11px` | 700–800 | `uppercase tracking-wider` |
+| **Título de Ecrã** | Barlow Condensed | `28px` · `text-arena-heading` | 700 | Capitalização normal nos cabeçalhos, com `ScreenHeader` |
+| **Título de Hero / KPI** | Barlow Condensed | `34px` · `text-arena-display` | 700–800 | KPIs com números tabulares |
+| **Título de Cartão / Secção** | Manrope | `16px` · `text-arena-section` | 700 | Campos de formulário usam também este tamanho |
+| **Corpo / Itens de Lista** | Manrope | `14px` · `text-arena-body` | 500–600 | Texto operacional e ações |
+| **Subtítulos / Metadados** | Manrope | `12px` · `text-arena-meta` | 500–600 | `text-arena-text-sec` ou `text-arena-text-muted` |
+| **Kickers / Etiquetas / Badges** | Manrope | `11px` · `text-arena-label` | 700–800 | Etiquetas curtas |
+
+A escala vive em `src/styles/arena-scale.css`. O teste `src/lib/arena-scale.test.ts` verifica as classes e declarações de tamanho e raio na Arena.
 
 ---
 
@@ -147,9 +149,9 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 
 - **Grid base:** múltiplos de `4px` (`gap-2.5`, `gap-3`, `p-3`, `p-3.5`, `p-4`).
 - **Raios (border-radius):**
-  - Badges / chips de permissão: `rounded-md` (`6px`)
-  - Botões / ações rápidas / inputs: `rounded-xl` (`12px`)
-  - Cartões principais / Hero de noite / Bento: `rounded-2xl` (`16px`)
+  - Badges / chips de permissão: `rounded-arena-badge` (`6px`)
+  - Botões / ações rápidas / inputs: `rounded-arena-control` (`12px`)
+  - Cartões principais / Hero de noite / Bento: `rounded-arena-card` (`16px`)
   - Pills de filtro / contadores / avatares: `rounded-full`
 - **Sombras:** subtis e funcionais (`shadow-2xs` / `shadow-sm` em cartões brancos; `shadow-md` no Hero de noite; sem neon glow no tema claro).
 - **Alvos de toque e contraste:** mínimo `44×44px` em botões/links interativos móveis; contraste mínimo **WCAG AA** (`4,5:1` em texto, `3:1` em bordas e indicadores essenciais).
@@ -176,10 +178,11 @@ Exatamente **5 destinos operacionais**, com os ícones aprovados:
 - **Cronómetro** está temporariamente desativado em todos os pontos de entrada.
 
 ### Desktop — `<ArenaSidebar />` (`src/components/arena/sidebar-items.ts`)
-Sidebar colapsável em **2 grupos separados por linha horizontal visível** (expandida e recolhida):
-- **Grupo 1:** `Clube` (`<ClubCrestIcon />`) · `Equipa` (`Shield`) · `Plantel` (`Users`) · `Staff` (`ShieldCheck`, dono/staff) · `Cobranças` (`Wallet`)
+Sidebar expandida por omissão, com nomes visíveis e preferência de recolha guardada. Os dois grupos têm separação visível.
+
+- **Grupo 1:** `Clube` (`<ClubCrestIcon />`) · `Equipa` (`Shield`) · `Plantel` (`Users`) · `Eventos` (`CalendarDays`) · `Staff` (`ShieldCheck`, dono/staff) · `Cobranças` (`Wallet`)
 - **Linha separadora (`<SidebarSeparator />`)**
-- **Grupo 2:** `Definições` (`Settings`) · `Simulador` (`ScanLine`, *desativado · `Em breve`*) · `Cronómetro` (`Timer`, *desativado · `Em breve`*)
+- **Grupo 2:** `Definições` (`Settings`)
 
 ### Layout Desktop Dedicado
 Desktop (`1280×800+`) **não** é mobile esticado: usa grelhas assimétricas (ex.: 12 colunas em `/arena` com Hero + Avisos à esquerda e Bento 2×2 à direita; 2 colunas em `/arena/events/[id]` com Bilhete à esquerda e Tabs à direita; grelhas multi-coluna em `/arena/squads` e `/arena/staff`).

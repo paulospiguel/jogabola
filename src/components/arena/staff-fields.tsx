@@ -20,7 +20,7 @@ import {
 } from "../ui/select";
 
 export const staffLabelClass =
-  "mb-1.5 block text-xs font-semibold text-arena-text-sec";
+  "mb-1.5 block text-arena-meta font-semibold text-arena-text-sec";
 
 interface StaffTitleSelectProps {
   id: string;
@@ -46,7 +46,7 @@ export function StaffTitleSelect({
         value={value}
       >
         <SelectTrigger
-          className="h-11 w-full rounded-xl border border-arena-border bg-arena-surface px-3 text-sm text-arena-text focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-arena-primary/30 focus-visible:ring-offset-0"
+          className="h-11 w-full rounded-arena-control border border-arena-border bg-arena-surface px-3 text-arena-body text-arena-text focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-arena-primary/30 focus-visible:ring-offset-0"
           id={id}
         >
           <SelectValue />
@@ -90,7 +90,9 @@ export function StaffPermissionChips({
         </legend>
         {action}
       </div>
-      {hint && <p className="mb-3 text-[11px] text-arena-text-muted">{hint}</p>}
+      {hint && (
+        <p className="mb-3 text-arena-label text-arena-text-muted">{hint}</p>
+      )}
       <div className="flex flex-wrap gap-2">
         {STAFF_PERMISSIONS.filter(
           permission => inClub || permission !== "fixtures.manage",
@@ -101,7 +103,7 @@ export function StaffPermissionChips({
               key={permission}
               aria-pressed={active}
               className={cn(
-                "press inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors",
+                "press inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-arena-meta font-semibold transition-colors",
                 active
                   ? "border-arena-primary/40 bg-arena-primary/15 text-arena-primary"
                   : "border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el",
@@ -116,7 +118,7 @@ export function StaffPermissionChips({
         })}
       </div>
       {value.includes("fixtures.manage") && (
-        <p className="mt-3 text-[12px] leading-relaxed text-arena-text-sec">
+        <p className="mt-3 text-arena-meta leading-relaxed text-arena-text-sec">
           {t("fixturesHint")}
         </p>
       )}

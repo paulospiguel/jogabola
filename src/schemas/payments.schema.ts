@@ -11,41 +11,49 @@ export const paymentReviewSchema = z.object({
     .regex(/^\d+:\d*:\d+:\d+:\d*$/),
 });
 
-export const createPaymentSchema = z.object({
-  matchReservationId: z
-    .number()
-    .int()
-    .positive({ message: "VALIDATION_RESERVATION_REQUIRED" }),
-  method: z.enum(PAYMENT_METHODS),
-  guestAccessToken: z.string().optional(),
-});
+export const createPaymentSchema = z
+  .object({
+    matchReservationId: z
+      .number()
+      .int()
+      .positive({ message: "VALIDATION_RESERVATION_REQUIRED" }),
+    method: z.enum(PAYMENT_METHODS),
+    declared: z.boolean().default(false),
+  })
+  .refine(
+    data =>
+      !data.declared || data.method === "mbway" || data.method === "transfer",
+    {
+      path: ["declared"],
+    },
+  );
 
-export const submitPaymentProofSchema = z.object({
-  paymentId: z
-    .number()
-    .int()
-    .positive({ message: "VALIDATION_PAYMENT_REQUIRED" }),
-  fileUrl: z.string().url({ message: "VALIDATION_PROOF_URL_INVALID" }),
-  notes: z
-    .string()
-    .max(500, { message: "VALIDATION_NOTES_TOO_LONG" })
-    .optional(),
-  guestAccessToken: z.string().optional(),
-});
-
-export const requestPresignedUrlSchema = z.object({
-  paymentId: z.number().int().positive(),
-  contentType: z.string(),
-  sizeBytes: z.number().int().positive(),
-  guestAccessToken: z.string().optional(),
-});
+export const submitPaymentProofSchema = z
+  .instanceof(FormData)
+  .transform(form => ({
+    paymentId: Number(form.get("paymentId")),
+    file: form.get("file"),
+    notes: form.get("notes") ?? undefined,
+  }))
+  .pipe(
+    z.object({
+      paymentId: z
+        .number()
+        .int()
+        .positive({ message: "VALIDATION_PAYMENT_REQUIRED" }),
+      file: z.instanceof(File),
+      notes: z
+        .string()
+        .max(500, { message: "VALIDATION_NOTES_TOO_LONG" })
+        .optional(),
+    }),
+  );
 
 export const verifyPaymentProofSchema = z.object({
   paymentProofId: z
     .number()
     .int()
     .positive({ message: "VALIDATION_PAYMENT_PROOF_REQUIRED" }),
-  guestAccessToken: z.string().optional(),
   aiCheck: z.object({
     decision: z.enum(["likely_valid", "needs_review", "likely_invalid"]),
     confidence: z.number().min(0).max(1),

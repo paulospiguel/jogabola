@@ -15,6 +15,9 @@
   box-shadow: 0 6px 26px rgb(5 30 17 / 0.22);
   overscroll-behavior: contain;
 }
+html[data-arena-theme] .jb-cookie {
+  font-family: var(--font-manrope), sans-serif;
+}
 .jb-cookie :is(button, a) {
   cursor: pointer;
   min-height: 44px;

@@ -31,25 +31,24 @@ export function useTeamPaymentSettings(teamId?: number | string) {
   };
 }
 
-export function usePublicTeamPaymentSettings(teamId?: number | string) {
+export function useEventPaymentSettings(reservationId?: number) {
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["public-team-payment-settings", teamId],
-    enabled: !!teamId,
+    queryKey: ["event-payment-settings", reservationId],
+    enabled: !!reservationId,
     queryFn: async () => {
-      const { getPublicTeamPaymentSettings } = await import(
+      const { getEventPaymentSettings } = await import(
         "@/actions/team-payment-settings.actions"
       );
-      const res = await getPublicTeamPaymentSettings({
-        teamId: Number(teamId),
-      });
+      const res = await getEventPaymentSettings({ reservationId });
 
       if (!res.success) {
-        throw new Error("Failed to fetch public team payment settings");
+        throw new Error("Failed to fetch event payment settings");
       }
 
       return res.data;
     },
-    staleTime: 1000 * 60 * 10, // 10 minutes
+    staleTime: 0,
+    gcTime: 0,
   });
 
   return {

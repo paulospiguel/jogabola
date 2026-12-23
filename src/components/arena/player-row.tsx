@@ -42,12 +42,12 @@ export function PlayerRow({
       />
       <span className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="block truncate text-sm font-semibold text-arena-text">
+          <span className="block truncate text-arena-body font-semibold text-arena-text">
             {name}
           </span>
         </div>
         {position && (
-          <span className="mt-0.5 block text-[11px] text-arena-text-muted">
+          <span className="mt-0.5 block text-arena-label text-arena-text-muted">
             {tCommon(`positions.${position}`)}
           </span>
         )}

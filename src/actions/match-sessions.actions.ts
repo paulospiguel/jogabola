@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { and, desc, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, eq, gte, inArray, lt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { PAYMENT_STATUS, type PaymentStatus } from "@/constants/payments";
@@ -16,17 +16,17 @@ import {
   updateMatchSessionWithPayout,
 } from "@/db/queries/match-sessions";
 import {
-  attendance,
   matchReservations,
   matchSessions,
   notifications,
   payments,
-  user,
+  teams,
 } from "@/db/schema";
 import { getAuthUser, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
-import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
+import { scheduleCallupEmails } from "@/lib/callup-email-delivery";
 import { resolveEventType } from "@/lib/event-type";
+import { isEnabled } from "@/lib/features";
 import { hasEventCapacity } from "@/lib/plan-usage";
 import {
   getPresignedUploadUrl,
@@ -34,9 +34,10 @@ import {
   isR2Configured,
 } from "@/lib/s3";
 import { classifyErrorSafely } from "@/lib/safe-error";
+import { canReadSharedEvent } from "@/lib/shared-event-access";
 import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
-import { createEventSchema } from "@/schemas/create-event";
+import { createEventSchema, updateEventSchema } from "@/schemas/create-event";
 import {
   EVENT_COVER_ALLOWED_TYPES,
   EVENT_COVER_MAX_SIZE_BYTES,
@@ -158,7 +159,7 @@ export async function uploadLocalEventCover(formData: FormData) {
 }
 
 function toEventStatus(status: string): EventStatus {
-  if (status === "confirmed" || status === "completed") return "confirmed";
+  if (status === "confirmed" || status === "completed") return status;
   if (status === "cancelled" || status === "canceled") return "cancelled";
   return "scheduled";
 }
@@ -186,6 +187,8 @@ export async function createEvent(input: CreateMatchSessionInput) {
   }
 
   const { event, events } = result.data;
+  if (input.invitedPlayers?.length)
+    scheduleCallupEmails(events.map(row => row.id));
 
   if (!result.data.replayed)
     await trackServerEvent(authUser.id, "event_created", {
@@ -201,7 +204,7 @@ export async function createEvent(input: CreateMatchSessionInput) {
   revalidatePath("/arena");
   revalidatePath("/arena/events");
   for (const createdEvent of events) {
-    revalidatePath(`/event/${createdEvent.id}`);
+    revalidatePath(`/event/${createdEvent.shareToken}`);
   }
   return { success: true as const, data: toEventView(event) };
 }
@@ -226,10 +229,14 @@ export async function updateEvent(
     return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
+  const parsed = updateEventSchema.safeParse(input);
+  if (!parsed.success || !Number.isSafeInteger(eventId) || eventId <= 0) {
+    return { success: false as const, error: { code: "INVALID_CALLUP" } };
+  }
   const result = await updateMatchSessionWithPayout(db, {
     userId: authUser.id,
     eventId,
-    input,
+    input: parsed.data,
   });
 
   if (!result.success) {
@@ -238,6 +245,8 @@ export async function updateEvent(
 
   revalidatePath("/arena/events");
   revalidatePath(`/arena/events/${eventId}`);
+  revalidatePath(`/event/${result.data.shareToken}`);
+  scheduleCallupEmails([eventId]);
   return { success: true as const, data: toEventView(result.data) };
 }
 
@@ -246,19 +255,23 @@ export async function getEvent(eventId: number | string) {
   if (!eventData) {
     return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
   }
-  if (eventData.rosterOnly) {
-    const authUser = await getAuthUser();
-    if (!authUser) {
-      return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
-    }
-    const hasAccess =
-      (await canViewTeam(authUser.id, eventData.teamId)) ||
-      (await userBelongsToTeamRoster(eventData.teamId, authUser.id));
-    if (!hasAccess) {
-      return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
-    }
+  if (!(await canReadSharedEvent(eventData, eventId))) {
+    return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
   }
-  return { success: true as const, data: toEventView(eventData) };
+  const team =
+    isEnabled("fines") && (eventData.priceCents ?? 0) > 0
+      ? await db.query.teams.findFirst({
+          columns: { cancellationFineCents: true },
+          where: eq(teams.id, eventData.teamId),
+        })
+      : null;
+  return {
+    success: true as const,
+    data: {
+      ...toEventView(eventData),
+      cancellationFineCents: team?.cancellationFineCents ?? 0,
+    },
+  };
 }
 
 export async function getCalendarEvents(
@@ -367,61 +380,12 @@ export async function getEvents(options?: {
   return { success: true as const, data: events.map(toEventView) };
 }
 
-export async function getLastEventSquad(teamId: number) {
-  const authUser = await getAuthUser();
-  if (!authUser) {
-    return { success: false as const, error: { code: "UNAUTHORIZED" } };
-  }
-
-  const canAccess = await canViewTeam(authUser.id, teamId);
-  if (!canAccess) {
-    return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
-  }
-
-  const lastEvent = await db.query.matchSessions.findFirst({
-    where: eq(matchSessions.teamId, teamId),
-    orderBy: desc(matchSessions.startsAt),
-  });
-
-  if (!lastEvent) {
-    return { success: true as const, data: [] };
-  }
-
-  const participants = await db
-    .select({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      isVerified: user.emailVerified,
-      guestName: attendance.guestName,
-      guestEmail: attendance.guestEmail,
-    })
-    .from(attendance)
-    .leftJoin(user, eq(attendance.playerId, user.id))
-    .where(
-      and(
-        eq(attendance.matchSessionId, lastEvent.id),
-        eq(attendance.status, "confirmed"),
-      ),
-    );
-
-  return {
-    success: true as const,
-    data: participants.map(p => ({
-      id: p.id ?? "",
-      name: p.guestName || p.name || "",
-      email: p.guestEmail || p.email || "",
-      isVerified: !!p.id && p.isVerified,
-    })),
-  };
-}
-
 function toEventView(
   event: typeof matchSessions.$inferSelect & { confirmedCount?: number },
 ) {
   return {
     id: event.id,
-    slug: event.slug,
+    slug: event.shareToken,
     teamId: event.teamId,
     title: event.title,
     description: null,
@@ -522,6 +486,8 @@ export async function deleteEvent(eventId: number) {
   if (!existingEvent) {
     return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
   }
+  if (existingEvent.status === "completed")
+    return { success: false as const, error: { code: "EVENT_CLOSED" } };
 
   const canAccessTeam = await can(
     authUser.id,
@@ -551,7 +517,24 @@ export async function deleteEvent(eventId: number) {
       ),
     );
 
-  // Notify players
+  const [deleted] = await db
+    .delete(matchSessions)
+    .where(
+      and(
+        eq(matchSessions.id, eventId),
+        inArray(matchSessions.status, [
+          "scheduled",
+          "confirmed",
+          "cancelled",
+          "canceled",
+        ]),
+      ),
+    )
+    .returning({ id: matchSessions.id });
+  if (!deleted)
+    return { success: false as const, error: { code: "EVENT_CLOSED" } };
+
+  // Notify players after removing the event.
   if (confirmedReservations.length > 0) {
     const notificationsData = confirmedReservations.map(r => ({
       userId: r.playerId,
@@ -565,9 +548,6 @@ export async function deleteEvent(eventId: number) {
       await db.insert(notifications).values(notificationsData);
     }
   }
-
-  // Delete event
-  await db.delete(matchSessions).where(eq(matchSessions.id, eventId));
 
   revalidatePath("/arena/events");
   return { success: true as const };

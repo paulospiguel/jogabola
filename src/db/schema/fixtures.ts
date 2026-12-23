@@ -2,6 +2,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -31,6 +32,7 @@ export const fixtures = pgTable(
     opponentId: integer("opponent_id").notNull(),
     competitionName: text("competition_name").notNull(),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -71,6 +73,26 @@ export const fixtures = pgTable(
     index("fixtures_opponent_idx").on(table.opponentId),
   ],
 );
+
+interface FixtureChangeSnapshot {
+  opponentId: number;
+  competitionName: string;
+  startsAt: string;
+  cancelledAt: string | null;
+}
+
+export const fixtureChanges = pgTable("fixture_changes", {
+  id: serial("id").primaryKey(),
+  fixtureId: integer("fixture_id")
+    .notNull()
+    .references(() => fixtures.id, { onDelete: "cascade" }),
+  actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }),
+  previous: jsonb("previous").$type<FixtureChangeSnapshot>().notNull(),
+  current: jsonb("current").$type<FixtureChangeSnapshot>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
 
 /**
  * Optional, deliberate link between a fixture and a match session of the

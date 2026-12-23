@@ -3,7 +3,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronRight, Link2 } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatArenaDate, formatArenaTime } from "@/lib/arena-date";
 import type { FixtureDto } from "../_hooks/use-club-calendar";
 import {
   CLUB_CALENDAR_TIME_ZONE,
@@ -15,7 +16,7 @@ import { CLUB_STAGGER } from "./club-ui";
 export function LinkedCallupBadge() {
   const t = useTranslations("arenaClubCalendar.fixture");
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-arena-info/35 bg-arena-info/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.5px] text-arena-info">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-arena-badge border border-arena-info/35 bg-arena-info/10 px-1.5 py-0.5 text-arena-label font-bold uppercase tracking-[0.5px] text-arena-info">
       <Link2 size={10} strokeWidth={2.4} aria-hidden="true" />
       {t("linkedBadge")}
     </span>
@@ -30,12 +31,12 @@ function FixtureRow({
   clubId: number;
 }) {
   const t = useTranslations("arenaClubCalendar.fixture");
-  const format = useFormatter();
-  const time = format.dateTime(new Date(fixture.startsAt), {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: CLUB_CALENDAR_TIME_ZONE,
-  });
+  const locale = useLocale();
+  const time = formatArenaTime(
+    fixture.startsAt,
+    locale,
+    CLUB_CALENDAR_TIME_ZONE,
+  );
 
   return (
     <Link
@@ -45,10 +46,9 @@ function FixtureRow({
         team: fixture.team.name,
         opponent: fixture.opponent.name,
         competition: fixture.competitionName,
-        day: format.dateTime(new Date(fixture.startsAt), {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
+        day: formatArenaDate(fixture.startsAt, locale, {
+          style: "long",
+          showTime: false,
           timeZone: CLUB_CALENDAR_TIME_ZONE,
         }),
         hour: time,
@@ -56,23 +56,28 @@ function FixtureRow({
         linked: fixture.linkedMatchSessionId !== null ? "yes" : "no",
       })}
     >
-      <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-[10px] border border-arena-border bg-arena-surface-el py-2 font-display text-[15px] font-extrabold text-arena-text">
+      <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-arena-control border border-arena-border bg-arena-surface-el py-2 font-display text-arena-section font-extrabold text-arena-text">
         {time}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <span className="min-w-0 wrap-anywhere text-xs font-bold uppercase tracking-[0.6px] text-arena-primary">
+          <span className="min-w-0 wrap-anywhere text-arena-meta font-bold uppercase tracking-[0.6px] text-arena-primary">
             {fixture.competitionName}
           </span>
+          {fixture.cancelledAt && (
+            <span className="font-semibold text-arena-danger">
+              {t("cancelled")}
+            </span>
+          )}
           {fixture.linkedMatchSessionId !== null && <LinkedCallupBadge />}
         </span>
-        <span className="mt-0.5 block wrap-anywhere text-sm font-bold leading-snug text-arena-text">
+        <span className="mt-0.5 block wrap-anywhere text-arena-body font-bold leading-snug text-arena-text">
           {t("versus", {
             team: fixture.team.name,
             opponent: fixture.opponent.name,
           })}
         </span>
-        <span className="mt-0.5 block wrap-anywhere text-xs text-arena-text-muted">
+        <span className="mt-0.5 block wrap-anywhere text-arena-meta text-arena-text-muted">
           {fixture.season.name}
         </span>
       </span>
@@ -92,7 +97,7 @@ interface FixtureListProps {
 
 /** Fixtures grouped by calendar day in the club calendar's time zone. */
 export function FixtureList({ fixtures, clubId }: FixtureListProps) {
-  const format = useFormatter();
+  const locale = useLocale();
   const reduceMotion = useReducedMotion();
   const groups = groupFixturesByDay(fixtures, CLUB_CALENDAR_TIME_ZONE);
 
@@ -110,11 +115,9 @@ export function FixtureList({ fixtures, clubId }: FixtureListProps) {
           className="min-w-0"
         >
           <h3 className="jb-section-label pt-0">
-            {format.dateTime(dateKeyToNoonUtc(group.dayKey), {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
+            {formatArenaDate(dateKeyToNoonUtc(group.dayKey), locale, {
+              style: "long",
+              showTime: false,
               timeZone: "UTC",
             })}
           </h3>

@@ -4,11 +4,14 @@ import { sql as drizzleSql } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
 import * as calendar from "../club-calendar";
 import { createMatchSessionsWithPayout } from "../match-sessions";
 import { getTeamLifecycleStatus } from "../team-lifecycle";
+
+// The code under test receives the disposable database through its input.
+vi.mock("@/db/client", () => ({ db: {} }));
 
 /**
  * ADR 0004/0005 "Verificação" against a real PostgreSQL. Runs only when
@@ -633,6 +636,7 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
       expect(Object.keys(fixture).sort()).toEqual(
         [
           "canManage",
+          "cancelledAt",
           "clubId",
           "competitionName",
           "id",
@@ -641,6 +645,7 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
           "season",
           "startsAt",
           "team",
+          "version",
         ].sort(),
       );
       expect(fixture.startsAt).toBe("2026-12-06T15:00:00.000Z");

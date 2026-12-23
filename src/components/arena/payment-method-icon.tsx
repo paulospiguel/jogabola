@@ -151,7 +151,7 @@ export function PaymentMethodIcon({
   return (
     <span
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-xl border border-arena-primary/20 bg-arena-primary/10 text-arena-primary",
+        "flex size-10 shrink-0 items-center justify-center rounded-arena-control border border-arena-primary/20 bg-arena-primary/10 text-arena-primary",
         className,
       )}
     >

@@ -56,16 +56,16 @@ export function AthleteHistoryRow({ item, index }: AthleteHistoryRowProps) {
       style={{ animationDelay: `${index * 30}ms` }}
     >
       <div className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold text-arena-text">
+        <span className="block text-arena-section font-bold text-arena-text">
           {item.title}
         </span>
-        <span className="mt-0.5 block text-[13px] font-medium text-arena-text-muted">
+        <span className="mt-0.5 block text-arena-body font-medium text-arena-text-muted">
           {shortDate(item.startsAt, locale)}
         </span>
       </div>
       <span
         className={cn(
-          "inline-flex max-w-[48%] items-center gap-1 rounded-[8px] border px-2 py-1 text-[13px] font-bold",
+          "inline-flex max-w-[48%] items-center gap-1 rounded-arena-badge border px-2 py-1 text-arena-body font-bold",
           badge.cls,
         )}
       >

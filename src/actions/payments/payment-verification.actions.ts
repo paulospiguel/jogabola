@@ -21,7 +21,7 @@ import { verifyPaymentProofSchema } from "@/schemas/payments.schema";
 
 export const verifyPaymentProof = withAction(
   verifyPaymentProofSchema,
-  async ({ guestAccessToken, paymentProofId }) => {
+  async ({ paymentProofId }) => {
     const [proof] = await db
       .select()
       .from(paymentProofs)
@@ -39,9 +39,7 @@ export const verifyPaymentProof = withAction(
     if (!payment) {
       return { success: false, error: { code: "PAYMENT_NOT_FOUND" } };
     }
-    if (
-      !(await canActOnReservation(payment.matchReservationId, guestAccessToken))
-    ) {
+    if (!(await canActOnReservation(payment.matchReservationId))) {
       return { success: false, error: { code: "FORBIDDEN" } };
     }
     if (isTerminalPaymentStatus(payment.status)) {

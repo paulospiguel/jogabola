@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Timer } from "lucide-react";
+import { Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -23,7 +23,7 @@ export function DesktopTopBar({ user }: Pick<UserMenuProps, "user">) {
         </div>
       </div>
 
-      {/* Right: utility buttons, notification badge, timer shortcut, profile */}
+      {/* Right: notifications and profile */}
       <div className="flex shrink-0 items-center gap-2.5">
         <Link
           href="/arena/notifications"
@@ -33,7 +33,7 @@ export function DesktopTopBar({ user }: Pick<UserMenuProps, "user">) {
               : t("notifications")
           }
           className={cn(
-            "press relative flex size-11 items-center justify-center rounded-xl border transition-colors",
+            "press relative flex size-11 items-center justify-center rounded-arena-control border transition-colors",
             pathname.startsWith("/arena/notifications")
               ? "border-arena-primary/40 bg-arena-primary/12 text-arena-primary"
               : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/30 hover:text-arena-text",
@@ -43,23 +43,12 @@ export function DesktopTopBar({ user }: Pick<UserMenuProps, "user">) {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-arena-primary px-1 text-[10px] font-black text-arena-on-primary"
+              className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-arena-primary px-1 text-arena-label font-black text-arena-on-primary"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
         </Link>
-
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          aria-label={`${t("timer")} (${t("soon")})`}
-          title={`${t("timer")} · ${t("soon")}`}
-          className="flex size-11 cursor-not-allowed items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-muted opacity-45"
-        >
-          <Timer aria-hidden="true" size={21} strokeWidth={1.9} />
-        </button>
 
         <div className="ml-1 border-l border-arena-border/60 pl-2">
           <UserMenu

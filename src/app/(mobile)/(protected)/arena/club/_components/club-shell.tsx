@@ -3,7 +3,6 @@
 import {
   Archive,
   CalendarDays,
-  ChevronLeft,
   LayoutGrid,
   Plus,
   Settings2,
@@ -12,10 +11,13 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
+import { OwnerBadge } from "@/components/arena/owner-badge";
+import {
+  SCREEN_HEADER_PRIMARY_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { cn } from "@/lib/utils";
 import { useClub } from "./club-context";
-import { CLUB_LINK_BUTTON_CLASS } from "./club-ui";
 
 /** Club header with role badge and the calendar / settings sub-navigation. */
 export function ClubShell({ children }: { children: React.ReactNode }) {
@@ -41,44 +43,44 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="jb-page w-full min-w-0 max-w-full overflow-x-hidden">
       <div className="jb-page-inner w-full min-w-0 max-w-full">
-        <Link
-          href="/arena/club?choose=1"
-          className="press -mt-2 mb-1 inline-flex min-h-11 items-center gap-1 text-xs font-bold text-arena-text-sec hover:text-arena-primary"
-        >
-          <ChevronLeft size={16} aria-hidden />
-          {t("entry.myClubsLabel")}
-        </Link>
-        <header className="jb-topbar min-w-0 flex-wrap">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="jb-icon-tile border border-arena-primary/40 bg-arena-primary/15 text-arena-primary">
-              <ClubCrestIcon size={20} strokeWidth={1.7} aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="jb-kicker">{t("kicker")}</span>
-                <span className="shrink-0 rounded-[4px] border border-arena-info/35 bg-arena-info/10 px-1.5 py-px text-[10px] font-bold uppercase leading-[14px] tracking-[0.5px] text-arena-info">
-                  {t(`roles.${club.isOwner ? "owner" : club.role}`)}
+        <ScreenHeader
+          className="mb-4"
+          title={club.name}
+          back={{
+            href: "/arena/club?choose=1",
+            label: t("entry.myClubsLabel"),
+          }}
+          eyebrow={
+            <>
+              {t("kicker")}
+              {club.isOwner ? (
+                <OwnerBadge label={t("roles.owner")} />
+              ) : (
+                <span className="rounded-arena-badge border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-arena-label font-bold">
+                  {t(`roles.${club.role}`)}
                 </span>
-              </div>
-              <h1 className="jb-title min-w-0 wrap-anywhere">{club.name}</h1>
-            </div>
-          </div>
-          {canCreateFixtures && !isArchived && (
-            <Link
-              href={`${base}/fixtures/new`}
-              className={cn(
-                CLUB_LINK_BUTTON_CLASS,
-                "hidden min-h-11 shrink-0 rounded-[12px] bg-arena-primary px-4 text-sm text-arena-on-primary hover:bg-arena-primary/90 md:inline-flex",
               )}
-            >
-              <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
-              {t("calendar.newFixture")}
-            </Link>
-          )}
-        </header>
+            </>
+          }
+          actions={
+            canCreateFixtures &&
+            !isArchived && (
+              <Link
+                href={`${base}/fixtures/new`}
+                className={cn(
+                  SCREEN_HEADER_PRIMARY_ACTION,
+                  "hidden md:inline-flex",
+                )}
+              >
+                <Plus size={16} strokeWidth={2.4} aria-hidden />
+                {t("calendar.newFixture")}
+              </Link>
+            )
+          }
+        />
 
         {isArchived && (
-          <div className="mb-4 flex min-w-0 items-start gap-3 rounded-2xl border border-arena-warning/35 bg-arena-warning/10 px-4 py-3 text-xs text-arena-text-sec">
+          <div className="mb-4 flex min-w-0 items-start gap-3 rounded-arena-card border border-arena-warning/35 bg-arena-warning/10 px-4 py-3 text-arena-meta text-arena-text-sec">
             <Archive
               size={16}
               className="mt-0.5 shrink-0 text-arena-warning"
@@ -112,7 +114,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
                 data-active={active}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "jb-tab-underline btn-press flex min-h-11 max-w-full flex-col sm:flex-row items-center justify-center gap-1.5 py-2 text-center whitespace-normal wrap-anywhere sm:px-4 text-[clamp(10px,2.85vw,12px)] sm:text-[13px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-arena-primary",
+                  "jb-tab-underline btn-press flex min-h-11 max-w-full flex-col sm:flex-row items-center justify-center gap-1.5 py-2 text-center whitespace-normal wrap-anywhere sm:px-4 text-arena-label sm:text-arena-body transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-arena-primary",
                   active
                     ? "text-arena-text"
                     : "text-arena-text-muted hover:text-arena-text-sec",

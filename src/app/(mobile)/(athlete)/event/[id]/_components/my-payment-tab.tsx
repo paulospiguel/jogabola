@@ -1,6 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
@@ -14,6 +15,7 @@ import { PaymentStatusChangeAnimation } from "./payment-status-change-animation"
 
 interface MyPaymentTabProps {
   eventId: number;
+  eventRef: string;
 }
 
 import {
@@ -22,7 +24,7 @@ import {
   getStatusConfig,
 } from "../_utils/event-payment-display";
 
-export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
+export function MyPaymentTab({ eventId, eventRef }: MyPaymentTabProps) {
   const locale = useLocale();
   const intlLocale = resolvePaymentIntlLocale(locale);
   const t = useTranslations("paymentResult");
@@ -132,6 +134,14 @@ export function MyPaymentTab({ eventId }: MyPaymentTabProps) {
             </span>
           </div>
         </div>
+        {payment.method !== "unselected" && (
+          <Link
+            className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-arena-border px-4 font-semibold text-arena-primary"
+            href={`/event/${eventRef}/payment/result/${payment.id}`}
+          >
+            {t("viewPayment")}
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 @import "./design-tokens.css";
 @import "./accessibility.css" layer(base);
 @import "./arena-accessibility.css";
+@import "./arena-scale.css";
 
 @plugin "tailwindcss-animate";
 
@@ -199,7 +200,7 @@ html[data-arena-theme] .jb-section-label {
 /* One team picker for every Arena screen. Photo headers only change colour. */
 .arena-team-pick {
   gap: 10px;
-  font: 810 min(1.06rem, 5vw) / 1.2 var(--font-manrope);
+  font: 810 var(--text-arena-section) / 1.2 var(--font-manrope);
   letter-spacing: -0.02em;
 }
 .arena-team-pick > span {
@@ -207,7 +208,7 @@ html[data-arena-theme] .jb-section-label {
 }
 .arena-team-pick small {
   margin-top: 3px;
-  font-size: 0.82rem;
+  font-size: var(--text-arena-body);
   font-weight: 650;
 }
 .arena-team-pick > div {
@@ -222,7 +223,7 @@ html[data-arena-theme] .jb-section-label {
 .jb-check {
   appearance: none;
   border: 1.5px solid var(--arena-control);
-  border-radius: 6px;
+  border-radius: var(--radius-arena-badge);
   background: var(--arena-surface);
 }
 .jb-check:checked {
@@ -281,13 +282,13 @@ html[data-arena-theme="light"] [data-slot="button"],
 html[data-arena-theme="dark"] [data-slot="button"] {
   min-width: 44px;
   min-height: 44px;
-  font-size: 1rem !important;
+  font-size: var(--text-arena-section) !important;
 }
 
 html[data-arena-theme="light"] .jb-arena-shell,
 html[data-arena-theme="dark"] .jb-arena-shell {
   font-family: var(--font-manrope), sans-serif;
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
   line-height: 1.45;
   letter-spacing: normal;
 }
@@ -300,25 +301,17 @@ html[data-arena-theme="dark"] .jb-page {
 html[data-arena-theme="light"] .jb-kicker,
 html[data-arena-theme="dark"] .jb-kicker {
   font-family: var(--font-manrope), sans-serif;
-  font-size: 0.875rem;
+  font-size: var(--text-arena-meta);
   font-weight: 500;
   letter-spacing: normal;
   line-height: 1.4;
   text-transform: none;
 }
 
-html[data-arena-theme="light"] .jb-title,
-html[data-arena-theme="dark"] .jb-title {
-  font-size: 1.75rem;
-  font-style: normal;
-  letter-spacing: normal;
-  line-height: 1.2;
-}
-
 html[data-arena-theme="light"] .jb-action,
 html[data-arena-theme="dark"] .jb-action {
   min-height: 48px;
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
 }
 
 html[data-arena-theme="light"] .jb-list-row,
@@ -336,7 +329,7 @@ html[data-arena-theme="dark"] [data-slot="select-trigger"] {
   border-color: var(--arena-control);
   background-color: var(--arena-surface);
   color: var(--arena-text);
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
   backdrop-filter: none;
 }
 
@@ -359,7 +352,7 @@ html[data-arena-theme="light"] [data-slot="select-item"],
 html[data-arena-theme="dark"] [data-slot="select-item"] {
   min-height: 44px;
   color: var(--arena-text);
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
 }
 
 html[data-arena-theme="light"] [data-slot="select-item"]:hover,
@@ -633,7 +626,7 @@ html[data-arena-theme="dark"] {
   button[class*="rounded-full"]:focus-visible,
   button[class*="rounded-full"]:focus,
   button[class*="rounded-full"]:focus-within {
-    border-radius: 9999px !important;
+    border-radius: var(--radius-arena-pill) !important;
   }
 
   /* Force rounded-full on all inputs with rounded-full class */
@@ -641,7 +634,7 @@ html[data-arena-theme="dark"] {
   select[class*="rounded-full"],
   textarea[class*="rounded-full"],
   button[class*="rounded-full"] {
-    border-radius: 9999px !important;
+    border-radius: var(--radius-arena-pill) !important;
   }
 
   /* Exception for Switch component - allow smaller height */
@@ -743,7 +736,7 @@ html[data-arena-theme="dark"] {
   .jb-kicker {
     color: var(--color-arena-text-muted);
     font-family: var(--font-exo2), var(--font-inter), sans-serif;
-    font-size: 11px;
+    font-size: var(--text-arena-label);
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -751,12 +744,11 @@ html[data-arena-theme="dark"] {
 
   .jb-title {
     color: var(--color-arena-text);
-    font-family: var(--font-exo2), var(--font-sora), sans-serif;
-    font-size: 24px;
-    font-weight: 800;
-    font-style: italic;
-    letter-spacing: -0.02em;
-    line-height: 1.08;
+    font-family: var(--font-barlow-condensed), sans-serif;
+    font-size: var(--text-arena-heading);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   .jb-font-esports {
@@ -775,7 +767,7 @@ html[data-arena-theme="dark"] {
   .jb-section-label {
     color: var(--color-arena-text-muted);
     font-family: var(--font-exo2), var(--font-inter), sans-serif;
-    font-size: 11px;
+    font-size: var(--text-arena-label);
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -786,14 +778,14 @@ html[data-arena-theme="dark"] {
   .jb-card {
     background: var(--color-arena-surface);
     border: 1px solid var(--color-arena-border);
-    border-radius: 16px;
+    border-radius: var(--radius-arena-card);
   }
 
   /* Esports tabbed showcase panel (inspired by reference dashboard lower deck) */
   .jb-esports-panel {
     background: var(--color-arena-surface);
     border: 1px solid var(--color-arena-border);
-    border-radius: 20px;
+    border-radius: var(--radius-arena-card);
     overflow: hidden;
   }
 
@@ -802,7 +794,7 @@ html[data-arena-theme="dark"] {
     --jb-tier: var(--color-arena-border);
     position: relative;
     overflow: hidden;
-    border-radius: 16px;
+    border-radius: var(--radius-arena-card);
     border: 1px solid
       color-mix(in srgb, var(--jb-tier) 34%, var(--color-arena-border));
     background:
@@ -1067,7 +1059,7 @@ html[data-arena-theme="dark"] {
     right: 10%;
     bottom: -1px;
     height: 2px;
-    border-radius: 99px;
+    border-radius: var(--radius-arena-pill);
     background: var(--color-arena-primary);
     box-shadow: 0 0 12px
       color-mix(in srgb, var(--color-arena-primary) 55%, transparent);
@@ -1090,7 +1082,7 @@ html[data-arena-theme="dark"] {
   .jb-hero-card {
     display: block;
     padding: 16px;
-    border-radius: 18px;
+    border-radius: var(--radius-arena-card);
     border: 1px solid
       color-mix(in srgb, var(--color-arena-primary) 20%, transparent);
     background:
@@ -1152,19 +1144,19 @@ html[data-arena-theme="dark"] {
   .jb-icon-tile {
     width: 42px;
     height: 42px;
-    border-radius: 12px;
+    border-radius: var(--radius-arena-control);
     display: grid;
     place-items: center;
     flex-shrink: 0;
   }
 
   .jb-action {
-    border-radius: 12px;
+    border-radius: var(--radius-arena-control);
     border: 1px solid
       color-mix(in srgb, var(--color-arena-primary) 27%, transparent);
     background: color-mix(in srgb, var(--color-arena-primary) 4%, transparent);
     color: var(--color-arena-primary);
-    font-size: 15px;
+    font-size: var(--text-arena-section);
     font-weight: 700;
     display: inline-flex;
     align-items: center;
@@ -1257,12 +1249,12 @@ html[data-arena-theme="dark"] {
 
   .jb-chip {
     white-space: nowrap;
-    border-radius: 8px;
+    border-radius: var(--radius-arena-badge);
     border: 1px solid var(--color-arena-border);
     background: var(--color-arena-surface);
     color: var(--color-arena-text-sec);
     padding: 5px 12px;
-    font-size: 12px;
+    font-size: var(--text-arena-meta);
     font-weight: 600;
   }
 
@@ -1283,7 +1275,7 @@ html[data-arena-theme="dark"] {
   .jb-skeleton {
     position: relative;
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: var(--radius-arena-control);
     background: var(--color-arena-surface-el);
   }
 
@@ -1325,10 +1317,6 @@ html[data-arena-theme="dark"] {
       grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.85fr);
       align-items: start;
       gap: 18px;
-    }
-
-    .jb-title {
-      font-size: 28px;
     }
   }
 }

@@ -24,7 +24,7 @@ export function ProgressBar({
   return (
     <div className={cn("w-full", className)}>
       {(label || showPercent) && (
-        <div className="mb-2 flex items-center justify-between text-[11px] font-semibold">
+        <div className="mb-2 flex items-center justify-between text-arena-label font-semibold">
           {label && <span className="text-arena-primary">{label}</span>}
           {showPercent && (
             <span className="text-arena-primary">

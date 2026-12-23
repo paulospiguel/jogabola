@@ -32,6 +32,7 @@ vi.mock("@/db/client", () => {
       select: vi.fn(() => makeSelectChain()),
       query: {
         matchSessions: { findFirst: mocks.matchSessionFindFirst },
+        teams: { findFirst: async () => ({ cancellationFineCents: 0 }) },
       },
     },
   };
@@ -60,6 +61,9 @@ vi.mock("@/lib/team-authz", () => ({
 vi.mock("@/lib/team-summaries", () => ({
   listMyTeamSummaries: mocks.listMyTeamSummaries,
 }));
+vi.mock("@/lib/reservation-access", () => ({
+  findGuestReservation: async () => null,
+}));
 vi.mock("@/lib/event-roster-access", () => ({
   userBelongsToTeamRoster: mocks.userBelongsToTeamRoster,
 }));
@@ -74,6 +78,7 @@ const { checkEventDeletable, getCalendarEvents, getEvent, getEvents } =
 const baseEvent = {
   id: 11,
   slug: "jogo-11",
+  shareToken: "e90f5fa0-7c03-4c63-bb37-aa685acb6197",
   teamId: 5,
   title: "Jogo 11",
   location: "Campo A",
@@ -212,13 +217,16 @@ describe("match-sessions read scope (QA-001 / QA-048)", () => {
     expect(res).toEqual({ success: true, data: { hasPayments: true } });
   });
 
-  it("allows anonymous getEvent for open events", async () => {
+  it("requires the share key for an anonymous guest", async () => {
     mocks.getAuthUser.mockResolvedValue(null);
     mocks.queryEventByIdOrSlug.mockResolvedValue(baseEvent);
 
-    const res = await getEvent(11);
-
-    expect(res.success).toBe(true);
+    await expect(getEvent(11)).resolves.toEqual({
+      success: false,
+      error: { code: "EVENT_NOT_FOUND" },
+    });
+    const result = await getEvent(baseEvent.shareToken);
+    expect(result.success).toBe(true);
   });
 
   it("hides rosterOnly getEvent from anonymous and non-member users", async () => {

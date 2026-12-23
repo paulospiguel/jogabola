@@ -8,19 +8,7 @@ import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { useRosterLimits } from "@/hooks/use-roster-limits";
 import type { SquadPlayer } from "@/hooks/use-squad";
 import type { TeamSummary } from "@/hooks/use-teams";
-import { monthKey } from "@/lib/plan-limits";
 
-function key() {
-  return `jogabola.rosterEmailUsage.${monthKey(new Date())}`;
-}
-function usage() {
-  try {
-    const used = Number(localStorage.getItem(key()));
-    return Number.isSafeInteger(used) && used > 0 ? used : 0;
-  } catch {
-    return 0;
-  }
-}
 export function SquadEmailSheet({
   player,
   team,
@@ -36,24 +24,18 @@ export function SquadEmailSheet({
     t = useTranslations("arenaSquad.email"),
     c = useTranslations("common");
   const { data, isError, refetch, isFetching } = useRosterLimits(team.id);
-  const [used, setUsed] = useState(usage);
   const [message, setMessage] = useState("");
   const [subject, setSubject] = useState(t("defaultSubject"));
   const [state, setState] = useState<
-    "ready" | "busy" | "sent" | "error" | "copied" | "failed"
+    "ready" | "busy" | "sent" | "error" | "copied" | "failed" | "cooldown"
   >("ready");
   const busy = state === "busy",
     sent = state === "sent";
   const max = data?.maxEmailsPerMonth;
+  const used = data?.emailsAttemptedThisMonth ?? 0;
   const limited = max != null && used >= max;
   async function send() {
-    if (!data || sent || busy || isFetching || isError) return;
-    const total = usage(),
-      storage = key();
-    if (max != null && total >= max) {
-      setUsed(total);
-      return;
-    }
+    if (!data || limited || sent || busy || isFetching || isError) return;
     setState("busy");
     try {
       const result = await sendRosterPlayerEmail({
@@ -63,15 +45,15 @@ export function SquadEmailSheet({
         message: message.trim(),
       });
       if (!result.success) {
-        setState("error");
+        setState(
+          result.error.code === "ROSTER_EMAIL_COOLDOWN" ? "cooldown" : "error",
+        );
+        void refetch();
         return;
       }
+
       setState("sent");
-      try {
-        localStorage.setItem(storage, String(total + 1));
-      } catch {
-        /* Delivery has already succeeded. */
-      }
+      void refetch();
     } catch {
       setState("error");
     }
@@ -145,9 +127,9 @@ export function SquadEmailSheet({
                 disabled={busy}
               />
             </label>
-            {state === "error" && (
+            {(state === "error" || state === "cooldown") && (
               <p role="alert" className="sq-note">
-                {t("error")}
+                {t(state)}
               </p>
             )}
             {isError ? (
@@ -169,9 +151,7 @@ export function SquadEmailSheet({
                     {limited && (
                       <strong className="block">{t("limitReached")}</strong>
                     )}
-                    {max == null
-                      ? t("unlimited")
-                      : s("usage", { used, limit: max })}
+                    {s("usage", { used, limit: data.maxEmailsPerMonth })}
                   </span>
                 </div>
               )

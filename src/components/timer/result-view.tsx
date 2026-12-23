@@ -189,7 +189,13 @@ export function ResultView({ data }: { data: string | null }) {
       <Link
         data-testid="timer-result-cta"
         href="/auth?utm_source=timer&utm_medium=share&utm_campaign=resultado"
-        onClick={() => logEvent("timer_cta_clicked")}
+        onClick={() => {
+          logEvent("timer_cta_clicked");
+          logEvent("growth_cta_clicked", undefined, {
+            origin: "timer_result",
+            action: "create_team",
+          });
+        }}
         className="btn-press mt-2 flex min-h-11 flex-col items-center rounded-[14px] bg-arena-primary px-4 py-3.5 text-center"
       >
         <span className="font-extrabold text-arena-on-primary">{t("cta")}</span>

@@ -8,7 +8,6 @@ export {
 
 export {
   requestPaymentProof,
-  requestPresignedUrl,
   submitPaymentProof,
 } from "@/actions/payments/payment-proofs.actions";
 

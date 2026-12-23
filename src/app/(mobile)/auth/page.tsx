@@ -254,9 +254,11 @@ function LoginPageContent() {
         t("messages.loginSuccessTitle"),
         destination === "transfer"
           ? t("messages.loginSuccessTransfer")
-          : t("messages.loginSuccessDescription", {
-              destination: destination === "arena" ? t("arena") : t("event"),
-            }),
+          : destination === "invitation"
+            ? t("messages.loginSuccessInvitation")
+            : t("messages.loginSuccessDescription", {
+                destination: destination === "arena" ? t("arena") : t("event"),
+              }),
       );
     } catch {
       const message = t("messages.loginErrorDescription");

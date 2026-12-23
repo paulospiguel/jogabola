@@ -19,6 +19,7 @@ export const NOTIFICATION_FILTER_KEYS: NotificationFilterKey[] = [
 
 export function isSystemType(type: string): boolean {
   return (
+    type.startsWith("callup_") ||
     type === "event_created" ||
     type === "player_joined" ||
     type === "player_added" ||

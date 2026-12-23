@@ -6,31 +6,22 @@ import { db } from "@/db/client";
 import { matchSessions, user as userTable } from "@/db/schema";
 import { eventNotices } from "@/db/schema/notices";
 import { getAuthUser } from "@/lib/action-helpers";
-import { userBelongsToTeamRoster } from "@/lib/event-roster-access";
-import { can, canViewTeam, isTeamArchived } from "@/lib/team-authz";
+import { classifyErrorSafely } from "@/lib/safe-error";
+import { canReadSharedEvent } from "@/lib/shared-event-access";
+import { can, isTeamArchived } from "@/lib/team-authz";
 
-export async function getEventNotices(matchSessionId: number) {
+export async function getEventNotices(
+  matchSessionId: number,
+  shareToken?: string,
+) {
   try {
     const event = await db.query.matchSessions.findFirst({
       where: eq(matchSessions.id, matchSessionId),
-      columns: { teamId: true, rosterOnly: true },
+      columns: { id: true, teamId: true, rosterOnly: true, shareToken: true },
     });
 
-    if (!event) {
+    if (!event || !(await canReadSharedEvent(event, shareToken))) {
       return { success: false as const, error: "EVENT_NOT_FOUND" };
-    }
-
-    if (event.rosterOnly) {
-      const user = await getAuthUser();
-      if (!user) {
-        return { success: false as const, error: "EVENT_NOT_FOUND" };
-      }
-      const hasAccess =
-        (await canViewTeam(user.id, event.teamId)) ||
-        (await userBelongsToTeamRoster(event.teamId, user.id));
-      if (!hasAccess) {
-        return { success: false as const, error: "EVENT_NOT_FOUND" };
-      }
     }
 
     const rows = await db
@@ -51,7 +42,7 @@ export async function getEventNotices(matchSessionId: number) {
 
     return { success: true as const, data: rows };
   } catch (error) {
-    console.error("[getEventNotices]", error);
+    console.error("event_notice_read_failed", classifyErrorSafely(error));
     return { success: false as const, error: "Erro ao carregar avisos" };
   }
 }

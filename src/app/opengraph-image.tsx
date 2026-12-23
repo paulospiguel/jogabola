@@ -11,6 +11,9 @@ export default function OpengraphImage() {
   const imagePath = join(process.cwd(), "src/assets/og/pitch-night.jpg");
   const imageBase64 = readFileSync(imagePath).toString("base64");
   const backgroundSrc = `data:image/jpeg;base64,${imageBase64}`;
+  const logo = readFileSync(
+    join(process.cwd(), "public/icon-192.png"),
+  ).toString("base64");
 
   return new ImageResponse(
     <div
@@ -67,22 +70,14 @@ export default function OpengraphImage() {
             marginBottom: 28,
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 52,
-              height: 52,
-              borderRadius: 14,
-              border: "2px solid rgba(124,255,79,0.5)",
-              background: "rgba(124,255,79,0.15)",
-              fontSize: 26,
-              color: "#7CFF4F",
-            }}
-          >
-            ⚽
-          </div>
+          {/* biome-ignore lint/performance/noImgElement: ImageResponse only supports img */}
+          <img
+            alt=""
+            src={`data:image/png;base64,${logo}`}
+            width={52}
+            height={52}
+            style={{ borderRadius: 12 }}
+          />
           <span
             style={{
               fontSize: 30,

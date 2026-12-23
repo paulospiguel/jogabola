@@ -31,18 +31,20 @@ export function RadiusSlider({
   const t = useTranslations("teamSettings.radius");
 
   return (
-    <div className="rounded-xl border border-arena-border/80 bg-arena-bg-sec/60 p-3.5">
+    <div className="rounded-arena-control border border-arena-border/80 bg-arena-bg-sec/60 p-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <label
             htmlFor={id}
-            className="block text-sm font-semibold text-arena-text"
+            className="block text-arena-body font-semibold text-arena-text"
           >
             {label}
           </label>
-          <p className="mt-0.5 text-xs text-arena-text-muted">{description}</p>
+          <p className="mt-0.5 text-arena-meta text-arena-text-muted">
+            {description}
+          </p>
         </div>
-        <div className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-arena-primary/30 bg-arena-primary/10 px-2.5 py-1 text-xs font-extrabold tabular-nums text-arena-primary">
+        <div className="inline-flex shrink-0 items-center gap-1 rounded-arena-control border border-arena-primary/30 bg-arena-primary/10 px-2.5 py-1 text-arena-meta font-extrabold tabular-nums text-arena-primary">
           <MapPin size={12} strokeWidth={2.3} aria-hidden="true" />
           <span>{t("kmValue", { km: value })}</span>
         </div>
@@ -72,7 +74,7 @@ export function RadiusSlider({
           <SliderPrimitive.Thumb className="block size-5 rounded-full border-2 border-arena-primary bg-arena-bg shadow-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/50" />
         </SliderPrimitive.Root>
 
-        <div className="mt-1.5 flex items-center justify-between text-[10px] font-medium tabular-nums text-arena-text-muted">
+        <div className="mt-1.5 flex items-center justify-between text-arena-label font-medium tabular-nums text-arena-text-muted">
           <span>{t("kmValue", { km: TEAM_DISCOVERY_MIN_RADIUS_KM })}</span>
           <span>{t("kmValue", { km: TEAM_DISCOVERY_MAX_RADIUS_KM })}</span>
         </div>
@@ -88,7 +90,7 @@ export function RadiusSlider({
               disabled={disabled}
               onClick={() => onChange(preset)}
               className={cn(
-                "press min-h-8 rounded-lg border px-2.5 py-1 text-[11px] font-bold tabular-nums transition-colors",
+                "press min-h-8 rounded-arena-control border px-2.5 py-1 text-arena-label font-bold tabular-nums transition-colors",
                 active
                   ? "border-arena-primary/40 bg-arena-primary/15 text-arena-primary"
                   : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-border/80 hover:text-arena-text",

@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -9,6 +10,10 @@ import {
   markAllAsRead,
   markNotificationAsRead,
 } from "@/actions/notifications.actions";
+import {
+  SCREEN_HEADER_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import {
   matchesFilter,
@@ -24,6 +29,7 @@ interface Notification {
   message: string;
   read: boolean;
   createdAt: Date;
+  metadata?: unknown;
 }
 
 interface NotificationsListProps {
@@ -122,39 +128,38 @@ export function NotificationsList({
   return (
     <div className="jb-page flex h-full flex-col">
       <div className="jb-page-inner flex flex-1 flex-col gap-5 pb-20">
-        <header className="jb-topbar flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <h1 className="jb-title wrap-anywhere">{t("header.title")}</h1>
-            {unreadCount > 0 && !loadError && (
-              <output className="jb-stat-value flex h-6 min-w-6 items-center justify-center rounded-full bg-arena-primary px-2 text-xs text-arena-on-primary shadow-[0_0_12px_color-mix(in_srgb,var(--color-arena-primary)_40%,transparent)]">
-                <span aria-hidden="true">{unreadCount}</span>
-                <span className="sr-only">
-                  {t("unreadCount", { count: unreadCount })}
-                </span>
-              </output>
-            )}
-          </div>
-          {unreadCount > 0 && !loadError && (
-            <button
-              disabled={pending}
-              onClick={() => markRead()}
-              type="button"
-              className="press min-h-11 jb-font-esports rounded-xl border border-arena-info/35 bg-arena-info/10 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-info transition-all hover:bg-arena-info/20 disabled:opacity-50"
-            >
-              {t("actions.markAllRead")}
-            </button>
-          )}
-        </header>
+        <ScreenHeader
+          title={t("header.title")}
+          description={
+            unreadCount > 0 &&
+            !loadError && (
+              <output>{t("unreadCount", { count: unreadCount })}</output>
+            )
+          }
+          actions={
+            unreadCount > 0 &&
+            !loadError && (
+              <button
+                disabled={pending}
+                onClick={() => markRead()}
+                type="button"
+                className={SCREEN_HEADER_ACTION}
+              >
+                {t("actions.markAllRead")}
+              </button>
+            )
+          }
+        />
 
         <section className="jb-esports-panel flex flex-1 flex-col">
           {loadError ? (
             <div className="space-y-3 p-6 text-center">
-              <p role="alert" className="text-sm text-arena-danger">
+              <p role="alert" className="text-arena-body text-arena-danger">
                 {common("loadError")}
               </p>
               <button
                 type="button"
-                className="press min-h-11 rounded-xl bg-arena-primary px-4 font-bold text-arena-on-primary"
+                className="press min-h-11 rounded-arena-control bg-arena-primary px-4 font-bold text-arena-on-primary"
                 disabled={pending}
                 onClick={() => startTransition(() => router.refresh())}
               >
@@ -166,7 +171,7 @@ export function NotificationsList({
               {failed && (
                 <p
                   role="alert"
-                  className="p-4 text-sm font-semibold text-arena-danger"
+                  className="p-4 text-arena-body font-semibold text-arena-danger"
                 >
                   {t("readError")}
                 </p>
@@ -181,7 +186,7 @@ export function NotificationsList({
                       aria-pressed={active}
                       onClick={() => setFilter(key)}
                       className={cn(
-                        "press min-h-11 rounded-lg px-1 py-2 text-[13px] font-semibold wrap-anywhere",
+                        "press min-h-11 rounded-arena-control px-1 py-2 text-arena-body font-semibold wrap-anywhere",
                         active
                           ? "bg-arena-primary font-extrabold text-arena-on-primary"
                           : "text-arena-text-muted hover:text-arena-text-sec",
@@ -235,7 +240,17 @@ function NotificationRow({
 }) {
   const { Icon, cls } = resolveNotificationIcon(notification.type);
   const t = useTranslations("notificationsPage");
+  const callup = useTranslations("callupWorkflow");
   const timeAgo = formatRelativeTime(notification.createdAt, locale);
+  const metadata = notification.metadata as {
+    eventSlug?: unknown;
+    audience?: unknown;
+  } | null;
+  const href =
+    typeof metadata?.eventSlug === "string" &&
+    /^[\da-f-]{36}$/i.test(metadata.eventSlug)
+      ? `${metadata.audience === "staff" ? "/arena/events" : "/event"}/${metadata.eventSlug}`
+      : null;
 
   return (
     <li>
@@ -244,7 +259,7 @@ function NotificationRow({
         disabled={pending || notification.read}
         onClick={() => onMarkAsRead(notification.id)}
         className={cn(
-          "press flex w-full text-left wrap-anywhere items-start gap-3.5 rounded-[14px] border p-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-arena-primary select-none",
+          "press flex w-full text-left wrap-anywhere items-start gap-3.5 rounded-arena-card border p-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-arena-primary select-none",
           notification.read
             ? "cursor-default border-arena-border/60 bg-arena-surface/40"
             : "jb-tier-card jb-tier-primary cursor-pointer",
@@ -252,7 +267,7 @@ function NotificationRow({
       >
         <span
           className={cn(
-            "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl",
+            "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-arena-control",
             cls,
           )}
         >
@@ -262,19 +277,19 @@ function NotificationRow({
         <span className="min-w-0 flex-1">
           <span
             className={cn(
-              "block text-sm leading-snug",
+              "block text-arena-body leading-snug",
               notification.read ? "text-arena-text-muted" : "text-arena-text",
             )}
           >
             {renderFormattedText(notification.title, notification.read)}
             {notification.message.trim() &&
               notification.message.trim() !== notification.title.trim() && (
-                <span className="mt-1 block text-[13px] leading-relaxed">
+                <span className="mt-1 block text-arena-body leading-relaxed">
                   {renderFormattedText(notification.message, notification.read)}
                 </span>
               )}
           </span>
-          <span className="mt-1.5 block text-xs font-medium text-arena-text-muted">
+          <span className="mt-1.5 block text-arena-meta font-medium text-arena-text-muted">
             {timeAgo}
           </span>
         </span>
@@ -288,6 +303,14 @@ function NotificationRow({
           <span className="sr-only">{t("actions.markRead")}</span>
         )}
       </button>
+      {href && (
+        <Link
+          href={href}
+          className="press inline-flex min-h-11 items-center px-4 text-arena-body font-bold text-arena-primary"
+        >
+          {callup("openEvent")}
+        </Link>
+      )}
     </li>
   );
 }
@@ -303,20 +326,20 @@ function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-      <div className="flex size-14 items-center justify-center rounded-[14px] border border-arena-border bg-arena-surface text-arena-text-muted">
+      <div className="flex size-14 items-center justify-center rounded-arena-card border border-arena-border bg-arena-surface text-arena-text-muted">
         <Bell size={24} strokeWidth={1.5} />
       </div>
       <div>
-        <p className="text-[15px] font-bold text-arena-text">
+        <p className="text-arena-section font-bold text-arena-text">
           {hasFilter ? t("emptyFilter.title") : t("empty.title")}
         </p>
-        <p className="mt-1 text-[13px] text-arena-text-muted">
+        <p className="mt-1 text-arena-body text-arena-text-muted">
           {hasFilter ? t("emptyFilter.description") : t("empty.description")}
         </p>
       </div>
       {hasFilter && (
         <button
-          className="press min-h-11 rounded-xl border border-arena-border px-4 text-sm font-bold text-arena-text"
+          className="press min-h-11 rounded-arena-control border border-arena-border px-4 text-arena-body font-bold text-arena-text"
           type="button"
           onClick={clear}
         >

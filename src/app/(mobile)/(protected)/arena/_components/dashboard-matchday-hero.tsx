@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { TacticalPass } from "@/app/(public)/(website)/_components/three/tactical-pass";
 import type { DashboardEvent } from "@/hooks/use-dashboard";
-import { formatHeroDateHeader } from "../_utils/dashboard-panorama";
+import { formatArenaDate } from "@/lib/arena-date";
 import type { matchReplies } from "../_utils/home-view";
 
 export function ArenaPhoto({
@@ -71,7 +71,7 @@ export function DashboardMatchdayHero({
         <h1>{event.title}</h1>
         <time dateTime={event.startsAt.toISOString()}>
           <Calendar size={17} aria-hidden />
-          {formatHeroDateHeader(event.startsAt, locale)}
+          {formatArenaDate(event.startsAt, locale)}
         </time>
         {event.location && (
           <p className="pitch-place">

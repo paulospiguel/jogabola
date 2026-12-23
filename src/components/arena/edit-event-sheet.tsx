@@ -47,6 +47,10 @@ interface EditEventSheetProps {
     id: number;
     teamId: number;
     startDate: Date | string;
+    endDate?: Date | string | null;
+    title: string;
+    location: string;
+    maxParticipants?: string | null;
     status: EventStatus;
     recurrence: string;
     recurrenceGroupId: string | null;
@@ -59,15 +63,16 @@ interface EditEventSheetProps {
   onClose: () => void;
 }
 
-const labelClass = "mb-1 text-xs font-semibold text-arena-text-sec";
+const labelClass = "mb-1 text-arena-meta font-semibold text-arena-text-sec";
 const inputClass =
-  "h-11 rounded-xl border-arena-border bg-arena-bg text-sm text-arena-text placeholder:text-arena-text-muted/70 focus-visible:ring-arena-primary/40 focus-visible:border-arena-primary/50";
+  "h-11 rounded-arena-control border-arena-border bg-arena-bg text-arena-body text-arena-text placeholder:text-arena-text-muted/70 focus-visible:ring-arena-primary/40 focus-visible:border-arena-primary/50";
 
 export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
   const router = useRouter();
   const t = useTranslations("arenaCreateEvent");
   const tEvents = useTranslations("arenaEvents");
   const tCommon = useTranslations("common");
+  const workflow = useTranslations("callupWorkflow");
   const { myTeams } = useTeams();
   // Team payment settings (MB WAY) need payments.manage; the server skips
   // those writes for anyone else, so the section is hidden for them.
@@ -76,6 +81,9 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
   );
 
   const [form, setForm] = useState({
+    title: event.title,
+    location: event.location,
+    capacity: event.maxParticipants ?? "14",
     startDate: new Date(event.startDate),
     status: event.status || "scheduled",
     priceCents: event.priceCents ?? 0,
@@ -158,8 +166,18 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
   const handleSave = async () => {
     setSaving(true);
     setError(null);
+    const duration = event.endDate
+      ? new Date(event.endDate).getTime() - new Date(event.startDate).getTime()
+      : null;
     const res = await updateEvent(event.id, {
+      title: form.title.trim(),
+      location: form.location.trim(),
+      maxParticipants: form.capacity,
       startDate: form.startDate,
+      endDate:
+        duration !== null
+          ? new Date(form.startDate.getTime() + duration)
+          : undefined,
       status: form.status,
       priceCents: form.priceCents,
       paymentRequired: form.paymentRequired,
@@ -172,16 +190,22 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
         ? { mbwayEnabled: form.mbwayEnabled, mbwayPhone: form.mbwayPhone }
         : {}),
       transferRequiresProof: form.transferRequiresProof,
-    });
+    }).catch(() => null);
     setSaving(false);
-    if (res.success) {
+    if (res?.success) {
       router.refresh();
       onClose();
     } else {
       setError(
-        res.error.code === "PAYOUT_RECONFIGURE_REQUIRED"
+        res?.error.code === "PAYOUT_RECONFIGURE_REQUIRED"
           ? t("errors.PAYOUT_RECONFIGURE_REQUIRED")
-          : tEvents("errorUpdating"),
+          : res?.error.code === "CAPACITY_BELOW_CONFIRMED"
+            ? workflow("capacityError")
+            : res?.error.code === "EVENT_PRICE_LOCKED"
+              ? workflow("priceLocked")
+              : res?.error.code === "EVENT_CLOSED"
+                ? workflow("editClosed")
+                : tEvents("errorUpdating"),
       );
     }
   };
@@ -190,11 +214,47 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
     <BottomSheet onClose={onClose}>
       <div className="flex flex-col gap-4 px-5 pb-8 pt-6">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-arena-text">
+          <h2 className="text-arena-section font-bold text-arena-text">
             {tEvents("editInfo")}
           </h2>
         </div>
 
+        <div>
+          <Label className={labelClass} htmlFor="edit-event-title">
+            {t("labels.title")}
+          </Label>
+          <input
+            id="edit-event-title"
+            className={`w-full border px-3 ${inputClass}`}
+            value={form.title}
+            onChange={event => set("title", event.currentTarget.value)}
+          />
+        </div>
+        <div>
+          <Label className={labelClass} htmlFor="edit-event-location">
+            {t("labels.location")}
+          </Label>
+          <input
+            id="edit-event-location"
+            className={`w-full border px-3 ${inputClass}`}
+            value={form.location}
+            onChange={event => set("location", event.currentTarget.value)}
+          />
+        </div>
+        <div>
+          <Label className={labelClass} htmlFor="edit-event-capacity">
+            {t("labels.maxPlayers")}
+          </Label>
+          <input
+            id="edit-event-capacity"
+            type="number"
+            min={1}
+            max={2147483647}
+            className={`w-full border px-3 ${inputClass}`}
+            value={form.capacity}
+            onChange={event => set("capacity", event.currentTarget.value)}
+          />
+        </div>
         <div>
           <Label className={labelClass}>{t("labels.date")}</Label>
           <EventDatePicker
@@ -206,7 +266,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
         </div>
 
         {event.recurrenceGroupId && (
-          <div className="flex items-center gap-2 rounded-xl border border-arena-border bg-arena-surface px-4 py-3 text-[13px] font-semibold text-arena-text-sec">
+          <div className="flex items-center gap-2 rounded-arena-control border border-arena-border bg-arena-surface px-4 py-3 text-arena-body font-semibold text-arena-text-sec">
             <Repeat size={15} className="text-arena-primary shrink-0" />
             {t("edit.partOfSeries", {
               frequency: t(`recurrence.${event.recurrence}`),
@@ -220,7 +280,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
             value={form.status}
             onValueChange={v => set("status", v as EventStatus)}
           >
-            <SelectTrigger className="h-11 w-full rounded-xl border-arena-border bg-arena-surface text-sm text-arena-text">
+            <SelectTrigger className="h-11 w-full rounded-arena-control border-arena-border bg-arena-surface text-arena-body text-arena-text">
               <SelectValue placeholder={tEvents("statusLabel")} />
             </SelectTrigger>
             <SelectContent>
@@ -238,13 +298,13 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
         </div>
 
         {/* Payment section */}
-        <div className="rounded-xl border border-arena-border bg-arena-surface overflow-hidden">
+        <div className="rounded-arena-control border border-arena-border bg-arena-surface overflow-hidden">
           <button
             type="button"
             onClick={() => setPaymentOpen(o => !o)}
             className="flex w-full items-center justify-between px-4 py-3 text-left"
           >
-            <span className="flex items-center gap-2 text-[13px] font-semibold text-arena-text">
+            <span className="flex items-center gap-2 text-arena-body font-semibold text-arena-text">
               <CreditCard size={15} className="text-arena-primary" />
               {t("payment.section")}
             </span>
@@ -288,17 +348,17 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
                       type="button"
                       onClick={() => set("mbwayEnabled", !form.mbwayEnabled)}
                       className={cn(
-                        "flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors",
+                        "flex items-center justify-between rounded-arena-control border px-4 py-3 text-left transition-colors",
                         form.mbwayEnabled
                           ? "border-arena-primary/40 bg-arena-primary/5"
                           : "border-arena-border bg-arena-bg",
                       )}
                     >
                       <div>
-                        <p className="text-[13px] font-semibold text-arena-text">
+                        <p className="text-arena-body font-semibold text-arena-text">
                           {t("payment.acceptMbway")}
                         </p>
-                        <p className="text-[11px] text-arena-text-muted">
+                        <p className="text-arena-label text-arena-text-muted">
                           {t("payment.acceptMbwayHint")}
                         </p>
                       </div>
@@ -348,17 +408,17 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
                         )
                       }
                       className={cn(
-                        "flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors",
+                        "flex items-center justify-between rounded-arena-control border px-4 py-3 text-left transition-colors",
                         form.transferRequiresProof
                           ? "border-arena-primary/40 bg-arena-primary/5"
                           : "border-arena-border bg-arena-bg",
                       )}
                     >
                       <div>
-                        <p className="text-[13px] font-semibold text-arena-text">
+                        <p className="text-arena-body font-semibold text-arena-text">
                           {t("payment.transferRequiresProof")}
                         </p>
-                        <p className="text-[11px] text-arena-text-muted">
+                        <p className="text-arena-label text-arena-text-muted">
                           {t("payment.transferRequiresProofHint")}
                         </p>
                       </div>
@@ -388,17 +448,17 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
                 type="button"
                 onClick={() => set("paymentRequired", !form.paymentRequired)}
                 className={cn(
-                  "flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors",
+                  "flex items-center justify-between rounded-arena-control border px-4 py-3 text-left transition-colors",
                   form.paymentRequired
                     ? "border-arena-primary/40 bg-arena-primary/5"
                     : "border-arena-border bg-arena-bg",
                 )}
               >
                 <div>
-                  <p className="text-[13px] font-semibold text-arena-text">
+                  <p className="text-arena-body font-semibold text-arena-text">
                     {t("payment.required")}
                   </p>
-                  <p className="text-[11px] text-arena-text-muted">
+                  <p className="text-arena-label text-arena-text-muted">
                     {t("payment.requiredHint")}
                   </p>
                 </div>
@@ -439,7 +499,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
                         set("paymentDeadlineHours", e.target.value)
                       }
                     />
-                    <span className="shrink-0 text-[12px] text-arena-text-muted">
+                    <span className="shrink-0 text-arena-meta text-arena-text-muted">
                       {t("payment.deadlineHoursUnit")}
                     </span>
                   </div>
@@ -453,21 +513,21 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
           type="button"
           onClick={() => set("rosterOnly", !form.rosterOnly)}
           className={cn(
-            "flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors",
+            "flex items-center justify-between rounded-arena-control border px-4 py-3 text-left transition-colors",
             form.rosterOnly
               ? "border-arena-primary/40 bg-arena-primary/5"
               : "border-arena-border bg-arena-surface",
           )}
         >
           <div className="flex min-w-0 items-start gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-arena-border bg-arena-bg text-arena-primary">
+            <span className="grid size-8 shrink-0 place-items-center rounded-arena-control border border-arena-border bg-arena-bg text-arena-primary">
               <Users size={15} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[13px] font-semibold text-arena-text">
+              <span className="block text-arena-body font-semibold text-arena-text">
                 {t("access.rosterOnly")}
               </span>
-              <span className="mt-0.5 block text-[11px] leading-snug text-arena-text-muted">
+              <span className="mt-0.5 block text-arena-label leading-snug text-arena-text-muted">
                 {t("access.rosterOnlyHint")}
               </span>
             </span>
@@ -488,21 +548,21 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
         </button>
 
         {error && (
-          <div className="rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-[13px] text-arena-danger">
+          <div className="rounded-arena-control border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-arena-body text-arena-danger">
             {error}
           </div>
         )}
 
         {/* Danger Zone */}
         <div className="mt-6 pt-6 border-t border-arena-border">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-arena-danger/80">
+          <h3 className="mb-3 text-arena-meta font-bold uppercase tracking-widest text-arena-danger/80">
             {tEvents("dangerZone")}
           </h3>
           <Button
             loading={deleteState === "checking"}
             type="button"
             variant="outline"
-            className="w-full h-12 rounded-xl border-arena-danger/30 text-arena-danger hover:bg-arena-danger/10 hover:border-arena-danger/50 font-semibold"
+            className="w-full h-12 rounded-arena-control border-arena-danger/30 text-arena-danger hover:bg-arena-danger/10 hover:border-arena-danger/50 font-semibold"
             onClick={handleDeleteCheck}
             disabled={saving || deleteState !== "idle"}
           >
@@ -512,7 +572,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
 
         <div className="mt-4 flex gap-2.5">
           <Button
-            className="h-[50px] flex-1 rounded-[14px] border-arena-border text-[15px] font-semibold text-arena-text-sec"
+            className="h-[50px] flex-1 rounded-arena-card border-arena-border text-arena-section font-semibold text-arena-text-sec"
             onClick={onClose}
             type="button"
             variant="outline"
@@ -522,10 +582,15 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
           </Button>
           <Button
             loading={saving}
-            className="h-[50px] flex-[2] rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
+            className="h-[50px] flex-[2] rounded-arena-card bg-arena-primary text-arena-section font-bold text-arena-bg hover:bg-arena-primary/90"
             onClick={handleSave}
             type="button"
-            disabled={saving}
+            disabled={
+              saving ||
+              !form.title.trim() ||
+              !form.location.trim() ||
+              !/^[1-9]\d*$/.test(form.capacity)
+            }
           >
             {tCommon("save")}
           </Button>
@@ -539,9 +604,9 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
           !open && deleteState === "confirm" && setDeleteState("idle")
         }
       >
-        <AlertDialogContent className="bg-arena-surface border-arena-border rounded-2xl w-[90vw] max-w-sm">
+        <AlertDialogContent className="bg-arena-surface border-arena-border rounded-arena-card w-[90vw] max-w-sm">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-arena-text text-lg">
+            <AlertDialogTitle className="text-arena-text text-arena-section">
               {tEvents("deleteWarningTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-arena-text-muted">
@@ -577,9 +642,9 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
           !open && deleteState === "cannot_delete" && setDeleteState("idle")
         }
       >
-        <AlertDialogContent className="bg-arena-surface border-arena-border rounded-2xl w-[90vw] max-w-sm">
+        <AlertDialogContent className="bg-arena-surface border-arena-border rounded-arena-card w-[90vw] max-w-sm">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-arena-text text-lg">
+            <AlertDialogTitle className="text-arena-text text-arena-section">
               {tEvents("cancelWarningTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-arena-text-muted">

@@ -41,7 +41,7 @@ export function useCreateEventForm({
     teamId,
     fixture,
   );
-  const { form, selected: selectedPlayerIds, fee: inputFee } = draft;
+  const { form, fee: inputFee } = draft;
   const [searchQuery, setSearchQuery] = useState("");
   const lock = useRef(false);
   const [sending, setSending] = useState(false);
@@ -55,6 +55,8 @@ export function useCreateEventForm({
     () => players.filter(p => p.status !== "refused" && p.canInvite !== false),
     [players],
   );
+  const selectedPlayerIds =
+    draft.selected ?? rosterPlayers.map(player => player.id);
   const filteredPlayers = rosterPlayers.filter(p =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );

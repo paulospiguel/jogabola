@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Charge } from "@/hooks/use-payments";
-import { paymentProofUrl } from "@/lib/payment-proof-url";
+import {
+  paymentProofPath,
+  paymentProofReference,
+} from "@/lib/payment-proof-url";
 import {
   clearFilter,
   groupCharges,
@@ -72,9 +75,19 @@ describe("payments workspace", () => {
   it("limits proof links to the correct payment and storage prefix", () => {
     const base = "https://files.example.test";
     const url = `${base}/payment-proofs/7/user-example.pdf`;
-    expect(paymentProofUrl(url, 7, base)).toBe(url);
-    expect(paymentProofUrl(url, 8, base)).toBeUndefined();
-    expect(paymentProofUrl(url, 7, `${base}/assets`)).toBeUndefined();
-    expect(paymentProofUrl(`${url}/../other.jpg`, 7, base)).toBeUndefined();
+    const key = "payment-proofs/7/user-example.pdf";
+    expect(paymentProofReference(url, 7, base)).toEqual({
+      key,
+      extension: "pdf",
+    });
+    expect(paymentProofReference(url, 8, base)).toBeUndefined();
+    expect(paymentProofReference(url, 7, `${base}/assets`)).toBeUndefined();
+    expect(
+      paymentProofReference(`${url}/../other.jpg`, 7, base),
+    ).toBeUndefined();
+    expect(paymentProofPath(4, new Date(), key, 7)).toBe(
+      "/api/payment-proofs/4?file=proof.pdf",
+    );
+    expect(paymentProofPath(4, new Date(0), key, 7)).toBeUndefined();
   });
 });

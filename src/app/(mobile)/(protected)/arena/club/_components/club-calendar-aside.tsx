@@ -2,9 +2,10 @@
 
 import { Clock, Link2, Trophy } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LoadingAnnouncement } from "@/components/ui/page-loader";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatArenaDate } from "@/lib/arena-date";
 import type { FixtureDto } from "../_hooks/use-club-calendar";
 import { CLUB_CALENDAR_TIME_ZONE } from "../_utils/club-calendar-time";
 import { useClub } from "./club-context";
@@ -22,7 +23,7 @@ export function ClubCalendarAside({
   isLoading,
 }: ClubCalendarAsideProps) {
   const t = useTranslations("arenaClubCalendar.aside");
-  const format = useFormatter();
+  const locale = useLocale();
   const { club, canCreateFixtures } = useClub();
   const next = upcoming[0];
   const linkedUpcoming = upcoming.filter(
@@ -43,7 +44,7 @@ export function ClubCalendarAside({
       {isLoading ? (
         <>
           <LoadingAnnouncement />
-          <Skeleton className="hidden h-[132px] rounded-[18px] md:block" />
+          <Skeleton className="hidden h-[132px] rounded-arena-card md:block" />
         </>
       ) : next ? (
         <Link
@@ -54,21 +55,16 @@ export function ClubCalendarAside({
             <Trophy size={12} strokeWidth={2} aria-hidden="true" />
             {t("nextFixture")}
           </div>
-          <div className="mt-2 font-display text-lg font-extrabold leading-tight text-arena-text">
+          <div className="mt-2 font-display text-arena-section font-extrabold leading-tight text-arena-text">
             {next.team.name}
             <span className="mx-1.5 text-arena-text-muted">{t("vs")}</span>
             {next.opponent.name}
           </div>
-          <div className="mt-1 text-xs font-semibold text-arena-primary">
+          <div className="mt-1 text-arena-meta font-semibold text-arena-primary">
             {next.competitionName}
           </div>
-          <div className="mt-3 text-[13px] font-semibold text-arena-text-sec">
-            {format.dateTime(new Date(next.startsAt), {
-              weekday: "short",
-              day: "numeric",
-              month: "short",
-              hour: "2-digit",
-              minute: "2-digit",
+          <div className="mt-3 text-arena-body font-semibold text-arena-text-sec">
+            {formatArenaDate(next.startsAt, locale, {
               timeZone: CLUB_CALENDAR_TIME_ZONE,
             })}
           </div>
@@ -78,17 +74,17 @@ export function ClubCalendarAside({
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-2">
         {stats.map(stat => (
           <div key={stat.label} className="jb-card px-3 py-2.5">
-            <dt className="wrap-anywhere text-xs font-bold uppercase tracking-[0.5px] text-arena-text-muted">
+            <dt className="wrap-anywhere text-arena-meta font-bold uppercase tracking-[0.5px] text-arena-text-muted">
               {stat.label}
             </dt>
-            <dd className="mt-1 font-display text-xl font-extrabold text-arena-text">
+            <dd className="mt-1 font-display text-arena-section font-extrabold text-arena-text">
               {isLoading ? "–" : stat.value}
             </dd>
           </div>
         ))}
       </dl>
 
-      <div className="jb-card flex flex-col gap-2 px-3.5 py-3 text-[11px] text-arena-text-muted">
+      <div className="jb-card flex flex-col gap-2 px-3.5 py-3 text-arena-label text-arena-text-muted">
         <p className="flex items-center gap-2">
           <Clock size={13} strokeWidth={2} aria-hidden="true" />
           {t("timeZone", { zone: CLUB_CALENDAR_TIME_ZONE })}

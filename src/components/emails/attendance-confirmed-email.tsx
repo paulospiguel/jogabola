@@ -16,6 +16,8 @@ interface AttendanceConfirmedEmailProps {
   eventTime: string;
   eventLocation: string;
   eventId: number;
+  eventRef?: string;
+  actionLabel?: string;
   isGuest?: boolean;
   spotsLeft?: number;
 }
@@ -27,11 +29,13 @@ export function AttendanceConfirmedEmail({
   eventTime,
   eventLocation,
   eventId,
+  eventRef,
+  actionLabel,
   isGuest = false,
   spotsLeft,
 }: AttendanceConfirmedEmailProps) {
   const firstName = name.split(" ")[0] ?? name;
-  const eventUrl = `${APP_URL}/event/${eventId}`;
+  const eventUrl = `${APP_URL}/event/${eventRef ?? eventId}${isGuest && eventRef ? "?manage=1" : ""}`;
 
   return (
     <EmailLayout
@@ -123,7 +127,7 @@ export function AttendanceConfirmedEmail({
                 {icon} {label}
               </Text>
             ))}
-            {typeof spotsLeft === "number" && spotsLeft >= 0 && (
+            {typeof spotsLeft === "number" && spotsLeft > 0 && (
               <Text
                 style={{
                   fontSize: 12,
@@ -132,15 +136,13 @@ export function AttendanceConfirmedEmail({
                   fontWeight: 600,
                 }}
               >
-                {spotsLeft === 0
-                  ? "Jogo cheio — estás na lista de espera"
-                  : `${spotsLeft} vaga${spotsLeft === 1 ? "" : "s"} restante${spotsLeft === 1 ? "" : "s"}`}
+                {`${spotsLeft} vaga${spotsLeft === 1 ? "" : "s"} restante${spotsLeft === 1 ? "" : "s"}`}
               </Text>
             )}
           </div>
         </div>
 
-        <PrimaryButton href={eventUrl} label="Ver evento →" />
+        <PrimaryButton href={eventUrl} label={actionLabel ?? "Ver evento →"} />
       </CardBody>
 
       <Section style={{ padding: "16px 28px 0" }} />

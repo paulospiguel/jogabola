@@ -47,7 +47,7 @@ interface CatalogPanelProps {
 }
 
 const ICON_BUTTON =
-  "btn-press grid size-11 shrink-0 place-items-center rounded-[10px] text-arena-text-muted transition-[transform,color,background-color] active:scale-[0.94] hover:bg-arena-surface-el focus-visible:outline-2 focus-visible:outline-arena-primary";
+  "btn-press grid size-11 shrink-0 place-items-center rounded-arena-control text-arena-text-muted transition-[transform,color,background-color] active:scale-[0.94] hover:bg-arena-surface-el focus-visible:outline-2 focus-visible:outline-arena-primary";
 
 export function CatalogPanel({
   kind,
@@ -111,7 +111,7 @@ export function CatalogPanel({
               onClick={onCreate}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "h-11 rounded-[10px] bg-arena-primary px-4 text-xs text-arena-bg hover:bg-arena-primary/90",
+                "h-11 rounded-arena-control bg-arena-primary px-4 text-arena-meta text-arena-bg hover:bg-arena-primary/90",
               )}
             >
               <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
@@ -140,17 +140,17 @@ export function CatalogPanel({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="wrap-anywhere text-sm font-semibold text-arena-text">
+                  <span className="wrap-anywhere text-arena-body font-semibold text-arena-text">
                     {item.name}
                   </span>
                   {locked && (
-                    <span className="shrink-0 rounded-[4px] border border-arena-warning/35 bg-arena-warning/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.5px] text-arena-warning">
+                    <span className="shrink-0 rounded-arena-badge border border-arena-border bg-arena-surface-el px-1.5 py-0.5 text-arena-label font-bold text-arena-text-sec">
                       {tCommon("inUse")}
                     </span>
                   )}
                 </div>
                 {(item.sub || usage !== null) && (
-                  <div className="wrap-anywhere text-xs text-arena-text-muted">
+                  <div className="wrap-anywhere text-arena-meta text-arena-text-muted">
                     {[
                       item.sub,
                       usage !== null
@@ -220,7 +220,7 @@ export function CatalogPanel({
             onClick={onCreate}
             className={cn(
               CLUB_LINK_BUTTON_CLASS,
-              "h-11 rounded-[10px] border border-arena-primary/30 bg-arena-primary/5 px-3 text-xs text-arena-primary hover:border-arena-primary/50",
+              "h-11 rounded-arena-control border border-arena-primary/30 bg-arena-primary/5 px-3 text-arena-meta text-arena-primary hover:border-arena-primary/50",
             )}
           >
             <Plus size={14} strokeWidth={2.4} aria-hidden="true" />

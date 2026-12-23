@@ -73,21 +73,21 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
     <BottomSheet title={t("title")} onClose={onClose} noPad>
       <div className="flex flex-col gap-4 px-5 py-4 pb-8 max-h-[82vh] overflow-y-auto">
         {/* 1. Event Briefing Header Card */}
-        <div className="rounded-2xl border border-arena-border bg-arena-surface/40 p-4 flex flex-col min-w-0">
-          <span className="text-[10px] font-black uppercase tracking-wider text-arena-text-muted">
+        <div className="rounded-arena-card border border-arena-border bg-arena-surface/40 p-4 flex flex-col min-w-0">
+          <span className="text-arena-label font-black uppercase tracking-wider text-arena-text-muted">
             {t("event")}
           </span>
-          <span className="font-extrabold text-arena-text text-base mt-1.5 leading-snug truncate">
+          <span className="font-extrabold text-arena-text text-arena-section mt-1.5 leading-snug truncate">
             {event.title}
           </span>
-          <span className="text-[11px] text-arena-text-sec mt-1 leading-none font-semibold">
+          <span className="text-arena-label text-arena-text-sec mt-1 leading-none font-semibold">
             {formattedDate()}
           </span>
         </div>
 
         {/* 2. Real QR Code Card — encodes the public event URL */}
-        <div className="rounded-[24px] border border-arena-border bg-arena-bg p-3 max-w-[170px] w-full aspect-square flex flex-col items-center justify-center gap-3.5 mx-auto">
-          <div className="rounded-lg bg-white p-4">
+        <div className="rounded-arena-card border border-arena-border bg-arena-bg p-3 max-w-[170px] w-full aspect-square flex flex-col items-center justify-center gap-3.5 mx-auto">
+          <div className="rounded-arena-control bg-white p-4">
             <QRCode
               value={publicUrl}
               size={96}
@@ -97,15 +97,15 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
               style={{ height: 96, width: 96 }}
             />
           </div>
-          <span className="text-[10px] font-black text-arena-text-muted uppercase tracking-widest leading-none">
+          <span className="text-arena-label font-black text-arena-text-muted uppercase tracking-widest leading-none">
             {t("qrCode")}
           </span>
         </div>
 
         {/* 3. Link Display Input */}
-        <div className="flex items-center gap-2.5 rounded-xl border border-arena-border bg-arena-surface px-3.5 h-11 min-w-0">
+        <div className="flex items-center gap-2.5 rounded-arena-control border border-arena-border bg-arena-surface px-3.5 h-11 min-w-0">
           <Link2 className="size-4 text-arena-text-muted shrink-0" />
-          <span className="text-xs text-arena-text-sec truncate select-all flex-1 font-medium">
+          <span className="text-arena-meta text-arena-text-sec truncate select-all flex-1 font-medium">
             {publicUrl}
           </span>
         </div>
@@ -115,7 +115,7 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
           <Button
             onClick={handleCopyLink}
             variant="outline"
-            className="press flex min-h-11 h-auto whitespace-normal items-center justify-center gap-2 rounded-xl border border-arena-border bg-arena-surface text-sm font-semibold text-arena-text hover:bg-arena-surface-el transition-all"
+            className="press flex min-h-11 h-auto whitespace-normal items-center justify-center gap-2 rounded-arena-control border border-arena-border bg-arena-surface text-arena-body font-semibold text-arena-text hover:bg-arena-surface-el transition-all"
           >
             {copied ? (
               <>
@@ -135,7 +135,7 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
 
           <Button
             onClick={handleWhatsAppShare}
-            className="press flex min-h-11 h-auto whitespace-normal items-center justify-center gap-2 rounded-xl bg-arena-primary/10 border border-arena-primary/40 text-arena-primary hover:bg-arena-primary/15 text-sm font-semibold transition-all"
+            className="press flex min-h-11 h-auto whitespace-normal items-center justify-center gap-2 rounded-arena-control bg-arena-primary/10 border border-arena-primary/40 text-arena-primary hover:bg-arena-primary/15 text-arena-body font-semibold transition-all"
           >
             <WhatsAppIcon className="size-4" />
             <span>{t("whatsapp")}</span>
@@ -143,19 +143,19 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
         </div>
 
         {/* 5. Public Roster Shortcut */}
-        <div className="rounded-2xl border border-arena-border bg-arena-surface/40 p-3.5 flex items-center justify-between min-w-0 gap-3 mt-1">
+        <div className="rounded-arena-card border border-arena-border bg-arena-surface/40 p-3.5 flex items-center justify-between min-w-0 gap-3 mt-1">
           <div className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-arena-text leading-none">
+            <span className="block text-arena-body font-semibold text-arena-text leading-none">
               {t("presenceList")}
             </span>
-            <span className="block text-sm text-arena-text-muted mt-1.5 leading-snug">
+            <span className="block text-arena-body text-arena-text-muted mt-1.5 leading-snug">
               {t("presenceListSub")}
             </span>
           </div>
 
           <Button
             onClick={() => window.open(publicUrl, "_blank")}
-            className="press min-h-11 px-3.5 font-semibold text-sm rounded-lg gap-1.5 transition-all flex items-center bg-arena-primary/10 border border-arena-primary/40 text-arena-primary hover:bg-arena-primary/15"
+            className="press min-h-11 px-3.5 font-semibold text-arena-body rounded-arena-control gap-1.5 transition-all flex items-center bg-arena-primary/10 border border-arena-primary/40 text-arena-primary hover:bg-arena-primary/15"
           >
             <ExternalLink className="size-3" />
             <span>{t("open")}</span>

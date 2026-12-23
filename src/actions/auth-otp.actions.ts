@@ -23,6 +23,7 @@ import {
   getEmailDeliveryErrorCode,
   sendAuthOtp,
 } from "@/lib/email";
+import { classifyErrorSafely } from "@/lib/safe-error";
 
 type AuthOtpErrorCode =
   | EmailDeliveryErrorCode
@@ -252,15 +253,6 @@ export async function requestAuthSignInOTP(
       });
     }
 
-    if (
-      !process.env.RESEND_API_KEY &&
-      !process.env.SMTP_HOST &&
-      process.env.NODE_ENV !== "production"
-    ) {
-      console.info(`[auth:email-otp] ${email} -> ${otp}`);
-      return { success: true };
-    }
-
     const emailResult = await sendAuthOtp(email, otp);
 
     if (!emailResult.success) {
@@ -280,7 +272,10 @@ export async function requestAuthSignInOTP(
 
     return { success: true };
   } catch (error) {
-    console.error("[auth-otp] requestAuthSignInOTP failed:", error);
+    console.error(
+      "[auth-otp] requestAuthSignInOTP failed",
+      classifyErrorSafely(error),
+    );
 
     return {
       success: false,

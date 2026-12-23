@@ -17,17 +17,17 @@ export function ProfileSelfAssessmentCard({
     return (
       <Link
         href="/arena/profile/self-assessment"
-        className="group flex items-center justify-between rounded-[16px] border border-arena-border bg-arena-surface p-3.5 transition-colors active:bg-arena-surface-el/40"
+        className="group flex items-center justify-between rounded-arena-card border border-arena-border bg-arena-surface p-3.5 transition-colors active:bg-arena-surface-el/40"
       >
         <div className="flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-primary/40 bg-arena-primary/12 text-arena-primary">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-arena-control border border-arena-primary/40 bg-arena-primary/12 text-arena-primary">
             <Sparkles className="size-5" strokeWidth={1.8} />
           </div>
           <div>
-            <span className="block text-sm font-bold text-arena-text">
+            <span className="block text-arena-body font-bold text-arena-text">
               {t("card.title")}
             </span>
-            <span className="mt-0.5 block text-xs text-arena-text-muted">
+            <span className="mt-0.5 block text-arena-meta text-arena-text-muted">
               {t("card.ratedSub", {
                 position: t(`positions.${rating.primaryPosition}.label`),
               })}
@@ -35,7 +35,7 @@ export function ProfileSelfAssessmentCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-display text-[20px] font-extrabold leading-none text-arena-primary tabular-nums">
+          <span className="font-display text-arena-section font-extrabold leading-none text-arena-primary tabular-nums">
             {rating.overall.toFixed(1)}
           </span>
           <ChevronRight size={16} className="text-arena-text-muted" />
@@ -47,18 +47,18 @@ export function ProfileSelfAssessmentCard({
   return (
     <Link
       href="/arena/profile/self-assessment"
-      className="group relative block overflow-hidden rounded-[16px] border border-arena-primary/40 bg-arena-primary/8 p-4 transition-colors active:bg-arena-primary/12"
+      className="group relative block overflow-hidden rounded-arena-card border border-arena-primary/40 bg-arena-primary/8 p-4 transition-colors active:bg-arena-primary/12"
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,color-mix(in_srgb,var(--color-arena-primary)_16%,transparent),transparent_42%)]" />
       <div className="relative flex items-center gap-3">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-primary/45 bg-arena-primary/15 text-arena-primary shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_18%,transparent)] arena-light:shadow-none">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-arena-control border border-arena-primary/45 bg-arena-primary/15 text-arena-primary shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_18%,transparent)] arena-light:shadow-none">
           <Sparkles className="size-5" strokeWidth={1.9} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-arena-text">
+          <span className="block text-arena-body font-bold text-arena-text">
             {t("card.emptyTitle")}
           </span>
-          <span className="mt-0.5 block text-xs leading-relaxed text-arena-text-sec">
+          <span className="mt-0.5 block text-arena-meta leading-relaxed text-arena-text-sec">
             {t("card.emptySub")}
           </span>
         </div>

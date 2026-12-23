@@ -1,6 +1,8 @@
 import { and, between, eq } from "drizzle-orm";
 import { db } from "@/db/client";
+import { redactExpiredMembershipInvitations } from "@/db/queries/team-membership-invitations";
 import { matchSessions } from "@/db/schema";
+import { flushCallupEmails } from "@/lib/callup-email-delivery";
 import { isAuthorizedCron } from "@/lib/cron-auth";
 import { sendEventReminderCron } from "@/lib/cron-reminders";
 
@@ -18,6 +20,12 @@ export async function GET(req: Request) {
   const now = new Date();
   const in24h = new Date(now.getTime() + 24 * 3_600_000);
   const in48h = new Date(now.getTime() + 48 * 3_600_000);
+  const [callups] = await Promise.all([
+    flushCallupEmails(),
+    redactExpiredMembershipInvitations(now).catch(() => {
+      console.warn("[cron:event-reminders] invite cleanup failed");
+    }),
+  ]);
 
   const events = await db.query.matchSessions.findMany({
     where: and(
@@ -39,6 +47,7 @@ export async function GET(req: Request) {
     events: events.length,
     sent: totalSent,
     skipped: totalSkipped,
+    callups,
   });
 
   return Response.json({
@@ -46,5 +55,6 @@ export async function GET(req: Request) {
     events: events.length,
     sent: totalSent,
     skipped: totalSkipped,
+    callups,
   });
 }

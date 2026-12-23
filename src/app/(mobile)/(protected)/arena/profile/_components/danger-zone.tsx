@@ -250,16 +250,19 @@ export function DangerZone({
           {isCheckingBlockers ? (
             <LoadingStatus
               label={profileDangerZoneLabel("delete.blocked.checking")}
-              className="py-2 text-xs text-arena-text-muted"
+              className="py-2 text-arena-meta text-arena-text-muted"
             />
           ) : blockerCheckFailed ? (
-            <p role="alert" className="text-xs font-medium text-arena-danger">
+            <p
+              role="alert"
+              className="text-arena-meta font-medium text-arena-danger"
+            >
               {commonLabel("error.generic")}
             </p>
           ) : (
             hasActiveBlockers &&
             blockers && (
-              <div className="flex flex-col gap-2.5 rounded-xl border border-arena-warning/30 bg-arena-warning/8 p-3 text-xs">
+              <div className="flex flex-col gap-2.5 rounded-arena-control border border-arena-warning/30 bg-arena-warning/8 p-3 text-arena-meta">
                 {blockers.activeTeams.length > 0 && (
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center justify-between gap-2 font-bold text-arena-text">

@@ -1,6 +1,5 @@
 "use client";
 import {
-  ArrowLeft,
   ChevronRight,
   CloudOff,
   Eye,
@@ -11,6 +10,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { PaymentMethodIcon } from "@/components/arena/payment-method-icon";
+import {
+  SCREEN_HEADER_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { useChargeFormat } from "../_hooks/use-charge-format";
 import {
@@ -46,27 +49,25 @@ export function Methods({ teamId, name, manage, owner, query, back }: Props) {
   };
   return (
     <>
-      <header className="pay-head">
-        <button
-          type="button"
-          className="press pay-icon"
-          aria-label={c("back")}
-          onClick={back}
-        >
-          <ArrowLeft />
-        </button>
-        <h1>{manage ? p("tabs.methods") : t("how")}</h1>
-        {configure && !query.error && !query.isLoading && (
-          <button
-            type="button"
-            className="press pay-secondary"
-            onClick={() => setEdit("mbway")}
-          >
-            <Settings2 size={18} />
-            {t("configure")}
-          </button>
-        )}
-      </header>
+      <ScreenHeader
+        className="mb-3 md:mb-5"
+        title={manage ? p("tabs.methods") : t("how")}
+        back={{ label: c("back"), onClick: back }}
+        actions={
+          configure &&
+          !query.error &&
+          !query.isLoading && (
+            <button
+              type="button"
+              className={SCREEN_HEADER_ACTION}
+              onClick={() => setEdit("mbway")}
+            >
+              <Settings2 size={18} aria-hidden />
+              {t("configure")}
+            </button>
+          )
+        }
+      />
       {query.isLoading ? (
         <LoadingStatus />
       ) : query.error ? (

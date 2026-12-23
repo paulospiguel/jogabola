@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
  * that cannot use `<ArenaInput>` / `<ArenaSelect>` directly.
  */
 export const ARENA_CONTROL_CLASS =
-  "h-11 w-full min-w-0 max-w-full rounded-[10px] border border-arena-border bg-arena-surface-el px-3.5 py-0 text-sm font-semibold leading-normal text-arena-text outline-none transition-colors placeholder:font-normal placeholder:text-arena-text-muted hover:border-arena-text-muted/60 focus-visible:border-arena-primary focus-visible:ring-2 focus-visible:ring-arena-primary/25 aria-[invalid=true]:border-arena-danger aria-[invalid=true]:focus-visible:ring-arena-danger/25 disabled:cursor-not-allowed disabled:opacity-55";
+  "h-11 w-full min-w-0 max-w-full rounded-arena-control border border-arena-border bg-arena-surface-el px-3.5 py-0 text-arena-body font-semibold leading-normal text-arena-text outline-none transition-colors placeholder:font-normal placeholder:text-arena-text-muted hover:border-arena-text-muted/60 focus-visible:border-arena-primary focus-visible:ring-2 focus-visible:ring-arena-primary/25 aria-[invalid=true]:border-arena-danger aria-[invalid=true]:focus-visible:ring-arena-danger/25 disabled:cursor-not-allowed disabled:opacity-55";
 
 const EMPTY_SELECT_SENTINEL = "__arena_empty__";
 
@@ -102,11 +102,11 @@ export function ArenaField({
       >
         <FieldLabel
           htmlFor={fieldId}
-          className="mb-0 flex w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 px-0.5 text-xs font-bold leading-snug text-arena-text-sec"
+          className="mb-0 flex w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 px-0.5 text-arena-meta font-bold leading-snug text-arena-text-sec"
         >
           <span className="min-w-0 break-words">{label}</span>
           {optionalLabel && (
-            <span className="shrink-0 text-[11px] font-medium text-arena-text-muted">
+            <span className="shrink-0 text-arena-label font-medium text-arena-text-muted">
               {optionalLabel}
             </span>
           )}
@@ -115,7 +115,7 @@ export function ArenaField({
         {error ? (
           <FieldError
             id={`${fieldId}-error`}
-            className="flex items-start gap-1.5 px-0.5 text-xs font-semibold leading-snug text-arena-danger"
+            className="flex items-start gap-1.5 px-0.5 text-arena-meta font-semibold leading-snug text-arena-danger"
           >
             <AlertCircle
               size={13}
@@ -128,7 +128,7 @@ export function ArenaField({
         ) : hint ? (
           <FieldDescription
             id={`${fieldId}-hint`}
-            className="px-0.5 text-xs leading-snug break-words text-arena-text-muted"
+            className="px-0.5 text-arena-meta leading-snug break-words text-arena-text-muted"
           >
             {hint}
           </FieldDescription>
@@ -353,10 +353,10 @@ export function ArenaFormAlert({ message }: { message: string }) {
   return (
     <Alert
       variant="destructive"
-      className="flex w-full min-w-0 max-w-full items-start gap-2 rounded-[12px] border-arena-danger/35 bg-arena-danger/10 px-3.5 py-2.5 text-xs font-semibold text-arena-danger [&>svg]:static [&>svg]:mt-px [&>svg]:shrink-0 [&>svg]:text-arena-danger [&>svg~*]:pl-0"
+      className="flex w-full min-w-0 max-w-full items-start gap-2 rounded-arena-control border-arena-danger/35 bg-arena-danger/10 px-3.5 py-2.5 text-arena-meta font-semibold text-arena-danger [&>svg]:static [&>svg]:mt-px [&>svg]:shrink-0 [&>svg]:text-arena-danger [&>svg~*]:pl-0"
     >
       <AlertCircle size={14} strokeWidth={2.2} aria-hidden="true" />
-      <AlertDescription className="min-w-0 flex-1 break-words text-xs font-semibold">
+      <AlertDescription className="min-w-0 flex-1 break-words text-arena-meta font-semibold">
         {message}
       </AlertDescription>
     </Alert>

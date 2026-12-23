@@ -43,6 +43,11 @@ import {
 } from "@/actions/team-transfer.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
+import {
+  SCREEN_HEADER_ACTION,
+  SCREEN_HEADER_ICON_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { TeamBadge } from "@/components/arena/team-badge";
 import { TeamCategoryMultiSelect } from "@/components/arena/team-category-multi-select";
 import { TransferTeamSheet } from "@/components/arena/transfer-team-sheet";
@@ -118,6 +123,7 @@ export function TeamProfileView({
 }: TeamProfileViewProps) {
   const t = useTranslations("teamProfile");
   const w = useTranslations("clubWorkspace");
+  const finePolicy = useTranslations("finePolicy");
   const start = useTranslations("managementStart");
   const [creatingClub, setCreatingClub] = useState(false);
   const tNav = useTranslations("arenaNav");
@@ -334,41 +340,38 @@ export function TeamProfileView({
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
         <div className="jb-page-inner mx-auto flex max-w-2xl flex-col gap-5 pb-24 lg:max-w-3xl">
-          {/* Header */}
-          <header className="flex flex-wrap items-center justify-between gap-3 wrap-anywhere">
-            <h1 className="jb-title uppercase tracking-tight">
-              {t("details.title")}
-            </h1>
-
-            <div className="flex max-w-full flex-wrap items-center gap-2">
-              {isOwner && !isArchived && (
-                <button
-                  type="button"
-                  onClick={() => setActiveSheet("edit")}
-                  className="press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-arena-border bg-arena-surface px-3.5 text-sm font-bold text-arena-text transition-colors hover:border-arena-primary"
-                >
-                  <Pencil size={14} strokeWidth={2.1} aria-hidden="true" />
-                  <span>{t("overview.edit")}</span>
-                </button>
-              )}
-
-              {(isOwner || archivedTeams.length > 0) && (
-                <button
-                  type="button"
-                  onClick={() => setActiveSheet("settings")}
-                  aria-label={t("overview.settingsOpen")}
-                  title={t("overview.settingsOpen")}
-                  className="press flex size-11 items-center justify-center rounded-full border border-arena-border bg-arena-surface text-arena-text transition-colors hover:border-arena-primary hover:text-arena-primary"
-                >
-                  <Settings size={18} strokeWidth={2} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </header>
+          <ScreenHeader
+            title={t("details.title")}
+            actions={
+              <>
+                {isOwner && !isArchived && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveSheet("edit")}
+                    className={SCREEN_HEADER_ACTION}
+                  >
+                    <Pencil size={16} aria-hidden />
+                    {t("overview.edit")}
+                  </button>
+                )}
+                {(isOwner || archivedTeams.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveSheet("settings")}
+                    aria-label={t("overview.settingsOpen")}
+                    title={t("overview.settingsOpen")}
+                    className={SCREEN_HEADER_ICON_ACTION}
+                  >
+                    <Settings size={18} aria-hidden />
+                  </button>
+                )}
+              </>
+            }
+          />
 
           {/* Archived Team Banner */}
           {isArchived && (
-            <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-500/40 dark:bg-amber-500/10">
+            <section className="space-y-3 rounded-arena-card border border-amber-300 bg-amber-50 p-4 dark:border-amber-500/40 dark:bg-amber-500/10">
               <div className="flex items-start gap-3">
                 <Lock
                   size={18}
@@ -376,10 +379,10 @@ export function TeamProfileView({
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1 space-y-1">
-                  <h2 className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                  <h2 className="text-arena-body font-bold text-amber-900 dark:text-amber-200">
                     {t("archivedBanner.title")}
                   </h2>
-                  <p className="text-xs leading-relaxed text-amber-800/90 dark:text-amber-200/80">
+                  <p className="text-arena-meta leading-relaxed text-amber-800/90 dark:text-amber-200/80">
                     {t("archivedBanner.description", {
                       date: team.archivedAt
                         ? format.dateTime(new Date(team.archivedAt), {
@@ -417,14 +420,14 @@ export function TeamProfileView({
           )}
 
           {/* 1. Compact White Horizontal Team Identity Card */}
-          <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-arena-border bg-arena-surface p-4 shadow-xs">
+          <section className="flex flex-wrap items-center gap-4 rounded-arena-card border border-arena-border bg-arena-surface p-4 shadow-xs">
             <div className="relative shrink-0">
               <TeamBadge
                 teamId={team.id}
                 name={team.name}
                 logoUrl={logoUrl}
                 size="lg"
-                className="size-16 rounded-2xl"
+                className="size-16 rounded-arena-card"
               />
               {isOwner && !isArchived && (
                 <button
@@ -440,15 +443,15 @@ export function TeamProfileView({
             </div>
 
             <div className="min-w-0 flex-1 basis-36 space-y-1.5 wrap-anywhere">
-              <h2 className="text-lg font-bold leading-tight text-arena-text">
+              <h2 className="text-arena-section font-bold leading-tight text-arena-text">
                 {team.name}
               </h2>
-              <p className="text-xs font-medium text-arena-text-sec">
+              <p className="text-arena-meta font-medium text-arena-text-sec">
                 {metaSummary}
               </p>
               <span
                 className={cn(
-                  "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold",
+                  "inline-flex items-center rounded-full px-2.5 py-0.5 text-arena-label font-bold",
                   isArchived
                     ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
                     : "bg-arena-primary/12 text-arena-primary",
@@ -461,21 +464,21 @@ export function TeamProfileView({
 
           {/* 2. Night-pitch public team page card */}
           {status.canManagePage && isOwner && !isArchived && (
-            <section className="space-y-3 rounded-2xl bg-arena-night p-4 text-white shadow-sm dark:border dark:border-arena-border dark:bg-arena-surface-el">
-              <span className="inline-flex items-center rounded-full bg-[#c6ff00]/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#c6ff00]">
+            <section className="space-y-3 rounded-arena-card bg-arena-night p-4 text-white shadow-sm dark:border dark:border-arena-border dark:bg-arena-surface-el">
+              <span className="inline-flex items-center rounded-full bg-[#c6ff00]/15 px-2.5 py-0.5 text-arena-label font-bold uppercase tracking-wider text-[#c6ff00]">
                 {t("publicBanner.eyebrow")}
               </span>
               <div className="space-y-1">
-                <h2 className="jb-font-esports text-xl font-bold uppercase leading-tight tracking-tight">
+                <h2 className="jb-font-esports text-arena-section font-bold uppercase leading-tight tracking-tight">
                   {t("publicBanner.title")}
                 </h2>
-                <p className="text-xs leading-relaxed opacity-85">
+                <p className="text-arena-meta leading-relaxed opacity-85">
                   {t("publicBanner.subtitle")}
                 </p>
               </div>
               <Link
                 href={`/arena/team/public?teamId=${team.id}`}
-                className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#c6ff00] px-4 text-sm font-bold text-arena-night transition-opacity hover:opacity-95"
+                className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-arena-control bg-[#c6ff00] px-4 text-arena-body font-bold text-arena-night transition-opacity hover:opacity-95"
               >
                 <span>{t("publicBanner.cta")}</span>
                 <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
@@ -486,20 +489,34 @@ export function TeamProfileView({
           {/* 3. Compact Team Management List */}
           {(!isArchived || team.clubId != null) && (
             <section className="space-y-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
+              <h2 className="text-arena-meta font-bold uppercase tracking-wider text-arena-text-muted">
                 {t("overview.managementTitle")}
               </h2>
 
               <div className="space-y-2.5">
+                {isOwner && !isArchived && (
+                  <Link
+                    href={`/arena/team/fines?teamId=${team.id}`}
+                    className="press flex min-h-11 items-center gap-3 rounded-arena-card border border-arena-border bg-arena-surface p-3.5 font-semibold text-arena-text"
+                  >
+                    <ShieldCheck size={18} aria-hidden />
+                    {finePolicy("title")}
+                    <ChevronRight
+                      className="ml-auto text-arena-text-muted"
+                      size={17}
+                      aria-hidden
+                    />
+                  </Link>
+                )}
                 {canAccessStaff && (
                   <button
                     type="button"
                     disabled={openingStaff}
                     aria-busy={openingStaff}
                     onClick={openStaff}
-                    className="press flex w-full items-center text-left gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
+                    className="press flex w-full items-center text-left gap-3.5 rounded-arena-card border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-surface-el text-arena-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-arena-control bg-arena-surface-el text-arena-primary">
                       <ShieldCheck
                         size={18}
                         strokeWidth={2}
@@ -507,10 +524,10 @@ export function TeamProfileView({
                       />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-bold text-arena-text">
+                      <span className="block text-arena-body font-bold text-arena-text">
                         {t("overview.staffTitle")}
                       </span>
-                      <span className="mt-0.5 block text-xs text-arena-text-sec">
+                      <span className="mt-0.5 block text-arena-meta text-arena-text-sec">
                         {t(
                           isOwner
                             ? "overview.staffSubtitle"
@@ -531,16 +548,16 @@ export function TeamProfileView({
                   <button
                     type="button"
                     onClick={() => setActiveSheet("discovery")}
-                    className="press flex w-full items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 text-left shadow-xs transition-colors hover:border-arena-primary/50"
+                    className="press flex w-full items-center gap-3.5 rounded-arena-card border border-arena-border bg-arena-surface p-3.5 text-left shadow-xs transition-colors hover:border-arena-primary/50"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-surface-el text-arena-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-arena-control bg-arena-surface-el text-arena-primary">
                       <Compass size={18} strokeWidth={2} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-arena-text">
+                      <p className="text-arena-body font-bold text-arena-text">
                         {t("overview.discoveryTitle")}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-arena-text-sec">
+                      <p className="mt-0.5 truncate text-arena-meta text-arena-text-sec">
                         {discoverySummary}
                       </p>
                     </div>
@@ -554,14 +571,16 @@ export function TeamProfileView({
                 )}
 
                 {!team.clubId && !isArchived && (
-                  <div className="rounded-2xl border border-arena-border bg-arena-surface p-3.5">
+                  <div className="rounded-arena-card border border-arena-border bg-arena-surface p-3.5">
                     <div className="flex items-center gap-3.5">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-surface-el text-arena-primary">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-arena-control bg-arena-surface-el text-arena-primary">
                         <ClubCrestIcon size={20} aria-hidden />
                       </span>
                       <div>
-                        <p className="text-sm font-bold">{w("independent")}</p>
-                        <p className="mt-1 text-xs text-arena-text-sec">
+                        <p className="text-arena-body font-bold">
+                          {w("independent")}
+                        </p>
+                        <p className="mt-1 text-arena-meta text-arena-text-sec">
                           {w("autonomy")}
                         </p>
                       </div>
@@ -569,7 +588,7 @@ export function TeamProfileView({
                     {eligible && (
                       <button
                         type="button"
-                        className="press mt-3 min-h-11 w-full rounded-xl bg-arena-primary/10 px-2 py-2 text-sm font-bold text-arena-primary disabled:opacity-70"
+                        className="press mt-3 min-h-11 w-full rounded-arena-control bg-arena-primary/10 px-2 py-2 text-arena-body font-bold text-arena-primary disabled:opacity-70"
                         disabled={clubs.isLoading}
                         onClick={() =>
                           clubs.isError
@@ -587,16 +606,16 @@ export function TeamProfileView({
                   </div>
                 )}
                 {team.clubId && !team.clubName && (
-                  <p className="px-1 text-sm text-arena-text-sec">
+                  <p className="px-1 text-arena-body text-arena-text-sec">
                     {w("private")}
                   </p>
                 )}
                 {team.clubId && team.clubName && (
                   <Link
                     href={`/arena/club/${team.clubId}`}
-                    className="press flex items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
+                    className="press flex items-center gap-3.5 rounded-arena-card border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-surface-el text-arena-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-arena-control bg-arena-surface-el text-arena-primary">
                       <ClubCrestIcon
                         size={20}
                         strokeWidth={1.9}
@@ -604,10 +623,10 @@ export function TeamProfileView({
                       />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-arena-text">
+                      <p className="text-arena-body font-bold text-arena-text">
                         {team.clubName}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-arena-text-sec">
+                      <p className="mt-0.5 truncate text-arena-meta text-arena-text-sec">
                         {start("open")}
                       </p>
                     </div>
@@ -781,24 +800,24 @@ export function TeamProfileView({
           >
             <div className="space-y-6 pb-4">
               {isOwner && !isArchived && transfer && (
-                <section className="space-y-3 rounded-2xl border border-arena-border bg-arena-surface p-4">
+                <section className="space-y-3 rounded-arena-card border border-arena-border bg-arena-surface p-4">
                   <div className="flex items-start gap-2.5">
                     <ArrowLeftRight
                       size={16}
                       className="mt-0.5 shrink-0 text-arena-primary"
                     />
                     <div className="min-w-0 flex-1 space-y-1">
-                      <h3 className="text-sm font-bold text-arena-text">
+                      <h3 className="text-arena-body font-bold text-arena-text">
                         {tTransfer("entry.title")}
                       </h3>
-                      <p className="text-xs leading-relaxed text-arena-text-sec">
+                      <p className="text-arena-meta leading-relaxed text-arena-text-sec">
                         {tTransfer("entry.sub")}
                       </p>
                     </div>
                   </div>
 
                   {pendingTransfer ? (
-                    <div className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                    <div className="flex items-center gap-2 rounded-arena-control border border-amber-300 bg-amber-50 px-3 py-2 text-arena-meta text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
                       <Clock size={14} className="shrink-0" />
                       <span className="truncate">
                         {tTransfer("entry.pendingSub", {
@@ -834,17 +853,17 @@ export function TeamProfileView({
               )}
 
               {isOwner && decision && facts && !isArchived && (
-                <section className="space-y-3 rounded-2xl border border-arena-danger/35 bg-arena-danger/[0.03] p-4">
+                <section className="space-y-3 rounded-arena-card border border-arena-danger/35 bg-arena-danger/[0.03] p-4">
                   <div className="flex items-start gap-2.5">
                     <ShieldAlert
                       size={16}
                       className="mt-0.5 shrink-0 text-arena-danger"
                     />
                     <div className="space-y-1">
-                      <h3 className="text-sm font-bold text-arena-text">
+                      <h3 className="text-arena-body font-bold text-arena-text">
                         {t("closure.title")}
                       </h3>
-                      <p className="text-xs leading-relaxed text-arena-text-sec">
+                      <p className="text-arena-meta leading-relaxed text-arena-text-sec">
                         {decision.canDelete
                           ? t("closure.emptyDescription")
                           : t("closure.historyProtectedDescription", {
@@ -857,7 +876,7 @@ export function TeamProfileView({
                   </div>
 
                   {!decision.canArchive && (
-                    <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                    <div className="space-y-2 rounded-arena-control border border-amber-300 bg-amber-50 p-3 text-arena-meta text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
                       <p className="flex items-center gap-1.5 font-bold">
                         <AlertTriangle size={14} />
                         {t("closure.blockersTitle")}
@@ -893,7 +912,7 @@ export function TeamProfileView({
                     <div className="space-y-2.5">
                       <Label
                         htmlFor="confirm-delete-team"
-                        className="text-xs text-arena-text-sec"
+                        className="text-arena-meta text-arena-text-sec"
                       >
                         {t("closure.confirmNameLabel", { name: team.name })}
                       </Label>
@@ -933,21 +952,21 @@ export function TeamProfileView({
 
               {archivedTeams.length > 0 && (
                 <section className="space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
+                  <h3 className="text-arena-meta font-bold uppercase tracking-wider text-arena-text-muted">
                     {t("archivedSection.title")}
                   </h3>
                   <div className="space-y-2">
                     {archivedTeams.map(item => (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-arena-border bg-arena-surface p-3"
+                        className="flex items-center justify-between gap-2 rounded-arena-control border border-arena-border bg-arena-surface p-3"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-arena-text">
+                          <p className="truncate text-arena-body font-bold text-arena-text">
                             {item.name}
                           </p>
                           {item.location && (
-                            <p className="truncate text-xs text-arena-text-muted">
+                            <p className="truncate text-arena-meta text-arena-text-muted">
                               {item.location}
                             </p>
                           )}
@@ -956,7 +975,7 @@ export function TeamProfileView({
                           <Link
                             href={`/arena/team?teamId=${item.id}`}
                             onClick={() => setActiveSheet(null)}
-                            className="press inline-flex min-h-9 items-center rounded-lg border border-arena-border px-2.5 text-xs font-bold text-arena-text"
+                            className="press inline-flex min-h-9 items-center rounded-arena-control border border-arena-border px-2.5 text-arena-meta font-bold text-arena-text"
                           >
                             {t("actions.viewReadOnly")}
                           </Link>
@@ -969,7 +988,7 @@ export function TeamProfileView({
                                 isReactivating && reactivatingId === item.id
                               }
                               onClick={() => handleReactivate(item.id)}
-                              className="press min-h-9 bg-arena-primary text-xs text-arena-on-primary"
+                              className="press min-h-9 bg-arena-primary text-arena-meta text-arena-on-primary"
                             >
                               {t("actions.reactivateShort")}
                             </Button>

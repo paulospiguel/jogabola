@@ -1,5 +1,12 @@
 export type PlanTier = "free" | "basic" | "amateur" | "pro" | "champion";
 
+export const WAITLIST_PLANS = ["basic", "amateur", "pro"] as const;
+export type WaitlistPlan = (typeof WAITLIST_PLANS)[number];
+
+export function isWaitlistPlan(value: unknown): value is WaitlistPlan {
+  return WAITLIST_PLANS.some(plan => plan === value);
+}
+
 export const PLAN_ORDER: readonly PlanTier[] = [
   "free",
   "basic",

@@ -36,6 +36,7 @@ const startDate = new Date(Date.now() + 86400000);
 
 const fakeEventRow = {
   id: 1,
+  shareToken: "1065668a-77c1-4c8c-ba66-c08067a152a5",
   slug: "jogo",
   teamId: 5,
   title: "Jogo",
@@ -107,7 +108,9 @@ describe("createEvent action boundary", () => {
       expect.objectContaining({ event_id: 1, occurrence_count: 1 }),
     );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/arena/events");
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/event/1");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(
+      `/event/${fakeEventRow.shareToken}`,
+    );
   });
 
   it("rejects malformed or incomplete creation before writing", async () => {

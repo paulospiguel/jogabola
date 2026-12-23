@@ -1,6 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
+import { PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
-import { attendance } from "@/db/schema";
+import { attendance, matchReservations, payments } from "@/db/schema";
 import { user } from "@/db/schema/users";
 import { sendEventReminder } from "@/lib/email";
 import { sendNotification } from "@/lib/notifications";
@@ -28,6 +29,8 @@ export async function sendEventReminderCron(
       location: true,
       capacity: true,
       teamId: true,
+      shareToken: true,
+      rosterOnly: true,
     },
   });
 
@@ -42,6 +45,7 @@ export async function sendEventReminderCron(
       playerId: attendance.playerId,
       playerName: user.name,
       playerEmail: user.email,
+      guestEmail: attendance.guestEmail,
     })
     .from(attendance)
     .innerJoin(user, eq(attendance.playerId, user.id))
@@ -103,7 +107,9 @@ export async function sendEventReminderCron(
 
     // Send email
     await sendEventReminder(playerEmail, attendee.playerName, {
-      id: event.id,
+      eventRef: event.shareToken,
+      isGuest: Boolean(attendee.guestEmail),
+      rosterOnly: event.rosterOnly,
       title: event.title,
       date: eventDate,
       time: eventTime,
@@ -135,8 +141,8 @@ export async function sendEventReminderCron(
  * Envia lembretes de pagamento em atraso (notificação in-app) para
  * jogadores confirmados que ainda não pagaram.
  *
- * Idempotente: verifica notificação `payment_deadline_reminder` +
- * `metadata.eventId === eventId` antes de enviar.
+ * Existing reminders are found by exact event, including the legacy rows
+ * without a deduplication key. The unique key guards concurrent new writes.
  *
  * Não é Server Action — é chamado a partir de Route Handlers de cron.
  */
@@ -145,17 +151,18 @@ export async function sendPaymentRemindersCron(): Promise<{
   skipped: number;
 }> {
   const now = new Date();
-
-  // Find upcoming events that require payment
   const upcomingEvents = await db.query.matchSessions.findMany({
-    where: (ms, { and, eq, gt }) =>
-      and(eq(ms.paymentRequired, true), gt(ms.startsAt, now)),
+    where: (event, { and, eq, gt, notInArray }) =>
+      and(
+        eq(event.paymentRequired, true),
+        gt(event.startsAt, now),
+        notInArray(event.status, ["cancelled", "canceled", "completed"]),
+      ),
     columns: {
       id: true,
       title: true,
       startsAt: true,
       paymentDeadlineHours: true,
-      teamId: true,
     },
   });
 
@@ -163,76 +170,65 @@ export async function sendPaymentRemindersCron(): Promise<{
   let skipped = 0;
 
   for (const event of upcomingEvents) {
-    if (!event.paymentDeadlineHours || !event.startsAt) continue;
-
-    // Calculate payment deadline
+    if (!event.paymentDeadlineHours) continue;
     const deadlineAt = new Date(
       event.startsAt.getTime() - event.paymentDeadlineHours * 3_600_000,
     );
-
-    // Only process if deadline has passed
     if (deadlineAt > now) continue;
 
-    // Get confirmed attendees for this event
     const confirmedAttendees = await db
-      .select({
-        playerId: attendance.playerId,
-        playerName: user.name,
-      })
+      .select({ playerId: attendance.playerId })
       .from(attendance)
-      .innerJoin(user, eq(attendance.playerId, user.id))
+      .leftJoin(
+        matchReservations,
+        and(
+          eq(matchReservations.matchSessionId, attendance.matchSessionId),
+          eq(matchReservations.playerId, attendance.playerId),
+        ),
+      )
+      .leftJoin(payments, eq(payments.matchReservationId, matchReservations.id))
       .where(
         and(
           eq(attendance.matchSessionId, event.id),
           eq(attendance.status, "confirmed"),
+          or(
+            isNull(matchReservations.id),
+            and(
+              ne(matchReservations.status, "cancelled"),
+              ne(matchReservations.status, "confirmed"),
+              ne(matchReservations.status, "approved"),
+            ),
+          ),
+          or(
+            isNull(payments.id),
+            eq(payments.status, PAYMENT_STATUS.PENDING),
+            eq(payments.status, PAYMENT_STATUS.REJECTED),
+            eq(payments.status, PAYMENT_STATUS.FAILED),
+          ),
         ),
       );
 
-    for (const attendee of confirmedAttendees) {
-      const { playerId } = attendee;
-      if (!playerId) {
-        skipped++;
-        continue;
-      }
+    for (const { playerId } of confirmedAttendees) {
+      if (!playerId) continue;
 
-      // Check if player has a paid reservation (status 'confirmed' or 'approved')
-      const paidReservation = await db.query.matchReservations.findFirst({
-        where: (mr, { and, eq }) =>
-          and(eq(mr.matchSessionId, event.id), eq(mr.playerId, playerId)),
-        columns: { id: true, status: true },
-      });
-
-      // If reservation is already paid/approved, skip
-      const reservationPaid =
-        paidReservation?.status === "confirmed" ||
-        paidReservation?.status === "approved";
-
-      if (reservationPaid) {
-        skipped++;
-        continue;
-      }
-
-      // Idempotency: check if reminder already sent for this event
-      const existingReminder = await db.query.notifications.findFirst({
+      const reminder = await db.query.notifications.findFirst({
         where: (n, { and, eq }) =>
-          and(eq(n.userId, playerId), eq(n.type, "payment_deadline_reminder")),
-        columns: { id: true, metadata: true },
+          and(
+            eq(n.userId, playerId),
+            eq(n.type, "payment_deadline_reminder"),
+            sql`${n.metadata}->>'eventId' = ${String(event.id)}`,
+          ),
+        columns: { id: true },
       });
-
-      const isDuplicate =
-        existingReminder &&
-        (existingReminder.metadata as Record<string, unknown>)?.eventId ===
-          event.id;
-
-      if (isDuplicate) {
+      if (reminder) {
         skipped++;
         continue;
       }
 
-      // Send in-app notification
-      await sendNotification({
+      const notification = await sendNotification({
         userId: playerId,
         type: "payment_deadline_reminder",
+        dedupeKey: `payment_deadline_reminder:${event.id}`,
         title: `Prazo de pagamento ultrapassado — ${event.title}`,
         message: `O prazo de pagamento para "${event.title}" já passou. Regulariza o pagamento para garantires o teu lugar.`,
         metadata: {
@@ -241,7 +237,11 @@ export async function sendPaymentRemindersCron(): Promise<{
         },
       });
 
-      sent++;
+      if (notification.skipped) {
+        skipped++;
+      } else {
+        sent++;
+      }
     }
   }
 

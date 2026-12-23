@@ -40,12 +40,12 @@ describe("late cancellation", () => {
     ).toBeNull();
     expect(lateCancellationFine(now, "reserve", 450, start - 1000)).toBeNull();
   });
-  it("uses the fee or the default in cents", () => {
+  it("uses the opt-in amount and leaves zero disabled", () => {
     expect(
       lateCancellationFine(now, "confirmed", 450, now.getTime() - 1000),
     ).toBe(450);
     expect(
       lateCancellationFine(now, "confirmed", 0, now.getTime() - 1000),
-    ).toBe(500);
+    ).toBeNull();
   });
 });

@@ -43,7 +43,7 @@ export function CompactPlayer({
   return (
     <div
       className={cn(
-        "@container w-full min-w-0 overflow-hidden rounded-2xl border-2 bg-arena-night text-white",
+        "@container w-full min-w-0 overflow-hidden rounded-arena-card border-2 bg-arena-night text-white",
         highlight ? "border-amber-400" : "border-[#c6ff00]",
       )}
     >
@@ -52,7 +52,7 @@ export function CompactPlayer({
           <Link
             href={href}
             aria-label={`${squad("card.viewProfile")}: ${name}`}
-            className="press absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+            className="press absolute inset-0 z-10 rounded-arena-control focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
           />
         )}
         <JbAvatar
@@ -61,14 +61,12 @@ export function CompactPlayer({
           verified={verified}
           size={68}
           fallbackStyle="neutral"
-          className="size-[min(26cqw,7rem)]! rounded-xl bg-green-600 [&_img]:object-top [&_span]:rounded-xl"
+          className="size-[min(26cqw,7rem)]! rounded-arena-control bg-green-600 [&_img]:object-top [&_span]:rounded-arena-control"
         />
         <div className="min-w-0 flex-1">
-          <p className="wrap-anywhere text-[clamp(1.125rem,7.5cqw,2rem)]">
-            {name}
-          </p>
+          <p className="wrap-anywhere text-arena-heading">{name}</p>
           {(number != null || label) && (
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-[clamp(1rem,6cqw,1.625rem)] text-slate-200">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-arena-section text-slate-200">
               {number != null && (
                 <span className="inline-flex items-center gap-1">
                   <Shirt aria-hidden size="1em" />
@@ -88,7 +86,7 @@ export function CompactPlayer({
             </div>
           )}
           {confirmed && (
-            <span className="mt-2 inline-flex max-w-full items-center gap-1 rounded-lg bg-green-700 px-[3cqw] py-1 text-[clamp(.875rem,6cqw,1.625rem)]">
+            <span className="mt-2 inline-flex max-w-full items-center gap-1 rounded-arena-control bg-green-700 px-[3cqw] py-1 text-arena-section">
               <Check aria-hidden size="1em" strokeWidth={3} />
               {badges("confirmed")}
             </span>
@@ -97,7 +95,7 @@ export function CompactPlayer({
         {rating != null && (
           <span
             title={card("overall")}
-            className="shrink-0 rounded-lg bg-[#c6ff00] px-[3cqw] py-1 text-[clamp(1.375rem,9cqw,2.5rem)] italic tabular-nums text-arena-night"
+            className="shrink-0 rounded-arena-control bg-[#c6ff00] px-[3cqw] py-1 text-arena-display italic tabular-nums text-arena-night"
           >
             <span className="sr-only">{card("overall")} </span>
             {rating}

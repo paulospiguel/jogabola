@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => {
   }));
   return {
     getSession: vi.fn(),
+    guestCookie: vi.fn(),
     insert: vi.fn(() => ({ values })),
     onConflictDoNothing,
     onConflictDoUpdate,
@@ -25,22 +26,31 @@ const mocks = vi.hoisted(() => {
     update: vi.fn(() => ({ set })),
     updateReturning,
     updateWhere,
+    uploadPrivateProof: vi.fn(),
     values,
   };
 });
 
 vi.mock("@/db/client", () => ({
   db: {
+    async transaction(callback: (tx: unknown) => unknown) {
+      return callback(this);
+    },
     insert: mocks.insert,
     query: {
       matchReservations: { findFirst: mocks.reservationFindFirst },
       payments: { findFirst: mocks.paymentFindFirst },
     },
-    select: vi.fn(() => {
+    select: vi.fn((fields: Record<string, unknown> = {}) => {
       const chain = {
         innerJoin: vi.fn(() => chain),
         where: vi.fn(() => ({
-          limit: vi.fn(async () => mocks.selectResults.shift() ?? []),
+          limit: vi.fn(async () =>
+            "teamId" in fields
+              ? [{ teamId: 7, eventId: 11 }]
+              : (mocks.selectResults.shift() ?? []),
+          ),
+          for: vi.fn(async () => [{ id: 11 }]),
         })),
       };
       return { from: vi.fn(() => chain) };
@@ -53,18 +63,20 @@ vi.mock("@/lib/auth", () => ({
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
+  cookies: async () => ({ get: mocks.guestCookie }),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/notifications", () => ({
   notifyPaymentValidationRequired: vi.fn(),
 }));
 vi.mock("@/lib/email", () => ({ sendPaymentProofRequest: vi.fn() }));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
 vi.mock("@/lib/s3", () => ({
-  getPresignedUploadUrl: vi.fn(),
-  getR2PublicUrl: vi.fn(),
+  uploadPrivateProof: mocks.uploadPrivateProof,
+  deletePrivateProof: vi.fn(),
 }));
 
-const { createPayment, requestPresignedUrl, submitPaymentProof } = await import(
+const { createPayment, submitPaymentProof } = await import(
   "@/actions/payments/payments.actions"
 );
 const { verifyPaymentProof } = await import(
@@ -75,6 +87,15 @@ const paymentInput = {
   matchReservationId: 7,
   method: "cash" as const,
 };
+
+function proofInput(
+  file = new File(["%PDF-1.6"], "proof.pdf", { type: "application/pdf" }),
+) {
+  const form = new FormData();
+  form.set("paymentId", "9");
+  form.set("file", file);
+  return form;
+}
 
 const pricedSession = {
   attendanceStatus: "confirmed",
@@ -87,13 +108,14 @@ const pricedSession = {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.selectResults.length = 0;
+  mocks.guestCookie.mockReturnValue(undefined);
   mocks.paymentFindFirst.mockResolvedValue(undefined);
   mocks.returning.mockResolvedValue([{ id: 9 }]);
   mocks.updateReturning.mockResolvedValue([{ id: 9 }]);
 });
 
 describe("payment reservation authorization", () => {
-  it("rejects an anonymous createPayment without a valid guest token", async () => {
+  it("rejects an anonymous createPayment without a verified guest cookie", async () => {
     mocks.getSession.mockResolvedValue(null);
     mocks.reservationFindFirst.mockResolvedValue({
       playerId: "guest-user",
@@ -109,18 +131,17 @@ describe("payment reservation authorization", () => {
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 
-  it("allows createPayment with the reservation guest token", async () => {
+  it("allows createPayment with the reservation guest cookie", async () => {
     mocks.getSession.mockResolvedValue(null);
     mocks.reservationFindFirst.mockResolvedValue({
       playerId: "guest-user",
-      guestAccessToken: "valid-token",
+      id: 7,
+      matchSessionId: 4,
     });
+    mocks.guestCookie.mockReturnValue({ value: "valid-cookie" });
 
     mocks.selectResults.push([pricedSession]);
-    const result = await createPayment({
-      ...paymentInput,
-      guestAccessToken: "valid-token",
-    });
+    const result = await createPayment(paymentInput);
 
     expect(result.success).toBe(true);
     expect(mocks.reservationFindFirst).toHaveBeenCalled();
@@ -130,14 +151,17 @@ describe("payment reservation authorization", () => {
     mocks.getSession.mockResolvedValue(null);
     mocks.reservationFindFirst.mockResolvedValue({
       playerId: "guest",
-      guestAccessToken: "guest-token",
+      id: 7,
+      matchSessionId: 4,
     });
+    mocks.guestCookie.mockReturnValue({ value: "valid-cookie" });
     mocks.selectResults.push([
       { ...pricedSession, attendanceStatus: "reserve" },
     ]);
-    expect(
-      await createPayment({ ...paymentInput, guestAccessToken: "guest-token" }),
-    ).toEqual({ success: false, error: { code: "ATTENDANCE_NOT_CONFIRMED" } });
+    expect(await createPayment(paymentInput)).toEqual({
+      success: false,
+      error: { code: "ATTENDANCE_NOT_CONFIRMED" },
+    });
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 
@@ -370,10 +394,7 @@ describe("payment reservation authorization", () => {
       guestAccessToken: null,
     });
 
-    const result = await submitPaymentProof({
-      paymentId: 9,
-      fileUrl: "https://example.com/proof.png",
-    });
+    const result = await submitPaymentProof(proofInput());
 
     expect(result).toEqual({
       success: false,
@@ -395,10 +416,7 @@ describe("payment reservation authorization", () => {
       guestAccessToken: null,
     });
 
-    const result = await submitPaymentProof({
-      paymentId: 9,
-      fileUrl: "https://example.com/proof.png",
-    });
+    const result = await submitPaymentProof(proofInput());
 
     expect(result).toEqual({
       success: false,
@@ -407,7 +425,21 @@ describe("payment reservation authorization", () => {
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 
-  it("rejects requestPresignedUrl when payment is already finalized", async () => {
+  it.each([
+    {
+      file: new File(["not an image"], "proof.png", { type: "image/png" }),
+      code: "INVALID_FILE_TYPE",
+    },
+    {
+      file: new File([new Uint8Array(2 * 1024 * 1024 + 1)], "proof.png", {
+        type: "image/png",
+      }),
+      code: "FILE_TOO_LARGE",
+    },
+  ])("rejects invalid proof bytes before persisting, with $code", async ({
+    file,
+    code,
+  }) => {
     mocks.getSession.mockResolvedValue({
       session: {},
       user: { id: "owner", name: "Owner", email: "owner@example.com" },
@@ -415,23 +447,21 @@ describe("payment reservation authorization", () => {
     mocks.paymentFindFirst.mockResolvedValue({
       id: 9,
       matchReservationId: 7,
-      status: "paid",
+      method: "mbway",
+      status: "pending",
     });
     mocks.reservationFindFirst.mockResolvedValue({
       playerId: "owner",
       guestAccessToken: null,
     });
+    mocks.selectResults.push([{ id: 22, archivedAt: null }]);
 
-    const result = await requestPresignedUrl({
-      paymentId: 9,
-      contentType: "image/png",
-      sizeBytes: 1024,
-    });
-
-    expect(result).toEqual({
+    expect(await submitPaymentProof(proofInput(file))).toEqual({
       success: false,
-      error: { code: "PAYMENT_ALREADY_FINALIZED" },
+      error: { code },
     });
+    expect(mocks.uploadPrivateProof).not.toHaveBeenCalled();
+    expect(mocks.insert).not.toHaveBeenCalled();
   });
 
   it("rejects verifyPaymentProof from a different authenticated user", async () => {

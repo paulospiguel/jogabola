@@ -98,7 +98,7 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
           className="pf-account-alert border-arena-border bg-arena-surface shadow-2xl"
         >
           <AlertDialogHeader className="items-start sm:items-center sm:text-center">
-            <div className="mb-1 hidden sm:flex size-12 items-center justify-center rounded-2xl bg-arena-danger/10 border border-arena-danger/20">
+            <div className="mb-1 hidden sm:flex size-12 items-center justify-center rounded-arena-card bg-arena-danger/10 border border-arena-danger/20">
               <LogOut className="size-5 text-arena-danger" strokeWidth={2.2} />
             </div>
             <AlertDialogTitle className="text-arena-text">

@@ -50,7 +50,7 @@ export function MetricCard({
           ? "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 px-1.5 py-3 text-center sm:px-3"
           : "flex min-h-[104px] min-w-0 flex-col justify-between p-3.5 transition-all",
         highlighted
-          ? "rounded-[16px] border border-arena-primary bg-arena-primary text-arena-on-primary shadow-sm"
+          ? "rounded-arena-card border border-arena-primary bg-arena-primary text-arena-on-primary shadow-sm"
           : cn("jb-tier-card", tierStyles[tone]),
       )}
     >
@@ -64,10 +64,10 @@ export function MetricCard({
           <span
             className={cn(
               cn(
-                "flex shrink-0 items-center justify-center rounded-xl border",
+                "flex shrink-0 items-center justify-center rounded-arena-control border",
                 compact
-                  ? "hidden size-6 rounded-lg sm:flex"
-                  : "size-8 rounded-xl",
+                  ? "hidden size-6 rounded-arena-control sm:flex"
+                  : "size-8 rounded-arena-control",
               ),
               highlighted
                 ? "border-arena-bg/20 bg-arena-bg/12 text-arena-on-primary"
@@ -84,8 +84,8 @@ export function MetricCard({
             cn(
               "min-w-0 font-bold",
               compact
-                ? "text-xs leading-tight [overflow-wrap:anywhere] sm:text-sm"
-                : "truncate text-[10px] uppercase tracking-wider",
+                ? "text-arena-meta leading-tight [overflow-wrap:anywhere] sm:text-arena-body"
+                : "truncate text-arena-label uppercase tracking-wider",
             ),
             highlighted ? "text-arena-on-primary" : "text-arena-text-muted",
           )}
@@ -96,7 +96,9 @@ export function MetricCard({
       <strong
         className={cn(
           "jb-stat-value block truncate",
-          compact ? "text-xl tabular-nums" : "mt-2 text-[26px]",
+          compact
+            ? "text-arena-section tabular-nums"
+            : "mt-2 text-arena-heading",
           highlighted ? "text-arena-on-primary" : "text-arena-text",
         )}
       >

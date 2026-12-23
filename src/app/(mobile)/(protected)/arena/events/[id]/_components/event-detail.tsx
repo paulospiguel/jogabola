@@ -27,6 +27,10 @@ import { EditEventSheet } from "@/components/arena/edit-event-sheet";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
 import { EventNoticeWall } from "@/components/arena/event-notice-wall";
 import { attachDialogFocusTrap } from "@/components/arena/focus-trap";
+import {
+  SCREEN_HEADER_ICON_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { ShareEventSheet } from "@/components/arena/share-event-sheet";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -41,8 +45,8 @@ import type { EventStatus } from "@/types/events";
 import { EventActionBar } from "./event-action-bar";
 import { EventLocationTab } from "./event-location-tab";
 import { EventRosterTab } from "./event-roster-tab";
-
 import { EventTeamsTab } from "./event-teams-tab";
+import { MatchReportSheet } from "./match-report-sheet";
 
 interface EventDetailProps {
   event: {
@@ -72,6 +76,7 @@ interface EventDetailProps {
   canEdit?: boolean;
   isAthlete: boolean;
   canManageAttendance: boolean;
+  canCloseMatch: boolean;
   canManageNotices?: boolean;
   mainRoster: EventRosterEntry[];
   realtimeEnabled: boolean;
@@ -85,6 +90,7 @@ export function EventDetail({
   userId,
   canEdit = false,
   canManageAttendance,
+  canCloseMatch,
   isAthlete,
   canManageNotices = false,
   mainRoster,
@@ -94,9 +100,12 @@ export function EventDetail({
   const { myTeams } = useTeams();
   const team = myTeams?.find(item => item.id === event.teamId);
   const c = useTranslations("callups");
+  const report = useTranslations("matchReport");
   const now = useNow({ updateInterval: 30000 });
   const [closedByServer, setClosedByServer] = useState(false);
+  const completed = event.status === "completed";
   const ended =
+    completed ||
     closedByServer ||
     hasEventEnded({ startsAt: event.startDate, endsAt: event.endDate }, now);
   const ticket = useTranslations("ticket");
@@ -116,6 +125,7 @@ export function EventDetail({
     initialMyStatus ?? null,
   );
   const [isEditing, setIsEditing] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -283,33 +293,31 @@ export function EventDetail({
     <div className="callups">
       <div className="fixture-detail">
         <div className="min-w-0">
-          <header className="fixture-tools">
-            <button
-              type="button"
-              className="press"
-              aria-label={tCommon("back")}
-              onClick={() => router.push("/arena/events")}
-            >
-              <ChevronLeft aria-hidden />
-            </button>
-            <h1>{ticket("title")}</h1>
-            <EventActionBar onShare={() => setShareOpen(true)} />
-            {canEdit && (
-              <button
-                type="button"
-                aria-label={tEvents("editInfo")}
-                onClick={() => setIsEditing(true)}
-                className="press"
-              >
-                <Settings2 aria-hidden size={21} />
-              </button>
-            )}
-          </header>
+          <ScreenHeader
+            className="mb-3"
+            title={ticket("title")}
+            back={{ href: "/arena/events", label: tCommon("back") }}
+            actions={
+              <>
+                <EventActionBar onShare={() => setShareOpen(true)} />
+                {canEdit && !ended && (
+                  <button
+                    type="button"
+                    aria-label={tEvents("editInfo")}
+                    onClick={() => setIsEditing(true)}
+                    className={SCREEN_HEADER_ICON_ACTION}
+                  >
+                    <Settings2 aria-hidden size={20} />
+                  </button>
+                )}
+              </>
+            }
+          />
           {mounted && team?.name && (
             <span className="sr-only">{team.name}</span>
           )}
           <CallupTicket event={event} />
-          {!cancelled && ended && (
+          {!cancelled && ended && !completed && (
             <EndedAttendance
               status={myStatus}
               loading={actionLoading}
@@ -321,6 +329,15 @@ export function EventDetail({
             <output className="mt-2 text-center font-bold text-arena-danger">
               {t("actions.cancelled")}
             </output>
+          )}
+          {(completed || (canCloseMatch && ended && !cancelled)) && (
+            <Button
+              type="button"
+              className="press mt-3 min-h-11 w-full"
+              onClick={() => setReportOpen(true)}
+            >
+              {report(completed ? "view" : "close")}
+            </Button>
           )}
         </div>
 
@@ -341,7 +358,7 @@ export function EventDetail({
               <TabsTrigger
                 key={id}
                 value={id}
-                className="press min-h-11 rounded-none px-0 text-[14px] font-medium text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:font-bold data-[state=active]:text-arena-primary dark:after:bg-arena-primary dark:data-[state=active]:text-arena-text sm:text-base"
+                className="press min-h-11 rounded-none px-0 text-arena-body font-medium text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:font-bold data-[state=active]:text-arena-primary dark:after:bg-arena-primary dark:data-[state=active]:text-arena-text sm:text-arena-section"
               >
                 {id === "chat" && !canChat && (
                   <LockKeyhole size={14} aria-hidden />
@@ -379,7 +396,8 @@ export function EventDetail({
               eventId={event.id}
               userId={userId}
               isManager={canManageAttendance}
-              canRemind={canManageNotices && !cancelled && !ended}
+              canRemind={canManageNotices || canManageAttendance}
+              canInvite={canEdit}
               capacity={totalSpots}
               priceCents={event.priceCents ?? 0}
             />
@@ -427,6 +445,7 @@ export function EventDetail({
         <ShareEventSheet
           event={{
             id: event.id,
+            slug: event.slug,
             title: event.title,
             startDate: event.startDate,
             location: event.location,
@@ -437,6 +456,13 @@ export function EventDetail({
 
       {isEditing && (
         <EditEventSheet event={event} onClose={() => setIsEditing(false)} />
+      )}
+      {reportOpen && (
+        <MatchReportSheet
+          eventId={event.id}
+          completed={completed}
+          onClose={() => setReportOpen(false)}
+        />
       )}
 
       {mounted &&
@@ -475,10 +501,10 @@ export function EventDetail({
                       />
                     </div>
                     <div className="truncate">
-                      <h2 className="truncate text-[15px] arena-pilot:text-base font-bold text-arena-text">
+                      <h2 className="truncate text-arena-section arena-pilot:text-arena-section font-bold text-arena-text">
                         {event.title}
                       </h2>
-                      <p className="text-[11px] arena-pilot:text-sm font-medium uppercase tracking-wider text-arena-text-sec">
+                      <p className="text-arena-label arena-pilot:text-arena-body font-medium uppercase tracking-wider text-arena-text-sec">
                         {t("tabs.chat")}
                       </p>
                     </div>

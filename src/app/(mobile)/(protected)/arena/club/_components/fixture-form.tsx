@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { createFixture } from "@/actions/fixtures.actions";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/components/arena/form-field";
 import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
+import { formatArenaDate } from "@/lib/arena-date";
 import { cn } from "@/lib/utils";
 import {
   clubCalendarKeys,
@@ -53,7 +54,7 @@ export function FixtureForm({
 }: FixtureFormProps) {
   const t = useTranslations("arenaClubCalendar.create");
   const messages = useClubMessages();
-  const format = useFormatter();
+  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const invalidate = useInvalidateClub();
@@ -172,11 +173,8 @@ export function FixtureForm({
     value: callup.id,
     label: t("callupOption", {
       title: callup.title,
-      date: format.dateTime(new Date(callup.startDate), {
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
+      date: formatArenaDate(callup.startDate, locale, {
+        timeZone: CLUB_CALENDAR_TIME_ZONE,
       }),
     }),
   }));
@@ -246,7 +244,7 @@ export function FixtureForm({
                   onClick={() => setCreatingOpponent(true)}
                   className={cn(
                     CLUB_LINK_BUTTON_CLASS,
-                    "h-11 w-full shrink-0 whitespace-nowrap rounded-[10px] border border-arena-primary/35 bg-arena-primary/8 px-3.5 text-xs text-arena-primary hover:border-arena-primary/60 hover:bg-arena-primary/12 sm:w-auto",
+                    "h-11 w-full shrink-0 whitespace-nowrap rounded-arena-control border border-arena-primary/35 bg-arena-primary/8 px-3.5 text-arena-meta text-arena-primary hover:border-arena-primary/60 hover:bg-arena-primary/12 sm:w-auto",
                   )}
                 >
                   <Plus size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -328,7 +326,7 @@ export function FixtureForm({
 
         <p
           id={`${baseId}-tz`}
-          className="break-words px-0.5 text-xs text-arena-text-muted"
+          className="break-words px-0.5 text-arena-meta text-arena-text-muted"
         >
           {t("timeZoneNote", { zone: CLUB_CALENDAR_TIME_ZONE })}
         </p>

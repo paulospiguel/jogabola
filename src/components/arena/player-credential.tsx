@@ -74,7 +74,7 @@ export function PlayerCredential({
       >
         <div>
           {showcase && (
-            <h2 className="mb-1 text-center font-sans text-2xl font-bold text-slate-300">
+            <h2 className="mb-1 text-center font-sans text-arena-heading font-bold text-slate-300">
               {t(side)}
             </h2>
           )}
@@ -86,7 +86,7 @@ export function PlayerCredential({
         </div>
         {showcase && (
           <div>
-            <h2 className="mb-1 text-center font-sans text-2xl font-bold text-slate-300">
+            <h2 className="mb-1 text-center font-sans text-arena-heading font-bold text-slate-300">
               {t(reverse ? "front" : "back")}
             </h2>
             <ClubCard player={player} side={reverse ? "front" : "back"} />
@@ -94,11 +94,11 @@ export function PlayerCredential({
         )}
       </div>
       <div
-        className={`mt-5 flex flex-wrap justify-evenly gap-2 font-display font-bold uppercase ${showcase ? "text-xl md:text-3xl md:px-12 md:gap-10" : "text-lg"}`}
+        className={`mt-5 flex flex-wrap justify-evenly gap-2 font-display font-bold uppercase ${showcase ? "text-arena-section md:text-arena-display md:px-12 md:gap-10" : "text-arena-section"}`}
       >
         <button
           type="button"
-          className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#c6ff00] bg-arena-night px-2 py-2 uppercase text-white disabled:opacity-60"
+          className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-arena-control border-2 border-[#c6ff00] bg-arena-night px-2 py-2 uppercase text-white disabled:opacity-60"
           aria-pressed={reverse}
           disabled={busy}
           onClick={() => {
@@ -112,7 +112,7 @@ export function PlayerCredential({
         {(showcase || publicUrl) && (
           <button
             type="button"
-            className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#c6ff00] bg-arena-night px-2 py-2 uppercase text-white disabled:opacity-60"
+            className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-arena-control border-2 border-[#c6ff00] bg-arena-night px-2 py-2 uppercase text-white disabled:opacity-60"
             disabled={busy}
             aria-busy={busy}
             onClick={share}
@@ -126,7 +126,7 @@ export function PlayerCredential({
           </button>
         )}
       </div>
-      <output className="block text-center text-sm">{message}</output>
+      <output className="block text-center text-arena-body">{message}</output>
     </div>
   );
 }

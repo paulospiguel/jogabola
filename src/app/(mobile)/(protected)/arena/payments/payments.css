@@ -11,7 +11,7 @@
   --forest: var(--arena-primary);
   color: var(--arena-text);
   font:
-    650 1rem / 1.36 var(--font-manrope),
+    650 var(--text-arena-section) / 1.36 var(--font-manrope),
     sans-serif;
   letter-spacing: -0.016em;
   overflow-wrap: anywhere;
@@ -41,7 +41,6 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   padding: 12px clamp(12px, 4.1vw, 30px) 36px;
   container-type: inline-size;
 }
-.pay-head,
 .pay-tools,
 .pay-active,
 .pay-actions,
@@ -67,22 +66,6 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   align-items: center;
   gap: 9px;
 }
-.pay-head {
-  margin-bottom: 13px;
-  flex-wrap: wrap;
-}
-.pay-head h1 {
-  margin-right: auto;
-  letter-spacing: -0.018em;
-  font: 700 clamp(1.86rem, 9.3vw, 2.55rem) / 1.12 var(--display);
-}
-.pay-head:has(h1:nth-last-child(2)) h1 {
-  font-size: clamp(1.66rem, 7.3vw, 2.3rem);
-}
-.pay-head > span {
-  color: var(--muted);
-  font-size: 0.88rem;
-}
 .pay-icon,
 .pay-link,
 .pay-main,
@@ -92,9 +75,9 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-toggle button {
   justify-content: center;
   min-height: 44px;
-  font-size: 0.93rem;
+  font-size: var(--text-arena-section);
   font-weight: 810;
-  border-radius: 13px;
+  border-radius: var(--radius-arena-control);
   color: var(--forest);
   padding: 6px 12px;
 }
@@ -107,14 +90,10 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   flex: none;
   padding: 0;
 }
-.pay-head .pay-icon:first-child,
 .pay-method .pay-icon,
 .pay-tools .pay-icon {
   background: transparent;
   color: var(--arena-text);
-}
-.pay-head .pay-icon:first-child {
-  margin-left: -10px;
 }
 .pay-main {
   background: var(--green);
@@ -145,11 +124,11 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 19px;
+  border-radius: var(--radius-arena-card);
   color: white;
   background: var(--arena-night);
   padding: 15px 17px 18px;
-  font-size: 0.93rem;
+  font-size: var(--text-arena-section);
   font-weight: 750;
 }
 .pay-photo,
@@ -195,7 +174,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-hero h2 [data-status] {
   color: #c6ff00;
   text-transform: uppercase;
-  font: 820 0.8rem / 1.4 var(--font-manrope);
+  font: 820 var(--text-arena-body) / 1.4 var(--font-manrope);
   letter-spacing: 0.055em;
 }
 .pay-hero h2 {
@@ -203,19 +182,19 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 }
 .pay-hero h3 {
   margin: 10px 0;
-  font: 700 2rem / 1.12 var(--display);
+  font: 700 var(--text-arena-display) / 1.12 var(--display);
 }
 .pay-amount {
   display: flex;
   flex-wrap: wrap;
   gap: 0 12px;
   align-items: baseline;
-  font-size: 1.28rem;
+  font-size: var(--text-arena-section);
   margin-top: 2px;
   letter-spacing: -0.02em;
 }
 .pay-amount strong {
-  font: 700 clamp(2.85rem, 13.3vw, 3.8rem) / 1.12 var(--display);
+  font: 700 var(--text-arena-display) / 1.12 var(--display);
   display: inline-block;
 }
 .pay-meter {
@@ -229,7 +208,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   background: #ffffff69;
   height: 7px;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-arena-control);
 }
 .pay-track > span {
   display: block;
@@ -253,15 +232,15 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   padding: 8px 10px;
   background: color-mix(in srgb, var(--arena-night) 81%, transparent);
   border: 1px solid rgb(255 255 255 / 40%);
-  border-radius: 12px;
+  border-radius: var(--radius-arena-control);
   gap: 2px;
-  font-size: 0.82rem;
+  font-size: var(--text-arena-body);
 }
 .pay-values button:focus-visible {
   outline-color: #c6ff00;
 }
 .pay-values strong {
-  font: 700 1.4rem / 1.1 var(--display);
+  font: 700 var(--text-arena-heading) / 1.1 var(--display);
   padding-right: 14px;
 }
 .pay-values svg {
@@ -285,7 +264,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-input {
   min-width: 0;
   border: 1px solid var(--arena-control);
-  border-radius: 13px;
+  border-radius: var(--radius-arena-control);
   min-height: 46px;
   padding-left: 13px;
   color: var(--muted);
@@ -298,7 +277,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   outline: none !important;
   color: var(--arena-text);
   font-weight: 640;
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
 }
 .pay-tools input::placeholder {
   color: var(--muted);
@@ -312,19 +291,19 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   padding-inline: 17px;
 }
 .pay-toggle {
-  border-radius: 14px;
+  border-radius: var(--radius-arena-card);
   gap: 3px;
   padding: 3px;
   background: var(--soft);
 }
 .pay-toggle button {
   flex: 1;
-  font-size: 0.86rem;
+  font-size: var(--text-arena-body);
   color: var(--muted);
   gap: 6px;
   padding: 6px;
   min-height: 44px;
-  border-radius: 11px;
+  border-radius: var(--radius-arena-control);
 }
 .pay-toggle [aria-pressed="true"] {
   background: var(--arena-surface);
@@ -336,7 +315,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-section h2,
 .pay-empty :is(h1, h2),
 .pay-sheet legend {
-  font: 700 1.53rem / 1.17 var(--display);
+  font: 700 var(--text-arena-heading) / 1.17 var(--display);
   letter-spacing: -0.01em;
 }
 .pay-section h2 {
@@ -344,7 +323,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   margin: 15px 1px 7px;
 }
 .pay-section small {
-  font: 770 0.87rem / 1.3 var(--font-manrope);
+  font: 770 var(--text-arena-body) / 1.3 var(--font-manrope);
   color: var(--muted);
 }
 .pay-section + .pay-section {
@@ -376,13 +355,13 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-id strong,
 .pay-value strong {
   font-weight: 810;
-  font-size: 0.99rem;
+  font-size: var(--text-arena-section);
 }
 .pay-id > span,
 .pay-value > span,
 .pay-breakdown,
 .pay-method > [data-status] {
-  font-size: 0.835rem;
+  font-size: var(--text-arena-body);
   font-weight: 680;
   color: var(--muted);
 }
@@ -393,7 +372,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-row .pay-main {
   width: max-content;
   white-space: nowrap;
-  font-size: 0.89rem;
+  font-size: var(--text-arena-body);
   gap: 6px;
 }
 .pay-row > svg {
@@ -403,7 +382,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-card {
   border: var(--line);
   padding: 14px 16px;
-  border-radius: 17px;
+  border-radius: var(--radius-arena-card);
   margin-top: 14px;
   background: var(--arena-surface);
 }
@@ -411,7 +390,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   min-height: 102px;
 }
 .pay-row.personal .pay-id strong {
-  font: 700 1.4rem / 1.1 var(--display);
+  font: 700 var(--text-arena-heading) / 1.1 var(--display);
 }
 .pay-row.personal .pay-id > span {
   margin-top: 9px;
@@ -423,7 +402,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-id [data-status],
 .pay-method > [data-status] {
   padding: 5px 9px;
-  border-radius: 16px;
+  border-radius: var(--radius-arena-card);
   background: var(--soft);
 }
 .pay-page [data-status],
@@ -451,11 +430,11 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   padding: 3px 0;
 }
 .pay-group strong {
-  font: 700 1.38rem / 1.16 var(--display);
+  font: 700 var(--text-arena-heading) / 1.16 var(--display);
   flex: 1;
 }
 .pay-group b {
-  font-size: 0.9rem;
+  font-size: var(--text-arena-body);
   max-width: 46%;
 }
 .pay-group .pay-track {
@@ -499,7 +478,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   overflow-wrap: anywhere;
   text-wrap: balance;
   margin-right: 8px;
-  font: 700 1.74rem / 1.1 var(--font-barlow-condensed);
+  font: 700 var(--text-arena-heading) / 1.1 var(--font-barlow-condensed);
 }
 .pay-sheet,
 .pay-empty,
@@ -514,7 +493,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   scroll-padding-block: 10px;
   overscroll-behavior: contain;
   padding: 18px 20px max(26px, env(safe-area-inset-bottom));
-  font-size: 0.92rem;
+  font-size: var(--text-arena-body);
 }
 .pay-sheet > * {
   flex-shrink: 0;
@@ -540,7 +519,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   width: 100%;
   padding: 11px 13px;
   background: var(--arena-surface);
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
   color: var(--arena-text);
 }
 .pay-review {
@@ -559,7 +538,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   justify-content: space-between;
   align-items: baseline;
   color: var(--muted);
-  font-size: 0.865rem;
+  font-size: var(--text-arena-body);
 }
 .pay-reference span:first-child {
   font-weight: 780;
@@ -576,11 +555,11 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-destination > span,
 .pay-destination small {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-arena-body);
 }
 .pay-destination strong {
   font-weight: 800;
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
 }
 .pay-review .pay-note {
   margin: 0;
@@ -600,9 +579,9 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   align-items: center;
   padding: 14px;
   border: 1px solid var(--arena-control);
-  border-radius: 14px;
+  border-radius: var(--radius-arena-card);
   min-height: 52px;
-  font-size: 0.95rem;
+  font-size: var(--text-arena-section);
 }
 .pay-verified:has(:checked) {
   background: color-mix(in srgb, var(--arena-primary) 7%, var(--arena-surface));
@@ -639,10 +618,10 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   padding-bottom: 20px;
 }
 .pay-person .pay-value strong {
-  font: 700 1.79rem / 1.05 var(--display);
+  font: 700 var(--text-arena-heading) / 1.05 var(--display);
 }
 .pay-person .pay-id strong {
-  font-size: 1.04rem;
+  font-size: var(--text-arena-section);
 }
 .pay-person .pay-id > span {
   text-wrap: pretty;
@@ -657,19 +636,16 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   cursor: pointer;
 }
 .pay-detail .pay-person .pay-id strong {
-  font-size: 1.14rem;
-}
-.pay-page:has(.pay-detail) .pay-head h1:focus-visible {
-  outline: none;
+  font-size: var(--text-arena-section);
 }
 .pay-note {
   display: flex;
   gap: 11px;
   align-items: flex-start;
   padding: 17px 14px;
-  border-radius: 14px;
+  border-radius: var(--radius-arena-card);
   background: var(--soft);
-  font-size: 0.9rem;
+  font-size: var(--text-arena-body);
   line-height: 1.5;
   margin: 5px 0;
 }
@@ -698,7 +674,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   padding: 11px;
   border: var(--line);
   width: 100%;
-  border-radius: 16px;
+  border-radius: var(--radius-arena-card);
 }
 .pay-actions {
   flex-wrap: wrap;
@@ -709,7 +685,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 }
 .pay-actions .pay-main {
   flex: 1 1 199px;
-  font-size: 0.91rem;
+  font-size: var(--text-arena-body);
 }
 .pay-reject {
   flex: 1 1 89px;
@@ -724,8 +700,8 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   min-height: 45px;
   padding: 8px 14px;
   border: 1px solid var(--arena-control);
-  border-radius: 13px;
-  font-size: 0.91rem;
+  border-radius: var(--radius-arena-control);
+  font-size: var(--text-arena-body);
   font-weight: 760;
 }
 .pay-pills [aria-pressed="true"] {
@@ -755,7 +731,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 }
 .pay-config button {
   min-height: 44px;
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
   color: var(--arena-text);
   font-weight: 800;
 }
@@ -774,7 +750,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   width: 56px;
   height: 32px;
   padding: 4px;
-  border-radius: 20px;
+  border-radius: var(--radius-arena-card);
   display: block;
   background: var(--arena-control);
   transition: background 0.22s;
@@ -783,7 +759,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   display: block;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-arena-pill);
   background: var(--arena-surface);
   transition: transform 0.22s;
 }
@@ -807,7 +783,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-empty > svg {
   width: 68px;
   height: 68px;
-  border-radius: 50%;
+  border-radius: var(--radius-arena-pill);
   background: var(--mint);
   color: var(--forest);
   padding: 17px;
@@ -826,19 +802,12 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
     gap: 6px;
   }
   .pay-tools input::placeholder {
-    font-size: 0.84rem;
+    font-size: var(--text-arena-body);
   }
-  .pay-head {
-    gap: 8px;
-  }
-  .pay-head h1 {
-    font-size: 1.78rem;
-  }
-  .pay-head .pay-secondary,
   .pay-tools .pay-secondary {
     padding-inline: 8px;
     gap: 5px;
-    font-size: 0.85rem;
+    font-size: var(--text-arena-body);
   }
   .pay-row {
     gap: 6px;
@@ -862,19 +831,19 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   }
   .pay-values button {
     padding-inline: 6px;
-    font-size: 0.8rem;
+    font-size: var(--text-arena-body);
   }
   .pay-values svg {
     right: 1px;
   }
   .pay-toggle button {
-    font-size: 0.8rem;
+    font-size: var(--text-arena-body);
   }
   .pay-group strong {
-    font-size: 1.23rem;
+    font-size: var(--text-arena-section);
   }
   .pay-breakdown {
-    font-size: 0.77rem;
+    font-size: var(--text-arena-meta);
   }
 }
 @container (min-width: 695px) {
@@ -897,11 +866,8 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   .pay-meter {
     margin-block: 18px;
   }
-  .pay-head {
-    margin: 8px 0 24px;
-  }
   .pay-toggle button {
-    font-size: 0.94rem;
+    font-size: var(--text-arena-section);
   }
   .pay-hero .pay-route {
     top: 22px;
@@ -915,7 +881,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
     padding: 32px 26px;
   }
   .pay-amount strong {
-    font-size: 4.7rem;
+    font-size: var(--text-arena-display);
   }
   .pay-photo {
     left: 10%;
@@ -927,7 +893,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
     min-height: 79px;
   }
   .pay-section h2 {
-    font-size: 1.76rem;
+    font-size: var(--text-arena-heading);
   }
   .pay-toggle button {
     min-height: 46px;
@@ -941,7 +907,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
     white-space: normal;
   }
   [role="dialog"]:has(.pay-sheet) > div > div > span[id] {
-    font-size: 1.13rem;
+    font-size: var(--text-arena-section);
     line-height: 1.1;
   }
   .pay-sheet {

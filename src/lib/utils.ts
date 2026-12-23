@@ -1,11 +1,27 @@
 import { type ClassValue, clsx } from "clsx";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { enUS, es, fr, type Locale, pt } from "date-fns/locale";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import { defaultLocale, locales } from "@/i18n/configs";
 
+const mergeClasses = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: [
+        "arena-label",
+        "arena-meta",
+        "arena-body",
+        "arena-section",
+        "arena-heading",
+        "arena-display",
+      ],
+      radius: ["arena-badge", "arena-control", "arena-card"],
+    },
+  },
+});
+
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  return mergeClasses(clsx(inputs));
 }
 
 const DATE_FNS_LOCALES: Record<string, Locale> = {

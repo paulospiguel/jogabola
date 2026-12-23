@@ -81,7 +81,7 @@ export function AiBalancerModal({
         aria-labelledby={titleId}
         className="fixed left-1/2 top-1/2 z-[90] w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 p-5 outline-none"
       >
-        <div className="relative flex flex-col overflow-hidden rounded-[24px] border border-arena-border bg-arena-surface shadow-2xl">
+        <div className="relative flex flex-col overflow-hidden rounded-arena-card border border-arena-border bg-arena-surface shadow-2xl">
           {/* Top Decorative Header */}
           <div className="relative h-[120px] w-full overflow-hidden bg-gradient-to-br from-arena-surface-el to-arena-bg">
             <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-arena-primary opacity-20 blur-3xl" />
@@ -98,7 +98,7 @@ export function AiBalancerModal({
             </button>
 
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-[18px] border border-arena-primary/30 bg-arena-primary/10 shadow-[0_0_30px_color-mix(in_srgb,var(--color-arena-primary)_30%,transparent)] backdrop-blur-md">
+              <div className="flex h-16 w-16 items-center justify-center rounded-arena-card border border-arena-primary/30 bg-arena-primary/10 shadow-[0_0_30px_color-mix(in_srgb,var(--color-arena-primary)_30%,transparent)] backdrop-blur-md">
                 <Brain
                   size={32}
                   className="text-arena-primary"
@@ -110,7 +110,7 @@ export function AiBalancerModal({
 
           <div className="flex flex-col p-6 pt-5">
             <div className="mb-2 text-center">
-              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-arena-primary/30 bg-arena-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-arena-primary">
+              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-arena-primary/30 bg-arena-primary/10 px-2.5 py-1 text-arena-label font-bold uppercase tracking-wider text-arena-primary">
                 <Zap
                   size={12}
                   className="fill-arena-primary"
@@ -118,23 +118,26 @@ export function AiBalancerModal({
                 />
                 {t("modalSubtitle")}
               </div>
-              <h3 id={titleId} className="text-xl font-bold text-arena-text">
+              <h3
+                id={titleId}
+                className="text-arena-section font-bold text-arena-text"
+              >
                 {t("modalTitle")}
               </h3>
             </div>
 
-            <p className="mb-6 text-center text-sm leading-relaxed text-arena-text-muted">
+            <p className="mb-6 text-center text-arena-body leading-relaxed text-arena-text-muted">
               {t("pitchDescription")}
             </p>
 
-            <div className="mb-6 rounded-[16px] border border-arena-border bg-arena-bg p-4">
+            <div className="mb-6 rounded-arena-card border border-arena-border bg-arena-bg p-4">
               <Label
                 htmlFor={guestsInputId}
-                className="mb-2 block text-sm font-semibold text-arena-text"
+                className="mb-2 block text-arena-body font-semibold text-arena-text"
               >
                 {t("guestPrompt")}
               </Label>
-              <p className="mb-3 text-[12px] text-arena-text-muted">
+              <p className="mb-3 text-arena-meta text-arena-text-muted">
                 {t("guestLabel")}
               </p>
               <div className="flex items-center gap-3">
@@ -153,7 +156,7 @@ export function AiBalancerModal({
                     setGuestsCount(parseInt(e.target.value, 10) || 0)
                   }
                   disabled={isGenerating}
-                  className="flex-1 rounded-[12px] border border-arena-border bg-arena-surface px-4 py-2.5 text-arena-text outline-none focus:border-arena-primary focus:ring-1 focus:ring-arena-primary"
+                  className="flex-1 rounded-arena-control border border-arena-border bg-arena-surface px-4 py-2.5 text-arena-text outline-none focus:border-arena-primary focus:ring-1 focus:ring-arena-primary"
                   placeholder="0"
                 />
               </div>
@@ -163,7 +166,7 @@ export function AiBalancerModal({
               type="button"
               onClick={handleGenerate}
               loading={isGenerating}
-              className="relative h-[54px] w-full overflow-hidden rounded-[14px] bg-arena-primary text-base font-bold text-arena-bg hover:bg-arena-primary/90"
+              className="relative h-[54px] w-full overflow-hidden rounded-arena-card bg-arena-primary text-arena-section font-bold text-arena-bg hover:bg-arena-primary/90"
             >
               {isGenerating ? (
                 t("loading")

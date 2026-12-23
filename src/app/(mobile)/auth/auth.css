@@ -449,26 +449,19 @@
 }
 @media (max-width: 879px) and (pointer: coarse),
   (max-width: 879px) and (max-height: 650px) {
-  .entry:has(input:focus) .entry-shot {
-    min-height: 0;
-    padding-block: 12px;
-    background: none;
+  /* The form must stay in place as a tap moves focus from input to submit. */
+  .entry .entry-shot,
+  .entry[data-code="true"] .entry-shot {
+    min-height: clamp(112px, 22svh, 168px);
+    padding-block: 16px;
   }
-  .entry:has(input:focus) .entry-shot::before,
-  .entry:has(input:focus) .entry-photo {
-    display: none;
+  .entry .entry-shot h1,
+  .entry[data-code="true"] .entry-shot h1 {
+    font-size: clamp(1.75rem, 8.5vw, 3rem);
   }
-  .entry:has(input:focus) .entry-shot h1 {
-    font-size: clamp(1.4rem, 7.5vw, 2rem);
-    color: #102e22;
-    max-width: 100%;
-  }
-  .entry:has(input:focus) .entry-shot em {
-    display: inline;
-    color: inherit;
-  }
-  .entry:has(input:focus) .entry-pane {
-    padding-top: 12px;
+  .entry .entry-pane,
+  .entry[data-code="true"] .entry-pane {
+    padding-top: 16px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

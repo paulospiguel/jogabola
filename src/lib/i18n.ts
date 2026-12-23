@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { APP } from "@/constants/app";
+import { getLegalIdentity } from "@/lib/legal-identity";
 
 export async function getCompanyTranslations() {
   const t = await getTranslations();
@@ -7,7 +8,7 @@ export async function getCompanyTranslations() {
   return {
     name: t(APP.COMPANY.NAME),
     slogan: t(APP.COMPANY.SLOGAN),
-    legalName: t(APP.COMPANY.LEGAL_NAME),
+    legalName: getLegalIdentity().name,
     description: t(APP.COMPANY.DESCRIPTION),
     social: APP.SOCIAL,
   };

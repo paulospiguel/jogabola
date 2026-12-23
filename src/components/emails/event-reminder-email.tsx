@@ -15,7 +15,9 @@ interface EventReminderEmailProps {
   eventDate: string;
   eventTime: string;
   eventLocation: string;
-  eventId: number;
+  eventRef: string;
+  isGuest?: boolean;
+  rosterOnly?: boolean;
   hoursUntil: number;
   confirmedCount: number;
   totalSpots: number;
@@ -27,13 +29,18 @@ export function EventReminderEmail({
   eventDate,
   eventTime,
   eventLocation,
-  eventId,
+  eventRef,
+  isGuest,
+  rosterOnly,
   hoursUntil,
   confirmedCount,
   totalSpots,
 }: EventReminderEmailProps) {
   const firstName = name.split(" ")[0] ?? name;
-  const eventUrl = `${APP_URL}/event/${eventId}`;
+  const eventPath = `/event/${eventRef}${isGuest && !rosterOnly ? "?manage=1" : ""}`;
+  const eventUrl = rosterOnly
+    ? `${APP_URL}/auth?next=${encodeURIComponent(eventPath)}`
+    : `${APP_URL}${eventPath}`;
   const fillPct = Math.round((confirmedCount / totalSpots) * 100);
 
   const urgencyLabel =
@@ -201,7 +208,7 @@ EventReminderEmail.PreviewProps = {
   eventDate: "Sábado, 10 de Maio",
   eventTime: "19:00",
   eventLocation: "Campo Municipal de Alcochete",
-  eventId: 42,
+  eventRef: "8367e10f-25f9-4afa-a9c2-095f122b4b22",
   hoursUntil: 20,
   confirmedCount: 11,
   totalSpots: 14,

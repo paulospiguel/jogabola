@@ -131,7 +131,7 @@ export function StaffMemberSheet({
         side="right"
       >
         <SheetHeader className="border-b border-arena-border px-5 pt-5 pb-4 text-left">
-          <SheetTitle className="text-base font-bold text-arena-text">
+          <SheetTitle className="text-arena-section font-bold text-arena-text">
             {t("editSheet.title")}
           </SheetTitle>
           <SheetDescription className="sr-only">
@@ -145,10 +145,10 @@ export function StaffMemberSheet({
               size={40}
             />
             <div className="min-w-0">
-              <p className="truncate text-[14px] font-semibold text-arena-text">
+              <p className="truncate text-arena-body font-semibold text-arena-text">
                 {member.name}
               </p>
-              <p className="text-[11px] text-arena-text-muted">
+              <p className="text-arena-label text-arena-text-muted">
                 {member.isAthlete
                   ? t("editSheet.isAthlete")
                   : t("editSheet.notAthlete")}
@@ -169,7 +169,7 @@ export function StaffMemberSheet({
             action={
               !matchesPreset && (
                 <button
-                  className="press -mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border border-arena-border bg-arena-surface px-2.5 py-1 text-[11px] font-semibold text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-text"
+                  className="press -mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border border-arena-border bg-arena-surface px-2.5 py-1 text-arena-label font-semibold text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-text"
                   onClick={() => setPermissions([...preset])}
                   type="button"
                 >
@@ -185,18 +185,18 @@ export function StaffMemberSheet({
 
           {error && (
             <div
-              className="rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-[13px] text-arena-danger"
+              className="rounded-arena-control border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-arena-body text-arena-danger"
               role="alert"
             >
               {error}
             </div>
           )}
 
-          <div className="rounded-[14px] border border-arena-danger/20 bg-arena-danger/5 p-4">
-            <p className="text-[13px] font-semibold text-arena-text">
+          <div className="rounded-arena-card border border-arena-danger/20 bg-arena-danger/5 p-4">
+            <p className="text-arena-body font-semibold text-arena-text">
               {t("actions.demote")}
             </p>
-            <p className="mt-0.5 text-[11px] text-arena-text-muted">
+            <p className="mt-0.5 text-arena-label text-arena-text-muted">
               {member.isAthlete
                 ? t("actions.demoteDesc")
                 : t("demoteDialog.descriptionNotAthlete", {
@@ -204,7 +204,7 @@ export function StaffMemberSheet({
                   })}
             </p>
             <Button
-              className="press mt-3 h-9 rounded-[10px] border border-arena-danger/30 bg-transparent text-[12px] font-semibold text-arena-danger hover:bg-arena-danger/10"
+              className="press mt-3 h-9 rounded-arena-control border border-arena-danger/30 bg-transparent text-arena-meta font-semibold text-arena-danger hover:bg-arena-danger/10"
               disabled={busy}
               onClick={() => setConfirmOpen(true)}
               type="button"
@@ -219,7 +219,7 @@ export function StaffMemberSheet({
         <div className="border-t border-arena-border px-5 pt-3 pb-5">
           <Button
             loading={saving}
-            className="press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
+            className="press h-[50px] w-full rounded-arena-card bg-arena-primary text-arena-section font-bold text-arena-bg hover:bg-arena-primary/90"
             disabled={!dirty || busy}
             onClick={handleSave}
             type="button"
@@ -238,7 +238,7 @@ export function StaffMemberSheet({
       >
         <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
           <AlertDialogHeader>
-            <div className="mb-2 flex size-12 items-center justify-center rounded-2xl border border-arena-danger/25 bg-arena-danger/10 text-arena-danger">
+            <div className="mb-2 flex size-12 items-center justify-center rounded-arena-card border border-arena-danger/25 bg-arena-danger/10 text-arena-danger">
               <ShieldMinus size={24} strokeWidth={2} />
             </div>
             <AlertDialogTitle className="text-arena-text">

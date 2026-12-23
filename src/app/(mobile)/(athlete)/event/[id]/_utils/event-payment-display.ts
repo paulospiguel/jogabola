@@ -9,6 +9,7 @@ export function formatMethod(
   if (method === "mbway") return t("methods.mbway");
   if (method === "cash") return t("methods.cash");
   if (method === "stripe") return t("methods.stripe");
+  if (method === "unselected") return t("methods.unselected");
   if (method === "transfer") return t("methods.transfer");
   return t("methods.unknown");
 }

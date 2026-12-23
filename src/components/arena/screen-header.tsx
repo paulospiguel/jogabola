@@ -1,43 +1,103 @@
-"use client";
-
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import type { MouseEventHandler, ReactNode, Ref } from "react";
+import { cn } from "@/lib/utils";
+
+type HeaderBackAction =
+  | {
+      label: string;
+      href: string;
+      onNavigate?: MouseEventHandler<HTMLAnchorElement>;
+    }
+  | {
+      label: string;
+      href?: undefined;
+      onClick: () => void;
+      disabled?: boolean;
+    };
 
 interface ScreenHeaderProps {
   title: string;
-  backHref?: string;
-  right?: React.ReactNode;
+  back?: HeaderBackAction;
+  eyebrow?: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+  headingRef?: Ref<HTMLHeadingElement>;
 }
 
-export function ScreenHeader({ title, backHref, right }: ScreenHeaderProps) {
-  const router = useRouter();
-  const t = useTranslations("common");
+export const SCREEN_HEADER_ACTION =
+  "press inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface px-3 text-arena-body font-bold text-arena-text transition-colors hover:border-arena-primary hover:text-arena-primary disabled:opacity-60";
 
-  const backClass =
-    "press flex size-11 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-on-primary shadow-sm transition-colors hover:bg-arena-primary/90";
+export const SCREEN_HEADER_ICON_ACTION =
+  "press inline-flex size-11 shrink-0 items-center justify-center rounded-arena-control border border-arena-border bg-arena-surface text-arena-text transition-colors hover:border-arena-primary hover:text-arena-primary disabled:opacity-60";
 
+export const SCREEN_HEADER_PRIMARY_ACTION =
+  "press inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-arena-control bg-arena-primary px-3 text-arena-body font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/90 disabled:opacity-60";
+
+export function ScreenHeader({
+  title,
+  back,
+  eyebrow,
+  description,
+  actions,
+  className,
+  headingRef,
+}: ScreenHeaderProps) {
+  const backIcon = <ChevronLeft size={20} strokeWidth={2.2} aria-hidden />;
   return (
-    <div className="sticky top-0 z-40 flex shrink-0 items-center gap-3 border-arena-border/80 border-b bg-arena-bg/92 px-5 pt-3 pb-2.5 backdrop-blur-md">
-      {backHref ? (
-        <Link href={backHref} aria-label={t("back")} className={backClass}>
-          <ChevronLeft size={18} strokeWidth={2.8} />
-        </Link>
-      ) : (
-        <button
-          className={backClass}
-          onClick={() => router.back()}
-          type="button"
-          aria-label={t("back")}
-        >
-          <ChevronLeft size={18} strokeWidth={2.8} />
-        </button>
+    <header
+      className={cn("flex min-w-0 flex-wrap items-center gap-3", className)}
+    >
+      <div className="flex min-w-0 grow basis-28 items-center gap-2.5">
+        {back &&
+          (back.href !== undefined ? (
+            <Link
+              href={back.href}
+              onClick={back.onNavigate}
+              aria-label={back.label}
+              title={back.label}
+              className={SCREEN_HEADER_ICON_ACTION}
+            >
+              {backIcon}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled={back.disabled}
+              onClick={back.onClick}
+              aria-label={back.label}
+              title={back.label}
+              className={SCREEN_HEADER_ICON_ACTION}
+            >
+              {backIcon}
+            </button>
+          ))}
+        <div className="min-w-0 flex-1">
+          {eyebrow && (
+            <div className="jb-kicker mb-1 flex flex-wrap items-center gap-2">
+              {eyebrow}
+            </div>
+          )}
+          <h1
+            className="jb-title wrap-anywhere"
+            ref={headingRef}
+            tabIndex={headingRef ? -1 : undefined}
+          >
+            {title}
+          </h1>
+          {description && (
+            <p className="mt-1 wrap-anywhere text-arena-meta text-arena-text-sec">
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
+      {actions && (
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+          {actions}
+        </div>
       )}
-      <h1 className="jb-title min-w-0 flex-1 break-words text-arena-text">
-        {title}
-      </h1>
-      {right}
-    </div>
+    </header>
   );
 }

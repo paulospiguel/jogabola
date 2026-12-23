@@ -114,7 +114,7 @@ export function MatchSimulator() {
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4">
-      <div className="grid w-full min-w-0 max-w-xs gap-1 text-sm font-medium text-arena-text-sec">
+      <div className="grid w-full min-w-0 max-w-xs gap-1 text-arena-body font-medium text-arena-text-sec">
         <label htmlFor={formatId}>{t("format")}</label>
         <select
           className={controlClass}
@@ -129,7 +129,7 @@ export function MatchSimulator() {
             </option>
           ))}
         </select>
-        <span id={`${formatId}-hint`} className="text-xs">
+        <span id={`${formatId}-hint`} className="text-arena-meta">
           {t("formatReset")}
         </span>
       </div>
@@ -225,21 +225,21 @@ function MatchScenario({ format }: { format: MatchFormat }) {
     .reverse();
   const current = baseline ? metrics(match, settings) : undefined;
   const actionClass =
-    "press inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border border-arena-border px-3 text-sm font-semibold";
+    "press inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-arena-control border border-arena-border px-3 text-arena-body font-semibold";
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 wrap-anywhere xl:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="grid min-w-0 grid-cols-1 content-start gap-4">
-        <section className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-arena-border bg-arena-surface p-3 sm:p-4">
+        <section className="grid min-w-0 grid-cols-1 gap-3 rounded-arena-control border border-arena-border bg-arena-surface p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <div className="flex flex-wrap items-center gap-2 text-arena-body font-semibold">
               <span className="text-arena-primary">{t("home")}</span>
-              <strong className="rounded-md bg-arena-bg px-2 py-1 font-mono text-lg">
+              <strong className="rounded-arena-badge bg-arena-bg px-2 py-1 font-mono text-arena-section">
                 {frame.score.join("–")}
               </strong>
               <span className="text-arena-warning">{t("away")}</span>
             </div>
-            <span className="font-mono text-sm tabular-nums">
+            <span className="font-mono text-arena-body tabular-nums">
               {clock(second)} / {clock(matchDuration)}
             </span>
           </div>
@@ -249,7 +249,7 @@ function MatchScenario({ format }: { format: MatchFormat }) {
             formation={scenario.formation}
             onSelectPlayer={() => setPlaying(false)}
           />
-          <label className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec">
+          <label className="grid min-w-0 grid-cols-1 gap-1 text-arena-body text-arena-text-sec">
             {t("timeline")}
             <input
               aria-valuetext={clock(second)}
@@ -292,10 +292,10 @@ function MatchScenario({ format }: { format: MatchFormat }) {
               <RotateCcw size={16} aria-hidden="true" />
               {t("restart")}
             </button>
-            <label className="flex items-center gap-2 text-sm text-arena-text-sec">
+            <label className="flex items-center gap-2 text-arena-body text-arena-text-sec">
               {t("speed")}
               <select
-                className="press min-h-11 rounded-lg border border-arena-border bg-arena-bg px-2"
+                className="press min-h-11 rounded-arena-control border border-arena-border bg-arena-bg px-2"
                 value={speed}
                 onChange={event => setSpeed(Number(event.target.value))}
               >
@@ -321,11 +321,11 @@ function MatchScenario({ format }: { format: MatchFormat }) {
           }
         />
         {invalid && (
-          <output className="text-sm text-arena-warning">
+          <output className="text-arena-body text-arena-warning">
             {t("invalidSub")}
           </output>
         )}
-        <section className="grid min-w-0 grid-cols-1 gap-2 rounded-xl border border-arena-border bg-arena-surface p-4">
+        <section className="grid min-w-0 grid-cols-1 gap-2 rounded-arena-control border border-arena-border bg-arena-surface p-4">
           <h2 className="font-semibold">
             {t("comparison", { minutes: matchDuration / 60 })}
           </h2>
@@ -337,7 +337,7 @@ function MatchScenario({ format }: { format: MatchFormat }) {
             {t("saveBaseline")}
           </button>
           {baseline && current && (
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-arena-body">
               <thead>
                 <tr>
                   <th scope="col">{t("metric")}</th>
@@ -385,17 +385,19 @@ function MatchScenario({ format }: { format: MatchFormat }) {
             {t("clearPositions")}
           </button>
         )}
-        <section className="grid min-w-0 grid-cols-1 gap-2 rounded-xl border border-arena-border bg-arena-surface p-4">
+        <section className="grid min-w-0 grid-cols-1 gap-2 rounded-arena-control border border-arena-border bg-arena-surface p-4">
           <h2 className="font-semibold">{t("highlights")}</h2>
           {events.length === 0 ? (
-            <p className="text-sm text-arena-text-sec">{t("noHighlights")}</p>
+            <p className="text-arena-body text-arena-text-sec">
+              {t("noHighlights")}
+            </p>
           ) : (
             <ol className="grid">
               {events.map((event, index) => (
                 <li key={`${event.second}-${event.kind}-${index}`}>
                   <button
                     type="button"
-                    className="press flex min-h-11 w-full items-center gap-2 border-arena-border border-b text-left text-sm"
+                    className="press flex min-h-11 w-full items-center gap-2 border-arena-border border-b text-left text-arena-body"
                     onClick={() => {
                       setPlaying(false);
                       seek(event.second);

@@ -10,7 +10,7 @@ export default async function SimulatorPage() {
         <header className="jb-topbar">
           <div>
             <h1 className="jb-title">{t("title")}</h1>
-            <p className="mt-2 text-sm text-arena-text-sec">
+            <p className="mt-2 text-arena-body text-arena-text-sec">
               {t("description")}
             </p>
           </div>

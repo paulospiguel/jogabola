@@ -1,9 +1,33 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { attendance, user } from "@/db/schema";
 import type { CapacityExecutor } from "@/lib/event-capacity";
 
 function verifiedAccountEmail(playerId: string) {
   return sql`(select lower(trim(email)) from ${user} where id=${playerId} and email_verified)`;
+}
+
+export async function hasEventInvitation(
+  tx: CapacityExecutor,
+  eventId: number,
+  playerId: string,
+) {
+  const [record] = await tx
+    .select({ id: attendance.id })
+    .from(attendance)
+    .where(
+      and(
+        eq(attendance.matchSessionId, eventId),
+        or(
+          eq(attendance.playerId, playerId),
+          and(
+            isNull(attendance.playerId),
+            sql`lower(trim(${attendance.guestEmail})) = ${verifiedAccountEmail(playerId)}`,
+          ),
+        ),
+      ),
+    )
+    .limit(1);
+  return Boolean(record);
 }
 
 // Only an OTP for this event or the verified account email may claim an invitation.
@@ -22,11 +46,23 @@ export async function claimEventInvitation(
       and(
         eq(attendance.matchSessionId, eventId),
         isNull(attendance.playerId),
-        eq(attendance.status, "pending"),
+        inArray(attendance.status, [
+          "pending",
+          "invited",
+          "confirmed",
+          "reserve",
+          "unavailable",
+          "available",
+          "maybe",
+        ]),
         sql`${attendance.id} = (
-      select min(invite.id) from ${attendance} invite
+      select invite.id from ${attendance} invite
       where invite.match_session_id = ${eventId} and invite.player_id is null
-        and invite.status = 'pending' and lower(trim(invite.guest_email)) = ${email}
+        and invite.status in ('pending','invited','confirmed','reserve','unavailable','available','maybe')
+        and lower(trim(invite.guest_email)) = ${email}
+      order by case invite.status when 'confirmed' then 0 when 'reserve' then 1
+        when 'pending' then 3 when 'invited' then 3 else 2 end, invite.id
+      limit 1
     )`,
         sql`not exists (select 1 from ${attendance} existing
       where existing.match_session_id = ${eventId} and existing.player_id = ${playerId})`,
@@ -46,7 +82,7 @@ export async function removeDuplicateInvitations(
     and(
       eq(attendance.matchSessionId, eventId),
       isNull(attendance.playerId),
-      eq(attendance.status, "pending"),
+      inArray(attendance.status, ["pending", "invited"]),
       sql`nullif(lower(trim(${attendance.guestEmail})), '') in
       (${verifiedAccountEmail(playerId)}, ${guestEmail?.trim().toLowerCase() || null})`,
     ),

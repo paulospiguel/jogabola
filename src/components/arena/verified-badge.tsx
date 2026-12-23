@@ -25,9 +25,9 @@ const ICON_SIZE: Record<VerifiedBadgeSize, number> = {
 };
 
 const PILL_STYLE: Record<VerifiedBadgeSize, string> = {
-  xs: "h-5 gap-1 px-1.5 text-[10px]",
-  sm: "h-6 gap-1 px-2 text-[11px]",
-  md: "h-7 gap-1.5 px-2.5 text-xs",
+  xs: "h-5 gap-1 px-1.5 text-arena-label",
+  sm: "h-6 gap-1 px-2 text-arena-label",
+  md: "h-7 gap-1.5 px-2.5 text-arena-meta",
 };
 
 const PILL_ICON_SIZE: Record<VerifiedBadgeSize, number> = {

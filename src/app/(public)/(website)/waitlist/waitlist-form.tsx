@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { joinWaitlist } from "@/actions/waitlist.actions";
 import { Loader } from "@/components/ui/loader";
+import type { WaitlistPlan } from "@/constants/plans";
 import { signOut } from "@/lib/auth-client";
 import { FEATURES } from "@/lib/features";
 import { useAnalytics, useAnalyticsConsent } from "@/providers/analytics";
@@ -14,6 +15,7 @@ import { SiteShot } from "../_components/site-shot";
 
 interface WaitlistProps {
   initialEmail: string;
+  plan?: WaitlistPlan;
 }
 function WaitlistAccess({
   busy,
@@ -56,7 +58,7 @@ function WaitlistAccess({
   );
 }
 
-export function WaitlistForm({ initialEmail }: WaitlistProps) {
+export function WaitlistForm({ initialEmail, plan }: WaitlistProps) {
   const t = useTranslations("touchline");
   const w = useTranslations("waitlist");
   const site = useTranslations();
@@ -93,6 +95,7 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
       const result = await joinWaitlist({
         name: name.value.trim(),
         email: email.value.trim(),
+        plan,
       });
       if (!result.success) {
         if (typeof result.error === "object" && result.error.email) {
@@ -108,7 +111,8 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
     } finally {
       setBusy(null);
     }
-    if (analyticsAllowed) logEvent("waitlist_joined");
+    if (analyticsAllowed)
+      logEvent("waitlist_joined", undefined, plan ? { plan } : undefined);
   }
   async function logout() {
     setBusy("logout");
@@ -148,6 +152,13 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
       ) : (
         <div className="site-register">
           <p>{t(FEATURES.clubCalendar ? "waitIntro" : "teamWaitIntro")}</p>
+          {plan && (
+            <p>
+              {w("interestedPlan", {
+                plan: site(`pricingPage.plans.${plan}.name`),
+              })}
+            </p>
+          )}
           <form method="post" onSubmit={submit} noValidate>
             {(["name", "email"] as const).map(field => (
               <div key={field}>

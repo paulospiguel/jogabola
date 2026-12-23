@@ -31,6 +31,7 @@ import { createPayment } from "../payments/payment-lifecycle.actions";
 const state = vi.hoisted(() => ({
   db: null as unknown as PostgresJsDatabase<typeof schema>,
   actor: "owner",
+  cookies: new Map<string, { value: string }>(),
 }));
 vi.mock("@/db/client", () => ({
   get db() {
@@ -54,13 +55,21 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => () => "First team",
 }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({
+    get: (name: string) => state.cookies.get(name),
+    set: (name: string, value: string) => state.cookies.set(name, { value }),
+  }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 vi.mock("@/lib/email", () => ({
   sendAttendanceConfirmed: vi.fn().mockResolvedValue({ success: true }),
 }));
-vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
+vi.mock("@/lib/analytics-server", () => ({
+  trackServerEvent: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock("@/lib/s3", () => ({
   getPresignedUploadUrl: vi.fn(),
   getR2PublicUrl: vi.fn(),
@@ -251,7 +260,13 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
         expiresAt: new Date(Date.now() + 60000),
       });
       expect(
-        await verifyGuestOTP(event.id, email, "123456", "Rui"),
+        await verifyGuestOTP(
+          event.id,
+          email,
+          "123456",
+          "Rui",
+          event.shareToken,
+        ),
       ).toMatchObject({ success: true, status: "reserve" });
     } else {
       expect(await confirmUserAttendance(event.id)).toMatchObject({
@@ -337,7 +352,8 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
       await client`UPDATE team_staff SET permissions = ${permissions} WHERE team_id = ${event.teamId} AND user_id = 'staff'`;
       const { management } = await roster(event.id);
       expect(Boolean(management?.reminder)).toBe(
-        permissions.includes("communication.manage"),
+        permissions.includes("communication.manage") ||
+          permissions.includes("attendance.manage"),
       );
       expect(Boolean(management?.canManage)).toBe(
         permissions.includes("attendance.manage"),
@@ -352,7 +368,7 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
     expect((await roster(event.id)).management).toBeNull();
   });
 
-  it("rejects foreign guests, pending invitations, closed games, missing players and invalid transitions", async () => {
+  it("rejects foreign guests, closed games, missing players and invalid transitions", async () => {
     const event = await fixture(),
       other = await fixture(),
       ended = await fixture(true);
@@ -367,7 +383,6 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
     state.actor = "owner";
     for (const [id, target] of [
       [event.id, `guest-${guest.id}`],
-      [event.id, "recipient"],
       [event.id, "captain"],
       [ended.id, "player"],
     ] as const) {
@@ -437,7 +452,13 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
       expiresAt: new Date(Date.now() + 60000),
     });
     expect(
-      await verifyGuestOTP(event.id, email, "123456", "Guest"),
+      await verifyGuestOTP(
+        event.id,
+        email,
+        "123456",
+        "Guest",
+        event.shareToken,
+      ),
     ).toMatchObject({ success: true, status: "confirmed" });
     state.actor = "owner";
     const guest = (await roster(event.id)).confirmed.find(
@@ -460,6 +481,7 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
   it("requires the reviewed amount and applies an authorized fine only once", async () => {
     const event = await fixture();
     state.actor = "owner";
+    await client`UPDATE teams SET cancellation_fine_cents=500 WHERE id=${event.teamId}`;
     expect((await managerBlockParticipant(event.id, "player")).success).toBe(
       false,
     );
@@ -484,7 +506,9 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
     const event = await fixture(true);
     for (const actor of ["recipient", "player", "private", "owner"]) {
       state.actor = actor;
-      expect(await confirmUserAttendance(event.id)).toMatchObject({
+      expect(
+        await confirmUserAttendance(event.id, { shareToken: event.shareToken }),
+      ).toMatchObject({
         success: false,
         error: "EVENT_ENDED",
       });
@@ -494,6 +518,7 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
       });
       const change = {
         matchSessionId: event.id,
+        shareToken: event.shareToken,
         playerId: actor,
         status: "unavailable",
       };
@@ -553,7 +578,9 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
       protectedPaymentStatus: status,
     };
     expect((await cancelUserAttendance(event.id)).success).toBe(true);
-    expect(await confirmUserAttendance(event.id)).toMatchObject(expected);
+    expect(
+      await confirmUserAttendance(event.id, { shareToken: event.shareToken }),
+    ).toMatchObject(expected);
     expect((await cancelUserAttendance(event.id)).success).toBe(true);
     const email = "player@example.test";
     await state.db.insert(schema.guestEventOtp).values({
@@ -562,7 +589,13 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
       otp: "123456",
       expiresAt: new Date(Date.now() + 60000),
     });
-    const guest = await verifyGuestOTP(event.id, email, "123456", "Player");
+    const guest = await verifyGuestOTP(
+      event.id,
+      email,
+      "123456",
+      "Player",
+      event.shareToken,
+    );
     expect(guest).toMatchObject(expected);
     expect(guest).not.toHaveProperty("guestAccessToken");
     expect(
@@ -570,7 +603,15 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
         .select()
         .from(schema.matchReservations)
         .where(eq(schema.matchReservations.matchSessionId, event.id)),
-    ).toEqual([existing]);
+    ).toMatchObject([
+      {
+        id: existing.id,
+        playerId: existing.playerId,
+        status: existing.status,
+        guestAccessExpiresAt: expect.any(Date),
+      },
+    ]);
+    expect(state.cookies.get(`jogabola-guest-${event.id}`)).toBeDefined();
     expect(
       await state.db
         .select()

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Check, Clock, Users } from "lucide-react";
+import { Bell, Check, Clock, UserPlus, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CallupRoster } from "@/components/arena/callup-roster";
@@ -13,6 +13,7 @@ import { LoadingStatus } from "@/components/ui/page-loader";
 import { useArenaTask } from "@/hooks/use-arena-task";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { groupResponses } from "@/lib/arena-personal-response";
+import { EventInvitePlayers } from "./event-invite-players";
 import { EventReminder } from "./event-reminder";
 
 interface EventRosterTabProps {
@@ -20,6 +21,7 @@ interface EventRosterTabProps {
   userId: string;
   isManager: boolean;
   canRemind: boolean;
+  canInvite: boolean;
   capacity: number;
   closed: boolean;
   priceCents: number;
@@ -30,12 +32,14 @@ export function EventRosterTab({
   userId,
   isManager,
   canRemind,
+  canInvite,
   capacity,
   closed,
   priceCents,
 }: EventRosterTabProps) {
   const t = useTranslations("arenaEventDetail");
   const c = useTranslations("callups");
+  const workflow = useTranslations("callupWorkflow");
   const common = useTranslations("common");
   const {
     confirmed,
@@ -62,6 +66,8 @@ export function EventRosterTab({
   type Filter = keyof typeof groups;
   const [selected, setSelected] = useState<Filter>();
   const [review, setReview] = useState(false);
+  const [inviting, setInviting] = useState(false);
+  const [invited, setInvited] = useState<number>();
   const filters = (Object.keys(groups) as Filter[]).filter(
     key =>
       groups[key].length ||
@@ -86,7 +92,7 @@ export function EventRosterTab({
   const reminder = review ? (
     <EventReminder
       eventId={eventId}
-      refetch={refetch}
+      slug={management?.reminder?.slug ?? null}
       onClose={() => setReview(false)}
     />
   ) : null;
@@ -101,7 +107,7 @@ export function EventRosterTab({
           {t("lists.unavailable")}
           <button
             type="button"
-            className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-arena-border px-3"
+            className="press inline-flex min-h-11 items-center gap-2 rounded-arena-control border border-arena-border px-3"
             disabled={isFetching}
             aria-busy={isFetching}
             onClick={() => void refetch()}
@@ -115,6 +121,17 @@ export function EventRosterTab({
   return (
     <>
       {reminder}
+      {inviting && (
+        <EventInvitePlayers
+          eventId={eventId}
+          onClose={() => setInviting(false)}
+          onComplete={count => {
+            setInviting(false);
+            setInvited(count);
+            setSelected("unanswered");
+          }}
+        />
+      )}
       <CallupRoster
         viewerId={userId}
         confirmed={confirmed}
@@ -122,6 +139,24 @@ export function EventRosterTab({
         closed={closed}
         startInList={managing}
       >
+        {canInvite && !closed && (
+          <button
+            type="button"
+            className="press fixture-primary mb-3"
+            onClick={() => {
+              setInvited(undefined);
+              setInviting(true);
+            }}
+          >
+            <UserPlus size={17} aria-hidden />
+            {workflow("inviteRoster")}
+          </button>
+        )}
+        {invited !== undefined && (
+          <output className="mb-3 block text-arena-text-sec">
+            {workflow("inviteSent", { count: invited })}
+          </output>
+        )}
         <fieldset aria-label={t("callup.roster")} className="fixture-filters">
           {filters.map(key => (
             <button
@@ -169,7 +204,7 @@ export function EventRosterTab({
           ))}
         </fieldset>
         {!players.length && (
-          <div className="rounded-xl border border-arena-border p-4 text-center text-arena-text-sec">
+          <div className="rounded-arena-control border border-arena-border p-4 text-center text-arena-text-sec">
             <Users aria-hidden className="mx-auto mb-2" />
             <p>
               {active === "unanswered"
@@ -200,13 +235,16 @@ export function EventRosterTab({
             position={participantRowPosition(i, players.length)}
             currentUserId={userId}
             isManager={canEdit}
+            canReceiveCash={Boolean(management?.canManagePayments && !closed)}
+            currency={management?.currency}
             full={confirmed.length >= limit}
             fine={
               management?.canManagePayments &&
+              management.fineCents > 0 &&
               management.priceCents &&
               management.priceCents > 0
                 ? {
-                    amountCents: management.priceCents,
+                    amountCents: management.fineCents,
                     currency: management.currency,
                   }
                 : undefined
@@ -232,9 +270,19 @@ export function EventRosterTab({
             }}
           >
             <Bell size={17} aria-hidden />
-            {t("callup.review")}
+            {workflow("remind")}
           </button>
         )}
+        {management &&
+          !canReview &&
+          active === "unanswered" &&
+          players.length > 0 && (
+            <p className="mt-3 text-arena-body text-arena-text-sec">
+              {management.ownerName
+                ? workflow("askOwner", { name: management.ownerName })
+                : workflow("askOwnerFallback")}
+            </p>
+          )}
       </CallupRoster>
     </>
   );

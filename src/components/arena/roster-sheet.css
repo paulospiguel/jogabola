@@ -6,7 +6,7 @@
   --sq-display: var(--font-barlow-condensed), sans-serif;
   --sq-line: 1px solid var(--arena-border);
   font:
-    640 1rem / 1.35 var(--font-manrope),
+    640 var(--text-arena-section) / 1.35 var(--font-manrope),
     sans-serif;
   letter-spacing: -0.016em;
   color: var(--arena-text);
@@ -42,8 +42,8 @@ html[data-arena-theme="dark"] :is(.squad-page, .sq-sheet) {
   justify-content: center;
   min-height: 44px;
   font-weight: 800;
-  border-radius: 13px;
-  font-size: 0.98rem;
+  border-radius: var(--radius-arena-control);
+  font-size: var(--text-arena-section);
   color: var(--sq-action);
 }
 .sq-main {
@@ -73,7 +73,7 @@ html[data-arena-theme="dark"] :is(.squad-page, .sq-sheet) {
   flex-shrink: 0;
 }
 [role="dialog"]:has(.sq-sheet) > div > div > span[id] {
-  font: 700 1.75rem / 1.12 var(--font-barlow-condensed);
+  font: 700 var(--text-arena-heading) / 1.12 var(--font-barlow-condensed);
   letter-spacing: -0.02em;
 }
 [role="dialog"]:has(.sq-sheet) button[aria-label] {
@@ -85,7 +85,7 @@ html[data-arena-theme="dark"] :is(.squad-page, .sq-sheet) {
 }
 .sq-recipient small {
   margin-left: auto;
-  font-size: 0.8125rem;
+  font-size: var(--text-arena-body);
   white-space: nowrap;
   color: var(--arena-text-sec);
 }
@@ -96,17 +96,17 @@ html[data-arena-theme="dark"] :is(.squad-page, .sq-sheet) {
 .sq-usage,
 .sq-note {
   color: var(--arena-text-sec);
-  font-size: 0.91rem;
+  font-size: var(--text-arena-body);
   line-height: 1.55;
 }
 .sq-sheet label {
-  font-size: 0.84rem;
+  font-size: var(--text-arena-body);
   display: block;
   font-weight: 740;
   position: relative;
   padding: 9px 14px;
   border: var(--sq-line);
-  border-radius: 14px;
+  border-radius: var(--radius-arena-card);
   background: var(--arena-surface);
 }
 .sq-sheet label:focus-within {
@@ -126,7 +126,7 @@ html[data-arena-theme="dark"] :is(.squad-page, .sq-sheet) {
 html[data-arena-theme] .sq-sheet :is(input, textarea, select) {
   border: none;
   background: var(--arena-surface);
-  font: 730 1rem / 1.5 var(--font-manrope);
+  font: 730 var(--text-arena-section) / 1.5 var(--font-manrope);
   width: 100%;
   display: block;
   color: var(--arena-text);
@@ -144,7 +144,7 @@ html[data-arena-theme] .sq-sheet :is(input, textarea, select) {
 .sq-note {
   padding: 16px;
   background: var(--arena-surface-el);
-  border-radius: 14px;
+  border-radius: var(--radius-arena-card);
   align-items: flex-start;
 }
 .sq-note svg,
@@ -173,7 +173,7 @@ html[data-arena-theme] .sq-sheet :is(input, textarea, select) {
 .sq-switch {
   gap: 0;
   padding: 2px;
-  border-radius: 14px;
+  border-radius: var(--radius-arena-card);
   background: var(--arena-surface-el);
 }
 .sq-sheet .sq-switch {
@@ -183,11 +183,11 @@ html[data-arena-theme] .sq-sheet :is(input, textarea, select) {
 .sq-choices button {
   min-height: 46px;
   color: var(--arena-text-sec);
-  font-size: 0.875rem;
+  font-size: var(--text-arena-body);
   display: grid;
   place-items: center;
   padding: 3px;
-  border-radius: 12px;
+  border-radius: var(--radius-arena-control);
   border: 1px solid transparent;
   font-weight: 790;
   transition: background 0.22s;

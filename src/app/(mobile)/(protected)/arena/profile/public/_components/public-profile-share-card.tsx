@@ -65,7 +65,7 @@ export function PublicProfileShareCard({
       <div className="pf-inline justify-between min-h-14">
         <span
           dir="ltr"
-          className="min-w-0 select-all text-sm font-bold [overflow-wrap:anywhere]"
+          className="min-w-0 select-all text-arena-body font-bold [overflow-wrap:anywhere]"
         >
           {path}
         </span>

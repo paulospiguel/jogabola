@@ -26,7 +26,7 @@ export function SquadFilterPills({
           type="button"
           onClick={() => onFilterChange(key)}
           className={cn(
-            "shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-all duration-150 active:scale-[0.96]",
+            "shrink-0 rounded-full px-3.5 py-1.5 text-arena-meta font-bold transition-all duration-150 active:scale-[0.96]",
             activeFilter === key
               ? "bg-arena-primary text-arena-bg"
               : "border border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/30 hover:text-arena-text",

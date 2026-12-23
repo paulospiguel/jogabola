@@ -8,17 +8,49 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
 
+function getPublicBucketImages(): NonNullable<
+  NextConfig["images"]
+>["remotePatterns"] {
+  const value = process.env.R2_PUBLIC_URL?.trim();
+  if (!value) return [];
+
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return [];
+    const path = url.pathname.replace(/\/+$/, "");
+    return ["avatars", "event-covers", "team-logos"].map(prefix => ({
+      protocol: "https",
+      hostname: url.hostname,
+      port: url.port,
+      pathname: `${path}/${prefix}/**`,
+      search: "",
+    }));
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  agentRules: false,
+  logging: {
+    serverFunctions: false,
+    incomingRequests: false,
+  },
   serverExternalPackages: ["postgres"],
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+      { protocol: "https", hostname: "avatars.githubusercontent.com" },
+      ...(getPublicBucketImages() ?? []),
     ],
+    maximumRedirects: 0,
+  },
+
+  experimental: {
+    agentUpgrade: false,
+    serverActions: { bodySizeLimit: "3mb" },
   },
 
   turbopack: {
@@ -63,10 +95,21 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "no-referrer" },
           {
-            key: "X-Frame-Options",
-            value: "DENY",
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
           },
+          ...(process.env.NODE_ENV === "production"
+            ? [
+                {
+                  key: "Strict-Transport-Security",
+                  value: "max-age=31536000",
+                },
+              ]
+            : []),
         ],
       },
     ];

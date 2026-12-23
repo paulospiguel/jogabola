@@ -54,16 +54,16 @@ export function ProfileSecuritySheet({
     <BottomSheet title={t("securitySheet.title")} onClose={onClose} noPad>
       <div className="pf-account px-5 py-4 flex flex-col gap-4 max-h-[75vh] overflow-y-auto">
         <Tabs defaultValue="passkeys" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-arena-surface-el border border-arena-border/80 p-1 rounded-xl min-h-[54px]">
+          <TabsList className="grid w-full grid-cols-2 bg-arena-surface-el border border-arena-border/80 p-1 rounded-arena-control min-h-[54px]">
             <TabsTrigger
               value="passkeys"
-              className="press min-h-11 rounded-lg font-bold text-sm text-arena-text data-[state=active]:bg-arena-bg data-[state=active]:text-arena-primary"
+              className="press min-h-11 rounded-arena-control font-bold text-arena-body text-arena-text data-[state=active]:bg-arena-bg data-[state=active]:text-arena-primary"
             >
               {v("keys")}
             </TabsTrigger>
             <TabsTrigger
               value="sessions"
-              className="press min-h-11 rounded-lg font-bold text-sm text-arena-text data-[state=active]:bg-arena-bg data-[state=active]:text-arena-primary"
+              className="press min-h-11 rounded-arena-control font-bold text-arena-body text-arena-text data-[state=active]:bg-arena-bg data-[state=active]:text-arena-primary"
             >
               {v("session")}
             </TabsTrigger>
@@ -71,9 +71,9 @@ export function ProfileSecuritySheet({
 
           <TabsContent value="passkeys" className="mt-4 flex flex-col gap-4">
             {hasPasskey ? (
-              <div className="bg-arena-surface border border-arena-border rounded-[14px] p-3.5 flex items-center justify-between gap-3">
+              <div className="bg-arena-surface border border-arena-border rounded-arena-card p-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-arena-primary/10 flex items-center justify-center text-arena-primary border border-arena-primary/20">
+                  <div className="w-10 h-10 rounded-arena-control bg-arena-primary/10 flex items-center justify-center text-arena-primary border border-arena-primary/20">
                     <Smartphone
                       className="w-5 h-5 text-arena-primary"
                       strokeWidth={1.8}
@@ -81,7 +81,7 @@ export function ProfileSecuritySheet({
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-extrabold text-sm text-arena-text">
+                      <span className="font-extrabold text-arena-body text-arena-text">
                         {t("securitySheet.passkeyRegistered")}
                       </span>
                       <div className="w-3.5 h-3.5 rounded-full bg-arena-primary/20 flex items-center justify-center">
@@ -95,15 +95,15 @@ export function ProfileSecuritySheet({
                 </div>
               </div>
             ) : (
-              <div className="text-center py-6 border-2 border-dashed border-arena-border rounded-xl flex flex-col items-center justify-center p-4">
+              <div className="text-center py-6 border-2 border-dashed border-arena-border rounded-arena-control flex flex-col items-center justify-center p-4">
                 <Smartphone
                   className="w-8 h-8 text-arena-text-muted mb-2"
                   strokeWidth={1.5}
                 />
-                <span className="text-sm font-bold text-arena-text">
+                <span className="text-arena-body font-bold text-arena-text">
                   {t("security.noPasskeys")}
                 </span>
-                <span className="text-xs text-arena-text-muted mt-1 max-w-[280px]">
+                <span className="text-arena-meta text-arena-text-muted mt-1 max-w-[280px]">
                   {t("security.passkeysDesc")}
                 </span>
               </div>
@@ -113,7 +113,7 @@ export function ProfileSecuritySheet({
               loading={passkeyStatus === "adding"}
               onClick={handleRegisterPasskey}
               disabled={passkeyStatus === "adding"}
-              className="press w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90 font-bold h-11 rounded-xl text-sm transition-all gap-1.5"
+              className="press w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90 font-bold h-11 rounded-arena-control text-arena-body transition-all gap-1.5"
             >
               {!(passkeyStatus === "adding") && (
                 <Smartphone className="w-4 h-4" />
@@ -127,7 +127,7 @@ export function ProfileSecuritySheet({
             {passkeyStatus === "error" && passkeyErrorMsg && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-arena-danger/30 bg-arena-danger/10 px-3.5 py-2.5 text-sm text-arena-danger"
+                className="flex items-start gap-2 rounded-arena-control border border-arena-danger/30 bg-arena-danger/10 px-3.5 py-2.5 text-arena-body text-arena-danger"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{passkeyErrorMsg}</span>
@@ -136,21 +136,21 @@ export function ProfileSecuritySheet({
           </TabsContent>
 
           <TabsContent value="sessions" className="mt-4">
-            <div className="bg-arena-surface border border-arena-border rounded-[14px] p-3.5 flex items-center justify-between gap-3">
+            <div className="bg-arena-surface border border-arena-border rounded-arena-card p-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-arena-primary/10 flex items-center justify-center text-arena-primary border border-arena-primary/20">
+                <div className="w-10 h-10 rounded-arena-control bg-arena-primary/10 flex items-center justify-center text-arena-primary border border-arena-primary/20">
                   <Smartphone
                     className="w-5 h-5 text-arena-primary"
                     strokeWidth={1.8}
                   />
                 </div>
                 <div>
-                  <span className="font-extrabold text-sm text-arena-text block">
+                  <span className="font-extrabold text-arena-body text-arena-text block">
                     {t("securitySheet.thisBrowser")}
                   </span>
                 </div>
               </div>
-              <span className="text-xs font-bold tracking-wider px-2 py-0.5 rounded bg-arena-primary/15 text-arena-primary border border-arena-primary/20">
+              <span className="text-arena-meta font-bold tracking-wider px-2 py-0.5 rounded-arena-badge bg-arena-primary/15 text-arena-primary border border-arena-primary/20">
                 {t("securitySheet.currentSession")}
               </span>
             </div>

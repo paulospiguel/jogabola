@@ -122,7 +122,10 @@ export function CalendarMonthView({
             >
               {e === next && (
                 <div>
-                  <FixturePhoto cover={e.coverImageUrl} />
+                  <FixturePhoto
+                    cover={e.coverImageUrl}
+                    eventType={e.eventType}
+                  />
                 </div>
               )}
               <div>

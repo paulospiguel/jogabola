@@ -81,16 +81,16 @@ export function ArenaQueryError({
       role="alert"
       aria-busy={isRetrying}
       className={cn(
-        "flex w-full min-w-0 flex-col items-center justify-center rounded-[14px] border border-arena-danger/30 bg-arena-danger/5 px-4 py-6 text-center sm:px-5",
+        "flex w-full min-w-0 flex-col items-center justify-center rounded-arena-card border border-arena-danger/30 bg-arena-danger/5 px-4 py-6 text-center sm:px-5",
         className,
       )}
     >
-      <div className="mb-3 flex size-10 items-center justify-center rounded-xl border border-arena-danger/30 bg-arena-surface-el text-arena-danger">
+      <div className="mb-3 flex size-10 items-center justify-center rounded-arena-control border border-arena-danger/30 bg-arena-surface-el text-arena-danger">
         <AlertCircle size={18} strokeWidth={2.4} aria-hidden="true" />
       </div>
-      <h3 className="text-sm font-bold text-arena-text">{title}</h3>
+      <h3 className="text-arena-body font-bold text-arena-text">{title}</h3>
       {description && (
-        <p className="mt-1 max-w-[260px] text-xs leading-5 text-arena-text-muted">
+        <p className="mt-1 max-w-[260px] text-arena-meta leading-5 text-arena-text-muted">
           {description}
         </p>
       )}

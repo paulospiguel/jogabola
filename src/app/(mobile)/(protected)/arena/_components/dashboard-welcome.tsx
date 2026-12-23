@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronRight, ScanLine, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { PendingTransferCards } from "@/components/arena/pending-transfer-card";
 import { FEATURES } from "@/lib/features";
@@ -10,8 +11,10 @@ import { ArenaPhoto } from "./dashboard-matchday-hero";
 export function FirstVisit({
   athlete,
   create,
+  personal,
 }: {
   athlete: boolean;
+  personal?: ReactNode;
   create: () => void;
 }) {
   const t = useTranslations("arenaHome");
@@ -28,6 +31,7 @@ export function FirstVisit({
         </div>
       </ArenaPhoto>
       <div className="pitch-guide">
+        {personal}
         <PendingTransferCards className="mb-4" />
         {FEATURES.clubCalendar && !clubs.error && !!clubs.data?.length && (
           <Link

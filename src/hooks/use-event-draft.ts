@@ -8,7 +8,7 @@ import { type CallupFixture, draftKey, newCallup } from "@/lib/event-creation";
 interface Draft {
   form: CreateEventFormState;
   fee: string;
-  selected: string[];
+  selected: string[] | null;
   requestId: string;
 }
 
@@ -34,7 +34,7 @@ function blank(fixture?: CallupFixture): Draft {
         }
       : form,
     fee: "",
-    selected: [],
+    selected: null,
     requestId: crypto.randomUUID(),
   };
 }

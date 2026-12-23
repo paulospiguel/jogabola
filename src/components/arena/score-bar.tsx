@@ -52,7 +52,7 @@ export function ScoreBar({ score, className }: ScoreBarProps) {
         style={{ left: `${cfg.position}%` }}
       >
         <div
-          className="relative rounded-[8px] px-3 py-2 text-center"
+          className="relative rounded-arena-badge px-3 py-2 text-center"
           style={{
             backgroundColor: cfg.color,
             transform: TOOLTIP_TRANSLATE[score],
@@ -60,13 +60,13 @@ export function ScoreBar({ score, className }: ScoreBarProps) {
           }}
         >
           <p
-            className="text-[10px] font-bold uppercase leading-none tracking-widest"
+            className="text-arena-label font-bold uppercase leading-none tracking-widest"
             style={{ color: "rgba(11,15,20,0.75)" }}
           >
             {t("scoreIs")}
           </p>
           <p
-            className="mt-0.5 text-[13px] font-black leading-none"
+            className="mt-0.5 text-arena-body font-black leading-none"
             style={{ color: "#0B0F14" }}
           >
             {t(score)}

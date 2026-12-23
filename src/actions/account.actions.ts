@@ -4,8 +4,11 @@ import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
+import { eraseAccountPersonalData } from "@/db/queries/account-deletion";
+import { exportPersonalData } from "@/db/queries/account-export";
 import { accountTransferRequests, clubs, teams, user } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
+import { classifyErrorSafely } from "@/lib/safe-error";
 
 export interface AccountDeletionBlockers {
   activeTeams: { id: number; name: string }[];
@@ -40,11 +43,18 @@ export const deleteAccount = withAuthAction(z.object({}), async authUser => {
     const outcome = await db.transaction(async tx => {
       // Lock the user row first to serialize with concurrent transfer accepts
       // or team/club reactivations that also take user row locks.
-      await tx
-        .select({ id: user.id })
+      const [current] = await tx
+        .select({
+          id: user.id,
+          email: user.email,
+          anonymizedAt: user.anonymizedAt,
+        })
         .from(user)
         .where(eq(user.id, authUser.id))
         .for("no key update");
+      if (!current || current.anonymizedAt) {
+        return { success: true as const, data: null };
+      }
 
       const [activeTeams, activeClubs] = await Promise.all([
         tx
@@ -81,7 +91,7 @@ export const deleteAccount = withAuthAction(z.object({}), async authUser => {
           ),
       ]);
 
-      await tx.delete(user).where(eq(user.id, authUser.id));
+      await eraseAccountPersonalData(tx, current, new Date());
       return { success: true as const, data: null };
     });
 
@@ -90,8 +100,20 @@ export const deleteAccount = withAuthAction(z.object({}), async authUser => {
     }
     return outcome;
   } catch (err) {
-    console.error("[account] delete error:", err);
+    console.error("[account] delete failed", classifyErrorSafely(err));
     return { success: false, error: { code: "DELETE_FAILED" } };
+  }
+});
+
+export const exportMyAccount = withAuthAction(z.object({}), async authUser => {
+  try {
+    const data = await exportPersonalData(authUser.id);
+    return data
+      ? { success: true, data }
+      : { success: false, error: { code: "UNAUTHORIZED" } };
+  } catch (error) {
+    console.error("[account] export failed", classifyErrorSafely(error));
+    return { success: false, error: { code: "ACCOUNT_EXPORT_FAILED" } };
   }
 });
 
@@ -131,12 +153,9 @@ export const transferAccount = withAuthAction(
 
       revalidatePath("/arena/profile");
 
-      console.log(
-        `[account] transfer request: ${authUser.email} → ${newEmail}`,
-      );
       return { success: true, data: { message: "TRANSFER_REQUEST_SENT" } };
     } catch (err) {
-      console.error("[account] transfer error:", err);
+      console.error("[account] transfer failed", classifyErrorSafely(err));
       return { success: false, error: { code: "TRANSFER_FAILED" } };
     }
   },
@@ -159,7 +178,10 @@ export const cancelTransferRequest = withAuthAction(
       revalidatePath("/arena/profile");
       return { success: true, data: null };
     } catch (err) {
-      console.error("[account] cancel transfer error:", err);
+      console.error(
+        "[account] cancel transfer failed",
+        classifyErrorSafely(err),
+      );
       return { success: false, error: { code: "CANCEL_FAILED" } };
     }
   },

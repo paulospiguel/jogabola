@@ -110,15 +110,20 @@ function StatusBadge({ status, t }: { status: string; t: T }) {
 
 export function EventShareButton({
   eventTitle,
+  eventRef,
   t,
 }: {
   eventTitle: string;
+  eventRef: string;
   t: T;
 }) {
   const [copied, setCopied] = useState(false);
 
   function handleShare() {
-    const url = window.location.href;
+    const url = new URL(
+      `/event/${encodeURIComponent(eventRef)}`,
+      window.location.origin,
+    ).href;
     if (navigator.share) {
       navigator.share({ title: eventTitle, url });
     } else {
@@ -153,6 +158,7 @@ export function EventShareButton({
 interface AthleteEventHeaderProps {
   event: {
     id: number;
+    slug: string;
     title: string;
     type: string;
     location: string;
@@ -177,7 +183,7 @@ export function AthleteEventHeader({
 }: Pick<AthleteEventHeaderProps, "event" | "t">) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-end px-4">
-      <EventShareButton eventTitle={event.title} t={t} />
+      <EventShareButton eventTitle={event.title} eventRef={event.slug} t={t} />
     </header>
   );
 }
@@ -188,6 +194,7 @@ interface AthleteEventHeroProps {
   organizer?: EventOrganizerInfo | null;
   event: {
     id: number;
+    slug: string;
     title: string;
     type: string;
     location: string;
@@ -245,7 +252,11 @@ export function AthleteEventHero({
           <h1 className="font-display text-2xl font-bold text-arena-text">
             {ticket("title")}
           </h1>
-          <EventShareButton eventTitle={event.title} t={t} />
+          <EventShareButton
+            eventTitle={event.title}
+            eventRef={event.slug}
+            t={t}
+          />
         </div>
         <div className="callups p-0!">
           <CallupTicket event={event} />

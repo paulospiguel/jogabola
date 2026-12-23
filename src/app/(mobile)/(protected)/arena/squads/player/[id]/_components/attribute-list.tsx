@@ -19,7 +19,7 @@ export function AttributeList({
         return (
           <li key={item.key} className="flex items-center gap-3">
             <span
-              className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border"
+              className="flex size-9 shrink-0 items-center justify-center rounded-arena-control border"
               style={{
                 color: tone,
                 background: `${tone}14`,
@@ -30,15 +30,15 @@ export function AttributeList({
             </span>
             <div className="min-w-0 flex-1">
               <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                <span className="truncate text-[12px] font-bold text-arena-text">
+                <span className="truncate text-arena-meta font-bold text-arena-text">
                   {item.label}
                 </span>
                 <span
-                  className="text-[15px] font-black tabular-nums leading-none"
+                  className="text-arena-section font-black tabular-nums leading-none"
                   style={{ color: tone }}
                 >
                   {item.value}
-                  <span className="text-[10px] font-bold text-arena-text-muted">
+                  <span className="text-arena-label font-bold text-arena-text-muted">
                     /{max}
                   </span>
                 </span>
