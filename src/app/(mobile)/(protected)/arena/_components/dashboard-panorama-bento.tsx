@@ -25,10 +25,10 @@ import type { TeamSummary } from "@/hooks/use-teams";
 import {
   computePaymentsPulse,
   computeSquadPulse,
-  formatCurrencyCompact,
 } from "../_utils/dashboard-panorama";
 import { nextDate, sameWeek } from "../_utils/home-view";
 import { useMyClubs } from "../club/_hooks/use-club-calendar";
+import { useChargeFormat } from "../payments/_hooks/use-charge-format";
 
 export function DashboardNotice({
   event,
@@ -156,27 +156,25 @@ export function DashboardPanoramaBento({
   const dash = useTranslations("arenaDashboard");
   const loc = useLocale();
   const pulse = computeSquadPulse(squad.data);
-  const summary = computePaymentsPulse(payments.payments);
+  const { money, t: charges } = useChargeFormat();
+  const summary = computePaymentsPulse(payments.payments, money);
   const settled = payments.payments.every(
     p => p.status === PAYMENT_OVERVIEW_STATUS.CONFIRMED,
   );
   const due = summary.awaitingValidationCount;
   const week = next && sameWeek(next.startsAt, new Date());
-  const pending = summary.pendingAmount > 0;
-  const money = formatCurrencyCompact(
-    pending ? summary.pendingAmount : summary.receivedAmount,
-    loc,
-  );
   const financeValue = payments.isLoading
     ? "—"
     : !summary.totalCount
       ? t("emptyPayments")
-      : pending
+      : summary.pending
         ? t.rich("remaining", {
-            amount: money,
+            amount: summary.pending,
             value: amount => <b>{amount}</b>,
           })
-        : t("received", { amount: money });
+        : summary.validating
+          ? charges("reviewSum", { value: summary.validating })
+          : t("received", { amount: summary.received });
   const rosterTile = squad.error ? (
     <ArenaQueryError
       title={dash("cockpit.squadErrorTitle")}
@@ -232,7 +230,9 @@ export function DashboardPanoramaBento({
             : !summary.totalCount
               ? null
               : due
-                ? dash("panorama.payments.awaitingValidation", { count: due })
+                ? summary.pending
+                  ? charges("reviewSum", { value: summary.validating })
+                  : dash("panorama.payments.awaitingValidation", { count: due })
                 : settled
                   ? dash("panorama.payments.upToDate")
                   : dash("panorama.payments.viewOwn")
@@ -295,9 +295,11 @@ export function DashboardActivity({
   notices,
 }: FeedProps) {
   const t = useTranslations("arenaHome");
-  const locale = useLocale();
+  const { money } = useChargeFormat();
   const summary =
-    finance && !payments.error ? computePaymentsPulse(payments.payments) : null;
+    finance && !payments.error
+      ? computePaymentsPulse(payments.payments, money)
+      : null;
   const review = summary?.awaitingValidationCount ?? 0;
   if (!pending && !summary?.totalCount && !notices.length) return null;
   return (
@@ -329,7 +331,7 @@ export function DashboardActivity({
           {t("teamPayments")}
           <strong>
             {t("received", {
-              amount: formatCurrencyCompact(summary.receivedAmount, locale),
+              amount: summary.received,
             })}
           </strong>
         </Link>

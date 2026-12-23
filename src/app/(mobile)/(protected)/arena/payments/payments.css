@@ -403,7 +403,8 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   max-width: 38%;
 }
 .pay-row .pay-main {
-  width: 97px;
+  width: max-content;
+  white-space: nowrap;
   font-size: 0.89rem;
   gap: 6px;
 }

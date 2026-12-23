@@ -124,7 +124,10 @@ function RosterPitch({
   const columns = Math.min(slots, Math.ceil(Math.sqrt(slots * 1.6)));
   const rows = Math.ceil(slots / columns);
   return (
-    <div className="fixture-field relative aspect-[1.7] sm:aspect-[1.58] overflow-hidden rounded-xl bg-[#5a9f58] bg-[repeating-linear-gradient(90deg,transparent_0_8.33%,#ffffff14_8.33%_16.66%)] shadow-inner">
+    <div
+      aria-hidden="true"
+      className="fixture-field relative aspect-[1.7] sm:aspect-[1.58] overflow-hidden rounded-xl bg-[#5a9f58] bg-[repeating-linear-gradient(90deg,transparent_0_8.33%,#ffffff14_8.33%_16.66%)] shadow-inner"
+    >
       <svg
         aria-hidden="true"
         viewBox="0 0 320 200"

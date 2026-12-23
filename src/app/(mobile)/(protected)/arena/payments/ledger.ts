@@ -16,7 +16,7 @@ export const isCurrent = (p: Charge) =>
 export function isEditable(p: Charge) {
   return isCurrent(p) && PAYMENT_OVERVIEW_STATUSES.some(s => s === p.status);
 }
-export function totals(rows: Charge[]) {
+export function totals(rows: Pick<Charge, "status" | "amountCents">[]) {
   const amounts = { confirmed: 0, validating: 0, pending: 0, refused: 0 };
   for (const p of rows) {
     if (
@@ -58,8 +58,8 @@ export function selectCharges(
         normal([p.player.name, p.event.title, p.id].join(" ")).includes(q)),
   );
 }
-export function groupCharges<T>(rows: Charge[], key: (p: Charge) => T) {
-  const groups = new Map<T, Charge[]>();
+export function groupCharges<T, Row>(rows: Row[], key: (p: Row) => T) {
+  const groups = new Map<T, Row[]>();
   for (const p of rows) {
     const id = key(p);
     const group = groups.get(id);

@@ -4469,7 +4469,7 @@
       "action": "Cancel attendance",
       "keep": "Keep attendance"
     },
-    "hasAccount": "Have a Jogabola account? Sign in to manage your attendance.",
+    "hasAccount": "Have a JogaBola account? Sign in to manage your attendance.",
     "login": "Sign in",
     "register": "Create account",
     "tabs": {

@@ -30,6 +30,9 @@
   gap: 8px;
 }
 @layer base {
+  .athlete-callup button[role="tab"] {
+    min-height: 44px !important;
+  }
   .fixture-actions button[data-state] {
     min-height: 49px !important;
   }
@@ -59,5 +62,58 @@
   }
   .fixture-answer small {
     font-size: 0.73rem;
+  }
+}
+@container (width < 16rem) {
+  .fixture-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fixture-actions button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+.athlete-callup,
+.fixture-tabs {
+  container: callup / inline-size;
+}
+@container callup (width < 18rem) {
+  .athlete-heading {
+    flex-wrap: wrap;
+  }
+  .athlete-heading a {
+    min-width: 0;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+  .athlete-heading span {
+    font-size: 1.12rem;
+  }
+  .athlete-heading button {
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+  }
+  .athlete-callup [role="tablist"],
+  .fixture-tabs [role="tablist"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.4rem), 1fr));
+    gap: 5px;
+  }
+  .athlete-callup [role="tab"],
+  .fixture-tabs [role="tab"] {
+    height: auto;
+    white-space: normal;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    padding-block: 6px;
+  }
+  .athlete-response {
+    position: static;
+  }
+}
+@media (max-height: 430px) {
+  .athlete-response {
+    position: static;
   }
 }

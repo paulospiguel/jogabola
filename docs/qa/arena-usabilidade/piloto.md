@@ -25,7 +25,7 @@ Statsig recebe `arena_task` com consentimento e cliente disponível. O âmbito l
 
 ## Seguimento
 
-Antes da expansão, executar [etapas 0, 4 e 5 do plano](../../superpowers/plans/2026-12-14-arena-usabilidade-e-temas.md) com os perfis e ambientes previstos. Faltam a referência observada na versão anterior, testes com utilizadores, validação de tarefas autenticadas, matriz visual completa, tecnologias de apoio, equipamento real ao sol e restantes rotas. Verificar especificamente os textos secundários, zoom, teclado, recuperação de falhas de rede e conciliação de decisões antes de repetir. Recolher evidências sem dados pessoais.
+A [etapa 4](etapa-4.md) compara as duas versões locais, documenta as correções dos percursos A–E e distingue a matriz técnica da validação de campo. Usar a [ficha do moderador](ensaio.html) nas sessões com participantes. Antes de avançar para a expansão, concluir as observações da referência, os ensaios no exterior e os testes com equipamentos e tecnologias de apoio previstos no [plano](../../superpowers/plans/2026-12-14-arena-usabilidade-e-temas.md).
 
 ## Verificação local
 

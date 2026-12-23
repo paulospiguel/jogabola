@@ -64,6 +64,7 @@
   justify-content: space-between;
 }
 .fixture-tabs [role="tab"] {
+  min-width: 44px;
   min-height: 44px;
   flex: 0 1 auto;
   padding-inline: 5px;
@@ -318,5 +319,36 @@
   .callups .fixture-roster button[data-state],
   .callup-create button[data-state] {
     min-height: 44px !important;
+  }
+}
+.fixture-detail > div:first-child {
+  container: callup-heading / inline-size;
+}
+@container callup-heading (width < 18rem) {
+  .fixture-tools {
+    flex-wrap: wrap;
+  }
+  .fixture-tools button:first-child {
+    margin-right: auto;
+  }
+  .fixture-tools h1 {
+    order: 1;
+    flex-basis: 100%;
+    margin-left: 11px;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  .fixture-stub h2 {
+    max-width: 100%;
+    font-size: 1.4rem;
+  }
+}
+@container callup (width < 18rem) {
+  .fixture-roster > .fixture-total,
+  .fixture-roster > .fixture-switch {
+    grid-area: auto / 1 / auto / -1;
+  }
+  .fixture-filters button {
+    flex-basis: 7rem;
   }
 }

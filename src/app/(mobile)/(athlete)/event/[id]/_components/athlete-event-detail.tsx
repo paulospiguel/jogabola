@@ -187,11 +187,11 @@ export function AthleteEventDetail({
     />
   );
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col bg-arena-bg">
+    <div className="athlete-callup flex min-h-[calc(100vh-3.5rem)] flex-col bg-arena-bg">
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col sm:px-4">
         {compact ? (
           <div className="px-4 pt-1 sm:px-0">
-            <div className="mb-1 flex items-center justify-between">
+            <div className="athlete-heading mb-1 flex items-center justify-between">
               <Link
                 href={userId ? "/arena/events" : "/"}
                 className="press flex min-h-11 items-center gap-2 text-arena-text"
@@ -359,7 +359,7 @@ export function AthleteEventDetail({
       </main>
 
       {compactResponse && activeTab === "list" && (
-        <div className="sticky bottom-0 z-20 border-t border-arena-border bg-arena-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <div className="athlete-response sticky bottom-0 z-20 border-t border-arena-border bg-arena-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-3xl">
             {actionError && (
               <p role="alert" className="text-center text-arena-danger">
@@ -387,7 +387,7 @@ export function AthleteEventDetail({
       {!userId &&
         !inactive &&
         (waiting || (compact && myStatus === ATTENDANCE_STATUS.CONFIRMED)) && (
-          <output className="sticky bottom-0 bg-arena-surface px-4 py-5 text-center font-bold text-arena-text">
+          <output className="athlete-response sticky bottom-0 bg-arena-surface px-4 py-5 text-center font-bold text-arena-text">
             {ticket(waiting ? "reserve" : "confirmed")}
           </output>
         )}
