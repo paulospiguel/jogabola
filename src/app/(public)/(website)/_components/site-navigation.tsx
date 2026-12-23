@@ -25,7 +25,7 @@ export function useSiteEntry() {
     destination,
     href: `/${destination}` as const,
     limited: destination === "waitlist",
-  };
+  } as const;
 }
 export function SiteNavigation({
   value,

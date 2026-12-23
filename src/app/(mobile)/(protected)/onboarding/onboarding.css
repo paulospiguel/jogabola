@@ -916,7 +916,7 @@ body:has([data-cookie-banner]) .journey {
     animation-delay: 0.225s;
   }
   .journey-mark[data-checked="true"] {
-    animation: journey-check 0.32s cubic-bezier(0.22, 1.55, 0.5, 1);
+    animation: journey-check 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .journey-mural {
     animation: journey-zoom 1.5s cubic-bezier(0.16, 0.76, 0.36, 1) backwards;

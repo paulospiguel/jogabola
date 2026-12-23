@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { PLAN_PRICING } from "@/constants/plans";
+import { FEATURES } from "@/lib/features";
 import { useAnalytics } from "@/providers/analytics";
 import { Limits } from "./home-action";
 import { useSiteEntry } from "./site-navigation";
@@ -37,9 +38,13 @@ export function PlansTeaserSection() {
   return (
     <section id="plans" className="game-plans">
       <header>
-        <h2>{t("insideGame.freeTitle")}</h2>
+        <h2>{t(limited ? "homePage.nav.plans" : "insideGame.freeTitle")}</h2>
         <MatchBall />
       </header>
+      <p className="game-quota">
+        {limited && <strong>{t("touchline.limited")} </strong>}
+        {t(FEATURES.clubCalendar ? "insideGame.quota" : "insideGame.teamQuota")}
+      </p>
       <article>
         <h3>{t("insideGame.free")}</h3>
         <b>{euros.format(PLAN_PRICING.free.monthlyEur)}</b>

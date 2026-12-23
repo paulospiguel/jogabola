@@ -1,6 +1,7 @@
 import "./home.css";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { FEATURES } from "@/lib/features";
 import { FaqSection } from "./_components/faq-section";
 import { GameClosing } from "./_components/game-closing";
 import { HeroSection } from "./_components/hero-section";
@@ -10,14 +11,20 @@ import { ProductShowcaseSection } from "./_components/product-showcase-section";
 import { SecretarySection } from "./_components/secretary-section";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("homeSecretary");
+  const t = await getTranslations();
   const locale = await getLocale();
-  const title = t("pageTitle");
-  const description = t("description");
+  const title = FEATURES.clubCalendar
+    ? t("homeSecretary.pageTitle")
+    : `${t("company.name")} | ${t("entry.team")}`;
+  const description = t(
+    FEATURES.clubCalendar
+      ? "homeSecretary.description"
+      : "homeHero.description",
+  );
   const images = [
     {
       url: "/images/website/field.webp",
-      alt: (await getTranslations("insideGame"))("photo"),
+      alt: t("insideGame.photo"),
     },
   ];
   return {

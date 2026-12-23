@@ -1,5 +1,7 @@
 # Homepage do JogaBola
 
+A [etapa 3 de Clube e Equipa](clubes-e-equipas-etapa-3.md) atualiza a entrada da V5 e substitui a prancheta da página inicial pela demonstração interativa do Secretário IA. As verificações anteriores ficam como referência.
+
 ## V5 · Oito páginas complementares
 
 | Ronda | UI | Negócio | Resultado da revisão |
