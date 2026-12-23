@@ -118,6 +118,7 @@ function TeamAgenda({
   initialView,
 }: Props & { teamId: number; name: string; create: boolean; manage: boolean }) {
   const resume = useHasEventDraft(userId, teamId);
+  const scope = useTranslations("clubWorkspace");
   const dash = useTranslations("arenaDashboard.cockpit");
   const t = useTranslations("arenaEvents"),
     c = useTranslations("callups"),
@@ -232,6 +233,9 @@ function TeamAgenda({
           </button>
         </fieldset>
       </header>
+      <p className="mb-3 text-xs leading-relaxed text-arena-text-sec wrap-anywhere">
+        <strong className="text-arena-text">{name}</strong> · {scope("callups")}
+      </p>
       {view === "calendar" ? (
         <CalendarEvents
           hideHeader

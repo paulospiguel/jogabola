@@ -689,7 +689,19 @@ describe("acceptOwnershipTransfer", () => {
     expect(opsOf("delete", teamMembers)).toHaveLength(0);
     expect(opsOf("update", teamMembers)).toHaveLength(0);
 
-    const payments = argOf(opsOf("update", teamPaymentSettings)[0], "set");
+    const settings = opsOf("insert", teamPaymentSettings)[0];
+    const conflict = argOf(settings, "onConflictDoUpdate");
+    expect(conflict.target).toBe(teamPaymentSettings.teamId);
+    const payments = argOf(settings, "values");
+    expect(conflict.set).toEqual(
+      expect.objectContaining({
+        payoutReconfigureRequiredAt: payments.payoutReconfigureRequiredAt,
+        mbwayEnabled: false,
+        stripeEnabled: false,
+        transferEnabled: false,
+      }),
+    );
+    expect(conflict.set).not.toHaveProperty("cashEnabled");
     expect(payments).toMatchObject({
       stripeEnabled: false,
       mbwayEnabled: false,

@@ -194,7 +194,11 @@ export function StaffMemberSheet({
               {t("actions.demote")}
             </p>
             <p className="mt-0.5 text-[11px] text-arena-text-muted">
-              {t("actions.demoteDesc")}
+              {member.isAthlete
+                ? t("actions.demoteDesc")
+                : t("demoteDialog.descriptionNotAthlete", {
+                    name: member.name,
+                  })}
             </p>
             <Button
               className="press mt-3 h-9 rounded-[10px] border border-arena-danger/30 bg-transparent text-[12px] font-semibold text-arena-danger hover:bg-arena-danger/10"
@@ -254,7 +258,7 @@ export function StaffMemberSheet({
             </AlertDialogCancel>
             <Button
               loading={demoting}
-              className="press bg-arena-danger text-white hover:bg-arena-danger/90"
+              className="press bg-arena-danger text-arena-on-primary hover:bg-arena-danger/90"
               disabled={demoting}
               onClick={handleDemote}
               type="button"

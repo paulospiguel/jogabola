@@ -7,6 +7,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import * as calendar from "../club-calendar";
+import { getTeamLifecycleStatus } from "../team-lifecycle";
 
 /**
  * ADR 0004/0005 "Verificação" against a real PostgreSQL. Runs only when
@@ -258,6 +259,82 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
     expect(unwrap(await calendar.listAttachableTeams(db, U.capA))).toEqual([
       { id: ids.teamFree, name: "it-team-free" },
     ]);
+  });
+
+  it("lists visible teams even before the first fixture and requires both links", async () => {
+    const visible = async (actor: string) =>
+      unwrap(
+        await calendar.listVisibleClubTeams(db, actor, { clubId: ids.clubA }),
+      );
+    const first = { id: ids.teamA, name: "it-team-a", logoUrl: null, tags: [] };
+    expect(await visible(U.capA)).toEqual([
+      first,
+      expect.objectContaining({ id: ids.teamA2 }),
+    ]);
+    for (const actor of [U.athleteA, U.staffA, U.staffOnlyA]) {
+      expect(await visible(actor)).toEqual([first]);
+    }
+    for (const actor of [U.adminA2, U.memberNoTeam, U.capB, U.outsider]) {
+      expect(await visible(actor)).toEqual([]);
+    }
+    await client`DELETE FROM club_members WHERE club_id=${ids.clubA} AND user_id=${U.athleteNoClub}`;
+    try {
+      expect(await visible(U.athleteNoClub)).toEqual([]);
+      const profile = async (actor: string) =>
+        unwrap(await getTeamLifecycleStatus(db, actor, { teamId: ids.teamA }))
+          .team;
+      expect((await profile(U.athleteNoClub)).clubName).toBeNull();
+      expect((await profile(U.athleteA)).clubName).toBe("Clube A");
+      for (const actor of [U.athleteNoClub, U.athleteA, U.staffA]) {
+        expect(
+          unwrap(
+            await getTeamLifecycleStatus(db, actor, { teamId: ids.teamA }),
+          ),
+        ).toMatchObject({ facts: null, decision: null, canManagePage: false });
+      }
+      expect(
+        unwrap(await getTeamLifecycleStatus(db, U.capA, { teamId: ids.teamA })),
+      ).toMatchObject({
+        canManagePage: true,
+        facts: expect.any(Object),
+        decision: expect.any(Object),
+      });
+    } finally {
+      await addMember(ids.clubA, U.athleteNoClub, "member");
+    }
+  });
+
+  it("keeps an archived club readable, omits archived teams and groups tags by team", async () => {
+    const [{ id }] = await client<
+      { id: number }[]
+    >`INSERT INTO team_categories(name,slug) VALUES ('Juniors QA','juniors-qa') RETURNING id`;
+    await client`INSERT INTO team_category_assignments(team_id,category_id) VALUES (${ids.teamA},${id})`;
+    await client`UPDATE teams SET archived_at=now() WHERE id=${ids.teamA2}`;
+    await client`UPDATE clubs SET archived_at=now() WHERE id=${ids.clubA}`;
+    try {
+      expect(
+        unwrap(await getTeamLifecycleStatus(db, U.capA, { teamId: ids.teamA }))
+          .canManagePage,
+      ).toBe(false);
+      expect(
+        unwrap(
+          await calendar.listVisibleClubTeams(db, U.capA, {
+            clubId: ids.clubA,
+          }),
+        ),
+      ).toEqual([
+        {
+          id: ids.teamA,
+          name: "it-team-a",
+          logoUrl: null,
+          tags: ["Juniors QA"],
+        },
+      ]);
+    } finally {
+      await client`UPDATE teams SET archived_at=NULL WHERE id=${ids.teamA2}`;
+      await client`UPDATE clubs SET archived_at=NULL WHERE id=${ids.clubA}`;
+      await client`DELETE FROM team_categories WHERE id=${id}`;
+    }
   });
 
   it("serializes concurrent attachments of the same free team", async () => {

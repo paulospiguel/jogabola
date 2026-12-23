@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, ArrowLeftRight, Check, Users, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/actions/club-transfer.actions";
 import { listMyClubs } from "@/actions/clubs.actions";
 import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
+import { CreateTeamSheet } from "@/components/arena/create-team-sheet";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { Loader } from "@/components/ui/loader";
@@ -32,7 +33,7 @@ import {
   ClubSkeletonRows,
 } from "./club-ui";
 import { CreateClubSheet } from "./create-club-sheet";
-import { JoinClubOptions, MyClubLinks } from "./join-club-options";
+import { MyClubLinks } from "./join-club-options";
 
 /**
  * "Clube" entry point. Opens the club of the active team, offers the team
@@ -40,6 +41,9 @@ import { JoinClubOptions, MyClubLinks } from "./join-club-options";
  */
 export function ClubEntry() {
   const t = useTranslations("arenaClubCalendar.entry");
+  const choose = useSearchParams().get("choose") === "1";
+  const state = useTranslations("arenaClubCalendar.states");
+  const start = useTranslations("managementStart");
   const tLifecycle = useTranslations("clubLifecycle");
   const format = useFormatter();
   const router = useRouter();
@@ -51,6 +55,12 @@ export function ClubEntry() {
     activeTeamId,
     myTeams,
     isLoading: teamsLoading,
+    teamsError,
+    refetch,
+    canCreateTeam,
+    isPlanLoading,
+    planError,
+    refetchPlan,
   } = useTeams();
   const clubsQuery = useQuery({
     queryKey: [...clubCalendarKeys.myClubs(), "with-archived"],
@@ -71,6 +81,8 @@ export function ClubEntry() {
     staleTime: 30_000,
   });
   const [creating, setCreating] = useState(false);
+  const [newTeam, setNewTeam] = useState(false);
+  const accountId = sessionData?.user?.id;
   const [isResponding, startResponding] = useTransition();
   const [respondingTo, setRespondingTo] = useState<string>();
   const isBusy = (key: string) => isResponding && respondingTo === key;
@@ -80,7 +92,7 @@ export function ClubEntry() {
   const isLoading = clubsQuery.isLoading || waitingForTeam || isSessionPending;
 
   const decision =
-    isLoading || !clubsQuery.data
+    isLoading || teamsError || clubsQuery.error || !clubsQuery.data
       ? null
       : decideClubEntry({
           clubs: activeClubs,
@@ -96,17 +108,13 @@ export function ClubEntry() {
           userId: sessionData?.user?.id ?? null,
         });
 
-  const canOfferJoin =
-    decision?.kind === "create" && decision.joinableClubs.length > 0;
-  // The server confirms the team is still free before offering to join.
-  const attachableQuery = useAttachableTeams(canOfferJoin);
-  const joinableClubs =
+  const canCreate = decision?.kind === "create" && !!accountId;
+  const attachableQuery = useAttachableTeams(canCreate);
+  const eligible =
     decision?.kind === "create" &&
-    attachableQuery.data?.some(team => team.id === decision.teamId)
-      ? decision.joinableClubs
-      : [];
-
-  const targetClubId = decision?.kind === "club" ? decision.clubId : null;
+    attachableQuery.data?.some(team => team.id === decision.teamId);
+  const targetClubId =
+    !choose && decision?.kind === "club" ? decision.clubId : null;
   useEffect(() => {
     if (targetClubId) router.replace(`/arena/club/${targetClubId}`);
   }, [targetClubId, router]);
@@ -114,10 +122,29 @@ export function ClubEntry() {
   let body: React.ReactNode;
   const failedQuery = clubsQuery.error
     ? clubsQuery
-    : canOfferJoin && attachableQuery.error
+    : canCreate && attachableQuery.error
       ? attachableQuery
       : null;
-  if (failedQuery) {
+  if (
+    teamsError ||
+    (!isSessionPending && !accountId) ||
+    (canCreate && attachableQuery.isSuccess && !eligible)
+  ) {
+    body = (
+      <ClubQueryProblem
+        code={null}
+        onRetry={() => {
+          if (!accountId) window.location.reload();
+          else {
+            void refetch();
+            void clubsQuery.refetch();
+            void attachableQuery.refetch();
+          }
+        }}
+        isRetrying={clubsQuery.isFetching || attachableQuery.isFetching}
+      />
+    );
+  } else if (failedQuery) {
     body = (
       <ClubQueryProblem
         code={clubErrorCode(failedQuery.error)}
@@ -127,35 +154,41 @@ export function ClubEntry() {
     );
   } else if (
     !decision ||
-    decision.kind === "club" ||
-    (canOfferJoin && attachableQuery.isLoading)
+    targetClubId ||
+    (canCreate && attachableQuery.isLoading)
   ) {
     body = <ClubSkeletonRows rows={3} />;
-  } else if (decision.kind === "create" && joinableClubs.length > 0) {
+  } else if (decision.kind === "club") {
     body = (
-      <JoinClubOptions
-        teamId={decision.teamId}
-        teamName={decision.teamName}
-        joinableClubs={joinableClubs}
-        myClubs={decision.myClubs}
-        onCreate={() => setCreating(true)}
-      />
+      <div className="flex justify-center py-4">
+        <MyClubLinks clubs={activeClubs} />
+      </div>
     );
   } else if (decision.kind === "create") {
     body = (
       <ArenaEmptyState
         icon={ClubCrestIcon}
-        title={t("createTitle")}
-        description={t("createDescription", { team: decision.teamName })}
+        title={
+          decision.joinableClubs.length
+            ? t("joinTitle", { team: decision.teamName })
+            : t("createTitle")
+        }
+        description={
+          decision.joinableClubs.length
+            ? t("joinDescription")
+            : t("createDescription", { team: decision.teamName })
+        }
         className="py-10"
         action={
           <div className="flex flex-col items-center gap-4">
             <Cta
               size="md"
-              className="btn-press"
+              className="btn-press min-h-11 h-auto max-w-full whitespace-normal text-balance py-3"
               onClick={() => setCreating(true)}
             >
-              {t("createCta")}
+              {decision.joinableClubs.length
+                ? start("linkOrCreate")
+                : t("createCta")}
             </Cta>
             <MyClubLinks clubs={decision.myClubs} />
           </div>
@@ -171,6 +204,27 @@ export function ClubEntry() {
         className="py-10"
         action={
           <div className="flex flex-col items-center gap-4">
+            {decision.reason === "noTeam" &&
+              !isPlanLoading &&
+              (planError ? (
+                <button
+                  className="press min-h-11 font-bold"
+                  type="button"
+                  onClick={() => void refetchPlan()}
+                >
+                  {start("loadError")} {state("retry")}
+                </button>
+              ) : canCreateTeam ? (
+                <Cta
+                  size="md"
+                  className="btn-press min-h-11"
+                  onClick={() => setNewTeam(true)}
+                >
+                  {start("first")}
+                </Cta>
+              ) : (
+                <p>{start("limit")}</p>
+              ))}
             <Link
               href="/arena"
               className={cn(
@@ -191,7 +245,12 @@ export function ClubEntry() {
     <div className="jb-page">
       <div className="jb-page-inner mx-auto max-w-xl">
         <header className="jb-topbar">
-          <h1 className="jb-title">{t("title")}</h1>
+          <div className="min-w-0">
+            {activeTeam && (
+              <p className="jb-kicker wrap-anywhere">{activeTeam.name}</p>
+            )}
+            <h1 className="jb-title">{t("title")}</h1>
+          </div>
         </header>
         <div aria-live="polite">{body}</div>
 
@@ -342,8 +401,20 @@ export function ClubEntry() {
           </section>
         )}
       </div>
-      {creating && decision?.kind === "create" && (
+      {newTeam && accountId && (
+        <CreateTeamSheet
+          expectedAccountId={accountId}
+          onClose={() => setNewTeam(false)}
+          onCreated={() => {
+            setNewTeam(false);
+            setCreating(true);
+          }}
+        />
+      )}
+      {creating && decision?.kind === "create" && eligible && accountId && (
         <CreateClubSheet
+          key={decision.teamId}
+          setup={{ accountId, destinations: decision.joinableClubs }}
           teamId={decision.teamId}
           teamName={decision.teamName}
           onClose={() => setCreating(false)}

@@ -6,6 +6,7 @@ import {
   listClubOpponents,
   listClubSeasons,
   listMyClubs,
+  listVisibleClubTeams,
 } from "@/actions/clubs.actions";
 import { getFixture, listClubFixtures } from "@/actions/fixtures.actions";
 import { getEvent, getEvents } from "@/actions/match-sessions.actions";
@@ -67,7 +68,16 @@ export function useAttachableTeams(enabled: boolean) {
     queryKey: clubCalendarKeys.attachableTeams(),
     enabled,
     queryFn: async () => unwrapClubResult(await listAttachableTeams({})),
-    staleTime: STALE_TIME,
+    staleTime: 0,
+    retry: retryOnce,
+  });
+}
+
+export function useVisibleClubTeams(clubId: number) {
+  return useQuery({
+    queryKey: [...clubCalendarKeys.club(clubId), "teams"],
+    queryFn: async () =>
+      unwrapClubResult(await listVisibleClubTeams({ clubId })),
     retry: retryOnce,
   });
 }

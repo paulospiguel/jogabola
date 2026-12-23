@@ -167,7 +167,7 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
               href={`/arena/events/${linkedId}`}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "h-11 rounded-[12px] bg-arena-primary px-4 text-sm md:h-10 text-arena-bg hover:bg-arena-primary/90",
+                "h-11 rounded-[12px] bg-arena-primary px-4 text-sm text-arena-on-primary hover:bg-arena-primary/90",
               )}
             >
               <ExternalLink size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -177,7 +177,7 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
               <Cta
                 variant="secondary"
                 size="md"
-                className="btn-press md:h-10"
+                className="btn-press"
                 onClick={() => setUnlinking(true)}
               >
                 <Link2Off
@@ -229,7 +229,7 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
   const format = useFormatter();
   const { club } = useClub();
   const query = useFixture(fixtureId);
-  const calendarHref = `/arena/club/${club.id}`;
+  const calendarHref = `/arena/club/${club.id}/calendar`;
   // A fixture from another club is reported as not found, like the server does.
   const fixture = query.data?.clubId === club.id ? query.data : undefined;
 
@@ -318,7 +318,7 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
         href={calendarHref}
         className={cn(
           CLUB_LINK_BUTTON_CLASS,
-          "h-11 self-start rounded-[10px] px-2 text-xs md:h-9 text-arena-text-sec hover:text-arena-text",
+          "h-11 self-start rounded-[10px] px-2 text-xs text-arena-text-sec hover:text-arena-text",
         )}
       >
         <ArrowLeft size={15} aria-hidden="true" />

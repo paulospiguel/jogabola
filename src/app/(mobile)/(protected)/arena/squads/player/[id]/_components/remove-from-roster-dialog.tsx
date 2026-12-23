@@ -1,140 +1,112 @@
 "use client";
-
 import { useQueryClient } from "@tanstack/react-query";
 import { UserMinus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { removePlayerFromRoster } from "@/actions/teams.actions";
 import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-
-const REMOVE_ERROR_CODES = [
-  "TEAM_NOT_FOUND",
-  "FORBIDDEN",
-  "CANNOT_MODIFY_OWNER",
-  "PLAYER_NOT_IN_TEAM",
-] as const;
-
-interface RemoveFromRosterDialogProps {
-  activeTeamId: number | null;
-  className?: string;
-  playerId: string;
-  playerName: string;
-  onRemoved: () => void;
-  t: (key: string, values?: Record<string, string | number>) => string;
-}
-
+  type AthleteProfile,
+  removePlayerFromRoster,
+} from "@/actions/teams.actions";
+import { JbAvatar } from "@/components/arena/avatar";
+import { BottomSheet } from "@/components/arena/bottom-sheet";
+import type { TeamSummary } from "@/hooks/use-teams";
+import { invalidateRosterQueries } from "@/lib/staff-ui";
 export function RemoveFromRosterDialog({
-  activeTeamId,
-  className,
-  playerId,
-  playerName,
+  team,
+  athlete,
   onRemoved,
-  t,
-}: RemoveFromRosterDialogProps) {
-  const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [isRemoving, setIsRemoving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleRemove() {
-    if (!activeTeamId) {
-      setError(t("removeDialog.errors.TEAM_NOT_FOUND"));
-      return;
+}: {
+  team: TeamSummary;
+  athlete: AthleteProfile;
+  onRemoved: () => void;
+}) {
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const t = useTranslations("arenaAthleteProfile.removeDialog"),
+    s = useTranslations("plantel"),
+    query = useQueryClient();
+  const close = () => {
+    if (!busy) setOpen(false);
+  };
+  async function remove() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await removePlayerFromRoster({
+        teamId: team.id,
+        playerId: athlete.id,
+      });
+      if (!result.success) {
+        const key = `errors.${result.error.code}`;
+        setError(t(t.has(key) ? key : "errors.UNKNOWN_ERROR"));
+        return;
+      }
+      await invalidateRosterQueries(query);
+      await query.invalidateQueries({
+        queryKey: ["athlete-profile"],
+        refetchType: "none",
+      });
+      setOpen(false);
+      onRemoved();
+    } catch {
+      setError(t("errors.UNKNOWN_ERROR"));
+    } finally {
+      setBusy(false);
     }
-    setIsRemoving(true);
-    setError(null);
-
-    const result = await removePlayerFromRoster({
-      teamId: activeTeamId,
-      playerId,
-    });
-
-    if (!result.success) {
-      setIsRemoving(false);
-      const code = result.error.code;
-      const errorKey = (REMOVE_ERROR_CODES as readonly string[]).includes(code)
-        ? code
-        : "UNKNOWN_ERROR";
-      setError(t(`removeDialog.errors.${errorKey}`));
-      return;
-    }
-
-    await queryClient.invalidateQueries({ queryKey: ["squad", activeTeamId] });
-    await queryClient.invalidateQueries({
-      queryKey: ["athlete-profile", playerId, activeTeamId],
-    });
-    setIsRemoving(false);
-    setOpen(false);
-    onRemoved();
   }
-
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
-        <Button
-          variant="ghost"
-          className={cn(
-            "w-full text-arena-danger hover:bg-arena-danger/10 hover:text-arena-danger",
-            className,
-          )}
-        >
-          <UserMinus className="mr-2" size={16} />
-          {t("actions.remove")}
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
-        <AlertDialogHeader>
-          <div className="mb-2 flex size-12 items-center justify-center rounded-2xl border border-arena-danger/25 bg-arena-danger/10 text-arena-danger">
-            <UserMinus size={24} strokeWidth={2} />
+    <>
+      <button
+        type="button"
+        className="press sq-remove"
+        onClick={() => {
+          setOpen(true);
+          setError("");
+        }}
+      >
+        <UserMinus size={20} />
+        {s("remove")}
+      </button>
+      {open && (
+        <BottomSheet noPad title={t("title")} onClose={close}>
+          <div className="sq-sheet">
+            <div className="sq-recipient">
+              <JbAvatar
+                size={46}
+                image={athlete.image}
+                name={athlete.name}
+                verified={athlete.isVerified}
+              />
+              <div>
+                <strong>{athlete.name}</strong>
+                <p>{team.name}</p>
+              </div>
+            </div>
+            <p>{t("warning")}</p>
+            {athlete.staffTitle && <p>{s("keepStaff")}</p>}
+            {error && <p role="alert">{error}</p>}
+            <button
+              type="button"
+              disabled={busy}
+              className="press sq-main sq-danger"
+              onClick={remove}
+            >
+              {busy ? t("removing") : s("remove")}
+              <UserMinus size={19} />
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              className="press sq-link"
+              onClick={close}
+            >
+              {t("cancel")}
+            </button>
           </div>
-          <AlertDialogTitle className="text-arena-text">
-            {t("removeDialog.title")}
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-arena-text-sec">
-            {t("removeDialog.description", { name: playerName })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <div className="rounded-[14px] border border-arena-warning/25 bg-arena-warning/10 px-4 py-3 text-[13px] font-semibold text-arena-warning">
-          {t("removeDialog.warning")}
-        </div>
-
-        {error && (
-          <div className="rounded-[12px] border border-arena-danger/25 bg-arena-danger/10 px-4 py-3 text-[13px] text-arena-danger">
-            {error}
-          </div>
-        )}
-
-        <AlertDialogFooter>
-          <AlertDialogCancel
-            className="border-arena-border bg-arena-surface-el text-arena-text-sec hover:bg-arena-surface hover:text-arena-text"
-            disabled={isRemoving}
-          >
-            {t("removeDialog.cancel")}
-          </AlertDialogCancel>
-          <Button
-            className="bg-arena-danger text-white hover:bg-arena-danger/90"
-            loading={isRemoving}
-            onClick={handleRemove}
-            type="button"
-          >
-            {!isRemoving && <UserMinus className="mr-2" size={16} />}
-            {isRemoving
-              ? t("removeDialog.removing")
-              : t("removeDialog.confirm")}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </BottomSheet>
+      )}
+    </>
   );
 }

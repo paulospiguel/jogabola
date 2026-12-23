@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
-import { attachTeamToClub, createClubWithTeam } from "@/actions/clubs.actions";
+import { createClubWithTeam } from "@/actions/clubs.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import {
   ARENA_CONTROL_CLASS,
@@ -14,6 +14,7 @@ import {
 import { currentFootballSeason } from "@/lib/club-season";
 import { useInvalidateClub } from "../_hooks/use-club-calendar";
 import { useClubMessages } from "../_hooks/use-club-messages";
+import { attachWithConfirmation } from "../_utils/attach-with-confirmation";
 import {
   clubErrorCode,
   firstFieldError,
@@ -28,7 +29,7 @@ interface CreateClubSheetProps {
   teamId: number;
   teamName: string;
   onClose: () => void;
-  setup?: {
+  setup: {
     accountId: string;
     destinations: readonly { id: number; name: string }[];
   };
@@ -47,23 +48,22 @@ export function CreateClubSheet({
   const lock = useRef(false);
   const targetId = useId();
   const [target, setTarget] = useState("");
-  const destination = setup?.destinations.find(
+  const destination = setup.destinations.find(
     club => String(club.id) === target,
   );
   const messages = useClubMessages();
   const router = useRouter();
   const invalidate = useInvalidateClub();
   const nameId = useId();
-  const nameRef = useRef<HTMLInputElement | null>(null);
   const [name, setName] = useState(teamName);
   const [localError, setLocalError] = useState<string | undefined>();
 
   const mutation = useMutation({
     mutationFn: async (clubName: string) => {
-      const expectedAccountId = setup?.accountId;
+      const expectedAccountId = setup.accountId;
       if (destination) {
         return unwrapClubResult(
-          await attachTeamToClub({
+          await attachWithConfirmation({
             clubId: destination.id,
             teamId,
             expectedAccountId,
@@ -82,9 +82,8 @@ export function CreateClubSheet({
         invalidate(),
         cache.invalidateQueries({ queryKey: ["dashboard", "teams"] }),
       ]);
-      const url = `/arena/club/${clubId}`;
-      if (setup) router.replace(url);
-      else router.push(url);
+      const url = `/arena/club/${clubId}${destination ? "" : "?setup=teams"}`;
+      router.replace(url);
       router.refresh();
     },
   });
@@ -93,7 +92,7 @@ export function CreateClubSheet({
   };
 
   const code = clubErrorCode(mutation.error);
-  const sessionChanged = code === "UNAUTHORIZED" && !!setup;
+  const sessionChanged = code === "UNAUTHORIZED";
   const nameError =
     localError ??
     messages.field(firstFieldError(mutation.error, "name")) ??
@@ -132,17 +131,17 @@ export function CreateClubSheet({
 
   return (
     <BottomSheet
+      scrollHeader
       onClose={close}
       hideClose={mutation.isPending}
-      initialFocusRef={setup ? undefined : nameRef}
-      title={setup ? start("confirm") : t("title")}
+      title={start("confirm")}
     >
       <form
         className="flex min-w-0 flex-col gap-4 overflow-y-auto px-1 py-1 [overflow-wrap:anywhere]"
         onSubmit={handleSubmit}
         noValidate
       >
-        {setup && (setup.destinations.length > 0 || target) && (
+        {(setup.destinations.length > 0 || target) && (
           <label
             htmlFor={targetId}
             className="grid min-w-0 grid-cols-1 gap-1.5 text-sm font-bold text-arena-text"
@@ -204,7 +203,6 @@ export function CreateClubSheet({
                 disabled={mutation.isPending || sessionChanged}
                 maxLength={NAME_MAX}
                 autoComplete="organization"
-                ref={nameRef}
                 onChange={event => {
                   setName(event.target.value);
                   setLocalError(undefined);
@@ -214,11 +212,7 @@ export function CreateClubSheet({
             </ClubField>
           </>
         )}
-        {setup && (
-          <p className="text-xs leading-5 text-arena-text-sec">
-            {start("keep")}
-          </p>
-        )}
+        <p className="text-xs leading-5 text-arena-text-sec">{start("keep")}</p>
         <ClubFormAlert message={formError} />
         <fieldset
           disabled={mutation.isPending}
@@ -227,7 +221,7 @@ export function CreateClubSheet({
           <ArenaFormActions
             layout="sheet"
             className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.25rem),1fr))] [&>button]:min-w-0 [&>button]:px-2 [&>button]:py-1"
-            cancelLabel={setup ? start("later") : t("cancel")}
+            cancelLabel={start("later")}
             submitDisabled={!!target && !destination}
             submitLabel={
               sessionChanged

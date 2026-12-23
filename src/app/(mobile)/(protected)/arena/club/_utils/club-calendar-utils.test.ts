@@ -243,14 +243,21 @@ describe("decideClubEntry", () => {
     });
   });
 
-  it("falls back to the first club for a member who does not own the team", () => {
+  it("never redirects an independent team to an unrelated membership", () => {
     expect(
       decideClubEntry({
         clubs: [{ id: 5, name: "Cinco", role: "member", ownedTeams: [] }],
         activeTeam: team,
         userId: "u2",
       }),
-    ).toEqual({ kind: "club", clubId: 5 });
+    ).toEqual({ kind: "none", reason: "notOwner" });
+    expect(
+      decideClubEntry({
+        clubs: [{ id: 5, name: "Cinco", role: "member", ownedTeams: [] }],
+        activeTeam: null,
+        userId: "u",
+      }),
+    ).toEqual({ kind: "none", reason: "noTeam" });
   });
 
   it("explains why there is nothing to show", () => {

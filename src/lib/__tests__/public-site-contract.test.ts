@@ -24,6 +24,8 @@ describe("public website production contract", () => {
   const homeSectionFiles = [
     "src/app/(public)/(website)/page.tsx",
     "src/app/(public)/(website)/_components/hero-section.tsx",
+    "src/app/(public)/(website)/_components/home-action.tsx",
+    "src/app/(public)/(website)/_components/game-closing.tsx",
     "src/app/(public)/(website)/_components/secretary-section.tsx",
     "src/app/(public)/(website)/_components/faq-section.tsx",
     "src/app/(public)/(website)/_components/plans-teaser-section.tsx",
@@ -114,13 +116,13 @@ describe("public website production contract", () => {
     expect(hero).toContain("TacticalPitchCanvas");
     expect(hero).toContain("DemoModal");
     expect(plans).toContain("PLAN_ORDER");
-    expect(plans).toContain("/contact?plan=champion");
-    expect(contact).toContain("max-w-6xl");
-    expect(contact).toContain("lg:grid-cols-3");
-    expect(contact).toContain("lg:flex-col");
-    expect(contact).toContain("min-w-0");
-    expect(contact).toContain("break-words");
-    expect(contact).not.toContain("md:grid-cols-2");
+    expect(plans).toContain("/contact?plan=champion#champion");
+    expect(contact).toContain("APP.CONTACT.SUPPORT_EMAIL");
+    expect(contact).toContain('id="champion"');
+    const styles = readSource("src/app/(public)/(website)/pages.css");
+    expect(styles).toMatch(/\.site-contact[^{}]*\{[^}]*grid-template-columns/);
+    expect(plans).toContain("PLAN_PRICING");
+    expect(plans).toContain("PLAN_LIMITS");
   });
 
   it("tracks only the missing consent-gated public funnel events", () => {
@@ -139,10 +141,10 @@ describe("homepage conversion and translation contract", () => {
   const home = readSource(`${base}/page.tsx`);
   it("shows product and pilot before pricing and keeps the signup path private", () => {
     expect(home).toMatch(
-      /<HeroSection[\s\S]*<ProductShowcaseSection[\s\S]*<SecretarySection[\s\S]*<ImpactSection[\s\S]*<PlansTeaserSection[\s\S]*<FaqSection[\s\S]*<FinalCtaSection/,
+      /<HeroSection[\s\S]*<ProductShowcaseSection[\s\S]*<ImpactSection[\s\S]*<SecretarySection[\s\S]*<PlansTeaserSection[\s\S]*<FaqSection[\s\S]*<GameClosing/,
     );
     expect(home).not.toMatch(/MarqueeTicker|scrollYProgress/);
-    const closing = readSource(`${base}/_components/final-cta-section.tsx`);
+    const closing = readSource(`${base}/_components/game-closing.tsx`);
     expect(closing).not.toMatch(/waitlist\?email|<form/);
     expect(readSource(`${base}/_components/secretary-section.tsx`)).toContain(
       'href="/waitlist"',
@@ -154,13 +156,36 @@ describe("homepage conversion and translation contract", () => {
     expect(css).toMatch(
       /html:not\(\.dark\),\s*html\[data-arena-theme="light"\]/,
     );
+    const landingCss = readSource(`${base}/home.css`);
+    expect(landingCss).toContain("--paper: #fbfbf7");
+    expect(landingCss).toMatch(
+      /\.game-action\s*\{[^}]*background: var\(--grass\);[^}]*color: white;/,
+    );
     for (const component of ["hero", "secretary", "final-cta"]) {
       const section = readSource(
         `${base}/_components/${component}-section.tsx`,
       );
       expect(section).not.toMatch(/bg-\[#(?:06090d|103c2d)\]/i);
-      expect(section).toContain("text-arena-on-primary");
+      expect(section).toMatch(/game-action|HomeAction|text-arena-on-primary/);
     }
+  });
+
+  it.each([
+    "pt",
+    "en",
+    "es",
+    "fr",
+  ])("provides an MP4 container and consistent sample squad for %s", locale => {
+    const clip = readFileSync(
+      resolve(projectRoot, `public/video/callup-${locale}.mp4`),
+    );
+    expect(clip.toString("ascii", 4, 8)).toBe("ftyp");
+    const example = readLocale(locale).insideGame as {
+      players: string[];
+      player: string;
+    };
+    expect(new Set(example.players).size).toBe(10);
+    expect(example.players[1]).toBe(example.player);
   });
 
   function signature(value: unknown): unknown {
@@ -176,6 +201,8 @@ describe("homepage conversion and translation contract", () => {
   }
 
   it.each([
+    "touchline",
+    "insideGame",
     "homeHero",
     "homeProduct",
     "homeSecretary",

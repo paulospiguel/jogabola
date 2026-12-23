@@ -391,6 +391,11 @@ function Workspace({ id, name, manage, owner, archived, paymentId }: Scope) {
           )
         )}
       </header>
+      {!archived && (
+        <p className="mb-3 wrap-anywhere text-xs font-semibold text-arena-text-sec">
+          {name}
+        </p>
+      )}
       {archived && (
         <p className="pay-note">
           <Archive />

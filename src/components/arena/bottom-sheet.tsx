@@ -23,6 +23,8 @@ interface BottomSheetProps {
   fullScreenLabel?: string;
   noPad?: boolean;
   hideClose?: boolean;
+  /** Allow long forms to scroll with the title in short landscape viewports. */
+  scrollHeader?: boolean;
   closeOnOutsideClick?: boolean;
   /**
    * Element focused when the sheet opens (e.g. the first form field).
@@ -39,6 +41,7 @@ export function BottomSheet({
   fullScreenLabel,
   noPad,
   hideClose,
+  scrollHeader,
   closeOnOutsideClick = true,
   initialFocusRef,
   children,
@@ -157,18 +160,31 @@ export function BottomSheet({
       <div
         className={cn(
           "mx-auto flex max-h-[88%] w-full max-w-[480px] flex-col rounded-t-[20px] bg-arena-bg-sec shadow-[0_-8px_40px_rgba(0,0,0,.5)] arena-light:shadow-xl animate-[slideUp_.22s_cubic-bezier(.16,1,.3,1)_forwards] sm:mb-6 sm:rounded-[20px]",
+          scrollHeader &&
+            "[@media(max-height:460px)]:max-h-[96%] [@media(max-height:460px)]:overflow-y-auto [@media(max-height:460px)]:mb-0",
           fullScreenLabel &&
             "h-dvh max-h-full rounded-none sm:h-[790px] sm:rounded-[20px] sm:mb-0",
         )}
       >
         {!fullScreenLabel && (
-          <div className="flex justify-center pt-2.5">
+          <div
+            className={cn(
+              "flex justify-center pt-2.5",
+              scrollHeader && "[@media(max-height:460px)]:hidden",
+            )}
+          >
             <div className="h-1 w-9 rounded-full bg-arena-border" />
           </div>
         )}
 
         {title && (
-          <div className="flex items-center justify-between gap-2 border-arena-border border-b px-[min(1.25rem,6vw)] pt-3 pb-2.5">
+          <div
+            className={cn(
+              "flex items-center justify-between gap-2 border-arena-border border-b px-[min(1.25rem,6vw)] pt-3 pb-2.5",
+              scrollHeader &&
+                "[@media(max-height:460px)]:py-1 [@media(max-height:460px)]:shrink-0",
+            )}
+          >
             <span
               id={titleId}
               className="min-w-0 text-base font-bold text-arena-text [overflow-wrap:anywhere]"
@@ -177,7 +193,7 @@ export function BottomSheet({
             </span>
             {!hideClose && (
               <Button
-                className="size-[44px] min-h-[44px] min-w-[44px] rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el sm:size-9 sm:min-h-9 sm:min-w-9"
+                className="size-[44px] min-h-[44px] min-w-[44px] rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el "
                 onClick={onClose}
                 type="button"
                 variant="ghost"
@@ -194,6 +210,8 @@ export function BottomSheet({
           className={cn(
             "flex flex-col flex-1 overflow-hidden",
             !noPad && "px-5 py-4",
+            scrollHeader &&
+              "[@media(max-height:460px)]:flex-none [@media(max-height:460px)]:overflow-visible [@media(max-height:460px)]:py-2",
           )}
         >
           {children}

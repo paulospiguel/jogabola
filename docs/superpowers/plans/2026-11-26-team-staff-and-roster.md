@@ -503,15 +503,17 @@ git commit -m "feat(ui): owner athlete opt-in, staff promotion replaces co-capta
   - Input "Escreve o nome da equipa para confirmar"; the submit is disabled until it matches.
   - Pending state shows recipient + expiry + "Cancelar transferência".
 - [ ] **Step 2b: In-app card.** For a logged-in recipient, the dashboard shows `pending-transfer-card` from `getMyIncomingTransfers()`. Because the token is hashed, its Aceitar/Recusar buttons call `acceptOwnershipTransferById` / `declineOwnershipTransferById` (Task 9) directly.
-- [ ] **Step 3: Verify.**
+- [x] **Step 3: Verify.**
   - `pnpm lint && pnpm ts-check && pnpm test && pnpm build`.
-  - Browser with two test accounts: owner A transfers to B by email → email in Mailpit → B accepts → B is owner; A has no Staff entry; payment methods off.
+  - Duas contas locais com captura de email por SMTP em loopback. A aceitação muda a titularidade, mantém o numerário e desativa os meios online. O antigo titular fica sem cargo no Staff.
 - [ ] **Step 4: Commit** `feat(transfer): transfer sheet, email, accept page and in-app card`.
 
 ### Task 11: Final QA
 
-- [ ] **Step 1:** Dispatch two read-only reviewers in parallel, per `docs/agents/qa-subagents.md`:
+QA aprovada em 22 de dezembro de 2026. [Resultados, percursos e reprodução](../../qa/perfil-staff-v5.md) · UI 9,9/10 · negócio 10/10.
+
+- [x] **Step 1:** Dispatch two read-only reviewers in parallel, per `docs/agents/qa-subagents.md`:
   - `qa-integration-database` scoped to `src/lib/team-authz.ts`, `src/actions/team-*.ts`, `src/actions/teams.actions.ts`, migrations;
   - `qa-journeys-ui` scoped to create team → prompt, profile toggle, staff section, transfer flow, i18n in all 4 locales, mobile + desktop.
-- [ ] **Step 2:** Fix confirmed findings, each with a test. Run `pnpm lint && pnpm ts-check && pnpm test && pnpm build` → all green.
+- [x] **Step 2:** Fix confirmed findings, each with a test. Run `pnpm lint && pnpm ts-check && pnpm test && pnpm build` → all green.
 - [ ] **Step 3:** Commit `fix: address QA findings for team staff and transfer`.

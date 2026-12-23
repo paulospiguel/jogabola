@@ -2,13 +2,14 @@
 
 import { Check, Clock, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { cn } from "@/lib/utils";
+import { responseKey } from "../../../_utils/responses";
 
 function shortDate(raw: string | Date, locale: string) {
   return new Date(raw).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
+    year: "numeric",
   });
 }
 
@@ -25,45 +26,46 @@ export function AthleteHistoryRow({ item, index }: AthleteHistoryRowProps) {
     string,
     { label: string; icon: React.ReactNode; cls: string }
   > = {
-    [ATTENDANCE_STATUS.CONFIRMED]: {
+    confirmed: {
       label: t("attendanceStatus.confirmed"),
       icon: <Check size={10} strokeWidth={2.5} />,
       cls: "border-arena-success/25 bg-arena-success/10 text-arena-success",
     },
-    [ATTENDANCE_STATUS.REJECTED]: {
+    refused: {
       label: t("attendanceStatus.refused"),
       icon: <X size={10} strokeWidth={2.5} />,
       cls: "border-arena-danger/25 bg-arena-danger/10 text-arena-danger",
     },
-    [ATTENDANCE_STATUS.RESERVE]: {
+    reserve: {
       label: t("attendanceStatus.reserve"),
       icon: <Clock size={10} strokeWidth={2.5} />,
       cls: "border-arena-warning/25 bg-arena-warning/10 text-arena-warning",
     },
   };
 
-  const badge = statusMap[item.status] ?? {
-    label: item.status,
+  const response = responseKey(item.status);
+  const badge = statusMap[response] ?? {
+    label: t(`attendanceStatus.${response}`),
     icon: null,
     cls: "border-arena-border bg-arena-surface-el text-arena-text-muted",
   };
 
   return (
     <div
-      className="flex items-center gap-3 rounded-[14px] border border-arena-border bg-arena-surface px-4 py-3.5 transition-colors hover:border-arena-border/60 hover:bg-arena-surface-el"
+      className="sq-history-row"
       style={{ animationDelay: `${index * 30}ms` }}
     >
       <div className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-bold text-arena-text">
+        <span className="block text-[15px] font-bold text-arena-text">
           {item.title}
         </span>
-        <span className="mt-0.5 block text-[11px] font-medium text-arena-text-muted">
+        <span className="mt-0.5 block text-[13px] font-medium text-arena-text-muted">
           {shortDate(item.startsAt, locale)}
         </span>
       </div>
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-1 rounded-[8px] border px-2 py-1 text-[10px] font-bold",
+          "inline-flex max-w-[48%] items-center gap-1 rounded-[8px] border px-2 py-1 text-[13px] font-bold",
           badge.cls,
         )}
       >

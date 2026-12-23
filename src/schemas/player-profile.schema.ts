@@ -48,21 +48,21 @@ export const publicProfileSettingsSchema = z.object({
   website: z
     .string()
     .max(200)
-    .refine(value => normalizeWebsite(value) !== null, {
-      message: "INVALID_SOCIAL",
-    })
+    .refine(
+      value => {
+        const normalized = normalizeWebsite(value);
+        return normalized !== null && normalized.length <= 200;
+      },
+      {
+        message: "INVALID_SOCIAL",
+      },
+    )
     .optional(),
   bio: z.string().trim().max(200).optional(),
   nationality: z
     .string()
     .trim()
     .regex(/^[a-zA-Z]{2}$/)
-    .optional()
-    .or(z.literal("")),
-  birthYear: z
-    .string()
-    .trim()
-    .regex(/^\d{4}$/)
     .optional()
     .or(z.literal("")),
   image: z

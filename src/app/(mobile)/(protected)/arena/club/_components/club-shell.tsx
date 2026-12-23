@@ -1,6 +1,14 @@
 "use client";
 
-import { Archive, CalendarDays, Plus, Settings2 } from "lucide-react";
+import {
+  Archive,
+  CalendarDays,
+  ChevronLeft,
+  LayoutGrid,
+  Plus,
+  Settings2,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -12,6 +20,7 @@ import { CLUB_LINK_BUTTON_CLASS } from "./club-ui";
 /** Club header with role badge and the calendar / settings sub-navigation. */
 export function ClubShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("arenaClubCalendar");
+  const w = useTranslations("clubWorkspace");
   const tLifecycle = useTranslations("clubLifecycle");
   const pathname = usePathname();
   const { club, canCreateFixtures } = useClub();
@@ -19,27 +28,32 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
   const isArchived = club.archivedAt !== null;
 
   const tabs = [
-    { href: base, label: t("nav.calendar"), icon: CalendarDays },
+    { href: base, label: w("overview"), icon: LayoutGrid },
+    { href: `${base}/teams`, label: w("teams"), icon: Users },
+    { href: `${base}/calendar`, label: t("nav.calendar"), icon: CalendarDays },
     {
       href: `${base}/settings`,
-      label: t("nav.settings"),
+      label: w("settings"),
       icon: Settings2,
     },
   ];
-  const isCalendarArea =
-    pathname === base || pathname.startsWith(`${base}/fixtures`);
 
   return (
     <div className="jb-page w-full min-w-0 max-w-full overflow-x-hidden">
       <div className="jb-page-inner w-full min-w-0 max-w-full">
+        <Link
+          href="/arena/club?choose=1"
+          className="press -mt-2 mb-1 inline-flex min-h-11 items-center gap-1 text-xs font-bold text-arena-text-sec hover:text-arena-primary"
+        >
+          <ChevronLeft size={16} aria-hidden />
+          {t("entry.myClubsLabel")}
+        </Link>
         <header className="jb-topbar min-w-0 flex-wrap">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <span className="jb-icon-tile border border-arena-primary/40 bg-arena-primary/15 text-arena-primary">
               <ClubCrestIcon size={20} strokeWidth={1.7} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              {/* The role badge sits on the kicker line so it never takes
-                  width from the club name. */}
               <div className="flex flex-wrap items-center gap-2">
                 <span className="jb-kicker">{t("kicker")}</span>
                 <span className="shrink-0 rounded-[4px] border border-arena-info/35 bg-arena-info/10 px-1.5 py-px text-[10px] font-bold uppercase leading-[14px] tracking-[0.5px] text-arena-info">
@@ -83,13 +97,13 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
 
         <nav
           aria-label={t("nav.label")}
-          className="mb-5 flex w-full min-w-0 max-w-full flex-wrap gap-1 border-b border-dashed border-arena-border/80 scrollbar-none"
+          className="mb-5 grid grid-cols-4 w-full min-w-0 border-b border-arena-border sm:flex sm:gap-1"
         >
           {tabs.map(tab => {
             const active =
-              tab.href === base
-                ? isCalendarArea
-                : pathname.startsWith(tab.href);
+              pathname === tab.href ||
+              (tab.href === `${base}/calendar` &&
+                pathname.startsWith(`${base}/fixtures/`));
             const Icon = tab.icon;
             return (
               <Link
@@ -98,14 +112,14 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
                 data-active={active}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "jb-tab-underline btn-press flex min-h-11 max-w-full items-center justify-center gap-1.5 px-2 py-1 text-center whitespace-normal wrap-anywhere sm:px-4 text-[13px] tracking-wide transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-arena-primary",
+                  "jb-tab-underline btn-press flex min-h-11 max-w-full flex-col sm:flex-row items-center justify-center gap-1.5 py-2 text-center whitespace-normal wrap-anywhere sm:px-4 text-[clamp(10px,2.85vw,12px)] sm:text-[13px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-arena-primary",
                   active
                     ? "text-arena-text"
                     : "text-arena-text-muted hover:text-arena-text-sec",
                 )}
               >
                 <Icon
-                  size={15}
+                  size={17}
                   strokeWidth={1.9}
                   className={cn(active && "text-arena-primary")}
                   aria-hidden="true"

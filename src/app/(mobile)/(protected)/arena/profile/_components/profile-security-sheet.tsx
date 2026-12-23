@@ -1,6 +1,12 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Lock, Smartphone } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Smartphone,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
@@ -9,14 +15,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { registerPasskey } from "@/lib/auth-client";
 
 interface ProfileSecuritySheetProps {
+  onBack: () => void;
   passkeysCount: number;
   onClose: () => void;
 }
 
 export function ProfileSecuritySheet({
+  onBack,
   passkeysCount,
   onClose,
 }: ProfileSecuritySheetProps) {
+  const v = useTranslations("profileV5");
+  const router = useRouter();
   const t = useTranslations("profilePage");
   const tErr = useTranslations("passkeyErrors");
   const [passkeyStatus, setPasskeyStatus] = useState<
@@ -36,31 +46,26 @@ export function ProfileSecuritySheet({
     }
     setPasskeyStatus("added");
     setHasPasskey(true);
+    router.refresh();
     setTimeout(() => setPasskeyStatus("idle"), 2500);
   };
 
   return (
     <BottomSheet title={t("securitySheet.title")} onClose={onClose} noPad>
-      <div className="px-5 py-4 flex flex-col gap-4 max-h-[75vh] overflow-y-auto">
+      <div className="pf-account px-5 py-4 flex flex-col gap-4 max-h-[75vh] overflow-y-auto">
         <Tabs defaultValue="passkeys" className="w-full">
-          <TabsList className="grid grid-cols-3 bg-arena-surface border border-arena-border/80 p-1 rounded-xl h-11">
+          <TabsList className="grid w-full grid-cols-2 bg-arena-surface-el border border-arena-border/80 p-1 rounded-xl min-h-[54px]">
             <TabsTrigger
               value="passkeys"
-              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-arena-on-primary"
+              className="press min-h-11 rounded-lg font-bold text-sm text-arena-text data-[state=active]:bg-arena-bg data-[state=active]:text-arena-primary"
             >
-              {t("securitySheet.tabs.passkeys")}
+              {v("keys")}
             </TabsTrigger>
             <TabsTrigger
               value="sessions"
-              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-arena-on-primary"
+              className="press min-h-11 rounded-lg font-bold text-sm text-arena-text data-[state=active]:bg-arena-bg data-[state=active]:text-arena-primary"
             >
-              {t("securitySheet.tabs.sessions")}
-            </TabsTrigger>
-            <TabsTrigger
-              value="2fa"
-              className="rounded-lg font-bold text-xs data-[state=active]:bg-arena-primary data-[state=active]:text-arena-on-primary"
-            >
-              {t("securitySheet.tabs.twoFactor")}
+              {v("session")}
             </TabsTrigger>
           </TabsList>
 
@@ -108,18 +113,22 @@ export function ProfileSecuritySheet({
               loading={passkeyStatus === "adding"}
               onClick={handleRegisterPasskey}
               disabled={passkeyStatus === "adding"}
-              className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90 font-bold h-11 rounded-xl text-sm transition-all gap-1.5"
+              className="press w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90 font-bold h-11 rounded-xl text-sm transition-all gap-1.5"
             >
               {!(passkeyStatus === "adding") && (
                 <Smartphone className="w-4 h-4" />
               )}
-              {passkeyStatus === "adding"
-                ? t("actions.saving")
-                : t("actions.addPasskey")}
+              {passkeyStatus === "adding" ? t("actions.saving") : v("addKey")}
             </Button>
 
+            <span aria-live="polite" className="sr-only">
+              {passkeyStatus === "added" && t("actions.passkeyAdded")}
+            </span>
             {passkeyStatus === "error" && passkeyErrorMsg && (
-              <div className="flex items-start gap-2 rounded-xl border border-arena-danger/30 bg-arena-danger/10 px-3.5 py-2.5 text-sm text-arena-danger">
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-arena-danger/30 bg-arena-danger/10 px-3.5 py-2.5 text-sm text-arena-danger"
+              >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{passkeyErrorMsg}</span>
               </div>
@@ -141,28 +150,17 @@ export function ProfileSecuritySheet({
                   </span>
                 </div>
               </div>
-              <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-arena-primary/15 text-arena-primary border border-arena-primary/20">
+              <span className="text-xs font-bold tracking-wider px-2 py-0.5 rounded bg-arena-primary/15 text-arena-primary border border-arena-primary/20">
                 {t("securitySheet.currentSession")}
               </span>
             </div>
           </TabsContent>
-
-          <TabsContent
-            value="2fa"
-            className="mt-4 text-center py-6 border border-arena-border rounded-xl bg-arena-surface p-4"
-          >
-            <Lock
-              className="w-8 h-8 text-arena-text-muted mx-auto mb-2"
-              strokeWidth={1.5}
-            />
-            <span className="text-sm font-bold text-arena-text block">
-              {t("securitySheet.twoFactor.title")}
-            </span>
-            <span className="text-xs text-arena-text-muted mt-1 block max-w-[280px] mx-auto">
-              {t("securitySheet.twoFactor.description")}
-            </span>
-          </TabsContent>
         </Tabs>
+        <p className="pf-muted">{v("twoFactor")}</p>
+        <button type="button" onClick={onBack} className="press pf-soft">
+          <ArrowLeft size={17} />
+          {v("backPrefs")}
+        </button>
       </div>
     </BottomSheet>
   );

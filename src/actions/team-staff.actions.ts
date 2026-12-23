@@ -167,6 +167,9 @@ export const promoteToStaff = withAuthAction(
     const result = await db.transaction(async tx => {
       const inactive = await checkActiveOwner(tx, data.teamId, user.id);
       if (inactive) return inactive;
+      const current = await getTeamAccess(data.userId, data.teamId, tx);
+      if (current.isOwner) return fail("CANNOT_MODIFY_OWNER");
+      if (!current.isAthlete) return fail("NOT_AN_ATHLETE");
       const inserted = await tx
         .insert(teamStaff)
         .values({

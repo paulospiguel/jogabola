@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import { STAFF_PERMISSIONS, STAFF_TITLES } from "@/lib/staff-permissions";
 import {
@@ -13,6 +14,26 @@ import {
   staffErrorKey,
   togglePermission,
 } from "@/lib/staff-ui";
+
+it.each([
+  ["pt", "ativo", "ativos"],
+  ["es", "activo", "activos"],
+  ["en", "active", "active"],
+  ["fr", "actif", "actifs"],
+])("renders the roster count after a transfer in %s", (locale, singular, plural) => {
+  const messages = JSON.parse(
+    readFileSync(resolve(__dirname, `../../locales/${locale}.json`), "utf8"),
+  );
+  const t = createTranslator({ locale, messages });
+  expect(t("arenaDashboard.panorama.squad.active", { count: 1 })).toBe(
+    singular,
+  );
+  expect(t("arenaDashboard.panorama.squad.active", { count: 2 })).toBe(plural);
+  expect(t("teamTransfer.feedback.accepted", { team: "Vale FC" })).toContain(
+    "Vale FC",
+  );
+  expect(t("teamStaff.errors.PLAYER_LIMIT_REACHED")).toBeTruthy();
+});
 
 const athlete = { isRegistered: true, isTeamOwner: false, staffTitle: null };
 

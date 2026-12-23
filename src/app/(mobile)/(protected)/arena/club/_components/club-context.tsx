@@ -1,11 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef } from "react";
-import { useTeams } from "@/hooks/use-teams";
+import { createContext, useContext, useState } from "react";
 import type { ClubSummary } from "../_hooks/use-club-calendar";
 
+import type { FixtureScope } from "../_utils/club-calendar-view";
+
+interface CalendarView {
+  scope: FixtureScope;
+  teamId: number | null;
+  seasonId: number | null;
+}
 export interface ClubContextValue {
+  view: CalendarView;
+  changeView: (change: Partial<CalendarView>) => void;
+  accountId: string;
   club: ClubSummary;
   /** Presentation only: the server re-checks admin rights on every write. */
   isAdmin: boolean;
@@ -17,21 +25,30 @@ const ClubContext = createContext<ClubContextValue | null>(null);
 
 export function ClubProvider({
   club,
+  accountId,
   children,
 }: {
   club: ClubSummary;
+  accountId: string;
   children: React.ReactNode;
 }) {
+  const [view, setView] = useState<CalendarView>({
+    scope: "upcoming",
+    seasonId: null,
+    teamId: null,
+  });
   return (
     <ClubContext.Provider
       value={{
         club,
+        accountId,
+        view,
+        changeView: change => setView(previous => ({ ...previous, ...change })),
         isAdmin: club.role === "admin",
         canCreateFixtures:
           club.ownedTeams.length > 0 && club.archivedAt === null,
       }}
     >
-      <ClubTeamWatcher />
       {children}
     </ClubContext.Provider>
   );
@@ -41,27 +58,4 @@ export function useClub() {
   const value = useContext(ClubContext);
   if (!value) throw new Error("useClub must be used inside <ClubProvider>");
   return value;
-}
-
-/**
- * When the captain switches team while inside a club, go back to the
- * "Clube" entry so the area follows the new team context.
- */
-function ClubTeamWatcher() {
-  const router = useRouter();
-  const { activeTeamId } = useTeams();
-  const initialTeamId = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (activeTeamId === null) return;
-    if (initialTeamId.current === null) {
-      initialTeamId.current = activeTeamId;
-      return;
-    }
-    if (initialTeamId.current !== activeTeamId) {
-      router.push("/arena/club");
-    }
-  }, [activeTeamId, router]);
-
-  return null;
 }

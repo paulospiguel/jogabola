@@ -1,4 +1,47 @@
-# Homepage do JogaBola · 14 de dezembro de 2026
+# Homepage do JogaBola
+
+## V5 · Oito páginas complementares
+
+| Ronda | UI | Negócio | Resultado da revisão |
+| --- | ---: | ---: | --- |
+| 1 | 9,0 | 8,8 | Rever a comparação de preços, índices legais, recortes, envio do formulário e acesso à Arena |
+| 2 | 9,6 | 10 | Aprovada a composição. A primeira medição da paralaxe revelou que a fotografia não se deslocava |
+| 3 | 9,7 | 10 | Confirmados os movimentos, o cabeçalho com resposta rápida da sessão e a ligação à proposta Campeão |
+
+### Como repetir
+
+1. Abrir `/pricing`, `/ai`, `/roadmap`, `/waitlist`, `/contact`, `/privacy`, `/terms` e `/disclaimer`. Comparar com os mockups a 390 px, repetir a 820 e 1440 px. Para a primeira visita, verificar também os botões com o aviso de cookies aberto. A grelha em Chromium cobriu as oito páginas e a página inicial em quatro idiomas e 12 larguras de 320 a 1920 px, sem excesso horizontal.
+2. Em Planos, trocar de mensal para anual com Enter. Verificar os totais e limites, a lista geral e o pedido de proposta com assunto preenchido. Com o acesso limitado, os botões de entrada da página inicial e do plano gratuito devem levar visitantes sem acesso à lista. Com acesso aberto devem levar visitantes sem sessão à autenticação.
+3. Na lista, testar a validação do email, a recuperação de uma falha e o foco na confirmação. Sem JavaScript, os campos e a submissão devem ficar desativados. A simulação de sessão sem autorização deve mostrar a opção de terminar sessão e impedir o ciclo de regresso à Arena.
+4. No menu móvel, abrir o exemplo do Secretário. Na privacidade, testar a navegação por teclado para a segunda secção, o regresso ao topo e as preferências de cookies.
+5. A 390 px, verificar o passe, a remoção do canvas após a animação e a ausência do passe animado com movimento reduzido. Em Planos, a paralaxe deslocou a fotografia 10,14 e 20,54 px com a página a 160 e 240 px do topo. Repetir a abertura com uma resposta de sessão imediata. Cinco ciclos pelas oito páginas terminaram sem erros de hidratação.
+
+As classificações referem-se à revisão por dois agentes. A sessão autenticada e as respostas da inscrição foram simuladas no navegador. Não se testaram credenciais reais, escrita no Notion, validade jurídica dos textos ou conversão. A compilação local e a verificação de tipos passaram. O Vitest registou 1 143 testes aprovados e 18 ignorados. Mantêm-se 11 avisos de lint em `src/features/team-page` e um aviso de compilação em `keyv` através de Ably.
+
+## V5 · Dentro do jogo · 21 de dezembro de 2026
+
+Esta revisão abrange a página inicial pública. A Arena e as páginas de destino conservam os seus percursos. As verificações de 14 de dezembro mais abaixo documentam a versão anterior.
+
+### Como repetir
+
+1. Abrir `/` em sessão anónima com armazenamento limpo. Verificar a demonstração, a primeira convocatória, a ação gratuita e os limites com o aviso de cookies aberto. Repetir a 320 × 640, 390 × 844, 820 × 1180, 1024 × 844, 1280 × 720 e 1440 × 900. Verificar o menu em francês antes e depois dos 1280 px.
+2. Rejeitar os cookies, abrir a demonstração com Enter, confirmar a reprodução no idioma escolhido e fechar com Escape. O foco deve regressar ao botão. Reabrir as preferências pelo rodapé.
+3. Expandir os dez convocados. Conferir os oito confirmados e os dois sem resposta. Alternar entre custos (48 € divididos por oito), plantel e convocatória. O exemplo do Secretário deve pedir esclarecimento perante a resposta ambígua, sem enviar mensagens.
+4. Abrir os planos pelo menu móvel, verificar a âncora abaixo do cabeçalho, a rotação da bola ao deslocar a página e a abertura das perguntas frequentes. Com movimento reduzido, verificar a fotografia sem paralaxe e a bola estática.
+5. Repetir em português, inglês, espanhol e francês. No Chromium local, a quarta ronda cobriu 13 larguras entre 320 e 1920 px sem deslocamento horizontal. Nas cinco dimensões de computador verificadas com alturas entre 720 e 1080 px, o aviso deixou livres a ação inicial e os limites. Pode sobrepor-se ao início da secção seguinte.
+
+### Evidência e limites
+
+| Ronda | UI | Negócio | Observação |
+| --- | ---: | ---: | --- |
+| 1 | 8,9 | 9,1 | Ajustes na abertura móvel, plantel, custos e permissões |
+| 2 | 9,5 | 10 | Aprovação nas dimensões revistas |
+| 3 | 9,2 | 10 | Aviso sobre o conteúdo da primeira visita em computador |
+| 4 | 9,5 | 10 | Correção revista em português e francês |
+
+As notas são avaliações independentes da interface e da proposta de produto. A conversão e o percurso autenticado ficam por medir. Os quatro vídeos em `public/video` duram dez segundos e usam os componentes de criação, bilhete e plantel com dados fictícios em isolamento. Nenhuma convocatória foi publicada.
+
+## Histórico · 14 de dezembro de 2026
 
 [Plano e sequência de implementação](../superpowers/plans/2026-12-14-homepage.md)
 

@@ -9,19 +9,25 @@ import { useAthleteProfile } from "@/hooks/use-athlete-profile";
 import { useTeams } from "@/hooks/use-teams";
 import useUser from "@/hooks/use-user";
 import { athleteSlug } from "@/lib/athlete-slug";
-import { canRemoveFromRoster, getStaffAction } from "@/lib/staff-ui";
 import { AthleteProfileView } from "./_components/athlete-profile-view";
 
 export default function AthleteProfilePage() {
   const { id } = useParams();
   const router = useRouter();
   const t = useTranslations();
-  const { activeTeamId, myTeams } = useTeams();
+  const {
+    activeTeamId,
+    activeTeam,
+    isLoading: loadingTeams,
+    myTeams,
+  } = useTeams();
   const { user } = useUser();
   const {
     profile: athlete,
     history,
     isLoading,
+    failed,
+    retry,
   } = useAthleteProfile(id as string);
 
   const tr = (key: string) => t(`arenaAthleteProfile.${key}`);
@@ -36,7 +42,7 @@ export default function AthleteProfilePage() {
     }
   }, [canonicalSlug, id, router]);
 
-  if (isLoading) {
+  if (isLoading || loadingTeams || (!activeTeamId && myTeams.length)) {
     return (
       <div className="flex h-full items-center justify-center">
         <PageLoader label={tr("loading")} />
@@ -44,7 +50,16 @@ export default function AthleteProfilePage() {
     );
   }
 
-  if (!athlete) {
+  if (failed)
+    return (
+      <div className="squad-page">
+        <p role="alert">{t("plantel.loadError")}</p>
+        <button className="press sq-link" type="button" onClick={retry}>
+          {t("arenaSquad.actions.retry")}
+        </button>
+      </div>
+    );
+  if (!athlete || !activeTeam) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 px-6">
         <span className="text-base font-bold text-arena-text">
@@ -52,7 +67,7 @@ export default function AthleteProfilePage() {
         </span>
         <Button
           variant="ghost"
-          onClick={() => router.back()}
+          onClick={() => router.push("/arena/squads")}
           className="text-arena-text-sec"
         >
           {tr("actions.back")}
@@ -61,28 +76,13 @@ export default function AthleteProfilePage() {
     );
   }
 
-  const activeTeam = myTeams.find(team => team.id === activeTeamId);
-  const isOwner = activeTeam?.isOwner ?? false;
-  const staffTitle = athlete.staffTitle ?? null;
-  const staffAction = getStaffAction(isOwner, {
-    isRegistered: Boolean(athlete.isVerified),
-    isTeamOwner: athlete.isTeamOwner,
-    staffTitle,
-  });
-  const showRemove = canRemoveFromRoster(activeTeam, {
-    isTeamOwner: athlete.isTeamOwner,
-    staffTitle,
-  });
-
   return (
     <AthleteProfileView
+      key={`${activeTeam.id}-${athlete.id}`}
       athlete={athlete}
       team={activeTeam}
       history={history ?? []}
       isSelf={user?.id === athlete.id}
-      activeTeamId={activeTeamId ?? null}
-      staffAction={staffAction}
-      showRemove={showRemove}
       onRemoved={() => router.push("/arena/squads")}
     />
   );

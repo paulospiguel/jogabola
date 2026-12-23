@@ -77,6 +77,5 @@ export function decideClubEntry({
       };
     }
   }
-  if (clubs.length > 0) return { kind: "club", clubId: clubs[0].id };
   return { kind: "none", reason: activeTeam ? "notOwner" : "noTeam" };
 }

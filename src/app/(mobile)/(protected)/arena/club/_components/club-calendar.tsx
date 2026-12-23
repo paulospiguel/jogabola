@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 import { useClubFixtures, useClubSeasons } from "../_hooks/use-club-calendar";
 import { clubErrorCode } from "../_utils/club-action-error";
 import {
-  type FixtureScope,
   filterFixtures,
   partitionFixtures,
   teamsInFixtures,
@@ -51,7 +50,7 @@ function FilterChips({
             aria-pressed={active}
             onClick={() => onChange(option.id)}
             className={cn(
-              "jb-chip btn-press min-h-11 transition-transform active:scale-[0.97] md:min-h-9 focus-visible:outline-2 focus-visible:outline-arena-primary",
+              "jb-chip btn-press min-h-11 transition-transform active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-arena-primary",
               active && "jb-chip-active",
             )}
           >
@@ -65,12 +64,14 @@ function FilterChips({
 
 export function ClubCalendar() {
   const t = useTranslations("arenaClubCalendar.calendar");
-  const { club, canCreateFixtures } = useClub();
+  const {
+    club,
+    canCreateFixtures,
+    view: { scope, seasonId, teamId },
+    changeView,
+  } = useClub();
   const fixturesQuery = useClubFixtures(club.id);
   const seasonsQuery = useClubSeasons(club.id);
-  const [scope, setScope] = useState<FixtureScope>("upcoming");
-  const [seasonId, setSeasonId] = useState<number | null>(null);
-  const [teamId, setTeamId] = useState<number | null>(null);
   // Captured once per mount so the partition stays stable across renders.
   const [now] = useState(() => new Date());
 
@@ -136,12 +137,11 @@ export function ClubCalendar() {
             <button
               type="button"
               onClick={() => {
-                setSeasonId(null);
-                setTeamId(null);
+                changeView({ seasonId: null, teamId: null });
               }}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "h-11 rounded-[10px] border border-arena-border md:h-9 bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
+                "h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
               )}
             >
               {t("clearFilters")}
@@ -172,7 +172,7 @@ export function ClubCalendar() {
             buttonClassName="h-auto min-h-11 min-w-0 flex-auto px-2 py-2 whitespace-normal wrap-anywhere"
             ariaLabel={t("scopeLabel")}
             value={scope}
-            onChange={setScope}
+            onChange={scope => changeView({ scope })}
             options={[
               {
                 id: "upcoming",
@@ -186,7 +186,7 @@ export function ClubCalendar() {
             <FilterChips
               label={t("seasonFilter")}
               value={seasonId}
-              onChange={setSeasonId}
+              onChange={seasonId => changeView({ seasonId })}
               options={[
                 { id: null, label: t("allSeasons") },
                 ...seasons.map(s => ({ id: s.id, label: s.name })),
@@ -197,7 +197,7 @@ export function ClubCalendar() {
             <FilterChips
               label={t("teamFilter")}
               value={teamId}
-              onChange={setTeamId}
+              onChange={teamId => changeView({ teamId })}
               options={[
                 { id: null, label: t("allTeams") },
                 ...teams.map(team => ({ id: team.id, label: team.name })),

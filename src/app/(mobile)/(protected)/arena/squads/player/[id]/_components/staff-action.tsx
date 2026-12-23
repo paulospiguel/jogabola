@@ -152,7 +152,7 @@ export function StaffAction({
               {t("actions.cancel")}
             </AlertDialogCancel>
             <Button
-              className="press bg-arena-danger text-white hover:bg-arena-danger/90"
+              className="press bg-arena-danger text-arena-on-primary hover:bg-arena-danger/90"
               loading={demoting}
               onClick={handleDemote}
               type="button"

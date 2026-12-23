@@ -21,6 +21,8 @@ import {
   fixtures,
   opponents,
   seasons,
+  teamCategories,
+  teamCategoryAssignments,
   teamMembers,
   teamStaff,
   teams,
@@ -604,32 +606,85 @@ function readableFixture(executor: Executor, userId: string): SQL {
         ),
       ),
   );
-  const rosterLink = exists(
-    executor
-      .select({ one: sql`1` })
-      .from(teamMembers)
-      .where(
-        and(
-          eq(teamMembers.teamId, fixtures.teamId),
-          eq(teamMembers.playerId, userId),
+  return and(clubMembership, readableTeam(executor, userId)) as SQL;
+}
+
+// Both reads join teams. A club role alone never grants access to a team.
+function readableTeam(executor: Executor, userId: string) {
+  return or(
+    eq(teams.ownerId, userId),
+    exists(
+      executor
+        .select({ one: sql`1` })
+        .from(teamMembers)
+        .where(
+          and(
+            eq(teamMembers.teamId, teams.id),
+            eq(teamMembers.playerId, userId),
+          ),
         ),
-      ),
-  );
-  const staffLink = exists(
-    executor
-      .select({ one: sql`1` })
-      .from(teamStaff)
-      .where(
-        and(
-          eq(teamStaff.teamId, fixtures.teamId),
-          eq(teamStaff.userId, userId),
+    ),
+    exists(
+      executor
+        .select({ one: sql`1` })
+        .from(teamStaff)
+        .where(
+          and(eq(teamStaff.teamId, teams.id), eq(teamStaff.userId, userId)),
         ),
-      ),
+    ),
   );
-  return and(
-    clubMembership,
-    or(eq(teams.ownerId, userId), rosterLink, staffLink),
-  ) as SQL;
+}
+
+export interface VisibleClubTeam extends TeamSummary {
+  logoUrl: string | null;
+  tags: string[];
+}
+
+export async function listVisibleClubTeams(
+  db: ClubCalendarDb,
+  userId: string,
+  { clubId }: ClubScopeInput,
+): Promise<ActionResult<VisibleClubTeam[]>> {
+  const rows = await db
+    .select({
+      id: teams.id,
+      name: teams.name,
+      logoUrl: teams.logoUrl,
+      tag: teamCategories.name,
+    })
+    .from(teams)
+    .innerJoin(
+      clubMembers,
+      and(eq(clubMembers.clubId, teams.clubId), eq(clubMembers.userId, userId)),
+    )
+    .leftJoin(
+      teamCategoryAssignments,
+      eq(teamCategoryAssignments.teamId, teams.id),
+    )
+    .leftJoin(
+      teamCategories,
+      eq(teamCategories.id, teamCategoryAssignments.categoryId),
+    )
+    .where(
+      and(
+        eq(teams.clubId, clubId),
+        isNull(teams.archivedAt),
+        readableTeam(db, userId),
+      ),
+    )
+    .orderBy(
+      asc(teams.name),
+      asc(teams.id),
+      asc(teamCategories.sortOrder),
+      asc(teamCategories.name),
+    );
+  const result = new Map<number, VisibleClubTeam>();
+  for (const { tag, ...team } of rows) {
+    const item = result.get(team.id) ?? { ...team, tags: [] as string[] };
+    if (tag) item.tags.push(tag);
+    result.set(team.id, item);
+  }
+  return { success: true, data: [...result.values()] };
 }
 
 async function selectReadableFixtures(
@@ -644,6 +699,8 @@ async function selectReadableFixtures(
       teamId: teams.id,
       teamName: teams.name,
       teamOwnerId: teams.ownerId,
+      teamArchivedAt: teams.archivedAt,
+      clubArchivedAt: clubs.archivedAt,
       seasonId: seasons.id,
       seasonName: seasons.name,
       opponentId: opponents.id,
@@ -654,6 +711,7 @@ async function selectReadableFixtures(
     })
     .from(fixtures)
     .innerJoin(teams, eq(teams.id, fixtures.teamId))
+    .innerJoin(clubs, eq(clubs.id, fixtures.clubId))
     .innerJoin(seasons, eq(seasons.id, fixtures.seasonId))
     .innerJoin(opponents, eq(opponents.id, fixtures.opponentId))
     .leftJoin(
@@ -672,7 +730,8 @@ async function selectReadableFixtures(
     competitionName: row.competitionName,
     startsAt: row.startsAt.toISOString(),
     linkedMatchSessionId: row.linkedMatchSessionId ?? null,
-    canManage: row.teamOwnerId === userId,
+    canManage:
+      row.teamOwnerId === userId && !row.clubArchivedAt && !row.teamArchivedAt,
   }));
 }
 

@@ -340,7 +340,7 @@ export function FixtureForm({
           submitLabel={t("submit")}
           submittingLabel={t("submitting")}
           isSubmitting={mutation.isPending}
-          onCancel={() => router.push(`/arena/club/${club.id}`)}
+          onCancel={() => router.push(`/arena/club/${club.id}/calendar`)}
         />
       </form>
       {creatingOpponent && (

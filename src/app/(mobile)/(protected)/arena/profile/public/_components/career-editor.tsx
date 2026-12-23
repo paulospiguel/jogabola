@@ -26,6 +26,8 @@ interface Props {
 export function CareerEditor({ entries }: Props) {
   const t = useTranslations("playerProfile");
   const id = useId();
+  const v = useTranslations("profileV5");
+  const [adding, setAdding] = useState(false);
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -46,9 +48,14 @@ export function CareerEditor({ entries }: Props) {
         teamName: String(data.get("teamName") ?? ""),
         startYear: Number(data.get("startYear")),
         endYear: end ? Number(end) : null,
-      });
+      }).catch(() => null);
+      if (!result) {
+        setError("generic");
+        return;
+      }
       if (result.success) {
         form.reset();
+        setAdding(false);
         router.refresh();
         return;
       }
@@ -64,15 +71,16 @@ export function CareerEditor({ entries }: Props) {
     setError(null);
     setRemovingId(entryId);
     startTransition(async () => {
-      const result = await removeCareerEntry({ id: entryId });
-      if (result.success) router.refresh();
+      const result = await removeCareerEntry({ id: entryId }).catch(() => null);
+      if (result?.success) router.refresh();
       else setError("generic");
     });
   };
 
   return (
-    <section className="jb-card flex flex-col gap-3 p-5">
-      <h2 className="jb-kicker">{t("career.title")}</h2>
+    <section className="pf-stack border-t border-arena-border pt-5">
+      <h2 className="pf-kicker">{v("declared")}</h2>
+      <p className="pf-muted">{v("declaredHint")}</p>
 
       {entries.length > 0 ? (
         <ul className="flex flex-col gap-2">
@@ -108,63 +116,75 @@ export function CareerEditor({ entries }: Props) {
         </ul>
       ) : null}
 
-      <form onSubmit={submit} className="grid grid-cols-2 gap-3">
-        <div className="col-span-2 flex flex-col gap-1.5">
-          <label htmlFor={`${id}-teamName`} className="jb-kicker mb-0!">
-            {t("career.team")}
-          </label>
-          <input
-            id={`${id}-teamName`}
-            name="teamName"
-            className={inputClass}
-            minLength={2}
-            maxLength={60}
-            required
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-startYear`} className="jb-kicker mb-0!">
-            {t("career.start")}
-          </label>
-          <input
-            id={`${id}-startYear`}
-            name="startYear"
-            type="number"
-            inputMode="numeric"
-            className={inputClass}
-            min={CAREER_MIN_YEAR}
-            max={currentYear}
-            required
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-endYear`} className="jb-kicker mb-0!">
-            {t("career.end")}
-          </label>
-          <input
-            id={`${id}-endYear`}
-            name="endYear"
-            type="number"
-            inputMode="numeric"
-            className={inputClass}
-            min={CAREER_MIN_YEAR}
-            max={currentYear}
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={isPending}
-          aria-busy={isAdding}
-          className="press col-span-2 flex h-11 items-center justify-center gap-2 rounded-xl border border-arena-primary/40 bg-arena-primary/15 font-black text-[13px] text-arena-primary disabled:opacity-60"
-        >
-          {isAdding ? (
-            <Loader />
-          ) : (
-            <Plus aria-hidden="true" className="size-4" />
-          )}
-          {t("career.add")}
-        </button>
-      </form>
+      <button
+        type="button"
+        className="press pf-soft"
+        aria-expanded={adding}
+        disabled={isPending}
+        onClick={() => setAdding(!adding)}
+      >
+        <Plus className={adding ? "rotate-45" : ""} size={17} />
+        {v("addTeam")}
+      </button>
+      {adding && (
+        <form onSubmit={submit} className="grid grid-cols-2 gap-3">
+          <div className="col-span-2 flex flex-col gap-1.5">
+            <label htmlFor={`${id}-teamName`} className="jb-kicker mb-0!">
+              {t("career.team")}
+            </label>
+            <input
+              id={`${id}-teamName`}
+              name="teamName"
+              className={inputClass}
+              minLength={2}
+              maxLength={60}
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${id}-startYear`} className="jb-kicker mb-0!">
+              {t("career.start")}
+            </label>
+            <input
+              id={`${id}-startYear`}
+              name="startYear"
+              type="number"
+              inputMode="numeric"
+              className={inputClass}
+              min={CAREER_MIN_YEAR}
+              max={currentYear}
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${id}-endYear`} className="jb-kicker mb-0!">
+              {t("career.end")}
+            </label>
+            <input
+              id={`${id}-endYear`}
+              name="endYear"
+              type="number"
+              inputMode="numeric"
+              className={inputClass}
+              min={CAREER_MIN_YEAR}
+              max={currentYear}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={isPending}
+            aria-busy={isAdding}
+            className="press col-span-2 flex h-11 items-center justify-center gap-2 rounded-xl border border-arena-primary/40 bg-arena-primary/15 font-black text-[13px] text-arena-primary disabled:opacity-60"
+          >
+            {isAdding ? (
+              <Loader />
+            ) : (
+              <Plus aria-hidden="true" className="size-4" />
+            )}
+            {t("career.add")}
+          </button>
+        </form>
+      )}
 
       {error ? (
         <p role="alert" className="text-[13px] text-arena-danger">

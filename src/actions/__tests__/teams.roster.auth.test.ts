@@ -17,6 +17,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/db/client", () => ({
   db: {
+    transaction<T>(callback: (tx: unknown) => Promise<T>) {
+      return callback(this);
+    },
+    select: () => ({
+      from: () => ({ where: () => ({ for: async () => [{ id: 7 }] }) }),
+    }),
     insert: mocks.insert,
     delete: mocks.deleteFn,
     query: {
@@ -98,7 +104,12 @@ describe("addPlayerToRoster authorization", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(mocks.can).toHaveBeenCalledWith("actor", 7, "roster.manage");
+    expect(mocks.can).toHaveBeenCalledWith(
+      "actor",
+      7,
+      "roster.manage",
+      expect.anything(),
+    );
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 });
@@ -115,7 +126,12 @@ describe("removePlayerFromRoster authorization", () => {
     });
 
     expect(result).toEqual({ success: true, data: { removed: true } });
-    expect(mocks.can).toHaveBeenCalledWith("actor", 7, "roster.manage");
+    expect(mocks.can).toHaveBeenCalledWith(
+      "actor",
+      7,
+      "roster.manage",
+      expect.anything(),
+    );
     expect(mocks.deleteFn).toHaveBeenCalledWith(teamMembers);
   });
 

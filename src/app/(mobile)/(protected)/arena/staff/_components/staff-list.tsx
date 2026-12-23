@@ -36,6 +36,7 @@ import {
 import { StaffMemberSheet } from "./staff-member-sheet";
 
 interface StaffListProps {
+  teamName: string;
   teamId: number;
   viewerId: string;
   viewerIsOwner: boolean;
@@ -74,6 +75,7 @@ function getRoleAvatarCornerColor(title: StaffRow["title"]) {
 }
 
 export function StaffList({
+  teamName,
   teamId,
   viewerId,
   viewerIsOwner,
@@ -116,6 +118,7 @@ export function StaffList({
         {/* 1. Clean Header Row */}
         <header className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="min-w-0">
+            <p className="jb-kicker mb-1 wrap-anywhere">{teamName}</p>
             <h1 className="jb-font-esports text-[26px] font-extrabold uppercase leading-none tracking-tight text-arena-text">
               {t("page.title")}
             </h1>
