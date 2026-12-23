@@ -16,11 +16,8 @@ export const FEATURES = {
    */
   rankings: false,
 
-  /**
-   * Chat por evento (powered by Ably).
-   * Off no MVP — WhatsApp substitui, sem perda para o capitão.
-   */
-  eventChat: false,
+  // Both event views already offer chat to authorised participants (ADR 0002).
+  eventChat: true,
 
   /**
    * Chat entre jogadores (mensagens directas).
@@ -61,4 +58,19 @@ export type FeatureKey = keyof typeof FEATURES;
  */
 export function isEnabled(feature: FeatureKey): boolean {
   return FEATURES[feature];
+}
+
+// Presentation only. Server Actions check membership and attendance on each request.
+export function eventChatState({
+  eligible,
+  teaser,
+  enabled = FEATURES.eventChat,
+}: {
+  eligible: boolean;
+  teaser: boolean;
+  enabled?: boolean;
+}) {
+  if (!enabled) return "hidden";
+  if (eligible) return "available";
+  return teaser ? "locked" : "hidden";
 }

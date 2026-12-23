@@ -37,6 +37,7 @@ import { useEventDetailChat } from "@/hooks/use-event-chat";
 import { useTeams } from "@/hooks/use-teams";
 
 import { hasEventEnded } from "@/lib/event-time";
+import { eventChatState } from "@/lib/features";
 import type { EventStatus } from "@/types/events";
 import { EventActionBar } from "./event-action-bar";
 import { EventLocationTab } from "./event-location-tab";
@@ -135,7 +136,11 @@ export function EventDetail({
     });
   }, [activeTab, mounted]);
 
-  const canChat = canEdit || myStatus === ATTENDANCE_STATUS.CONFIRMED;
+  const chatState = eventChatState({
+    eligible: canEdit || myStatus === ATTENDANCE_STATUS.CONFIRMED,
+    teaser: true,
+  });
+  const canChat = chatState === "available";
   const chat = useEventDetailChat({
     eventId: event.id,
     currentUserId: userId,
@@ -273,7 +278,7 @@ export function EventDetail({
     ["roster", t("callup.roster")],
     ["teams", t("tabs.teams")],
     ["location", t("callup.location")],
-    ["chat", t("tabs.chat")],
+    ...(chatState === "hidden" ? [] : [["chat", t("tabs.chat")] as const]),
   ] as const;
 
   return (
@@ -390,7 +395,7 @@ export function EventDetail({
                 <AttendanceTicket
                   compact
                   event={event}
-                  chatLocked={!canChat}
+                  chatLocked={chatState === "locked"}
                   status={myStatus}
                   full={filledSpots >= totalSpots}
                   loading={actionLoading}
@@ -468,7 +473,7 @@ export function EventDetail({
         typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
-            {activeTab === "chat" && (
+            {chatState !== "hidden" && activeTab === "chat" && (
               <motion.div
                 ref={chatDialogRef}
                 tabIndex={-1}

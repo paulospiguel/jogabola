@@ -1,4 +1,10 @@
 {
+  "touchline": {
+    "game": "Cria a equipa, envia a convocatória, acompanha as confirmações e divide os custos."
+  },
+  "insideGame": {
+    "limits": "Até {teams} equipas, {players} atletas por equipa e {events} eventos por mês."
+  },
   "charges": {
     "confirmedResend": "Confirmei com o atleta que precisa de outro email.",
     "recipientChanged": "Os dados do destinatário mudaram. Volta a abrir a cobrança para conferires os dados atuais.",
@@ -174,7 +180,7 @@
     "team": "Organizar uma equipa",
     "teamDetail": "Não precisas de ter um clube.",
     "club": "Gerir um clube",
-    "clubDetail": "Quero organizar várias equipas.",
+    "clubDetail": "Quero gerir épocas e jogos de uma ou mais equipas.",
     "undecided": "Ainda não sei",
     "teamTip": "Cria ou escolhe uma equipa na Arena para fazeres a primeira convocatória.",
     "clubTip": "Isto não cria um clube. Basta uma equipa para a primeira convocatória.",
@@ -5518,14 +5524,16 @@
       "createDescription": "Junta a equipa {team} a um clube para organizar épocas, adversários e o calendário de jogos oficiais.",
       "createCta": "Criar clube",
       "noTeamTitle": "Ainda não tens equipa",
-      "noTeamDescription": "Cria ou junta-te a uma equipa para aceder ao calendário do clube.",
+      "noTeamDescription": "Para criar um clube, começa por uma equipa tua. O acesso aos jogos do clube exige vínculo ao clube e à equipa.",
       "notOwnerTitle": "Esta equipa ainda não tem clube",
-      "notOwnerDescription": "Só o capitão da equipa pode criar o clube. Pede-lhe que o faça.",
+      "notOwnerDescription": "Só o dono pode criar um clube com esta equipa. Fala com ele se precisarem de um calendário competitivo.",
+      "noAccessTitle": "Sem acesso ao clube",
+      "noAccessDescription": "Para abrir o clube desta equipa, precisas de ser membro do clube. Podes continuar a usar a equipa na Arena.",
       "backToDashboard": "Voltar ao início",
       "joinTitle": "A equipa {team} ainda não tem clube",
       "joinDescription": "Junta-a a um clube que já administras ou cria um clube novo.",
       "joinLegend": "Clubes que administras",
-      "joinCta": "Juntar ao clube {club}",
+      "joinCta": "Associar equipa a {club}",
       "joining": "A juntar…",
       "createNewCta": "Criar clube novo",
       "myClubsLabel": "Os teus clubes",
@@ -5553,7 +5561,7 @@
       "allTeams": "Todas as equipas",
       "emptyTitle": "Sem jogos no calendário",
       "emptyDescription": "Marca o primeiro jogo oficial da época.",
-      "emptyReadOnly": "Os jogos aparecem aqui quando o capitão os marcar.",
+      "emptyReadOnly": "Não há jogos disponíveis para consultar.",
       "noUpcomingTitle": "Sem jogos marcados",
       "noPastTitle": "Ainda não há jogos anteriores",
       "noFilteredDescription": "Experimenta outra época ou equipa, ou limpa os filtros.",
@@ -6503,7 +6511,7 @@
     },
     "q3": {
       "question": "O que inclui o acesso antecipado?",
-      "answer": "Os planos pagos estão em acesso antecipado. Podes pedir acesso ao plano escolhido; a disponibilidade e os próximos passos são confirmados antes de qualquer pagamento."
+      "answer": "Os planos pagos estão em acesso antecipado. Podes entrar na lista de espera geral para receber novidades. A inscrição não ativa um plano."
     },
     "q4": {
       "question": "O Secretário IA já está disponível?",

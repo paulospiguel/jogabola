@@ -30,7 +30,7 @@ export function MyClubLinks({ clubs }: { clubs: ClubLink[] }) {
               href={`/arena/club/${club.id}`}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "h-11 w-full justify-between rounded-[10px] border border-arena-border bg-arena-surface px-3.5 text-xs text-arena-text-sec hover:bg-arena-surface-el md:h-9",
+                "min-h-11 w-full justify-between rounded-[10px] border border-arena-border bg-arena-surface px-3.5 text-xs text-arena-text-sec hover:bg-arena-surface-el",
               )}
             >
               <span className="truncate">

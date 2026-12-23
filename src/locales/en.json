@@ -1,4 +1,10 @@
 {
+  "touchline": {
+    "game": "Create a team, send a call-up, track replies and split costs."
+  },
+  "insideGame": {
+    "limits": "Up to {teams} teams, {players} players per team and {events} events per month."
+  },
   "charges": {
     "confirmedResend": "I checked with the player that they need another email.",
     "recipientChanged": "The recipient details have changed. Reopen the charge to check the current details.",
@@ -174,7 +180,7 @@
     "team": "Organise a team",
     "teamDetail": "No club needed.",
     "club": "Manage a club",
-    "clubDetail": "I want to organise several teams.",
+    "clubDetail": "I want to manage seasons and fixtures for one or more teams.",
     "undecided": "I’m not sure yet",
     "teamTip": "Create or choose a team in the Arena for your first call-up.",
     "clubTip": "This won’t create a club. A team is enough for your first call-up.",
@@ -5518,14 +5524,16 @@
       "createDescription": "Add the team {team} to a club to organise seasons, opponents and the official fixture calendar.",
       "createCta": "Create club",
       "noTeamTitle": "You have no team yet",
-      "noTeamDescription": "Create or join a team to access the club calendar.",
+      "noTeamDescription": "To create a club, start with a team you own. To see club fixtures, you need access to both the club and the team.",
       "notOwnerTitle": "This team has no club yet",
-      "notOwnerDescription": "Only the team captain can create the club. Ask them to do it.",
+      "notOwnerDescription": "Only the team owner can create a club with this team. Talk to them if you need a competitive calendar.",
+      "noAccessTitle": "No access to the club",
+      "noAccessDescription": "You need to be a member to open this team’s club. You can still use the team in the Arena.",
       "backToDashboard": "Back to home",
       "joinTitle": "The team {team} has no club yet",
       "joinDescription": "Add it to a club you already run or create a new club.",
       "joinLegend": "Clubs you run",
-      "joinCta": "Join {club}",
+      "joinCta": "Link team to {club}",
       "joining": "Joining…",
       "createNewCta": "Create a new club",
       "myClubsLabel": "Your clubs",
@@ -5553,7 +5561,7 @@
       "allTeams": "All teams",
       "emptyTitle": "No fixtures yet",
       "emptyDescription": "Schedule the first official fixture of the season.",
-      "emptyReadOnly": "Fixtures show up here once the captain schedules them.",
+      "emptyReadOnly": "There are no fixtures to view.",
       "noUpcomingTitle": "No upcoming fixtures",
       "noPastTitle": "No past fixtures yet",
       "noFilteredDescription": "Try another season or team, or clear the filters.",
@@ -6503,7 +6511,7 @@
     },
     "q3": {
       "question": "What does early access mean?",
-      "answer": "Paid plans are in early access. Request the plan you want; availability and next steps are confirmed before any payment."
+      "answer": "Paid plans are in early access. Join the general waiting list for updates. Signing up does not activate a plan."
     },
     "q4": {
       "question": "Is the AI Secretary available now?",

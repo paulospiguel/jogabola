@@ -95,7 +95,7 @@ export function TeamCategoryMultiSelect({
             disabled={disabled}
             aria-expanded={open}
             className={cn(
-              "press flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-arena-border bg-arena-surface-el/50 px-3.5 py-2 text-left text-sm transition-colors",
+              "press flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-arena-border bg-arena-surface-el/50 px-3.5 py-2 text-left text-sm transition-colors",
               disabled
                 ? "cursor-not-allowed opacity-60"
                 : "hover:border-arena-primary/40 hover:bg-arena-surface-el",

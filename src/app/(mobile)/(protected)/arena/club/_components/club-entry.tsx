@@ -90,6 +90,7 @@ export function ClubEntry() {
                 id: activeTeam.id,
                 name: activeTeam.name,
                 ownerId: activeTeam.ownerId,
+                clubId: activeTeam.clubId,
               }
             : null,
           userId: sessionData?.user?.id ?? null,
@@ -165,25 +166,22 @@ export function ClubEntry() {
     body = (
       <ArenaEmptyState
         icon={Users}
-        title={t(
-          decision.reason === "noTeam" ? "noTeamTitle" : "notOwnerTitle",
-        )}
-        description={t(
-          decision.reason === "noTeam"
-            ? "noTeamDescription"
-            : "notOwnerDescription",
-        )}
+        title={t(`${decision.reason}Title`)}
+        description={t(`${decision.reason}Description`)}
         className="py-10"
         action={
-          <Link
-            href="/arena"
-            className={cn(
-              CLUB_LINK_BUTTON_CLASS,
-              "min-h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
-            )}
-          >
-            {t("backToDashboard")}
-          </Link>
+          <div className="flex flex-col items-center gap-4">
+            <Link
+              href="/arena"
+              className={cn(
+                CLUB_LINK_BUTTON_CLASS,
+                "min-h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
+              )}
+            >
+              {t("backToDashboard")}
+            </Link>
+            <MyClubLinks clubs={activeClubs} />
+          </div>
         }
       />
     );
@@ -193,10 +191,7 @@ export function ClubEntry() {
     <div className="jb-page">
       <div className="jb-page-inner mx-auto max-w-xl">
         <header className="jb-topbar">
-          <div>
-            <div className="jb-kicker">{t("kicker")}</div>
-            <h1 className="jb-title">{t("title")}</h1>
-          </div>
+          <h1 className="jb-title">{t("title")}</h1>
         </header>
         <div aria-live="polite">{body}</div>
 

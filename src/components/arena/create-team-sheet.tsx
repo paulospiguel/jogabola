@@ -123,8 +123,8 @@ function TeamLogoPickerField({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-surface/70 p-3">
-      <div className="flex min-w-0 items-center gap-3">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-surface/70 p-3">
+      <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-3">
         {logoFile ? (
           <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-arena-border bg-arena-surface-el">
             <LocalImagePreview file={logoFile} label={teamName || title} />
@@ -138,20 +138,18 @@ function TeamLogoPickerField({
           />
         )}
         <div className="min-w-0">
-          <p className="truncate text-xs font-bold text-arena-text">{title}</p>
-          <p className="truncate text-[11px] text-arena-text-muted">
-            {formatsHint}
-          </p>
+          <p className="text-xs font-bold text-arena-text">{title}</p>
+          <p className="text-[11px] text-arena-text-muted">{formatsHint}</p>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex grow items-center gap-1.5">
         <input
           ref={inputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={onSelectFile}
-          className="sr-only"
+          className="hidden"
           aria-label={uploadAria}
           disabled={disabled}
         />
@@ -159,7 +157,7 @@ function TeamLogoPickerField({
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
-          className="press inline-flex h-9 items-center gap-1.5 rounded-lg border border-arena-primary/35 bg-arena-primary/10 px-3 text-xs font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
+          className="press inline-flex min-h-11 grow items-center justify-center gap-1.5 rounded-lg border border-arena-primary/35 bg-arena-primary/10 px-3 text-xs font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
         >
           <ImagePlus size={14} strokeWidth={2.1} />
           {logoFile ? changeCta : uploadCta}
@@ -170,7 +168,7 @@ function TeamLogoPickerField({
             disabled={disabled}
             onClick={onClear}
             aria-label={removeAria}
-            className="press flex size-9 items-center justify-center rounded-lg border border-arena-border bg-arena-surface-el text-arena-text-sec hover:border-arena-danger/40 hover:text-arena-danger"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-lg border border-arena-border bg-arena-surface-el text-arena-text-sec hover:border-arena-danger/40 hover:text-arena-danger"
           >
             <Trash2 size={14} />
           </button>

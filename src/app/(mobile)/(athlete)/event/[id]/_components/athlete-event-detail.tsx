@@ -23,6 +23,7 @@ import { useEventAttendance } from "@/hooks/use-event-attendance";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
 import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
 import { hasEventEnded } from "@/lib/event-time";
+import { eventChatState } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import { useAthleteEventDetail } from "../_hooks/use-athlete-event-detail";
 import { AthleteEventHero, EventShareButton } from "./athlete-event-header";
@@ -110,7 +111,8 @@ export function AthleteEventDetail({
   const ended = closedByServer || past;
   const inactive = isCancelled || ended;
   const waiting = myStatus === ATTENDANCE_STATUS.RESERVE;
-  const canChat = Boolean(userId) && myStatus === ATTENDANCE_STATUS.CONFIRMED;
+  const isConfirmedParticipant =
+    Boolean(userId) && myStatus === ATTENDANCE_STATUS.CONFIRMED;
   const endedNotice = ended && !isCancelled && (
     <EndedAttendance
       status={myStatus}
@@ -145,10 +147,13 @@ export function AthleteEventDetail({
       myPaymentStatus === PAYMENT_STATUS.FAILED);
 
   const compact = event.priceCents === 0;
-  const showChat =
-    canChat || (Boolean(userId) && compact && !inactive && !waiting);
+  const chatState = eventChatState({
+    eligible: isConfirmedParticipant,
+    teaser: Boolean(userId) && compact && !inactive && !waiting,
+  });
+  const showChat = chatState !== "hidden";
   const showPayment = Boolean(
-    userId && !compact && (myPayment || (canChat && !inactive)),
+    userId && !compact && (myPayment || (isConfirmedParticipant && !inactive)),
   );
   const activeTab =
     (!showChat && selectedTab === "chat") ||
@@ -159,7 +164,7 @@ export function AthleteEventDetail({
   const chat = useEventDetailChat({
     eventId: event.id,
     currentUserId: userId,
-    canChat,
+    canChat: chatState === "available",
     isCaptain: false,
     realtimeEnabled,
     active: activeTab === "chat",

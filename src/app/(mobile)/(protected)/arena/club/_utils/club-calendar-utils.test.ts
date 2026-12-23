@@ -142,7 +142,7 @@ describe("parseWallTime", () => {
 });
 
 describe("decideClubEntry", () => {
-  const team = { id: 7, name: "Leões", ownerId: "u1" };
+  const team = { id: 7, name: "Leões", ownerId: "u1", clubId: null };
 
   it("opens the club that holds the active owned team", () => {
     expect(
@@ -168,6 +168,45 @@ describe("decideClubEntry", () => {
         userId: "u1",
       }),
     ).toEqual({ kind: "club", clubId: 8 });
+  });
+
+  it.each([
+    "u1",
+    "u2",
+  ])("does not offer creation or open an unrelated club for a linked team without club access (%s)", userId => {
+    expect(
+      decideClubEntry({
+        clubs: [{ id: 3, name: "Atlético", role: "admin", ownedTeams: [] }],
+        activeTeam: { ...team, clubId: 7 },
+        userId,
+      }),
+    ).toEqual({ kind: "none", reason: "noAccess" });
+  });
+
+  it("opens the matching club for an athlete even if another membership appears first", () => {
+    expect(
+      decideClubEntry({
+        clubs: [
+          { id: 3, name: "Atlético", role: "admin", ownedTeams: [] },
+          { id: 7, name: "Bairro", role: "member", ownedTeams: [] },
+        ],
+        activeTeam: { ...team, clubId: 7 },
+        userId: "u2",
+      }),
+    ).toEqual({ kind: "club", clubId: 7 });
+  });
+
+  it("retains read access to the matching archived club without offering creation", () => {
+    expect(
+      decideClubEntry({
+        clubs: [{ id: 8, name: "Ativo", role: "admin", ownedTeams: [] }],
+        archivedClubs: [
+          { id: 7, name: "Arquivo", role: "member", ownedTeams: [] },
+        ],
+        activeTeam: { ...team, clubId: 7 },
+        userId: "u2",
+      }),
+    ).toEqual({ kind: "club", clubId: 7 });
   });
 
   it("offers to create a club for a free owned team", () => {
