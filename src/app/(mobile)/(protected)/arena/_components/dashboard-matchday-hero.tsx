@@ -41,14 +41,12 @@ interface Props {
   replies: ReturnType<typeof matchReplies>;
   canManage: boolean;
   loading: boolean;
-  onOpen: () => void;
 }
 export function DashboardMatchdayHero({
   event,
   replies,
   canManage,
   loading,
-  onOpen,
 }: Props) {
   const t = useTranslations("arenaHome");
   const all = useTranslations();
@@ -110,11 +108,7 @@ export function DashboardMatchdayHero({
             <i style={{ transform: `scaleX(${ratio})` }} />
           </div>
         )}
-        <Link
-          href={`/arena/events/${event.id}`}
-          onClick={onOpen}
-          className="press pitch-cta"
-        >
+        <Link href={`/arena/events/${event.id}`} className="press pitch-cta">
           {canManage
             ? replies?.pending
               ? all("callups.seePending")

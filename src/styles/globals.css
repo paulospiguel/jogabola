@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
 @import "./accessibility.css" layer(base);
+@import "./arena-accessibility.css";
 
 @plugin "tailwindcss-animate";
 

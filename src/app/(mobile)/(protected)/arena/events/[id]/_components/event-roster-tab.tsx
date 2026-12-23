@@ -55,7 +55,8 @@ export function EventRosterTab({
   const track = useArenaTask(
     "roster",
     eventId,
-    managing && !isLoading && !isRosterHidden && !error,
+    managing && !closed && !isLoading && !isRosterHidden && !error,
+    true,
   );
   const groups = { confirmed, ...groupResponses(pending), reserves };
   type Filter = keyof typeof groups;
@@ -126,6 +127,7 @@ export function EventRosterTab({
             <button
               type="button"
               key={key}
+              data-filter={key}
               aria-pressed={key === active}
               onClick={event => {
                 const controls = event.currentTarget.parentElement;
@@ -144,7 +146,14 @@ export function EventRosterTab({
                       behavior: "instant",
                     });
                   }
-                  if (key === "unanswered") track("completed");
+                  if (key === "unanswered")
+                    track(
+                      controls.querySelector(
+                        '[data-filter="unanswered"][aria-pressed="true"]',
+                      )
+                        ? "completed"
+                        : "error",
+                    );
                 });
               }}
               className="press"

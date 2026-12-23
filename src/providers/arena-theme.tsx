@@ -33,6 +33,7 @@ export function useArenaTheme() {
     forcedTheme ?? (preference === "system" ? systemTheme : preference);
   return {
     enabled,
+    forcedTheme,
     customizable,
     preference,
     effectiveTheme,
@@ -41,7 +42,7 @@ export function useArenaTheme() {
 }
 
 function ThemeSync() {
-  const { customizable, effectiveTheme } = useArenaTheme();
+  const { forcedTheme, effectiveTheme } = useArenaTheme();
   useLayoutEffect(() => {
     const root = document.documentElement;
     const theme =
@@ -49,12 +50,12 @@ function ThemeSync() {
       (window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light");
-    if (customizable) root.dataset.arenaTheme = theme;
+    if (forcedTheme !== "light") root.dataset.arenaTheme = theme;
     else delete root.dataset.arenaTheme;
     root.classList.toggle("dark", theme === "dark");
     root.classList.toggle("light", theme === "light");
     root.style.colorScheme = theme;
-  }, [customizable, effectiveTheme]);
+  }, [forcedTheme, effectiveTheme]);
   return null;
 }
 
@@ -67,7 +68,7 @@ export function ArenaThemeProvider({
 }) {
   const path = usePathname();
   const policy = appearancePolicy(path, mode);
-  const script = themeBootstrap(mode, policy.customizable);
+  const script = themeBootstrap(mode, policy.forcedTheme !== "light");
   return (
     <ThemeProvider
       attribute="class"

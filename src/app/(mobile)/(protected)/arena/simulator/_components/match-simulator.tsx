@@ -113,8 +113,8 @@ export function MatchSimulator() {
   const formatId = useId();
 
   return (
-    <div className="grid gap-4">
-      <div className="grid w-full max-w-xs gap-1 text-sm font-medium text-arena-text-sec">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
+      <div className="grid w-full min-w-0 max-w-xs gap-1 text-sm font-medium text-arena-text-sec">
         <label htmlFor={formatId}>{t("format")}</label>
         <select
           className={controlClass}
@@ -225,19 +225,19 @@ function MatchScenario({ format }: { format: MatchFormat }) {
     .reverse();
   const current = baseline ? metrics(match, settings) : undefined;
   const actionClass =
-    "press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-arena-border px-3 text-sm font-semibold";
+    "press inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border border-arena-border px-3 text-sm font-semibold";
 
   return (
-    <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="grid min-w-0 content-start gap-4">
-        <section className="grid gap-3 rounded-xl border border-arena-border bg-arena-surface p-3 sm:p-4">
+    <div className="grid min-w-0 grid-cols-1 gap-4 wrap-anywhere xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4">
+        <section className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-arena-border bg-arena-surface p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
               <span className="text-arena-primary">{t("home")}</span>
               <strong className="rounded-md bg-arena-bg px-2 py-1 font-mono text-lg">
                 {frame.score.join("–")}
               </strong>
-              <span className="text-orange-300">{t("away")}</span>
+              <span className="text-arena-warning">{t("away")}</span>
             </div>
             <span className="font-mono text-sm tabular-nums">
               {clock(second)} / {clock(matchDuration)}
@@ -249,7 +249,7 @@ function MatchScenario({ format }: { format: MatchFormat }) {
             formation={scenario.formation}
             onSelectPlayer={() => setPlaying(false)}
           />
-          <label className="grid gap-1 text-sm text-arena-text-sec">
+          <label className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec">
             {t("timeline")}
             <input
               aria-valuetext={clock(second)}
@@ -268,7 +268,7 @@ function MatchScenario({ format }: { format: MatchFormat }) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className={`${actionClass} border-transparent bg-arena-primary text-arena-bg`}
+              className={`${actionClass} border-transparent bg-arena-primary text-arena-on-primary`}
               onClick={() => {
                 if (second === matchDuration) seek(0);
                 setPlaying(!playing);
@@ -325,7 +325,7 @@ function MatchScenario({ format }: { format: MatchFormat }) {
             {t("invalidSub")}
           </output>
         )}
-        <section className="grid gap-2 rounded-xl border border-arena-border bg-arena-surface p-4">
+        <section className="grid min-w-0 grid-cols-1 gap-2 rounded-xl border border-arena-border bg-arena-surface p-4">
           <h2 className="font-semibold">
             {t("comparison", { minutes: matchDuration / 60 })}
           </h2>
@@ -369,7 +369,7 @@ function MatchScenario({ format }: { format: MatchFormat }) {
           )}
         </section>
       </div>
-      <div className="grid min-w-0 content-start gap-4">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4">
         <ScenarioControls
           scenario={scenario}
           onChange={change}
@@ -385,7 +385,7 @@ function MatchScenario({ format }: { format: MatchFormat }) {
             {t("clearPositions")}
           </button>
         )}
-        <section className="grid gap-2 rounded-xl border border-arena-border bg-arena-surface p-4">
+        <section className="grid min-w-0 grid-cols-1 gap-2 rounded-xl border border-arena-border bg-arena-surface p-4">
           <h2 className="font-semibold">{t("highlights")}</h2>
           {events.length === 0 ? (
             <p className="text-sm text-arena-text-sec">{t("noHighlights")}</p>

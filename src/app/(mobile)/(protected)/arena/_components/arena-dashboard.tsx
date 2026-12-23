@@ -80,7 +80,6 @@ export function ArenaDashboard({ userId }: { userId: string }) {
   } = useDashboardData();
   const c = useTranslations("callups");
   const resume = useHasEventDraft(userId, activeTeamId ?? 0);
-  const track = useArenaTask("dashboard", activeTeamId ?? undefined);
   const queryClient = useQueryClient();
   const [now, setNow] = useState(() => new Date());
   const {
@@ -101,6 +100,16 @@ export function ArenaDashboard({ userId }: { userId: string }) {
   const payments = usePayments();
   const { notice, notifications } = useHomeFeed(userId, event?.id);
   const create = activeTeamCan("events.manage");
+  const track = useArenaTask(
+    "dashboard",
+    activeTeamId ?? undefined,
+    !!team &&
+      create &&
+      !teamsLoading &&
+      !teamsError &&
+      !eventsState.isInitialLoading,
+    true,
+  );
   const roster = activeTeamCan("roster.manage");
   const manage =
     activeTeamCan("attendance.manage") || activeTeamCan("communication.manage");
@@ -131,7 +140,7 @@ export function ArenaDashboard({ userId }: { userId: string }) {
     return () => window.clearInterval(timer);
   }, []);
   function open(next: SheetType) {
-    track("first_action");
+    if (next === "create-event") track("first_action");
     setSheet(next);
   }
   const eventNotice = event ? (
@@ -188,7 +197,9 @@ export function ArenaDashboard({ userId }: { userId: string }) {
           userId={userId}
           teamId={team.id}
           onClose={() => setSheet(null)}
+          onCreateError={() => track("error")}
           onCreated={() => {
+            track("completed");
             queryClient.setQueryData(
               ["dashboard", "has-history", team.id],
               true,
@@ -230,7 +241,6 @@ export function ArenaDashboard({ userId }: { userId: string }) {
             replies={replies}
             canManage={manage}
             loading={attendance.isLoading}
-            onOpen={() => track("first_action")}
           />
         ) : (
           <EmptyCalendar
@@ -324,7 +334,7 @@ export function ArenaDashboard({ userId }: { userId: string }) {
               </Link>
             )}
             {FEATURES.seasonHistory && (
-              <Link href="/arena/history" className="press">
+              <Link href="/arena/historical" className="press">
                 {dash("sections.historical")}
               </Link>
             )}

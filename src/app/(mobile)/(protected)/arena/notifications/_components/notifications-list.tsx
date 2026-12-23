@@ -2,8 +2,9 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   markAllAsRead,
   markNotificationAsRead,
@@ -27,6 +28,7 @@ interface Notification {
 
 interface NotificationsListProps {
   initialNotifications: Notification[];
+  loadError?: boolean;
 }
 
 function renderFormattedText(text: string, isRead: boolean) {
@@ -49,7 +51,7 @@ function renderFormattedText(text: string, isRead: boolean) {
     return (
       <span
         key={`${index}-${part}`}
-        className={isRead ? "text-arena-text-muted/80" : "text-arena-text-sec"}
+        className={isRead ? "text-arena-text-muted" : "text-arena-text-sec"}
       >
         {part}
       </span>
@@ -65,10 +67,15 @@ function sortByNewest(items: Notification[]): Notification[] {
 
 export function NotificationsList({
   initialNotifications,
+  loadError = false,
 }: NotificationsListProps) {
   const t = useTranslations("notificationsPage");
   const locale = useLocale();
-  const [, startTransition] = useTransition();
+  const common = useTranslations("common");
+  const router = useRouter();
+  const locked = useRef(false);
+  const [failed, setFailed] = useState(false);
+  const [pending, startTransition] = useTransition();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<NotificationFilterKey>("all");
   const [notifications, setNotifications] = useState<Notification[]>(() =>
@@ -79,31 +86,31 @@ export function NotificationsList({
     setNotifications(sortByNewest(initialNotifications));
   }, [initialNotifications]);
 
-  const handleMarkAsRead = (id: string) => {
-    // Optimistic, like "mark all": the row changes without waiting.
-    setNotifications(prev =>
-      prev.map(n => (n.id === id ? { ...n, read: true } : n)),
+  const markRead = (id?: string) => {
+    if (locked.current) return;
+    locked.current = true;
+    setFailed(false);
+    const targets = new Set(
+      notifications.filter(n => !id || n.id === id).map(n => n.id),
     );
-    const rollBack = () =>
-      // Roll the optimistic change back so the row matches the server.
-      setNotifications(prev =>
-        prev.map(n => (n.id === id ? { ...n, read: false } : n)),
-      );
-    void markNotificationAsRead(id)
-      .then(res => {
-        if (!res.success) rollBack();
-      })
-      .catch(rollBack)
-      .then(() =>
-        queryClient.invalidateQueries({ queryKey: ["notifications"] }),
-      );
-  };
-
-  const handleMarkAllAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
     startTransition(async () => {
-      await markAllAsRead();
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      try {
+        const result = id
+          ? await markNotificationAsRead(id)
+          : await markAllAsRead();
+        if (!result.success) {
+          setFailed(true);
+          return;
+        }
+        setNotifications(prev =>
+          prev.map(n => (targets.has(n.id) ? { ...n, read: true } : n)),
+        );
+        void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      } catch {
+        setFailed(true);
+      } finally {
+        locked.current = false;
+      }
     });
   };
 
@@ -117,18 +124,22 @@ export function NotificationsList({
       <div className="jb-page-inner flex flex-1 flex-col gap-5 pb-20">
         <header className="jb-topbar flex-wrap">
           <div className="flex items-center gap-2.5">
-            <h1 className="jb-title">{t("header.title")}</h1>
-            {unreadCount > 0 && (
-              <span className="jb-stat-value flex h-6 min-w-6 items-center justify-center rounded-full bg-arena-primary px-2 text-xs text-arena-bg shadow-[0_0_12px_rgba(124,255,79,0.4)]">
-                {unreadCount}
-              </span>
+            <h1 className="jb-title wrap-anywhere">{t("header.title")}</h1>
+            {unreadCount > 0 && !loadError && (
+              <output className="jb-stat-value flex h-6 min-w-6 items-center justify-center rounded-full bg-arena-primary px-2 text-xs text-arena-on-primary shadow-[0_0_12px_rgba(124,255,79,0.4)]">
+                <span aria-hidden="true">{unreadCount}</span>
+                <span className="sr-only">
+                  {t("unreadCount", { count: unreadCount })}
+                </span>
+              </output>
             )}
           </div>
-          {unreadCount > 0 && (
+          {unreadCount > 0 && !loadError && (
             <button
-              onClick={handleMarkAllAsRead}
+              disabled={pending}
+              onClick={() => markRead()}
               type="button"
-              className="press jb-font-esports rounded-xl border border-arena-info/35 bg-arena-info/10 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-info transition-all hover:bg-arena-info/20 disabled:opacity-50"
+              className="press min-h-11 jb-font-esports rounded-xl border border-arena-info/35 bg-arena-info/10 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-arena-info transition-all hover:bg-arena-info/20 disabled:opacity-50"
             >
               {t("actions.markAllRead")}
             </button>
@@ -136,44 +147,75 @@ export function NotificationsList({
         </header>
 
         <section className="jb-esports-panel flex flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-center gap-1 overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none">
-            {NOTIFICATION_FILTER_KEYS.map(key => {
-              const active = filter === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  data-active={active}
-                  onClick={() => setFilter(key)}
-                  className={cn(
-                    "jb-tab-underline shrink-0 px-4 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
-                    active
-                      ? "text-arena-text"
-                      : "text-arena-text-muted hover:text-arena-text-sec",
-                  )}
+          {loadError ? (
+            <div className="space-y-3 p-6 text-center">
+              <p role="alert" className="text-sm text-arena-danger">
+                {common("loadError")}
+              </p>
+              <button
+                type="button"
+                className="press min-h-11 rounded-xl bg-arena-primary px-4 font-bold text-arena-on-primary"
+                disabled={pending}
+                onClick={() => startTransition(() => router.refresh())}
+              >
+                {common("retry")}
+              </button>
+            </div>
+          ) : (
+            <>
+              {failed && (
+                <p
+                  role="alert"
+                  className="p-4 text-sm font-semibold text-arena-danger"
                 >
-                  {t(`filters.${key}`)}
-                </button>
-              );
-            })}
-          </div>
+                  {t("readError")}
+                </p>
+              )}
+              <div className="grid grid-cols-2 gap-1 border-b border-dashed border-arena-border/80 p-2 sm:grid-cols-4">
+                {NOTIFICATION_FILTER_KEYS.map(key => {
+                  const active = filter === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFilter(key)}
+                      className={cn(
+                        "press min-h-11 rounded-lg px-1 py-2 text-[13px] font-semibold wrap-anywhere",
+                        active
+                          ? "bg-arena-primary font-extrabold text-arena-on-primary"
+                          : "text-arena-text-muted hover:text-arena-text-sec",
+                      )}
+                    >
+                      {t(`filters.${key}`)}
+                    </button>
+                  );
+                })}
+              </div>
 
-          <div className="flex-1 overflow-y-auto p-3 sm:p-5">
-            {filtered.length === 0 ? (
-              <EmptyState t={t} hasFilter={filter !== "all"} />
-            ) : (
-              <ul className="space-y-2.5">
-                {filtered.map(notification => (
-                  <NotificationRow
-                    key={notification.id}
-                    notification={notification}
-                    locale={locale}
-                    onMarkAsRead={handleMarkAsRead}
+              <div className="flex-1 p-3 sm:p-5">
+                {filtered.length === 0 ? (
+                  <EmptyState
+                    clear={() => setFilter("all")}
+                    t={t}
+                    hasFilter={filter !== "all"}
                   />
-                ))}
-              </ul>
-            )}
-          </div>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {filtered.map(notification => (
+                      <NotificationRow
+                        key={notification.id}
+                        notification={notification}
+                        locale={locale}
+                        pending={pending}
+                        onMarkAsRead={markRead}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </>
+          )}
         </section>
       </div>
     </div>
@@ -184,7 +226,9 @@ function NotificationRow({
   notification,
   locale,
   onMarkAsRead,
+  pending,
 }: {
+  pending: boolean;
   notification: Notification;
   locale: string;
   onMarkAsRead: (id: string) => void;
@@ -194,56 +238,56 @@ function NotificationRow({
   const timeAgo = formatRelativeTime(notification.createdAt, locale);
 
   return (
-    <li
-      role={notification.read ? undefined : "button"}
-      tabIndex={notification.read ? undefined : 0}
-      aria-label={
-        notification.read
-          ? undefined
-          : `${notification.title}. ${t("actions.markRead")}`
-      }
-      onClick={() => !notification.read && onMarkAsRead(notification.id)}
-      onKeyDown={e => {
-        if ((e.key === "Enter" || e.key === " ") && !notification.read) {
-          e.preventDefault();
-          onMarkAsRead(notification.id);
-        }
-      }}
-      className={cn(
-        "press flex items-start gap-3.5 rounded-[14px] border p-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-arena-primary select-none",
-        notification.read
-          ? "cursor-default border-arena-border/60 bg-arena-surface/40"
-          : "jb-tier-card jb-tier-primary cursor-pointer",
-      )}
-    >
-      <div
+    <li>
+      <button
+        type="button"
+        disabled={pending || notification.read}
+        onClick={() => onMarkAsRead(notification.id)}
         className={cn(
-          "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl",
-          cls,
+          "press flex w-full text-left wrap-anywhere items-start gap-3.5 rounded-[14px] border p-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-arena-primary select-none",
+          notification.read
+            ? "cursor-default border-arena-border/60 bg-arena-surface/40"
+            : "jb-tier-card jb-tier-primary cursor-pointer",
         )}
       >
-        <Icon size={18} strokeWidth={2.2} />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <p
+        <span
           className={cn(
-            "text-sm leading-snug",
-            notification.read ? "text-arena-text-muted" : "text-arena-text",
+            "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl",
+            cls,
           )}
         >
-          {renderFormattedText(notification.title, notification.read)}
-        </p>
-        <span className="mt-1.5 block text-xs font-medium text-arena-text-muted">
-          {timeAgo}
+          <Icon size={18} strokeWidth={2.2} />
         </span>
-      </div>
 
-      {!notification.read && (
-        <div className="mt-2 shrink-0 pl-2">
-          <div className="size-2 rounded-full bg-arena-primary shadow-[0_0_8px_rgba(124,255,79,0.7)] animate-pulse" />
-        </div>
-      )}
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn(
+              "block text-sm leading-snug",
+              notification.read ? "text-arena-text-muted" : "text-arena-text",
+            )}
+          >
+            {renderFormattedText(notification.title, notification.read)}
+            {notification.message.trim() &&
+              notification.message.trim() !== notification.title.trim() && (
+                <span className="mt-1 block text-[13px] leading-relaxed">
+                  {renderFormattedText(notification.message, notification.read)}
+                </span>
+              )}
+          </span>
+          <span className="mt-1.5 block text-xs font-medium text-arena-text-muted">
+            {timeAgo}
+          </span>
+        </span>
+
+        {!notification.read && (
+          <span className="mt-2 shrink-0 pl-2">
+            <span className="size-2 rounded-full bg-arena-primary shadow-[0_0_8px_rgba(124,255,79,0.7)] motion-safe:animate-pulse block" />
+          </span>
+        )}
+        {!notification.read && (
+          <span className="sr-only">{t("actions.markRead")}</span>
+        )}
+      </button>
     </li>
   );
 }
@@ -251,7 +295,9 @@ function NotificationRow({
 function EmptyState({
   t,
   hasFilter,
+  clear,
 }: {
+  clear: () => void;
   t: ReturnType<typeof useTranslations<"notificationsPage">>;
   hasFilter: boolean;
 }) {
@@ -268,6 +314,15 @@ function EmptyState({
           {hasFilter ? t("emptyFilter.description") : t("empty.description")}
         </p>
       </div>
+      {hasFilter && (
+        <button
+          className="press min-h-11 rounded-xl border border-arena-border px-4 text-sm font-bold text-arena-text"
+          type="button"
+          onClick={clear}
+        >
+          {t("filters.all")}
+        </button>
+      )}
     </div>
   );
 }

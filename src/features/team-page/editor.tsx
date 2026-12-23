@@ -84,10 +84,10 @@ export function Editor({ team, initial, revision, published, events }: Props) {
     <div className="jb-page">
       <div className="jb-page-inner pb-28">
         <header className="jb-topbar flex-wrap">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3 wrap-anywhere">
             <Link
               aria-label={t("return")}
-              className="press p-2"
+              className="press grid size-11 shrink-0 place-items-center"
               href={`/arena/team?teamId=${team.id}`}
             >
               <ArrowLeft />
@@ -122,7 +122,7 @@ export function Editor({ team, initial, revision, published, events }: Props) {
               <button
                 key={mode}
                 disabled={busy}
-                className={`btn-press min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-arena-border px-4 font-bold disabled:opacity-50 ${mode === "save" ? "bg-arena-surface" : "bg-arena-primary text-arena-bg"}`}
+                className={`btn-press min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-arena-border px-4 font-bold disabled:opacity-50 ${mode === "save" ? "bg-arena-surface" : "bg-arena-primary text-arena-on-primary"}`}
                 aria-busy={busy && pendingMode === mode}
                 onClick={() => persist(mode)}
               >
@@ -135,7 +135,7 @@ export function Editor({ team, initial, revision, published, events }: Props) {
         <output className="mb-3 block font-semibold">
           {busy ? t("saving") : message}
         </output>
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,32%)_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-5 wrap-anywhere lg:grid-cols-[minmax(300px,32%)_minmax(0,1fr)]">
           <fieldset
             disabled={busy}
             className={

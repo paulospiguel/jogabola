@@ -14,6 +14,7 @@ import { getAttendanceErrorMessage } from "../_utils/athlete-rsvp-errors";
 
 interface UseAthleteEventDetailOptions {
   eventId: number;
+  canRespond: boolean;
   userId: string;
   initialMyStatus: string | null;
   priceCents: number;
@@ -25,6 +26,7 @@ interface UseAthleteEventDetailOptions {
 
 export function useAthleteEventDetail({
   eventId,
+  canRespond,
   userId,
   initialMyStatus,
   priceCents,
@@ -34,7 +36,6 @@ export function useAthleteEventDetail({
   refetch,
 }: UseAthleteEventDetailOptions) {
   const queryClient = useQueryClient();
-  const trackTask = useArenaTask("attendance", eventId);
 
   const [myStatus, setMyStatus] = useState<string | null>(initialMyStatus);
   const tRsvp = useTranslations("athleteRsvp");
@@ -42,6 +43,12 @@ export function useAthleteEventDetail({
     { id: number; token?: string; protectedPaymentStatus?: string } | undefined
   >(initialReservationId ? { id: initialReservationId } : undefined);
   const [closedByServer, setClosedByServer] = useState(false);
+  const trackTask = useArenaTask(
+    "attendance",
+    eventId,
+    Boolean(userId) && canRespond && !closedByServer,
+    true,
+  );
   const [showRsvpSheet, setShowRsvpSheet] = useState(false);
   const submitting = useRef(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -139,7 +146,9 @@ export function useAthleteEventDetail({
     setActionError("");
     submitting.current = true;
     setActionLoading(true);
+    trackTask("first_action");
     const res = await cancelUserAttendance(eventId).catch(() => null);
+    trackTask(res?.success ? "completed" : "error");
     if (res?.success) {
       setMyStatus(null);
       setReservation(undefined);

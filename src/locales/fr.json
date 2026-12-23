@@ -2193,34 +2193,38 @@
   "cookieConsent": {
     "accept": "Accepter",
     "decline": "Refuser",
-    "description": "Nous apprécions votre vie privée. Nous utilisons des cookies pour assurer le bon fonctionnement du site, analyser le trafic et améliorer votre expérience.",
+    "description": "Choisis les cookies facultatifs à utiliser.",
     "privacyPolicy": "Politique de Confidentialité",
-    "title": "Contrôle des Cookies",
+    "title": "Cookies",
     "acceptAll": "Accepter tout",
     "rejectAll": "Refuser tout",
     "customize": "Personnaliser",
     "savePreferences": "Enregistrer les préférences",
     "back": "Retour",
-    "alwaysActive": "Toujours actif",
+    "alwaysActive": "Toujours actifs",
     "categories": {
       "necessary": {
-        "title": "Strictement Nécessaires",
-        "description": "Essentiels au fonctionnement de base du site (comme les sessions de connexion et les préférences de cookies)."
+        "title": "Essentiels",
+        "description": "Ils protègent ta session et mémorisent tes choix de cookies."
       },
       "functional": {
-        "title": "Fonctionnalités et Préférences",
-        "description": "Permettent au site de mémoriser vos choix (comme la langue préférée ou le thème)."
+        "title": "Préférences",
+        "description": "Ils mémorisent tes réglages pour tes prochaines visites."
       },
       "analytics": {
-        "title": "Performance et Statistiques",
-        "description": "Nous aident à analyser et améliorer les performances de l'application en suivant le trafic de manière anonyme."
+        "title": "Statistiques",
+        "description": "Ils nous aident à comprendre comment tu utilises JogaBola et ce que nous pouvons améliorer."
       },
       "marketing": {
-        "title": "Marketing et Publicité",
-        "description": "Utilisés pour présenter des mises à jour pertinentes et des campagnes de votre club ou de vos partenaires."
+        "title": "Marketing",
+        "description": "Pour les campagnes et les messages promotionnels."
       }
     },
-    "shortDescription": "Nous utilisons des cookies facultatifs pour les préférences, les statistiques et le marketing."
+    "shortDescription": "Nous utilisons des cookies facultatifs pour les préférences, les statistiques et le marketing.",
+    "preferencesTitle": "Préférences de cookies",
+    "review": "Tu peux changer tes choix dans « Gérer les cookies ».",
+    "storageError": "Impossible d’enregistrer tes choix. Vérifie les paramètres de ton navigateur.",
+    "close": "Fermer"
   },
   "currency": {
     "dollar": "$",
@@ -3421,6 +3425,7 @@
     "warning": "ERREUR DE POSITIONNEMENT"
   },
   "notificationsPage": {
+    "readError": "Impossible de marquer comme lu. Réessaie.",
     "actions": {
       "markAllRead": "Marquer lues",
       "markRead": "Marquer la notification comme lue"
@@ -5039,6 +5044,12 @@
     }
   },
   "arenaRankings": {
+    "positions": {
+      "forward": "Attaquant",
+      "midfielder": "Milieu",
+      "defender": "Défenseur",
+      "fullBack": "Latéral"
+    },
     "title": "Classements",
     "demoNotice": "Données de démonstration — vos vrais résultats apparaîtront ici bientôt.",
     "tabs": {
@@ -5063,6 +5074,8 @@
     }
   },
   "arenaHistorical": {
+    "home": "Domicile",
+    "away": "Extérieur",
     "title": "Historique",
     "demoNotice": "Données de démonstration — vos vrais résultats apparaîtront ici bientôt.",
     "champion": "CHAMPION",

@@ -17,6 +17,7 @@ import { CreateEventTicket } from "./create-event-ticket";
 interface CreateEventSheetProps {
   onClose: () => void;
   onCreated?: () => void;
+  onCreateError?: () => void;
   teamId: number;
   teamName: string;
   userId: string;
@@ -25,6 +26,7 @@ interface CreateEventSheetProps {
 export function CreateEventSheet({
   onClose,
   onCreated,
+  onCreateError,
   teamId,
   teamName,
   userId,
@@ -78,6 +80,7 @@ export function CreateEventSheet({
     userId,
     teamId,
     onCreated,
+    onCreateError,
     onRosterChanged: () => {
       setRosterChanged(true);
       setView("ticket");

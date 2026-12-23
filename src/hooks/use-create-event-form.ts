@@ -12,6 +12,7 @@ interface Options {
   teamId: number;
   userId: string;
   onCreated?: () => void;
+  onCreateError?: () => void;
   onRosterChanged: () => void;
 }
 
@@ -19,6 +20,7 @@ export function useCreateEventForm({
   teamId,
   userId,
   onCreated,
+  onCreateError,
   onRosterChanged,
 }: Options) {
   const language = useLocale();
@@ -125,6 +127,7 @@ export function useCreateEventForm({
         return;
       }
       const code = result.error.code;
+      onCreateError?.();
       if (code === "ROSTER_CHANGED") {
         const next = await refetch();
         if (next.isSuccess)
@@ -150,6 +153,7 @@ export function useCreateEventForm({
             : t("error"),
       );
     } catch {
+      onCreateError?.();
       setError(c("creationUncertain"));
     } finally {
       lock.current = false;

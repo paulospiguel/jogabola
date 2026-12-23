@@ -74,6 +74,14 @@ export function AthleteEventDetail({
     refetch,
   } = useEventAttendance(event.id, userId);
 
+  const isCancelled =
+    event.status === EVENT_STATUS.CANCELLED ||
+    String(event.status) === "canceled";
+  const now = useNow({ updateInterval: 30000 });
+  const past = hasEventEnded(
+    { startsAt: event.startDate, endsAt: event.endDate },
+    now,
+  );
   const {
     myStatus,
     reservation,
@@ -89,6 +97,7 @@ export function AthleteEventDetail({
     handleDecline,
   } = useAthleteEventDetail({
     eventId: event.id,
+    canRespond: !past && !isCancelled,
     userId,
     initialMyStatus,
     priceCents: event.priceCents,
@@ -98,13 +107,7 @@ export function AthleteEventDetail({
     refetch,
   });
 
-  const isCancelled =
-    event.status === EVENT_STATUS.CANCELLED ||
-    String(event.status) === "canceled";
-  const now = useNow({ updateInterval: 30000 });
-  const ended =
-    closedByServer ||
-    hasEventEnded({ startsAt: event.startDate, endsAt: event.endDate }, now);
+  const ended = closedByServer || past;
   const inactive = isCancelled || ended;
   const waiting = myStatus === ATTENDANCE_STATUS.RESERVE;
   const canChat = Boolean(userId) && myStatus === ATTENDANCE_STATUS.CONFIRMED;

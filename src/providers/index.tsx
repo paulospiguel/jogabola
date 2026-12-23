@@ -19,7 +19,7 @@ export function Providers({ children, themeMode }: ProviderProps) {
     <MotionConfig reducedMotion="user">
       <QueryClientProvider>
         <ArenaThemeProvider mode={themeMode}>
-          <AnalyticsProvider>
+          <AnalyticsProvider themeMode={themeMode}>
             {children}
             <CookieConsent />
           </AnalyticsProvider>

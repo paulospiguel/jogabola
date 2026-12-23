@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ScreenHeader } from "@/components/arena/screen-header";
 import { SEASON_STATUS } from "@/constants/season-status";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import {
 } from "../_fixtures/historical-mock";
 
 export function HistoricalClient() {
+  const format = useFormatter();
   const t = useTranslations("arenaHistorical");
 
   return (
@@ -47,20 +48,20 @@ export function HistoricalClient() {
                         : "jb-tier-neutral",
                   )}
                 >
-                  <div className="mb-2.5 flex items-center justify-between">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="font-sora text-[15px] font-bold text-arena-text">
                         {s.year}
                       </span>
                       {s.champion && (
-                        <span className="flex items-center gap-1 rounded-[4px] border border-arena-highlight/44 bg-arena-highlight/20 px-1.5 py-px text-[10px] font-extrabold text-arena-highlight">
+                        <span className="flex items-center gap-1 rounded-[4px] border border-arena-highlight/44 bg-arena-highlight/20 px-1.5 py-px text-xs font-extrabold text-arena-highlight">
                           🏆 {t("champion")}
                         </span>
                       )}
                     </div>
                     <span
                       className={cn(
-                        "rounded-[6px] border px-2 py-px text-[10px] font-bold",
+                        "rounded-[6px] border px-2 py-px text-xs font-bold",
                         s.status === SEASON_STATUS.ACTIVE
                           ? "border-arena-primary/44 bg-arena-primary/15 text-arena-primary"
                           : "border-arena-border bg-arena-surface-el text-arena-text-muted",
@@ -74,7 +75,7 @@ export function HistoricalClient() {
                     {[
                       {
                         label: t("stats.pos"),
-                        value: `${s.pos}º`,
+                        value: s.pos,
                         color:
                           s.pos === 1
                             ? "text-arena-highlight"
@@ -118,7 +119,7 @@ export function HistoricalClient() {
                         >
                           {stat.value}
                         </span>
-                        <span className="mt-0.5 text-[10px] font-semibold text-arena-text-muted">
+                        <span className="mt-0.5 text-xs font-semibold text-arena-text-muted">
                           {stat.label}
                         </span>
                       </div>
@@ -159,17 +160,28 @@ export function HistoricalClient() {
                       )}
                     >
                       <span
-                        className={cn("text-[11px] font-extrabold", style.text)}
+                        className={cn("text-xs font-extrabold", style.text)}
                       >
-                        {r.r}
+                        {t(
+                          r.r === "V"
+                            ? "stats.v"
+                            : r.r === "E"
+                              ? "stats.e"
+                              : "stats.d",
+                        )}
                       </span>
                     </div>
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1 wrap-anywhere">
                       <div className="text-[13px] font-semibold text-arena-text">
-                        {r.home ? "vs" : "@"} {r.opp}
+                        {r.opp}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-arena-text-muted">
-                        {r.date}
+                      <div className="mt-0.5 text-xs text-arena-text-muted">
+                        {t(r.home ? "home" : "away")} ·{" "}
+                        {format.dateTime(new Date(r.date), {
+                          timeZone: "UTC",
+                          day: "numeric",
+                          month: "short",
+                        })}
                       </div>
                     </div>
                     <span className="jb-stat-value text-[15px] text-arena-text">

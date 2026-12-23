@@ -275,11 +275,12 @@
 }
 .sample > div > div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.35rem;
 }
 .sample button[aria-pressed] {
-  min-width: 5rem;
+  min-width: min(100%, 5rem);
 }
 .choices,
 .swatches {

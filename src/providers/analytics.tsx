@@ -7,6 +7,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,12 +19,13 @@ import {
   createConsentGatedLogger,
 } from "@/lib/analytics-client-gate";
 import { AnalyticsLifecycleController } from "@/lib/analytics-lifecycle";
+import { startArenaAnalytics } from "@/lib/arena-analytics";
 import { useSession } from "@/lib/auth-client";
+import { readPreferences } from "@/lib/browser-consent";
 import {
   ANALYTICS_CONSENT_CHANGE_EVENT,
   CONSENT_SETTINGS_COOKIE,
   getAnalyticsConsentFromStorageChange,
-  getStoredAnalyticsConsent,
   scheduleAnalyticsConsentExpiry,
 } from "@/lib/consent";
 
@@ -62,6 +64,7 @@ function StatsigRuntime({
   const { client } = useClientAsyncInit(
     process.env.NEXT_PUBLIC_STATSIG_CLIENT_KEY || "",
     { userID },
+    { includeCurrentPageUrlWithEvents: false },
   );
   const [lifecycleState, setLifecycleState] = useState(() => ({
     client,
@@ -100,17 +103,41 @@ function StatsigRuntime({
 
 export default function AnalyticsProvider({
   children,
+  themeMode = "standard",
 }: {
   children: React.ReactNode;
+  themeMode?: import("@/lib/arena-theme").ArenaThemeMode;
 }) {
-  const { data: session } = useSession();
+  const pilot = themeMode === "pilot";
+  const { data: session, isPending } = useSession();
+  const [pilotLog, setPilotLog] = useState<AnalyticsLogEvent | null>(null);
+  const stopPilot = useRef<(() => void) | null>(null);
   const [clientReady, setClientReady] = useState(false);
   const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
   const [hasActivatedAnalytics, setHasActivatedAnalytics] = useState(false);
   const consentRef = useRef(false);
   const analyticsClientRef = useRef<AnalyticsEventClient | null>(null);
   const userID = session?.user?.id ?? "anonymous";
-  const hasClientKey = Boolean(process.env.NEXT_PUBLIC_STATSIG_CLIENT_KEY);
+  const hasClientKey =
+    themeMode === "standard" &&
+    Boolean(process.env.NEXT_PUBLIC_STATSIG_CLIENT_KEY);
+  const localSession = session?.session.id;
+  const signedIn = Boolean(session?.user);
+  useLayoutEffect(() => {
+    if (!pilot || !analyticsAllowed || isPending || (signedIn && !localSession))
+      return;
+    const stop = startArenaAnalytics(
+      process.env.NEXT_PUBLIC_STATSIG_CLIENT_KEY ?? "",
+      () => consentRef.current,
+      log => setPilotLog(() => log),
+    );
+    stopPilot.current = stop;
+    return () => {
+      stop();
+      stopPilot.current = null;
+      setPilotLog(null);
+    };
+  }, [pilot, analyticsAllowed, isPending, localSession, signedIn]);
 
   const handleClientChange = useCallback(
     (client: BrowserStatsigClient | null) => {
@@ -120,6 +147,10 @@ export default function AnalyticsProvider({
     [],
   );
   const commitConsent = useCallback((allowed: boolean) => {
+    if (!allowed) {
+      stopPilot.current?.();
+      setPilotLog(null);
+    }
     applyAnalyticsConsent(consentRef, allowed, setAnalyticsAllowed);
     if (allowed) setHasActivatedAnalytics(true);
   }, []);
@@ -143,7 +174,7 @@ export default function AnalyticsProvider({
     };
     const syncConsent = () => {
       try {
-        commitConsent(getStoredAnalyticsConsent(localStorage));
+        commitConsent(readPreferences()?.settings.analytics === true);
         scheduleExpiry();
       } catch {
         stopExpiryTimer();
@@ -153,8 +184,8 @@ export default function AnalyticsProvider({
     const syncConsentFromAnotherTab = (event: StorageEvent) => {
       const nextConsent = getAnalyticsConsentFromStorageChange(event);
       if (nextConsent !== null) {
-        commitConsent(nextConsent);
-        scheduleExpiry();
+        if (!nextConsent) commitConsent(false);
+        syncConsent();
       }
     };
     const revalidateVisibleConsent = syncConsent;
@@ -177,8 +208,12 @@ export default function AnalyticsProvider({
   }, [commitConsent]);
 
   const contextValue = useMemo(
-    () => ({ analyticsAllowed, clientReady, logEvent }),
-    [analyticsAllowed, clientReady, logEvent],
+    () => ({
+      analyticsAllowed,
+      clientReady: pilot ? analyticsAllowed && !!pilotLog : clientReady,
+      logEvent: pilotLog ?? logEvent,
+    }),
+    [analyticsAllowed, clientReady, logEvent, pilot, pilotLog],
   );
 
   return (

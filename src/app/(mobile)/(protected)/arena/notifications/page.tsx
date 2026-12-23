@@ -10,23 +10,9 @@ export default async function ArenaNotificationsPage() {
     redirect("/auth");
   }
 
-  const notificationsResult = await getNotifications();
-  const notifications = notificationsResult.success
-    ? notificationsResult.data
-    : [];
+  const result = await getNotifications().catch(() => null);
+  if (!result) return <NotificationsList initialNotifications={[]} loadError />;
+  if (!result.success) redirect("/auth");
 
-  return (
-    <NotificationsList
-      initialNotifications={
-        (notifications as {
-          id: string;
-          type: string;
-          title: string;
-          message: string;
-          read: boolean;
-          createdAt: Date;
-        }[]) || []
-      }
-    />
-  );
+  return <NotificationsList initialNotifications={result.data} />;
 }

@@ -32,6 +32,7 @@ import { ShareEventSheet } from "@/components/arena/share-event-sheet";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ATTENDANCE_STATUS, isCancelledStatus } from "@/constants/attendance";
+import { useArenaTask } from "@/hooks/use-arena-task";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
 import { useTeams } from "@/hooks/use-teams";
 
@@ -150,6 +151,12 @@ export function EventDetail({
     Number(event.maxParticipants) > 0 ? Number(event.maxParticipants) : 14;
   const playing = isAthlete || Boolean(initialMyStatus);
   const cancelled = isCancelledStatus(event.status);
+  const trackResponse = useArenaTask(
+    "attendance",
+    event.id,
+    playing && !cancelled && !ended,
+    true,
+  );
   const resolveAttendanceError = (error?: string) => {
     switch (error) {
       case "EVENT_NOT_FOUND":
@@ -202,8 +209,10 @@ export function EventDetail({
     submitting.current = true;
     setActionLoading(true);
     setActionError(null);
+    trackResponse("first_action");
     try {
       const result = await confirmUserAttendance(event.id);
+      trackResponse(result.success ? "completed" : "error");
       if (result.success) {
         setMyStatus(result.status ?? ATTENDANCE_STATUS.CONFIRMED);
         refreshAttendance();
@@ -212,6 +221,7 @@ export function EventDetail({
         setActionError(resolveAttendanceError(result.error));
       }
     } catch {
+      trackResponse("error");
       setActionError(tRsvpErrors("confirmAttendance"));
     } finally {
       submitting.current = false;
@@ -224,6 +234,7 @@ export function EventDetail({
     submitting.current = true;
     setActionLoading(true);
     setActionError(null);
+    trackResponse("first_action");
     try {
       const hasSpot =
         myStatus === ATTENDANCE_STATUS.CONFIRMED ||
@@ -235,6 +246,7 @@ export function EventDetail({
             playerId: userId,
             status: "unavailable",
           });
+      trackResponse(result.success ? "completed" : "error");
       if (result.success) {
         setMyStatus(hasSpot ? null : "unavailable");
         refreshAttendance();
@@ -249,6 +261,7 @@ export function EventDetail({
         );
       }
     } catch {
+      trackResponse("error");
       setActionError(tEvents("errorUpdating"));
     } finally {
       submitting.current = false;

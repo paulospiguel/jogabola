@@ -114,12 +114,12 @@ export function StaffList({
     >
       <div className="jb-page-inner mx-auto flex max-w-2xl flex-col space-y-4 pb-24 lg:max-w-5xl lg:space-y-5">
         {/* 1. Clean Header Row */}
-        <header className="flex items-center justify-between gap-3 pt-1">
+        <header className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="min-w-0">
             <h1 className="jb-font-esports text-[26px] font-extrabold uppercase leading-none tracking-tight text-arena-text">
               {t("page.title")}
             </h1>
-            <p className="mt-1 text-xs font-medium text-arena-text-sec">
+            <p className="mt-1 wrap-anywhere text-xs font-medium text-arena-text-sec">
               {t("page.subtitle")}
             </p>
           </div>
@@ -127,7 +127,7 @@ export function StaffList({
           {viewerIsOwner && (
             <Link
               href="/arena/squads"
-              className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-arena-primary/60 bg-arena-surface px-3.5 text-xs font-bold text-arena-primary shadow-2xs transition-colors hover:bg-arena-primary/10"
+              className="press inline-flex min-h-11 max-w-full wrap-anywhere items-center gap-1.5 rounded-full border border-arena-primary/60 bg-arena-surface px-3.5 text-xs font-bold text-arena-primary shadow-2xs transition-colors hover:bg-arena-primary/10"
             >
               <UserPlus size={14} strokeWidth={2.2} aria-hidden="true" />
               <span>{t("page.fromSquad")}</span>
@@ -211,11 +211,11 @@ export function StaffList({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-[15px] font-bold leading-tight text-white">
+                    <span className="wrap-anywhere text-[15px] font-bold leading-tight text-white">
                       {ownerRow.name}
                       {ownerRow.userId === viewerId ? ` ${t("list.you")}` : ""}
                     </span>
-                    <span className="inline-flex shrink-0 items-center rounded-md bg-[#F59E0B] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#04114A]">
+                    <span className="inline-flex max-w-full items-center wrap-anywhere rounded-md bg-[#F59E0B] px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider text-[#04114A]">
                       {t("owner")}
                     </span>
                   </div>
@@ -230,12 +230,12 @@ export function StaffList({
 
         {/* 3. Technical Staff Section */}
         <section aria-label={t("page.technicalStaff")} className="space-y-2.5">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-arena-text-muted">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-arena-text-muted">
             {t("page.technicalStaff")} · {staffRows.length}
           </p>
 
           {staffRows.length > 0 ? (
-            <ul className="grid gap-2.5 lg:grid-cols-2 lg:gap-3">
+            <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
               {staffRows.map((row, index) => (
                 <motion.li
                   key={row.userId}
@@ -264,7 +264,7 @@ export function StaffList({
               action={
                 viewerIsOwner ? (
                   <Link
-                    className="press btn-press inline-flex h-9 items-center gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
+                    className="press btn-press inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
                     href="/arena/squads"
                   >
                     <Users2 size={14} strokeWidth={2.2} />
@@ -336,24 +336,24 @@ function StaffRowCard({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="truncate text-[14px] font-bold leading-tight text-arena-text">
+          <span className="wrap-anywhere text-[14px] font-bold leading-tight text-arena-text">
             {row.name}
           </span>
           {isViewer && (
-            <span className="shrink-0 text-[11px] font-semibold text-arena-text-muted">
+            <span className="shrink-0 text-xs font-semibold text-arena-text-muted">
               {t("list.you")}
             </span>
           )}
           <span
             className={cn(
-              "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide",
+              "inline-flex max-w-full items-center wrap-anywhere rounded-md px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide",
               getRoleBadgeClasses(row.title),
             )}
           >
             {titleLabel}
           </span>
           {row.isAthlete && (
-            <span className="inline-flex shrink-0 items-center rounded-md bg-arena-surface-el px-2 py-0.5 text-[10px] font-semibold text-arena-text-sec">
+            <span className="inline-flex max-w-full items-center wrap-anywhere rounded-md bg-arena-surface-el px-2 py-0.5 text-xs font-semibold text-arena-text-sec">
               {t("list.athlete")}
             </span>
           )}
@@ -366,7 +366,7 @@ function StaffRowCard({
               return (
                 <span
                   key={permission}
-                  className="inline-flex items-center gap-1 rounded-md border border-arena-border/70 bg-arena-surface-el/75 px-2 py-0.5 text-[11px] font-medium text-arena-text-sec"
+                  className="inline-flex max-w-full items-center gap-1 wrap-anywhere rounded-md border border-arena-border/70 bg-arena-surface-el/75 px-2 py-0.5 text-xs font-medium text-arena-text-sec"
                 >
                   <Icon
                     size={11}
@@ -382,7 +382,7 @@ function StaffRowCard({
             })}
           </div>
         ) : (
-          <p className="mt-1.5 text-[11px] text-arena-text-muted">
+          <p className="mt-1.5 text-xs text-arena-text-muted">
             {t("list.noPermissions")}
           </p>
         )}
@@ -400,7 +400,7 @@ function StaffRowCard({
   );
 
   const cardClass = cn(
-    "flex w-full items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface p-3.5 text-left shadow-2xs transition-colors",
+    "flex w-full min-w-0 items-center gap-3 wrap-anywhere rounded-2xl border border-arena-border bg-arena-surface p-3.5 text-left shadow-2xs transition-colors",
     row.editable && "press hover:border-arena-primary/45",
   );
 

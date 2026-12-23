@@ -95,7 +95,7 @@ export function OnboardingClient({
     setPending(operation);
     setError(null);
     try {
-      if (operation === "role") track("first_action");
+      track("first_action");
       const result =
         operation === "role"
           ? await saveOnboardingRole(accountId, selected)

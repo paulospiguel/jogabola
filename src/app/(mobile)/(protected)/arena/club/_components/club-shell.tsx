@@ -46,9 +46,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
                   {t(`roles.${club.role}`)}
                 </span>
               </div>
-              <h1 className="jb-title line-clamp-2 min-w-0 break-words">
-                {club.name}
-              </h1>
+              <h1 className="jb-title min-w-0 wrap-anywhere">{club.name}</h1>
             </div>
           </div>
           {canCreateFixtures && !isArchived && (
@@ -56,7 +54,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
               href={`${base}/fixtures/new`}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "hidden h-10 shrink-0 rounded-[12px] bg-arena-primary px-4 text-sm text-arena-bg hover:bg-arena-primary/90 md:inline-flex",
+                "hidden min-h-11 shrink-0 rounded-[12px] bg-arena-primary px-4 text-sm text-arena-on-primary hover:bg-arena-primary/90 md:inline-flex",
               )}
             >
               <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
@@ -85,7 +83,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
 
         <nav
           aria-label={t("nav.label")}
-          className="mb-5 flex w-full min-w-0 max-w-full gap-2 overflow-x-auto border-b border-dashed border-arena-border/80 scrollbar-none"
+          className="mb-5 flex w-full min-w-0 max-w-full flex-wrap gap-1 border-b border-dashed border-arena-border/80 scrollbar-none"
         >
           {tabs.map(tab => {
             const active =
@@ -100,7 +98,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
                 data-active={active}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "jb-tab-underline btn-press flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-4 text-[13px] tracking-wide transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-arena-primary",
+                  "jb-tab-underline btn-press flex min-h-11 max-w-full items-center justify-center gap-1.5 px-2 py-1 text-center whitespace-normal wrap-anywhere sm:px-4 text-[13px] tracking-wide transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-arena-primary",
                   active
                     ? "text-arena-text"
                     : "text-arena-text-muted hover:text-arena-text-sec",

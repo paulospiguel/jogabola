@@ -120,10 +120,10 @@ export function LinkCallupSheet({
                 {active && <Check size={12} strokeWidth={2} />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-arena-text">
+                <span className="block wrap-anywhere text-sm font-semibold text-arena-text">
                   {callup.title}
                 </span>
-                <span className="block truncate text-[11px] text-arena-text-muted">
+                <span className="block wrap-anywhere text-xs text-arena-text-muted">
                   {format.dateTime(new Date(callup.startDate), {
                     weekday: "short",
                     day: "numeric",

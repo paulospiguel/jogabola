@@ -5,14 +5,14 @@ import { useState, useTransition } from "react";
 import { setLocale } from "@/actions/locale.actions";
 import { Sheet, SheetTrigger } from "@/components/ui/sheet";
 import { LANGUAGES } from "@/constants/languages";
+import { useAppearanceChoice } from "@/hooks/use-appearance-choice";
 import { type Locale, locales } from "@/i18n/configs";
 import { APPEARANCES } from "@/lib/arena-theme";
 import { signOut } from "@/lib/auth-client";
-import { useArenaTheme } from "@/providers/arena-theme";
 import { ChoiceMark, ChoiceSheet } from "./choice-sheet";
 
 export function OnboardingMenu({ disabled }: { disabled: boolean }) {
-  const { preference, setPreference, customizable } = useArenaTheme();
+  const { preference, choose, customizable } = useAppearanceChoice();
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const router = useRouter();
@@ -68,7 +68,7 @@ export function OnboardingMenu({ disabled }: { disabled: boolean }) {
                   className="press"
                   aria-pressed={preference === mode}
                   onClick={() => {
-                    setPreference(mode);
+                    choose(mode);
                     setTheme(false);
                   }}
                 >

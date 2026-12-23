@@ -111,7 +111,7 @@ export function CatalogPanel({
               onClick={onCreate}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "h-11 rounded-[10px] bg-arena-primary px-4 md:h-9 text-xs text-arena-bg hover:bg-arena-primary/90",
+                "h-11 rounded-[10px] bg-arena-primary px-4 text-xs text-arena-bg hover:bg-arena-primary/90",
               )}
             >
               <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
@@ -139,8 +139,8 @@ export function CatalogPanel({
               className="jb-card flex min-h-14 w-full min-w-0 max-w-full items-center gap-2 py-1.5 pr-1.5 pl-3.5"
             >
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-semibold text-arena-text">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="wrap-anywhere text-sm font-semibold text-arena-text">
                     {item.name}
                   </span>
                   {locked && (
@@ -150,7 +150,7 @@ export function CatalogPanel({
                   )}
                 </div>
                 {(item.sub || usage !== null) && (
-                  <div className="truncate text-[11px] text-arena-text-muted">
+                  <div className="wrap-anywhere text-xs text-arena-text-muted">
                     {[
                       item.sub,
                       usage !== null
@@ -209,7 +209,7 @@ export function CatalogPanel({
 
   return (
     <section aria-labelledby={headingId} className={cn("min-w-0", className)}>
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 wrap-anywhere">
         <h2 id={headingId} className="jb-section-label py-0">
           {t("title")}
           {items ? ` · ${items.length}` : ""}
@@ -220,7 +220,7 @@ export function CatalogPanel({
             onClick={onCreate}
             className={cn(
               CLUB_LINK_BUTTON_CLASS,
-              "h-11 rounded-[10px] border border-arena-primary/30 md:h-9 bg-arena-primary/5 px-3 text-xs text-arena-primary hover:border-arena-primary/50",
+              "h-11 rounded-[10px] border border-arena-primary/30 bg-arena-primary/5 px-3 text-xs text-arena-primary hover:border-arena-primary/50",
             )}
           >
             <Plus size={14} strokeWidth={2.4} aria-hidden="true" />

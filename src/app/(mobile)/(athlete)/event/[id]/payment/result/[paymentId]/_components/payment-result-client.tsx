@@ -122,7 +122,7 @@ function ProofUpload({
   }
 
   const uploadError =
-    state.status === "error" ? state.message : submitError || "";
+    state.status === "error" ? t("proof.submitError") : submitError || "";
 
   if (done) {
     return (
@@ -130,9 +130,9 @@ function ProofUpload({
         <div className="flex size-10 items-center justify-center rounded-full bg-arena-success/20 text-arena-success">
           <Check size={20} strokeWidth={2.5} />
         </div>
-        <p className="text-[13px] font-semibold text-arena-success">
+        <output className="text-[13px] font-semibold text-arena-success">
           {t("proof.successMessage")}
-        </p>
+        </output>
       </div>
     );
   }
@@ -208,7 +208,7 @@ function ProofUpload({
               <p className="text-[13px] font-semibold text-arena-text">
                 {t("proof.dropzone")}
               </p>
-              <p className="text-[11px] text-arena-text-muted">
+              <p className="text-xs text-arena-text-muted">
                 {t("proof.formats")}
               </p>
             </div>
@@ -228,7 +228,10 @@ function ProofUpload({
 
       {/* Error */}
       {uploadError && (
-        <p className="rounded-[10px] bg-arena-danger/10 px-3 py-2 text-[12px] text-arena-danger">
+        <p
+          role="alert"
+          className="rounded-[10px] bg-arena-danger/10 px-3 py-2 text-[12px] text-arena-danger"
+        >
           {uploadError}
         </p>
       )}
@@ -320,7 +323,7 @@ export function PaymentResultClient({
       <div className="px-5 pb-2 pt-6">
         <Link
           href={eventPath}
-          className="flex items-center gap-1.5 text-sm text-arena-text-muted transition-colors hover:text-arena-text"
+          className="press flex min-h-11 items-center gap-1.5 text-sm text-arena-text-muted transition-colors hover:text-arena-text"
         >
           <ArrowLeft size={16} />
           {t("backToEvent")}

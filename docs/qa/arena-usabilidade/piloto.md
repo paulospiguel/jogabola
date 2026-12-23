@@ -21,7 +21,7 @@ O CSS compilado foi medido numa página sintética. Em Chromium a 320×640, com 
 
 ## Medição e limites
 
-Statsig recebe `arena_task` com consentimento e cliente disponível. O âmbito local usado para reiniciar a deduplicação não é enviado. O painel mede início e navegação para o evento. O plantel mede a abertura do filtro. A confirmação direta do atleta, a revisão de pagamento e o primeiro acesso medem ações e resultados. O evento não cobre todas as variantes de convidado, pagamento ou criação. Não inferir abandono por sessão ou sucesso de navegação apenas a partir de cliques. Sem resultados de retenção ou adoção nesta fase.
+A [etapa 5](etapa-5.md) define a medição do piloto. Com autorização para estatísticas e o cliente pronto, `arena_task` regista a resposta do próprio atleta autenticado, a escolha de «Por responder», a criação de uma convocatória, a entrada e a revisão de uma cobrança. Um identificador aleatório junta as fases da mesma tentativa. Os identificadores locais de conta, equipa, evento e cobrança não seguem para o fornecedor. Os visitantes sem consentimento ficam fora da análise. Os ensaios locais ainda não produzem resultados de retenção nem de adoção.
 
 ## Seguimento
 

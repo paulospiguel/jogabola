@@ -2193,34 +2193,38 @@
   "cookieConsent": {
     "accept": "Accept",
     "decline": "Decline",
-    "description": "We value your privacy. We use cookies to ensure the website functions properly, analyze traffic, and improve your experience.",
+    "description": "Choose the optional cookies you want to use.",
     "privacyPolicy": "Privacy Policy",
-    "title": "Cookie Control",
+    "title": "Cookies",
     "acceptAll": "Accept all",
     "rejectAll": "Reject all",
     "customize": "Customize",
     "savePreferences": "Save preferences",
     "back": "Back",
-    "alwaysActive": "Always active",
+    "alwaysActive": "Always on",
     "categories": {
       "necessary": {
-        "title": "Strictly Necessary",
-        "description": "Essential for the basic functioning of the website (such as login sessions and cookie preferences)."
+        "title": "Essential",
+        "description": "Keep your session secure and remember your cookie choices."
       },
       "functional": {
-        "title": "Functionality and Preferences",
-        "description": "Allow the website to remember your choices (like preferred language or theme)."
+        "title": "Preferences",
+        "description": "Remember your settings for future visits."
       },
       "analytics": {
-        "title": "Performance and Analytics",
-        "description": "Help us analyze and improve the application performance by tracking traffic anonymously."
+        "title": "Analytics",
+        "description": "Help us see how you use JogaBola and what we can improve."
       },
       "marketing": {
-        "title": "Marketing and Advertising",
-        "description": "Used to present relevant updates and club or partner campaigns."
+        "title": "Marketing",
+        "description": "For campaigns and promotional messages."
       }
     },
-    "shortDescription": "We use optional cookies for preferences, analytics and marketing."
+    "shortDescription": "We use optional cookies for preferences, analytics and marketing.",
+    "preferencesTitle": "Cookie preferences",
+    "review": "You can change your choice in “Manage cookies”.",
+    "storageError": "We couldn’t save your choice. Check your browser settings.",
+    "close": "Close"
   },
   "currency": {
     "dollar": "$",
@@ -3421,6 +3425,7 @@
     "warning": "POSITIONING ERROR"
   },
   "notificationsPage": {
+    "readError": "Could not mark as read. Try again.",
     "actions": {
       "markAllRead": "Mark read",
       "markRead": "Mark notification as read"
@@ -5039,6 +5044,12 @@
     }
   },
   "arenaRankings": {
+    "positions": {
+      "forward": "Forward",
+      "midfielder": "Midfielder",
+      "defender": "Defender",
+      "fullBack": "Full-back"
+    },
     "title": "Rankings",
     "demoNotice": "Demo data — your real results will show up here soon.",
     "tabs": {
@@ -5063,6 +5074,8 @@
     }
   },
   "arenaHistorical": {
+    "home": "Home",
+    "away": "Away",
     "title": "History",
     "demoNotice": "Demo data — your real results will show up here soon.",
     "champion": "CHAMPION",

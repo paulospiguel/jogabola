@@ -307,17 +307,17 @@ export function TeamProfileView({
       >
         <div className="jb-page-inner mx-auto flex max-w-2xl flex-col gap-5 pb-24 lg:max-w-3xl">
           {/* Header */}
-          <header className="flex items-center justify-between gap-3">
+          <header className="flex flex-wrap items-center justify-between gap-3 wrap-anywhere">
             <h1 className="jb-title uppercase tracking-tight">
               {t("details.title")}
             </h1>
 
-            <div className="flex items-center gap-2">
+            <div className="flex max-w-full flex-wrap items-center gap-2">
               {isOwner && !isArchived && (
                 <button
                   type="button"
                   onClick={() => setActiveSheet("edit")}
-                  className="press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-arena-border bg-arena-surface px-3.5 text-sm font-bold text-arena-text transition-colors hover:border-arena-primary"
+                  className="press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-arena-border bg-arena-surface px-3.5 text-sm font-bold text-arena-text transition-colors hover:border-arena-primary"
                 >
                   <Pencil size={14} strokeWidth={2.1} aria-hidden="true" />
                   <span>{t("overview.edit")}</span>
@@ -330,7 +330,7 @@ export function TeamProfileView({
                   onClick={() => setActiveSheet("settings")}
                   aria-label={t("overview.settingsOpen")}
                   title={t("overview.settingsOpen")}
-                  className="press flex size-10 items-center justify-center rounded-full border border-arena-border bg-arena-surface text-arena-text transition-colors hover:border-arena-primary hover:text-arena-primary"
+                  className="press flex size-11 items-center justify-center rounded-full border border-arena-border bg-arena-surface text-arena-text transition-colors hover:border-arena-primary hover:text-arena-primary"
                 >
                   <Settings size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -381,7 +381,7 @@ export function TeamProfileView({
           )}
 
           {/* 1. Compact White Horizontal Team Identity Card */}
-          <section className="flex items-center gap-4 rounded-2xl border border-arena-border bg-arena-surface p-4 shadow-xs">
+          <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-arena-border bg-arena-surface p-4 shadow-xs">
             <div className="relative shrink-0">
               <TeamBadge
                 teamId={team.id}
@@ -396,18 +396,18 @@ export function TeamProfileView({
                   onClick={() => setActiveSheet("edit")}
                   aria-label={t("overview.edit")}
                   title={t("overview.edit")}
-                  className="press absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-arena-primary text-arena-on-primary shadow-sm ring-2 ring-arena-surface"
+                  className="press absolute -bottom-1 -right-1 flex size-[28px] after:absolute after:-inset-[8px] after:rounded-full items-center justify-center rounded-full bg-arena-primary text-arena-on-primary shadow-sm ring-2 ring-arena-surface"
                 >
                   <Pencil size={12} strokeWidth={2.4} aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <h2 className="truncate text-lg font-bold leading-tight text-arena-text">
+            <div className="min-w-0 flex-1 basis-36 space-y-1.5 wrap-anywhere">
+              <h2 className="text-lg font-bold leading-tight text-arena-text">
                 {team.name}
               </h2>
-              <p className="truncate text-xs font-medium text-arena-text-sec">
+              <p className="text-xs font-medium text-arena-text-sec">
                 {metaSummary}
               </p>
               <span

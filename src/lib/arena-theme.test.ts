@@ -1,5 +1,5 @@
 import { runInNewContext } from "node:vm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ARENA_THEME_KEY,
   appearancePolicy,
@@ -87,10 +87,47 @@ describe("Arena appearance", () => {
 
   it("fails closed and leaves the preference intact on rollback", () => {
     expect(arenaThemeMode("unknown")).toBe("off");
-    expect(themeBootstrap("off", true)).toBe("");
+    expect(themeBootstrap("off", false)).toBe("");
     expect(themeBootstrap("pilot", false)).toBe("");
   });
 
+  it.each([
+    "light",
+    "dark",
+    "system",
+  ] as const)("rolls back without replacing %s", choice => {
+    const storage = new Map([[ARENA_THEME_KEY, choice]]);
+    const element = {
+      dataset: { arenaTheme: "" },
+      style: { colorScheme: "" },
+      classList: { toggle: () => {} },
+    };
+    for (const mode of [
+      "pilot",
+      "off",
+      "prepare",
+      "pilot",
+      "standard",
+    ] as const) {
+      const policy = appearancePolicy("/arena/payments", mode);
+      runInNewContext(themeBootstrap(mode, policy.forcedTheme !== "light"), {
+        document: { documentElement: element },
+        localStorage: {
+          getItem: (key: string) => storage.get(key) ?? null,
+          setItem: vi.fn(),
+        },
+        matchMedia: () => ({ matches: false }),
+      });
+      const expected =
+        mode === "off" || mode === "prepare" || choice === "dark"
+          ? "dark"
+          : "light";
+      expect(element.dataset.arenaTheme).toBe(expected);
+      expect(element.style.colorScheme).toBe(expected);
+      expect(storage.get(ARENA_THEME_KEY)).toBe(choice);
+      expect(themeBootstrap(mode, false)).toBe("");
+    }
+  });
   it("prepares existing browsers once without overwriting choices", () => {
     const store = new Map<string, string>();
     const localStorage = {
@@ -98,7 +135,16 @@ describe("Arena appearance", () => {
       setItem: (key: string, value: string) => store.set(key, value),
     };
     const prepare = () =>
-      runInNewContext(themeBootstrap("prepare", false), { localStorage });
+      runInNewContext(themeBootstrap("prepare", true), {
+        localStorage,
+        document: {
+          documentElement: {
+            dataset: {},
+            style: {},
+            classList: { toggle: vi.fn() },
+          },
+        },
+      });
     prepare();
     expect(store.get(ARENA_THEME_KEY)).toBe("dark");
     store.set(ARENA_THEME_KEY, "system");
