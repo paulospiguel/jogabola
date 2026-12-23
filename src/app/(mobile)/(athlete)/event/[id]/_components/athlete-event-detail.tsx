@@ -205,13 +205,16 @@ export function AthleteEventDetail({
                 className="press flex min-h-11 items-center gap-2 text-arena-text"
               >
                 <ChevronLeft aria-hidden />
-                <span className="font-display text-2xl font-bold">
+                <h1 className="font-display text-2xl font-bold">
                   {ticket("title")}
-                </span>
+                </h1>
               </Link>
               <EventShareButton eventTitle={event.title} t={t} />
             </div>
-            <CallupTicket event={event} teamName={teamName} />
+            {/* `.callups` provides the card's display font and tokens. */}
+            <div className="callups p-0!">
+              <CallupTicket event={event} teamName={teamName} />
+            </div>
             {endedNotice}
             {event.rosterOnly && (
               <p className="my-2 text-sm text-arena-text-sec">

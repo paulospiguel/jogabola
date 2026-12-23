@@ -38,6 +38,7 @@ import { type StaffRow, sameMembers } from "../_utils/staff-view";
 interface StaffMemberSheetProps {
   teamId: number;
   member: StaffRow;
+  inClub: boolean;
   onClose: () => void;
   onChanged: () => Promise<void>;
 }
@@ -49,6 +50,7 @@ interface StaffMemberSheetProps {
 export function StaffMemberSheet({
   teamId,
   member,
+  inClub,
   onClose,
   onChanged,
 }: StaffMemberSheetProps) {
@@ -163,6 +165,7 @@ export function StaffMemberSheet({
           />
 
           <StaffPermissionChips
+            inClub={inClub}
             action={
               !matchesPreset && (
                 <button

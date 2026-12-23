@@ -46,6 +46,10 @@ html[data-arena-theme="dark"]
   color: white;
   background: var(--arena-night);
 }
+/* Keeps the text clear of the image buttons. */
+.callup-banner:has(input[type="file"]) {
+  padding-top: 64px;
+}
 .callup-banner > span {
   font-size: 0.77rem;
   font-weight: 840;

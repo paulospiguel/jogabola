@@ -4,7 +4,7 @@ Data: 2026-12-23
 
 ## Estado
 
-Direção aceite pelo responsável do produto em 2026-12-23. Implementação pendente: o código continua a aplicar os ADRs 0005 e 0006 até as alterações abaixo serem entregues com testes.
+Aceite em 2026-12-23 e implementado na branch `feat/clube-treinador-dono`, por integrar.
 
 ## Contexto
 
@@ -19,7 +19,8 @@ O ADR 0012 deixou em aberto a leitura estrutural das Equipas do Clube, e os ADRs
 
 ## Condições decididas em 2026-12-23
 
-- O membro de staff com a permissão tem de ser membro do clube. O caminho para o vínculo sem convites está na [especificação](../superpowers/specs/2026-12-23-clube-treinador-e-dono-design.md), ainda por aprovar.
+- O membro de staff com a permissão tem de ser membro do clube. O caminho para o vínculo sem convites está na [especificação](../superpowers/specs/2026-12-23-clube-treinador-e-dono-design.md): um administrador do clube que seja Dono da Equipa adiciona-o como membro ao conceder a permissão.
+- Revogar a permissão corta as escritas de imediato; o vínculo de membro mantém-se.
 - A permissão inclui marcar jogos e associar ou desassociar convocatórias. Editar e cancelar jogos ficam fora.
 
 ## Consequências

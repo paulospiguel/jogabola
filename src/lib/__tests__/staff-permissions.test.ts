@@ -8,10 +8,17 @@ import {
 } from "@/lib/staff-permissions";
 
 describe("staff permission catalog", () => {
-  it("director preset grants every permission", () => {
+  it("director preset grants everything except competitive fixtures", () => {
     expect([...TITLE_PRESETS.director].sort()).toEqual(
-      [...STAFF_PERMISSIONS].sort(),
+      STAFF_PERMISSIONS.filter(p => p !== "fixtures.manage").sort(),
     );
+  });
+
+  it("never pre-selects competitive fixtures (ADR 0013)", () => {
+    expect(isStaffPermission("fixtures.manage")).toBe(true);
+    for (const title of STAFF_TITLES) {
+      expect(TITLE_PRESETS[title]).not.toContain("fixtures.manage");
+    }
   });
 
   it("other preset grants nothing", () => {

@@ -17,7 +17,7 @@ export interface ClubContextValue {
   club: ClubSummary;
   /** Presentation only: the server re-checks admin rights on every write. */
   isAdmin: boolean;
-  /** Presentation only: fixture writes need the registered team owner. */
+  /** Presentation only: the server re-checks who may write fixtures. */
   canCreateFixtures: boolean;
 }
 
@@ -46,7 +46,7 @@ export function ClubProvider({
         changeView: change => setView(previous => ({ ...previous, ...change })),
         isAdmin: club.role === "admin",
         canCreateFixtures:
-          club.ownedTeams.length > 0 && club.archivedAt === null,
+          club.fixtureTeams.length > 0 && club.archivedAt === null,
       }}
     >
       {children}

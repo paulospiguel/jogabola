@@ -4,6 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
+import { grantFixtureClubMembership } from "@/db/queries/club-calendar";
 import { lockTeamForWrite } from "@/db/queries/team-authz";
 import { teamMembers, teamStaff, teams, user as userTable } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
@@ -170,6 +171,20 @@ export const promoteToStaff = withAuthAction(
       const current = await getTeamAccess(data.userId, data.teamId, tx);
       if (current.isOwner) return fail("CANNOT_MODIFY_OWNER");
       if (!current.isAthlete) return fail("NOT_AN_ATHLETE");
+      // Checked before any write: returning a failure does not roll back.
+      let clubMembershipAdded = false;
+      if (
+        data.permissions.includes("fixtures.manage") &&
+        !current.staff?.permissions.includes("fixtures.manage")
+      ) {
+        const grant = await grantFixtureClubMembership(tx, {
+          actorId: user.id,
+          targetId: data.userId,
+          teamId: data.teamId,
+        });
+        if (!grant.ok) return fail(grant.code);
+        clubMembershipAdded = grant.added;
+      }
       const inserted = await tx
         .insert(teamStaff)
         .values({
@@ -187,7 +202,11 @@ export const promoteToStaff = withAuthAction(
           actorUserId: user.id,
           subjectUserId: data.userId,
           type: "promoted",
-          payload: { title: data.title, permissions: data.permissions },
+          payload: {
+            title: data.title,
+            permissions: data.permissions,
+            ...(clubMembershipAdded && { clubMembershipAdded }),
+          },
         });
       }
       return null;
@@ -233,6 +252,20 @@ export const updateStaffMember = withAuthAction(
       );
       if (!titleChanged && !permissionsChanged) return null;
 
+      let clubMembershipAdded = false;
+      if (
+        nextPermissions.includes("fixtures.manage") &&
+        !current.permissions.includes("fixtures.manage")
+      ) {
+        const grant = await grantFixtureClubMembership(tx, {
+          actorId: user.id,
+          targetId: data.userId,
+          teamId: data.teamId,
+        });
+        if (!grant.ok) return fail(grant.code);
+        clubMembershipAdded = grant.added;
+      }
+
       await tx
         .update(teamStaff)
         .set({
@@ -263,7 +296,11 @@ export const updateStaffMember = withAuthAction(
         await recordStaffEvent(tx, {
           ...event,
           type: "permissions_changed",
-          payload: { before: current.permissions, after: nextPermissions },
+          payload: {
+            before: current.permissions,
+            after: nextPermissions,
+            ...(clubMembershipAdded && { clubMembershipAdded }),
+          },
         });
       }
       return null;

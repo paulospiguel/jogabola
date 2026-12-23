@@ -51,7 +51,9 @@
     "filtered": "{shown} of {count} teams",
     "quota": "You’ve reached your team creation limit. Linking an existing team takes no extra slot.",
     "retryTeams": "Reload teams",
-    "retryFree": "Retry available teams"
+    "retryFree": "Retry available teams",
+    "noAccess": "No access to this team’s data",
+    "scopeOwner": "As club owner you see the name, categories and state of every team. Each team’s data stays with the people who run it."
   },
   "entry": {
     "captainExtras": "Team and nationality (optional)",
@@ -909,6 +911,7 @@
       "close": "Close"
     },
     "cover": {
+      "changeImage": "Change image",
       "add": "Add horizontal event cover",
       "hint": "Pitch photo or event image (JPG, PNG, WebP · max 5 MB)",
       "change": "Change",
@@ -944,7 +947,9 @@
       "PAYOUT_RECONFIGURE_REQUIRED": "First confirm the team's payment details in Payments. Until then, MB WAY can't be turned on.",
       "EVENT_LIMIT_REACHED": "The team owner's plan has reached its monthly event limit. Cancel an event or request access to a higher plan.",
       "TEAM_ARCHIVED": "This team is archived and cannot create or edit events.",
-      "ROSTER_CHANGED": "The squad has changed. Check your selection before confirming the event."
+      "ROSTER_CHANGED": "The squad has changed. Check your selection before confirming the event.",
+      "FIXTURE_ALREADY_LINKED": "This fixture already has a linked call-up.",
+      "FIXTURE_NOT_FOUND": "This fixture is no longer available."
     },
     "info": "After creating the event, you can add players and manage the squad call from the event page.",
     "access": {
@@ -5794,7 +5799,8 @@
       "roster": "Manage squad",
       "payments": "Manage payments",
       "communication": "Manage communication",
-      "match": "Manage matches"
+      "match": "Manage matches",
+      "fixtures": "Manage competitive fixtures"
     },
     "permissionChips": {
       "events": "Events",
@@ -5802,7 +5808,8 @@
       "roster": "Squad",
       "payments": "Payments",
       "communication": "Communication",
-      "match": "Match"
+      "match": "Match",
+      "fixtures": "Competition"
     },
     "actions": {
       "promote": "Promote to staff",
@@ -5841,7 +5848,9 @@
       "NOT_STAFF": "This person is no longer part of the staff.",
       "VALIDATION_ERROR": "The submitted data is not valid.",
       "UNKNOWN_ERROR": "Something went wrong. Please try again.",
-      "TEAM_ARCHIVED": "This team is archived and staff changes are disabled."
+      "TEAM_ARCHIVED": "This team is archived and staff changes are disabled.",
+      "STAFF_NOT_CLUB_MEMBER": "This person is not a club member yet. Only a club admin can add them.",
+      "TEAM_NOT_IN_CLUB": "The team does not belong to a club."
     },
     "page": {
       "title": "Staff",
@@ -5879,7 +5888,8 @@
       "applyPreset": "Apply suggestion",
       "save": "Save changes",
       "saving": "Saving..."
-    }
+    },
+    "fixturesHint": "With competitive fixtures, this person joins the club and sees this team’s calendar."
   },
   "teamTransfer": {
     "entry": {
@@ -5989,7 +5999,8 @@
   "arenaClubCalendar": {
     "roles": {
       "admin": "Administrator",
-      "member": "Member"
+      "member": "Member",
+      "owner": "Owner"
     },
     "errors": {
       "UNAUTHORIZED": "Sign in to continue.",
@@ -6166,7 +6177,9 @@
       "unlinkDescription": "The fixture and the callup are kept. Only the link between them is removed.",
       "unlinkConfirm": "Unlink",
       "unlinkPending": "Unlinking…",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "createCallupCta": "Create call-up",
+      "callupTitleFromFixture": "Game vs {opponent}"
     },
     "settings": {
       "tabsLabel": "Show",

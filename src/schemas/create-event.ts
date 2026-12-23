@@ -18,6 +18,7 @@ export const createEventSchema = z
       .optional(),
     requestId: z.string().uuid().optional(),
     teamId: z.number().int().positive().optional(),
+    fixtureId: z.number().int().positive().optional(),
     title: z.string().trim().min(1),
     location: z.string().trim().min(1),
     type: z.enum(["game", "training", "challenge"]),
@@ -42,6 +43,7 @@ export const createEventSchema = z
     coverImageUrl: z.string().nullish(),
     invitedPlayers: z.array(z.object({ id: z.string().min(1) })).optional(),
   })
+  .refine(data => !data.fixtureId || (data.teamId && !data.recurrenceFrequency))
   .refine(
     data =>
       (!data.endDate || data.endDate > data.startDate) &&

@@ -26,6 +26,7 @@ interface TicketProps {
   onInvite: () => void;
   loading: boolean;
   busy: boolean;
+  coverPicker: React.ReactNode;
 }
 
 export function CreateEventTicket({
@@ -36,6 +37,7 @@ export function CreateEventTicket({
   onInvite,
   loading,
   busy,
+  coverPicker,
 }: TicketProps) {
   const t = useTranslations("arenaCreateEvent");
   const locale = useLocale();
@@ -50,6 +52,7 @@ export function CreateEventTicket({
         <FixturePhoto cover={form.coverImageUrl} />
         <span>{teamName}</span>
         <h3>{form.title.trim() || t(`types.${form.type}.label`)}</h3>
+        {coverPicker}
       </div>
       <div className="callup-types grid grid-cols-3 rounded-xl border border-arena-border p-0.5">
         {(["game", "training", "other"] as const).map(type => (

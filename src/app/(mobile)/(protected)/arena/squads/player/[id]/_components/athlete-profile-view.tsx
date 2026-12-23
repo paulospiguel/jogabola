@@ -222,6 +222,7 @@ export function AthleteProfileView({
               teamId={team.id}
               userId={a.id}
               name={a.name}
+              inClub={team.clubId != null}
             />
           )}
           {showRemove && (

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Loader } from "@/components/ui/loader";
 import { useCreateEventForm } from "@/hooks/use-create-event-form";
+import type { CallupFixture } from "@/lib/event-creation";
 import { CreateEventCoverPicker } from "./create-event-cover-picker";
 import { CreateEventStepConfirm } from "./create-event-step-confirm";
 import { CreateEventStepDetails } from "./create-event-step-details";
@@ -15,6 +16,7 @@ import { CreateEventSuccess } from "./create-event-success";
 import { CreateEventTicket } from "./create-event-ticket";
 
 interface CreateEventSheetProps {
+  fixture?: CallupFixture;
   onClose: () => void;
   onCreated?: () => void;
   onCreateError?: () => void;
@@ -24,6 +26,7 @@ interface CreateEventSheetProps {
 }
 
 export function CreateEventSheet({
+  fixture,
   onClose,
   onCreated,
   onCreateError,
@@ -79,6 +82,7 @@ export function CreateEventSheet({
   } = useCreateEventForm({
     userId,
     teamId,
+    fixture,
     onCreated,
     onCreateError,
     onRosterChanged: () => {
@@ -132,17 +136,7 @@ export function CreateEventSheet({
         >
           {title}
         </h2>
-        <div className="justify-self-end">
-          {editing && (
-            <CreateEventCoverPicker
-              value={form.coverImageUrl}
-              teamId={teamId}
-              onChange={url => set("coverImageUrl", url)}
-              onUploadingChange={setCoverUploading}
-              t={t}
-            />
-          )}
-        </div>
+        <span />
       </header>
       {resumed && editing && (
         <div className="callup-draft flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-arena-surface px-5 text-sm text-arena-text">
@@ -192,6 +186,15 @@ export function CreateEventSheet({
               </p>
             )}
             <CreateEventTicket
+              coverPicker={
+                <CreateEventCoverPicker
+                  value={form.coverImageUrl}
+                  teamId={teamId}
+                  onChange={url => set("coverImageUrl", url)}
+                  onUploadingChange={setCoverUploading}
+                  t={t}
+                />
+              }
               teamName={teamName}
               form={form}
               set={set}
@@ -213,6 +216,7 @@ export function CreateEventSheet({
               }}
             />
             <CreateEventStepDetails
+              single={Boolean(fixture)}
               form={form}
               inputFee={inputFee}
               feeInvalid={feeInvalid}

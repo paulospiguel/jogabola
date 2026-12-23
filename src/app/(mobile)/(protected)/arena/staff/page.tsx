@@ -29,6 +29,7 @@ export default async function ArenaStaffPage() {
     <StaffList
       key={teamId}
       teamName={team.name}
+      inClub={team.clubId !== null}
       initialStaff={result.data}
       teamId={teamId}
       viewerId={user.id}

@@ -29,30 +29,45 @@ function TeamRow({
   pending: boolean;
 }) {
   const t = useTranslations("clubWorkspace");
+  const identity = (
+    <>
+      <TeamBadge teamId={team.id} logoUrl={team.logoUrl} name={team.name} />
+      <div className="min-w-0 flex-1 wrap-anywhere">
+        <p className="text-sm font-extrabold leading-tight">{team.name}</p>
+        <p className="mt-1 text-xs font-medium text-arena-text-sec">
+          {team.access ? t(owner ? "manage" : "view") : t("noAccess")}
+        </p>
+      </div>
+    </>
+  );
   return (
     <li className="min-w-0">
-      <Link
-        href={`/arena/team?teamId=${team.id}`}
-        className="press group flex min-h-14 items-center gap-3 py-3 hover:text-arena-primary focus-visible:outline-arena-primary"
-      >
-        <TeamBadge teamId={team.id} logoUrl={team.logoUrl} name={team.name} />
-        <div className="min-w-0 flex-1 wrap-anywhere">
-          <p className="text-sm font-extrabold leading-tight">{team.name}</p>
-          <p className="mt-1 text-xs font-medium text-arena-text-sec">
-            {t(owner ? "manage" : "view")}
-          </p>
-        </div>
-        <ChevronRight
-          className="shrink-0 text-arena-text-sec transition-transform motion-safe:group-hover:translate-x-1"
-          size={18}
-          aria-hidden
-        />
-      </Link>
+      {team.access ? (
+        <Link
+          href={`/arena/team?teamId=${team.id}`}
+          className="press group flex min-h-14 items-center gap-3 py-3 hover:text-arena-primary focus-visible:outline-arena-primary"
+        >
+          {identity}
+          <ChevronRight
+            className="shrink-0 text-arena-text-sec transition-transform motion-safe:group-hover:translate-x-1"
+            size={18}
+            aria-hidden
+          />
+        </Link>
+      ) : (
+        <div className="flex min-h-14 items-center gap-3 py-3">{identity}</div>
+      )}
       {!compact && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 pb-2">
           <ul className="flex flex-wrap gap-1">
-            <li className="rounded-md bg-arena-primary/10 px-2 py-1 text-xs font-bold text-arena-primary">
-              {t("active")}
+            <li
+              className={
+                team.archived
+                  ? "rounded-md border border-arena-border px-2 py-1 text-xs font-bold text-arena-text-sec"
+                  : "rounded-md bg-arena-primary/10 px-2 py-1 text-xs font-bold text-arena-primary"
+              }
+            >
+              {t(team.archived ? "archived" : "active")}
             </li>
             {team.tags.map(tag => (
               <li
@@ -63,17 +78,19 @@ function TeamRow({
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="press inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-arena-text-sec hover:text-arena-primary disabled:opacity-70"
-            aria-label={t("teamEvents", { team: team.name })}
-            onClick={onEvents}
-            disabled={pending}
-          >
-            <CalendarDays size={16} aria-hidden />
-            {t("events")}
-            <ArrowUpRight size={15} aria-hidden />
-          </button>
+          {team.access && !team.archived && (
+            <button
+              type="button"
+              className="press inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-arena-text-sec hover:text-arena-primary disabled:opacity-70"
+              aria-label={t("teamEvents", { team: team.name })}
+              onClick={onEvents}
+              disabled={pending}
+            >
+              <CalendarDays size={16} aria-hidden />
+              {t("events")}
+              <ArrowUpRight size={15} aria-hidden />
+            </button>
+          )}
         </div>
       )}
     </li>
@@ -200,7 +217,7 @@ export function VisibleTeams({ compact = false }: { compact?: boolean }) {
       </ul>
       {!compact && (
         <p className="border-t border-arena-border pt-3 text-xs leading-relaxed text-arena-text-sec">
-          {t("scope")}
+          {t(club.isOwner ? "scopeOwner" : "scope")}
         </p>
       )}
     </section>

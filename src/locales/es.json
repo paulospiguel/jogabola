@@ -51,7 +51,9 @@
     "filtered": "{shown} de {count} equipos",
     "quota": "Has alcanzado el límite de creación de equipos. Asociar uno existente no ocupa otra plaza.",
     "retryTeams": "Recargar equipos",
-    "retryFree": "Revisar equipos libres"
+    "retryFree": "Revisar equipos libres",
+    "noAccess": "Sin acceso a los datos de este equipo",
+    "scopeOwner": "Como propietario del club, ves el nombre, la categoría y el estado de todos los equipos. Los datos de cada equipo siguen en manos de quien lo gestiona."
   },
   "entry": {
     "captainExtras": "Equipo y nacionalidad (opcional)",
@@ -909,6 +911,7 @@
       "close": "Cerrar"
     },
     "cover": {
+      "changeImage": "Cambiar imagen",
       "add": "Añadir portada horizontal del evento",
       "hint": "Foto del campo o imagen del evento (JPG, PNG, WebP · máx. 5 MB)",
       "change": "Cambiar",
@@ -944,7 +947,9 @@
       "PAYOUT_RECONFIGURE_REQUIRED": "Primero confirma los datos de pago del equipo en Pagos. Hasta entonces, MB WAY no se puede activar.",
       "EVENT_LIMIT_REACHED": "El plan del dueño del equipo ha llegado a su límite de partidos al mes. Cancela un partido o pide acceso a un plan superior.",
       "TEAM_ARCHIVED": "Este equipo está archivado y no permite crear ni editar eventos.",
-      "ROSTER_CHANGED": "La plantilla ha cambiado. Revisa la selección antes de confirmar la convocatoria."
+      "ROSTER_CHANGED": "La plantilla ha cambiado. Revisa la selección antes de confirmar la convocatoria.",
+      "FIXTURE_ALREADY_LINKED": "Este partido ya tiene una convocatoria asociada.",
+      "FIXTURE_NOT_FOUND": "Este partido ya no está disponible."
     },
     "info": "Tras crear el evento, puedes añadir jugadores y gestionar la convocatoria desde la página del evento.",
     "access": {
@@ -5794,7 +5799,8 @@
       "roster": "Gestionar plantilla",
       "payments": "Gestionar pagos",
       "communication": "Gestionar comunicación",
-      "match": "Gestionar partidos"
+      "match": "Gestionar partidos",
+      "fixtures": "Gestionar partidos de competición"
     },
     "permissionChips": {
       "events": "Eventos",
@@ -5802,7 +5808,8 @@
       "roster": "Plantilla",
       "payments": "Cobros",
       "communication": "Comunicación",
-      "match": "Partido"
+      "match": "Partido",
+      "fixtures": "Competición"
     },
     "actions": {
       "promote": "Ascender a staff",
@@ -5841,7 +5848,9 @@
       "NOT_STAFF": "Esta persona ya no forma parte del staff.",
       "VALIDATION_ERROR": "Los datos enviados no son válidos.",
       "UNKNOWN_ERROR": "Algo salió mal. Inténtalo de nuevo.",
-      "TEAM_ARCHIVED": "Este equipo está archivado y no permite cambios de staff."
+      "TEAM_ARCHIVED": "Este equipo está archivado y no permite cambios de staff.",
+      "STAFF_NOT_CLUB_MEMBER": "Esta persona aún no es miembro del club. Solo un administrador del club puede añadirla.",
+      "TEAM_NOT_IN_CLUB": "El equipo no pertenece a un club."
     },
     "page": {
       "title": "Staff",
@@ -5879,7 +5888,8 @@
       "applyPreset": "Aplicar sugerencia",
       "save": "Guardar cambios",
       "saving": "Guardando..."
-    }
+    },
+    "fixturesHint": "Al gestionar partidos de competición, pasa a ser miembro del club y ve el calendario de este equipo."
   },
   "teamTransfer": {
     "entry": {
@@ -5989,7 +5999,8 @@
   "arenaClubCalendar": {
     "roles": {
       "admin": "Administrador",
-      "member": "Miembro"
+      "member": "Miembro",
+      "owner": "Propietario"
     },
     "errors": {
       "UNAUTHORIZED": "Inicia sesión para continuar.",
@@ -6166,7 +6177,9 @@
       "unlinkDescription": "El partido y la convocatoria se mantienen. Solo se elimina el vínculo entre ellos.",
       "unlinkConfirm": "Desasociar",
       "unlinkPending": "Desasociando…",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "createCallupCta": "Crear convocatoria",
+      "callupTitleFromFixture": "Partido vs {opponent}"
     },
     "settings": {
       "tabsLabel": "Mostrar",

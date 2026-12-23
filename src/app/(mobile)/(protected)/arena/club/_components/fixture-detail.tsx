@@ -8,6 +8,7 @@ import {
   Link2,
   Link2Off,
   MapPin,
+  Plus,
   Shield,
   Trophy,
 } from "lucide-react";
@@ -15,7 +16,10 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { unlinkMatchSession } from "@/actions/fixtures.actions";
+import { CreateEventSheet } from "@/components/arena/create-event-sheet";
 import { Cta } from "@/components/arena/cta";
+import { useTeams } from "@/hooks/use-teams";
+import { canDo } from "@/lib/staff-ui";
 import { cn } from "@/lib/utils";
 import {
   clubCalendarKeys,
@@ -70,6 +74,17 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateClub();
   const [linking, setLinking] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const { accountId } = useClub();
+  const { myTeams } = useTeams();
+  // A new callup also needs the team's events permission (ADR 0013).
+  const canCreateCallup =
+    fixture.canManage &&
+    new Date(fixture.startsAt) > new Date() &&
+    canDo(
+      myTeams.find(team => team.id === fixture.team.id),
+      "events.manage",
+    );
   const [unlinking, setUnlinking] = useState(false);
   const callupQuery = useCallup(fixture.linkedMatchSessionId);
   // After linking or unlinking, the button that opened the sheet is gone;
@@ -115,9 +130,25 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
           <p className="text-xs leading-5 text-arena-text-muted">
             {fixture.canManage ? t("notLinkedOwner") : t("notLinkedReadOnly")}
           </p>
+          {canCreateCallup && (
+            <Cta
+              size="md"
+              className="btn-press self-start"
+              onClick={() => setCreating(true)}
+            >
+              <Plus
+                size={15}
+                strokeWidth={2.2}
+                className="mr-2"
+                aria-hidden="true"
+              />
+              {t("createCallupCta")}
+            </Cta>
+          )}
           {fixture.canManage && (
             <Cta
               ref={linkButtonRef}
+              variant={canCreateCallup ? "secondary" : undefined}
               size="md"
               className="btn-press self-start"
               onClick={() => setLinking(true)}
@@ -193,6 +224,28 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
         </div>
       )}
 
+      {creating && (
+        <CreateEventSheet
+          fixture={{
+            id: fixture.id,
+            title: t("callupTitleFromFixture", {
+              opponent: fixture.opponent.name,
+            }),
+            startsAt: fixture.startsAt,
+          }}
+          teamId={fixture.team.id}
+          teamName={fixture.team.name}
+          userId={accountId}
+          onCreated={() => {
+            focusAfterChange.current = true;
+            void queryClient.invalidateQueries({
+              queryKey: clubCalendarKeys.fixture(fixture.id),
+            });
+            void invalidate(fixture.clubId);
+          }}
+          onClose={() => setCreating(false)}
+        />
+      )}
       {linking && (
         <LinkCallupSheet
           fixture={fixture}

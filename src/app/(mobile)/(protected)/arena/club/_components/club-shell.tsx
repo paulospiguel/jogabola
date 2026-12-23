@@ -57,7 +57,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="jb-kicker">{t("kicker")}</span>
                 <span className="shrink-0 rounded-[4px] border border-arena-info/35 bg-arena-info/10 px-1.5 py-px text-[10px] font-bold uppercase leading-[14px] tracking-[0.5px] text-arena-info">
-                  {t(`roles.${club.role}`)}
+                  {t(`roles.${club.isOwner ? "owner" : club.role}`)}
                 </span>
               </div>
               <h1 className="jb-title min-w-0 wrap-anywhere">{club.name}</h1>

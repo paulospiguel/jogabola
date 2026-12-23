@@ -22,7 +22,7 @@ Apenas planos revistos, accionáveis e prontos para execução permanecem neste 
 | Active | 2026-12-20 | Clube e Equipa — [referência](../../qa/clubes-e-equipas.md), [onboarding](../../qa/clubes-e-equipas-etapa-1.md) e [contexto da Arena](../../qa/clubes-e-equipas-etapa-2.md) verificados localmente. Segue-se a homepage (etapa 3) | ADR 0004–0007 e 0010; preservar plano Homepage 2026-12-14 | [Plano](2026-12-20-clubes-e-equipas.md) |
 | Active | 2026-12-20 | Observabilidade técnica, produto, disponibilidade e IA — implementação por iniciar | ADR 0011; preservar Statsig e consentimento; integrar medição dos planos Homepage, Clube/Equipa e Arena | [Plano](2026-12-20-observabilidade.md) |
 | Active | 2026-12-20 | Jornada no futebol — Visão geral/Equipas do Clube, associação opcional, identidade pessoal e evolução comercial | Clube e Equipa; ADR 0012 proposto (fases conservadoras elegíveis após baseline, extensões condicionadas); ADR 0011 | [Plano](2026-12-20-jornada-futebol.md) |
-| Needs review | 2026-12-23 | Clube: treinador marca jogos e dono vê as equipas — aguarda aprovação | ADR 0013; integrar primeiro a paleta | [Plano](2026-12-23-clube-treinador-e-dono.md) |
+| In progress | 2026-12-23 | Clube: treinador marca jogos e dono vê as equipas — implementado, por integrar | ADR 0013; integrar primeiro a paleta | [Plano](2026-12-23-clube-treinador-e-dono.md) |
 
 ## Continuidade
 

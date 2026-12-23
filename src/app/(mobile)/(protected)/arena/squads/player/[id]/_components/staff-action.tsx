@@ -26,6 +26,7 @@ interface StaffActionProps {
   teamId: number;
   userId: string;
   name: string;
+  inClub: boolean;
 }
 
 /** Owner-only promote/demote entry on the athlete profile. */
@@ -34,6 +35,7 @@ export function StaffAction({
   teamId,
   userId,
   name,
+  inClub,
 }: StaffActionProps) {
   const t = useTranslations("teamStaff");
   const { toast } = useToast();
@@ -110,6 +112,7 @@ export function StaffAction({
           teamId={teamId}
           userId={userId}
           name={name}
+          inClub={inClub}
           onClose={() => setSheetOpen(false)}
           onPromoted={handlePromoted}
         />

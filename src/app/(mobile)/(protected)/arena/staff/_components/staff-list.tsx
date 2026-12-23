@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Crown,
+  Flag,
   Megaphone,
   ShieldCheck,
   Trophy,
@@ -41,6 +42,7 @@ interface StaffListProps {
   viewerId: string;
   viewerIsOwner: boolean;
   initialStaff: TeamStaffEntry[];
+  inClub: boolean;
 }
 
 function getPermissionIcon(permission: StaffPermission) {
@@ -57,6 +59,8 @@ function getPermissionIcon(permission: StaffPermission) {
       return Megaphone;
     case "match.manage":
       return Trophy;
+    case "fixtures.manage":
+      return Flag;
   }
 }
 
@@ -80,6 +84,7 @@ export function StaffList({
   viewerId,
   viewerIsOwner,
   initialStaff,
+  inClub,
 }: StaffListProps) {
   const t = useTranslations("teamStaff");
   const queryClient = useQueryClient();
@@ -295,6 +300,7 @@ export function StaffList({
 
       {selected?.editable && (
         <StaffMemberSheet
+          inClub={inClub}
           key={selected.userId}
           member={selected}
           onClose={() => setSelectedId(null)}

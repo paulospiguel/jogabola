@@ -21,6 +21,7 @@ const membership = (id: number) => ({
       isOwner: true,
       archivedAt: null,
       ownedTeams: [{ id: 4, name: "Team" }],
+      fixtureTeams: [],
     },
   ],
 });

@@ -67,6 +67,7 @@ describe("club calendar locale contract", () => {
     expect(Object.keys(messages.arenaClubCalendar.roles).sort()).toEqual([
       "admin",
       "member",
+      "owner",
     ]);
     for (const code of VALIDATION_CODES) {
       expect(messages.validation[code], `${locale}.validation.${code}`).toEqual(

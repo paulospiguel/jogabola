@@ -51,7 +51,9 @@
     "filtered": "{shown} sur {count} équipes",
     "quota": "Tu as atteint la limite de création d’équipes. Associer une équipe existante n’utilise pas de place supplémentaire.",
     "retryTeams": "Recharger les équipes",
-    "retryFree": "Revoir les équipes libres"
+    "retryFree": "Revoir les équipes libres",
+    "noAccess": "Aucun accès aux données de cette équipe",
+    "scopeOwner": "En tant que propriétaire du club, vous voyez le nom, la catégorie et l’état de chaque équipe. Les données restent entre les mains de ceux qui la gèrent."
   },
   "entry": {
     "captainExtras": "Équipe et nationalité (facultatif)",
@@ -909,6 +911,7 @@
       "close": "Fermer"
     },
     "cover": {
+      "changeImage": "Changer l’image",
       "add": "Ajouter une couverture horizontale",
       "hint": "Photo du terrain ou image de l'événement (JPG, PNG, WebP · max 5 Mo)",
       "change": "Modifier",
@@ -944,7 +947,9 @@
       "PAYOUT_RECONFIGURE_REQUIRED": "Confirmez d'abord les coordonnées de paiement de l'équipe dans Paiements. D'ici là, MB WAY ne peut pas être activé.",
       "EVENT_LIMIT_REACHED": "Le forfait du propriétaire de l’équipe a atteint sa limite mensuelle de matchs. Annulez un match ou demandez l’accès à un forfait supérieur.",
       "TEAM_ARCHIVED": "Cette équipe est archivée et ne permet pas de créer ou modifier des événements.",
-      "ROSTER_CHANGED": "L’effectif a changé. Vérifie la sélection avant de confirmer la convocation."
+      "ROSTER_CHANGED": "L’effectif a changé. Vérifie la sélection avant de confirmer la convocation.",
+      "FIXTURE_ALREADY_LINKED": "Ce match a déjà une convocation associée.",
+      "FIXTURE_NOT_FOUND": "Ce match n’est plus disponible."
     },
     "info": "Après avoir créé l'événement, vous pouvez ajouter des joueurs et gérer la convocation à partir de la page de l'événement.",
     "access": {
@@ -5794,7 +5799,8 @@
       "roster": "Gérer l'effectif",
       "payments": "Gérer les paiements",
       "communication": "Gérer la communication",
-      "match": "Gérer les matchs"
+      "match": "Gérer les matchs",
+      "fixtures": "Gérer les matchs de compétition"
     },
     "permissionChips": {
       "events": "Événements",
@@ -5802,7 +5808,8 @@
       "roster": "Effectif",
       "payments": "Paiements",
       "communication": "Communication",
-      "match": "Match"
+      "match": "Match",
+      "fixtures": "Compétition"
     },
     "actions": {
       "promote": "Promouvoir au staff",
@@ -5841,7 +5848,9 @@
       "NOT_STAFF": "Cette personne ne fait plus partie du staff.",
       "VALIDATION_ERROR": "Les données envoyées ne sont pas valides.",
       "UNKNOWN_ERROR": "Une erreur est survenue. Réessayez.",
-      "TEAM_ARCHIVED": "Cette équipe est archivée et ne permet pas de modifier le staff."
+      "TEAM_ARCHIVED": "Cette équipe est archivée et ne permet pas de modifier le staff.",
+      "STAFF_NOT_CLUB_MEMBER": "Cette personne n’est pas encore membre du club. Seul un administrateur du club peut l’ajouter.",
+      "TEAM_NOT_IN_CLUB": "L’équipe n’appartient pas à un club."
     },
     "page": {
       "title": "Staff",
@@ -5879,7 +5888,8 @@
       "applyPreset": "Appliquer la suggestion",
       "save": "Enregistrer",
       "saving": "Enregistrement..."
-    }
+    },
+    "fixturesHint": "Avec les matchs de compétition, la personne rejoint le club et voit le calendrier de cette équipe."
   },
   "teamTransfer": {
     "entry": {
@@ -5989,7 +5999,8 @@
   "arenaClubCalendar": {
     "roles": {
       "admin": "Administrateur",
-      "member": "Membre"
+      "member": "Membre",
+      "owner": "Propriétaire"
     },
     "errors": {
       "UNAUTHORIZED": "Connectez-vous pour continuer.",
@@ -6166,7 +6177,9 @@
       "unlinkDescription": "Le match et la convocation sont conservés. Seul le lien entre eux est supprimé.",
       "unlinkConfirm": "Dissocier",
       "unlinkPending": "Dissociation…",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "createCallupCta": "Créer la convocation",
+      "callupTitleFromFixture": "Match contre {opponent}"
     },
     "settings": {
       "tabsLabel": "Afficher",

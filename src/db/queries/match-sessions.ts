@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { z } from "zod";
+import { linkNewCallupToFixture } from "@/db/queries/club-calendar";
 import {
   canWithDb,
   getAccessibleTeamIdsWithDb,
@@ -22,6 +23,7 @@ import {
   teams,
   user,
 } from "@/db/schema";
+import { toClubCalendarErrorCode } from "@/lib/club-calendar-errors";
 import {
   generateRecurringOccurrences,
   type RecurrenceFrequency,
@@ -48,6 +50,8 @@ export type UpsertTeamPaymentSettingsInput = z.infer<
 >;
 
 export type CreateMatchSessionInput = {
+  /** Fixture the new callup is linked to, in the same transaction. */
+  fixtureId?: number;
   requestId?: string;
   timeZone?: string;
   title: string;
@@ -541,6 +545,13 @@ export async function createMatchSessionsWithPayout(
         }
       }
 
+      if (input.fixtureId)
+        await linkNewCallupToFixture(tx, userId, {
+          fixtureId: input.fixtureId,
+          teamId,
+          matchSessionId: events[0].id,
+        });
+
       if (input.requestId)
         await tx.insert(matchCreationRequests).values({
           userId,
@@ -555,6 +566,12 @@ export async function createMatchSessionsWithPayout(
   } catch (error) {
     if (error instanceof MatchSessionTransactionError) {
       return { success: false, error: { code: error.code } };
+    }
+    if (input.fixtureId) {
+      const code = toClubCalendarErrorCode(error, "write");
+      if (code !== "UNKNOWN_ERROR") {
+        return { success: false, error: { code } };
+      }
     }
     throw error;
   }
