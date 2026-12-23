@@ -1,376 +1,302 @@
 "use client";
-
-import { AnimatePresence, motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, UsersRound } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   completeOnboarding,
-  saveSurvey,
-  type UserRole,
+  saveOnboardingRole,
 } from "@/actions/onboarding.actions";
-import coachIcon from "@/assets/images/jb-coach.png";
-import playerIcon from "@/assets/images/jb-player.png";
-import { ArenaAppearance } from "@/components/arena/arena-appearance";
+import { ArenaIcon } from "@/components/arena/arena-icon";
 import { Cta } from "@/components/arena/cta";
-import { ProgressBar } from "@/components/arena/progress-bar";
-import { APP } from "@/constants/app";
+import { Logo } from "@/components/logo";
 import { useArenaTask } from "@/hooks/use-arena-task";
-import { cn } from "@/lib/utils";
+import type { SurveyDraft, UserRole } from "@/lib/onboarding";
 import { useAnalytics } from "@/providers/analytics";
-import { useArenaTheme } from "@/providers/arena-theme";
 import { OnboardingMenu } from "./onboarding-menu";
-import { type SurveyDraft, SurveyStep } from "./survey-step";
+import { RoleCards, SurveyStep } from "./survey-step";
 
-type Step = "role" | "survey" | "context";
+type Step = 1 | 2 | 3;
+type Operation = "role" | "save" | "skip";
+type Failure = Extract<
+  Awaited<ReturnType<typeof completeOnboarding>>,
+  { success: false }
+>["reason"];
 
-interface RoleCardLargeProps {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  selected: boolean;
-  onClick: () => void;
-  selectedLabel: string;
-  enabled: boolean;
-}
-
-function RoleCardLarge({
-  icon,
-  title,
-  description,
-  selected,
-  onClick,
-  selectedLabel,
-  enabled,
-}: RoleCardLargeProps) {
-  return (
-    <motion.button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      whileTap={{ scale: 0.97 }}
-      transition={{ duration: 0.12, ease: [0.4, 0, 0.2, 1] }}
-      className={cn(
-        "group relative w-full cursor-pointer overflow-hidden rounded-[18px] border p-4 text-left transition-all duration-300",
-        selected
-          ? "border-arena-primary bg-arena-primary/10 shadow-[0_0_34px_rgba(124,255,79,.14)]"
-          : "border-arena-border bg-arena-surface/80 hover:border-arena-primary/35 hover:bg-arena-surface-el/80",
-      )}
-    >
-      {selected && (
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,rgba(124,255,79,.18),transparent_36%),radial-gradient(circle_at_88%_100%,rgba(56,189,248,.10),transparent_42%)]" />
-      )}
-
-      {selected && (
-        <span className="absolute top-3 right-3 flex size-6 items-center justify-center rounded-full bg-arena-primary text-arena-on-primary">
-          <Check size={13} strokeWidth={2.8} aria-hidden="true" />
-        </span>
-      )}
-
-      <div className="relative flex items-center gap-4">
-        <div
-          className={cn(
-            "flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border transition-all duration-300",
-            selected
-              ? "border-arena-primary/45 bg-arena-primary/15 shadow-[0_0_28px_rgba(124,255,79,.18)]"
-              : "border-arena-border bg-arena-bg/65 group-hover:border-arena-primary/35",
-          )}
-        >
-          {icon}
-        </div>
-
-        <div className={cn("min-w-0 flex-1", enabled && "pr-5 wrap-anywhere")}>
-          <h3 className="font-sora text-[17px] font-extrabold leading-snug text-arena-text transition-colors duration-200">
-            {title}
-          </h3>
-          <p
-            className={cn(
-              "mt-0.5 leading-relaxed text-arena-text-sec",
-              enabled ? "text-base" : "text-[12px] arena-pilot:text-base",
-            )}
-          >
-            {description}
-          </p>
-          {selected && enabled && (
-            <p className="mt-1 text-sm font-semibold text-arena-primary">
-              {selectedLabel}
-            </p>
-          )}
-        </div>
-      </div>
-    </motion.button>
-  );
-}
-
-interface OnboardingClientProps {
-  userName: string | null;
-}
-
-export function OnboardingClient({ userName }: OnboardingClientProps) {
-  const t = useTranslations("onboarding");
-  const { enabled } = useArenaTheme();
-  const trackTask = useArenaTask("onboarding");
+export function OnboardingClient({
+  initialRole,
+  accountId,
+}: {
+  accountId: string;
+  initialRole: UserRole | null;
+}) {
+  const t = useTranslations("entry");
+  const o = useTranslations("onboarding");
+  const common = useTranslations("common");
+  const track = useArenaTask("onboarding");
   const { logEvent } = useAnalytics();
-  const resolvedName = userName ?? t("defaultName");
-  const [step, setStep] = useState<Step>("role");
+  const [step, setStep] = useState<Step>(initialRole ? 2 : 1);
+  const [selected, select] = useState<UserRole | null>(initialRole);
   const [drafts, setDrafts] = useState<Record<UserRole, SurveyDraft>>({
-    athlete: { intentions: [], context: null },
-    captain: { intentions: [], context: null },
+    captain: { intentions: [], context: "" },
+    athlete: { intentions: [], context: "" },
   });
-  const [selected, setSelected] = useState<UserRole | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const stepNumber = step === "role" ? 1 : step === "survey" ? 2 : 3;
-  const APP_NAME = APP.APP_NAME;
-
-  const coachIconEl = (
-    <Image
-      src={coachIcon}
-      alt=""
-      width={56}
-      height={56}
-      className="h-full w-full object-contain"
-    />
+  const [pending, setPending] = useState<Operation | null>(null);
+  const [error, setError] = useState<Operation | Failure | null>(null);
+  const submitting = useRef(false);
+  const [leaving, setLeaving] = useState(false);
+  const [backwards, setBackwards] = useState(false);
+  const previous = useRef(step);
+  const title = useRef<HTMLHeadingElement>(null);
+  const focusError = useRef<HTMLParagraphElement>(null);
+  const athlete = selected === "athlete";
+  const busy = !!pending || leaving;
+  const draft = selected && drafts[selected];
+  const hasAnswers = !!(
+    draft &&
+    (draft.intentions.length ||
+      draft.context ||
+      draft.nationality ||
+      draft.managementIntent)
   );
+  const refresh = error === "sessionChanged" || error === "invalid";
+  const completed =
+    error === "alreadyCompleted" ||
+    error === "alreadySaved" ||
+    error === "alreadySkipped";
+  const locked = busy || refresh || completed;
+  const count = draft?.intentions.length ?? 0;
 
-  const playerIconEl = (
-    <Image
-      src={playerIcon}
-      alt=""
-      width={56}
-      height={56}
-      className="h-full w-full object-contain"
-    />
-  );
-
-  async function handleRoleConfirm() {
-    if (!selected || loading) return;
-    trackTask("first_action");
-    setLoading(true);
+  useEffect(() => {
+    if (previous.current === step) return;
+    previous.current = step;
+    title.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
+  useEffect(() => {
+    if (error) focusError.current?.focus();
+  }, [error]);
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(
+      () => window.location.replace("/arena"),
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 340,
+    );
+    return () => clearTimeout(timer);
+  }, [leaving]);
+  function move(next: Step) {
     setError(null);
-
+    setBackwards(next < step);
+    setStep(next);
+  }
+  async function proceed(operation: Operation) {
+    if (!selected || locked || submitting.current) return;
+    submitting.current = true;
+    setPending(operation);
+    setError(null);
     try {
-      const result = await completeOnboarding(selected);
+      if (operation === "role") track("first_action");
+      const result =
+        operation === "role"
+          ? await saveOnboardingRole(accountId, selected)
+          : await completeOnboarding(
+              accountId,
+              selected,
+              operation === "save" && hasAnswers
+                ? { role: selected, ...drafts[selected] }
+                : undefined,
+            );
       if (!result.success) {
-        trackTask("error");
-        setError(t("errors.save"));
+        if (result.reason === "roleChanged") move(1);
+        setError(result.reason);
+        track("error");
         return;
       }
-      logEvent("onboarding_role_selected", undefined, { role: selected });
-      setStep("survey");
-    } catch {
-      trackTask("error");
-      setError(t("errors.unexpected"));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleSurveySubmit(
-    intentions: string[],
-    context: string,
-    nationality?: string,
-  ) {
-    setError(null);
-    let errorMessage = t("errors.unexpected");
-
-    try {
-      const result = await saveSurvey({
-        role: selected ?? "captain",
-        intentions,
-        context,
-        nationality,
-      });
-      if (!result.success) {
-        errorMessage = t("errors.surveySave");
-        throw new Error("Survey save failed");
+      if (operation === "role") {
+        move(2);
+        logEvent("onboarding_role_selected", undefined, { role: selected });
+      } else {
+        setLeaving(true);
+        track("completed");
       }
-      trackTask("completed");
-      window.location.href = "/arena";
     } catch {
-      trackTask("error");
-      setError(errorMessage);
-      throw new Error("Survey save failed");
+      setError(operation);
+      track("error");
+    } finally {
+      submitting.current = false;
+      setPending(null);
     }
   }
 
-  function handleSurveySkip() {
-    trackTask("completed");
-    window.location.href = "/arena";
+  const question =
+    step === 1
+      ? t("roleTitle")
+      : step === 2
+        ? t("goalTitle")
+        : athlete
+          ? t("athleteTitle")
+          : t("startTitle");
+  function advance() {
+    if (refresh) window.location.reload();
+    else if (completed) setLeaving(true);
+    else if (step === 2) move(3);
+    else void proceed(step === 1 ? "role" : "save");
   }
-
+  function primaryLabel() {
+    if (refresh) return t("refresh");
+    if (completed) return t("goToArena");
+    if (error === "role" || error === "save") return t("retry");
+    if (step === 3) return hasAnswers ? t("finish") : t("goToArena");
+    return o("cta.continue");
+  }
+  function errorLabel(reason: Operation | Failure) {
+    if (reason === "role") return o("errors.save");
+    if (reason === "save") return t("saveError");
+    if (reason === "skip") return t("skipError");
+    return t(reason);
+  }
   return (
-    <div
-      className={cn(
-        "relative flex min-h-screen items-center justify-center bg-arena-bg px-4 pb-12",
-        enabled ? "flex-col pt-4" : "overflow-hidden pt-12",
-      )}
-    >
-      {enabled && (
-        <div className="relative z-40 mb-5 flex w-full max-w-[480px] justify-end pr-14">
-          <ArenaAppearance compact />
+    <main className="journey" data-step={step} data-back={backwards}>
+      <header className="journey-head">
+        {step > 1 && !refresh && !completed && (
+          <button
+            type="button"
+            className="press journey-back"
+            disabled={busy}
+            onClick={() => move(step === 3 ? 2 : 1)}
+          >
+            <ArrowLeft size={22} aria-hidden />
+            {common("back")}
+          </button>
+        )}
+        <div className="journey-brand">
+          <Logo className="h-[50px] w-[88px]" priority />
+          <Logo className="h-[50px] w-[88px]" variant="white" />
         </div>
-      )}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(124,255,79,.10),transparent_32%),radial-gradient(circle_at_82%_72%,rgba(56,189,248,.08),transparent_38%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(38,50,68,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(38,50,68,.18)_1px,transparent_1px)] bg-[size:72px_72px] opacity-40 [mask-image:radial-gradient(circle_at_center,black_25%,transparent_78%)]" />
-
-      <div className="absolute top-4 right-4 z-50">
-        <OnboardingMenu />
+        <OnboardingMenu disabled={locked} />
+      </header>
+      <div className="journey-progress">
+        <div aria-live="polite">
+          <b>{o("pilot.step", { step })}</b>
+          <span>
+            {step === 1 ? t("role") : t(athlete ? "athlete" : "captain")}
+          </span>
+        </div>
+        <div aria-hidden>
+          {[1, 2, 3].map(n => (
+            <i data-filled={n <= step} key={n} />
+          ))}
+        </div>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-        className="relative w-full max-w-[480px]"
-      >
-        <div className="mb-6">
-          {enabled && (
-            <p
-              className="mb-2 text-sm font-semibold text-arena-text-sec"
-              aria-live="polite"
-            >
-              {t("pilot.step", { step: stepNumber })}
+      <section key={step} className="journey-stage">
+        <div className="journey-heading">
+          <div className="journey-mural" aria-hidden>
+            <Image
+              src={
+                step === 1
+                  ? "/images/website/huddle.webp"
+                  : step === 2
+                    ? "/images/website/field-mobile.webp"
+                    : "/images/website/tunel.webp"
+              }
+              sizes="(max-width: 899px) 1px, 42vw"
+              alt=""
+              fill
+            />
+          </div>
+          <h1 tabIndex={-1} ref={title}>
+            {question}
+          </h1>
+          {step === 3 && (
+            <p>{athlete ? t("athleteHint") : t("optionalHint")}</p>
+          )}
+        </div>
+        <div className="journey-body" aria-busy={busy}>
+          {step === 2 && (
+            <output className="journey-count" aria-atomic="true">
+              <span>{count === 3 ? t("maximum") : t("goalHint")}</span>
+              <b>{t("count", { count })}</b>
+            </output>
+          )}
+          <fieldset disabled={locked} aria-label={question}>
+            {step === 1 ? (
+              <RoleCards
+                selected={selected}
+                choose={r => {
+                  select(r);
+                  setError(null);
+                }}
+              />
+            ) : (
+              selected && (
+                <SurveyStep
+                  role={selected}
+                  context={step === 3}
+                  draft={drafts[selected]}
+                  update={changes =>
+                    setDrafts(current => ({
+                      ...current,
+                      [selected]: { ...current[selected], ...changes },
+                    }))
+                  }
+                />
+              )
+            )}
+          </fieldset>
+          {step === 1 && (
+            <p className="journey-info">
+              <UsersRound size={23} aria-hidden />
+              {t("sameAccount")}
             </p>
           )}
-          <ProgressBar
-            value={stepNumber}
-            max={enabled ? 3 : 2}
-            showPercent={false}
-          />
-        </div>
-
-        <AnimatePresence mode="wait">
-          {step === "role" ? (
-            <motion.div
-              key="role"
-              initial={{ opacity: 0, x: 0 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -60 }}
-              transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
-            >
-              {enabled ? (
-                <h1 className="jb-title mb-5 text-2xl leading-tight text-arena-text">
-                  {t("pilot.question")}
-                </h1>
-              ) : (
-                <div className="mb-8 px-1">
-                  <p className="mb-1.5 text-[10px] arena-pilot:text-sm font-bold tracking-[0.16em] text-arena-text-muted uppercase">
-                    {t("header.eyebrow")}
-                  </p>
-                  <h1 className="mb-2 font-sora text-[28px] font-extrabold lowercase leading-none tracking-tight text-arena-text">
-                    {APP_NAME.toLowerCase()}
-                  </h1>
-                  <p className="mb-1 text-[13px] arena-pilot:text-base font-semibold text-arena-text">
-                    {t("header.greeting", { name: resolvedName })}
-                  </p>
-                  <p className="text-[13px] arena-pilot:text-base text-arena-text-sec">
-                    {t("header.description")}
-                  </p>
-                </div>
-              )}
-
-              <div className="mb-7 flex flex-col gap-3">
-                <RoleCardLarge
-                  icon={coachIconEl}
-                  title={t(enabled ? "pilot.captain" : "roles.coach.title")}
-                  description={t("roles.coach.description")}
-                  selected={selected === "captain"}
-                  onClick={() => !loading && setSelected("captain")}
-                  selectedLabel={t("badge.selected")}
-                  enabled={enabled}
-                />
-
-                <RoleCardLarge
-                  icon={playerIconEl}
-                  title={t("roles.athlete.title")}
-                  description={t("roles.athlete.description")}
-                  selected={selected === "athlete"}
-                  onClick={() => !loading && setSelected("athlete")}
-                  selectedLabel={t("badge.selected")}
-                  enabled={enabled}
-                />
-              </div>
-
-              <Cta
-                type="button"
-                onClick={handleRoleConfirm}
-                disabled={!selected}
-                loading={loading}
-                fullWidth
-                size="lg"
-                className={cn(
-                  selected &&
-                    !loading &&
-                    "shadow-[0_0_20px_rgba(124,255,79,0.25)]",
-                )}
-              >
-                {loading ? t("cta.saving") : t("cta.continue")}
-              </Cta>
-
-              <p
-                className={cn(
-                  "mt-5 text-center",
-                  enabled
-                    ? "text-sm text-arena-text-sec"
-                    : "text-[11px] arena-pilot:text-sm text-arena-text-muted/60",
-                )}
-              >
-                {t("footer.changeLater")}
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="survey"
-              initial={{ opacity: 0, x: 60 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -60 }}
-              transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
-            >
-              <SurveyStep
-                role={selected ?? "captain"}
-                question={
-                  enabled
-                    ? step === "survey"
-                      ? "intentions"
-                      : "context"
-                    : "both"
-                }
-                draft={drafts[selected ?? "captain"]}
-                setDraft={draft =>
-                  setDrafts(current => ({
-                    ...current,
-                    [selected ?? "captain"]: draft,
-                  }))
-                }
-                onNext={() => setStep("context")}
-                onBack={() => {
-                  setError(null);
-                  setStep(step === "context" ? "survey" : "role");
-                }}
-                onSubmit={handleSurveySubmit}
-                onSkip={handleSurveySkip}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
           {error && (
-            <motion.p
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
+            <p
+              className="journey-failure"
+              tabIndex={-1}
+              ref={focusError}
               role="alert"
-              className="mt-4 text-center text-sm text-arena-danger"
             >
-              {error}
-            </motion.p>
+              <CircleAlert size={18} aria-hidden />
+              {errorLabel(error)}
+            </p>
           )}
-        </AnimatePresence>
-      </motion.div>
-    </div>
+          <div className="journey-actions">
+            <Cta
+              type="button"
+              fullWidth
+              size="lg"
+              loading={!!pending && pending !== "skip"}
+              disabled={!selected || busy}
+              onClick={advance}
+            >
+              {primaryLabel()}
+              <ArrowRight size={20} aria-hidden />
+            </Cta>
+            {(step === 2 || (step === 3 && hasAnswers)) &&
+              !refresh &&
+              !completed && (
+                <button
+                  type="button"
+                  className="press journey-skip"
+                  disabled={busy}
+                  onClick={() => proceed("skip")}
+                >
+                  {pending === "skip"
+                    ? t("entering")
+                    : hasAnswers
+                      ? t("withoutSaving")
+                      : t("skip")}
+                </button>
+              )}
+          </div>
+        </div>
+      </section>
+      {leaving && (
+        <output className="journey-exit">
+          <ArenaIcon size={64} />
+          {t("entering")}
+        </output>
+      )}
+    </main>
   );
 }
