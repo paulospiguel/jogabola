@@ -44,7 +44,7 @@ export function ScoreBar({ score, className }: ScoreBarProps) {
       {/* Tooltip */}
       <div
         className={cn(
-          "absolute top-0 transition-all duration-200",
+          "absolute top-0 w-0 whitespace-nowrap transition-all duration-200",
           open
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none scale-95 opacity-0",
@@ -52,7 +52,7 @@ export function ScoreBar({ score, className }: ScoreBarProps) {
         style={{ left: `${cfg.position}%` }}
       >
         <div
-          className="relative rounded-[8px] px-3 py-2 text-center"
+          className="relative w-max rounded-[8px] px-3 py-2 text-center"
           style={{
             backgroundColor: cfg.color,
             transform: TOOLTIP_TRANSLATE[score],
