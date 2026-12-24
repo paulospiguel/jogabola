@@ -3204,7 +3204,8 @@
     },
     "subtitle": "Formation Incorrecte : Page Désalignée",
     "title": "404 - HORS-JEU !",
-    "warning": "ERREUR DE POSITIONNEMENT"
+    "warning": "ERREUR DE POSITIONNEMENT",
+    "backButton": "Retour"
   },
   "notificationsPage": {
     "actions": {

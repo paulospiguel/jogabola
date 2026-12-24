@@ -3204,7 +3204,8 @@
     },
     "subtitle": "Incorrect Formation: Misaligned Page",
     "title": "404 - OFFSIDE!",
-    "warning": "POSITIONING ERROR"
+    "warning": "POSITIONING ERROR",
+    "backButton": "Go back"
   },
   "notificationsPage": {
     "actions": {

@@ -307,9 +307,23 @@ export function EventsList({
                   </button>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-arena-border bg-arena-surface px-4 py-8 text-center text-sm text-arena-text-sec">
-                  {t("sections.noWeekEvents")}
-                </div>
+                <ArenaEmptyState
+                  icon={Calendar}
+                  title={t("sections.noWeekEvents")}
+                  description={canCreateEvent ? t("empty.subtitle") : undefined}
+                  action={
+                    canCreateEvent ? (
+                      <Cta
+                        variant="primary"
+                        size="sm"
+                        onClick={() => setSheet(true)}
+                      >
+                        <Plus size={14} />
+                        {t("actions.createEvent")}
+                      </Cta>
+                    ) : undefined
+                  }
+                />
               )}
 
               {visiblePast.length > 0 && (

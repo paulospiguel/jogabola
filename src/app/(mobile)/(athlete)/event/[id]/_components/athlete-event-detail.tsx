@@ -140,7 +140,7 @@ export function AthleteEventDetail({
     !compactResponse &&
     !(myStatus === ATTENDANCE_STATUS.CONFIRMED && !canResumePayment);
   const tabClass =
-    "press min-h-11 flex-1 rounded-none px-0 text-[13px] font-semibold text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:text-arena-text sm:text-base";
+    "press h-11 min-h-11 flex-1 rounded-none px-0 text-[13px] font-semibold text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:text-arena-text sm:text-base";
   const tabContentPad = showRsvpBar ? "pb-28 sm:pb-32" : "pb-6";
 
   const list = (

@@ -3204,7 +3204,8 @@
     },
     "subtitle": "Formación Incorrecta: Página Desalineada",
     "title": "404 - ¡FUERA DE JUEGO!",
-    "warning": "ERROR DE POSICIONAMIENTO"
+    "warning": "ERROR DE POSICIONAMIENTO",
+    "backButton": "Volver atrás"
   },
   "notificationsPage": {
     "actions": {
