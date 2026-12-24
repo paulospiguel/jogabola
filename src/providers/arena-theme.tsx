@@ -7,6 +7,7 @@ import {
   type ReactNode,
   useContext,
   useLayoutEffect,
+  useState,
 } from "react";
 import {
   type Appearance,
@@ -67,7 +68,10 @@ export function ArenaThemeProvider({
 }) {
   const path = usePathname();
   const policy = appearancePolicy(path, mode);
-  const script = themeBootstrap(mode, policy.customizable);
+  // Only the first (server) render needs the pre-paint script. Keeping it fixed
+  // avoids mounting a <script> on the client during route changes, which React
+  // warns about and never executes.
+  const [script] = useState(() => themeBootstrap(mode, policy.customizable));
   return (
     <ThemeProvider
       attribute="class"
