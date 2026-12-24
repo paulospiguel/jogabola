@@ -72,8 +72,8 @@ export default function PaymentDetailPage() {
   return (
     <div className="jb-page">
       <div className="jb-page-inner">
-        <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4">
+        <header className="mb-6 flex flex-wrap items-start justify-between gap-4 lg:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
             <Button
               variant="ghost"
               size="icon"
@@ -83,7 +83,7 @@ export default function PaymentDetailPage() {
             >
               <ArrowLeft size={20} />
             </Button>
-            <div>
+            <div className="min-w-0">
               <div className="jb-kicker uppercase">{payment.id}</div>
               <h1 className="jb-title">{t("detail.title")}</h1>
               {enabled && (
@@ -101,7 +101,7 @@ export default function PaymentDetailPage() {
           </div>
 
           {showDecisionActions ? (
-            <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
+            <div className="flex w-full flex-col flex-wrap gap-2 sm:w-auto sm:flex-row">
               {hasFinalDecision && isEditingDecision && (
                 <Button
                   type="button"
