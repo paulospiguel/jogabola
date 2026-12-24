@@ -186,7 +186,7 @@ export function HubView() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pb-10">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pb-10 lg:max-w-5xl lg:px-8">
       <nav aria-label={tHeader("arena")} className="flex items-center pt-4">
         <Link
           href="/arena"
@@ -199,68 +199,72 @@ export function HubView() {
         </Link>
       </nav>
 
-      <header className="flex flex-col items-start justify-between gap-3 pt-3 pb-5 min-[380px]:flex-row min-[380px]:items-center">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-arena-primary/15 ring-1 ring-arena-primary/40">
-            <Timer
-              aria-hidden="true"
-              size={20}
-              className="text-arena-primary"
-            />
-          </span>
-          <div className="flex min-w-0 flex-col">
-            <h1 className="break-words font-sora text-xl font-extrabold leading-none text-arena-text">
-              {tNav("timer")}
-            </h1>
-            <span className="mt-1 block text-sm leading-5 text-arena-text-sec">
-              {tHub("subtitle")}
-            </span>
-          </div>
+      <div className="lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <div className="lg:sticky lg:top-6 lg:flex lg:flex-col">
+          <header className="flex flex-col items-start justify-between gap-3 pt-3 pb-5 min-[380px]:flex-row min-[380px]:items-center">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-arena-primary/15 ring-1 ring-arena-primary/40">
+                <Timer
+                  aria-hidden="true"
+                  size={20}
+                  className="text-arena-primary"
+                />
+              </span>
+              <div className="flex min-w-0 flex-col">
+                <h1 className="break-words font-sora text-xl font-extrabold leading-none text-arena-text">
+                  {tNav("timer")}
+                </h1>
+                <span className="mt-1 block text-sm leading-5 text-arena-text-sec">
+                  {tHub("subtitle")}
+                </span>
+              </div>
+            </div>
+            <Link
+              href="/timer/tournament"
+              className="press flex min-h-11 shrink-0 items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 py-2 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
+            >
+              <Trophy aria-hidden="true" size={14} /> {tHub("tournaments")}
+            </Link>
+          </header>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            onClick={() => dispatchSetupNavigation({ type: "open" })}
+            className="press flex min-h-12 items-center justify-center gap-2 rounded-[16px] bg-arena-primary py-4 font-extrabold text-arena-on-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-arena-primary"
+          >
+            <Plus size={20} /> {tHub("newMatch")}
+          </motion.button>
         </div>
-        <Link
-          href="/timer/tournament"
-          className="press flex min-h-11 shrink-0 items-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface px-3 py-2 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
-        >
-          <Trophy aria-hidden="true" size={14} /> {tHub("tournaments")}
-        </Link>
-      </header>
 
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.97 }}
-        onClick={() => dispatchSetupNavigation({ type: "open" })}
-        className="press flex min-h-12 items-center justify-center gap-2 rounded-[16px] bg-arena-primary py-4 font-extrabold text-arena-on-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-arena-primary"
-      >
-        <Plus size={20} /> {tHub("newMatch")}
-      </motion.button>
-
-      <section className="mt-7 flex flex-col gap-2.5">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec">
-          {tHub("recent")}
-        </h2>
-        {matches.length === 0 ? (
-          <div className="rounded-[16px] border border-arena-border border-dashed bg-arena-surface/40 px-4 py-10 text-center">
-            <CircleDot size={32} className="mx-auto text-arena-text-sec" />
-            <p className="mt-2 text-sm font-semibold text-arena-text">
-              {tHub("emptyTitle")}
-            </p>
-            <p className="mt-1 text-xs text-arena-text-sec">
-              {tHub("emptyDescription")}
-            </p>
-          </div>
-        ) : (
-          <AnimatePresence initial={false}>
-            {matches.map(m => (
-              <MatchCard
-                key={m.id}
-                match={m}
-                onOpen={() => router.push(`/timer/match/${m.id}`)}
-                onDelete={() => remove(m.id)}
-              />
-            ))}
-          </AnimatePresence>
-        )}
-      </section>
+        <section className="mt-7 flex flex-col gap-2.5 lg:mt-3 lg:grid lg:grid-cols-2 lg:content-start lg:gap-3">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-arena-text-sec lg:col-span-2">
+            {tHub("recent")}
+          </h2>
+          {matches.length === 0 ? (
+            <div className="rounded-[16px] border border-arena-border border-dashed bg-arena-surface/40 px-4 py-10 text-center lg:col-span-2">
+              <CircleDot size={32} className="mx-auto text-arena-text-sec" />
+              <p className="mt-2 text-sm font-semibold text-arena-text">
+                {tHub("emptyTitle")}
+              </p>
+              <p className="mt-1 text-xs text-arena-text-sec">
+                {tHub("emptyDescription")}
+              </p>
+            </div>
+          ) : (
+            <AnimatePresence initial={false}>
+              {matches.map(m => (
+                <MatchCard
+                  key={m.id}
+                  match={m}
+                  onOpen={() => router.push(`/timer/match/${m.id}`)}
+                  onDelete={() => remove(m.id)}
+                />
+              ))}
+            </AnimatePresence>
+          )}
+        </section>
+      </div>
 
       {setupNavigation.isOpen && (
         <SetupDrawer
