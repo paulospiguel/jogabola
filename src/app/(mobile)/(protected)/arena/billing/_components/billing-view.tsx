@@ -353,13 +353,28 @@ export function BillingView({
                         : ""}
                     </p>
                     <ul className="mt-3 flex-1 space-y-1.5 text-sm text-arena-text-sec">
-                      <li className="flex gap-2">
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-arena-primary" />
-                        {t("limits", {
-                          teams: limits.maxTeams,
-                          players: limits.maxPlayersPerTeam,
-                          events: limits.maxEventsPerMonth,
-                        })}
+                      <li>
+                        <dl className="grid grid-cols-3 gap-1.5 text-center">
+                          {(
+                            [
+                              ["teams", limits.maxTeams],
+                              ["players", limits.maxPlayersPerTeam],
+                              ["events", limits.maxEventsPerMonth],
+                            ] as const
+                          ).map(([key, value]) => (
+                            <div
+                              key={key}
+                              className="min-w-0 rounded-xl border border-arena-border bg-arena-bg px-1 py-2"
+                            >
+                              <dd className="font-sora text-base font-extrabold text-arena-text tabular-nums">
+                                {value}
+                              </dd>
+                              <dt className="truncate text-xs text-arena-text-muted">
+                                {tp(`limits.${key}`)}
+                              </dt>
+                            </div>
+                          ))}
+                        </dl>
                       </li>
                       {limits.includesVirtualStaff && (
                         <li className="flex gap-2">
