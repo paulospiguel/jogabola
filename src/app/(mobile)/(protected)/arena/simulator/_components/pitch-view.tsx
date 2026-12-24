@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PitchMarker } from "@/components/arena/pitch-marker";
 import {
   Dialog,
@@ -36,6 +36,44 @@ const Pitch3d = dynamic(() => import("./pitch-3d"), {
   ),
 });
 
+const HIT_MAX = 22;
+const HIT_MIN = 4;
+
+/**
+ * Limits each token's touch area to a circle no larger than half the distance
+ * to its nearest neighbour, so circles never overlap and a tap cannot select
+ * the wrong player. Isolated tokens keep the full 44px target.
+ */
+function useTokenHitRadius(
+  buttons: React.RefObject<(HTMLButtonElement | null)[]>,
+  count: number,
+) {
+  useEffect(() => {
+    const update = () => {
+      const nodes = buttons.current.slice(0, count);
+      const centers = nodes.map(node => {
+        if (!node) return null;
+        const r = node.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+      centers.forEach((a, i) => {
+        const node = nodes[i];
+        if (!a || !node) return;
+        let nearest = Number.POSITIVE_INFINITY;
+        centers.forEach((b, j) => {
+          if (i === j || !b) return;
+          nearest = Math.min(nearest, Math.hypot(a.x - b.x, a.y - b.y));
+        });
+        const radius = Math.max(HIT_MIN, Math.min(HIT_MAX, nearest / 2));
+        node.style.setProperty("--hit", `${radius.toFixed(1)}px`);
+      });
+    };
+    update();
+    const id = window.setInterval(update, 150);
+    return () => window.clearInterval(id);
+  }, [buttons, count]);
+}
+
 export function PitchView({
   frame,
   settings,
@@ -53,6 +91,7 @@ export function PitchView({
   const [open, setOpen] = useState(false);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const trigger = useRef<HTMLButtonElement>(null);
+  useTokenHitRadius(buttons, frame.players.length);
   const [unavailable, setUnavailable] = useState(false);
   const fail = useCallback(() => {
     setUnavailable(true);
@@ -112,7 +151,7 @@ export function PitchView({
                 buttons.current[index] = node;
               }}
               className={cn(
-                "press pointer-events-auto absolute grid size-8 after:absolute after:-inset-1.5 after:content-[''] -translate-x-1/2 -translate-y-1/2 justify-items-center rounded-full hover:bg-black/30 focus-visible:bg-black/40 focus-visible:outline-2 focus-visible:outline-white",
+                "press pointer-events-none absolute grid size-8 after:pointer-events-auto after:absolute after:-inset-1.5 after:content-[''] after:[clip-path:circle(var(--hit,22px))] -translate-x-1/2 -translate-y-1/2 justify-items-center rounded-full hover:bg-black/30 focus-visible:bg-black/40 focus-visible:outline-2 focus-visible:outline-white",
                 view === "two"
                   ? "place-items-center hover:z-10 focus-visible:z-10"
                   : "invisible content-start pt-0.5",

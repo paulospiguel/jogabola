@@ -123,6 +123,7 @@ html:not(.dark):not([data-arena-theme]) {
   --color-arena-surface: var(--arena-surface, #151c26);
   --color-arena-surface-el: var(--arena-surface-el, #1b2430);
   --color-arena-border: var(--arena-border, #263244);
+  --color-arena-control: var(--arena-control, #66738c);
   --color-arena-text: var(--arena-text, #f5f7fa);
   --color-arena-text-sec: var(--arena-text-sec, #a7b0be);
   --color-arena-text-muted: var(--arena-text-muted, #8b94a5);
@@ -136,12 +137,14 @@ html:not(.dark):not([data-arena-theme]) {
   --color-arena-verified: var(--arena-verified, #22c55e);
 }
 
-html.light [role="switch"][data-state="unchecked"] {
+html.light [role="switch"][data-state="unchecked"],
+html[data-arena-theme="light"] [role="switch"][data-state="unchecked"] {
   background-color: var(--arena-control);
   border-color: var(--arena-control);
 }
 
-html.light [role="switch"][data-state="checked"] {
+html.light [role="switch"][data-state="checked"],
+html[data-arena-theme="light"] [role="switch"][data-state="checked"] {
   background-color: var(--arena-primary);
   border-color: var(--arena-primary);
 }
@@ -422,6 +425,7 @@ html[data-arena-theme="dark"] {
   --color-arena-surface: var(--arena-surface, #151c26);
   --color-arena-surface-el: var(--arena-surface-el, #1b2430);
   --color-arena-border: var(--arena-border, #263244);
+  --color-arena-control: var(--arena-control, #66738c);
   --color-arena-text: var(--arena-text, #f5f7fa);
   --color-arena-text-sec: var(--arena-text-sec, #a7b0be);
   --color-arena-text-muted: var(--arena-text-muted, #8b94a5);
