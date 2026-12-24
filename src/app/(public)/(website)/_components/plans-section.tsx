@@ -314,7 +314,7 @@ export function PlansSection({ standalone = false }: PlansSectionProps) {
         </div>
         <Link
           href="/contact"
-          className="press inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-arena-primary hover:underline"
+          className="press inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-arena-primary hover:underline"
         >
           {t("note.cta")}
           <ArrowRight className="size-4" />

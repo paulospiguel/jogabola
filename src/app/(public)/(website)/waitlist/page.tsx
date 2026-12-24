@@ -195,7 +195,7 @@ function WaitlistContent() {
                           await signOut().catch(() => null);
                           setIsLoggingOut(false);
                         }}
-                        className="press inline-flex items-center gap-1 cursor-pointer font-semibold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
+                        className="press relative inline-flex items-center gap-1 cursor-pointer font-semibold text-arena-primary after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] underline underline-offset-2 transition-colors hover:text-arena-primary/80"
                       >
                         {isLoggingOut && <Loader />}
                         {tWaitlist("logout")}

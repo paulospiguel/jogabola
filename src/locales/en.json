@@ -206,7 +206,8 @@
     "incomplete": "Fill in game names and dates, partner names and, for support, campaign and email.",
     "size": "Reduce image sizes or count.",
     "conflict": "Page or permissions changed. Reload the page.",
-    "error": "Could not save. Try again."
+    "error": "Could not save. Try again.",
+    "preparing": "The team is still preparing this page. Check back soon."
   },
   "ArenaAppearance": {
     "title": "Appearance",

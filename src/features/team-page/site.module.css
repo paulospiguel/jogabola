@@ -796,3 +796,14 @@ html:has(.drawer[open]) {
     animation: openDrawer 0.23s ease-out;
   }
 }
+
+.preparing {
+  margin: 0 auto;
+  max-width: 36rem;
+  padding: 2rem 1.25rem 3rem;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--onPaper);
+  opacity: 0.75;
+}

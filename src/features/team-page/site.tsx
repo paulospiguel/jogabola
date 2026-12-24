@@ -4,7 +4,7 @@ import { useLocale, useNow, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { ink, localDate, type PageData, publicData, readable } from "./model";
 import { Crest, Navigation, useSection } from "./navigation";
-import { dateParts, entries } from "./presentation";
+import { dateParts, entries, homeSections } from "./presentation";
 import { HomeSections, SectionView } from "./section-view";
 import { Shirt } from "./shirt";
 import styles from "./site.module.css";
@@ -212,6 +212,15 @@ export function TeamSite({
               />
             )}
             <HomeSections p={p} name={name} />
+            {!p.bio &&
+              !p.photo &&
+              !p.email &&
+              !game &&
+              !appeal &&
+              sponsors.length === 0 &&
+              homeSections(p).length === 0 && (
+                <p className={styles.preparing}>{t("preparing")}</p>
+              )}
           </>
         )}
       </div>

@@ -206,7 +206,8 @@
     "incomplete": "Preenche nomes e datas dos jogos, nomes dos parceiros e, para pedir apoio, a campanha e o email.",
     "size": "Reduz o tamanho ou o número de imagens.",
     "conflict": "A página ou as permissões mudaram. Recarrega a página.",
-    "error": "Não foi possível guardar. Tenta novamente."
+    "error": "Não foi possível guardar. Tenta novamente.",
+    "preparing": "A equipa ainda está a preparar esta página. Volta em breve."
   },
   "ArenaAppearance": {
     "title": "Aparência",

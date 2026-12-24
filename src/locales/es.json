@@ -206,7 +206,8 @@
     "incomplete": "Completa nombres y fechas de partidos, socios y, para solicitar apoyo, campaña y correo.",
     "size": "Reduce el tamaño o número de imágenes.",
     "conflict": "La página o los permisos han cambiado. Recarga la página.",
-    "error": "No se pudo guardar. Inténtalo de nuevo."
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "preparing": "El equipo todavía está preparando esta página. Vuelve pronto."
   },
   "ArenaAppearance": {
     "title": "Apariencia",

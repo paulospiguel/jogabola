@@ -206,7 +206,8 @@
     "incomplete": "Complétez les noms et dates des matchs, les noms des partenaires et, pour le soutien, la campagne et l’e-mail.",
     "size": "Réduisez la taille ou le nombre d’images.",
     "conflict": "Page ou droits modifiés. Rechargez la page.",
-    "error": "Échec de l’enregistrement. Réessayez."
+    "error": "Échec de l’enregistrement. Réessayez.",
+    "preparing": "L’équipe prépare encore cette page. Revenez bientôt."
   },
   "ArenaAppearance": {
     "title": "Apparence",

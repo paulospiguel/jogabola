@@ -205,7 +205,7 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
     <div
       className={cn(
         "relative flex min-h-screen items-center justify-center bg-arena-bg px-4 pb-12",
-        enabled ? "flex-col pt-4" : "overflow-hidden pt-12",
+        enabled ? "flex-col pt-4" : "overflow-hidden pt-20",
       )}
     >
       {enabled && (
