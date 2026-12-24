@@ -6349,6 +6349,11 @@
       },
       "refresh": "Actualiser maintenant",
       "dismiss": "Fermer l'avis"
+    },
+    "limitLabels": {
+      "teams": "Équipes",
+      "players": "Joueurs",
+      "events": "Matchs"
     }
   }
 }

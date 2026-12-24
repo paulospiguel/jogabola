@@ -6349,6 +6349,11 @@
       },
       "refresh": "Refresh now",
       "dismiss": "Dismiss notice"
+    },
+    "limitLabels": {
+      "teams": "Teams",
+      "players": "Athletes",
+      "events": "Games"
     }
   }
 }

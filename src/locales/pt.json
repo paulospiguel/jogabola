@@ -6349,6 +6349,11 @@
       },
       "refresh": "Atualizar agora",
       "dismiss": "Fechar aviso"
+    },
+    "limitLabels": {
+      "teams": "Equipas",
+      "players": "Atletas",
+      "events": "Jogos"
     }
   }
 }

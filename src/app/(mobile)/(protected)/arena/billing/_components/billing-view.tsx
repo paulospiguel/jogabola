@@ -369,8 +369,11 @@ export function BillingView({
                               <dd className="font-sora text-base font-extrabold text-arena-text tabular-nums">
                                 {value}
                               </dd>
-                              <dt className="text-xs leading-tight text-arena-text-muted">
-                                {tp(`limits.${key}`)}
+                              <dt
+                                title={tp(`limits.${key}`)}
+                                className="break-words text-xs leading-tight text-arena-text-muted"
+                              >
+                                {t(`limitLabels.${key}`)}
                               </dt>
                             </div>
                           ))}
