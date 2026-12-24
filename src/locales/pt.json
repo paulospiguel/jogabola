@@ -402,7 +402,7 @@
       "evolution": "Evolução da Nota por Jogo",
       "periods": {
         "last10": "Últimos 10 jogos",
-        "season": "Época 2024"
+        "season": "Época {season}"
       }
     },
     "roles": {
@@ -3170,7 +3170,7 @@
   "notFound": {
     "callVARButton": "VAR (IR PARA A PÁGINA INICIAL)",
     "description": "O esquema tático falhou. A jogada foi interrompida pelo árbitro assistente porque o destino que procuras não foi encontrado em campo.",
-    "footer": "JOGABOLA @ 2024 • TATICAMENTE PERDIDO",
+    "footer": "JOGABOLA @ {year} • TATICAMENTE PERDIDO",
     "labelRefresh": "ATUALIZAR",
     "labelVAR": "VAR",
     "mapButton": "MAPA (VER MAPA DE)",

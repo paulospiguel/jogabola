@@ -402,7 +402,7 @@
       "evolution": "Évolution de la Note par Match",
       "periods": {
         "last10": "10 derniers matchs",
-        "season": "Saison 2024"
+        "season": "Saison {season}"
       }
     },
     "roles": {
@@ -3190,7 +3190,7 @@
   "notFound": {
     "callVARButton": "APPEL VAR (ALLER À LA PAGE D'ACCUEIL)",
     "description": "Le schéma tactique a échoué. L'action a été interrompue par le juge de touche car la destination que vous recherchez n'a pas été trouvée sur le terrain.",
-    "footer": "JOGABOLA @ 2024 • TACTIQUEMENT PERDU",
+    "footer": "JOGABOLA @ {year} • TACTIQUEMENT PERDU",
     "labelRefresh": "RAFRAÎCHIR",
     "labelVAR": "VAR",
     "mapButton": "CARTE (VOIR LE PLAN DU SITE)",

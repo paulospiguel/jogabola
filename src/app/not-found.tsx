@@ -238,6 +238,9 @@ export default function NotFound() {
             </Button>
           </motion.div>
         </motion.div>
+        <p className="mt-6 text-center text-xs font-semibold tracking-widest text-arena-text-muted">
+          {t("footer", { year: new Date().getFullYear() })}
+        </p>
       </div>
     </main>
   );

@@ -402,7 +402,7 @@
       "evolution": "Evolución de Calificación por Partido",
       "periods": {
         "last10": "Últimos 10 partidos",
-        "season": "Temporada 2024"
+        "season": "Temporada {season}"
       }
     },
     "roles": {
@@ -3190,7 +3190,7 @@
   "notFound": {
     "callVARButton": "LLAMAR VAR (IR A LA PÁGINA PRINCIPAL)",
     "description": "El esquema táctico falló. La jugada fue interrumpida por el juez de línea porque el destino que buscas no fue encontrado en el campo.",
-    "footer": "JOGABOLA @ 2024 • TÁCTICAMENTE PERDIDO",
+    "footer": "JOGABOLA @ {year} • TÁCTICAMENTE PERDIDO",
     "labelRefresh": "REFRESCAR",
     "labelVAR": "VAR",
     "mapButton": "MAPA (VER MAPA DEL SITIO)",

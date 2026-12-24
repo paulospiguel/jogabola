@@ -402,7 +402,7 @@
       "evolution": "Evolution of Rating per Match",
       "periods": {
         "last10": "Last 10 matches",
-        "season": "Season 2024"
+        "season": "Season {season}"
       }
     },
     "roles": {
@@ -3190,7 +3190,7 @@
   "notFound": {
     "callVARButton": "CALL VAR (GO TO HOME)",
     "description": "The tactical scheme failed. The play was interrupted by the linesman because the destination you are looking for was not found on the field.",
-    "footer": "JOGABOLA @ 2024 • TACTIQUALLY LOST",
+    "footer": "JOGABOLA @ {year} • TACTIQUALLY LOST",
     "labelRefresh": "REFRESH",
     "labelVAR": "VAR",
     "mapButton": "MAP (VIEW SITE MAP)",
