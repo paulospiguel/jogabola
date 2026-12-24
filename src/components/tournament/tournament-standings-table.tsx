@@ -23,7 +23,7 @@ export function StandingsTable({ tournament }: StandingsTableProps) {
       </h2>
       <div className="overflow-hidden rounded-[14px] border border-arena-border bg-arena-surface">
         <table className="w-full table-fixed text-sm">
-          <thead className="bg-arena-surface-el text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
+          <thead className="bg-arena-surface-el text-2xs font-bold uppercase tracking-wide text-arena-text-muted">
             <tr>
               <th className="w-auto px-3 py-2.5 text-left">{t("team")}</th>
               <th className="w-12 px-1 py-2.5 text-center">{t("played")}</th>

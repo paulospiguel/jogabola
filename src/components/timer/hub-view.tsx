@@ -88,11 +88,11 @@ function MatchCard({
           </span>
           <span className="mt-1 flex items-center gap-2">
             <span
-              className={`w-fit rounded-full px-2 py-0.5 text-[10px] font-bold ${statusCls}`}
+              className={`w-fit rounded-full px-2 py-0.5 text-2xs font-bold ${statusCls}`}
             >
               {tHub(`status.${match.state.status}`)}
             </span>
-            <span className="text-[10px] text-arena-text-sec">
+            <span className="text-2xs text-arena-text-sec">
               {formatMatchDate(match.createdAt, Date.now(), {
                 today: tHub("today"),
                 yesterday: tHub("yesterday"),

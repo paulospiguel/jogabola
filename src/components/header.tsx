@@ -312,7 +312,7 @@ const Navbar = ({
               )}
               <span className="flex-1">{t(item.label)}</span>
               {item.isNew && (
-                <Badge className="rounded-full px-1 text-[10px] font-bold">
+                <Badge className="rounded-full px-1 text-2xs font-bold">
                   {t("header.new")}
                 </Badge>
               )}
@@ -331,7 +331,7 @@ const Navbar = ({
             {item.icon && <item.icon className="h-6 w-6" />}
             {t(item.label)}
             {item.isNew && (
-              <span className="absolute -top-2 -right-5 rounded bg-arena-highlight px-1 text-[10px] font-bold text-arena-on-primary">
+              <span className="absolute -top-2 -right-5 rounded bg-arena-highlight px-1 text-2xs font-bold text-arena-on-primary">
                 {t("header.new")}
               </span>
             )}

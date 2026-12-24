@@ -160,7 +160,7 @@ export function EvolutionSection({
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1 font-sora text-[10px] font-extrabold tracking-widest uppercase sm:text-xs",
+                      "inline-flex items-center gap-1 font-sora text-2xs font-extrabold tracking-widest uppercase sm:text-xs",
                       isSelected
                         ? "text-arena-primary"
                         : isCompleted
@@ -176,7 +176,7 @@ export function EvolutionSection({
                       · {stage.timeframe}
                     </span>
                   </span>
-                  <span className="hidden rounded-md border border-arena-border bg-arena-bg px-2 py-0.5 text-[10px] font-bold text-arena-text-sec sm:inline-block">
+                  <span className="hidden rounded-md border border-arena-border bg-arena-bg px-2 py-0.5 text-2xs font-bold text-arena-text-sec sm:inline-block">
                     {stage.tierBadge}
                   </span>
                 </div>
@@ -184,7 +184,7 @@ export function EvolutionSection({
                   <h3 className="font-sora text-xs leading-snug font-extrabold text-arena-text sm:text-base">
                     {stage.title}
                   </h3>
-                  <p className="mt-0.5 text-[10px] font-semibold text-arena-text-muted sm:hidden">
+                  <p className="mt-0.5 text-2xs font-semibold text-arena-text-muted sm:hidden">
                     {stage.timeframe} · {stage.tierBadge}
                   </p>
                 </div>
@@ -199,7 +199,7 @@ export function EvolutionSection({
         {/* Blueprint Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-arena-border bg-arena-surface px-3.5 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-arena-primary/35 bg-arena-primary/10 px-2.5 py-1 text-[10px] font-extrabold tracking-[0.12em] text-arena-primary uppercase sm:gap-2 sm:px-3 sm:tracking-[0.14em]">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-arena-primary/35 bg-arena-primary/10 px-2.5 py-1 text-2xs font-extrabold tracking-[0.12em] text-arena-primary uppercase sm:gap-2 sm:px-3 sm:tracking-[0.14em]">
               <Layers className="size-3.5" />
               {t("orbitLabel")}
             </span>
@@ -277,7 +277,7 @@ export function EvolutionSection({
               {/* Live Club Capacity Telemetry Strip */}
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-2">
                 <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface p-3">
-                  <p className="text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
+                  <p className="text-2xs font-bold tracking-wider text-arena-text-muted uppercase">
                     {t("map.telemetry.teams")}
                   </p>
                   <p className="mt-1 font-sora text-base font-extrabold text-arena-text tabular-nums sm:text-lg">
@@ -292,7 +292,7 @@ export function EvolutionSection({
                 </div>
 
                 <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface p-3">
-                  <p className="text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
+                  <p className="text-2xs font-bold tracking-wider text-arena-text-muted uppercase">
                     {t("map.telemetry.athletes")}
                   </p>
                   <p className="mt-1 font-sora text-base font-extrabold text-arena-text tabular-nums sm:text-lg">
@@ -307,7 +307,7 @@ export function EvolutionSection({
                 </div>
 
                 <div className="min-w-0 rounded-xl border border-arena-border bg-arena-surface p-3">
-                  <p className="text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
+                  <p className="text-2xs font-bold tracking-wider text-arena-text-muted uppercase">
                     {t("map.telemetry.aiWorkflow")}
                   </p>
                   <p className="mt-1 font-sora text-xs leading-snug font-extrabold text-arena-info sm:text-sm">
@@ -316,7 +316,7 @@ export function EvolutionSection({
                 </div>
 
                 <div className="min-w-0 rounded-xl border border-arena-primary/25 bg-arena-primary/8 p-3">
-                  <p className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-arena-primary uppercase">
+                  <p className="inline-flex items-center gap-1 text-2xs font-bold tracking-wider text-arena-primary uppercase">
                     <ShieldCheck className="size-3 shrink-0" />
                     <span className="truncate">
                       {t("map.telemetry.humanControl")}
@@ -341,10 +341,10 @@ export function EvolutionSection({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-arena-primary/35 bg-arena-primary/12 px-2.5 py-1 text-[10px] font-extrabold tracking-widest text-arena-primary uppercase">
+                      <span className="rounded-full border border-arena-primary/35 bg-arena-primary/12 px-2.5 py-1 text-2xs font-extrabold tracking-widest text-arena-primary uppercase">
                         {current.step} · {current.timeframe}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-arena-info/35 bg-arena-info/12 px-2.5 py-1 text-[10px] font-extrabold tracking-widest text-arena-info uppercase">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-arena-info/35 bg-arena-info/12 px-2.5 py-1 text-2xs font-extrabold tracking-widest text-arena-info uppercase">
                         <Sparkles className="size-3" />
                         {current.tierBadge}
                       </span>
@@ -397,7 +397,7 @@ export function EvolutionSection({
               </p>
 
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-[10px] font-bold tracking-widest text-arena-text-muted uppercase">
+                <span className="text-2xs font-bold tracking-widest text-arena-text-muted uppercase">
                   {current.metricLabel}:{" "}
                   <strong className="text-arena-text-sec">
                     {current.metricValue}

@@ -201,7 +201,7 @@ export default function CookieConsent() {
                           <span className="font-sora text-sm font-bold text-arena-text">
                             {t("categories.necessary.title")}
                           </span>
-                          <span className="rounded-md bg-arena-primary/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-arena-primary uppercase">
+                          <span className="rounded-md bg-arena-primary/15 px-2 py-0.5 text-2xs font-bold tracking-wider text-arena-primary uppercase">
                             {t("alwaysActive")}
                           </span>
                         </div>

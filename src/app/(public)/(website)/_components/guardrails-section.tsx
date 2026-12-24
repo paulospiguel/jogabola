@@ -46,7 +46,7 @@ export function GuardrailsSection() {
                   <div className="flex size-11 items-center justify-center rounded-xl border border-arena-primary/30 bg-arena-primary/10 text-arena-primary">
                     <Icon className="size-5" />
                   </div>
-                  <span className="text-[10px] font-extrabold tracking-widest text-arena-text-muted uppercase">
+                  <span className="text-2xs font-extrabold tracking-widest text-arena-text-muted uppercase">
                     {item.tag}
                   </span>
                 </div>

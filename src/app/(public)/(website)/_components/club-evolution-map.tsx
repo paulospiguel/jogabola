@@ -191,7 +191,7 @@ export function ClubEvolutionMap({
                     type="button"
                     onClick={() => onSelectStage(layer.stageIndex)}
                     className={cn(
-                      "press inline-flex min-h-11 items-center gap-2 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tracking-[0.14em] uppercase transition-colors ",
+                      "press inline-flex min-h-11 items-center gap-2 rounded-md px-1.5 py-0.5 text-2xs font-extrabold tracking-[0.14em] uppercase transition-colors ",
                       isCurrentLayer
                         ? "text-arena-text"
                         : isConsolidated
@@ -210,7 +210,7 @@ export function ClubEvolutionMap({
 
                   <span
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold tracking-widest uppercase",
+                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-extrabold tracking-widest uppercase",
                       isCurrentLayer
                         ? layerAccent.pill
                         : isConsolidated
@@ -406,7 +406,7 @@ export function ClubEvolutionMap({
                   </span>
                   <span
                     className={cn(
-                      "rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tracking-widest uppercase",
+                      "rounded-md border px-1.5 py-0.5 text-2xs font-extrabold tracking-widest uppercase",
                       selectedAccent.pill,
                     )}
                   >
@@ -429,7 +429,7 @@ export function ClubEvolutionMap({
               <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1.5">
                 {selectedConnections.upstream.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
+                    <span className="text-2xs font-bold tracking-wider text-arena-text-muted uppercase">
                       {t("inspector.builtOn")}
                     </span>
                     {selectedConnections.upstream.map(upId => {
@@ -439,7 +439,7 @@ export function ClubEvolutionMap({
                           key={upId}
                           type="button"
                           onClick={() => handleNodeActivate(upSpec)}
-                          className="press min-h-11 rounded-md border border-arena-border bg-arena-surface px-2.5 py-1 text-[11px] font-semibold text-arena-text-sec transition-colors hover:border-arena-primary/45 hover:text-arena-text  sm:px-2 sm:py-0.5 sm:text-[10px]"
+                          className="press min-h-11 rounded-md border border-arena-border bg-arena-surface px-2.5 py-1 text-[11px] font-semibold text-arena-text-sec transition-colors hover:border-arena-primary/45 hover:text-arena-text  sm:px-2 sm:py-0.5 sm:text-2xs"
                         >
                           {t(`nodes.${upId}.title`)}
                         </button>
@@ -450,7 +450,7 @@ export function ClubEvolutionMap({
 
                 {selectedConnections.downstream.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-arena-text-muted uppercase">
+                    <span className="inline-flex items-center gap-1 text-2xs font-bold tracking-wider text-arena-text-muted uppercase">
                       <ArrowRight className="size-3 text-arena-primary" />
                       {t("inspector.flowsTo")}
                     </span>
@@ -463,7 +463,7 @@ export function ClubEvolutionMap({
                           type="button"
                           onClick={() => handleNodeActivate(downSpec)}
                           className={cn(
-                            "press inline-flex min-h-11 items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors  sm:px-2 sm:py-0.5 sm:text-[10px]",
+                            "press inline-flex min-h-11 items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors  sm:px-2 sm:py-0.5 sm:text-2xs",
                             isLockedDown
                               ? "border-dashed border-arena-border bg-arena-bg text-arena-text-muted hover:border-arena-primary/40 hover:text-arena-text-sec"
                               : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/45 hover:text-arena-text",

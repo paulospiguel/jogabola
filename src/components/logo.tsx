@@ -105,8 +105,8 @@ export const Logo: React.FC<LogoProps> = ({
           className={cn(
             "rounded-full border border-arena-primary/25 bg-arena-primary/10 font-bold tracking-widest text-arena-primary uppercase",
             size === "header"
-              ? "shrink-0 px-1.5 py-0.5 text-[10px] leading-none"
-              : "absolute -right-4 top-3 px-2 py-0.5 text-[10px]",
+              ? "shrink-0 px-1.5 py-0.5 text-2xs leading-none"
+              : "absolute -right-4 top-3 px-2 py-0.5 text-2xs",
           )}
         >
           {t("common.betaLabel")}

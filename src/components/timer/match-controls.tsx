@@ -155,7 +155,7 @@ export function MatchControls({
               aria-label={t("confirmEnd")}
               onClick={() => commitEnd(onNext)}
               onBlur={cancelEnd}
-              className="grid h-14 w-14 place-items-center rounded-[14px] bg-arena-danger text-[10px] font-bold text-white"
+              className="grid h-14 w-14 place-items-center rounded-[14px] bg-arena-danger text-2xs font-bold text-white"
             >
               {t("yes")}
             </motion.button>
@@ -211,7 +211,7 @@ export function MatchControls({
               onRestart();
             }}
             onBlur={() => setConfirmRestart(false)}
-            className="grid h-14 w-14 place-items-center rounded-[14px] bg-arena-danger text-[10px] font-bold text-white"
+            className="grid h-14 w-14 place-items-center rounded-[14px] bg-arena-danger text-2xs font-bold text-white"
           >
             {t("yes")}
           </motion.button>

@@ -110,7 +110,7 @@ function StartOrderList({
             </span>
             <span
               className={cn(
-                "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                "shrink-0 rounded-full px-2 py-0.5 text-2xs font-bold uppercase tracking-wide",
                 index < 2
                   ? "bg-arena-primary/15 text-arena-primary"
                   : "bg-arena-surface text-arena-text-muted",
@@ -219,7 +219,7 @@ export function DrawSetupStep({
         </span>
         <span
           className={cn(
-            "rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide",
+            "rounded-full px-2 py-1 text-2xs font-bold uppercase tracking-wide",
             shuffleStart
               ? "bg-arena-primary/15 text-arena-primary"
               : "bg-arena-surface-el text-arena-text-muted",
