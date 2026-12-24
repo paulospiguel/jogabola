@@ -362,7 +362,11 @@
     "or": "ou"
   },
   "arenaAthleteProfile": {
-    "view": { "label": "Vista do jogador", "card": "Cartão", "3d": "3D" },
+    "view": {
+      "label": "Vista do jogador",
+      "card": "Cartão",
+      "3d": "3D"
+    },
     "title": "Perfil do Atleta",
     "loading": "A carregar perfil do atleta...",
     "notFound": "Atleta não encontrado",
@@ -3570,7 +3574,9 @@
       "logoutTitle": "Terminar sessão?",
       "logoutDescription": "Vais sair do JogaBola. Podes voltar a entrar quando quiseres.",
       "logoutAction": "Sair",
-      "logoutCancel": "Cancelar"
+      "logoutCancel": "Cancelar",
+      "billing": "Plano e subscrição",
+      "billingSub": "Ver plano, pagar e gerir"
     },
     "notificationsSheet": {
       "title": "Notificações",
@@ -6295,5 +6301,40 @@
     "pending": "Pendentes",
     "waiting": "{count} por confirmar",
     "payments": "{count, plural, one {# pagamento} other {# pagamentos}}"
+  },
+  "billingPage": {
+    "title": "Plano e subscrição",
+    "subtitle": "A subscrição pertence à tua conta e cobre todas as tuas equipas.",
+    "notConfigured": {
+      "title": "Pagamentos ainda não ativados",
+      "description": "A subscrição online ainda não está disponível. Volta mais tarde."
+    },
+    "current": {
+      "label": "Plano atual",
+      "pastDue": "O último pagamento falhou. Atualiza o cartão para manteres o plano.",
+      "renewsOn": "Renova a {date}",
+      "endsOn": "Termina a {date}"
+    },
+    "interval": {
+      "month": "Mensal",
+      "year": "Anual"
+    },
+    "manage": "Gerir subscrição",
+    "manageHint": "Cartão, faturas, mudar de plano ou cancelar.",
+    "perMonth": "/mês",
+    "billedYearly": "{total} cobrados uma vez por ano",
+    "limits": "{teams} equipas, {players} atletas por equipa, {events} jogos por mês",
+    "virtualStaff": "Staff virtual IA incluído",
+    "subscribe": "Subscrever",
+    "unavailable": "Indisponível",
+    "cardNote": "Pagamento por cartão, com renovação automática. Cancelas quando quiseres no portal.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Os pagamentos ainda não estão ativados.",
+      "PRICE_NOT_CONFIGURED": "Este plano ainda não está disponível.",
+      "ALREADY_SUBSCRIBED": "Já tens uma subscrição ativa. Muda de plano em Gerir subscrição.",
+      "NO_CUSTOMER": "Ainda não tens dados de faturação.",
+      "UNAUTHORIZED": "Inicia sessão para continuares.",
+      "GENERIC": "Não foi possível continuar. Tenta novamente."
+    }
   }
 }

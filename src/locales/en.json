@@ -362,7 +362,11 @@
     "or": "or"
   },
   "arenaAthleteProfile": {
-    "view": { "label": "Player view", "card": "Card", "3d": "3D" },
+    "view": {
+      "label": "Player view",
+      "card": "Card",
+      "3d": "3D"
+    },
     "title": "Athlete Profile",
     "loading": "Loading athlete profile...",
     "notFound": "Athlete not found",
@@ -3590,7 +3594,9 @@
       "logoutTitle": "Log out?",
       "logoutDescription": "You'll be signed out of JogaBola. You can sign back in whenever you like.",
       "logoutAction": "Log out",
-      "logoutCancel": "Cancel"
+      "logoutCancel": "Cancel",
+      "billing": "Plan and subscription",
+      "billingSub": "View plan, pay and manage"
     },
     "notificationsSheet": {
       "title": "Notifications",
@@ -6295,5 +6301,40 @@
     "pending": "Pending",
     "waiting": "{count} awaiting confirmation",
     "payments": "{count, plural, one {# payment} other {# payments}}"
+  },
+  "billingPage": {
+    "title": "Plan and subscription",
+    "subtitle": "The subscription belongs to your account and covers all your teams.",
+    "notConfigured": {
+      "title": "Payments not enabled yet",
+      "description": "Online subscription is not available yet. Please check back later."
+    },
+    "current": {
+      "label": "Current plan",
+      "pastDue": "The last payment failed. Update your card to keep your plan.",
+      "renewsOn": "Renews on {date}",
+      "endsOn": "Ends on {date}"
+    },
+    "interval": {
+      "month": "Monthly",
+      "year": "Annual"
+    },
+    "manage": "Manage subscription",
+    "manageHint": "Card, invoices, change plan or cancel.",
+    "perMonth": "/month",
+    "billedYearly": "{total} billed once a year",
+    "limits": "{teams} teams, {players} athletes per team, {events} games per month",
+    "virtualStaff": "Virtual AI staff included",
+    "subscribe": "Subscribe",
+    "unavailable": "Unavailable",
+    "cardNote": "Card payment with automatic renewal. Cancel any time in the portal.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Payments are not enabled yet.",
+      "PRICE_NOT_CONFIGURED": "This plan is not available yet.",
+      "ALREADY_SUBSCRIBED": "You already have an active subscription. Change plan under Manage subscription.",
+      "NO_CUSTOMER": "You have no billing details yet.",
+      "UNAUTHORIZED": "Sign in to continue.",
+      "GENERIC": "Could not continue. Please try again."
+    }
   }
 }

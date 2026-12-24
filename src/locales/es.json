@@ -362,7 +362,11 @@
     "or": "o"
   },
   "arenaAthleteProfile": {
-    "view": { "label": "Vista del jugador", "card": "Tarjeta", "3d": "3D" },
+    "view": {
+      "label": "Vista del jugador",
+      "card": "Tarjeta",
+      "3d": "3D"
+    },
     "title": "Perfil del Atleta",
     "loading": "Cargando perfil del atleta...",
     "notFound": "Atleta no encontrado",
@@ -3590,7 +3594,9 @@
       "logoutTitle": "¿Cerrar sesión?",
       "logoutDescription": "Saldrás de JogaBola. Puedes volver a entrar cuando quieras.",
       "logoutAction": "Salir",
-      "logoutCancel": "Cancelar"
+      "logoutCancel": "Cancelar",
+      "billing": "Plan y suscripción",
+      "billingSub": "Ver plan, pagar y gestionar"
     },
     "notificationsSheet": {
       "title": "Notificaciones",
@@ -6295,5 +6301,40 @@
     "pending": "Pendientes",
     "waiting": "{count} por confirmar",
     "payments": "{count, plural, one {# pago} other {# pagos}}"
+  },
+  "billingPage": {
+    "title": "Plan y suscripción",
+    "subtitle": "La suscripción pertenece a tu cuenta y cubre todos tus equipos.",
+    "notConfigured": {
+      "title": "Pagos aún no activados",
+      "description": "La suscripción online todavía no está disponible. Vuelve más tarde."
+    },
+    "current": {
+      "label": "Plan actual",
+      "pastDue": "El último pago falló. Actualiza la tarjeta para mantener el plan.",
+      "renewsOn": "Se renueva el {date}",
+      "endsOn": "Termina el {date}"
+    },
+    "interval": {
+      "month": "Mensual",
+      "year": "Anual"
+    },
+    "manage": "Gestionar suscripción",
+    "manageHint": "Tarjeta, facturas, cambiar de plan o cancelar.",
+    "perMonth": "/mes",
+    "billedYearly": "{total} cobrados una vez al año",
+    "limits": "{teams} equipos, {players} atletas por equipo, {events} partidos al mes",
+    "virtualStaff": "Staff virtual IA incluido",
+    "subscribe": "Suscribirse",
+    "unavailable": "No disponible",
+    "cardNote": "Pago con tarjeta y renovación automática. Cancelas cuando quieras en el portal.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Los pagos aún no están activados.",
+      "PRICE_NOT_CONFIGURED": "Este plan aún no está disponible.",
+      "ALREADY_SUBSCRIBED": "Ya tienes una suscripción activa. Cambia de plan en Gestionar suscripción.",
+      "NO_CUSTOMER": "Todavía no tienes datos de facturación.",
+      "UNAUTHORIZED": "Inicia sesión para continuar.",
+      "GENERIC": "No se pudo continuar. Inténtalo de nuevo."
+    }
   }
 }

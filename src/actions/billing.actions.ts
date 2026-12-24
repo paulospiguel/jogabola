@@ -9,7 +9,7 @@ import { getPriceId, isBillingConfigured } from "@/lib/billing/config";
 import { getBillingReturnBaseUrl, getStripe } from "@/lib/billing/stripe";
 import { startCheckoutSchema } from "@/schemas/billing.schema";
 
-const BILLING_RETURN_PATH = "/arena/profile";
+const BILLING_RETURN_PATH = "/arena/billing";
 
 async function getOrCreateCustomerId(user: {
   id: string;

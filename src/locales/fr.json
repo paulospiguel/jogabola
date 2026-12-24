@@ -362,7 +362,11 @@
     "or": "ou"
   },
   "arenaAthleteProfile": {
-    "view": { "label": "Vue du joueur", "card": "Carte", "3d": "3D" },
+    "view": {
+      "label": "Vue du joueur",
+      "card": "Carte",
+      "3d": "3D"
+    },
     "title": "Profil de l'Athlète",
     "loading": "Chargement du profil de l'athlète...",
     "notFound": "Athlète non trouvé",
@@ -3590,7 +3594,9 @@
       "logoutTitle": "Se déconnecter ?",
       "logoutDescription": "Vous allez quitter JogaBola. Vous pourrez vous reconnecter quand vous voulez.",
       "logoutAction": "Déconnexion",
-      "logoutCancel": "Annuler"
+      "logoutCancel": "Annuler",
+      "billing": "Offre et abonnement",
+      "billingSub": "Voir l'offre, payer et gérer"
     },
     "notificationsSheet": {
       "title": "Notifications",
@@ -6295,5 +6301,40 @@
     "pending": "En attente",
     "waiting": "{count} à confirmer",
     "payments": "{count, plural, one {# paiement} other {# paiements}}"
+  },
+  "billingPage": {
+    "title": "Offre et abonnement",
+    "subtitle": "L'abonnement appartient à ton compte et couvre toutes tes équipes.",
+    "notConfigured": {
+      "title": "Paiements pas encore activés",
+      "description": "L'abonnement en ligne n'est pas encore disponible. Reviens plus tard."
+    },
+    "current": {
+      "label": "Offre actuelle",
+      "pastDue": "Le dernier paiement a échoué. Mets à jour ta carte pour garder ton offre.",
+      "renewsOn": "Renouvellement le {date}",
+      "endsOn": "Se termine le {date}"
+    },
+    "interval": {
+      "month": "Mensuel",
+      "year": "Annuel"
+    },
+    "manage": "Gérer l'abonnement",
+    "manageHint": "Carte, factures, changer d'offre ou résilier.",
+    "perMonth": "/mois",
+    "billedYearly": "{total} facturés une fois par an",
+    "limits": "{teams} équipes, {players} joueurs par équipe, {events} matchs par mois",
+    "virtualStaff": "Staff virtuel IA inclus",
+    "subscribe": "S'abonner",
+    "unavailable": "Indisponible",
+    "cardNote": "Paiement par carte avec renouvellement automatique. Résiliation à tout moment dans le portail.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Les paiements ne sont pas encore activés.",
+      "PRICE_NOT_CONFIGURED": "Cette offre n'est pas encore disponible.",
+      "ALREADY_SUBSCRIBED": "Tu as déjà un abonnement actif. Change d'offre dans Gérer l'abonnement.",
+      "NO_CUSTOMER": "Tu n'as pas encore de données de facturation.",
+      "UNAUTHORIZED": "Connecte-toi pour continuer.",
+      "GENERIC": "Impossible de continuer. Réessaie."
+    }
   }
 }
