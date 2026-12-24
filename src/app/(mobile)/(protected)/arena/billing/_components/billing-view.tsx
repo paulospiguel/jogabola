@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -57,6 +57,7 @@ export function BillingView({
   const tp = useTranslations("pricingPage");
   const format = useFormatter();
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const [interval, setInterval] = useState<Interval>("year");
   const [error, setError] = useState<{ scope: string; message: string } | null>(
     null,
@@ -186,7 +187,7 @@ export function BillingView({
 
       <div className="xl:grid xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start xl:gap-6">
         <motion.section
-          initial={{ opacity: 0, y: 8 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
           className="rounded-2xl border border-arena-border bg-arena-surface p-4 xl:sticky xl:top-4"
@@ -314,7 +315,7 @@ export function BillingView({
                 return (
                   <motion.article
                     key={tier}
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
                       duration: 0.25,
