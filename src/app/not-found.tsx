@@ -49,7 +49,7 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
       <text
         x="40"
         y="230"
-        className="fill-blue-500 text-[10px] font-black tracking-widest uppercase"
+        className="fill-arena-info text-2xs font-black tracking-widest uppercase"
       >
         {t("startRoute")}
       </text>
@@ -101,7 +101,7 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
           x="0"
           y="-50"
           textAnchor="middle"
-          className="fill-red-500 text-[10px] font-black tracking-widest uppercase"
+          className="fill-arena-danger text-2xs font-black tracking-widest uppercase"
         >
           {t("offside404")}
         </text>
@@ -156,7 +156,7 @@ export default function NotFound() {
                 className="mb-8 inline-flex"
               >
                 <div className="rounded-full border border-red-500/20 bg-red-500/10 px-4 py-1">
-                  <span className="text-[10px] font-black tracking-[0.2em] text-arena-danger uppercase">
+                  <span className="text-2xs font-black tracking-[0.2em] text-arena-danger uppercase">
                     {t("warning")}
                   </span>
                 </div>
@@ -225,9 +225,7 @@ export default function NotFound() {
               <Link href="/">
                 <Tv2Icon />
                 <div className="flex flex-col items-start leading-none">
-                  <span className="text-[10px] opacity-70">
-                    {t("labelVAR")}
-                  </span>
+                  <span className="text-2xs opacity-70">{t("labelVAR")}</span>
                   <span>
                     {t("callVARButton").includes("(")
                       ? t("callVARButton").split("(")[1].replace(")", "").trim()
