@@ -112,7 +112,7 @@ export function PitchView({
                 buttons.current[index] = node;
               }}
               className={cn(
-                "press pointer-events-auto absolute grid size-8 -translate-x-1/2 -translate-y-1/2 justify-items-center rounded-full hover:bg-black/30 focus-visible:bg-black/40 focus-visible:outline-2 focus-visible:outline-white",
+                "press pointer-events-auto absolute grid size-8 after:absolute after:-inset-1.5 after:content-[''] -translate-x-1/2 -translate-y-1/2 justify-items-center rounded-full hover:bg-black/30 focus-visible:bg-black/40 focus-visible:outline-2 focus-visible:outline-white",
                 view === "two"
                   ? "place-items-center hover:z-10 focus-visible:z-10"
                   : "invisible content-start pt-0.5",

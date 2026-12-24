@@ -30,7 +30,7 @@ export function ClubShell({ children }: { children: React.ReactNode }) {
     pathname === base || pathname.startsWith(`${base}/fixtures`);
 
   return (
-    <div className="jb-page w-full min-w-0 max-w-full overflow-x-hidden">
+    <div className="jb-page w-full min-w-0 max-w-full overflow-x-clip">
       <div className="jb-page-inner w-full min-w-0 max-w-full">
         <header className="jb-topbar min-w-0 flex-wrap">
           <div className="flex min-w-0 flex-1 items-center gap-3">

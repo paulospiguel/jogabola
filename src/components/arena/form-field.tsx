@@ -390,7 +390,7 @@ export function ArenaFormActions({
       className={cn(
         isSheet
           ? "flex gap-2 pt-1"
-          : "flex flex-col-reverse gap-2 border-t border-arena-border pt-4 sm:flex-row sm:justify-end",
+          : "sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 flex flex-col-reverse gap-2 border-t border-arena-border bg-arena-bg/95 py-3 backdrop-blur sm:flex-row sm:justify-end md:bottom-0",
         className,
       )}
     >

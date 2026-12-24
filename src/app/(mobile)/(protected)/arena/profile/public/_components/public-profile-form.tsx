@@ -442,7 +442,7 @@ export function PublicProfileForm({ user, initial, savedHandle }: Props) {
           </p>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 -mx-5 -mb-5 mt-1 flex flex-wrap items-center gap-3 rounded-b-[inherit] border-t border-arena-border bg-arena-surface/95 px-5 py-3 backdrop-blur md:bottom-0">
           <button
             aria-busy={isPending}
             type="submit"
