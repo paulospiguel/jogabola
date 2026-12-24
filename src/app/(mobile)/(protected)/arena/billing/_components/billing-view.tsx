@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -57,7 +57,6 @@ export function BillingView({
   const tp = useTranslations("pricingPage");
   const format = useFormatter();
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
   const [interval, setInterval] = useState<Interval>("year");
   const [error, setError] = useState<{ scope: string; message: string } | null>(
     null,
@@ -186,12 +185,7 @@ export function BillingView({
       )}
 
       <div className="xl:grid xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start xl:gap-6">
-        <motion.section
-          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-          className="rounded-2xl border border-arena-border bg-arena-surface p-4 xl:sticky xl:top-4"
-        >
+        <section className="motion-safe:fill-mode-backwards motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-250 rounded-2xl border border-arena-border bg-arena-surface p-4 xl:sticky xl:top-4">
           <p className="text-xs font-extrabold tracking-widest text-arena-text-muted uppercase">
             {t("current.label")}
           </p>
@@ -257,7 +251,7 @@ export function BillingView({
               </p>
             </>
           )}
-        </motion.section>
+        </section>
 
         {!hasSubscription && (
           <section className="mt-5 space-y-4 xl:mt-0">
@@ -313,17 +307,11 @@ export function BillingView({
                 const canBuy = configured && available[tier]?.[interval];
                 const isBusy = busy === tier;
                 return (
-                  <motion.article
+                  <article
                     key={tier}
-                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.25,
-                      ease: "easeOut",
-                      delay: index * 0.05,
-                    }}
+                    style={{ animationDelay: `${index * 50}ms` }}
                     className={cn(
-                      "flex min-w-0 flex-col rounded-2xl border bg-arena-surface p-4",
+                      "motion-safe:fill-mode-backwards motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-250 flex min-w-0 flex-col rounded-2xl border bg-arena-surface p-4",
                       pricing.isFeatured
                         ? "border-arena-primary/50"
                         : "border-arena-border",
@@ -412,7 +400,7 @@ export function BillingView({
                         </span>
                       )}
                     </p>
-                  </motion.article>
+                  </article>
                 );
               })}
             </div>
