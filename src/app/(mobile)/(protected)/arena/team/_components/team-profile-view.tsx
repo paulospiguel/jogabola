@@ -305,7 +305,7 @@ export function TeamProfileView({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="jb-page-inner mx-auto flex max-w-2xl flex-col gap-5 pb-24 lg:max-w-3xl">
+        <div className="jb-page-inner mx-auto flex max-w-2xl flex-col gap-5 pb-24 lg:max-w-5xl">
           {/* Header */}
           <header className="flex items-center justify-between gap-3">
             <h1 className="jb-title uppercase tracking-tight">
@@ -380,161 +380,174 @@ export function TeamProfileView({
             </section>
           )}
 
-          {/* 1. Compact White Horizontal Team Identity Card */}
-          <section className="flex items-center gap-4 rounded-2xl border border-arena-border bg-arena-surface p-4 shadow-xs">
-            <div className="relative shrink-0">
-              <TeamBadge
-                teamId={team.id}
-                name={team.name}
-                logoUrl={logoUrl}
-                size="lg"
-                className="size-16 rounded-2xl"
-              />
-              {isOwner && !isArchived && (
-                <button
-                  type="button"
-                  onClick={() => setActiveSheet("edit")}
-                  aria-label={t("overview.edit")}
-                  title={t("overview.edit")}
-                  className="press absolute -bottom-1 -right-1 flex size-7 after:absolute after:-inset-2 after:content-[''] items-center justify-center rounded-full bg-arena-primary text-arena-on-primary shadow-sm ring-2 ring-arena-surface"
-                >
-                  <Pencil size={12} strokeWidth={2.4} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <h2 className="truncate text-lg font-bold leading-tight text-arena-text">
-                {team.name}
-              </h2>
-              <p className="truncate text-xs font-medium text-arena-text-sec">
-                {metaSummary}
-              </p>
-              <span
-                className={cn(
-                  "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-                  isArchived
-                    ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
-                    : "bg-arena-primary/12 text-arena-primary",
-                )}
-              >
-                {isArchived ? t("status.archivedBadge") : t("overview.active")}
-              </span>
-            </div>
-          </section>
-
-          {/* 2. Midnight Editorial Public Team Page Card */}
-          {!isArchived && (
-            <section className="space-y-3 rounded-2xl bg-arena-text p-4 text-arena-bg shadow-sm dark:bg-arena-surface-el dark:text-arena-text">
-              <span className="inline-flex items-center rounded-full bg-arena-bg/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-arena-bg dark:bg-arena-primary/15 dark:text-arena-primary">
-                {t("publicBanner.eyebrow")}
-              </span>
-              <div className="space-y-1">
-                <h2 className="jb-font-esports text-xl font-bold uppercase leading-tight tracking-tight">
-                  {t("publicBanner.title")}
-                </h2>
-                <p className="text-xs leading-relaxed opacity-85">
-                  {t("publicBanner.subtitle")}
-                </p>
-              </div>
-              <Link
-                href={`/arena/team/public?teamId=${team.id}`}
-                className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-arena-primary px-4 text-sm font-bold text-arena-on-primary transition-opacity hover:opacity-95"
-              >
-                <span>{t("publicBanner.cta")}</span>
-                <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
-              </Link>
-            </section>
-          )}
-
-          {/* 3. Compact Team Management List */}
-          <section className="space-y-2.5">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
-              {t("overview.managementTitle")}
-            </h2>
-
-            <div className="space-y-2.5">
-              {canAccessStaff && (
-                <Link
-                  href="/arena/staff"
-                  className="press flex items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
-                >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
-                    <ShieldCheck size={18} strokeWidth={2} aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-arena-text">
-                      {t("overview.staffTitle")}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-arena-text-sec">
-                      {t("overview.staffSubtitle")}
-                    </p>
-                  </div>
-                  <ChevronRight
-                    size={17}
-                    strokeWidth={2}
-                    className="shrink-0 text-arena-text-muted"
-                    aria-hidden="true"
+          <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
+            <div className="flex min-w-0 flex-col gap-5">
+              {/* 1. Compact White Horizontal Team Identity Card */}
+              <section className="flex items-center gap-4 rounded-2xl border border-arena-border bg-arena-surface p-4 shadow-xs">
+                <div className="relative shrink-0">
+                  <TeamBadge
+                    teamId={team.id}
+                    name={team.name}
+                    logoUrl={logoUrl}
+                    size="lg"
+                    className="size-16 rounded-2xl"
                   />
-                </Link>
-              )}
+                  {isOwner && !isArchived && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveSheet("edit")}
+                      aria-label={t("overview.edit")}
+                      title={t("overview.edit")}
+                      className="press absolute -bottom-1 -right-1 flex size-7 after:absolute after:-inset-2 after:content-[''] items-center justify-center rounded-full bg-arena-primary text-arena-on-primary shadow-sm ring-2 ring-arena-surface"
+                    >
+                      <Pencil size={12} strokeWidth={2.4} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
 
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <h2 className="truncate text-lg font-bold leading-tight text-arena-text">
+                    {team.name}
+                  </h2>
+                  <p className="truncate text-xs font-medium text-arena-text-sec">
+                    {metaSummary}
+                  </p>
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold",
+                      isArchived
+                        ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                        : "bg-arena-primary/12 text-arena-primary",
+                    )}
+                  >
+                    {isArchived
+                      ? t("status.archivedBadge")
+                      : t("overview.active")}
+                  </span>
+                </div>
+              </section>
+
+              {/* 2. Midnight Editorial Public Team Page Card */}
               {!isArchived && (
-                <button
-                  type="button"
-                  onClick={() => setActiveSheet("discovery")}
-                  className="press flex w-full items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 text-left shadow-xs transition-colors hover:border-arena-primary/50"
-                >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
-                    <Compass size={18} strokeWidth={2} aria-hidden="true" />
+                <section className="space-y-3 rounded-2xl bg-arena-text p-4 text-arena-bg shadow-sm dark:bg-arena-surface-el dark:text-arena-text">
+                  <span className="inline-flex items-center rounded-full bg-arena-bg/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-arena-bg dark:bg-arena-primary/15 dark:text-arena-primary">
+                    {t("publicBanner.eyebrow")}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-arena-text">
-                      {t("overview.discoveryTitle")}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-arena-text-sec">
-                      {discoverySummary}
+                  <div className="space-y-1">
+                    <h2 className="jb-font-esports text-xl font-bold uppercase leading-tight tracking-tight">
+                      {t("publicBanner.title")}
+                    </h2>
+                    <p className="text-xs leading-relaxed opacity-85">
+                      {t("publicBanner.subtitle")}
                     </p>
                   </div>
-                  <ChevronRight
-                    size={17}
-                    strokeWidth={2}
-                    className="shrink-0 text-arena-text-muted"
-                    aria-hidden="true"
-                  />
-                </button>
-              )}
-
-              {team.clubId && (
-                <Link
-                  href={`/arena/club/${team.clubId}`}
-                  className="press flex items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
-                >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
-                    <ClubCrestIcon
-                      size={20}
-                      strokeWidth={1.9}
+                  <Link
+                    href={`/arena/team/public?teamId=${team.id}`}
+                    className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-arena-primary px-4 text-sm font-bold text-arena-on-primary transition-opacity hover:opacity-95"
+                  >
+                    <span>{t("publicBanner.cta")}</span>
+                    <ArrowRight
+                      size={16}
+                      strokeWidth={2.4}
                       aria-hidden="true"
                     />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-arena-text">
-                      {tNav("club")}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-arena-text-sec">
-                      {t("scope.clubTeam")}
-                    </p>
-                  </div>
-                  <ChevronRight
-                    size={17}
-                    strokeWidth={2}
-                    className="shrink-0 text-arena-text-muted"
-                    aria-hidden="true"
-                  />
-                </Link>
+                  </Link>
+                </section>
               )}
             </div>
-          </section>
+            {/* 3. Compact Team Management List */}
+            <section className="space-y-2.5">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
+                {t("overview.managementTitle")}
+              </h2>
+
+              <div className="space-y-2.5">
+                {canAccessStaff && (
+                  <Link
+                    href="/arena/staff"
+                    className="press flex items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                      <ShieldCheck
+                        size={18}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-arena-text">
+                        {t("overview.staffTitle")}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-arena-text-sec">
+                        {t("overview.staffSubtitle")}
+                      </p>
+                    </div>
+                    <ChevronRight
+                      size={17}
+                      strokeWidth={2}
+                      className="shrink-0 text-arena-text-muted"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                )}
+
+                {!isArchived && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveSheet("discovery")}
+                    className="press flex w-full items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 text-left shadow-xs transition-colors hover:border-arena-primary/50"
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                      <Compass size={18} strokeWidth={2} aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-arena-text">
+                        {t("overview.discoveryTitle")}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-arena-text-sec">
+                        {discoverySummary}
+                      </p>
+                    </div>
+                    <ChevronRight
+                      size={17}
+                      strokeWidth={2}
+                      className="shrink-0 text-arena-text-muted"
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
+
+                {team.clubId && (
+                  <Link
+                    href={`/arena/club/${team.clubId}`}
+                    className="press flex items-center gap-3.5 rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-xs transition-colors hover:border-arena-primary/50"
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-arena-text text-arena-bg dark:bg-arena-surface-el dark:text-arena-primary">
+                      <ClubCrestIcon
+                        size={20}
+                        strokeWidth={1.9}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-arena-text">
+                        {tNav("club")}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-arena-text-sec">
+                        {t("scope.clubTeam")}
+                      </p>
+                    </div>
+                    <ChevronRight
+                      size={17}
+                      strokeWidth={2}
+                      className="shrink-0 text-arena-text-muted"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                )}
+              </div>
+            </section>
+          </div>
         </div>
       </motion.div>
 
