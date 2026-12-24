@@ -40,6 +40,7 @@ interface Settings extends SocialFieldsState {
   isPublic: boolean;
 }
 interface Props {
+  initialHistory: boolean;
   user: { id: string; name: string; image: string | null };
   savedHandle: string | null;
   initial: Settings;
@@ -58,6 +59,7 @@ const messages = [
   "UNDERAGE",
 ];
 export function PublicProfileForm({
+  initialHistory,
   user,
   savedHandle,
   initial,
@@ -70,7 +72,9 @@ export function PublicProfileForm({
     common = useTranslations("common");
   const router = useRouter(),
     { toast } = useToast();
-  const [panel, setPanel] = useState<Panel>("home");
+  const [panel, setPanel] = useState<Panel>(
+    initialHistory ? "history" : "home",
+  );
   const [saved, setSaved] = useState(initial);
   const [handle, setHandle] = useState(savedHandle);
   const [draft, setDraft] = useState(initial);
@@ -90,7 +94,15 @@ export function PublicProfileForm({
     ["history", History, t("history.title"), v("careerHint")],
     ["visibility", SlidersHorizontal, v("visibility"), v("visibilityHint")],
   ] as const;
+  function clearHistoryPanel() {
+    if (!new URLSearchParams(window.location.search).has("panel")) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("panel");
+    window.history.replaceState(window.history.state, "", url);
+  }
+
   function navigate(next: Panel) {
+    if (next === "home") clearHistoryPanel();
     setPanel(next);
     setError("");
     setReview(false);
@@ -146,6 +158,7 @@ export function PublicProfileForm({
       setSaved(updated);
       setDraft(updated);
       setReview(false);
+      clearHistoryPanel();
       setPanel("home");
       toast.success(t("settings.saved"));
       router.refresh();

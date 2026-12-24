@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "environment": "synthetic",
+  "viewport": "small",
+  "consentVerified": true,
+  "sameDefinitions": true,
+  "reference": {
+    "release": "aaaaaaa",
+    "start": "2026-03-16",
+    "endExclusive": "2026-03-23",
+    "observedThrough": "2026-03-30",
+    "team": {
+      "clicks": 13,
+      "organisers": 8,
+      "firstTeams": 6,
+      "newClubs": 0,
+      "existingClubs": 1,
+      "firstCallups": 4,
+      "firstOther": 3
+    },
+    "club": {
+      "clicks": 6,
+      "organisers": 4,
+      "firstTeams": 3,
+      "newClubs": 1,
+      "existingClubs": 1,
+      "firstCallups": 2,
+      "firstOther": null
+    }
+  },
+  "comparison": {
+    "release": "bbbbbbb",
+    "start": "2026-04-06",
+    "endExclusive": "2026-04-13",
+    "observedThrough": "2026-04-20",
+    "team": {
+      "clicks": 11,
+      "organisers": 10,
+      "firstTeams": 7,
+      "newClubs": 0,
+      "existingClubs": 0,
+      "firstCallups": 5,
+      "firstOther": 3
+    },
+    "club": {
+      "clicks": 5,
+      "organisers": 6,
+      "firstTeams": 4,
+      "newClubs": 1,
+      "existingClubs": 2,
+      "firstCallups": 3,
+      "firstOther": 2
+    }
+  }
+}

@@ -1,0 +1,75 @@
+.personal-journey {
+  overflow-wrap: anywhere;
+}
+.personal-journey :is(a, button, summary, select):focus-visible {
+  outline: 2px solid var(--arena-primary);
+  outline-offset: 2px;
+}
+.personal-journey :is(a, button, summary, select) {
+  scroll-margin-block: 6rem;
+}
+.journey-field {
+  color: #c6ff00;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 0 0 / 24%) 46%,
+    black 70%
+  );
+}
+.journey-field img {
+  opacity: 0.88;
+}
+.journey-field svg {
+  max-width: none;
+}
+@media (min-width: 640px) {
+  .journey-field {
+    mask-image: linear-gradient(90deg, transparent, black 60%);
+  }
+  .journey-field svg {
+    right: 6%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .personal-journey,
+  .journey-content,
+  .journey-content li {
+    animation: journey-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .journey-content li:nth-child(2) {
+    animation-delay: 25ms;
+  }
+  .journey-content li:nth-child(3) {
+    animation-delay: 50ms;
+  }
+  .journey-content li:nth-child(n + 4) {
+    animation-delay: 75ms;
+  }
+  .journey-field img {
+    animation: journey-arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .journey-field path {
+    animation: journey-route 950ms ease-out;
+  }
+  .journey-field circle {
+    animation: journey-enter 400ms 250ms ease-out backwards;
+  }
+}
+@keyframes journey-enter {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes journey-arrive {
+  from {
+    transform: scale(1.05);
+  }
+}
+@keyframes journey-route {
+  from {
+    stroke-dashoffset: 66;
+    opacity: 0;
+  }
+}
