@@ -145,7 +145,9 @@ export function TeamSite({
                       <Crest p={p} name={name} />
                     </div>
                   ))}
-                <h1 tabIndex={-1}>{name}</h1>
+                <h1 tabIndex={-1} aria-level={preview ? 2 : undefined}>
+                  {name}
+                </h1>
                 {p.bio && <p>{p.bio}</p>}
                 {theme === "recreational" && p.photo && photo}
                 {!community && contact("join")}

@@ -26,6 +26,7 @@
   min-width: 0;
 }
 .controls button {
+  min-width: 44px;
   justify-content: center;
   color: var(--color-arena-primary);
   font-weight: 600;
@@ -71,7 +72,7 @@
 }
 .controls
   :is(legend, label:not(:has(input[type="checkbox"], input[type="color"]))) {
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   color: var(--color-arena-text-muted);
   font-weight: 700;
   letter-spacing: 0.06em;
