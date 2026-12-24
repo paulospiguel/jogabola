@@ -66,18 +66,16 @@ export async function PlayerCard({ player }: { player: PublicPlayerProfile }) {
             </span>
           ) : null}
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-arena-border bg-arena-bg/70 px-2.5 py-1 font-semibold">
-            <NationalityFlag
-              nationality={player.nationality}
-              undefinedLabel={t("card.nationalityUndefined")}
-              size={14}
-            />
-            <span>
-              {player.nationality
-                ? getRegionDisplayName(player.nationality, locale)
-                : t("card.nationalityUndefined")}
+          {player.nationality ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-arena-border bg-arena-bg/70 px-2.5 py-1 font-semibold">
+              <NationalityFlag
+                nationality={player.nationality}
+                undefinedLabel={t("card.nationalityUndefined")}
+                size={14}
+              />
+              <span>{getRegionDisplayName(player.nationality, locale)}</span>
             </span>
-          </span>
+          ) : null}
 
           {facts.map(fact => (
             <span
