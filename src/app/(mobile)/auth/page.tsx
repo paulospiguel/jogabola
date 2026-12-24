@@ -182,7 +182,16 @@ function LoginPageContent() {
 
       if (!result.success) {
         if (result.errorCode === "OTP_COOLDOWN" && result.retryAfterSeconds) {
+          // A code was sent moments ago: let the user type it instead of
+          // leaving them stuck on the email step with only an error.
           setCooldown(result.retryAfterSeconds);
+          if (step === "email") {
+            setCollectedEmail(values.email.trim().toLowerCase());
+            codeForm.reset({ code: "" });
+            setStep("code");
+            requestAnimationFrame(() => codeForm.setFocus("code"));
+            return;
+          }
         }
         throw new Error(
           getAuthOtpErrorMessage(

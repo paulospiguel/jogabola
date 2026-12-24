@@ -184,7 +184,7 @@ export function ProfileContainer({
             onClick={() => setActiveSheet("avatar")}
             aria-label={t("identity.editPhoto")}
             title={t("identity.editPhoto")}
-            className="press absolute -right-1 -top-1 flex size-7 items-center justify-center rounded-full border border-arena-border bg-arena-surface text-arena-text shadow-xs transition-colors hover:border-arena-primary hover:text-arena-primary"
+            className="press absolute -right-2 -top-2 flex size-9 items-center justify-center rounded-full border border-arena-border bg-arena-surface text-arena-text shadow-xs transition-colors hover:border-arena-primary hover:text-arena-primary"
           >
             <Pencil size={12} strokeWidth={2.2} aria-hidden="true" />
           </button>

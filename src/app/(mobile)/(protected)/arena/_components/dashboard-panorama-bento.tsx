@@ -141,7 +141,7 @@ export function DashboardPanoramaBento({
               />
             )}
           </div>
-          <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-arena-text-muted">
+          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
             <span>{t("panorama.squad.sectors.gk")}</span>
             <span>{t("panorama.squad.sectors.def")}</span>
             <span>{t("panorama.squad.sectors.mid")}</span>

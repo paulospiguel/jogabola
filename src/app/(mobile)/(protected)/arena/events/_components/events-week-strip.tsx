@@ -69,7 +69,7 @@ export function EventsWeekStrip({
             {day.isToday ? (
               <span
                 className={cn(
-                  "rounded px-1 py-px text-[9px] font-bold uppercase leading-none tracking-wide",
+                  "rounded px-1 py-px text-[10px] font-bold uppercase leading-none tracking-wide",
                   isHighlighted
                     ? "bg-arena-on-primary/15 text-arena-on-primary"
                     : "bg-arena-primary/15 text-arena-primary",

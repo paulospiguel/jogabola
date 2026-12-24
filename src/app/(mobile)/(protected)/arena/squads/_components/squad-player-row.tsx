@@ -129,7 +129,7 @@ export function SquadPlayerRow({
       <Link
         href={athleteProfileHref(player)}
         aria-label={t("card.viewProfile")}
-        className="press flex size-8 shrink-0 items-center justify-center rounded-lg text-arena-text-muted transition-colors hover:text-arena-text"
+        className="press -mr-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-arena-text-muted transition-colors hover:text-arena-text"
       >
         <ChevronRight size={17} strokeWidth={2} aria-hidden="true" />
       </Link>
