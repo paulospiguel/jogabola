@@ -150,7 +150,7 @@ export function TeamCategoryMultiSelect({
                     type="button"
                     onClick={() => handleToggle(category.id)}
                     className={cn(
-                      "press flex min-h-10 w-full items-center justify-between gap-2 rounded-arena-control px-2.5 py-2 text-left text-arena-meta font-semibold transition-colors",
+                      "press flex min-h-11 w-full items-center justify-between gap-2 rounded-arena-control px-2.5 py-2 text-left text-arena-meta font-semibold transition-colors",
                       checked
                         ? "bg-arena-primary/12 text-arena-primary"
                         : "text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text",
@@ -199,7 +199,7 @@ export function TeamCategoryMultiSelect({
                   disabled={creating || newName.trim().length < 2}
                   aria-label={t("addAction")}
                   className={cn(
-                    "press inline-flex h-9 shrink-0 items-center gap-1 rounded-arena-control px-2.5 text-arena-meta font-bold transition-colors",
+                    "press inline-flex h-11 shrink-0 items-center gap-1 rounded-arena-control px-2.5 text-arena-meta font-bold transition-colors",
                     newName.trim().length >= 2 && !creating
                       ? "bg-arena-primary text-arena-bg hover:bg-arena-primary/90"
                       : "cursor-not-allowed bg-arena-surface-el text-arena-text-muted",

@@ -2,9 +2,11 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { grantFixtureClubMembership } from "@/db/queries/club-calendar";
+import { withdrawPendingCallups } from "@/db/queries/event-invitations";
 import { lockTeamForWrite } from "@/db/queries/team-authz";
 import {
   session,
@@ -146,6 +148,7 @@ export const setMyAthleteStatus = withAuthAction(
         )
         .returning({ id: teamMembers.id });
       if (removed.length > 0) {
+        await withdrawPendingCallups(tx, data.teamId, { playerId: user.id });
         if (!managesTeam) {
           await tx
             .update(session)
@@ -418,11 +421,12 @@ export const getTeamStaff = withAuthAction(
       : [];
     const athletes = new Set(rosterRows.map(row => row.playerId));
 
+    const t = await getTranslations("teamStaff");
     const entries: TeamStaffEntry[] = [];
     if (owner) {
       entries.push({
         userId: owner.userId,
-        name: owner.name,
+        name: owner.name.trim() || t("unnamedMember"),
         image: owner.image ?? null,
         title: "owner",
         permissions: [...STAFF_PERMISSIONS],
@@ -432,7 +436,7 @@ export const getTeamStaff = withAuthAction(
     for (const row of staffRows) {
       entries.push({
         userId: row.userId,
-        name: row.name,
+        name: row.name.trim() || t("unnamedMember"),
         image: row.image ?? null,
         title: isStaffTitle(row.title) ? row.title : "other",
         permissions: (row.permissions ?? []).filter(isStaffPermission),

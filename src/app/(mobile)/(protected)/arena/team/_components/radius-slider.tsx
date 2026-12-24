@@ -90,7 +90,7 @@ export function RadiusSlider({
               disabled={disabled}
               onClick={() => onChange(preset)}
               className={cn(
-                "press min-h-8 rounded-arena-control border px-2.5 py-1 text-arena-label font-bold tabular-nums transition-colors",
+                "press min-h-11 min-w-11 rounded-arena-control border px-2.5 py-1 text-arena-label font-bold tabular-nums transition-colors",
                 active
                   ? "border-arena-primary/40 bg-arena-primary/15 text-arena-primary"
                   : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-border/80 hover:text-arena-text",

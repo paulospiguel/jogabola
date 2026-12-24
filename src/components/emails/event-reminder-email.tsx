@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,6 +11,7 @@ import {
 } from "./base/email-layout";
 
 interface EventReminderEmailProps {
+  locale?: string | null;
   name: string;
   eventTitle: string;
   eventDate: string;
@@ -24,6 +26,7 @@ interface EventReminderEmailProps {
 }
 
 export function EventReminderEmail({
+  locale,
   name,
   eventTitle,
   eventDate,
@@ -36,6 +39,7 @@ export function EventReminderEmail({
   confirmedCount,
   totalSpots,
 }: EventReminderEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   const firstName = name.split(" ")[0] ?? name;
   const eventPath = `/event/${eventRef}${isGuest && !rosterOnly ? "?manage=1" : ""}`;
   const eventUrl = rosterOnly
@@ -43,16 +47,24 @@ export function EventReminderEmail({
     : `${APP_URL}${eventPath}`;
   const fillPct = Math.round((confirmedCount / totalSpots) * 100);
 
-  const urgencyLabel =
-    hoursUntil <= 2
-      ? "Hoje!"
-      : hoursUntil <= 24
-        ? "Amanhã!"
-        : `Dentro de ${Math.round(hoursUntil / 24)} dias`;
+  const days = Math.round(hoursUntil / 24);
+  const moment =
+    hoursUntil <= 2 ? "today" : hoursUntil <= 24 ? "tomorrow" : "days";
+  const title = {
+    today: "titleToday",
+    tomorrow: "titleTomorrow",
+    days: "titleDays",
+  }[moment];
 
   return (
     <EmailLayout
-      preview={`🏆 ${urgencyLabel} ${eventTitle} — ${confirmedCount}/${totalSpots} confirmados`}
+      locale={language}
+      preview={t("reminder.preview", {
+        when: t(`reminder.${moment}`, { days }),
+        event: eventTitle,
+        confirmed: confirmedCount,
+        total: totalSpots,
+      })}
     >
       {/* Urgency stripe */}
       <div
@@ -67,7 +79,9 @@ export function EventReminderEmail({
 
       <CardBody>
         <SectionTitle>
-          {hoursUntil <= 24 ? "🔔 Lembrete urgente" : "📅 Lembrete de evento"}
+          {hoursUntil <= 24
+            ? t("reminder.sectionUrgent")
+            : t("reminder.section")}
         </SectionTitle>
         <Text
           style={{
@@ -78,7 +92,7 @@ export function EventReminderEmail({
             lineHeight: 1.3,
           }}
         >
-          {firstName}, o jogo é {urgencyLabel.toLowerCase()}
+          {t(`reminder.${title}`, { name: firstName, days })}
         </Text>
         <Text
           style={{
@@ -88,9 +102,12 @@ export function EventReminderEmail({
             lineHeight: 1.6,
           }}
         >
-          Confirmaste presença em{" "}
-          <strong style={{ color: colors.text }}>{eventTitle}</strong>. Não te
-          esqueças!
+          {t.rich("reminder.body", {
+            event: eventTitle,
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+          })}
         </Text>
 
         {/* Event card */}
@@ -145,7 +162,7 @@ export function EventReminderEmail({
             }}
           >
             <Text style={{ fontSize: 12, color: colors.textMuted, margin: 0 }}>
-              Confirmados
+              {t("reminder.confirmed")}
             </Text>
             <Text
               style={{
@@ -180,7 +197,7 @@ export function EventReminderEmail({
           </div>
         </div>
 
-        <PrimaryButton href={eventUrl} label="Ver evento →" />
+        <PrimaryButton href={eventUrl} label={t("viewEvent")} />
       </CardBody>
 
       <Section style={{ padding: "16px 28px 0" }} />
@@ -194,8 +211,7 @@ export function EventReminderEmail({
             lineHeight: 1.5,
           }}
         >
-          Não podes comparecer? Acede ao evento e cancela a presença para
-          libertares a vaga para um colega.
+          {t("reminder.cancelNote")}
         </Text>
       </CardFooter>
     </EmailLayout>

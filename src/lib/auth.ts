@@ -6,10 +6,11 @@ import { emailOTP } from "better-auth/plugins";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
-import { logAuthErrorSafely } from "@/lib/auth-error-logger";
+import { logAuthLibraryMessage } from "@/lib/auth-error-logger";
 import { checkAndRecordOtpRateLimit } from "@/lib/auth-otp-rate-limit";
 import { isAllowedServerProfileImage } from "@/lib/profile-image";
 import { authConfig } from "./auth/config";
+import { getUserLocale } from "./utils";
 
 const env = authConfig.getEnv();
 const trustedOrigins = authConfig.getTrustedOrigins();
@@ -54,11 +55,9 @@ function getAccountDeletionState(id: string) {
 }
 
 export const auth = betterAuth({
-  onAPIError: {
-    onError: error => {
-      logAuthErrorSafely(error);
-    },
-  },
+  // The route handler answers and logs unexpected errors without their values.
+  onAPIError: { throw: true },
+  logger: { log: logAuthLibraryMessage },
   baseURL: env.baseURL,
   trustedOrigins,
   database: drizzleAdapter(db, {
@@ -107,8 +106,10 @@ export const auth = betterAuth({
     updateAge: authConfig.session.updateAge,
     freshAge: 0,
     additionalFields: {
+      // Set only by the server, after it checks the team access.
       teamId: {
         type: "number",
+        input: false,
       },
     },
   },
@@ -157,6 +158,7 @@ export const auth = betterAuth({
           data: {
             ...user,
             image: normalizeImage(user.image),
+            locale: await getUserLocale(),
           },
         }),
         after: async user => {

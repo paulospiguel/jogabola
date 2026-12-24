@@ -17,6 +17,13 @@ describe("Arena event dates", () => {
     expect(
       formatArenaDate(date, "pt", { timeZone, style: "long", showTime: false }),
     ).toBe("segunda-feira, 27 de julho de 2026");
+    expect(
+      formatArenaDate(date, "pt", {
+        timeZone,
+        showTime: false,
+        showYear: true,
+      }),
+    ).toBe("SEG 27 JUL 2026");
   });
 
   it.each([

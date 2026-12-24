@@ -3,11 +3,12 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { and, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, lt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { PAYMENT_STATUS, type PaymentStatus } from "@/constants/payments";
 import { db } from "@/db/client";
+import { eventChangeRecipients } from "@/db/queries/event-callup-deliveries";
 import { queryEventByIdOrSlug, queryEvents } from "@/db/queries/events";
 import {
   type CreateMatchSessionInput,
@@ -15,6 +16,7 @@ import {
   type UpdateMatchSessionInput,
   updateMatchSessionWithPayout,
 } from "@/db/queries/match-sessions";
+import { lockTeamForWrite } from "@/db/queries/team-authz";
 import {
   matchReservations,
   matchSessions,
@@ -24,9 +26,15 @@ import {
 } from "@/db/schema";
 import { getAuthUser, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
-import { scheduleCallupEmails } from "@/lib/callup-email-delivery";
+import {
+  scheduleCallupEmails,
+  scheduleDeletionEmails,
+} from "@/lib/callup-email-delivery";
+import { callupText } from "@/lib/callup-messages";
+import { hasEventEnded } from "@/lib/event-time";
 import { resolveEventType } from "@/lib/event-type";
 import { isEnabled } from "@/lib/features";
+import { eventNotificationParams } from "@/lib/notification-text";
 import { hasEventCapacity } from "@/lib/plan-usage";
 import {
   getPresignedUploadUrl,
@@ -424,6 +432,37 @@ function toEventView(
   };
 }
 
+// Even a pending payment means that someone owes or sent money.
+const EVENT_PAYMENT_STATUSES: PaymentStatus[] = [
+  PAYMENT_STATUS.PAID,
+  PAYMENT_STATUS.PAID_UNVERIFIED,
+  PAYMENT_STATUS.APPROVED,
+  PAYMENT_STATUS.REVIEW_REQUIRED,
+  PAYMENT_STATUS.PENDING,
+];
+
+async function eventHasPayments(
+  executor: Pick<typeof db, "select">,
+  eventId: number,
+) {
+  const [payment] = await executor
+    .select({ id: payments.id })
+    .from(payments)
+    .innerJoin(
+      matchReservations,
+      eq(payments.matchReservationId, matchReservations.id),
+    )
+    .where(
+      and(
+        eq(matchReservations.matchSessionId, eventId),
+        gt(payments.amountCents, 0),
+        inArray(payments.status, EVENT_PAYMENT_STATUSES),
+      ),
+    )
+    .limit(1);
+  return Boolean(payment);
+}
+
 export async function checkEventDeletable(eventId: number) {
   const authUser = await getAuthUser();
   if (!authUser) {
@@ -447,29 +486,7 @@ export async function checkEventDeletable(eventId: number) {
     return { success: false as const, error: { code: "FORBIDDEN" } };
   }
 
-  // Find any payments associated with match reservations for this event
-  const eventPayments = await db
-    .select({ status: payments.status, amountCents: payments.amountCents })
-    .from(payments)
-    .innerJoin(
-      matchReservations,
-      eq(payments.matchReservationId, matchReservations.id),
-    )
-    .where(eq(matchReservations.matchSessionId, eventId));
-
-  // If there's any payment that isn't failed/rejected and has an amount > 0, it has payments.
-  const paidStatuses: PaymentStatus[] = [
-    PAYMENT_STATUS.PAID,
-    PAYMENT_STATUS.PAID_UNVERIFIED,
-    PAYMENT_STATUS.APPROVED,
-    PAYMENT_STATUS.REVIEW_REQUIRED,
-    PAYMENT_STATUS.PENDING, // Even pending means someone initiated payment
-  ];
-
-  const hasPayments = eventPayments.some(
-    p => p.amountCents > 0 && (paidStatuses as string[]).includes(p.status),
-  );
-
+  const hasPayments = await eventHasPayments(db, eventId);
   return { success: true as const, data: { hasPayments } };
 }
 
@@ -479,76 +496,62 @@ export async function deleteEvent(eventId: number) {
     return { success: false as const, error: { code: "UNAUTHORIZED" } };
   }
 
-  const existingEvent = await db.query.matchSessions.findFirst({
-    where: eq(matchSessions.id, eventId),
-  });
+  const result = await db.transaction(async tx => {
+    const fail = (code: string) => ({
+      success: false as const,
+      error: { code },
+    });
+    const source = await tx.query.matchSessions.findFirst({
+      columns: { teamId: true },
+      where: eq(matchSessions.id, eventId),
+    });
+    if (!source) return fail("EVENT_NOT_FOUND");
+    await lockTeamForWrite(tx, source.teamId);
+    if (!(await can(authUser.id, source.teamId, "events.manage", tx)))
+      return fail("FORBIDDEN");
+    if (await isTeamArchived(source.teamId, tx)) return fail("TEAM_ARCHIVED");
+    // A confirmation takes this lock too, so no debt can appear meanwhile.
+    const [event] = await tx
+      .select()
+      .from(matchSessions)
+      .where(eq(matchSessions.id, eventId))
+      .for("update");
+    if (!event) return fail("EVENT_NOT_FOUND");
+    if (event.status === "completed") return fail("EVENT_CLOSED");
+    if (await eventHasPayments(tx, eventId)) return fail("EVENT_HAS_PAYMENTS");
 
-  if (!existingEvent) {
-    return { success: false as const, error: { code: "EVENT_NOT_FOUND" } };
-  }
-  if (existingEvent.status === "completed")
-    return { success: false as const, error: { code: "EVENT_CLOSED" } };
+    const expected =
+      hasEventEnded(event) || toEventStatus(event.status) === "cancelled"
+        ? []
+        : await eventChangeRecipients(tx, eventId, authUser.id);
+    await tx.delete(matchSessions).where(eq(matchSessions.id, eventId));
 
-  const canAccessTeam = await can(
-    authUser.id,
-    existingEvent.teamId,
-    "events.manage",
-  );
-  if (!canAccessTeam) {
-    return { success: false as const, error: { code: "FORBIDDEN" } };
-  }
-  if (await isTeamArchived(existingEvent.teamId)) {
-    return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
-  }
-
-  const deletableCheck = await checkEventDeletable(eventId);
-  if (!deletableCheck.success || deletableCheck.data.hasPayments) {
-    return { success: false as const, error: { code: "EVENT_HAS_PAYMENTS" } };
-  }
-
-  // Find confirmed players to notify
-  const confirmedReservations = await db
-    .select({ playerId: matchReservations.playerId })
-    .from(matchReservations)
-    .where(
-      and(
-        eq(matchReservations.matchSessionId, eventId),
-        inArray(matchReservations.status, ["reserved_unpaid", "confirmed"]),
+    const notices = await Promise.all(
+      expected.flatMap(({ userId, locale }) =>
+        userId
+          ? [
+              callupText(locale, "cancelled", event).then(text => ({
+                userId,
+                type: "event_cancelled",
+                title: text.title,
+                message: `${text.message} ${text.details}`,
+                metadata: {
+                  eventId,
+                  teamId: event.teamId,
+                  params: eventNotificationParams(event),
+                },
+              })),
+            ]
+          : [],
       ),
     );
+    if (notices.length) await tx.insert(notifications).values(notices);
+    return { success: true as const, event, expected };
+  });
+  if (!result.success) return result;
 
-  const [deleted] = await db
-    .delete(matchSessions)
-    .where(
-      and(
-        eq(matchSessions.id, eventId),
-        inArray(matchSessions.status, [
-          "scheduled",
-          "confirmed",
-          "cancelled",
-          "canceled",
-        ]),
-      ),
-    )
-    .returning({ id: matchSessions.id });
-  if (!deleted)
-    return { success: false as const, error: { code: "EVENT_CLOSED" } };
-
-  // Notify players after removing the event.
-  if (confirmedReservations.length > 0) {
-    const notificationsData = confirmedReservations.map(r => ({
-      userId: r.playerId,
-      type: "event_cancelled",
-      title: "Evento Cancelado/Eliminado",
-      message: `O evento "${existingEvent.title}" foi eliminado pelo organizador.`,
-      metadata: { eventId, teamId: existingEvent.teamId },
-    }));
-
-    if (notificationsData.length > 0) {
-      await db.insert(notifications).values(notificationsData);
-    }
-  }
-
+  if (result.expected.length)
+    scheduleDeletionEmails(result.event, result.expected);
   revalidatePath("/arena/events");
   return { success: true as const };
 }

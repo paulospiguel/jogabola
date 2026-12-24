@@ -1,9 +1,8 @@
 "use client";
 
-import { format } from "date-fns";
-import { enGB, es, fr, pt } from "date-fns/locale";
 import { Calendar, MapPin, Repeat, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { formatArenaDate } from "@/lib/arena-date";
 import { generateRecurringOccurrences } from "@/lib/event-recurrence";
 import { JbAvatar } from "./avatar";
 import type { CreateEventFormState } from "./create-event-form-types";
@@ -34,11 +33,11 @@ interface CreateEventStepConfirmProps {
 function getScheduleSummary(
   form: CreateEventStepConfirmProps["form"],
   t: CreateEventStepConfirmProps["t"],
-  locale: typeof pt,
+  locale: string,
 ) {
   if (form.scheduleType === "range" && form.startDate && form.endDate) {
-    const start = format(form.startDate, "d MMM", { locale });
-    const end = format(form.endDate, "d MMM yyyy · HH:mm", { locale });
+    const start = formatArenaDate(form.startDate, locale, { showTime: false });
+    const end = formatArenaDate(form.endDate, locale, { showYear: true });
     return t("confirm.rangeSummary", { start, end });
   }
 
@@ -47,7 +46,10 @@ function getScheduleSummary(
     if (!form.recurrenceEndDate) {
       return t("confirm.recurringIndeterminateSummary", { frequency });
     }
-    const end = format(form.recurrenceEndDate, "d MMM yyyy", { locale });
+    const end = formatArenaDate(form.recurrenceEndDate, locale, {
+      showTime: false,
+      showYear: true,
+    });
     const result = generateRecurringOccurrences({
       start: form.startDate,
       frequency: form.recurrence === "monthly" ? "monthly" : "weekly",
@@ -68,9 +70,8 @@ export function CreateEventStepConfirm({
   t,
 }: CreateEventStepConfirmProps) {
   const c = useTranslations("callups");
-  const language = useLocale();
-  const locale =
-    new Map(Object.entries({ pt, es, fr, en: enGB })).get(language) ?? pt;
+  const workflow = useTranslations("callupWorkflow");
+  const locale = useLocale();
   const scheduleSummary = getScheduleSummary(form, t, locale);
 
   return (
@@ -90,9 +91,7 @@ export function CreateEventStepConfirm({
           {c("when")}
           <strong>
             {form.startDate
-              ? format(form.startDate, "EEE d MMM yyyy · HH:mm", {
-                  locale,
-                }).replaceAll(".", "")
+              ? formatArenaDate(form.startDate, locale, { showYear: true })
               : t("confirm.noDate")}
           </strong>
         </div>
@@ -114,7 +113,7 @@ export function CreateEventStepConfirm({
         <div className="callup-line">
           {t("labels.fee")}
           <strong>
-            {new Intl.NumberFormat(language === "pt" ? "pt-PT" : language, {
+            {new Intl.NumberFormat(locale === "pt" ? "pt-PT" : locale, {
               style: "currency",
               currency: "EUR",
             }).format(form.priceCents / 100)}
@@ -133,6 +132,9 @@ export function CreateEventStepConfirm({
           </strong>
         </div>
       </div>
+      {selectedPlayerIds.length > 0 && (
+        <p className="callup-over">{workflow("createSends")}</p>
+      )}
       {selectedPlayerIds.length > Number(form.maxPlayers) && (
         <p className="callup-over">{c("over")}</p>
       )}

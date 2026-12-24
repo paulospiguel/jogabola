@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
 import {
+  correctMatchReport,
   matchReportBalance,
   matchReportCandidates,
   readMatchReport,
@@ -34,6 +35,8 @@ const closeMatchSchema = eventInput.extend({
       }),
     )
     .max(1000),
+  /** Present when correcting a report that is already closed. */
+  version: z.date().optional(),
 });
 
 export const getMatchReport = withAuthAction(
@@ -48,14 +51,16 @@ export const getMatchReport = withAuthAction(
       return { success: false, error: { code: "FORBIDDEN" } };
 
     const report = await readMatchReport(db, eventId);
+    const mayWrite =
+      accessCan(access, "match.manage") &&
+      !(await isTeamArchived(event.teamId));
     const mayClose =
       !report &&
+      mayWrite &&
       event.status !== "completed" &&
       event.status !== "cancelled" &&
       event.status !== "canceled" &&
-      accessCan(access, "match.manage") &&
-      hasEventEnded(event) &&
-      !(await isTeamArchived(event.teamId));
+      hasEventEnded(event);
     if (!report && !mayClose)
       return { success: false, error: { code: "REPORT_UNAVAILABLE" } };
     const [players, balance] = await Promise.all([
@@ -71,6 +76,7 @@ export const getMatchReport = withAuthAction(
         eventType: resolveEventType(event.title, event.eventType),
         currency: event.currency,
         report,
+        canCorrect: Boolean(report) && mayWrite,
         balance,
         players: players.map(({ key, name, confirmed }) => ({
           key,
@@ -84,13 +90,12 @@ export const getMatchReport = withAuthAction(
 
 export const closeMatchReport = withAuthAction(
   closeMatchSchema,
-  async (actor, { eventId, score, participants }) => {
-    const result = await recordMatchReport(db, {
-      actorId: actor.id,
-      eventId,
-      score,
-      participants,
-    });
+  async (actor, { version, ...input }) => {
+    const { eventId } = input;
+    const report = { actorId: actor.id, ...input };
+    const result = version
+      ? await correctMatchReport(db, { ...report, version })
+      : await recordMatchReport(db, report);
     if (result.success) {
       revalidatePath("/arena");
       revalidatePath("/arena/events");

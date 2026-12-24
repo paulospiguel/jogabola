@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, isNull, ne, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
@@ -23,17 +23,15 @@ import {
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { sendPaymentProofRequest } from "@/lib/email";
+import { emailDate, emailMessages } from "@/lib/email-messages";
 import { notifyPaymentValidationRequired } from "@/lib/notifications";
 import {
   acceptsProofMimeType,
   detectProofExtension,
   MAX_PAYMENT_PROOF_BYTES,
 } from "@/lib/payment-proof-file";
-import { supportsProof } from "@/lib/payment-review";
-import {
-  isTerminalPaymentStatus,
-  TERMINAL_PAYMENT_STATUSES,
-} from "@/lib/payment-status";
+import { PROOF_PAYMENT_STATUSES, supportsProof } from "@/lib/payment-review";
+import { isTerminalPaymentStatus } from "@/lib/payment-status";
 import { canActOnReservation } from "@/lib/reservation-access";
 import { deletePrivateProof, uploadPrivateProof } from "@/lib/s3";
 import { classifyErrorSafely } from "@/lib/safe-error";
@@ -142,7 +140,7 @@ export const submitPaymentProof = withAction(
             and(
               eq(payments.id, paymentId),
               eq(payments.method, payment.method),
-              notInArray(payments.status, [...TERMINAL_PAYMENT_STATUSES]),
+              inArray(payments.status, PROOF_PAYMENT_STATUSES),
             ),
           )
           .returning({ id: payments.id });
@@ -264,6 +262,7 @@ export const requestPaymentProof = withAuthAction(
         eventStartsAt: matchSessions.startsAt,
         playerName: user.name,
         playerEmail: user.email,
+        playerLocale: user.locale,
         playerEmailVerified: user.emailVerified,
         guestSessionExpiresAt: matchReservations.guestAccessExpiresAt,
         requestStatus: proofRequestState,
@@ -333,29 +332,32 @@ export const requestPaymentProof = withAuthAction(
     });
     if (!claimed) return { success: false, error: { code: "PAYMENT_CHANGED" } };
 
-    const emailResult = await sendPaymentProofRequest(paymentRow.playerEmail, {
-      name: paymentRow.playerName,
-      eventTitle: paymentRow.eventTitle,
-      eventDate: paymentRow.eventStartsAt.toLocaleDateString("pt-PT", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        timeZone: "Europe/Lisbon",
-      }),
-      eventTime: paymentRow.eventStartsAt.toLocaleTimeString("pt-PT", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Europe/Lisbon",
-      }),
-      amountCents: paymentRow.amountCents,
-      currency: paymentRow.currency,
-      eventRef: paymentRow.eventRef,
-      isGuest: Boolean(
-        paymentRow.guestSessionExpiresAt || !paymentRow.playerEmailVerified,
-      ),
-      rosterOnly: paymentRow.rosterOnly,
-      paymentId: paymentRow.id,
-    }).catch(() => ({ success: false }));
+    const { locale } = emailMessages(paymentRow.playerLocale);
+    const emailResult = await sendPaymentProofRequest(
+      paymentRow.playerEmail,
+      {
+        name: paymentRow.playerName,
+        eventTitle: paymentRow.eventTitle,
+        eventDate: emailDate(paymentRow.eventStartsAt, locale, {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        }),
+        eventTime: emailDate(paymentRow.eventStartsAt, locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        amountCents: paymentRow.amountCents,
+        currency: paymentRow.currency,
+        eventRef: paymentRow.eventRef,
+        isGuest: Boolean(
+          paymentRow.guestSessionExpiresAt || !paymentRow.playerEmailVerified,
+        ),
+        rosterOnly: paymentRow.rosterOnly,
+        paymentId: paymentRow.id,
+      },
+      locale,
+    ).catch(() => ({ success: false }));
 
     // A replacement proof or decision supersedes this attempt.
     const [closed] = await db

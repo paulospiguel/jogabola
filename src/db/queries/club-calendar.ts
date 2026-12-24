@@ -12,6 +12,7 @@ import {
   sql,
 } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { queueEventChange } from "@/db/queries/event-callup-deliveries";
 import type * as schema from "@/db/schema";
 import {
   type ClubMemberRole,
@@ -1076,6 +1077,10 @@ export function changeFixture(
       const [linked] = await tx
         .select({
           id: matchSessions.id,
+          teamId: matchSessions.teamId,
+          shareToken: matchSessions.shareToken,
+          title: matchSessions.title,
+          location: matchSessions.location,
           status: matchSessions.status,
           startsAt: matchSessions.startsAt,
           endsAt: matchSessions.endsAt,
@@ -1087,6 +1092,35 @@ export function changeFixture(
         )
         .where(eq(fixtureMatchSessions.fixtureId, existing.id))
         .for("update", { of: matchSessions });
+
+      let retitled = false;
+      if (
+        linked &&
+        input.action === "edit" &&
+        input.opponentId !== existing.opponentId &&
+        linked.status !== "completed"
+      ) {
+        // The callup title is free text: only the old opponent's name moves on.
+        const names = await tx
+          .select({ id: opponents.id, name: opponents.name })
+          .from(opponents)
+          .where(
+            and(
+              eq(opponents.clubId, existing.clubId),
+              inArray(opponents.id, [existing.opponentId, input.opponentId]),
+            ),
+          );
+        const previous = names.find(row => row.id === existing.opponentId);
+        const next = names.find(row => row.id === input.opponentId);
+        if (previous && next && linked.title.includes(previous.name)) {
+          linked.title = linked.title.replace(previous.name, () => next.name);
+          await tx
+            .update(matchSessions)
+            .set({ title: linked.title, updatedAt: now })
+            .where(eq(matchSessions.id, linked.id));
+          retitled = true;
+        }
+      }
 
       if (
         linked &&
@@ -1100,11 +1134,17 @@ export function changeFixture(
             .update(matchSessions)
             .set({ status: "cancelled", updatedAt: now })
             .where(eq(matchSessions.id, linked.id));
+          if (!["cancelled", "canceled"].includes(linked.status))
+            await queueEventChange(
+              tx,
+              { ...linked, status: "cancelled" },
+              { kind: "cancelled", actorId: userId },
+            );
         } else if (change.startsAt) {
           const duration = linked.endsAt
             ? Math.max(0, linked.endsAt.getTime() - linked.startsAt.getTime())
             : null;
-          await tx
+          const [moved] = await tx
             .update(matchSessions)
             .set({
               startsAt: change.startsAt,
@@ -1114,8 +1154,18 @@ export function changeFixture(
                   : new Date(change.startsAt.getTime() + duration),
               updatedAt: now,
             })
-            .where(eq(matchSessions.id, linked.id));
+            .where(eq(matchSessions.id, linked.id))
+            .returning();
+          await queueEventChange(tx, moved, {
+            kind: "changed",
+            actorId: userId,
+          });
         }
+      } else if (linked && retitled) {
+        await queueEventChange(tx, linked, {
+          kind: "changed",
+          actorId: userId,
+        });
       }
       const [updated] = await tx
         .update(fixtures)

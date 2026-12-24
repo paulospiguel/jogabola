@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailAmount, emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,6 +11,7 @@ import {
 } from "./base/email-layout";
 
 interface PaymentReminderEmailProps {
+  locale?: string | null;
   name: string;
   eventTitle: string;
   eventDate: string;
@@ -21,6 +23,7 @@ interface PaymentReminderEmailProps {
 }
 
 export function PaymentReminderEmail({
+  locale,
   name,
   eventTitle,
   eventDate,
@@ -30,20 +33,30 @@ export function PaymentReminderEmail({
   eventId,
   deadlineHours,
 }: PaymentReminderEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   const firstName = name.split(" ")[0] ?? name;
   const paymentUrl = `${APP_URL}/event/${eventId}?openPayment=1`;
-  const formattedAmount = `${currency === "EUR" ? "€" : currency}${(amountCents / 100).toFixed(2)}`;
+  const formattedAmount = emailAmount(
+    amountCents,
+    currency,
+    language,
+    `${currency === "EUR" ? "€" : currency}${(amountCents / 100).toFixed(2)}`,
+  );
 
   const urgencyLabel =
     deadlineHours <= 1
-      ? "Menos de 1 hora"
+      ? t("paymentReminder.underHour")
       : deadlineHours <= 3
-        ? `${deadlineHours}h restantes`
-        : `${deadlineHours}h para o prazo`;
+        ? t("paymentReminder.hoursLeft", { hours: deadlineHours })
+        : t("paymentReminder.hoursToDeadline", { hours: deadlineHours });
 
   return (
     <EmailLayout
-      preview={`⚠️ Pagamento pendente — ${urgencyLabel} — ${eventTitle}`}
+      locale={language}
+      preview={t("paymentReminder.preview", {
+        when: urgencyLabel,
+        event: eventTitle,
+      })}
     >
       {/* Urgency stripe */}
       <div
@@ -57,7 +70,7 @@ export function PaymentReminderEmail({
       />
 
       <CardBody>
-        <SectionTitle>💳 Pagamento pendente</SectionTitle>
+        <SectionTitle>{t("paymentReminder.section")}</SectionTitle>
         <Text
           style={{
             fontSize: 22,
@@ -67,7 +80,7 @@ export function PaymentReminderEmail({
             lineHeight: 1.3,
           }}
         >
-          {firstName}, confirma o pagamento!
+          {t("paymentReminder.title", { name: firstName })}
         </Text>
         <Text
           style={{
@@ -77,15 +90,22 @@ export function PaymentReminderEmail({
             lineHeight: 1.6,
           }}
         >
-          A tua reserva em{" "}
-          <strong style={{ color: colors.text }}>{eventTitle}</strong> está
-          pendente de pagamento. Tens{" "}
-          <strong
-            style={{ color: deadlineHours <= 2 ? colors.danger : colors.text }}
-          >
-            {urgencyLabel}
-          </strong>{" "}
-          para completar o pagamento.
+          {t.rich("paymentReminder.body", {
+            event: eventTitle,
+            when: urgencyLabel,
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+            urgent: chunks => (
+              <strong
+                style={{
+                  color: deadlineHours <= 2 ? colors.danger : colors.text,
+                }}
+              >
+                {chunks}
+              </strong>
+            ),
+          })}
         </Text>
 
         {/* Amount card */}
@@ -111,7 +131,10 @@ export function PaymentReminderEmail({
           {[
             { icon: "📅", label: eventDate },
             { icon: "🕐", label: eventTime },
-            { icon: "💳", label: `Valor: ${formattedAmount}` },
+            {
+              icon: "💳",
+              label: t("paymentReminder.amount", { amount: formattedAmount }),
+            },
           ].map(({ icon, label }) => (
             <Text
               key={label}
@@ -144,12 +167,12 @@ export function PaymentReminderEmail({
             }}
           >
             {deadlineHours <= 2
-              ? "⚠️ O prazo está quase a expirar. A tua reserva pode ser cancelada automaticamente."
-              : "ℹ️ Completa o pagamento para garantires o teu lugar no jogo."}
+              ? t("paymentReminder.expiring")
+              : t("paymentReminder.complete")}
           </Text>
         </div>
 
-        <PrimaryButton href={paymentUrl} label="Pagar agora →" />
+        <PrimaryButton href={paymentUrl} label={t("paymentReminder.action")} />
       </CardBody>
 
       <Section style={{ padding: "16px 28px 0" }} />
@@ -163,7 +186,7 @@ export function PaymentReminderEmail({
             lineHeight: 1.5,
           }}
         >
-          Se não pretendes participar, acede ao evento e cancela a presença.
+          {t("paymentReminder.cancelNote")}
         </Text>
       </CardFooter>
     </EmailLayout>

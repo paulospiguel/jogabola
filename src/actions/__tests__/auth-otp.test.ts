@@ -86,6 +86,10 @@ vi.mock("drizzle-orm", () => ({
   eq: (_col: unknown, value: unknown) => ({ type: "eq", value }),
   inArray: (_col: unknown, value: unknown[]) => ({ type: "inArray", value }),
   desc: (col: unknown) => col,
+  sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
+    strings,
+    values,
+  }),
 }));
 
 vi.mock("@/db/schema", () => ({
@@ -99,14 +103,17 @@ vi.mock("@/db/schema", () => ({
   },
 }));
 
-vi.mock("@/db/client", () => ({
-  db: {
+vi.mock("@/db/client", () => {
+  const db = {
     select: mocks.select,
     insert: mocks.insert,
     update: mocks.update,
     delete: mocks.delete,
-  },
-}));
+    execute: vi.fn(async () => []),
+    transaction: (run: (tx: unknown) => unknown) => run(db),
+  };
+  return { db };
+});
 
 vi.mock("next/headers", () => ({
   headers: vi.fn(async () => ({

@@ -34,12 +34,19 @@
     "alreadyStaff": "Esta pessoa já faz parte do staff.",
     "alreadyInvited": "Já existe um convite ativo para este email nesta equipa.",
     "rosterFull": "O plantel está cheio. Abre uma vaga para concluir.",
-    "dailyLimit": "A equipa atingiu o limite de convites das últimas 24 horas."
+    "dailyLimit": "A equipa atingiu o limite de convites das últimas 24 horas.",
+    "pendingTitle": "Convites por aceitar",
+    "expires": "Expira a {date}",
+    "revoke": "Cancelar convite",
+    "revokeFor": "Cancelar convite de {name}",
+    "revokeHint": "A ligação enviada deixa de funcionar. Podes voltar a convidar este email.",
+    "revokeError": "Não foi possível cancelar. O convite pode já ter sido aceite.",
+    "keep": "Manter convite"
   },
   "athleteTeam": {
     "title": "A minha equipa",
     "leave": "Sair da equipa",
-    "leaveDescription": "Vais sair de {team}. O teu histórico de presenças e pagamentos continua registado.",
+    "leaveDescription": "Vais sair de {team}. O teu histórico de presenças e pagamentos continua registado. As presenças que já confirmaste mantêm-se até as cancelares em «Os meus jogos».",
     "leaving": "A sair…",
     "leaveError": "Não foi possível sair da equipa. Tenta novamente."
   },
@@ -222,11 +229,11 @@
     "planLead": "O teu",
     "planEnd": "plano.",
     "free": "Podes começar sem clube.",
-    "paid": "Planos pagos em acesso antecipado. A lista de espera é geral e não ativa um plano.",
+    "paid": "Planos pagos em acesso antecipado. Ao inscreveres-te, guardamos o plano que escolheste. A inscrição não o ativa.",
     "perYear": "{price} por ano",
     "perMonth": "por mês",
     "annual": "por mês no plano anual",
-    "basic": "Para o jogo semanal, com comprovativos e alertas de pagamentos pendentes.",
+    "basic": "Para quem joga todas as semanas e precisa de mais eventos por mês.",
     "amateur": "Para organizar vários plantéis e convocatórias.",
     "pro": "Para acompanhar mais equipas na mesma conta. Os relatórios de época estão previstos.",
     "teams": "Equipas ativas",
@@ -964,7 +971,8 @@
     },
     "status": {
       "cancelled": "Cancelado",
-      "confirmed": "Confirmado"
+      "confirmed": "Confirmado",
+      "completed": "Concluído"
     },
     "title": "Calendário de Eventos",
     "today": "Hoje",
@@ -1672,7 +1680,8 @@
     "more": "Consulta outras datas no calendário.",
     "nextPeriod": "Próximo evento deste mês",
     "fineRule": "Se cancelares a menos de 24 horas do início, a multa é de {amount}.",
-    "release": "Vais libertar a tua vaga nesta convocatória. Se já pagaste, fala com o organizador sobre o reembolso."
+    "release": "Vais libertar a tua vaga nesta convocatória. Se já pagaste, fala com o organizador sobre o reembolso.",
+    "releaseFree": "Vais libertar a tua vaga nesta convocatória."
   },
   "arenaEvents": {
     "actions": {
@@ -1747,7 +1756,7 @@
     "dangerZone": "Zona de Perigo",
     "deleteEvent": "Eliminar evento",
     "deleteWarningTitle": "Tens a certeza?",
-    "deleteWarningDesc": "Esta ação é irreversível. Todos os jogadores confirmados serão notificados do cancelamento.",
+    "deleteWarningDesc": "Esta ação é irreversível. Quem foi convocado recebe um aviso de cancelamento.",
     "cannotDeletePaidEvent": "Este evento tem pagamentos associados. Por questões de integridade financeira, não é possível eliminá-lo. Queres cancelar o evento em vez disso?",
     "cancelEventInstead": "Cancelar evento",
     "eventDeleted": "Evento eliminado com sucesso",
@@ -3928,6 +3937,16 @@
     "emptyFilter": {
       "title": "Sem notificações nesta categoria",
       "description": "Tenta outra categoria ou aguarda novas notificações."
+    },
+    "text": {
+      "eventReminderTitle": "Lembrete de jogo · {title}",
+      "eventReminderBody": "Tens presença confirmada.",
+      "paymentDeadlineTitle": "Prazo de pagamento ultrapassado · {title}",
+      "paymentDeadlineBody": "O prazo de pagamento de {title} já passou. Regulariza o pagamento para garantires o teu lugar.",
+      "paymentReviewTitle": "Pagamento aguarda validação",
+      "paymentReviewBody": "{name} submeteu o pagamento de {title}.",
+      "fineWaivedTitle": "Multa perdoada",
+      "fineWaivedBody": "A tua multa em {title} foi perdoada. Já não tens de a pagar."
     }
   },
   "payment": {
@@ -5124,7 +5143,8 @@
     "paymentConfirmed": "Confirmado",
     "paymentPending": "Pendente",
     "confirmedSummaryPrivate": "{count, plural, =1 {# atleta confirmado} other {# atletas confirmados}} · Entra na tua conta para ver a lista.",
-    "manageGuest": "Gerir a minha presença"
+    "manageGuest": "Gerir a minha presença",
+    "notFoundLogin": "Se te convocaram para este evento, entra com a tua conta para o veres."
   },
   "athleteRsvp": {
     "back": "Voltar",
@@ -5164,7 +5184,7 @@
     "receivePin": "Receber PIN",
     "confirmPresence": "Confirmar presença",
     "paymentReservedTitle": "Vaga reservada!",
-    "paymentReservedSubtitle": "Garante o teu lugar ao efetuar o pagamento agora.",
+    "paymentReservedSubtitle": "O teu lugar está garantido. Podes pagar agora ou mais tarde.",
     "payLater": "Pagar mais tarde",
     "presenceConfirmed": "Presença confirmada!",
     "successGreetingWithName": "Olá, {name}! Até ao jogo!",
@@ -5209,7 +5229,8 @@
           "label": "Dinheiro",
           "desc": "Paga presencialmente",
           "amount": "Valor",
-          "paidMsg": "Marcado como pago pelo capitão"
+          "paidMsg": "Marcado como pago pelo capitão",
+          "defaultInstructions": "Paga em dinheiro diretamente a quem organiza."
         },
         "transfer": {
           "label": "Transferência",
@@ -5236,7 +5257,7 @@
       "rosterPriority": "Apenas membros do plantel podem confirmar presença até {hours}h antes do jogo.",
       "eventCancelled": "Este evento está cancelado.",
       "eventEnded": "Este evento já terminou e não aceita novas confirmações.",
-      "hasFines": "Tens multas pendentes. Regulariza a tua situação para poderes confirmar presença.",
+      "hasFines": "Tens uma multa pendente nesta equipa e não podes confirmar presença. Fala com o dono da equipa para a resolver.",
       "processPayment": "Erro ao processar pagamento.",
       "resend": "Erro ao reenviar.",
       "resendPin": "Erro ao reenviar PIN.",
@@ -5528,7 +5549,7 @@
     "pending": {
       "title": "Pagamento pendente",
       "subtitle": "{amount} · {eventTitle}",
-      "caption": "Completa o pagamento para confirmar presença."
+      "caption": "O teu lugar está reservado. Falta concluir o pagamento."
     },
     "details": {
       "from": "De",
@@ -5571,7 +5592,11 @@
       "forbidden": "Não tens permissão para consultar este pagamento.",
       "notFound": "Pagamento não encontrado."
     },
-    "viewPayment": "Ver pagamento"
+    "viewPayment": "Ver pagamento",
+    "rejected": {
+      "title": "Pagamento recusado",
+      "caption": "O organizador não validou este pagamento. O teu lugar mantém-se: fala com o organizador ou paga de novo."
+    }
   },
   "videoDemo": {
     "closeModal": "Fechar demo",
@@ -6022,7 +6047,8 @@
       "save": "Guardar alterações",
       "saving": "A guardar..."
     },
-    "fixturesHint": "Ao gerir jogos competitivos, passa a ser membro do clube e a ver o calendário desta equipa."
+    "fixturesHint": "Ao gerir jogos competitivos, passa a ser membro do clube e a ver o calendário desta equipa.",
+    "unnamedMember": "Membro sem nome"
   },
   "teamTransfer": {
     "entry": {
@@ -7201,11 +7227,26 @@
     "respondGoing": "Confirmar que vais",
     "respondNotGoing": "Confirmar que não vais",
     "respondIntro": "Confirma a tua resposta. Se o evento estiver cheio, entras na lista de espera.",
-    "responseSaved": "Resposta registada.",
-    "responseUnavailable": "Esta convocatória já não aceita a tua resposta.",
     "waitlistPosition": "{position, number}.º na lista de espera",
     "capacityError": "A lotação tem de incluir quem já confirmou.",
-    "editClosed": "A convocatória já está encerrada."
+    "editClosed": "A convocatória já está encerrada.",
+    "eventDetails": "{when} · {place}",
+    "changedTitle": "Convocatória alterada · {title}",
+    "changedBody": "Os detalhes de {title} mudaram. Confirma se ainda consegues ir.",
+    "cancelledTitle": "Cancelado · {title}",
+    "cancelledBody": "{title} foi cancelado. Se já pagaste, fala com quem organiza.",
+    "notifyChange": "Ao guardar, avisamos quem foi convocado da alteração.",
+    "notifyCancel": "Ao guardar, a convocatória fica cancelada e avisamos quem foi convocado.",
+    "createSends": "Ao criares, cada atleta selecionado recebe a convocatória na aplicação e por email.",
+    "paid": "Pago",
+    "toPay": "Por pagar",
+    "toReview": "Por validar",
+    "responseFailed": "Não foi possível registar a tua resposta. Tenta novamente.",
+    "responseOtherAccount": "Esta conta não foi convocada para este evento. Entra com o email que recebeu a convocatória.",
+    "respondGiveUp": "Já tinhas respondido que vais. Se já não puderes, liberta o teu lugar.",
+    "respondDeclineIntro": "Confirma que não vais. O organizador recebe a tua resposta.",
+    "openPayment": "Ver convocatória e pagar",
+    "unnamedAthlete": "Atleta sem nome"
   },
   "growth": {
     "createTeam": "Cria a tua equipa",
@@ -7247,7 +7288,11 @@
       "refused": "Recusado",
       "refunded": "Reembolsado",
       "credited": "Creditado"
-    }
+    },
+    "fines": "Multas pendentes",
+    "finesHint": "Enquanto a multa estiver pendente, não podes confirmar presença nessa equipa. Fala com o dono da equipa para a resolver.",
+    "declined": "Não vou",
+    "noReply": "Sem resposta"
   },
   "matchReport": {
     "view": "Ver relatório de jogo",
@@ -7271,6 +7316,129 @@
     "goalCount": "{count, plural, one {# golo} other {# golos}}",
     "noPlayers": "Ainda não há atletas associados a esta convocatória.",
     "received": "Recebido",
-    "outstanding": "Por receber"
+    "outstanding": "Por receber",
+    "correct": "Corrigir relatório",
+    "saveCorrection": "Guardar correção",
+    "reportChanged": "Outra pessoa atualizou o relatório. Revê os dados antes de corrigir.",
+    "confirmedPresent": "{count, plural, one {Marcar # confirmado como presente} other {Marcar os # confirmados como presentes}}"
+  },
+  "emails": {
+    "layout": {
+      "rights": "Todos os direitos reservados",
+      "privacy": "Privacidade",
+      "terms": "Termos",
+      "contact": "Contacto"
+    },
+    "viewEvent": "Ver evento →",
+    "authOtp": {
+      "subject": "{otp} — Código de acesso JogaBola",
+      "preview": "{otp} — o teu código de acesso JogaBola",
+      "section": "Código de acesso",
+      "title": "Entrar no JogaBola",
+      "body": "Usa este código para concluir o início de sessão.",
+      "requestedFor": "Solicitado para <strong>{email}</strong>.",
+      "expiry": "⏱ Expira em <strong>5 minutos</strong>. Não partilhes este código com ninguém.",
+      "notYou": "Não foste tu? Ignora este email — a tua conta está segura. Se receberes códigos sem teres solicitado, contacta-nos em <link>suporte</link>."
+    },
+    "guestOtp": {
+      "subject": "{otp} — PIN de confirmação de presença",
+      "preview": "{otp} — confirma a tua presença",
+      "previewEvent": "{otp} — confirma a tua presença em {event}",
+      "section": "Confirmação de presença",
+      "title": "Olá, {name}! 👋",
+      "body": "Usa este PIN para confirmar a tua presença.",
+      "bodyEvent": "Usa este PIN para confirmar a tua presença em<strong> \"{event}\"</strong>.",
+      "expiry": "⏱ Expira em <strong>10 minutos</strong>. Introduz este código no campo PIN do site.",
+      "accountTitle": "Quer uma conta JogaBola?",
+      "accountBody": "Cria uma conta gratuita em <link>jogabola.app</link> para gerir presenças, pagamentos e estatísticas sem precisar de PIN em cada evento."
+    },
+    "attendance": {
+      "subject": "✅ Presença confirmada — {event}",
+      "preview": "✅ Presença confirmada em {event} — {date}",
+      "section": "Presença confirmada",
+      "title": "Estás dentro, {name}!",
+      "body": "A tua presença foi confirmada. Guarda estes detalhes.",
+      "details": "Detalhes do evento",
+      "spotsLeft": "{count, plural, one {# vaga restante} other {# vagas restantes}}",
+      "guestNote": "Confirmaste como convidado. Cria uma conta gratuita em <link>jogabola.app</link> para gerir futuras presenças mais rapidamente.",
+      "cancelNote": "Precisas de cancelar? Acede ao evento e clica em \"Cancelar presença\" antes do início."
+    },
+    "reminder": {
+      "subjectTomorrow": "🏆 Lembrete: {event} amanhã",
+      "subjectDays": "🏆 Lembrete: {event} dentro de {days, plural, one {# dia} other {# dias}}",
+      "today": "Hoje!",
+      "tomorrow": "Amanhã!",
+      "days": "Dentro de {days, plural, one {# dia} other {# dias}}",
+      "preview": "🏆 {when} {event} — {confirmed}/{total} confirmados",
+      "sectionUrgent": "🔔 Lembrete urgente",
+      "section": "📅 Lembrete de evento",
+      "titleToday": "{name}, o jogo é hoje!",
+      "titleTomorrow": "{name}, o jogo é amanhã!",
+      "titleDays": "{name}, o jogo é dentro de {days, plural, one {# dia} other {# dias}}",
+      "body": "Confirmaste presença em <strong>{event}</strong>. Não te esqueças!",
+      "confirmed": "Confirmados",
+      "cancelNote": "Não podes comparecer? Acede ao evento e cancela a presença para libertares a vaga para um colega."
+    },
+    "proofRequest": {
+      "subject": "Comprovativo em falta — {event}",
+      "section": "Comprovativo em falta",
+      "title": "{name}, envia o comprovativo",
+      "body": "O capitão precisa do comprovativo para validar o teu pagamento em <strong>{event}</strong>.",
+      "date": "Data",
+      "time": "Hora",
+      "amount": "Valor",
+      "action": "Enviar comprovativo",
+      "alreadySent": "Se já enviaste o comprovativo, podes ignorar este email."
+    },
+    "paymentReminder": {
+      "underHour": "Menos de 1 hora",
+      "hoursLeft": "{hours}h restantes",
+      "hoursToDeadline": "{hours}h para o prazo",
+      "preview": "⚠️ Pagamento pendente — {when} — {event}",
+      "section": "💳 Pagamento pendente",
+      "title": "{name}, confirma o pagamento!",
+      "body": "A tua reserva em <strong>{event}</strong> está pendente de pagamento. Tens <urgent>{when}</urgent> para completar o pagamento.",
+      "amount": "Valor: {amount}",
+      "expiring": "⚠️ O prazo está quase a expirar. A tua reserva pode ser cancelada automaticamente.",
+      "complete": "ℹ️ Completa o pagamento para garantires o teu lugar no jogo.",
+      "action": "Pagar agora →",
+      "cancelNote": "Se não pretendes participar, acede ao evento e cancela a presença."
+    },
+    "teamTransfer": {
+      "subject": "Transferência da equipa {team}",
+      "preview": "{name} quer passar-te a equipa {team}",
+      "section": "Transferência de equipa",
+      "title": "Queres ficar com a equipa {team}?",
+      "body": "<name>{from}</name> quer passar-te a gestão da equipa <strong>{team}</strong> no JogaBola. Ao aceitar, passas a ser o dono da equipa.",
+      "expiry": "O pedido expira a <strong>{date}</strong>. Os métodos de pagamento online da equipa ficam desativados até os configurares."
+    },
+    "transferAction": "Ver pedido de transferência",
+    "transferUnexpected": "Não estavas à espera deste pedido? Ignora este email — nada muda até o aceitares.",
+    "clubTransfer": {
+      "subject": "Transferência do clube {club}",
+      "preview": "{name} quer passar-te o clube {club}",
+      "section": "Transferência de clube",
+      "title": "Queres assumir a propriedade de {club}?",
+      "body": "<name>{from}</name> quer transferir-te a propriedade do clube <strong>{club}</strong> no JogaBola. Ao aceitar, passas a ser o Dono e administrador do clube.",
+      "expiry": "O pedido expira a <strong>{date}</strong>. Até aceitares, a propriedade e as equipas do clube mantêm-se inalteradas."
+    },
+    "welcome": {
+      "subject": "Bem-vindo à Arena JogaBola! ⚽",
+      "preview": "Bem-vindo, {name}! A tua conta JogaBola está pronta.",
+      "section": "Conta criada",
+      "title": "Bem-vindo à Arena, <name>{first}</name>!",
+      "body": "A tua conta JogaBola foi criada com sucesso. Estás pronto para jogar.",
+      "bodyEmail": "A tua conta JogaBola foi criada com sucesso para {email}. Estás pronto para jogar.",
+      "featureAttendance": "Confirma presença nos jogos em segundos",
+      "featureHistory": "Histórico de presenças e estatísticas",
+      "featurePayments": "Acompanha pagamentos da equipa",
+      "action": "Entrar na Arena →",
+      "notYou": "Recebeste este email porque criaste uma conta JogaBola. Se não reconheces esta conta, <link>contacta o suporte</link>."
+    },
+    "rosterMessage": {
+      "greeting": "Olá {name},",
+      "athlete": "Atleta",
+      "footer": "Mensagem enviada através do JogaBola."
+    }
   }
 }

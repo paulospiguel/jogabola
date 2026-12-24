@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import {
   closeMatchReport,
@@ -11,6 +11,7 @@ import {
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
+import { resolvePaymentIntlLocale } from "@/lib/payment-status";
 import { cn } from "@/lib/utils";
 
 type Status = "present" | "absent" | "unknown";
@@ -27,7 +28,7 @@ interface Props {
 export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   const t = useTranslations("matchReport");
   const common = useTranslations("common");
-  const format = useFormatter();
+  const locale = resolvePaymentIntlLocale(useLocale());
   const router = useRouter();
   const queryClient = useQueryClient();
   const [picked, setPicked] = useState<Record<string, Presence>>({});
@@ -35,8 +36,10 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   const [goalsAgainst, setGoalsAgainst] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<
-    "score" | "scorers" | "rosterChanged" | "failed"
+    "score" | "scorers" | "rosterChanged" | "reportChanged" | "failed"
   >();
+  // Baseline of the closed report being corrected.
+  const [version, setVersion] = useState<Date>();
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["event", eventId, "match-report"],
     queryFn: async () => {
@@ -48,6 +51,31 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   });
   const report = data?.report;
   const training = data?.eventType === "training";
+  const correcting = Boolean(report && version);
+  const players = correcting
+    ? (report?.participants ?? []).map(({ id, name }) => ({
+        key: `participant:${id}`,
+        name,
+        confirmed: false,
+      }))
+    : (data?.players ?? []);
+  const confirmed = players.filter(player => player.confirmed);
+
+  function startCorrection() {
+    if (!report) return;
+    setPicked(
+      Object.fromEntries(
+        report.participants.map(({ id, status, goals }) => [
+          `participant:${id}`,
+          { status, goals },
+        ]),
+      ),
+    );
+    setGoalsFor(String(report.goalsFor ?? ""));
+    setGoalsAgainst(String(report.goalsAgainst ?? ""));
+    setError(undefined);
+    setVersion(report.closedAt);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,6 +89,7 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
     try {
       const result = await closeMatchReport({
         eventId,
+        version,
         score: training
           ? null
           : { goalsFor: Number(goalsFor), goalsAgainst: Number(goalsAgainst) },
@@ -72,7 +101,14 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
       if (result.success || result.error.code === "REPORT_ALREADY_CLOSED") {
         await queryClient.invalidateQueries({ queryKey: ["event", eventId] });
         await queryClient.invalidateQueries({ queryKey: ["events"] });
+        setVersion(undefined);
         router.refresh();
+        return;
+      }
+      if (result.error.code === "REPORT_CHANGED") {
+        await refetch();
+        setVersion(undefined);
+        setError("reportChanged");
         return;
       }
       if (result.error.code === "ROSTER_CHANGED") {
@@ -105,7 +141,10 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
         <div key={key}>
           <dt className="text-arena-text-sec">{t(key)}</dt>
           <dd className="font-bold tabular-nums text-arena-text">
-            {format.number(totals[key] / 100, { style: "currency", currency })}
+            {new Intl.NumberFormat(locale, {
+              style: "currency",
+              currency,
+            }).format(totals[key] / 100)}
           </dd>
         </div>
       ))}
@@ -114,7 +153,7 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
 
   return (
     <BottomSheet
-      title={report || completed ? t("view") : t("close")}
+      title={t(correcting ? "correct" : report || completed ? "view" : "close")}
       onClose={onClose}
     >
       {isPending && <Loader />}
@@ -132,8 +171,13 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
           </Button>
         </>
       )}
-      {report ? (
+      {report && !correcting ? (
         <div className="max-h-[65dvh] space-y-4 overflow-y-auto text-arena-text">
+          {error && (
+            <p role="alert" className="text-arena-body text-arena-text">
+              {t(error === "score" ? "scoreError" : error)}
+            </p>
+          )}
           {report.goalsFor !== null && (
             <p className="text-arena-heading font-bold">
               {t("scoreLine", {
@@ -164,6 +208,16 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
               </li>
             ))}
           </ul>
+          {data?.canCorrect && (
+            <Button
+              type="button"
+              variant="outline"
+              className="press min-h-11 w-full"
+              onClick={startCorrection}
+            >
+              {t("correct")}
+            </Button>
+          )}
         </div>
       ) : (
         data &&
@@ -208,13 +262,37 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
             {balance}
             <div>
               <h3 className="text-arena-section font-bold">{t("physical")}</h3>
-              {data.players.length ? (
+              {players.length ? (
                 <>
                   <p className="text-arena-meta text-arena-text-sec">
                     {t("physicalHint")}
                   </p>
+                  {confirmed.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="press mt-2 min-h-11 h-auto w-full whitespace-normal"
+                      disabled={saving}
+                      onClick={() =>
+                        setPicked(prev => ({
+                          ...prev,
+                          ...Object.fromEntries(
+                            confirmed.map(({ key }) => [
+                              key,
+                              {
+                                status: "present" as const,
+                                goals: prev[key]?.goals ?? 0,
+                              },
+                            ]),
+                          ),
+                        }))
+                      }
+                    >
+                      {t("confirmedPresent", { count: confirmed.length })}
+                    </Button>
+                  )}
                   <div className="divide-y divide-arena-border">
-                    {data.players.map(player => {
+                    {players.map(player => {
                       const value = picked[player.key] ?? unknown;
                       const name = player.name ?? t("player");
                       return (
@@ -293,7 +371,7 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
               disabled={saving}
               loading={saving}
             >
-              {t("close")}
+              {t(correcting ? "saveCorrection" : "close")}
             </Button>
           </form>
         )

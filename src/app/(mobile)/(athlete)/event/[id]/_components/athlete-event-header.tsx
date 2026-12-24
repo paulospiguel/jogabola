@@ -1,7 +1,7 @@
 "use client";
 
 import { Banknote, Check, Share as ShareIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { AttendanceChange } from "@/components/arena/attendance-ticket";
 import { CallupTicket } from "@/components/arena/callup-ticket";
@@ -16,9 +16,11 @@ import { personalResponseLabel } from "@/lib/arena-personal-response";
 import {
   isReviewPaymentStatus,
   isSettledPaymentStatus,
+  resolvePaymentIntlLocale,
 } from "@/lib/payment-status";
 import { cn } from "@/lib/utils";
 import { useArenaTheme } from "@/providers/arena-theme";
+import { formatCurrency } from "../_utils/event-payment-display";
 import { AthleteEventOrganizer } from "./athlete-event-organizer";
 import { CountdownTimer } from "./countdown-timer";
 
@@ -202,6 +204,7 @@ interface AthleteEventHeroProps {
     status: string;
     priceCents: number;
     currency: string;
+    cancellationFineCents?: number;
     coverImageUrl?: string | null;
     rosterOnly?: boolean | null;
     maxParticipants?: string | null;
@@ -233,6 +236,8 @@ export function AthleteEventHero({
   const { enabled } = useArenaTheme();
   const ticket = useTranslations("ticket");
   const badge = useTranslations("arenaBadges");
+  const callups = useTranslations("callups");
+  const locale = useLocale();
 
   const isGame =
     event.type === "match" ||
@@ -243,6 +248,8 @@ export function AthleteEventHero({
   const isRosterOnly = event.rosterOnly ?? false;
   const total = Number(event.maxParticipants) || 14;
   const hasPrice = event.priceCents > 0;
+  const money = (cents: number) =>
+    formatCurrency(cents, event.currency, resolvePaymentIntlLocale(locale));
 
   return (
     <div className="border-b border-arena-border/60 pb-5">
@@ -324,8 +331,15 @@ export function AthleteEventHero({
                 {t("labels.price")}
               </p>
               <p className="text-sm arena-pilot:text-base font-extrabold tabular-nums text-arena-warning">
-                {`${(event.priceCents / 100).toFixed(2).replace(".", ",")} ${event.currency}`}
+                {money(event.priceCents)}
               </p>
+              {!!event.cancellationFineCents && (
+                <p className="mt-1 text-arena-meta text-arena-text-sec">
+                  {callups("fineRule", {
+                    amount: money(event.cancellationFineCents),
+                  })}
+                </p>
+              )}
             </div>
           </div>
         )}

@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AddPlayerSheet } from "@/components/arena/add-player-sheet";
+import { PendingInvitations } from "@/components/arena/pending-invitations";
 import {
   ArenaQueryError,
   deriveQueryViewState,
@@ -167,6 +168,9 @@ function TeamRoster({
           )}
         </div>
       )}
+      {manage && view.status === "empty" && (
+        <PendingInvitations teamId={team.id} kind="roster" />
+      )}
       {view.status === "success" && (
         <>
           {view.isRefreshing && <LoadingStatus label={common("updating")} />}
@@ -182,6 +186,7 @@ function TeamRoster({
                 }}
               />
               <SquadControls state={state} />
+              {manage && <PendingInvitations teamId={team.id} kind="roster" />}
             </aside>
             <div className="squad-results">
               <span aria-live="polite" className="sr-only">

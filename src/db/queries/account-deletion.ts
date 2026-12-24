@@ -1,15 +1,33 @@
 import { randomUUID } from "node:crypto";
-import { eq, inArray, or, sql } from "drizzle-orm";
-import type { TeamWriteTransaction } from "@/db/queries/team-authz";
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  notInArray,
+  or,
+  sql,
+} from "drizzle-orm";
+import { removeDuplicateInvitations } from "@/db/queries/event-invitations";
+import { releaseUnpaidReservation } from "@/db/queries/event-reservations";
+import { promoteEventWaitlist } from "@/db/queries/event-waitlist";
+import {
+  lockTeamForWrite,
+  type TeamWriteTransaction,
+} from "@/db/queries/team-authz";
 import {
   account,
   accountTransferRequests,
   attendance,
+  attendanceResponses,
   clubMembers,
   clubOwnershipTransfers,
   eventMessages,
   guestEventOtp,
   matchReservations,
+  matchSessions,
   notifications,
   passkey,
   paymentProofs,
@@ -23,12 +41,101 @@ import {
   rosterEmailUsage,
   session,
   teamMembers,
+  teamMembershipInvitations,
   teamOwnershipTransfers,
+  teamPaymentSettings,
   teamStaff,
+  teams,
   user,
   verification,
 } from "@/db/schema";
 import { getEmailRateLimitIdentifier } from "@/lib/auth-otp-rate-limit";
+
+/** Archived teams keep their history, not the phone, IBAN or name of the owner. */
+export async function eraseOwnedPayoutDetails(
+  tx: TeamWriteTransaction,
+  ownerId: string,
+) {
+  await tx
+    .update(teamPaymentSettings)
+    .set({
+      stripeEnabled: false,
+      stripeAccountId: null,
+      mbwayEnabled: false,
+      mbwayPhone: null,
+      mbwayName: null,
+      cashInstructions: null,
+      transferEnabled: false,
+      transferIban: null,
+      transferName: null,
+      updatedAt: new Date(),
+    })
+    .where(
+      inArray(
+        teamPaymentSettings.teamId,
+        tx
+          .select({ id: teams.id })
+          .from(teams)
+          .where(eq(teams.ownerId, ownerId)),
+      ),
+    );
+}
+
+/** Gives back places in future events, so a removed account does not hold one. */
+export async function releaseUpcomingPlaces(
+  tx: TeamWriteTransaction,
+  userId: string,
+): Promise<number[]> {
+  const upcoming = await tx
+    .select({ id: matchSessions.id, teamId: matchSessions.teamId })
+    .from(attendance)
+    .innerJoin(matchSessions, eq(matchSessions.id, attendance.matchSessionId))
+    .where(
+      and(
+        eq(attendance.playerId, userId),
+        gt(matchSessions.startsAt, new Date()),
+        notInArray(matchSessions.status, [
+          "cancelled",
+          "canceled",
+          "completed",
+        ]),
+      ),
+    )
+    .orderBy(asc(matchSessions.teamId), asc(matchSessions.id));
+
+  for (const { id, teamId } of upcoming) {
+    await lockTeamForWrite(tx, teamId);
+    const [event] = await tx
+      .select()
+      .from(matchSessions)
+      .where(eq(matchSessions.id, id))
+      .for("update");
+    if (!event) continue;
+    const [removed] = await tx
+      .delete(attendance)
+      .where(
+        and(eq(attendance.matchSessionId, id), eq(attendance.playerId, userId)),
+      )
+      .returning({
+        status: attendance.status,
+        guestEmail: attendance.guestEmail,
+      });
+    if (!removed) continue;
+    await removeDuplicateInvitations(tx, id, userId, removed.guestEmail);
+    // Recorded without the usual staff notification, which carries the name.
+    await tx.insert(attendanceResponses).values({
+      matchSessionId: id,
+      attendanceId: null,
+      playerId: userId,
+      actorId: userId,
+      source: "self",
+      status: "cancelled",
+    });
+    await releaseUnpaidReservation(tx, id, userId);
+    if (removed.status === "confirmed") await promoteEventWaitlist(tx, event);
+  }
+  return upcoming.map(event => event.id);
+}
 
 /** Keep the linked financial and participation records without personal account details. */
 export async function eraseAccountPersonalData(
@@ -84,6 +191,21 @@ export async function eraseAccountPersonalData(
     tx
       .delete(accountTransferRequests)
       .where(eq(accountTransferRequests.userId, id)),
+    tx
+      .update(teamMembershipInvitations)
+      .set({
+        email: "",
+        name: "",
+        revokedAt: sql`case when ${isNull(teamMembershipInvitations.acceptedAt)}
+          then coalesce(${teamMembershipInvitations.revokedAt}, ${now.toISOString()}::timestamptz)
+          else ${teamMembershipInvitations.revokedAt} end`,
+      })
+      .where(
+        or(
+          eq(teamMembershipInvitations.acceptedBy, id),
+          sql`lower(${teamMembershipInvitations.email}) = ${normalizedEmail}`,
+        ),
+      ),
     tx
       .delete(guestEventOtp)
       .where(sql`lower(${guestEventOtp.email}) = ${normalizedEmail}`),

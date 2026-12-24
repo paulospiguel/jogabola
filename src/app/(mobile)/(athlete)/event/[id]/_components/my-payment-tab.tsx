@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
+import { formatArenaDate } from "@/lib/arena-date";
 import {
   getPaymentErrorTranslationKey,
   resolvePaymentIntlLocale,
@@ -64,6 +65,11 @@ export function MyPaymentTab({ eventId, eventRef }: MyPaymentTabProps) {
   }
 
   const status = payment.status ?? PAYMENT_STATUS.PENDING;
+  // The debt is recorded on confirmation, long before anyone pays it.
+  const unpaid =
+    status === PAYMENT_STATUS.PENDING ||
+    status === PAYMENT_STATUS.REJECTED ||
+    status === PAYMENT_STATUS.FAILED;
   const { Icon, iconBg, iconColor, iconBorder, titleKey, captionKey } =
     getStatusConfig(status);
   const formattedCurrency = formatCurrency(
@@ -114,16 +120,21 @@ export function MyPaymentTab({ eventId, eventRef }: MyPaymentTabProps) {
             </span>
           </div>
 
-          <div className="flex items-center justify-between py-2.5 border-b border-arena-border">
-            <span className="text-[13px] text-arena-text-muted">
-              {t("details.date")}
-            </span>
-            <span className="text-[13px] font-semibold text-arena-text">
-              {payment.createdAt
-                ? new Date(payment.createdAt).toLocaleDateString(intlLocale)
-                : "—"}
-            </span>
-          </div>
+          {!unpaid && (
+            <div className="flex items-center justify-between py-2.5 border-b border-arena-border">
+              <span className="text-[13px] text-arena-text-muted">
+                {t("details.date")}
+              </span>
+              <span className="text-[13px] font-semibold text-arena-text">
+                {payment.updatedAt
+                  ? formatArenaDate(payment.updatedAt, locale, {
+                      showTime: false,
+                      showYear: true,
+                    })
+                  : "—"}
+              </span>
+            </div>
+          )}
 
           <div className="flex items-center justify-between pb-2.5 pt-3">
             <span className="text-[13px] font-bold text-arena-text">

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { PLAN_LIMITS } from "@/constants/plans";
 import { db } from "@/db/client";
 import { getCredentialAttendance } from "@/db/queries/athlete-credential";
+import { withdrawPendingCallups } from "@/db/queries/event-invitations";
 import {
   claimRosterEmail,
   getRosterEmailUsage,
@@ -32,12 +33,14 @@ import { trackServerEvent } from "@/lib/analytics-server";
 import { matchesAthleteParam } from "@/lib/athlete-slug";
 import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
 import { sendEmail } from "@/lib/email";
+import { emailMessages } from "@/lib/email-messages";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
 import { getTeamOwnerPlan } from "@/lib/plan-usage";
 import {
   calculateAgeFromBirthDate,
   extractAthleteProfileDetails,
 } from "@/lib/profile-details";
+import { recipientLocale } from "@/lib/recipient-locale";
 import { sendTeamInvitation } from "@/lib/send-team-invitation";
 import { isStaffTitle, type StaffTitle } from "@/lib/staff-permissions";
 import {
@@ -48,6 +51,7 @@ import {
   isTeamOwner,
 } from "@/lib/team-authz";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
+import { getUserLocale } from "@/lib/utils";
 import type { PreferredFoot } from "@/schemas/profile.schema";
 import {
   addPlayerToRosterSchema,
@@ -335,6 +339,7 @@ export const removePlayerFromRoster = withAuthAction(
               eq(teamMembers.playerId, playerId),
             ),
           );
+        await withdrawPendingCallups(tx, teamId, { playerId });
 
         return { success: true as const, data: { removed: true } };
       }
@@ -357,6 +362,10 @@ export const removePlayerFromRoster = withAuthAction(
               isNull(players.userId),
             ),
           );
+        if (invitedPlayer.email)
+          await withdrawPendingCallups(tx, teamId, {
+            email: invitedPlayer.email,
+          });
 
         return { success: true as const, data: { removed: true } };
       }
@@ -759,6 +768,7 @@ export const sendRosterPlayerEmail = withAuthAction(
         .select({
           email: userTable.email,
           name: userTable.name,
+          locale: userTable.locale,
         })
         .from(teamMembers)
         .innerJoin(userTable, eq(teamMembers.playerId, userTable.id))
@@ -781,7 +791,7 @@ export const sendRosterPlayerEmail = withAuthAction(
           });
 
       const to = registered?.email ?? invited?.email;
-      const name = registered?.name ?? invited?.displayName ?? "Atleta";
+      const name = registered?.name ?? invited?.displayName;
 
       if (!to) {
         return {
@@ -799,20 +809,25 @@ export const sendRosterPlayerEmail = withAuthAction(
         return { success: false as const, error: { code: quota } };
       }
 
-      return { success: true as const, to, name };
+      return { success: true as const, to, name, locale: registered?.locale };
     });
 
     if (!recipient.success) return recipient;
     const { to, name } = recipient;
+    const { locale, t } = emailMessages(
+      recipient.locale ??
+        (await recipientLocale(to)) ??
+        (await getUserLocale()),
+    );
 
     const result = await sendEmail({
       to,
       subject,
       html: `
-        <div style="font-family:Arial,sans-serif;line-height:1.55;color:#111827">
-          <p>Olá ${escapeHtml(name)},</p>
+        <div lang="${locale}" style="font-family:Arial,sans-serif;line-height:1.55;color:#111827">
+          <p>${escapeHtml(t("rosterMessage.greeting", { name: name ?? t("rosterMessage.athlete") }))}</p>
           <p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
-          <p style="margin-top:24px;color:#6b7280;font-size:12px">Mensagem enviada através do JogaBola.</p>
+          <p style="margin-top:24px;color:#6b7280;font-size:12px">${escapeHtml(t("rosterMessage.footer"))}</p>
         </div>
       `,
     });

@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailAmount, emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,6 +11,7 @@ import {
 } from "./base/email-layout";
 
 interface PaymentProofRequestEmailProps {
+  locale?: string | null;
   name: string;
   eventTitle: string;
   eventDate: string;
@@ -23,6 +25,7 @@ interface PaymentProofRequestEmailProps {
 }
 
 export function PaymentProofRequestEmail({
+  locale,
   name,
   eventTitle,
   eventDate,
@@ -34,6 +37,7 @@ export function PaymentProofRequestEmail({
   rosterOnly,
   paymentId,
 }: PaymentProofRequestEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   const firstName = name.split(" ")[0] ?? name;
   const eventPath = `/event/${eventRef}`;
   const proofPath = `${eventPath}/payment/result/${paymentId}`;
@@ -41,16 +45,22 @@ export function PaymentProofRequestEmail({
     isGuest && !rosterOnly
       ? `${APP_URL}${eventPath}?manage=1`
       : `${APP_URL}/auth?next=${encodeURIComponent(proofPath)}`;
-  const formattedAmount = `${currency === "EUR" ? "EUR " : `${currency} `}${(
-    amountCents / 100
-  )
-    .toFixed(2)
-    .replace(".", ",")}`;
+  const formattedAmount = emailAmount(
+    amountCents,
+    currency,
+    language,
+    `${currency === "EUR" ? "EUR " : `${currency} `}${(amountCents / 100)
+      .toFixed(2)
+      .replace(".", ",")}`,
+  );
 
   return (
-    <EmailLayout preview={`Comprovativo em falta — ${eventTitle}`}>
+    <EmailLayout
+      locale={language}
+      preview={t("proofRequest.subject", { event: eventTitle })}
+    >
       <CardBody>
-        <SectionTitle>Comprovativo em falta</SectionTitle>
+        <SectionTitle>{t("proofRequest.section")}</SectionTitle>
         <Text
           style={{
             fontSize: 22,
@@ -60,7 +70,7 @@ export function PaymentProofRequestEmail({
             lineHeight: 1.3,
           }}
         >
-          {firstName}, envia o comprovativo
+          {t("proofRequest.title", { name: firstName })}
         </Text>
         <Text
           style={{
@@ -70,8 +80,12 @@ export function PaymentProofRequestEmail({
             lineHeight: 1.6,
           }}
         >
-          O capitão precisa do comprovativo para validar o teu pagamento em{" "}
-          <strong style={{ color: colors.text }}>{eventTitle}</strong>.
+          {t.rich("proofRequest.body", {
+            event: eventTitle,
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+          })}
         </Text>
 
         <div
@@ -84,9 +98,9 @@ export function PaymentProofRequestEmail({
           }}
         >
           {[
-            { label: "Data", value: eventDate },
-            { label: "Hora", value: eventTime },
-            { label: "Valor", value: formattedAmount },
+            { label: t("proofRequest.date"), value: eventDate },
+            { label: t("proofRequest.time"), value: eventTime },
+            { label: t("proofRequest.amount"), value: formattedAmount },
           ].map(item => (
             <Text
               key={item.label}
@@ -98,7 +112,7 @@ export function PaymentProofRequestEmail({
           ))}
         </div>
 
-        <PrimaryButton href={proofUrl} label="Enviar comprovativo" />
+        <PrimaryButton href={proofUrl} label={t("proofRequest.action")} />
       </CardBody>
 
       <Section style={{ padding: "16px 28px 0" }} />
@@ -112,7 +126,7 @@ export function PaymentProofRequestEmail({
             lineHeight: 1.5,
           }}
         >
-          Se já enviaste o comprovativo, podes ignorar este email.
+          {t("proofRequest.alreadySent")}
         </Text>
       </CardFooter>
     </EmailLayout>

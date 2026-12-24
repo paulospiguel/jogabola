@@ -9,6 +9,7 @@ import {
   Text,
 } from "@react-email/components";
 import type * as React from "react";
+import { emailMessages } from "@/lib/email-messages";
 
 // Design tokens (arena dark theme)
 export const colors = {
@@ -37,13 +38,15 @@ export const APP_URL =
 export const FROM_NAME = "JogaBola";
 
 interface EmailLayoutProps {
+  locale: string;
   preview: string;
   children: React.ReactNode;
 }
 
-export function EmailLayout({ preview, children }: EmailLayoutProps) {
+export function EmailLayout({ locale, preview, children }: EmailLayoutProps) {
+  const { t } = emailMessages(locale);
   return (
-    <Html lang="pt" dir="ltr">
+    <Html lang={locale} dir="ltr">
       <Head />
       <Preview>{preview}</Preview>
       <Tailwind>
@@ -115,8 +118,7 @@ export function EmailLayout({ preview, children }: EmailLayoutProps) {
                   margin: "0 0 4px",
                 }}
               >
-                © {new Date().getFullYear()} JogaBola · Todos os direitos
-                reservados
+                © {new Date().getFullYear()} JogaBola · {t("layout.rights")}
               </Text>
               <Text
                 style={{ fontSize: 11, color: colors.textFaint, margin: 0 }}
@@ -128,7 +130,7 @@ export function EmailLayout({ preview, children }: EmailLayoutProps) {
                     textDecoration: "underline",
                   }}
                 >
-                  Privacidade
+                  {t("layout.privacy")}
                 </a>
                 {" · "}
                 <a
@@ -138,7 +140,7 @@ export function EmailLayout({ preview, children }: EmailLayoutProps) {
                     textDecoration: "underline",
                   }}
                 >
-                  Termos
+                  {t("layout.terms")}
                 </a>
                 {" · "}
                 <a
@@ -148,7 +150,7 @@ export function EmailLayout({ preview, children }: EmailLayoutProps) {
                     textDecoration: "underline",
                   }}
                 >
-                  Contacto
+                  {t("layout.contact")}
                 </a>
               </Text>
             </Section>

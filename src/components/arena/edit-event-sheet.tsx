@@ -73,6 +73,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
   const tEvents = useTranslations("arenaEvents");
   const tCommon = useTranslations("common");
   const workflow = useTranslations("callupWorkflow");
+  const callups = useTranslations("callups");
   const { myTeams } = useTeams();
   // Team payment settings (MB WAY) need payments.manage; the server skips
   // those writes for anyone else, so the section is hidden for them.
@@ -94,6 +95,9 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
     mbwayPhone: "",
     transferRequiresProof: event.transferRequiresProof ?? true,
   });
+  // Team-wide setting: written only when changed here, never from a default
+  // shown while the current value is still loading.
+  const [mbwayTouched, setMbwayTouched] = useState(false);
   const [transferEnabled, setTransferEnabled] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -186,7 +190,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
           ? Number.parseInt(form.paymentDeadlineHours, 10)
           : null,
       rosterOnly: form.rosterOnly,
-      ...(canEditPaymentSettings
+      ...(canEditPaymentSettings && mbwayTouched
         ? { mbwayEnabled: form.mbwayEnabled, mbwayPhone: form.mbwayPhone }
         : {}),
       transferRequiresProof: form.transferRequiresProof,
@@ -205,10 +209,20 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
               ? workflow("priceLocked")
               : res?.error.code === "EVENT_CLOSED"
                 ? workflow("editClosed")
-                : tEvents("errorUpdating"),
+                : res?.error.code === "EVENT_DATE_PAST"
+                  ? callups("future")
+                  : tEvents("errorUpdating"),
       );
     }
   };
+
+  const cancelling =
+    form.status === "cancelled" && event.status !== "cancelled";
+  const notifies =
+    form.status !== "cancelled" &&
+    (event.status === "cancelled" ||
+      form.location.trim() !== event.location ||
+      form.startDate.getTime() !== new Date(event.startDate).getTime());
 
   return (
     <BottomSheet onClose={onClose}>
@@ -346,7 +360,10 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
                   {canEditPaymentSettings && (
                     <button
                       type="button"
-                      onClick={() => set("mbwayEnabled", !form.mbwayEnabled)}
+                      onClick={() => {
+                        setMbwayTouched(true);
+                        set("mbwayEnabled", !form.mbwayEnabled);
+                      }}
                       className={cn(
                         "flex items-center justify-between rounded-arena-control border px-4 py-3 text-left transition-colors",
                         form.mbwayEnabled
@@ -392,7 +409,10 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
                         type="tel"
                         placeholder={t("payment.mbwayPhonePlaceholder")}
                         value={form.mbwayPhone}
-                        onChange={e => set("mbwayPhone", e.target.value)}
+                        onChange={e => {
+                          setMbwayTouched(true);
+                          set("mbwayPhone", e.target.value);
+                        }}
                       />
                     </div>
                   )}
@@ -551,6 +571,12 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
           <div className="rounded-arena-control border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-arena-body text-arena-danger">
             {error}
           </div>
+        )}
+
+        {(cancelling || notifies) && (
+          <output className="text-arena-body text-arena-text-sec">
+            {workflow(cancelling ? "notifyCancel" : "notifyChange")}
+          </output>
         )}
 
         {/* Danger Zone */}

@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,6 +11,7 @@ import {
 } from "./base/email-layout";
 
 interface GuestRsvpOtpEmailProps {
+  locale?: string | null;
   name: string;
   otp: string;
   eventTitle?: string;
@@ -18,20 +20,27 @@ interface GuestRsvpOtpEmailProps {
 }
 
 export function GuestRsvpOtpEmail({
+  locale,
   name,
   otp,
   eventTitle,
   eventDate,
   eventLocation,
 }: GuestRsvpOtpEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   const firstName = name.split(" ")[0] ?? name;
 
   return (
     <EmailLayout
-      preview={`${otp} — confirma a tua presença${eventTitle ? ` em ${eventTitle}` : ""}`}
+      locale={language}
+      preview={
+        eventTitle
+          ? t("guestOtp.previewEvent", { otp, event: eventTitle })
+          : t("guestOtp.preview", { otp })
+      }
     >
       <CardBody>
-        <SectionTitle>Confirmação de presença</SectionTitle>
+        <SectionTitle>{t("guestOtp.section")}</SectionTitle>
         <Text
           style={{
             fontSize: 22,
@@ -41,7 +50,7 @@ export function GuestRsvpOtpEmail({
             lineHeight: 1.3,
           }}
         >
-          Olá, {firstName}! 👋
+          {t("guestOtp.title", { name: firstName })}
         </Text>
         <Text
           style={{
@@ -51,11 +60,14 @@ export function GuestRsvpOtpEmail({
             lineHeight: 1.6,
           }}
         >
-          Usa este PIN para confirmar a tua presença{eventTitle ? ` em` : "."}
-          {eventTitle && (
-            <strong style={{ color: colors.text }}>{` "${eventTitle}"`}</strong>
-          )}
-          {eventTitle && "."}
+          {eventTitle
+            ? t.rich("guestOtp.bodyEvent", {
+                event: eventTitle,
+                strong: chunks => (
+                  <strong style={{ color: colors.text }}>{chunks}</strong>
+                ),
+              })
+            : t("guestOtp.body")}
         </Text>
       </CardBody>
 
@@ -119,8 +131,11 @@ export function GuestRsvpOtpEmail({
             borderLeft: `3px solid ${colors.info}`,
           }}
         >
-          ⏱ Expira em <strong style={{ color: colors.text }}>10 minutos</strong>
-          . Introduz este código no campo PIN do site.
+          {t.rich("guestOtp.expiry", {
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+          })}
         </Text>
       </Section>
 
@@ -133,7 +148,7 @@ export function GuestRsvpOtpEmail({
             fontWeight: 600,
           }}
         >
-          Quer uma conta JogaBola?
+          {t("guestOtp.accountTitle")}
         </Text>
         <Text
           style={{
@@ -143,19 +158,20 @@ export function GuestRsvpOtpEmail({
             lineHeight: 1.5,
           }}
         >
-          Cria uma conta gratuita em{" "}
-          <a
-            href={`${APP_URL}/auth`}
-            style={{
-              color: colors.primary,
-              textDecoration: "none",
-              fontWeight: 600,
-            }}
-          >
-            jogabola.app
-          </a>{" "}
-          para gerir presenças, pagamentos e estatísticas sem precisar de PIN em
-          cada evento.
+          {t.rich("guestOtp.accountBody", {
+            link: chunks => (
+              <a
+                href={`${APP_URL}/auth`}
+                style={{
+                  color: colors.primary,
+                  textDecoration: "none",
+                  fontWeight: 600,
+                }}
+              >
+                {chunks}
+              </a>
+            ),
+          })}
         </Text>
       </CardFooter>
     </EmailLayout>

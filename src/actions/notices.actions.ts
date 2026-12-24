@@ -85,7 +85,7 @@ export async function createEventNotice(input: {
 
     return { success: true as const, data: notice };
   } catch (error) {
-    console.error("[createEventNotice]", error);
+    console.error("[createEventNotice]", classifyErrorSafely(error));
     return { success: false as const, error: "Erro ao criar aviso" };
   }
 }
@@ -126,7 +126,7 @@ export async function deleteEventNotice(noticeId: number) {
 
     return { success: true as const };
   } catch (error) {
-    console.error("[deleteEventNotice]", error);
+    console.error("[deleteEventNotice]", classifyErrorSafely(error));
     return { success: false as const, error: "Erro ao eliminar aviso" };
   }
 }

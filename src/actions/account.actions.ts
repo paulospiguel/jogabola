@@ -4,10 +4,15 @@ import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { eraseAccountPersonalData } from "@/db/queries/account-deletion";
+import {
+  eraseAccountPersonalData,
+  eraseOwnedPayoutDetails,
+  releaseUpcomingPlaces,
+} from "@/db/queries/account-deletion";
 import { exportPersonalData } from "@/db/queries/account-export";
 import { accountTransferRequests, clubs, teams, user } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
+import { scheduleCallupEmails } from "@/lib/callup-email-delivery";
 import { classifyErrorSafely } from "@/lib/safe-error";
 
 export interface AccountDeletionBlockers {
@@ -74,6 +79,9 @@ export const deleteAccount = withAuthAction(z.object({}), async authUser => {
         };
       }
 
+      // While the ownership link still says which teams were theirs.
+      await eraseOwnedPayoutDetails(tx, authUser.id);
+
       // Already-archived spaces keep competitive, session, and payment
       // history intact after the owner removes their personal account.
       await Promise.all([
@@ -91,14 +99,17 @@ export const deleteAccount = withAuthAction(z.object({}), async authUser => {
           ),
       ]);
 
+      const releasedEventIds = await releaseUpcomingPlaces(tx, authUser.id);
       await eraseAccountPersonalData(tx, current, new Date());
-      return { success: true as const, data: null };
+      return { success: true as const, data: null, releasedEventIds };
     });
 
-    if (outcome.success) {
-      revalidatePath("/arena");
-    }
-    return outcome;
+    if (!outcome.success) return outcome;
+    revalidatePath("/arena");
+    // People promoted from the waiting list are told by email.
+    if (outcome.releasedEventIds?.length)
+      scheduleCallupEmails(outcome.releasedEventIds);
+    return { success: true, data: null };
   } catch (err) {
     console.error("[account] delete failed", classifyErrorSafely(err));
     return { success: false, error: { code: "DELETE_FAILED" } };
@@ -116,50 +127,6 @@ export const exportMyAccount = withAuthAction(z.object({}), async authUser => {
     return { success: false, error: { code: "ACCOUNT_EXPORT_FAILED" } };
   }
 });
-
-export const transferAccount = withAuthAction(
-  z.object({ newEmail: z.string().email() }),
-  async (authUser, { newEmail }) => {
-    try {
-      const [existing] = await db
-        .select({ id: user.id })
-        .from(user)
-        .where(eq(user.email, newEmail))
-        .limit(1);
-
-      if (existing) {
-        return { success: false, error: { code: "EMAIL_ALREADY_IN_USE" } };
-      }
-
-      // Cancel any previous pending request from this user
-      await db
-        .update(accountTransferRequests)
-        .set({ status: "cancelled" })
-        .where(
-          and(
-            eq(accountTransferRequests.userId, authUser.id),
-            eq(accountTransferRequests.status, "pending"),
-          ),
-        );
-
-      // Save new request (expires in 48h)
-      const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
-      await db.insert(accountTransferRequests).values({
-        userId: authUser.id,
-        newEmail,
-        status: "pending",
-        expiresAt,
-      });
-
-      revalidatePath("/arena/profile");
-
-      return { success: true, data: { message: "TRANSFER_REQUEST_SENT" } };
-    } catch (err) {
-      console.error("[account] transfer failed", classifyErrorSafely(err));
-      return { success: false, error: { code: "TRANSFER_FAILED" } };
-    }
-  },
-);
 
 export const cancelTransferRequest = withAuthAction(
   z.object({ requestId: z.number() }),

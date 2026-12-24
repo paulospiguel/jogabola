@@ -2,15 +2,12 @@
 
 import { Check, Clock, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { formatArenaDate } from "@/lib/arena-date";
 import { cn } from "@/lib/utils";
 import { responseKey } from "../../../_utils/responses";
 
 function shortDate(raw: string | Date, locale: string) {
-  return new Date(raw).toLocaleDateString(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatArenaDate(raw, locale, { showTime: false, showYear: true });
 }
 
 interface AthleteHistoryRowProps {

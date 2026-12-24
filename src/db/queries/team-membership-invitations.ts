@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, count, eq, gt, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, isNull, lte, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   lockTeamForWrite,
@@ -37,7 +37,7 @@ const normalizeEmail = (email: string) => email.trim().toLowerCase();
 const fail = (code: string) => ({ success: false as const, error: { code } });
 
 async function mayInvite(
-  tx: TeamWriteTransaction,
+  tx: TeamWriteTransaction | typeof db,
   teamId: number,
   senderId: string,
   kind: InviteScope["kind"],
@@ -157,6 +157,66 @@ export async function createMembershipInvitation(
       success: true as const,
       data: { id: created.id, token, teamName: team.name, email, joinRoster },
     };
+  });
+}
+
+/** Invitations still awaiting an answer, for those who may send that kind. */
+export async function listOpenInvitations(
+  actorId: string,
+  teamId: number,
+  kind: InviteScope["kind"],
+) {
+  if (!(await mayInvite(db, teamId, actorId, kind))) return fail("FORBIDDEN");
+  const rows = await db
+    .select({
+      id: invitations.id,
+      name: invitations.name,
+      email: invitations.email,
+      staffTitle: invitations.staffTitle,
+      expiresAt: invitations.expiresAt,
+    })
+    .from(invitations)
+    .where(
+      and(
+        eq(invitations.teamId, teamId),
+        eq(invitations.kind, kind),
+        isNull(invitations.acceptedAt),
+        isNull(invitations.revokedAt),
+        gt(invitations.expiresAt, new Date()),
+      ),
+    )
+    .orderBy(asc(invitations.createdAt));
+  return { success: true as const, data: rows };
+}
+
+/** Withdraw an unanswered invitation, freeing the address and reserved place. */
+export async function revokeMembershipInvitation(
+  actorId: string,
+  invitationId: string,
+) {
+  const invite = await db.query.teamMembershipInvitations.findFirst({
+    where: eq(invitations.id, invitationId),
+    columns: { teamId: true, kind: true },
+  });
+  if (!invite) return fail("INVITATION_UNAVAILABLE");
+  return db.transaction(async tx => {
+    await lockTeamForWrite(tx, invite.teamId);
+    if (!(await mayInvite(tx, invite.teamId, actorId, invite.kind)))
+      return fail("INVITATION_UNAVAILABLE");
+    const [revoked] = await tx
+      .update(invitations)
+      .set({ revokedAt: new Date(), email: "", name: "" })
+      .where(
+        and(
+          eq(invitations.id, invitationId),
+          isNull(invitations.acceptedAt),
+          isNull(invitations.revokedAt),
+        ),
+      )
+      .returning({ id: invitations.id });
+    return revoked
+      ? { success: true as const, data: { id: revoked.id } }
+      : fail("INVITATION_UNAVAILABLE");
   });
 }
 
@@ -284,6 +344,16 @@ export async function acceptMembershipInvitation(
           .where(eq(players.id, legacy.id));
       }
     }
+    // The invitation already says where a new account belongs: no survey needed.
+    await tx
+      .update(user)
+      .set({
+        onboardingCompleted: true,
+        role: sql`coalesce(${user.role}, ${invite.kind === "staff" ? "captain" : "athlete"})`,
+        name: sql`coalesce(nullif(trim(${user.name}), ''), ${invite.name})`,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(user.id, accountId), eq(user.onboardingCompleted, false)));
     await tx
       .update(invitations)
       .set({

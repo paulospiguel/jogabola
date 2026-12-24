@@ -34,12 +34,19 @@
     "alreadyStaff": "Cette personne fait déjà partie du staff.",
     "alreadyInvited": "Cette équipe a déjà une invitation active pour cette adresse.",
     "rosterFull": "L’effectif est complet. Libère une place pour continuer.",
-    "dailyLimit": "L’équipe a atteint sa limite d’invitations pour les dernières 24 heures."
+    "dailyLimit": "L’équipe a atteint sa limite d’invitations pour les dernières 24 heures.",
+    "pendingTitle": "Invitations en attente",
+    "expires": "Expire le {date}",
+    "revoke": "Annuler l’invitation",
+    "revokeFor": "Annuler l’invitation de {name}",
+    "revokeHint": "Le lien envoyé ne fonctionnera plus. Tu peux réinviter cette adresse.",
+    "revokeError": "Annulation impossible. L’invitation a peut-être déjà été acceptée.",
+    "keep": "Conserver l’invitation"
   },
   "athleteTeam": {
     "title": "Mon équipe",
     "leave": "Quitter l’équipe",
-    "leaveDescription": "Tu vas quitter {team}. Ton historique de présences et de paiements est conservé.",
+    "leaveDescription": "Tu vas quitter {team}. Ton historique de présences et de paiements est conservé. Les présences déjà confirmées restent valables jusqu’à ce que tu les annules dans « Mes matchs ».",
     "leaving": "Départ…",
     "leaveError": "Impossible de quitter l’équipe. Réessaie."
   },
@@ -97,7 +104,7 @@
     "retryTeams": "Recharger les équipes",
     "retryFree": "Revoir les équipes libres",
     "noAccess": "Aucun accès aux données de cette équipe",
-    "scopeOwner": "En tant que propriétaire du club, vous voyez le nom, la catégorie et l’état de chaque équipe. Les données restent entre les mains de ceux qui la gèrent."
+    "scopeOwner": "En tant que propriétaire du club, tu vois le nom, la catégorie et l’état de chaque équipe. Les données restent entre les mains de ceux qui la gèrent."
   },
   "entry": {
     "captainExtras": "Équipe et nationalité (facultatif)",
@@ -222,11 +229,11 @@
     "planLead": "Ton",
     "planEnd": "offre.",
     "free": "Tu peux commencer sans club.",
-    "paid": "Offres payantes en accès anticipé. La liste d’attente est commune et n’active aucune offre.",
+    "paid": "Offres payantes en accès anticipé. Lors de l’inscription, nous enregistrons l’offre choisie. L’inscription ne l’active pas.",
     "perYear": "{price} par an",
     "perMonth": "par mois",
     "annual": "par mois avec l’offre annuelle",
-    "basic": "Pour le match de la semaine, avec justificatifs et rappels des paiements en attente.",
+    "basic": "Pour ceux qui jouent chaque semaine et ont besoin de plus d’événements par mois.",
     "amateur": "Pour organiser plusieurs effectifs et convocations.",
     "pro": "Pour gérer davantage d’équipes depuis un seul compte. Les bilans de saison sont prévus.",
     "teams": "Équipes actives",
@@ -500,7 +507,7 @@
     "replaceImage": "Changer d’image",
     "processing": "Traitement…",
     "imageFormats": "PNG, JPG ou WebP · 10 Mo max.",
-    "bioHint": "Racontez l’histoire de votre équipe…",
+    "bioHint": "Raconte l’histoire de ton équipe…",
     "emailExample": "equipe@example.com",
     "instagramExample": "https://instagram.com/equipe",
     "sleeves": "Manches",
@@ -534,7 +541,7 @@
     "nextPhoto": "Photo suivante",
     "close": "Fermer",
     "findPlayer": "Rechercher par nom ou poste",
-    "noPlayer": "Aucun joueur trouvé. Essayez un autre nom ou poste.",
+    "noPlayer": "Aucun joueur trouvé. Essaie un autre nom ou poste.",
     "goals": "{count, plural, one {# but} other {# buts}}",
     "guideRoster": "Un joueur par ligne. Exemple : Ana Costa | Défense",
     "guideHistory": "Un match par ligne, le plus récent en premier. Exemple : União | 3–1",
@@ -560,7 +567,7 @@
     "bio": "À propos de l’équipe",
     "instagram": "Instagram",
     "email": "E-mail public",
-    "emailHint": "Indiquez un contact public pour recevoir les demandes et les offres par e-mail. Utilisez des liens HTTPS.",
+    "emailHint": "Indique un contact public pour recevoir les demandes et les offres par e-mail. Utilise des liens HTTPS.",
     "shirt": "Maillot",
     "pattern": "Motif",
     "plain": "Uni",
@@ -570,7 +577,7 @@
     "front": "Face",
     "back": "Dos",
     "sections": "Sections de la page",
-    "privacy": "Ne publiez que des données et images autorisées. Les matchs importés sont des copies. Vérifiez les horaires et retirez les matchs passés.",
+    "privacy": "Ne publie que des données et images autorisées. Les matchs importés sont des copies. Vérifie les horaires et retire les matchs passés.",
     "up": "Monter",
     "down": "Descendre",
     "agenda": "Calendrier",
@@ -623,12 +630,12 @@
     "withdraw": "Dépublier",
     "withdrawn": "Page dépubliée. Brouillon conservé.",
     "saving": "Enregistrement…",
-    "imageError": "Utilisez une image PNG, JPEG ou WebP plus petite.",
-    "invalid": "Vérifiez les dates, montants, e-mail et liens HTTPS.",
-    "incomplete": "Complétez les noms et dates des matchs, les noms des partenaires et, pour le soutien, la campagne et l’e-mail.",
-    "size": "Réduisez la taille ou le nombre d’images.",
-    "conflict": "Page ou droits modifiés. Rechargez la page.",
-    "error": "Échec de l’enregistrement. Réessayez."
+    "imageError": "Utilise une image PNG, JPEG ou WebP plus petite.",
+    "invalid": "Vérifie les dates, montants, e-mail et liens HTTPS.",
+    "incomplete": "Complète les noms et dates des matchs, les noms des partenaires et, pour le soutien, la campagne et l’e-mail.",
+    "size": "Réduis la taille ou le nombre d’images.",
+    "conflict": "Page ou droits modifiés. Recharge la page.",
+    "error": "Échec de l’enregistrement. Réessaie."
   },
   "ArenaAppearance": {
     "title": "Apparence",
@@ -676,7 +683,7 @@
           "cancel": "Annuler",
           "description": "Envoyer un message à l'organisateur",
           "label": "Message",
-          "placeholder": "Écrivez votre message ici...",
+          "placeholder": "Écris ton message ici...",
           "send": "Envoyer",
           "sending": "Envoi...",
           "title": "Envoyer un message à l'organisateur"
@@ -684,7 +691,7 @@
         "notFound": "Événement non trouvé",
         "organizer": "Organisateur",
         "participants": "participants",
-        "participating": "Vous participez",
+        "participating": "Tu participes",
         "sendMessage": "Envoyer un message",
         "share": "Partager"
       },
@@ -692,9 +699,9 @@
       "viewAll": "Voir tous les événements"
     },
     "header": {
-      "description": "Suivez le rythme de votre équipe, organisez des matchs et gardez la communauté toujours active.",
+      "description": "Suis le rythme de ton équipe, organise des matchs et garde la communauté toujours active.",
       "openMenu": "Ouvrir le menu de navigation",
-      "quote": "Suivez la performance de vos joueurs, construisez des statistiques détaillées et surveillez les performances de votre équipe.",
+      "quote": "Suis la performance de tes joueurs, construis des statistiques détaillées et surveille les performances de ton équipe.",
       "searchPlaceholder": "Rechercher des matchs, joueurs ou statistiques...",
       "subtitle": "Centre de l'Arena",
       "title": "Bienvenue dans l'Arena ⚽"
@@ -765,16 +772,16 @@
       "socialError": "Connexion impossible.",
       "email": {
         "RESEND_API_KEY_MISSING": "L'envoi d'email n'est pas configuré : RESEND_API_KEY est manquant.",
-        "RESEND_API_KEY_INVALID": "La clé Resend est invalide. Vérifiez RESEND_API_KEY.",
-        "RESEND_FROM_INVALID": "L'adresse d'expéditeur est invalide. Corrigez EMAIL_FROM.",
+        "RESEND_API_KEY_INVALID": "La clé Resend est invalide. Vérifie RESEND_API_KEY.",
+        "RESEND_FROM_INVALID": "L'adresse d'expéditeur est invalide. Corrige EMAIL_FROM.",
         "RESEND_DOMAIN_NOT_VERIFIED": "Le domaine de l'expéditeur n'est pas encore vérifié dans Resend.",
-        "RESEND_DEV_DOMAIN_RESTRICTED": "Le domaine resend.dev envoie uniquement à l'email propriétaire du compte Resend. Vérifiez votre propre domaine pour envoyer des codes.",
-        "EMAIL_SEND_FAILED": "Impossible d'envoyer le code par email. Vérifiez l'email ou réessayez."
+        "RESEND_DEV_DOMAIN_RESTRICTED": "Le domaine resend.dev envoie uniquement à l'email propriétaire du compte Resend. Vérifie ton propre domaine pour envoyer des codes.",
+        "EMAIL_SEND_FAILED": "Impossible d'envoyer le code par email. Vérifie l'email ou réessaie."
       },
       "loginSuccessTransfer": "Ouverture de la demande de transfert.",
       "loginSuccessInvitation": "Ouverture de l’invitation dans l’équipe.",
-      "rateLimited": "Trop de demandes rapprochées. Réessayez dans {seconds}s.",
-      "rateLimitedGeneric": "Trop de demandes rapprochées. Veuillez patienter avant de réessayer."
+      "rateLimited": "Trop de demandes rapprochées. Réessaie dans {seconds}s.",
+      "rateLimitedGeneric": "Trop de demandes rapprochées. Patiente avant de réessayer."
     },
     "validation": {
       "invalidEmail": "Saisis une adresse e-mail valide.",
@@ -841,17 +848,17 @@
     },
     "removeDialog": {
       "title": "Retirer de l'effectif ?",
-      "description": "Vous allez retirer {name} de cet effectif.",
+      "description": "Tu vas retirer {name} de cet effectif.",
       "warning": "Cette action retire l'athlète de l'équipe et peut affecter les futures convocations. L'historique déjà enregistré ne sera pas supprimé.",
       "cancel": "Annuler",
       "confirm": "Retirer l'athlète",
       "removing": "Suppression...",
       "errors": {
         "TEAM_NOT_FOUND": "Impossible de confirmer l'équipe active.",
-        "FORBIDDEN": "Vous n'avez pas la permission de retirer cet athlète.",
+        "FORBIDDEN": "Tu n'as pas la permission de retirer cet athlète.",
         "CANNOT_MODIFY_OWNER": "Le propriétaire de l'équipe ne peut pas être retiré de l'effectif.",
         "PLAYER_NOT_IN_TEAM": "Cet athlète n'appartient plus à cet effectif.",
-        "UNKNOWN_ERROR": "Impossible de retirer l'athlète. Réessayez."
+        "UNKNOWN_ERROR": "Impossible de retirer l'athlète. Réessaie."
       }
     },
     "notValidated": "Athlète non validé",
@@ -924,14 +931,14 @@
     "successSubtitle": "Joueur enregistré dans l'effectif.",
     "title": "Ajouter un joueur",
     "errors": {
-      "FORBIDDEN": "Vous n'avez pas la permission de gérer l'effectif de cette équipe.",
-      "TEAM_REQUIRED": "Choisissez une équipe avant d'ajouter des joueurs.",
+      "FORBIDDEN": "Tu n'as pas la permission de gérer l'effectif de cette équipe.",
+      "TEAM_REQUIRED": "Choisis une équipe avant d'ajouter des joueurs.",
       "PLAYER_ALREADY_IN_TEAM": "Ce joueur fait déjà partie de l'effectif.",
       "PLAYER_ALREADY_INVITED_TO_TEAM": "Ce joueur a déjà été invité dans cette équipe.",
       "PLAYER_ALREADY_INVITED_ELSEWHERE": "Cet email a déjà une invitation en attente dans une autre équipe.",
-      "PLAYER_LIMIT_REACHED": "Cette équipe a atteint la limite de joueurs de son forfait actuel. Retirez quelqu’un ou demandez l’accès à un forfait supérieur.",
-      "VALIDATION_ERROR": "Vérifiez les informations du joueur et réessayez.",
-      "UNKNOWN_ERROR": "Impossible d'ajouter le joueur. Réessayez.",
+      "PLAYER_LIMIT_REACHED": "Cette équipe a atteint la limite de joueurs de son forfait actuel. Retire quelqu’un ou demande l’accès à un forfait supérieur.",
+      "VALIDATION_ERROR": "Vérifie les informations du joueur et réessaie.",
+      "UNKNOWN_ERROR": "Impossible d'ajouter le joueur. Réessaie.",
       "TEAM_ARCHIVED": "Cette équipe est archivée et n'accepte pas de nouveaux joueurs."
     }
   },
@@ -941,7 +948,7 @@
     },
     "empty": "Aucun événement.",
     "emptyState": {
-      "description": "Créez un match, un entraînement ou un événement pour votre équipe.",
+      "description": "Crée un match, un entraînement ou un événement pour ton équipe.",
       "title": "Aucun événement"
     },
     "hero": {
@@ -960,11 +967,12 @@
       "noEvents": "Aucun événement",
       "prev": "Précédent",
       "rangePlaceholder": "Sélectionner une plage de dates",
-      "rangeHint": "Cliquez ci-dessus pour choisir la période"
+      "rangeHint": "Clique ci-dessus pour choisir la période"
     },
     "status": {
       "cancelled": "Annulé",
-      "confirmed": "Confirmé"
+      "confirmed": "Confirmé",
+      "completed": "Terminé"
     },
     "title": "Calendrier des Événements",
     "today": "Aujourd'hui",
@@ -1015,39 +1023,39 @@
       "uploadAria": "Sélectionner l'image de couverture de l'événement",
       "previewAlt": "Aperçu de la couverture de l'événement",
       "errors": {
-        "invalidType": "Format invalide. Utilisez JPG, PNG ou WebP.",
+        "invalidType": "Format invalide. Utilise JPG, PNG ou WebP.",
         "tooLarge": "L'image est trop volumineuse (maximum 5 Mo).",
-        "uploadFailed": "Impossible d'envoyer l'image. Veuillez réessayer."
+        "uploadFailed": "Impossible d'envoyer l'image. Réessaie."
       }
     },
     "convocar": {
       "preview": "Aperçu",
-      "shareAfterCreate": "Partagez la convocation avec votre équipe :",
+      "shareAfterCreate": "Partage la convocation avec ton équipe :",
       "copyLink": "Copier le lien",
       "copied": "Copié !",
       "whatsapp": "WhatsApp",
       "telegram": "Telegram",
-      "shareMessage": "Convocation : {title} — Confirmez votre présence :"
+      "shareMessage": "Convocation : {title} — Confirme ta présence :"
     },
-    "error": "Erreur lors de la création de l’événement. Veuillez réessayer.",
+    "error": "Erreur lors de la création de l’événement. Réessaie.",
     "errors": {
-      "FORBIDDEN": "Vous n’avez pas l’autorisation de créer un événement pour cette équipe.",
-      "UNAUTHORIZED": "Vous devez être connecté pour créer un événement.",
+      "FORBIDDEN": "Tu n’as pas l’autorisation de créer un événement pour cette équipe.",
+      "UNAUTHORIZED": "Tu dois être connecté pour créer un événement.",
       "TEAM_NOT_FOUND": "Aucune équipe n’est disponible pour cet événement.",
       "RECURRENCE_END_BEFORE_START": "La date de fin de la série doit être après la première date.",
-      "RECURRENCE_TOO_MANY_OCCURRENCES": "Cette plage créerait trop de matchs. Choisissez une date de fin plus proche.",
+      "RECURRENCE_TOO_MANY_OCCURRENCES": "Cette plage créerait trop de matchs. Choisis une date de fin plus proche.",
       "RANGE_END_BEFORE_START": "La date de fin doit être après la date de début.",
       "RANGE_TOO_LONG": "La plage ne peut pas dépasser 90 jours.",
-      "VALIDATION_RECURRENCE_END_REQUIRED": "Choisissez jusqu'à quand l'événement se répète.",
+      "VALIDATION_RECURRENCE_END_REQUIRED": "Choisis jusqu'à quand l'événement se répète.",
       "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE": "Un événement ne peut pas être à la fois récurrent et sur une plage de dates.",
-      "PAYOUT_RECONFIGURE_REQUIRED": "Confirmez d'abord les coordonnées de paiement de l'équipe dans Paiements. D'ici là, MB WAY ne peut pas être activé.",
-      "EVENT_LIMIT_REACHED": "Le forfait du propriétaire de l’équipe a atteint sa limite mensuelle de matchs. Annulez un match ou demandez l’accès à un forfait supérieur.",
+      "PAYOUT_RECONFIGURE_REQUIRED": "Confirme d'abord les coordonnées de paiement de l'équipe dans Paiements. D'ici là, MB WAY ne peut pas être activé.",
+      "EVENT_LIMIT_REACHED": "Le forfait du propriétaire de l’équipe a atteint sa limite mensuelle de matchs. Annule un match ou demande l’accès à un forfait supérieur.",
       "TEAM_ARCHIVED": "Cette équipe est archivée et ne permet pas de créer ou modifier des événements.",
       "ROSTER_CHANGED": "L’effectif a changé. Vérifie la sélection avant de confirmer la convocation.",
       "FIXTURE_ALREADY_LINKED": "Ce match a déjà une convocation associée.",
       "FIXTURE_NOT_FOUND": "Ce match n’est plus disponible."
     },
-    "info": "Après avoir créé l'événement, vous pouvez ajouter des joueurs et gérer la convocation à partir de la page de l'événement.",
+    "info": "Après avoir créé l'événement, tu peux ajouter des joueurs et gérer la convocation à partir de la page de l'événement.",
     "access": {
       "rosterOnly": "Effectif Uniquement",
       "rosterOnlyHint": "Seuls les emails appartenant à l'effectif actuel peuvent confirmer leur présence.",
@@ -1058,7 +1066,7 @@
     },
     "invite": {
       "title": "Inviter depuis l'effectif",
-      "subtitle": "Sélectionnez des athlètes ou des listes à pré-inviter.",
+      "subtitle": "Sélectionne des athlètes ou des listes à pré-inviter.",
       "lastSquad": "Re-convoquer le dernier effectif",
       "search": "Rechercher un athlète...",
       "empty": "Aucun athlète dans l'effectif pour le moment.",
@@ -1135,7 +1143,7 @@
     "successSubtitle": "Convocation envoyée avec succès.",
     "types": {
       "challenge": {
-        "desc": "Défiez d'autres équipes",
+        "desc": "Défie d'autres équipes",
         "label": "Défi"
       },
       "game": {
@@ -1204,7 +1212,7 @@
       "homeGround": "Ex : Stade Municipal"
     },
     "success": "Équipe {name} créée avec succès !",
-    "successSubtitle": "Vous pouvez maintenant inviter des joueurs et organiser des matchs.",
+    "successSubtitle": "Tu peux maintenant inviter des joueurs et organiser des matchs.",
     "title": "Créer une Nouvelle Équipe",
     "errors": {
       "TEAM_NAME_ALREADY_EXISTS": "Une équipe avec ce nom existe déjà.",
@@ -1215,16 +1223,16 @@
     "limitReachedTitle": "Limite d’équipes atteinte",
     "upgradeCta": "Voir les plans",
     "athletePrompt": {
-      "title": "Voulez-vous faire partie de l'effectif des athlètes ?",
-      "sub": "Vous pourrez changer cela plus tard dans votre profil.",
+      "title": "Veux-tu faire partie de l'effectif des athlètes ?",
+      "sub": "Tu pourras changer cela plus tard dans ton profil.",
       "yes": "Oui, je veux jouer",
       "no": "Pas maintenant"
     },
     "defaultTeamName": "Mon équipe"
   },
   "arenaNoTeamModal": {
-    "title": "Créez une équipe d'abord",
-    "description": "Pour accéder à cette fonctionnalité, vous devez créer ou avoir une équipe associée à votre compte.",
+    "title": "Crée une équipe d'abord",
+    "description": "Pour accéder à cette fonctionnalité, tu dois créer ou avoir une équipe associée à ton compte.",
     "createTeam": "Créer une équipe",
     "notNow": "Pas maintenant"
   },
@@ -1364,14 +1372,14 @@
       "nextMatch": "Prochain événement",
       "nextEvent": "Événement suivant",
       "prevEvent": "Événement précédent",
-      "noEvents": "Aucun événement à venir. Créez-en un !",
+      "noEvents": "Aucun événement à venir. Crées-en un !",
       "openEvent": "Voir la convocation",
       "view": "Voir"
     },
     "kicker": "Tableau de bord",
     "noTeam": {
       "cta": "Créer une équipe",
-      "description": "Sélectionnez une équipe ou créez-en une pour commencer.",
+      "description": "Sélectionne une équipe ou crées-en une pour commencer.",
       "title": "Aucune équipe sélectionnée"
     },
     "sections": {
@@ -1449,14 +1457,14 @@
       "cancelled": "Événement annulé",
       "cancelConfirm": {
         "title": "Annuler la présence ?",
-        "description": "Vous libérez votre place dans ce match. Si vous avez déjà payé, contactez l'organisateur pour le remboursement.",
+        "description": "Tu libères ta place dans ce match. Si tu as déjà payé, contacte l'organisateur pour le remboursement.",
         "action": "Annuler la présence",
         "keep": "Maintenir la présence"
       }
     },
     "management": {
       "revokeTitle": "Révoquer la présence ?",
-      "revokeDescription": "Êtes-vous sûr de vouloir retirer {name} de la liste des participants ? Cette action supprimera le registre de présence.",
+      "revokeDescription": "Es-tu sûr de vouloir retirer {name} de la liste des participants ? Cette action supprimera le registre de présence.",
       "revokeConfirm": "Révoquer",
       "blockTitle": "Bloquer le participant ?",
       "blockDescription": "Tu vas retirer {name} de la liste des présences confirmées et appliquer une amende de {amount}. Continuer ?",
@@ -1480,7 +1488,7 @@
     "locationMap": {
       "notFound": "Localisation non trouvée",
       "placeholder": "Adresse du lieu...",
-      "errorSaving": "Erreur lors de l'enregistrement. Veuillez réessayer.",
+      "errorSaving": "Erreur lors de l'enregistrement. Réessaie.",
       "shareTitle": "Partager la localisation",
       "copyLink": "Copier le lien",
       "copied": "Copié !",
@@ -1493,7 +1501,7 @@
     "noticeWall": {
       "title": "Mur d'Avis",
       "empty": "Pas encore d'avis pour ce match.",
-      "placeholder": "Écrivez um avis para l'équipe...",
+      "placeholder": "Écris un avis para l'équipe...",
       "send": "Publier",
       "delete": "Supprimer",
       "urgent": "Urgent",
@@ -1508,7 +1516,7 @@
       "copied": "Copié !",
       "whatsapp": "WhatsApp",
       "telegram": "Telegram",
-      "message": "Vous avez été convoqué pour {title}. Confirmez votre présence :"
+      "message": "Tu as été convoqué pour {title}. Confirme ta présence :"
     },
     "shareSheet": {
       "title": "Partager la Convocation",
@@ -1550,7 +1558,7 @@
       "addGuests": "Ajouter des Invités",
       "addGuestsSub": "Inscrire des invités pour combler {count, plural, =1 {la seule place vacante} other {les # places vacantes}}.",
       "aiBalancerBeta": "Équilibreur d'Équipes IA",
-      "aiBalancerBetaSub": "Générez des équipes équilibrées en fonction du niveau des joueurs.",
+      "aiBalancerBetaSub": "Génère des équipes équilibrées en fonction du niveau des joueurs.",
       "aiBalancerCta": "Générer {count} Équipes avec l'IA",
       "teamLabel": "Équipe {label}",
       "howToGet": "Comment s'y rendre",
@@ -1560,10 +1568,10 @@
       "autocarroDesc": "Arrêt Praça Luís de Camões (758, 202) à 2 min à pied.",
       "carro": "Voiture",
       "carroDesc": "Stationnement difficile. Parking souterrain Camões payant.",
-      "chatEmpty": "Aucun message ici pour l'instant. Envoyez le premier !",
+      "chatEmpty": "Aucun message ici pour l'instant. Envoie le premier !",
       "chatPlaceholder": "Écris un message…",
       "chatLockedTitle": "Chat réservé aux joueurs confirmés",
-      "chatLockedSub": "Confirmez votre présence pour rejoindre la conversation.",
+      "chatLockedSub": "Confirme ta présence pour rejoindre la conversation.",
       "chatLockedCta": "Confirmer la présence",
       "deleteMessage": "Supprimer le message",
       "censorMessage": "Censurer le message",
@@ -1593,7 +1601,7 @@
       "button": "Équilibre IA ⚡",
       "modalTitle": "Équilibrage d'Équipes par IA",
       "modalSubtitle": "Accès Anticipé / Beta",
-      "pitchDescription": "Utilisez notre Intelligence Artificielle pour analyser l'historique et la note des athlètes et créer des équipes 100% équilibrées. Un match juste est un meilleur match !",
+      "pitchDescription": "Utilise notre Intelligence Artificielle pour analyser l'historique et la note des athlètes et créer des équipes 100% équilibrées. Un match juste est un meilleur match !",
       "guestPrompt": "Combien d'invités avons-nous aujourd'hui ?",
       "guestLabel": "Nombre d'invités (sans compte)",
       "fakePlayer": "Joueur Temp.",
@@ -1672,7 +1680,8 @@
     "more": "Consulte les autres dates dans le calendrier.",
     "nextPeriod": "Prochain événement du mois",
     "fineRule": "Une annulation moins de 24 heures avant le début entraîne une amende de {amount}.",
-    "release": "Tu vas libérer ta place. Si tu as déjà payé, contacte l’organisateur pour le remboursement."
+    "release": "Tu vas libérer ta place. Si tu as déjà payé, contacte l’organisateur pour le remboursement.",
+    "releaseFree": "Tu vas libérer ta place pour cette convocation."
   },
   "arenaEvents": {
     "actions": {
@@ -1685,10 +1694,10 @@
       "recurring": "Récurrent"
     },
     "empty": {
-      "errorDescription": "Vérifiez votre connexion et réessayez.",
+      "errorDescription": "Vérifie ta connexion et réessaie.",
       "errorTitle": "Impossible de charger les événements",
       "noPast": "Aucun historique pour le moment.",
-      "subtitle": "Créez le premier événement de votre équipe.",
+      "subtitle": "Crée le premier événement de ton équipe.",
       "title": "Aucun événement"
     },
     "kicker": "Agenda",
@@ -1699,7 +1708,7 @@
       "viewCallup": "Voir la convocation",
       "nextEvent": "Événement suivant",
       "prevEvent": "Événement précédent",
-      "noEventsMemberDescription": "Votre équipe n'a pas encore d'événements programmés. Consultez le calendrier pour les nouveautés."
+      "noEventsMemberDescription": "Ton équipe n'a pas encore d'événements programmés. Consulte le calendrier pour les nouveautés."
     },
     "weekStrip": {
       "label": "Semaine en cours",
@@ -1733,7 +1742,7 @@
     "editInfo": "Modifier les informations",
     "statusLabel": "Statut de l'événement",
     "eventNotFound": "Événement non trouvé",
-    "errorUpdating": "Erreur lors de la mise à jour de l'événement. Veuillez réessayer.",
+    "errorUpdating": "Erreur lors de la mise à jour de l'événement. Réessaie.",
     "types": {
       "match": "Match",
       "training": "Entraînement"
@@ -1746,9 +1755,9 @@
     },
     "dangerZone": "Zone de Danger",
     "deleteEvent": "Supprimer l'Événement",
-    "deleteWarningTitle": "Êtes-vous sûr ?",
-    "deleteWarningDesc": "Cette action est irréversible. Tous les joueurs confirmés seront informés.",
-    "cannotDeletePaidEvent": "Cet événement a des paiements associés. Par mesure de sécurité financière, il ne peut pas être supprimé. Voulez-vous l'annuler à la place ?",
+    "deleteWarningTitle": "Es-tu sûr ?",
+    "deleteWarningDesc": "Cette action est irréversible. Les personnes convoquées seront averties de l’annulation.",
+    "cannotDeletePaidEvent": "Cet événement a des paiements associés. Par mesure de sécurité financière, il ne peut pas être supprimé. Veux-tu l'annuler à la place ?",
     "cancelEventInstead": "Annuler l'Événement",
     "eventDeleted": "Événement supprimé avec succès",
     "deleteError": "Erreur lors de la suppression de l'événement",
@@ -1906,32 +1915,32 @@
       "title": "Analyse de Performance"
     },
     "billingHeader": {
-      "description": "Gérez votre abonnement, mettez à niveau ou consultez les factures.",
+      "description": "Gère ton abonnement, mets à niveau ou consulte les factures.",
       "title": "Facturation et Plans"
     },
     "calendar": {
       "newEvent": "Nouvel événement",
       "noAppointments": "Aucun rendez-vous ici pour le moment",
-      "noAppointmentsSub": "Créez des événements pour l'entraînement, les matchs ou les réunions directement à cette date.",
+      "noAppointmentsSub": "Crée des événements pour l'entraînement, les matchs ou les réunions directement à cette date.",
       "scheduleNow": "Programmer maintenant",
       "scheduledEvents": "événement(s) programmé(s)",
       "seasonCalendar": "Calendrier de la saison",
-      "seasonCalendarSub": "Sélectionnez un jour pour voir les événements programmés ou cliquez sur un marqueur pour les détails rapides.",
+      "seasonCalendarSub": "Sélectionne un jour pour voir les événements programmés ou clique sur un marqueur pour les détails rapides.",
       "smartSchedule": "Agenda intelligent",
-      "subtitle": "Organisez les séances d'entraînement, les matchs et les réunions en un seul endroit. Suivez les confirmations de présence, gérez les changements et intégrez tout avec Google Calendar pour garder l'équipe alignée.",
+      "subtitle": "Organise les séances d'entraînement, les matchs et les réunions en un seul endroit. Suis les confirmations de présence, gère les changements et intègre tout avec Google Calendar pour garder l'équipe alignée.",
       "syncGcal": "Sync Google Calendar",
       "syncing": "Synchronisation..."
     },
     "calendarHeader": {
-      "description": "Organisez les séances d'entraînement, les matchs et les engagements de l'équipe.",
+      "description": "Organise les séances d'entraînement, les matchs et les engagements de l'équipe.",
       "title": "Calendrier de l'Équipe"
     },
     "clubHeader": {
-      "description": "Personnalisez votre présence et gérez l'identité de l'équipe.",
+      "description": "Personnalise ta présence et gère l'identité de l'équipe.",
       "title": "Page du Club"
     },
     "eventsHeader": {
-      "description": "Gérez les compétitions, la vente de billets et les matchs.",
+      "description": "Gère les compétitions, la vente de billets et les matchs.",
       "title": "Événements et Tournois"
     },
     "eyebrows": {
@@ -1994,7 +2003,7 @@
       "training": "Entraînement"
     },
     "teamsHeader": {
-      "description": "Gérez votre effectif, suivez la forme des joueurs et contrôlez les limites des équipes selon votre plan.",
+      "description": "Gère ton effectif, suis la forme des joueurs et contrôle les limites des équipes selon ton plan.",
       "title": "Équipes Actives"
     }
   },
@@ -2142,14 +2151,14 @@
     "riskTooltip": {
       "low": "Risque faible : les données du justificatif correspondent au paiement",
       "medium": "Risque moyen : certaines données du justificatif nécessitent une vérification manuelle",
-      "high": "Risque élevé : anomalie détectée — vérifiez manuellement avant d’approuver"
+      "high": "Risque élevé : anomalie détectée — vérifie manuellement avant d’approuver"
     },
     "verifyProof": "Voir justificatif",
     "iapro": {
       "premium": "PREMIUM",
       "title": "Validation par IA",
       "subtitle": "Justificatifs vérifiés automatiquement",
-      "description": "Notre IA analyse chaque justificatif MBWay ou virement: confirme le montant, le destinataire et le statut de la transaction — et le pré-marque comme payé pour que vous confirmiez en un clic.",
+      "description": "Notre IA analyse chaque justificatif MBWay ou virement: confirme le montant, le destinataire et le statut de la transaction — et le pré-marque comme payé pour que tu confirmes en un clic.",
       "feature1": "Lit le montant, l'IBAN et la référence",
       "feature2": "Détecte les tentatives de fraude",
       "feature3": "Pré-approuve en <3s",
@@ -2183,7 +2192,7 @@
     },
     "kicker": "Paiements",
     "title": "Paiements",
-    "titleSub": "Suivez les charges, les preuves et les méthodes acceptées par l'équipe.",
+    "titleSub": "Suis les charges, les preuves et les méthodes acceptées par l'équipe.",
     "mocks": {
       "match": "Match hebdomadaire"
     },
@@ -2239,7 +2248,7 @@
       "proof": "Preuve de Paiement",
       "proofAlt": "Preuve de Paiement",
       "noProof": "Aucune preuve envoyée",
-      "noProofSub": "Attendez que l'athlète télécharge le fichier ou validez manuellement.",
+      "noProofSub": "Attends que l'athlète télécharge le fichier ou valide manuellement.",
       "history": "Historique de l'Athlète",
       "verify": "Vérifier manuellement",
       "requestProof": "Demander un Justificatif",
@@ -2250,12 +2259,12 @@
       "memberSince": "Membre du club depuis {year}",
       "requestProofAgain": "Redemander le justificatif",
       "brokenProof": "Impossible d’ouvrir le justificatif",
-      "brokenProofSub": "Le lien du fichier semble invalide ou expiré. Demandez à l’athlète de renvoyer le justificatif.",
+      "brokenProofSub": "Le lien du fichier semble invalide ou expiré. Demande à l’athlète de renvoyer le justificatif.",
       "approveSuccess": "Paiement approuvé.",
       "rejectSuccess": "Paiement rejeté.",
-      "actionError": "Impossible de mettre à jour le paiement. Réessayez.",
+      "actionError": "Impossible de mettre à jour le paiement. Réessaie.",
       "requestProofSuccess": "Demande envoyée à l’athlète par email.",
-      "requestProofError": "Impossible d’envoyer la demande. Réessayez.",
+      "requestProofError": "Impossible d’envoyer la demande. Réessaie.",
       "editStatus": "Modifier la décision du paiement",
       "closeStatusEdit": "Fermer l’édition",
       "currentStatus": "Statut actuel",
@@ -2263,7 +2272,7 @@
       "loadingProof": "Chargement du justificatif...",
       "proofReceivedKicker": "Justificatif",
       "proofReceivedTitle": "Document reçu",
-      "proofReceivedDescription": "Vérifiez le montant, le titulaire et la date avant d’approuver le paiement."
+      "proofReceivedDescription": "Vérifie le montant, le titulaire et la date avant d’approuver le paiement."
     },
     "actions": {
       "back": "Retour à la liste",
@@ -2300,12 +2309,12 @@
     "configureBtn": "Configurer les méthodes",
     "settings": {
       "title": "Configurer les Méthodes de Paiement",
-      "subtitle": "Activez et personnalisez la manière dont les athlètes peuvent payer l'équipe.",
+      "subtitle": "Active et personnalise la manière dont les athlètes peuvent payer l'équipe.",
       "methods": "Méthodes acceptées",
       "saving": "Enregistrement...",
-      "help": "Cliquez sur une méthode pour configurer ses détails.",
+      "help": "Clique sur une méthode pour configurer ses détails.",
       "done": "Terminer",
-      "error": "Erreur lors de l'enregistrement. Réessayez.",
+      "error": "Erreur lors de l'enregistrement. Réessaie.",
       "active": "Actif",
       "inactive": "Inactif",
       "notConfigured": "Non configuré",
@@ -2317,13 +2326,13 @@
         "phone": "Numéro de téléphone portable",
         "name": "Nom du destinataire (facultatif)",
         "placeholderName": "Ex : João Silva",
-        "errorPhone": "Veuillez entrer le numéro de téléphone portable pour MBWay."
+        "errorPhone": "Saisis le numéro de téléphone portable pour MBWay."
       },
       "cash": {
         "title": "Espèces",
         "description": "Paiement en espèces au match",
         "instructions": "Instructions de paiement en espèces",
-        "placeholder": "Payez le capitaine au début du match."
+        "placeholder": "Paie le capitaine au début du match."
       },
       "transfer": {
         "title": "Virement Bancaire",
@@ -2331,17 +2340,17 @@
         "iban": "IBAN",
         "name": "Nom du titulaire du compte",
         "placeholderName": "Ex : João Silva",
-        "errorIban": "Veuillez entrer un IBAN valide.",
-        "errorName": "Veuillez entrer le nom du titulaire du compte."
+        "errorIban": "Saisis un IBAN valide.",
+        "errorName": "Saisis le nom du titulaire du compte."
       },
       "stripe": {
         "title": "Stripe — Carte",
         "description": "Paiement automatique par carte",
-        "info": "L'intégration avec Stripe sera configurée via le tableau de bord de l'équipe. Contactez le support pour plus d'informations."
+        "info": "L'intégration avec Stripe sera configurée via le tableau de bord de l'équipe. Contacte le support pour plus d'informations."
       },
       "payoutReconfigure": {
-        "title": "Confirmez les coordonnées de paiement de l'équipe",
-        "sub": "L'équipe a changé de propriétaire. Pour réactiver MB WAY ou le virement, saisissez à nouveau le numéro et le nom, ou l'IBAN et le titulaire. Stripe reste désactivé pour l'instant.",
+        "title": "Confirme les coordonnées de paiement de l'équipe",
+        "sub": "L'équipe a changé de propriétaire. Pour réactiver MB WAY ou le virement, saisis à nouveau le numéro et le nom, ou l'IBAN et le titulaire. Stripe reste désactivé pour l'instant.",
         "error": "Seul le propriétaire de l'équipe peut réactiver ce moyen, avec de nouvelles coordonnées (MB WAY : numéro et nom ; virement : IBAN et titulaire)."
       }
     },
@@ -2357,7 +2366,7 @@
     "markCredit": "Convertir en Crédit",
     "empty": {
       "errorTitle": "Impossible de charger les paiements",
-      "errorDescription": "Vérifiez votre connexion et réessayez."
+      "errorDescription": "Vérifie ta connexion et réessaie."
     }
   },
   "arenaBadges": {
@@ -2380,7 +2389,7 @@
     "calendar": "Calendrier",
     "createEvent": "Créer un événement",
     "emptyTitle": "Aucun résultat",
-    "emptyDescription": "Essayez d'ajuster les filtres."
+    "emptyDescription": "Essaie d'ajuster les filtres."
   },
   "plantel": {
     "athletes": "{count, plural, one {athlète} other {athlètes}}",
@@ -2450,7 +2459,7 @@
       "reserves": "Réserves",
       "clear": "Effacer les filtres"
     },
-    "subtitle": "Centre des athlètes récurrents : gérez les vérifiés, les ajouts manuels, les listes et la communication directe.",
+    "subtitle": "Centre des athlètes récurrents : gère les vérifiés, les ajouts manuels, les listes et la communication directe.",
     "groups": {
       "action": "Créer une liste",
       "title": "Listes de participants",
@@ -2528,9 +2537,9 @@
     "pendingValidation": "Validation en attente",
     "empty": {
       "title": "Aucun joueur dans l'effectif pour l'instant",
-      "subtitle": "Ajoutez le premier joueur pour commencer à gérer les convocations.",
+      "subtitle": "Ajoute le premier joueur pour commencer à gérer les convocations.",
       "errorTitle": "Impossible de charger l'effectif",
-      "errorDescription": "Vérifiez votre connexion et réessayez."
+      "errorDescription": "Vérifie ta connexion et réessaie."
     },
     "card": {
       "viewProfile": "Voir le profil",
@@ -2566,10 +2575,10 @@
     "city": "Ville",
     "close": "Fermer",
     "comingSoon": "Bientôt",
-    "comingSoonDescription": "Cette zone est en cours de développement. Bientôt vous aurez un accès complet.",
+    "comingSoonDescription": "Cette zone est en cours de développement. Bientôt tu auras un accès complet.",
     "confirm": "Confirmer",
     "confirmAction": "Confirmer",
-    "confirmPassword": "Confirmez votre mot de passe",
+    "confirmPassword": "Confirme ton mot de passe",
     "copyright": "Droits d'auteur ©{year}. Tous droits réservés.",
     "create": "Créer",
     "dark": "Sombre",
@@ -2665,7 +2674,7 @@
   },
   "company": {
     "name": "JogaBola",
-    "description": "Trouvez votre équipe idéale ou créez la vôtre, gérez vos athlètes et participez à des ligues légendaires !",
+    "description": "Trouve ton équipe idéale ou crée la tienne, gère tes athlètes et participe à des ligues légendaires !",
     "slogan": "Gestion des équipes et clubs de football amateur."
   },
   "contact": {
@@ -2684,7 +2693,7 @@
     "send_error": "Erreur lors de l'envoi du message",
     "send_success": "Message envoyé avec succès",
     "subject": "Objet",
-    "subtitle": "Entrez en contact avec nous",
+    "subtitle": "Entre en contact avec nous",
     "suggestion": "Suggestion",
     "title": "Contact"
   },
@@ -2732,15 +2741,15 @@
   "dangerZone": {
     "delete": {
       "button": "Oui, Supprimer Définitivement",
-      "confirmLabel": "Tapez \"{clubName}\" pour confirmer",
+      "confirmLabel": "Tape \"{clubName}\" pour confirmer",
       "description": "Cette action supprimera définitivement le club, les joueurs, l'agenda et toutes les données enregistrées. La récupération n'est pas possible après confirmation.",
       "title": "Supprimer le Club"
     },
-    "description": "Les actions dans cette section peuvent entraîner la perte définitive de données statistiques, de joueurs et d'historique. Assurez-vous de créer des sauvegardes avant de procéder.",
+    "description": "Les actions dans cette section peuvent entraîner la perte définitive de données statistiques, de joueurs et d'historique. Assure-toi de créer des sauvegardes avant de procéder.",
     "title": "Attention : Actions Irréversibles",
     "transfer": {
       "button": "Transférer la Gestion",
-      "description": "Transférez le contrôle total, l'accès à l'administration financière et la configuration de l'équipe à un autre utilisateur existant dans l'effectif.",
+      "description": "Transfère le contrôle total, l'accès à l'administration financière et la configuration de l'équipe à un autre utilisateur existant dans l'effectif.",
       "title": "Transférer la Gestion du Club"
     }
   },
@@ -2766,8 +2775,8 @@
   },
   "eventSearch": {
     "advancedFilters": "Filtres avancés",
-    "dateRange": "Sélectionnez les dates",
-    "description": "Recherchez des matchs, des séances d'entraînement ou des groupes près de chez vous. Filtrez par lieu, style de jeu ou plage de dates.",
+    "dateRange": "Sélectionne les dates",
+    "description": "Recherche des matchs, des séances d'entraînement ou des groupes près de chez toi. Filtre par lieu, style de jeu ou plage de dates.",
     "endDate": "Date de fin",
     "filters": "Filtres",
     "gameStyle": "Style de jeu",
@@ -2779,33 +2788,33 @@
     "location": "Lieu",
     "locationStatus": {
       "error": {
-        "description": "Une erreur s'est produite lors de la récupération de votre position.",
+        "description": "Une erreur s'est produite lors de la récupération de ta position.",
         "title": "Erreur de localisation"
       },
       "permissionDenied": {
-        "description": "Autorisez l'accès à la position dans le navigateur.",
+        "description": "Autorise l'accès à la position dans le navigateur.",
         "title": "Permission refusée"
       },
       "success": {
-        "description": "Votre position actuelle a bien été définie.",
+        "description": "Ta position actuelle a bien été définie.",
         "title": "Position récupérée"
       },
       "timeout": {
-        "description": "Réessayez pour récupérer votre position.",
+        "description": "Réessaie pour récupérer ta position.",
         "title": "Temps écoulé"
       },
       "unavailable": {
-        "description": "Vérifiez si le GPS est activé.",
+        "description": "Vérifie si le GPS est activé.",
         "title": "Position indisponible"
       },
       "unsupported": {
-        "description": "Votre navigateur ne prend pas en charge la géolocalisation.",
+        "description": "Ton navigateur ne prend pas en charge la géolocalisation.",
         "title": "Géolocalisation non prise en charge"
       }
     },
     "search": "Rechercher",
     "startDate": "Date de début",
-    "title": "Trouvez votre prochain match",
+    "title": "Trouve ton prochain match",
     "useCurrentLocation": "Utiliser la position actuelle"
   },
   "experience": {
@@ -2849,7 +2858,7 @@
     "nif": "Numéro Fiscal / Enregistrement",
     "officialName": "Nom Officiel",
     "publicListing": "Référencement Public",
-    "publicListingDescription": "Permettez au club d'apparaître dans les résultats de recherche. Les joueurs pourront voir la page et demander à rejoindre l'effectif.",
+    "publicListingDescription": "Permets au club d'apparaître dans les résultats de recherche. Les joueurs pourront voir la page et demander à rejoindre l'effectif.",
     "save": "Enregistrer les Modifications",
     "saved": "Enregistré",
     "saving": "Enregistrement..."
@@ -2889,7 +2898,7 @@
     "cta": {
       "becomePartner": "Devenir Partenaire",
       "createAccount": "Créer un Compte Gratuit",
-      "subtitle": "Rejoignez des milliers d'équipes qui révolutionnent déjà leur gestion",
+      "subtitle": "Rejoins des milliers d'équipes qui révolutionnent déjà leur gestion",
       "title": "Prêt à commencer?"
     },
     "dashboard": {
@@ -2904,18 +2913,18 @@
         "averageRating": "Note moyenne",
         "championships": "Championnats"
       },
-      "subtitle": "Découvrez comme il est facile de gérer votre équipe et d'atteindre la victoire",
+      "subtitle": "Découvre comme il est facile de gérer ton équipe et d'atteindre la victoire",
       "title": "Démonstration de l'App"
     },
-    "description": "Formez votre équipe, défiez vos amis et partez à la conquête de la gloire sur le terrain.\nLe terrain vous appelle. La victoire vous attend !",
-    "downloadAppDescription": "Profitez de l'expérience complète Jogabola sur votre mobile. Disponible sur iOS et Android.",
-    "downloadAppTitle": "Téléchargez l'app et jouez où vous voulez !",
+    "description": "Forme ton équipe, défie tes amis et pars à la conquête de la gloire sur le terrain.\nLe terrain t'appelle. La victoire t'attend !",
+    "downloadAppDescription": "Profite de l'expérience complète Jogabola sur ton mobile. Disponible sur iOS et Android.",
+    "downloadAppTitle": "Télécharge l'app et joue où tu veux !",
     "downloadOnAppStore": "Télécharger sur l'App Store",
     "downloadOnGooglePlay": "Télécharger sur Google Play",
     "ecosystem_full_section": {
       "modules": {
         "engagement": {
-          "description": "Portail des fans, vente de billets en ligne et programmes de fidélité pour renforcer le lien avec votre communauté.",
+          "description": "Portail des fans, vente de billets en ligne et programmes de fidélité pour renforcer le lien avec ta communauté.",
           "title": "Engagement des Fans"
         },
         "explore": "Explorer le module",
@@ -2928,12 +2937,12 @@
           "title": "Santé de l'Athlète"
         },
         "tactical": {
-          "description": "Tracez des jeux, organisez les alignements et partagez les vidéos d'analyse technique avec votre personnel et vos athlètes en temps réel.",
+          "description": "Trace des jeux, organise les alignements et partage les vidéos d'analyse technique avec ton personnel et tes athlètes en temps réel.",
           "title": "Planification Tactique"
         }
       },
-      "subtitle": "Nous avons développé les outils nécessaires pour professionnaliser chaque département de votre organisation sportive.",
-      "title": "L'écosystème complet pour la gestion de votre club"
+      "subtitle": "Nous avons développé les outils nécessaires pour professionnaliser chaque département de ton organisation sportive.",
+      "title": "L'écosystème complet pour la gestion de ton club"
     },
     "ecosystem_section": {
       "kicker": "MVP · L'ESSENTIEL",
@@ -2978,7 +2987,7 @@
           "title": "Agenda Centralisé"
         },
         "championshipOrganization": {
-          "description": "Créez et gérez des tournois",
+          "description": "Crée et gère des tournois",
           "title": "Organisation des Championnats"
         },
         "communication": {
@@ -3003,7 +3012,7 @@
       "titleHighlight": "Sans groupes WhatsApp.",
       "titlePart3": "Sans confusion.",
       "titlePart4": "Ton arena.",
-      "description": "Une technologie de niveau professionnel pensée pour les gestionnaires solo, capitaines et clubs amateurs à petit budget. Convocations, partage des frais, historique et Secrétaire IA sous votre contrôle — commencez gratuitement.",
+      "description": "Une technologie de niveau professionnel pensée pour les gestionnaires solo, capitaines et clubs amateurs à petit budget. Convocations, partage des frais, historique et Secrétaire IA sous ton contrôle — commence gratuitement.",
       "joinWaitlist": "Rejoins la liste d'attente",
       "signIn": "Se connecter",
       "goToArena": "Ouvrir l'Arena",
@@ -3078,7 +3087,7 @@
           "summary": "12 joueurs ont confirmé leur disponibilité pour samedi. 2 n'ont pas encore répondu.",
           "ambiguousTag": "Confirmation humaine requise",
           "ambiguousDetail": "Tiago M a répondu « peut-être en retard » — statut conservé en attente jusqu'à clarification.",
-          "humanGate": "Brouillon prêt · Relisez avant d'envoyer à l'effectif"
+          "humanGate": "Brouillon prêt · Relis avant d'envoyer à l'effectif"
         }
       }
     },
@@ -3172,7 +3181,7 @@
       "title": "Nos partenaires"
     },
     "sponsors": "Sponsors",
-    "startMyJourney": "Commencez mon voyage",
+    "startMyJourney": "Commencer mon voyage",
     "stats": {
       "averageRating": "Note moyenne",
       "clubs": "Clubs",
@@ -3200,7 +3209,7 @@
       },
       "title": "Histoires de Succès"
     },
-    "title": "Êtes-vous prêt à constituer l'équipe de vos rêves ?",
+    "title": "Es-tu prêt à constituer l'équipe de tes rêves ?",
     "watchVideo": "Voir le vidéo",
     "marquee": {
       "items": [
@@ -3311,25 +3320,25 @@
       ]
     },
     "finalCta": {
-      "badge": "Démarrez gratuitement · Évoluez à votre rythme",
+      "badge": "Démarre gratuitement · Évolue à ton rythme",
       "headline": "Le prochain match",
       "headlineAccent": "commence organisé.",
       "emailLabel": "Email pour l'accès prioritaire",
       "emailPlaceholder": "vous@club.fr",
       "cta": "Demander l'accès prioritaire",
       "link": "Déjà inscrit ? Se connecter",
-      "subtitle": "Créez votre équipe en moins de deux minutes sur l'offre Gratuite, ou contactez-nous pour bâtir une offre Champion sur mesure.",
+      "subtitle": "Crée ton équipe en moins de deux minutes sur l'offre Gratuite, ou contacte-nous pour bâtir une offre Champion sur mesure.",
       "startFreeCta": "Créer un compte gratuit",
       "goToArena": "Ouvrir mon Arena",
       "championCta": "Parler de l'offre Champion"
     },
     "plansTeaser": {
-      "title": "Commencez gratuitement. Payez seulement en grandissant.",
+      "title": "Commence gratuitement. Paie seulement en grandissant.",
       "subtitle": "Un forfait pour chaque étape, du match du jeudi au club avec plusieurs effectifs.",
       "perMonth": "/mois",
       "limits": "{teams} équipes · {players} joueurs par équipe",
       "cta": "Comparer tous les forfaits",
-      "selectorAriaLabel": "Sélectionnez un forfait pour voir les détails",
+      "selectorAriaLabel": "Sélectionne un forfait pour voir les détails",
       "selected": "Détails affichés",
       "seeDetails": "Voir les détails",
       "mostChosen": "Le plus choisi"
@@ -3344,7 +3353,7 @@
       "kicker": "Impact réel",
       "titlePrefix": "Petit budget ne rime pas avec",
       "titleAccent": "gestion improvisée.",
-      "subtitle": "Choisissez votre réalité actuelle et découvrez ce que la technologie débloque quand vous gérez sans secrétariat dédié.",
+      "subtitle": "Choisis ta réalité actuelle et découvre ce que la technologie débloque quand tu gères sans secrétariat dédié.",
       "photoAlt": "Quatre amis arrivant au terrain synthétique le soir et se saluant avant le match",
       "selectorAriaLabel": "Choisir le profil d'équipe ou de club",
       "startCta": "Essayer gratuitement avec mon équipe",
@@ -3353,8 +3362,8 @@
           "tabLabel": "Gestionnaire Solo",
           "badge": "1 personne gère tout",
           "recommendedTier": "Démarre en Gratuit (0€)",
-          "headline": "Organisez le match hebdomadaire sans perdre vos soirées sur WhatsApp.",
-          "summary": "Quand vous réservez le terrain, relancez 14 joueurs et avancez la location, chaque minute gagnée compte.",
+          "headline": "Organise le match hebdomadaire sans perdre tes soirées sur WhatsApp.",
+          "summary": "Quand tu réserves le terrain, relances 14 joueurs et avances la location, chaque minute gagnée compte.",
           "beforeTitle": "Sans JogaBola",
           "beforeItems": [
             "Listes copiées-collées 15 fois dans le groupe.",
@@ -3388,8 +3397,8 @@
           "tabLabel": "Groupe Hebdo",
           "badge": "15 à 35 joueurs",
           "recommendedTier": "Évolue vers Basique / Amateur",
-          "headline": "Transformez votre match habituel en une vraie équipe structurée.",
-          "summary": "Protégez la priorité des titulaires face aux invités, sécurisez la trésorerie et bâtissez la mémoire du collectif.",
+          "headline": "Transforme ton match habituel en une vraie équipe structurée.",
+          "summary": "Protège la priorité des titulaires face aux invités, sécurise la trésorerie et bâtis la mémoire du collectif.",
           "beforeTitle": "Sans JogaBola",
           "beforeItems": [
             "Tableurs obsolètes et captures de virements perdues.",
@@ -3424,7 +3433,7 @@
           "badge": "Plusieurs équipes · Saisons",
           "recommendedTier": "Amateur · Professionnel · Champion",
           "headline": "L'organisation d'un grand club à budget associatif.",
-          "summary": "Centralisez effectifs, saisons, matchs officiels et un Secrétaire IA sécurisé côté serveur sans recruter d'administratif.",
+          "summary": "Centralise effectifs, saisons, matchs officiels et un Secrétaire IA sécurisé côté serveur sans recruter d'administratif.",
           "beforeTitle": "Sans JogaBola",
           "beforeItems": [
             "Coachs relançant les disponibilités dans des fils séparés.",
@@ -3435,7 +3444,7 @@
           "afterTitle": "Avec JogaBola",
           "afterItems": [
             "Isolation stricte par club vérifiée côté serveur.",
-            "Saisons et matchs officiels avec vos créneaux loisirs.",
+            "Saisons et matchs officiels avec tes créneaux loisirs.",
             "Secrétaire IA qui analyse les réponses et signale les doutes.",
             "Validation humaine obligatoire avant tout envoi au groupe."
           ],
@@ -3458,15 +3467,15 @@
     },
     "productShowcase": {
       "kicker": "Au cœur du Produit",
-      "titlePrefix": "Voyez exactement ce qui",
-      "titleAccent": "vous attend à l'intérieur.",
-      "subtitle": "Zéro promesse vague. Explorez les écrans réels utilisés sur mobile au bord du terrain et sur ordinateur pour piloter la semaine.",
+      "titlePrefix": "Vois exactement ce qui",
+      "titleAccent": "t'attend à l'intérieur.",
+      "subtitle": "Zéro promesse vague. Explore les écrans réels utilisés sur mobile au bord du terrain et sur ordinateur pour piloter la semaine.",
       "tabsAriaLabel": "Modules de la plateforme JogaBola",
       "modules": {
         "convocations": {
           "tag": "Opérations",
           "title": "Convocations & Présences",
-          "subtitle": "Ouvrez un match avec date, terrain, plafond de places et priorité effectif. Confirmations et file d'attente en temps réel.",
+          "subtitle": "Ouvre un match avec date, terrain, plafond de places et priorité effectif. Confirmations et file d'attente en temps réel.",
           "highlights": [
             "Confirmation en un geste pour l'effectif et les invités.",
             "La liste d'attente remplace automatiquement chaque désistement.",
@@ -3480,7 +3489,7 @@
         "payments": {
           "tag": "Finances",
           "title": "Partage & Justificatifs",
-          "subtitle": "Répartissez le terrain avec clarté, recevez les justificatifs sur l'événement et clôturez les comptes sans gêne.",
+          "subtitle": "Répartis le terrain avec clarté, reçois les justificatifs sur l'événement et clôture les comptes sans gêne.",
           "highlights": [
             "Suivi clair des payés, reçus à valider et paiements en attente.",
             "Rappels directs sans polluer la conversation du groupe.",
@@ -3494,7 +3503,7 @@
         "secretary": {
           "tag": "AI Club OS",
           "title": "Secrétaire Virtuel IA",
-          "subtitle": "Votre premier membre de staff virtuel. Prépare les demandes de disponibilité, interprète les réponses et identifie les retards.",
+          "subtitle": "Ton premier membre de staff virtuel. Prépare les demandes de disponibilité, interprète les réponses et identifie les retards.",
           "highlights": [
             "Les réponses claires mettent à jour la présence via action autorisée.",
             "Les réponses ambiguës demandent confirmation — jamais d'erreur.",
@@ -3508,7 +3517,7 @@
         "timer": {
           "tag": "Bord du terrain",
           "title": "Chronomètre & Mini-Tournois",
-          "subtitle": "Prêt à l'emploi sur le terrain. Gérez le chrono, notez les buts, équilibrez les équipes et animez vos mini-tournois.",
+          "subtitle": "Prêt à l'emploi sur le terrain. Gère le chrono, note les buts, équilibre les équipes et anime tes mini-tournois.",
           "highlights": [
             "Utilisable sur mobile immédiatement, même sans compte.",
             "Saisie rapide des buts, cartons et fil du match.",
@@ -3522,7 +3531,7 @@
         "roster": {
           "tag": "Identité",
           "title": "Effectif, Classements & Saisons",
-          "subtitle": "Votre équipe dépasse le simple fil de discussion pour bâtir une histoire durable : présences, buts, notes et saisons.",
+          "subtitle": "Ton équipe dépasse le simple fil de discussion pour bâtir une histoire durable : présences, buts, notes et saisons.",
           "highlights": [
             "Identité unifiée par email du premier match invité au statut régulier.",
             "Rapports de match, assiduité et classements internes.",
@@ -3537,12 +3546,12 @@
     },
     "evolution": {
       "kicker": "Vision de Progrès",
-      "titlePrefix": "Démarrez sur un match.",
-      "titleAccent": "Devenez un vrai club.",
-      "subtitle": "Suivez comment JogaBola grandit au rythme de votre projet — sans jamais perdre une présence, un paiement ni un but.",
+      "titlePrefix": "Démarre sur un match.",
+      "titleAccent": "Deviens un vrai club.",
+      "subtitle": "Suis comment JogaBola grandit au rythme de ton projet — sans jamais perdre une présence, un paiement ni un but.",
       "stagesAriaLabel": "Étapes d'évolution du club",
       "orbitLabel": "Radar d'évolution du club",
-      "historyPreservedNote": "Tout votre historique loisir reste intact à chaque passage de niveau.",
+      "historyPreservedNote": "Tout ton historique loisir reste intact à chaque passage de niveau.",
       "nextStageCta": "Étape suivante",
       "comparePlansCta": "Comparer les 5 offres",
       "stages": [
@@ -3551,7 +3560,7 @@
           "timeframe": "Jour 1",
           "title": "Démarrage Solo",
           "tierBadge": "Offre Gratuite",
-          "description": "Quittez le chaos WhatsApp en deux minutes. Créez l'équipe, ouvrez la convocation et partagez un seul lien.",
+          "description": "Quitte le chaos WhatsApp en deux minutes. Crée l'équipe, ouvre la convocation et partage un seul lien.",
           "unlocks": [
             "Équipe et effectif jusqu'à 25 joueurs",
             "Convocations avec liste d'attente",
@@ -3566,7 +3575,7 @@
           "timeframe": "Mois 1",
           "title": "Routine & Finances",
           "tierBadge": "Offre Basique",
-          "description": "Votre match hebdomadaire devient fluide. Justificatifs validés en un clic, moins d'absences et historique consolidé.",
+          "description": "Ton match hebdomadaire devient fluide. Justificatifs validés en un clic, moins d'absences et historique consolidé.",
           "unlocks": [
             "Validation centralisée des justificatifs",
             "Rappels de paiements et mur d'annonces",
@@ -3624,7 +3633,7 @@
           "pause": "Pause",
           "previousStage": "Étape précédente",
           "nextStage": "Étape suivante",
-          "clickToExplore": "Cliquez sur un module pour l’inspecter"
+          "clickToExplore": "Clique sur un module pour l’inspecter"
         },
         "telemetry": {
           "teams": "Équipes",
@@ -3680,7 +3689,7 @@
           "multiteam": {
             "title": "Plus d'Équipes",
             "badge": "Jusqu’à 10 équipes",
-            "summary": "Regroupez seniors, U23 ou vétérans sous un même club sans mélanger les effectifs ni perdre l’historique."
+            "summary": "Regroupe seniors, U23 ou vétérans sous un même club sans mélanger les effectifs ni perdre l’historique."
           },
           "fixtures": {
             "title": "Saisons & Rencontres",
@@ -3713,23 +3722,23 @@
       "items": [
         {
           "tag": "Validation Humaine",
-          "title": "Vous approuvez chaque envoi",
-          "description": "Le Secrétaire prépare les messages et synthétise les réponses, mais rien ne part sans votre accord. Toute ambiguïté demande confirmation."
+          "title": "Tu approuves chaque envoi",
+          "description": "Le Secrétaire prépare les messages et synthétise les réponses, mais rien ne part sans ton accord. Toute ambiguïté demande confirmation."
         },
         {
           "tag": "Sécurité",
           "title": "Isolation stricte par club",
-          "description": "Chaque lecture et action vérifie session, rôle et périmètre côté serveur. Vos données privées restent invisibles aux autres clubs — dans tous les forfaits."
+          "description": "Chaque lecture et action vérifie session, rôle et périmètre côté serveur. Tes données privées restent invisibles aux autres clubs — dans tous les forfaits."
         },
         {
           "tag": "Prévisibilité",
           "title": "Budgets et révocation immédiate",
-          "description": "Chaque agent virtuel possède son identité, son journal d'audit et son plafond d'usage. Révoquez l'accès en un geste."
+          "description": "Chaque agent virtuel possède son identité, son journal d'audit et son plafond d'usage. Révoque l'accès en un geste."
         },
         {
           "tag": "Continuité",
           "title": "Historique préservé",
-          "description": "Passez d'un groupe loisir en Gratuit à un club complet sans jamais perdre convocations, buts, paiements ni présences."
+          "description": "Passe d'un groupe loisir en Gratuit à un club complet sans jamais perdre convocations, buts, paiements ni présences."
         }
       ]
     },
@@ -3803,8 +3812,8 @@
     },
     "cta": {
       "button": "Commencer",
-      "description": "Soyez acteur de la transformation du football amateur. Ensemble, nous créerons un avenir où chaque talent a l'opportunité de briller.",
-      "title": "Rejoignez la Révolution"
+      "description": "Sois acteur de la transformation du football amateur. Ensemble, nous créerons un avenir où chaque talent a l'opportunité de briller.",
+      "title": "Rejoins la Révolution"
     },
     "description": "Nous transformons le football local, amateur et de quartier en une puissante chaîne de talent, bien-être et santé par des outils intelligents et accessibles.",
     "features": {
@@ -3900,12 +3909,12 @@
     "roadmap": "Feuille de route"
   },
   "meta": {
-    "description": "Le meilleur endroit pour trouver votre équipe et jouer au football.",
+    "description": "Le meilleur endroit pour trouver ton équipe et jouer au football.",
     "title": "Joga-Bola"
   },
   "notFound": {
     "callVARButton": "APPEL VAR (ALLER À LA PAGE D'ACCUEIL)",
-    "description": "Le schéma tactique a échoué. L'action a été interrompue par le juge de touche car la destination que vous recherchez n'a pas été trouvée sur le terrain.",
+    "description": "Le schéma tactique a échoué. L'action a été interrompue par le juge de touche car la destination que tu recherches n'a pas été trouvée sur le terrain.",
     "footer": "JOGABOLA @ 2024 • TACTIQUEMENT PERDU",
     "labelRefresh": "RAFRAÎCHIR",
     "labelVAR": "VAR",
@@ -3930,11 +3939,11 @@
     },
     "allRead": "Toutes les notifications lues",
     "empty": {
-      "description": "Vous n'avez aucune notification en attente pour le moment. Revenez plus tard pour des mises à jour.",
+      "description": "Tu n'as aucune notification en attente pour le moment. Reviens plus tard pour des mises à jour.",
       "title": "Tout est à jour"
     },
     "header": {
-      "description": "Restez au courant de tout ce qui se passe dans votre équipe et vos matchs.",
+      "description": "Reste au courant de tout ce qui se passe dans ton équipe et tes matchs.",
       "eyebrow": "Alertes",
       "title": "Notifications"
     },
@@ -3948,6 +3957,16 @@
     "emptyFilter": {
       "title": "Aucune notification dans cette catégorie",
       "description": "Essaie une autre catégorie ou attends de nouvelles notifications."
+    },
+    "text": {
+      "eventReminderTitle": "Rappel de match · {title}",
+      "eventReminderBody": "Tu as confirmé ta présence.",
+      "paymentDeadlineTitle": "Délai de paiement dépassé · {title}",
+      "paymentDeadlineBody": "Le délai de paiement de {title} est dépassé. Règle le paiement pour garder ta place.",
+      "paymentReviewTitle": "Paiement à valider",
+      "paymentReviewBody": "{name} a envoyé le paiement de {title}.",
+      "fineWaivedTitle": "Amende annulée",
+      "fineWaivedBody": "Ton amende pour {title} a été annulée. Tu n’as plus à la payer."
     }
   },
   "payment": {
@@ -4016,14 +4035,14 @@
   },
   "organizerPage": {
     "comingSoon": {
-      "description": "Cette zone est en cours de développement. Bientôt vous aurez accès complet au panneau d'organisation des événements.",
+      "description": "Cette zone est en cours de développement. Bientôt tu auras accès complet au panneau d'organisation des événements.",
       "title": "En développement"
     },
     "eyebrow": "Organisateur",
     "hero": {
-      "description": "Centralisez les matchs, les entrées et les lieux en utilisant le même shell opérationnel que les autres zones protégées.",
+      "description": "Centralise les matchs, les entrées et les lieux en utilisant le même shell opérationnel que les autres zones protégées.",
       "eyebrow": "Orchestration du calendrier",
-      "title": "Planifiez les compétitions avec moins de friction"
+      "title": "Planifie les compétitions avec moins de friction"
     },
     "newTournament": "Nouveau tournoi",
     "roadmap": {
@@ -4041,7 +4060,7 @@
       "scheduledEvents": "Événements planifiés",
       "venues": "Lieux"
     },
-    "subtitle": "Organisez tournois et événements",
+    "subtitle": "Organise tournois et événements",
     "title": "Espace organisateur"
   },
   "positions": {
@@ -4059,7 +4078,7 @@
       "specific": "Moments spécifiques",
       "weekends": "Fins de semaine"
     },
-    "description": "Ces informations nous aident à personnaliser votre expérience JogaBola.",
+    "description": "Ces informations nous aident à personnaliser ton expérience JogaBola.",
     "experience": {
       "advanced": "Avancé - Je joue en compétition",
       "beginner": "Débutant - Je commence juste",
@@ -4346,9 +4365,9 @@
     "errors": {
       "PROFILE_NOT_FOUND": "Impossible de trouver le profil.",
       "PROFILE_UPDATE_FAILED": "Impossible de mettre à jour le profil.",
-      "UNAUTHORIZED": "Connectez-vous pour mettre à jour votre profil.",
-      "VALIDATION_ERROR": "Vérifiez les champs signalés.",
-      "VALIDATION_IMAGE_URL_INVALID": "Utilisez une URL de photo valide.",
+      "UNAUTHORIZED": "Connecte-toi pour mettre à jour ton profil.",
+      "VALIDATION_ERROR": "Vérifie les champs signalés.",
+      "VALIDATION_IMAGE_URL_INVALID": "Utilise une URL de photo valide.",
       "VALIDATION_NAME_TOO_SHORT": "Le nom doit contenir au moins 2 caractères."
     },
     "fallbacks": {
@@ -4373,7 +4392,7 @@
     "security": {
       "title": "Accès Rapide",
       "passkeys": "Passkeys (Biométrie)",
-      "passkeysDesc": "Associez votre appareil (FaceID, TouchID ou PIN) pour vous connecter instantanément, sans codes par email.",
+      "passkeysDesc": "Associe ton appareil (FaceID, TouchID ou PIN) pour te connecter instantanément, sans codes par email.",
       "noPasskeys": "Aucune passkey associée pour l'instant."
     },
     "form": {
@@ -4381,9 +4400,9 @@
       "title": "Informations publiques"
     },
     "header": {
-      "description": "Gardez à jour les informations de base de votre compte pour les équipes, les matchs et les paiements.",
+      "description": "Garde à jour les informations de base de ton compte pour les équipes, les matchs et les paiements.",
       "eyebrow": "Profil",
-      "title": "Votre profil"
+      "title": "Ton profil"
     },
     "identity": {
       "activeProfile": "Profil actif",
@@ -4421,7 +4440,7 @@
       "associatedTeams": "Équipes Associées",
       "associatedTeamsCount": "{count, plural, one {# équipe} other {# équipes}}",
       "playersCountLabel": "{count, plural, one {# joueur} other {# joueurs}}",
-      "noTeams": "Vous n'appartenez encore à aucune équipe.",
+      "noTeams": "Tu n'appartiens encore à aucune équipe.",
       "playersCount": "joueurs",
       "position": "position",
       "wins": "victoires",
@@ -4442,7 +4461,7 @@
       "proPlanSub": "3/3 équipes · 5 €/mois",
       "logout": "Se déconnecter",
       "logoutTitle": "Se déconnecter ?",
-      "logoutDescription": "Vous allez quitter JogaBola. Vous pourrez vous reconnecter quand vous voulez.",
+      "logoutDescription": "Tu vas quitter JogaBola. Tu pourras te reconnecter quand tu veux.",
       "logoutAction": "Déconnexion",
       "logoutCancel": "Annuler"
     },
@@ -4533,11 +4552,11 @@
     },
     "loading": "Recherche des événements...",
     "noResults": "Aucun résultat trouvé",
-    "noResultsDescription": "Essayez d'ajuster les filtres de recherche",
+    "noResultsDescription": "Essaie d'ajuster les filtres de recherche",
     "organizedBy": "Organisé par",
     "participants": "participants",
     "resultsFound": "{count} {count, plural, =1 {résultat trouvé} other {résultats trouvés}}",
-    "searchPrompt": "Affinez la recherche par lieu, date et style avant d'ouvrir un événement.",
+    "searchPrompt": "Affine la recherche par lieu, date et style avant d'ouvrir un événement.",
     "title": "Résultats de recherche"
   },
   "settingsPage": {
@@ -4546,21 +4565,21 @@
       "pushNotificationsHelp": "Recevoir des alertes sur les nouveaux matchs, les convocations et les paiements."
     },
     "header": {
-      "description": "Personnalisez votre expérience sur JogaBola Arena et gérez vos notifications.",
+      "description": "Personnalise ton expérience sur JogaBola Arena et gère tes notifications.",
       "eyebrow": "Paramètres",
       "title": "Préférences"
     },
     "messages": {
-      "error": "Erreur lors de l'enregistrement des paramètres. Veuillez réessayer.",
+      "error": "Erreur lors de l'enregistrement des paramètres. Réessaie.",
       "success": "Paramètres enregistrés avec succès !"
     },
     "sections": {
       "language": {
-        "description": "Choisissez la langue que vous préférez utiliser sur la plateforme.",
+        "description": "Choisis la langue que tu préfères utiliser sur la plateforme.",
         "title": "Langue de l'interface"
       },
       "notifications": {
-        "description": "Gerez comment et quand vous souhaitez recevoir les alertes de l'équipe.",
+        "description": "Gère comment et quand tu souhaites recevoir les alertes de l'équipe.",
         "title": "Notifications"
       },
       "teamSettings": {
@@ -4586,10 +4605,10 @@
   "timer": {
     "auth": {
       "login": "Connexion",
-      "loginFailed": "Échec de la connexion. Réessayez.",
+      "loginFailed": "Échec de la connexion. Réessaie.",
       "loginSync": "Connexion / Synchronisation",
       "logout": "Se déconnecter",
-      "logoutConfirm": "Êtes-vous sûr de vouloir vous déconnecter ?"
+      "logoutConfirm": "Es-tu sûr de vouloir te déconnecter ?"
     },
     "controls": {
       "finished": "Terminé",
@@ -4599,7 +4618,7 @@
     "events": {
       "assignPlayer": "Attribuer un joueur",
       "empty": "Aucun événement enregistré pour le moment.",
-      "hint": "Touchez le temps pour modifier • Touchez la ligne pour le joueur",
+      "hint": "Touche le temps pour modifier • Touche la ligne pour le joueur",
       "title": "Événements du match"
     },
     "match": {
@@ -4636,7 +4655,7 @@
       },
       "timeline": {
         "cardForTeam": "Carton · {team}",
-        "emptyDescription": "Enregistrez les buts et les cartons pendant le match.",
+        "emptyDescription": "Enregistre les buts et les cartons pendant le match.",
         "emptyTitle": "Aucune action pour le moment",
         "goalForTeam": "But · {team}",
         "removeEvent": "Supprimer l'action",
@@ -4698,7 +4717,7 @@
       },
       "result": {
         "heading": "{teamA} {scoreA} - {scoreB} {teamB}",
-        "invalidDescription": "Ce lien de résultat est incomplet ou corrompu. Lancez un nouveau match dans le chrono.",
+        "invalidDescription": "Ce lien de résultat est incomplet ou corrompu. Lance un nouveau match dans le chrono.",
         "assistShort": "(passe déc. {name})",
         "createMine": "Créer mon match"
       },
@@ -4743,7 +4762,7 @@
       "newMatch": "Nouveau match / entraînement",
       "recent": "Récents",
       "emptyTitle": "Aucun match enregistré pour le moment",
-      "emptyDescription": "Créez un match ou un entraînement ci-dessus pour démarrer le chrono.",
+      "emptyDescription": "Crée un match ou un entraînement ci-dessus pour démarrer le chrono.",
       "today": "aujourd'hui",
       "yesterday": "hier",
       "deleteAria": "Supprimer le match",
@@ -4774,12 +4793,12 @@
       "eyebrow": "BIENVENUE SUR",
       "welcome": "Bienvenue à {appName}",
       "greeting": "Bonjour, {name}!",
-      "description": "Avant de commencer, dites-nous comment votre voyage sera:"
+      "description": "Avant de commencer, dis-nous comment ton voyage sera:"
     },
     "roles": {
       "coach": {
         "title": "Entraîneur",
-        "description": "Gérez votre équipe, programmez les matchs et invitez les athlètes.",
+        "description": "Gère ton équipe, programme les matchs et invite les athlètes.",
         "features": [
           "Créer et gérer les équipes",
           "Programmer les matchs et événements",
@@ -4790,7 +4809,7 @@
       },
       "athlete": {
         "title": "Athlète",
-        "description": "Rejoignez les équipes, confirmez la présence et gérez votre profil de joueur.",
+        "description": "Rejoins les équipes, confirme la présence et gère ton profil de joueur.",
         "features": [
           "Profil d'athlète",
           "Confirmer la présence aux matchs",
@@ -4813,7 +4832,7 @@
       "fan": {
         "eyebrow": "FAN",
         "title": "Fan",
-        "description": "Suivez votre équipe, voir les résultats et les statistiques.",
+        "description": "Suis ton équipe, vois les résultats et les statistiques.",
         "features": []
       }
     },
@@ -4822,20 +4841,20 @@
       "saving": "Enregistrement..."
     },
     "footer": {
-      "changeLater": "Vous pouvez modifier ce paramètre plus tard dans les paramètres."
+      "changeLater": "Tu peux modifier ce paramètre plus tard dans les paramètres."
     },
     "errors": {
-      "save": "Erreur lors de l'enregistrement de la préférence. Veuillez réessayer.",
-      "unexpected": "Erreur inattendue. Veuillez réessayer.",
-      "surveySave": "Erreur lors de l’enregistrement des réponses. Veuillez réessayer."
+      "save": "Erreur lors de l'enregistrement de la préférence. Réessaie.",
+      "unexpected": "Erreur inattendue. Réessaie.",
+      "surveySave": "Erreur lors de l’enregistrement des réponses. Réessaie."
     },
     "survey": {
-      "eyebrow": "Dites-nous en plus",
-      "header": "Dites-nous en plus",
-      "tagline": "2 questions rapides pour améliorer votre expérience.",
-      "q1Label": "Quel est votre objectif principal avec JogaBola ?",
-      "q1Hint": "Sélectionnez jusqu’à 3",
-      "q2Label": "Comment décririez-vous votre équipe aujourd’hui ?",
+      "eyebrow": "Dis-nous en plus",
+      "header": "Dis-nous en plus",
+      "tagline": "2 questions rapides pour améliorer ton expérience.",
+      "q1Label": "Quel est ton objectif principal avec JogaBola ?",
+      "q1Hint": "Sélectionne jusqu’à 3",
+      "q2Label": "Comment décrirais-tu ton équipe aujourd’hui ?",
       "skip": "Passer pour le moment",
       "submit": "Continuer",
       "submitting": "Enregistrement...",
@@ -4869,20 +4888,20 @@
   },
   "profileDangerZone": {
     "title": "Zone de Danger",
-    "description": "Actions critiques pour la gestion de votre compte.",
+    "description": "Actions critiques pour la gestion de ton compte.",
     "delete": {
       "title": "Supprimer le Compte",
-      "description": "Supprimez définitivement votre compte et toutes les données associées. Cette action ne peut pas être annulée.",
+      "description": "Supprime définitivement ton compte et toutes les données associées. Cette action ne peut pas être annulée.",
       "button": "Supprimer le Compte",
       "confirm": {
-        "title": "Êtes-vous absolument sûr ?",
+        "title": "Es-tu absolument sûr ?",
         "description": "Le compte et les données d’identification sont supprimés. Les enregistrements nécessaires à l’historique des équipes sont conservés sans les coordonnées du compte. Cette action est définitive.",
         "cancel": "Annuler",
         "action": "Supprimer Définitivement"
       },
       "blocked": {
-        "title": "Vous possédez encore des espaces actifs",
-        "description": "Pour protéger l'historique sportif et financier, transférez la propriété ou fermez (supprimez si vide, archivez s'il a un historique) ces espaces avant de supprimer votre compte :",
+        "title": "Tu possèdes encore des espaces actifs",
+        "description": "Pour protéger l'historique sportif et financier, transfère la propriété ou ferme (supprime si vide, archive s'il a un historique) ces espaces avant de supprimer ton compte :",
         "checking": "Vérification des équipes et clubs détenus...",
         "teams": "Équipes actives",
         "clubs": "Clubs actifs",
@@ -4892,7 +4911,7 @@
     },
     "transfer": {
       "title": "Transférer le Compte",
-      "description": "Transférez votre compte à une nouvelle adresse email. Vous devrez confirmer le changement par email.",
+      "description": "Transfère ton compte à une nouvelle adresse email. Tu devras confirmer le changement par email.",
       "button": "Transférer le Compte",
       "label": "Nouvel Email",
       "placeholder": "nouvel-email@exemple.com",
@@ -4902,7 +4921,7 @@
         "cancel": "Annuler",
         "action": "Envoyer la Demande"
       },
-      "success": "Demande de transfert envoyée ! Veuillez vérifier le nouvel email pour confirmer.",
+      "success": "Demande de transfert envoyée ! Vérifie le nouvel email pour confirmer.",
       "pending": {
         "title": "Demande de transfert en attente",
         "description": "Demande envoyée à",
@@ -4921,7 +4940,7 @@
     "VALIDATION_SEASON_RANGE_INVALID": "La date de fin doit être égale ou postérieure à la date de début.",
     "VALIDATION_DATE_RANGE_INVALID": "La fin de l’intervalle doit être égale ou postérieure à son début.",
     "VALIDATION_AMOUNT_REQUIRED": "Le montant est obligatoire.",
-    "VALIDATION_CONFIRM_PASSWORD_REQUIRED": "Confirmez votre mot de passe.",
+    "VALIDATION_CONFIRM_PASSWORD_REQUIRED": "Confirme ton mot de passe.",
     "VALIDATION_EMAIL_INVALID": "Email invalide.",
     "VALIDATION_EMAIL_REQUIRED": "L'email est obligatoire.",
     "VALIDATION_LOCATION_REQUIRED": "La localisation est obligatoire.",
@@ -4946,15 +4965,15 @@
     "VALIDATION_TEAM_SLUG_INVALID": "Le slug de l'équipe est invalide (lettres minuscules, chiffres et traits d'union uniquement).",
     "VALIDATION_TEAM_SLUG_TOO_SHORT": "Le slug de l'équipe doit contenir au moins 3 caractères.",
     "VALIDATION_TITLE_TOO_SHORT": "Le titre doit contenir au moins 3 caractères.",
-    "VALIDATION_FIXTURE_DATE_REQUIRED": "Choisissez la date du match.",
-    "VALIDATION_FIXTURE_TIME_REQUIRED": "Choisissez l’heure du coup d’envoi.",
+    "VALIDATION_FIXTURE_DATE_REQUIRED": "Choisis la date du match.",
+    "VALIDATION_FIXTURE_TIME_REQUIRED": "Choisis l’heure du coup d’envoi.",
     "VALIDATION_FIXTURE_TIME_INVALID": "L’heure n’est pas valide.",
-    "VALIDATION_FIXTURE_TIME_NONEXISTENT": "Cette heure n’existe pas ce jour-là à cause du changement d’heure. Choisissez-en une autre.",
-    "VALIDATION_COMPETITION_NAME_TOO_SHORT": "Saisissez le nom de la compétition (au moins 2 caractères).",
+    "VALIDATION_FIXTURE_TIME_NONEXISTENT": "Cette heure n’existe pas ce jour-là à cause du changement d’heure. Choisis-en une autre.",
+    "VALIDATION_COMPETITION_NAME_TOO_SHORT": "Saisis le nom de la compétition (au moins 2 caractères).",
     "VALIDATION_COMPETITION_NAME_TOO_LONG": "Le nom de la compétition ne peut pas dépasser 80 caractères."
   },
   "waitlist": {
-    "description": "Nous sommes actuellement en phase de test bêta. Inscrivez-vous pour être parmi les premiers à entrer lorsque nous ouvrirons.",
+    "description": "Nous sommes actuellement en phase de test bêta. Inscris-toi pour être parmi les premiers à entrer lorsque nous ouvrirons.",
     "preferences": {
       "earlyAccess": "Accès anticipé aux nouvelles fonctionnalités",
       "newsletter": "S'abonner à la newsletter avec des conseils et actualités",
@@ -4962,8 +4981,8 @@
       "title": "Préférences de Communication"
     },
     "title": "Rejoindre la liste d’attente",
-    "successTitle": "Vous êtes sur la liste !",
-    "successDescription": "Nous vous tiendrons au courant dès que nous ouvrirons l'accès.",
+    "successTitle": "Tu es sur la liste !",
+    "successDescription": "Nous te tiendrons au courant dès que nous ouvrirons l'accès.",
     "backToHome": "Retour au début",
     "arena": "JogaBola Arena",
     "namePlaceholder": "Ton nom",
@@ -5102,15 +5121,15 @@
     "backToHome": "Retour à l'Accueil",
     "slots": "Places",
     "filledSlots": "Places remplies",
-    "slotsFull": "Places épuisées - vous pouvez rejoindre la liste d'attente",
+    "slotsFull": "Places épuisées - tu peux rejoindre la liste d'attente",
     "confirmed": "Confirmés",
     "waitingList": "Liste d'attente",
-    "noOneConfirmed": "Personne n'a encore confirmé. Soyez le premier !",
+    "noOneConfirmed": "Personne n'a encore confirmé. Sois le premier !",
     "loading": "Chargement...",
     "notes": "Notes",
     "presenceConfirmed": "Présence confirmée !",
     "greetingWithName": "Bonjour, {name}",
-    "onConfirmedList": "Vous êtes sur la liste confirmée",
+    "onConfirmedList": "Tu es sur la liste confirmée",
     "joinWaitlist": "Rejoindre la liste d'attente",
     "confirmPresence": "Confirmer la présence",
     "eventCancelledAction": "Événement annulé",
@@ -5119,11 +5138,11 @@
     "cancelPresence": "Annuler la présence",
     "cancelConfirm": {
       "title": "Annuler la présence ?",
-      "description": "Vous libérez votre place dans ce match. Si vous avez déjà payé, contactez l'organisateur pour le remboursement.",
+      "description": "Tu libères ta place dans ce match. Si tu as déjà payé, contacte l'organisateur pour le remboursement.",
       "action": "Annuler la présence",
       "keep": "Maintenir la présence"
     },
-    "hasAccount": "Vous avez un compte JogaBola ? Connectez-vous pour gérer votre présence.",
+    "hasAccount": "Tu as un compte JogaBola ? Connecte-toi pour gérer ta présence.",
     "login": "Se connecter",
     "register": "Créer un compte",
     "tabs": {
@@ -5144,16 +5163,17 @@
     "paymentConfirmed": "Confirmé",
     "paymentPending": "En attente",
     "confirmedSummaryPrivate": "{count, plural, =1 {# athlète confirmé} other {# athlètes confirmés}} · Connecte-toi pour voir la liste.",
-    "manageGuest": "Gérer ma présence"
+    "manageGuest": "Gérer ma présence",
+    "notFoundLogin": "Si tu es convoqué pour cet événement, connecte-toi pour le voir."
   },
   "athleteRsvp": {
     "back": "Retour",
     "resendCode": "Renvoyer le code",
     "resendIn": "Renvoyer dans {seconds}s",
-    "fillNameEmail": "Remplissez le nom et l'email.",
+    "fillNameEmail": "Remplis le nom et l'email.",
     "invalidCode": "Code invalide.",
-    "enterEmail": "Entrez votre email.",
-    "enterCode": "Entrez le code à 6 chiffres.",
+    "enterEmail": "Entre ton email.",
+    "enterCode": "Entre le code à 6 chiffres.",
     "titles": {
       "choose": "Confirmer la présence",
       "loginEmail": "Se connecter",
@@ -5165,18 +5185,18 @@
       "welcomeBack": "Bon retour"
     },
     "welcomeBackGreeting": "Bonjour, {name} !",
-    "welcomeBackPrompt": "Voulez-vous confirmer votre présence pour ce match ?",
+    "welcomeBackPrompt": "Veux-tu confirmer ta présence pour ce match ?",
     "confirmWithEmail": "Confirmer avec mon email",
     "notMe": "Ce n'est pas moi / Utiliser un autre email",
-    "choosePrompt": "Comment voulez-vous confirmer votre présence ?",
+    "choosePrompt": "Comment veux-tu confirmer ta présence ?",
     "hasAccountOption": "J'ai un compte JogaBola",
     "hasAccountHint": "Historique des présences et paiements",
     "continueAsGuest": "Continuer en tant qu'invité",
     "guestEmailHint": "Rapide - nous vérifions par email",
     "noAccountPrefix": "Pas de compte ?",
-    "createNow": "Créez-en un maintenant",
+    "createNow": "Crées-en un maintenant",
     "freeSuffix": "- c'est gratuit",
-    "loginEmailHint": "Entrez votre email et nous vous enverrons un code d'accès.",
+    "loginEmailHint": "Entre ton email et nous t'enverrons un code d'accès.",
     "receiveCode": "Recevoir le code",
     "codeSentTo": "Code envoyé à",
     "loginAndConfirm": "Se connecter et confirmer",
@@ -5184,19 +5204,19 @@
     "receivePin": "Recevoir le PIN",
     "confirmPresence": "Confirmer la présence",
     "paymentReservedTitle": "Place réservée !",
-    "paymentReservedSubtitle": "Garantissez votre place en payant maintenant.",
+    "paymentReservedSubtitle": "Ta place est garantie. Tu peux payer maintenant ou plus tard.",
     "payLater": "Payer plus tard",
     "presenceConfirmed": "Présence confirmée !",
     "successGreetingWithName": "Bonjour, {name} ! À bientôt au match !",
-    "successOnList": "Vous êtes sur la liste. À bientôt au match !",
-    "createAthleteAccount": "Créez votre compte athlète",
-    "createAccountFree": "Accédez à votre historique de présence, paiements et profil d'athlète. Gratuit.",
+    "successOnList": "Tu es sur la liste. À bientôt au match !",
+    "createAthleteAccount": "Crée ton compte athlète",
+    "createAccountFree": "Accède à ton historique de présence, paiements et profil d'athlète. Gratuit.",
     "createFreeAccount": "Créer un compte gratuit",
     "close": "Fermer",
-    "cashInstructions": "Payez le capitaine au début du match.",
+    "cashInstructions": "Paie le capitaine au début du match.",
     "paymentNotes": "Paiement via MBWay confirmé par l'athlète",
     "paymentMethodCard": {
-      "title": "Comment voulez-vous payer ?",
+      "title": "Comment veux-tu payer ?",
       "noMethods": "Aucun mode de paiement configuré par le capitaine.",
       "copy": "Copier",
       "copied": "Copié !",
@@ -5214,7 +5234,7 @@
         "stripe": {
           "label": "Carte",
           "desc": "Débit ou crédit — paiement immédiat",
-          "info": "Payez par carte immédiatement et en toute sécurité via Stripe.",
+          "info": "Paie par carte immédiatement et en toute sécurité via Stripe.",
           "confirmMsg": "Paiement confirmé — {amount}"
         },
         "mbway": {
@@ -5229,7 +5249,8 @@
           "label": "Espèces",
           "desc": "Payer en personne",
           "amount": "Montant",
-          "paidMsg": "Marqué comme payé par le capitaine"
+          "paidMsg": "Marqué comme payé par le capitaine",
+          "defaultInstructions": "Paie en espèces directement à la personne qui organise."
         },
         "transfer": {
           "label": "Virement",
@@ -5243,7 +5264,7 @@
       }
     },
     "terms": {
-      "prefix": "En continuant, vous acceptez les",
+      "prefix": "En continuant, tu acceptes les",
       "terms": "Conditions",
       "and": "et",
       "privacy": "Confidentialité"
@@ -5251,34 +5272,34 @@
     "errors": {
       "confirmAttendance": "Erreur lors de la confirmation de présence",
       "sendCode": "Erreur lors de l'envoi du code.",
-      "sessionCreatedAttendanceFailed": "Session créée mais erreur lors de la confirmation de présence. Réessayez.",
+      "sessionCreatedAttendanceFailed": "Session créée mais erreur lors de la confirmation de présence. Réessaie.",
       "rosterOnly": "Cet événement est réservé à l'effectif.",
       "rosterPriority": "Seuls les membres de l'effectif peuvent confirmer leur présence jusqu'à {hours}h avant le match.",
       "eventCancelled": "Cet événement est annulé.",
       "eventEnded": "Cet événement est terminé et n'accepte plus de confirmations.",
-      "hasFines": "Vous avez des amendes en attente. Réglez vos dettes pour confirmer votre présence.",
+      "hasFines": "Tu as une amende en attente dans cette équipe et tu ne peux pas confirmer. Parle au propriétaire de l’équipe pour la régler.",
       "processPayment": "Erreur lors du traitement du paiement.",
       "resend": "Erreur lors du renvoi.",
       "resendPin": "Erreur lors du renvoi du PIN.",
-      "otpLocked": "Trop de tentatives. Réessayez dans 15 minutes.",
-      "otpCooldown": "Attendez une minute avant de demander un nouveau PIN.",
+      "otpLocked": "Trop de tentatives. Réessaie dans 15 minutes.",
+      "otpCooldown": "Attends une minute avant de demander un nouveau PIN.",
       "email": {
         "RESEND_API_KEY_MISSING": "L'envoi d'email n'est pas configuré : RESEND_API_KEY est manquant.",
-        "RESEND_API_KEY_INVALID": "La clé Resend est invalide. Vérifiez RESEND_API_KEY.",
-        "RESEND_FROM_INVALID": "L'adresse expéditeur est invalide. Corrigez EMAIL_FROM.",
+        "RESEND_API_KEY_INVALID": "La clé Resend est invalide. Vérifie RESEND_API_KEY.",
+        "RESEND_FROM_INVALID": "L'adresse expéditeur est invalide. Corrige EMAIL_FROM.",
         "RESEND_DOMAIN_NOT_VERIFIED": "Le domaine expéditeur n'est pas encore vérifié dans Resend.",
-        "RESEND_DEV_DOMAIN_RESTRICTED": "Le domaine resend.dev envoie uniquement à l'email propriétaire du compte Resend. Vérifiez votre propre domaine pour envoyer aux invités.",
-        "EMAIL_SEND_FAILED": "Impossible d'envoyer le PIN par email. Vérifiez l'email ou réessayez."
+        "RESEND_DEV_DOMAIN_RESTRICTED": "Le domaine resend.dev envoie uniquement à l'email propriétaire du compte Resend. Vérifie ton propre domaine pour envoyer aux invités.",
+        "EMAIL_SEND_FAILED": "Impossible d'envoyer le PIN par email. Vérifie l'email ou réessaie."
       },
       "loadPayment": "Erreur lors du chargement du paiement"
     },
     "namePlaceholder": "Nom complet",
     "defaultName": "Athlète",
     "validation": {
-      "nameRequired": "Indiquez votre nom pour continuer.",
-      "emailRequired": "Indiquez votre adresse email pour recevoir le code.",
-      "emailInvalid": "Saisissez une adresse email valide.",
-      "otpIncomplete": "Saisissez le code complet à 6 chiffres."
+      "nameRequired": "Indique ton nom pour continuer.",
+      "emailRequired": "Indique ton adresse email pour recevoir le code.",
+      "emailInvalid": "Saisis une adresse email valide.",
+      "otpIncomplete": "Saisis le code complet à 6 chiffres."
     },
     "guestManage": "Gérer ma présence",
     "guestManageHint": "Saisis l’email utilisé pour confirmer. Nous t’enverrons un code pour retrouver ta réservation.",
@@ -5289,7 +5310,7 @@
   "contactPage": {
     "backHome": "Retour à l'accueil",
     "title": "Parle-nous",
-    "description": "Des questions ou des suggestions ? Nous sommes là pour aider votre équipe à entrer sur le terrain.",
+    "description": "Des questions ou des suggestions ? Nous sommes là pour aider ton équipe à entrer sur le terrain.",
     "methods": {
       "email": {
         "label": "E-mail"
@@ -5304,10 +5325,10 @@
   },
   "pricingPage": {
     "eyebrow": "Offres évolutives",
-    "title": "Commencez gratuitement. Évoluez avec votre club.",
-    "homeTitlePrefix": "Commencez gratuit.",
-    "homeTitleAccent": "Grandissez à votre rythme.",
-    "subtitle": "Du gestionnaire solo d'un match du jeudi au club multi-équipes équipé d'un staff virtuel IA — passez au palier supérieur au bon moment.",
+    "title": "Commence gratuitement. Évolue avec ton club.",
+    "homeTitlePrefix": "Commence gratuit.",
+    "homeTitleAccent": "Grandis à ton rythme.",
+    "subtitle": "Du gestionnaire solo d'un match du jeudi au club multi-équipes équipé d'un staff virtuel IA — passe au palier supérieur au bon moment.",
     "recommended": "Recommandé",
     "billing": {
       "monthly": "Mensuel",
@@ -5402,7 +5423,7 @@
     },
     "note": {
       "title": "Sans engagement ni mauvaise surprise",
-      "description": "Démarrez gratuitement dès aujourd'hui. Les clubs pionniers bénéficient de conditions préférentielles et conservent 100% de leur historique.",
+      "description": "Démarre gratuitement dès aujourd'hui. Les clubs pionniers bénéficient de conditions préférentielles et conservent 100% de leur historique.",
       "cta": "Des questions ? Parlons-en"
     }
   },
@@ -5474,8 +5495,8 @@
       }
     ],
     "cta": {
-      "title": "Vous voulez suivre de près ?",
-      "subtitle": "Rejoignez la liste d'attente et recevez des mises à jour en avant-première.",
+      "title": "Tu veux suivre de près ?",
+      "subtitle": "Rejoins la liste d'attente et reçois des mises à jour en avant-première.",
       "button": "Rejoindre la liste d'attente"
     },
     "backHome": "Retour à l'accueil"
@@ -5518,17 +5539,17 @@
     "paid_unverified": {
       "title": "Déclaré · en attente de vérification",
       "subtitle": "{amount} · {eventTitle}",
-      "caption": "Le capitaine va valider votre paiement."
+      "caption": "Le capitaine va valider ton paiement."
     },
     "failed": {
       "title": "Paiement échoué",
-      "subtitle": "Réessayez ou utilisez une autre méthode.",
-      "caption": "Le paiement n'a pas pu aboutir. Réessayez ou choisissez un autre moyen de paiement."
+      "subtitle": "Réessaie ou utilise une autre méthode.",
+      "caption": "Le paiement n'a pas pu aboutir. Réessaie ou choisis un autre moyen de paiement."
     },
     "pending": {
       "title": "Paiement en attente",
       "subtitle": "{amount} · {eventTitle}",
-      "caption": "Complétez le paiement pour confirmer la présence."
+      "caption": "Ta place est réservée. Il reste à finaliser le paiement."
     },
     "details": {
       "from": "De",
@@ -5549,55 +5570,59 @@
     "tryAgain": "Réessayer",
     "loadError": "Impossible de charger le paiement.",
     "proof": {
-      "submitError": "Erreur lors de l'enregistrement du justificatif. Réessayez.",
+      "submitError": "Erreur lors de l'enregistrement du justificatif. Réessaie.",
       "successMessage": "Justificatif envoyé avec succès!",
       "title": "Envoyer le justificatif",
       "imageAlt": "Aperçu du justificatif",
       "uploading": "Envoi en cours...",
       "registering": "Enregistrement...",
-      "changeFile": "Cliquez pour changer le fichier",
-      "dropzone": "Cliquez ou glissez le fichier",
+      "changeFile": "Clique pour changer le fichier",
+      "dropzone": "Clique ou glisse le fichier",
       "formats": "JPEG, PNG, WebP, PDF · max. 2 Mo",
-      "invalidType": "Format non pris en charge. Utilisez une image ou un PDF.",
+      "invalidType": "Format non pris en charge. Utilise une image ou un PDF.",
       "tooLarge": "Fichier trop volumineux. Maximum 2 Mo."
     },
     "loading": "Chargement...",
     "empty": {
-      "title": "Vous n'avez pas encore payé",
-      "description": "Confirmez votre présence et choisissez le moyen de paiement pour réserver votre place."
+      "title": "Tu n'as pas encore payé",
+      "description": "Confirme ta présence et choisis le moyen de paiement pour réserver ta place."
     },
     "errors": {
-      "unauthorized": "Connectez-vous ou utilisez un lien d'accès valide pour consulter ce paiement.",
-      "forbidden": "Vous n'êtes pas autorisé à consulter ce paiement.",
+      "unauthorized": "Connecte-toi ou utilise un lien d'accès valide pour consulter ce paiement.",
+      "forbidden": "Tu n'es pas autorisé à consulter ce paiement.",
       "notFound": "Paiement introuvable."
     },
-    "viewPayment": "Voir le paiement"
+    "viewPayment": "Voir le paiement",
+    "rejected": {
+      "title": "Paiement refusé",
+      "caption": "L’organisateur n’a pas validé ce paiement. Tu gardes ta place : parle à l’organisateur ou paie de nouveau."
+    }
   },
   "videoDemo": {
     "closeModal": "Fermer la démo",
     "intro": {
-      "tagline": "Gérez votre équipe. <highlight>Convoquez. Jouez.</highlight>"
+      "tagline": "Gère ton équipe. <highlight>Convoque. Joue.</highlight>"
     },
     "scenes": {
       "journey": {
-        "eyebrow": "COMMENCEZ ICI",
-        "title": "Choisissez votre parcours",
+        "eyebrow": "COMMENCE ICI",
+        "title": "Choisis ton parcours",
         "subtitle": "Capitaine ou Athlète — configuré en quelques secondes"
       },
       "team": {
         "eyebrow": "EFFECTIF",
-        "title": "Gérez votre effectif",
+        "title": "Gère ton effectif",
         "subtitle": "Tous les joueurs au même endroit"
       },
       "convoca": {
         "eyebrow": "CONVOCATION",
-        "title": "Convoquez votre équipe",
+        "title": "Convoque ton équipe",
         "subtitle": "Présences confirmées en temps réel"
       },
       "create": {
         "eyebrow": "ÉVÉNEMENTS",
-        "title": "Planifiez des matchs facilement",
-        "subtitle": "Créez un événement en moins de 2 minutes"
+        "title": "Planifie des matchs facilement",
+        "subtitle": "Crée un événement en moins de 2 minutes"
       },
       "paid": {
         "eyebrow": "PAIEMENTS",
@@ -5606,7 +5631,7 @@
       }
     },
     "outro": {
-      "tagline": "Le terrain vous appelle. La victoire vous attend."
+      "tagline": "Le terrain t'appelle. La victoire t'attend."
     },
     "openLabel": "Voir la démo · 0:42"
   },
@@ -5615,7 +5640,7 @@
   },
   "passkeyPrompt": {
     "title": "Activer la Passkey",
-    "description": "Connectez-vous instantanément la prochaine fois — sans attendre de codes par e-mail.",
+    "description": "Connecte-toi instantanément la prochaine fois — sans attendre de codes par e-mail.",
     "feature1Title": "Connexion en un clic",
     "feature1Sub": "FaceID, TouchID ou PIN",
     "feature2Title": "Plus sécurisé",
@@ -5628,9 +5653,9 @@
   },
   "passkeyErrors": {
     "unsupported": "Cet appareil ou navigateur ne prend pas en charge les passkeys.",
-    "insecureContext": "Les passkeys nécessitent une connexion sécurisée (HTTPS). Sur mobile, ouvrez l'app via un domaine HTTPS ou un tunnel sécurisé — cela ne fonctionne pas via une IP locale en HTTP.",
-    "rpIdMismatch": "La passkey ne correspond pas à ce domaine. Vérifiez la configuration (PASSKEY_RP_ID / NEXT_PUBLIC_APP_URL).",
-    "cancelled": "Opération annulée. Veuillez réessayer.",
+    "insecureContext": "Les passkeys nécessitent une connexion sécurisée (HTTPS). Sur mobile, ouvre l'app via un domaine HTTPS ou un tunnel sécurisé — cela ne fonctionne pas via une IP locale en HTTP.",
+    "rpIdMismatch": "La passkey ne correspond pas à ce domaine. Vérifie la configuration (PASSKEY_RP_ID / NEXT_PUBLIC_APP_URL).",
+    "cancelled": "Opération annulée. Réessaie.",
     "alreadyRegistered": "Une passkey de cet appareil est déjà associée à ce compte.",
     "failed": "Impossible d'associer la passkey."
   },
@@ -5657,7 +5682,7 @@
       "addSubMissing": "Remplis {count} place(s) avec des joueurs extérieurs",
       "addMore": "Ajouter d'autres invités",
       "title": "Invités",
-      "infoText": "Personnes <strong>sans compte dans l'app</strong> qui vont jouer ce match. Définissez un niveau pour que l'IA équilibre mieux.",
+      "infoText": "Personnes <strong>sans compte dans l'app</strong> qui vont jouer ce match. Définis un niveau pour que l'IA équilibre mieux.",
       "cancel": "Annuler",
       "save": "Enregistrer {count} invités",
       "guestNumberPlaceholder": "Invité {n}",
@@ -5710,7 +5735,7 @@
       "fullBack": "Latéral"
     },
     "title": "Classements",
-    "demoNotice": "Données de démonstration — vos vrais résultats apparaîtront ici bientôt.",
+    "demoNotice": "Données de démonstration — tes vrais résultats apparaîtront ici bientôt.",
     "tabs": {
       "league": "Ligue",
       "scorers": "Buteurs",
@@ -5738,7 +5763,7 @@
     "home": "Domicile",
     "away": "Extérieur",
     "title": "Historique",
-    "demoNotice": "Données de démonstration — vos vrais résultats apparaîtront ici bientôt.",
+    "demoNotice": "Données de démonstration — tes vrais résultats apparaîtront ici bientôt.",
     "champion": "CHAMPION",
     "sections": {
       "seasons": "Saisons",
@@ -5779,7 +5804,7 @@
       "teamCount": "{count, plural, one {# équipe} other {# équipes}}",
       "currentPair": "{teamA} contre {teamB}",
       "emptyTitle": "Aucun tournoi pour le moment",
-      "emptyDescription": "Composez 3 à 6 équipes, définissez les règles et commencez à jouer.",
+      "emptyDescription": "Compose 3 à 6 équipes, définis les règles et commence à jouer.",
       "emptyCta": "Créer un tournoi",
       "deleteTournament": "Supprimer {name}",
       "confirmDeleteTournament": "Confirmer la suppression de {name}",
@@ -5806,7 +5831,7 @@
       "removePlayer": "Supprimer {name}",
       "addTeam": "Ajouter une équipe",
       "drawPlayersTitle": "Tirer les joueurs au sort",
-      "drawPlayersDescription": "Collez les noms séparés par des virgules ou des lignes. Le tirage les répartit entre les équipes.",
+      "drawPlayersDescription": "Colle les noms séparés par des virgules ou des lignes. Le tirage les répartit entre les équipes.",
       "drawPlaceholder": "Anna, Bruno, Carla…",
       "drawPlayers": "Répartir les joueurs",
       "shuffleOrder": "Mélanger l’ordre de départ",
@@ -5837,7 +5862,7 @@
       "continue": "Continuer",
       "start": "Démarrer le tournoi",
       "saving": "Préparation…",
-      "saveError": "Impossible d’enregistrer le tournoi. Réessayez."
+      "saveError": "Impossible d’enregistrer le tournoi. Réessaie."
     },
     "view": {
       "kicker": "Tournoi sur le terrain",
@@ -5847,11 +5872,11 @@
       "notFoundTitle": "Tournoi introuvable",
       "notFoundDescription": "Ce tournoi n’existe plus ou n’est pas enregistré sur cet appareil.",
       "loadErrorTitle": "Impossible de charger le tournoi",
-      "loadErrorDescription": "Un problème est survenu lors de la lecture des données enregistrées. Réessayez.",
+      "loadErrorDescription": "Un problème est survenu lors de la lecture des données enregistrées. Réessaie.",
       "invalidTitle": "Données du tournoi invalides",
-      "invalidDescription": "L’une des équipes de ce match n’est plus disponible. Revenez aux tournois pour continuer.",
+      "invalidDescription": "L’une des équipes de ce match n’est plus disponible. Reviens aux tournois pour continuer.",
       "retry": "Réessayer",
-      "actionError": "Impossible de terminer l’action. Réessayez.",
+      "actionError": "Impossible de terminer l’action. Réessaie.",
       "currentMatch": "Match en cours",
       "versus": "{teamA} contre {teamB}",
       "versusShort": "vs",
@@ -5871,8 +5896,8 @@
         "newTournament": "Nouveau tournoi",
         "shareTitle": "Résultat du tournoi JogaBola",
         "unavailable": "Le partage de ce résultat est indisponible.",
-        "shareError": "Impossible de partager le résultat. Réessayez.",
-        "copyError": "Impossible de copier le lien. Réessayez.",
+        "shareError": "Impossible de partager le résultat. Réessaie.",
+        "copyError": "Impossible de copier le lien. Réessaie.",
         "qrAria": "Code QR pour partager le résultat du tournoi",
         "unknownPlayer": "Joueur"
       },
@@ -5886,7 +5911,7 @@
     },
     "result": {
       "invalidTitle": "Résultat invalide ou expiré",
-      "invalidDescription": "Ce résultat n’est plus disponible. Ouvrez les tournois pour en commencer un autre.",
+      "invalidDescription": "Ce résultat n’est plus disponible. Ouvre les tournois pour en commencer un autre.",
       "openTournaments": "Ouvrir les tournois",
       "champion": "Champion",
       "standings": "Classement final",
@@ -5904,11 +5929,11 @@
       "viewSummary": "Voir le résumé",
       "continueTournament": "Continuer le tournoi",
       "continuing": "Continuation…",
-      "finalizeError": "Impossible d’enregistrer le résultat. Réessayez.",
+      "finalizeError": "Impossible d’enregistrer le résultat. Réessaie.",
       "decision": {
         "title": "Égalité — qui a remporté la décision ?",
-        "description": "Les buts de la décision ne comptent pas dans le résultat. Choisissez l’équipe gagnante.",
-        "selectMethod": "Choisissez d’abord comment la décision a été prise.",
+        "description": "Les buts de la décision ne comptent pas dans le résultat. Choisis l’équipe gagnante.",
+        "selectMethod": "Choisis d’abord comment la décision a été prise.",
         "methods": {
           "coin": "Pair ou impair",
           "penalties": "Tirs au but"
@@ -5960,7 +5985,7 @@
       "sub": "{name} rejoint le staff de l'équipe.",
       "titleLabel": "Rôle",
       "permissionsLabel": "Privilèges",
-      "permissionsHint": "Préremplis selon le rôle. Ajustez librement."
+      "permissionsHint": "Préremplis selon le rôle. Ajuste librement."
     },
     "demoteDialog": {
       "title": "Retirer du staff ?",
@@ -5974,13 +5999,13 @@
     },
     "errors": {
       "PLAYER_LIMIT_REACHED": "L’effectif est complet. Pour le rejoindre, il faut libérer une place ou augmenter la limite du forfait de l’équipe.",
-      "FORBIDDEN": "Vous n'avez pas la permission pour cette action.",
+      "FORBIDDEN": "Tu n'as pas la permission pour cette action.",
       "TEAM_NOT_FOUND": "Impossible de confirmer l'équipe active.",
       "NOT_AN_ATHLETE": "Seuls les athlètes de l'effectif peuvent être promus au staff.",
       "CANNOT_MODIFY_OWNER": "Le propriétaire de l'équipe ne peut pas être modifié.",
       "NOT_STAFF": "Cette personne ne fait plus partie du staff.",
       "VALIDATION_ERROR": "Les données envoyées ne sont pas valides.",
-      "UNKNOWN_ERROR": "Une erreur est survenue. Réessayez.",
+      "UNKNOWN_ERROR": "Une erreur est survenue. Réessaie.",
       "TEAM_ARCHIVED": "Cette équipe est archivée et ne permet pas de modifier le staff.",
       "STAFF_NOT_CLUB_MEMBER": "Cette personne n’est pas encore membre du club. Seul un administrateur du club peut l’ajouter.",
       "TEAM_NOT_IN_CLUB": "L’équipe n’appartient pas à un club."
@@ -6022,7 +6047,8 @@
       "save": "Enregistrer",
       "saving": "Enregistrement..."
     },
-    "fixturesHint": "Avec les matchs de compétition, la personne rejoint le club et voit le calendrier de cette équipe."
+    "fixturesHint": "Avec les matchs de compétition, la personne rejoint le club et voit le calendrier de cette équipe.",
+    "unnamedMember": "Membre sans nom"
   },
   "teamTransfer": {
     "entry": {
@@ -6136,10 +6162,10 @@
       "owner": "Propriétaire"
     },
     "errors": {
-      "UNAUTHORIZED": "Connectez-vous pour continuer.",
-      "VALIDATION_ERROR": "Vérifiez les champs signalés.",
+      "UNAUTHORIZED": "Connecte-toi pour continuer.",
+      "VALIDATION_ERROR": "Vérifie les champs signalés.",
       "CLUB_NOT_FOUND": "Club introuvable.",
-      "FORBIDDEN": "Vous n’avez pas l’autorisation d’effectuer cette action.",
+      "FORBIDDEN": "Tu n’as pas l’autorisation d’effectuer cette action.",
       "TEAM_NOT_FOUND": "Équipe introuvable.",
       "TEAM_NOT_IN_CLUB": "Cette équipe n’appartient encore à aucun club.",
       "TEAM_ALREADY_IN_CLUB": "Cette équipe appartient déjà à un club.",
@@ -6153,7 +6179,7 @@
       "MATCH_SESSION_NOT_FOUND": "Convocation introuvable pour cette équipe.",
       "FIXTURE_ALREADY_LINKED": "Ce match est déjà associé à une convocation.",
       "MATCH_SESSION_ALREADY_LINKED": "Cette convocation est déjà associée à un autre match.",
-      "UNKNOWN_ERROR": "Impossible de terminer l’opération. Réessayez.",
+      "UNKNOWN_ERROR": "Impossible de terminer l’opération. Réessaie.",
       "CLUB_ARCHIVED": "Ce club est archivé et en lecture seule.",
       "TEAM_ARCHIVED": "Cette équipe est archivée et ne peut plus être modifiée.",
       "FIXTURE_CHANGED": "Le match a changé. Ferme et rouvre le formulaire pour voir les dernières informations.",
@@ -6171,41 +6197,41 @@
     "states": {
       "backToCalendar": "Retour au calendrier",
       "notFoundTitle": "Introuvable",
-      "notFoundDescription": "Cet élément n'existe pas ou vous n'y avez pas accès.",
+      "notFoundDescription": "Cet élément n'existe pas ou tu n'y as pas accès.",
       "forbiddenTitle": "Accès refusé",
-      "forbiddenDescription": "Votre compte n'est pas autorisé à voir ceci.",
+      "forbiddenDescription": "Ton compte n'est pas autorisé à voir ceci.",
       "errorTitle": "Chargement impossible",
-      "errorDescription": "Vérifiez la connexion et réessayez.",
+      "errorDescription": "Vérifie la connexion et réessaie.",
       "retry": "Réessayer",
       "clubNotFoundTitle": "Club introuvable",
-      "clubNotFoundDescription": "Ce club n'existe pas ou vous n'en êtes pas membre.",
+      "clubNotFoundDescription": "Ce club n'existe pas ou tu n'en es pas membre.",
       "backToClub": "Retour au Club"
     },
     "entry": {
       "kicker": "Club",
       "title": "Club",
-      "createTitle": "Créez le club de votre équipe",
-      "createDescription": "Rattachez l’équipe {team} à un club pour organiser les saisons, les adversaires et le calendrier des matchs officiels.",
+      "createTitle": "Crée le club de ton équipe",
+      "createDescription": "Rattache l’équipe {team} à un club pour organiser les saisons, les adversaires et le calendrier des matchs officiels.",
       "createCta": "Créer le club",
-      "noTeamTitle": "Vous n'avez pas encore d'équipe",
+      "noTeamTitle": "Tu n'as pas encore d'équipe",
       "noTeamDescription": "Pour créer un club, commence par une équipe qui t’appartient. Pour voir les matchs, tu dois avoir accès au club et à l’équipe.",
       "notOwnerTitle": "Cette équipe n'a pas encore de club",
-      "notOwnerDescription": "Seul le propriétaire de l’équipe peut créer un club avec elle. Parle-lui si vous avez besoin d’un calendrier de compétition.",
+      "notOwnerDescription": "Seul le propriétaire de l’équipe peut créer un club avec elle. Parle-lui si tu as besoin d’un calendrier de compétition.",
       "noAccessTitle": "Accès au club indisponible",
       "noAccessDescription": "Pour ouvrir le club de cette équipe, tu dois en être membre. Tu peux toujours utiliser l’équipe dans l’Arena.",
       "backToDashboard": "Retour à l'accueil",
       "joinTitle": "L’équipe {team} n’a pas encore de club",
-      "joinDescription": "Rattachez-la à un club que vous administrez déjà ou créez un nouveau club.",
-      "joinLegend": "Clubs que vous administrez",
+      "joinDescription": "Rattache-la à un club que tu administres déjà ou crée un nouveau club.",
+      "joinLegend": "Clubs que tu administres",
       "joinCta": "Rattacher l’équipe à {club}",
       "joining": "Rattachement…",
       "createNewCta": "Créer un nouveau club",
-      "myClubsLabel": "Vos clubs",
+      "myClubsLabel": "Tes clubs",
       "openClub": "Ouvrir {club}"
     },
     "createClub": {
       "title": "Créer le club",
-      "description": "L’équipe {team} rejoint le nouveau club et vous en devenez l’administrateur.",
+      "description": "L’équipe {team} rejoint le nouveau club et tu en deviens l’administrateur.",
       "nameLabel": "Nom du club",
       "nameHint": "Entre 2 et 80 caractères.",
       "cancel": "Annuler",
@@ -6224,11 +6250,11 @@
       "teamFilter": "Filtrer par équipe",
       "allTeams": "Toutes les équipes",
       "emptyTitle": "Aucun match au calendrier",
-      "emptyDescription": "Programmez le premier match officiel de la saison.",
+      "emptyDescription": "Programme le premier match officiel de la saison.",
       "emptyReadOnly": "Aucun match à consulter.",
       "noUpcomingTitle": "Aucun match programmé",
       "noPastTitle": "Pas encore de matchs passés",
-      "noFilteredDescription": "Essayez une autre saison ou équipe, ou effacez les filtres.",
+      "noFilteredDescription": "Essaie une autre saison ou équipe, ou efface les filtres.",
       "clearFilters": "Effacer les filtres",
       "noFilteredTitle": "Aucun match avec ces filtres"
     },
@@ -6246,7 +6272,7 @@
       "linked": "Avec convocation",
       "total": "Total",
       "timeZone": "Heures dans le fuseau {zone}.",
-      "linkHint": "Associez une convocation pour gérer les présences du match."
+      "linkHint": "Associe une convocation pour gérer les présences du match."
     },
     "create": {
       "title": "Nouveau match",
@@ -6254,13 +6280,13 @@
       "forbiddenTitle": "Tu ne peux pas programmer de matchs",
       "forbiddenDescription": "Pour programmer des matchs, tu dois être membre du club et propriétaire de l’équipe ou avoir reçu cette autorisation dans son staff.",
       "missingSetupTitle": "Le club n'est pas encore prêt",
-      "missingSetupAdmin": "Créez au moins une saison et un adversaire avant de programmer des matchs.",
-      "missingSetupMember": "Demandez à un administrateur du club de créer des saisons et des adversaires.",
+      "missingSetupAdmin": "Crée au moins une saison et un adversaire avant de programmer des matchs.",
+      "missingSetupMember": "Demande à un administrateur du club de créer des saisons et des adversaires.",
       "goToSettings": "Préparer saisons et adversaires",
       "team": "Équipe",
       "season": "Saison",
       "opponent": "Adversaire",
-      "opponentPlaceholder": "Choisissez l'adversaire",
+      "opponentPlaceholder": "Choisis l'adversaire",
       "competition": "Compétition",
       "competitionHint": "Ex. : Championnat régional, Coupe.",
       "competitionPlaceholder": "Nom de la compétition",
@@ -6270,7 +6296,7 @@
       "callupLoading": "Chargement des convocations…",
       "callupError": "Impossible de charger les convocations.",
       "callupEmpty": "Cette équipe n'a pas de convocation libre.",
-      "callupHint": "Vous pouvez l'associer maintenant ou plus tard.",
+      "callupHint": "Tu peux l'associer maintenant ou plus tard.",
       "callupNone": "Sans convocation",
       "callupOption": "{title} · {date}",
       "timeZoneNote": "La date et l'heure sont enregistrées dans le fuseau {zone}.",
@@ -6278,18 +6304,18 @@
       "submit": "Programmer le match",
       "submitting": "Programmation…",
       "missingSeasonTitle": "Aucune saison",
-      "missingSeasonAdmin": "Créez la saison pour programmer le premier match. Cela prend quelques secondes.",
+      "missingSeasonAdmin": "Crée la saison pour programmer le premier match. Cela prend quelques secondes.",
       "createSeasonCta": "Créer la saison",
       "newOpponent": "Nouvel adversaire",
       "opponentEmpty": "Aucun adversaire",
-      "opponentEmptyHint": "Créez le premier adversaire ici même."
+      "opponentEmptyHint": "Crée le premier adversaire ici même."
     },
     "link": {
       "title": "Associer une convocation",
-      "description": "Choisissez une convocation de {team}. Chaque convocation ne peut être liée qu'à un match.",
+      "description": "Choisis une convocation de {team}. Chaque convocation ne peut être liée qu'à un match.",
       "legend": "Convocations disponibles",
       "emptyTitle": "Aucune convocation libre",
-      "emptyDescription": "Créez une convocation pour {team} dans Événements, puis revenez ici.",
+      "emptyDescription": "Crée une convocation pour {team} dans Événements, puis reviens ici.",
       "cancel": "Annuler",
       "submit": "Associer",
       "submitting": "Association…"
@@ -6303,7 +6329,7 @@
       "competition": "Compétition",
       "timeZoneNote": "Heure dans le fuseau {zone}.",
       "callupTitle": "Convocation",
-      "notLinkedOwner": "Associez une convocation pour confirmer les présences et partager les frais.",
+      "notLinkedOwner": "Associe une convocation pour confirmer les présences et partager les frais.",
       "notLinkedReadOnly": "Aucune convocation n’est encore associée à ce match.",
       "linkCta": "Associer une convocation",
       "callupFallback": "Convocation n° {id}",
@@ -6339,7 +6365,7 @@
       "createTitle": "Nouvelle saison",
       "editTitle": "Modifier la saison",
       "emptyTitle": "Aucune saison",
-      "emptyDescription": "Créez la saison en cours pour commencer à programmer des matchs.",
+      "emptyDescription": "Crée la saison en cours pour commencer à programmer des matchs.",
       "emptyReadOnly": "Aucun administrateur du club n'a encore créé de saison.",
       "deleteTitle": "Supprimer la saison ?",
       "deleteDescription": "La saison {name} sera supprimée. Les saisons avec des matchs sont protégées.",
@@ -6362,7 +6388,7 @@
       "createTitle": "Nouvel adversaire",
       "editTitle": "Modifier l'adversaire",
       "emptyTitle": "Aucun adversaire",
-      "emptyDescription": "Enregistrez les équipes que vous allez affronter, même sans compte JogaBola.",
+      "emptyDescription": "Enregistre les équipes que tu vas affronter, même sans compte JogaBola.",
       "emptyReadOnly": "Aucun administrateur du club n'a encore enregistré d'adversaire.",
       "deleteTitle": "Supprimer l'adversaire ?",
       "deleteDescription": "L'adversaire {name} sera supprimé. Les adversaires avec des matchs sont protégés.",
@@ -6421,8 +6447,8 @@
       "archivedBadge": "Archivée"
     },
     "empty": {
-      "title": "Vous n'avez pas encore d'équipe active",
-      "description": "Créez ou rejoignez une équipe depuis le tableau de bord pour gérer son profil.",
+      "title": "Tu n'as pas encore d'équipe active",
+      "description": "Crée ou rejoins une équipe depuis le tableau de bord pour gérer son profil.",
       "cta": "Aller au tableau de bord",
       "archivedShortcut": "Équipes archivées"
     },
@@ -6432,7 +6458,7 @@
     },
     "details": {
       "title": "Profil de l'équipe",
-      "ownerHint": "Vous pouvez mettre à jour les informations principales de l'équipe.",
+      "ownerHint": "Tu peux mettre à jour les informations principales de l'équipe.",
       "readOnlyHint": "Seul le propriétaire peut modifier les informations de l'équipe.",
       "fields": {
         "name": "Nom de l'équipe",
@@ -6450,11 +6476,11 @@
     },
     "closure": {
       "title": "Fermer l'équipe",
-      "emptyDescription": "Cette équipe n'a aucun match officiel, événement ou paiement enregistré. Vous pouvez la supprimer définitivement.",
-      "historyProtectedDescription": "Cette équipe possède un historique ({fixtures} matchs officiels, {sessions} événements et {payments} paiements). La suppression définitive est bloquée ; archivez-la pour protéger les données.",
-      "historyGuarantee": "L'archivage conserve les données de compétition, les statistiques et les justificatifs financiers en lecture seule tout en libérant votre quota actif.",
-      "confirmNameLabel": "Saisissez « {name} » pour confirmer la suppression définitive",
-      "blockersTitle": "Réglez ces éléments avant d'archiver",
+      "emptyDescription": "Cette équipe n'a aucun match officiel, événement ou paiement enregistré. Tu peux la supprimer définitivement.",
+      "historyProtectedDescription": "Cette équipe possède un historique ({fixtures} matchs officiels, {sessions} événements et {payments} paiements). La suppression définitive est bloquée ; archive-la pour protéger les données.",
+      "historyGuarantee": "L'archivage conserve les données de compétition, les statistiques et les justificatifs financiers en lecture seule tout en libérant ton quota actif.",
+      "confirmNameLabel": "Saisis « {name} » pour confirmer la suppression définitive",
+      "blockersTitle": "Règle ces éléments avant d'archiver",
       "futureEventsBlocker": "{count} événement(s) à venir actif(s)",
       "pendingPaymentsBlocker": "{count} justificatif(s) en attente",
       "resolveEvents": "Voir les événements",
@@ -6481,24 +6507,24 @@
       "TEAM_NAME_ALREADY_EXISTS": "Une équipe porte déjà ce nom.",
       "TEAM_NAME_MISMATCH": "Le nom saisi ne correspond pas à celui de l'équipe.",
       "TEAM_HAS_HISTORY": "L'équipe possède un historique et ne peut pas être supprimée.",
-      "TEAM_HAS_FUTURE_EVENTS": "Annulez les événements à venir avant d'archiver.",
-      "TEAM_HAS_PENDING_PAYMENTS": "Validez ou refusez les justificatifs en attente avant d'archiver.",
+      "TEAM_HAS_FUTURE_EVENTS": "Annule les événements à venir avant d'archiver.",
+      "TEAM_HAS_PENDING_PAYMENTS": "Valide ou refuse les justificatifs en attente avant d'archiver.",
       "TEAM_LIMIT_REACHED": "Tu as atteint la limite d’équipes actives de ton forfait.",
       "TEAM_ARCHIVED": "Cette équipe est déjà archivée.",
       "UNKNOWN": "Impossible d'effectuer l'opération.",
-      "TEAM_HAS_PENDING_PAYMENT_REVIEWS": "Validez ou refusez les justificatifs en attente avant d'archiver.",
+      "TEAM_HAS_PENDING_PAYMENT_REVIEWS": "Valide ou refuse les justificatifs en attente avant d'archiver.",
       "TEAM_NOT_ARCHIVED": "Cette équipe n'est pas archivée.",
       "TEAM_NOT_FOUND": "Équipe introuvable.",
-      "FORBIDDEN": "Vous n'avez pas l'autorisation pour cette action.",
-      "VALIDATION_ERROR": "Vérifiez les données saisies et réessayez.",
-      "UNAUTHORIZED": "Vous devez être connecté.",
+      "FORBIDDEN": "Tu n'as pas l'autorisation pour cette action.",
+      "VALIDATION_ERROR": "Vérifie les données saisies et réessaie.",
+      "UNAUTHORIZED": "Tu dois être connecté.",
       "INVALID_CATEGORY": "Une ou plusieurs catégories sélectionnées sont invalides."
     }
   },
   "clubLifecycle": {
     "kicker": "Gestion structurelle",
     "title": "Profil et propriété du club",
-    "subtitle": "Consultez le propriétaire, transférez le club ou fermez-le en protégeant l'historique des compétitions.",
+    "subtitle": "Consulte le propriétaire, transfère le club ou ferme-le en protégeant l'historique des compétitions.",
     "ownerLabel": "Propriétaire du club",
     "archivedNoOwner": "Ancien compte supprimé (archive conservée)",
     "nameLabel": "Nom du club",
@@ -6515,32 +6541,32 @@
     },
     "closure": {
       "title": "Fermer le club",
-      "emptyDescription": "Ce club est vide (0 équipe associée et 0 match officiel). Vous pouvez le supprimer définitivement.",
-      "historyProtectedDescription": "Ce club compte {teams} équipe(s) associée(s) et {fixtures} match(s) officiel(s). La suppression définitive est bloquée ; archivez-le pour préserver saisons, adversaires et matchs en lecture seule.",
+      "emptyDescription": "Ce club est vide (0 équipe associée et 0 match officiel). Tu peux le supprimer définitivement.",
+      "historyProtectedDescription": "Ce club compte {teams} équipe(s) associée(s) et {fixtures} match(s) officiel(s). La suppression définitive est bloquée ; archive-le pour préserver saisons, adversaires et matchs en lecture seule.",
       "historyGuarantee": "L'archivage conserve tous les matchs, saisons et adversaires en lecture seule sans interrompre les événements loisirs des équipes associées.",
       "archivedTitle": "Club archivé",
-      "archivedDescription": "Vous pouvez réactiver ce club à tout moment pour reprendre les saisons et matchs officiels.",
-      "confirmNameLabel": "Saisissez « {name} » pour confirmer la suppression définitive"
+      "archivedDescription": "Tu peux réactiver ce club à tout moment pour reprendre les saisons et matchs officiels.",
+      "confirmNameLabel": "Saisis « {name} » pour confirmer la suppression définitive"
     },
     "transfer": {
       "title": "Transférer le club",
-      "subtitle": "Transférez la propriété du club à un membre ou par e-mail. Réservé au propriétaire.",
+      "subtitle": "Transfère la propriété du club à un membre ou par e-mail. Réservé au propriétaire.",
       "cta": "Transférer le club",
       "viewPending": "Voir la demande",
       "pendingSummary": "Demande en attente pour {recipient} · expire le {date}",
-      "description": "Choisissez le nouveau propriétaire de {club}.",
+      "description": "Choisis le nouveau propriétaire de {club}.",
       "submit": "Envoyer la demande",
       "emailLabel": "E-mail du nouveau propriétaire",
       "emailPlaceholder": "nom@exemple.com",
-      "warning": "Après acceptation, le destinataire devient propriétaire et administrateur du club, et vous perdez les droits de propriétaire.",
-      "confirmLabel": "Saisissez « {club} » pour confirmer",
+      "warning": "Après acceptation, le destinataire devient propriétaire et administrateur du club, et tu perds les droits de propriétaire.",
+      "confirmLabel": "Saisis « {club} » pour confirmer",
       "modes": {
         "member": "Membre",
         "email": "E-mail"
       },
       "emptyCandidates": {
         "title": "Aucun autre membre dans le club",
-        "description": "Utilisez l'onglet E-mail pour envoyer l'invitation à une autre personne."
+        "description": "Utilise l'onglet E-mail pour envoyer l'invitation à une autre personne."
       },
       "pending": {
         "title": "Transfert en attente",
@@ -6560,13 +6586,13 @@
         "TRANSFER_NOT_FOUND": "Demande de transfert introuvable.",
         "TRANSFER_EXPIRED": "Cette demande de transfert a expiré.",
         "TRANSFER_NOT_FOR_YOU": "Cette demande a été envoyée à un autre compte.",
-        "EMAIL_NOT_VERIFIED": "Vérifiez votre e-mail avant d'accepter le club.",
-        "CANNOT_TRANSFER_TO_SELF": "Vous êtes déjà propriétaire de ce club.",
+        "EMAIL_NOT_VERIFIED": "Vérifie ton e-mail avant d'accepter le club.",
+        "CANNOT_TRANSFER_TO_SELF": "Tu es déjà propriétaire de ce club.",
         "RECIPIENT_NOT_MEMBER": "Le destinataire ne fait pas partie de ce club.",
         "RECIPIENT_NOT_ELIGIBLE": "Ce destinataire n'est pas éligible.",
         "EMAIL_SEND_FAILED": "Impossible d'envoyer l'e-mail de demande.",
-        "VALIDATION_ERROR": "Vérifiez les données et réessayez.",
-        "UNAUTHORIZED": "Vous devez être connecté.",
+        "VALIDATION_ERROR": "Vérifie les données et réessaie.",
+        "UNAUTHORIZED": "Tu dois être connecté.",
         "UNKNOWN": "Impossible d'effectuer le transfert."
       }
     },
@@ -6575,7 +6601,7 @@
       "subtitle": "Envoyée par {from} · expire le {date}",
       "accept": "Accepter le club",
       "decline": "Refuser",
-      "accepted": "Vous êtes maintenant propriétaire du club.",
+      "accepted": "Tu es maintenant propriétaire du club.",
       "declined": "Demande refusée."
     },
     "archivedSection": {
@@ -6585,12 +6611,12 @@
     },
     "landing": {
       "pendingTitle": "Transfert de {club}",
-      "pendingBody": "{from} souhaite vous transférer la propriété du club {club}. En acceptant, vous devenez propriétaire et administrateur.",
+      "pendingBody": "{from} souhaite te transférer la propriété du club {club}. En acceptant, tu deviens propriétaire et administrateur.",
       "expiresAt": "La demande expire le {date}",
       "accept": "Accepter la propriété du club",
       "decline": "Refuser la demande",
       "acceptedTitle": "Propriété acceptée",
-      "acceptedBody": "Vous êtes maintenant propriétaire de {club}.",
+      "acceptedBody": "Tu es maintenant propriétaire de {club}.",
       "openClub": "Ouvrir le profil du club",
       "declinedTitle": "Demande refusée",
       "declinedBody": "La propriété du club est restée au propriétaire actuel.",
@@ -6617,9 +6643,9 @@
       "CLUB_HAS_TEAMS_OR_FIXTURES": "Ce club contient des équipes ou des matchs et ne peut pas être supprimé.",
       "CLUB_NOT_ARCHIVED": "Ce club n'est pas archivé.",
       "CLUB_NOT_FOUND": "Club introuvable.",
-      "FORBIDDEN": "Vous n'avez pas l'autorisation pour cette action.",
-      "VALIDATION_ERROR": "Vérifiez les données saisies et réessayez.",
-      "UNAUTHORIZED": "Vous devez être connecté."
+      "FORBIDDEN": "Tu n'as pas l'autorisation pour cette action.",
+      "VALIDATION_ERROR": "Vérifie les données saisies et réessaie.",
+      "UNAUTHORIZED": "Tu dois être connecté."
     }
   },
   "playerProfile": {
@@ -6756,9 +6782,9 @@
     "header": {
       "eyebrow": "Gestion de l’équipe",
       "title": "Paramètres de l’équipe",
-      "description": "Configurez le logo, les catégories et le rayon de recherche pour les matchs, compétitions et nouveaux athlètes."
+      "description": "Configure le logo, les catégories et le rayon de recherche pour les matchs, compétitions et nouveaux athlètes."
     },
-    "readOnlyNotice": "Seul le propriétaire de l’équipe peut modifier ces paramètres. Vous pouvez consulter la configuration actuelle.",
+    "readOnlyNotice": "Seul le propriétaire de l’équipe peut modifier ces paramètres. Tu peux consulter la configuration actuelle.",
     "actions": {
       "save": "Enregistrer",
       "saveDiscovery": "Enregistrer la portée",
@@ -6768,7 +6794,7 @@
       "saved": "Paramètres de l’équipe enregistrés."
     },
     "errors": {
-      "generic": "Impossible d’enregistrer les paramètres. Réessayez.",
+      "generic": "Impossible d’enregistrer les paramètres. Réessaie.",
       "FORBIDDEN": "Seul le propriétaire de l’équipe peut modifier ces paramètres.",
       "TEAM_NAME_ALREADY_EXISTS": "Une équipe porte déjà ce nom.",
       "INVALID_CATEGORY": "Une ou plusieurs catégories sélectionnées sont invalides.",
@@ -6788,9 +6814,9 @@
         "removed": "Logo supprimé."
       },
       "errors": {
-        "invalidType": "Format non pris en charge. Utilisez PNG, JPG ou WebP.",
+        "invalidType": "Format non pris en charge. Utilise PNG, JPG ou WebP.",
         "tooLarge": "Fichier trop volumineux. Maximum 2 Mo.",
-        "uploadFailed": "Impossible de téléverser le logo. Réessayez.",
+        "uploadFailed": "Impossible de téléverser le logo. Réessaie.",
         "saveFailed": "Impossible d’enregistrer le logo.",
         "removeFailed": "Impossible de supprimer le logo."
       }
@@ -6799,7 +6825,7 @@
       "title": "Identité et catégories",
       "description": "Informations clés de l’équipe utilisées sur son profil et dans les recherches.",
       "locationHint": "Utilisée comme zone de référence pour les rayons de recherche.",
-      "categoriesHint": "Vous pouvez sélectionner plusieurs catégories ou en ajouter de nouvelles.",
+      "categoriesHint": "Tu peux sélectionner plusieurs catégories ou en ajouter de nouvelles.",
       "fields": {
         "name": "Nom de l’équipe",
         "slug": "Identifiant",
@@ -6812,7 +6838,7 @@
         "name": "Ex. : FC Quartier",
         "location": "Ex. : Paris, Lyon, Lisbonne...",
         "homeGround": "Ex. : Complexe Sportif Municipal",
-        "description": "Présentez l’équipe, les jours de match et le niveau..."
+        "description": "Présente l’équipe, les jours de match et le niveau..."
       }
     },
     "categories": {
@@ -6833,31 +6859,31 @@
       "kmValue": "{km} km"
     },
     "discovery": {
-      "missingLocationWarning": "Indiquez la localisation de l’équipe pour améliorer la précision des rayons de recherche.",
+      "missingLocationWarning": "Indique la localisation de l’équipe pour améliorer la précision des rayons de recherche.",
       "matches": {
         "title": "Matchs et compétitions",
-        "description": "Choisissez si votre équipe peut être trouvée pour planifier des matchs et compétitions.",
+        "description": "Choisis si ton équipe peut être trouvée pour planifier des matchs et compétitions.",
         "discoverableMatches": "Visible pour planifier des matchs",
-        "discoverableMatchesHelp": "D’autres équipes peuvent trouver votre équipe pour organiser des matchs amicaux.",
+        "discoverableMatchesHelp": "D’autres équipes peuvent trouver ton équipe pour organiser des matchs amicaux.",
         "discoverableCompetitions": "Visible pour les compétitions",
-        "discoverableCompetitionsHelp": "Les organisateurs de tournois et ligues amateurs peuvent trouver votre équipe.",
+        "discoverableCompetitionsHelp": "Les organisateurs de tournois et ligues amateurs peuvent trouver ton équipe.",
         "radiusLabel": "Rayon de recherche pour matchs et compétitions",
         "radiusHelp": "Distance maximale pour trouver ou être trouvé par d’autres équipes et compétitions.",
         "interactionsTitle": "Invitations et demandes de match",
         "allowInvites": "Envoyer des invitations de match",
         "allowInvitesHelp": "Autorise l’équipe à envoyer des invitations pour des matchs et compétitions.",
         "acceptRequests": "Recevoir des demandes de match",
-        "acceptRequestsHelp": "Permet de recevoir des demandes de match d’autres équipes de votre zone."
+        "acceptRequestsHelp": "Permet de recevoir des demandes de match d’autres équipes de ta zone."
       },
       "athletes": {
         "title": "Nouveaux athlètes",
-        "description": "Contrôlez comment les athlètes en recherche d’équipe peuvent trouver votre effectif.",
+        "description": "Contrôle comment les athlètes en recherche d’équipe peuvent trouver ton effectif.",
         "discoverableAthletes": "Visible pour les nouveaux athlètes",
-        "discoverableAthletesHelp": "Les athlètes cherchant une équipe à rejoindre peuvent trouver la vôtre.",
+        "discoverableAthletesHelp": "Les athlètes cherchant une équipe à rejoindre peuvent trouver la tienne.",
         "acceptRequests": "Recevoir des candidatures",
         "acceptRequestsHelp": "Permet aux athlètes d’envoyer des demandes pour rejoindre l’équipe.",
         "radiusLabel": "Rayon de recherche pour nouveaux athlètes",
-        "radiusHelp": "Distance maximale pour les athlètes cherchant une équipe près de vous."
+        "radiusHelp": "Distance maximale pour les athlètes cherchant une équipe près de toi."
       },
       "summary": {
         "label": "Portée actuelle",
@@ -6938,7 +6964,7 @@
     "headlineHighlight": "Plus de temps pour le football.",
     "demo": {
       "eyebrow": "DÉMONSTRATION INTERACTIVE",
-      "title": "Organisez le prochain match",
+      "title": "Organise le prochain match",
       "stepsLabel": "Étapes de la démonstration",
       "back": "Précédent",
       "next": "Suivant",
@@ -6946,18 +6972,18 @@
       "steps": {
         "event": {
           "label": "ÉTAPE 1 · CONVOCATION",
-          "title": "Créez l’événement",
+          "title": "Crée l’événement",
           "body": "Samedi à 19 h 30, terrain 2. Ouvre 14 places et partage la convocation avec ton équipe."
         },
         "attendance": {
           "label": "ÉTAPE 2 · PRÉSENCES",
-          "title": "Suivez les réponses",
+          "title": "Suis les réponses",
           "body": "12 joueurs ont confirmé. Tiago et André doivent encore répondre.",
           "result": "2 réponses en attente"
         },
         "costs": {
           "label": "ÉTAPE 3 · FRAIS",
-          "title": "Faites les comptes",
+          "title": "Fais les comptes",
           "body": "Les 14 joueurs ont confirmé. Le terrain coûte 84 €, soit 6 € par personne. Note qui a payé."
         }
       },
@@ -6983,8 +7009,8 @@
       "availability": {
         "label": "PRÉSENCES",
         "title": "Samedi · 19 h 30 · Terrain 2",
-        "description": "Demandez les disponibilités de l'équipe et suivez les réponses dans une seule liste.",
-        "outcome": "Voyez immédiatement qui vient, qui est indisponible et qui doit encore répondre.",
+        "description": "Demande les disponibilités de l'équipe et suis les réponses dans une seule liste.",
+        "outcome": "Vois immédiatement qui vient, qui est indisponible et qui doit encore répondre.",
         "rows": [
           {
             "name": "Miguel Santos",
@@ -7006,8 +7032,8 @@
       "costs": {
         "label": "PARTAGE DES FRAIS",
         "title": "Terrain · 84,00 €",
-        "description": "Enregistrez le coût de l'événement et consultez la part de chaque participant.",
-        "outcome": "Sachez ce qu'il reste à recevoir et qui relancer, sans refaire les calculs dans le groupe.",
+        "description": "Enregistre le coût de l'événement et consulte la part de chaque participant.",
+        "outcome": "Sache ce qu'il reste à recevoir et qui relancer, sans refaire les calculs dans le groupe.",
         "rows": [
           {
             "name": "Miguel Santos",
@@ -7029,8 +7055,8 @@
       "roster": {
         "label": "EFFECTIF",
         "title": "Os Lobos FC · Seniors",
-        "description": "Gardez les joueurs et les informations de l'équipe au même endroit, prêts pour chaque événement.",
-        "outcome": "Préparez la liste des joueurs sans chercher des noms dans d'anciennes conversations.",
+        "description": "Garde les joueurs et les informations de l'équipe au même endroit, prêts pour chaque événement.",
+        "outcome": "Prépare la liste des joueurs sans chercher des noms dans d'anciennes conversations.",
         "rows": [
           {
             "name": "Miguel Santos",
@@ -7068,31 +7094,31 @@
       "captain": {
         "label": "CAPITAINE / ORGANISATEUR",
         "title": "Moins de messages à relancer.",
-        "description": "Organisez le match de la semaine et gardez le groupe aligné sans vivre sur WhatsApp.",
+        "description": "Organise le match de la semaine et garde le groupe aligné sans vivre sur WhatsApp.",
         "benefits": [
-          "Confirmez les présences dans une liste",
-          "Partagez les frais clairement",
-          "Gardez résultats et historique"
+          "Confirme les présences dans une liste",
+          "Partage les frais clairement",
+          "Garde résultats et historique"
         ]
       },
       "coach": {
         "label": "ENTRAÎNEUR",
         "title": "Des disponibilités claires pour préparer l'équipe.",
-        "description": "Sachez sur qui compter et gardez convocations et effectif à portée de main.",
+        "description": "Sache sur qui compter et garde convocations et effectif à portée de main.",
         "benefits": [
-          "Repérez les réponses manquantes",
-          "Consultez l'effectif au même endroit",
-          "Suivez matchs et saisons"
+          "Repère les réponses manquantes",
+          "Consulte l'effectif au même endroit",
+          "Suis matchs et saisons"
         ]
       },
       "club": {
         "label": "CLUB",
         "title": "Équipes et saisons sur une base commune.",
-        "description": "Structurez l'organisation du club et conservez le parcours de chaque équipe.",
+        "description": "Structure l'organisation du club et conserve le parcours de chaque équipe.",
         "benefits": [
-          "Organisez équipes et catégories",
-          "Centralisez le calendrier compétitif",
-          "Conservez l'historique du club"
+          "Organise équipes et catégories",
+          "Centralise le calendrier compétitif",
+          "Conserve l'historique du club"
         ]
       }
     },
@@ -7122,14 +7148,14 @@
   "homeFaq": {
     "eyebrow": "QUESTIONS FRÉQUENTES",
     "title": "Tout est clair avant le coup d’envoi.",
-    "subtitle": "Des réponses rapides sur les tarifs, l’accès et la gestion de votre équipe.",
+    "subtitle": "Des réponses rapides sur les tarifs, l’accès et la gestion de ton équipe.",
     "q1": {
       "question": "Puis-je commencer gratuitement ?",
       "answer": "Oui. Crée ton équipe et organise tes premiers matchs avec la formule gratuite."
     },
     "q2": {
       "question": "Quand passer à une autre offre ?",
-      "answer": "Lorsque vous avez besoin de plus de capacité ou de fonctionnalités. Consultez les limites et les tarifs mensuels ou annuels dans le comparatif complet."
+      "answer": "Lorsque tu as besoin de plus de capacité ou de fonctionnalités. Consulte les limites et les tarifs mensuels ou annuels dans le comparatif complet."
     },
     "q3": {
       "question": "Que signifie l’accès anticipé ?",
@@ -7201,11 +7227,26 @@
     "respondGoing": "Confirmer ta présence",
     "respondNotGoing": "Confirmer ton absence",
     "respondIntro": "Confirme ta réponse. Si l’événement est complet, tu rejoindras la liste d’attente.",
-    "responseSaved": "Réponse enregistrée.",
-    "responseUnavailable": "Cette convocation n’accepte plus ta réponse.",
     "waitlistPosition": "Place {position, number} sur la liste d’attente",
     "capacityError": "La capacité doit inclure tous les joueurs qui ont confirmé.",
-    "editClosed": "Cette convocation est terminée."
+    "editClosed": "Cette convocation est terminée.",
+    "eventDetails": "{when} · {place}",
+    "changedTitle": "Convocation modifiée · {title}",
+    "changedBody": "Les détails de {title} ont changé. Vérifie que tu peux toujours venir.",
+    "cancelledTitle": "Annulé · {title}",
+    "cancelledBody": "{title} est annulé. Si tu as déjà payé, contacte l’organisateur.",
+    "notifyChange": "À l’enregistrement, les personnes convoquées seront averties de la modification.",
+    "notifyCancel": "À l’enregistrement, la convocation est annulée et les personnes convoquées sont averties.",
+    "createSends": "À la création, chaque joueur sélectionné reçoit la convocation dans l’application et par e-mail.",
+    "paid": "Payé",
+    "toPay": "À payer",
+    "toReview": "À valider",
+    "responseFailed": "Impossible d’enregistrer ta réponse. Réessaie.",
+    "responseOtherAccount": "Ce compte n’est pas convoqué pour cet événement. Connecte-toi avec l’e-mail qui a reçu la convocation.",
+    "respondGiveUp": "Tu avais déjà répondu présent. Si tu ne peux plus venir, libère ta place.",
+    "respondDeclineIntro": "Confirme que tu ne viens pas. L’organisateur recevra ta réponse.",
+    "openPayment": "Voir la convocation et payer",
+    "unnamedAthlete": "Joueur sans nom"
   },
   "growth": {
     "createTeam": "Crée ton équipe",
@@ -7247,7 +7288,11 @@
       "refused": "Refusé",
       "refunded": "Remboursé",
       "credited": "Crédité"
-    }
+    },
+    "fines": "Amendes en attente",
+    "finesHint": "Tant que l’amende est en attente, tu ne peux pas confirmer dans cette équipe. Parle au propriétaire de l’équipe pour la régler.",
+    "declined": "Je ne viens pas",
+    "noReply": "Sans réponse"
   },
   "matchReport": {
     "view": "Voir la feuille de match",
@@ -7271,6 +7316,129 @@
     "goalCount": "{count, plural, one {# but} other {# buts}}",
     "noPlayers": "Aucun joueur n’est encore lié à cette convocation.",
     "received": "Reçu",
-    "outstanding": "À recevoir"
+    "outstanding": "À recevoir",
+    "correct": "Corriger le rapport",
+    "saveCorrection": "Enregistrer la correction",
+    "reportChanged": "Une autre personne a mis à jour le rapport. Vérifie-le avant de corriger.",
+    "confirmedPresent": "{count, plural, one {Marquer # confirmé comme présent} other {Marquer les # confirmés comme présents}}"
+  },
+  "emails": {
+    "layout": {
+      "rights": "Tous droits réservés",
+      "privacy": "Confidentialité",
+      "terms": "Conditions",
+      "contact": "Contact"
+    },
+    "viewEvent": "Voir l’événement →",
+    "authOtp": {
+      "subject": "{otp} — Code de connexion JogaBola",
+      "preview": "{otp} — ton code de connexion JogaBola",
+      "section": "Code de connexion",
+      "title": "Se connecter à JogaBola",
+      "body": "Utilise ce code pour terminer ta connexion.",
+      "requestedFor": "Demandé pour <strong>{email}</strong>.",
+      "expiry": "⏱ Expire dans <strong>5 minutes</strong>. Ne partage ce code avec personne.",
+      "notYou": "Ce n’était pas toi ? Ignore cet e-mail : ton compte est en sécurité. Si tu reçois des codes sans les avoir demandés, contacte le <link>support</link>."
+    },
+    "guestOtp": {
+      "subject": "{otp} — PIN de confirmation de présence",
+      "preview": "{otp} — confirme ta présence",
+      "previewEvent": "{otp} — confirme ta présence à {event}",
+      "section": "Confirmation de présence",
+      "title": "Salut, {name} ! 👋",
+      "body": "Utilise ce PIN pour confirmer ta présence.",
+      "bodyEvent": "Utilise ce PIN pour confirmer ta présence à<strong> \"{event}\"</strong>.",
+      "expiry": "⏱ Expire dans <strong>10 minutes</strong>. Saisis ce code dans le champ PIN du site.",
+      "accountTitle": "Envie d’un compte JogaBola ?",
+      "accountBody": "Crée un compte gratuit sur <link>jogabola.app</link> pour gérer présences, paiements et statistiques sans PIN à chaque événement."
+    },
+    "attendance": {
+      "subject": "✅ Présence confirmée — {event}",
+      "preview": "✅ Présence confirmée à {event} — {date}",
+      "section": "Présence confirmée",
+      "title": "Tu en es, {name} !",
+      "body": "Ta présence est confirmée. Garde ces informations.",
+      "details": "Détails de l’événement",
+      "spotsLeft": "{count, plural, one {# place restante} other {# places restantes}}",
+      "guestNote": "Tu as confirmé en tant qu’invité. Crée un compte gratuit sur <link>jogabola.app</link> pour gérer plus vite tes prochaines présences.",
+      "cancelNote": "Besoin d’annuler ? Ouvre l’événement et annule ta présence avant le début."
+    },
+    "reminder": {
+      "subjectTomorrow": "🏆 Rappel : {event} demain",
+      "subjectDays": "🏆 Rappel : {event} dans {days, plural, one {# jour} other {# jours}}",
+      "today": "Aujourd’hui !",
+      "tomorrow": "Demain !",
+      "days": "Dans {days, plural, one {# jour} other {# jours}}",
+      "preview": "🏆 {when} {event} — {confirmed}/{total} confirmés",
+      "sectionUrgent": "🔔 Rappel urgent",
+      "section": "📅 Rappel d’événement",
+      "titleToday": "{name}, le match est aujourd’hui !",
+      "titleTomorrow": "{name}, le match est demain !",
+      "titleDays": "{name}, le match est dans {days, plural, one {# jour} other {# jours}}",
+      "body": "Tu as confirmé ta présence à <strong>{event}</strong>. N’oublie pas !",
+      "confirmed": "Confirmés",
+      "cancelNote": "Tu ne peux pas venir ? Ouvre l’événement et annule ta présence pour laisser la place à un coéquipier."
+    },
+    "proofRequest": {
+      "subject": "Justificatif manquant — {event}",
+      "section": "Justificatif manquant",
+      "title": "{name}, envoie le justificatif",
+      "body": "Le capitaine a besoin du justificatif pour valider ton paiement pour <strong>{event}</strong>.",
+      "date": "Date",
+      "time": "Heure",
+      "amount": "Montant",
+      "action": "Envoyer le justificatif",
+      "alreadySent": "Si tu as déjà envoyé le justificatif, tu peux ignorer cet e-mail."
+    },
+    "paymentReminder": {
+      "underHour": "Moins d’une heure",
+      "hoursLeft": "{hours} h restantes",
+      "hoursToDeadline": "{hours} h avant l’échéance",
+      "preview": "⚠️ Paiement en attente — {when} — {event}",
+      "section": "💳 Paiement en attente",
+      "title": "{name}, confirme le paiement !",
+      "body": "Ta réservation pour <strong>{event}</strong> est en attente de paiement. Temps pour payer : <urgent>{when}</urgent>.",
+      "amount": "Montant : {amount}",
+      "expiring": "⚠️ L’échéance approche. Ta réservation peut être annulée automatiquement.",
+      "complete": "ℹ️ Termine le paiement pour garder ta place dans le match.",
+      "action": "Payer maintenant →",
+      "cancelNote": "Si tu ne comptes pas participer, ouvre l’événement et annule ta présence."
+    },
+    "teamTransfer": {
+      "subject": "Transfert de l’équipe {team}",
+      "preview": "{name} veut te confier l’équipe {team}",
+      "section": "Transfert d’équipe",
+      "title": "Veux-tu reprendre l’équipe {team} ?",
+      "body": "<name>{from}</name> veut te confier la gestion de l’équipe <strong>{team}</strong> sur JogaBola. En acceptant, tu deviens propriétaire de l’équipe.",
+      "expiry": "La demande expire le <strong>{date}</strong>. Les moyens de paiement en ligne de l’équipe restent désactivés jusqu’à ce que tu les configures."
+    },
+    "transferAction": "Voir la demande de transfert",
+    "transferUnexpected": "Tu n’attendais pas cette demande ? Ignore cet e-mail : rien ne change tant que tu ne l’acceptes pas.",
+    "clubTransfer": {
+      "subject": "Transfert du club {club}",
+      "preview": "{name} veut te confier le club {club}",
+      "section": "Transfert de club",
+      "title": "Veux-tu devenir propriétaire de {club} ?",
+      "body": "<name>{from}</name> veut te transférer la propriété du club <strong>{club}</strong> sur JogaBola. En acceptant, tu deviens propriétaire et administrateur du club.",
+      "expiry": "La demande expire le <strong>{date}</strong>. Tant que tu n’acceptes pas, la propriété et les équipes du club ne changent pas."
+    },
+    "welcome": {
+      "subject": "Bienvenue dans l’Arena JogaBola ! ⚽",
+      "preview": "Bienvenue, {name} ! Ton compte JogaBola est prêt.",
+      "section": "Compte créé",
+      "title": "Bienvenue dans l’Arena, <name>{first}</name> !",
+      "body": "Ton compte JogaBola a bien été créé. À toi de jouer.",
+      "bodyEmail": "Ton compte JogaBola a bien été créé pour {email}. À toi de jouer.",
+      "featureAttendance": "Confirme ta présence aux matchs en quelques secondes",
+      "featureHistory": "Historique des présences et statistiques",
+      "featurePayments": "Suis les paiements de l’équipe",
+      "action": "Entrer dans l’Arena →",
+      "notYou": "Tu as reçu cet e-mail parce que tu as créé un compte JogaBola. Si tu ne reconnais pas ce compte, <link>contacte le support</link>."
+    },
+    "rosterMessage": {
+      "greeting": "Bonjour {name},",
+      "athlete": "Joueur",
+      "footer": "Message envoyé via JogaBola."
+    }
   }
 }

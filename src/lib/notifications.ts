@@ -53,6 +53,7 @@ export async function notifyPaymentValidationRequired(params: {
     metadata: {
       paymentId: params.paymentId,
       eventId: params.eventId,
+      params: { name: params.athleteName, title: params.eventTitle },
     },
   });
 }

@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,23 +11,29 @@ import {
 } from "./base/email-layout";
 
 interface TeamTransferEmailProps {
+  locale?: string | null;
   teamName: string;
   fromName: string;
-  /** Already formatted for display (pt-PT). */
+  /** Already formatted for display in the recipient's language. */
   expiresAt: string;
   token: string;
 }
 
 export function TeamTransferEmail({
+  locale,
   teamName,
   fromName,
   expiresAt,
   token,
 }: TeamTransferEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   return (
-    <EmailLayout preview={`${fromName} quer passar-te a equipa ${teamName}`}>
+    <EmailLayout
+      locale={language}
+      preview={t("teamTransfer.preview", { name: fromName, team: teamName })}
+    >
       <CardBody>
-        <SectionTitle>Transferência de equipa</SectionTitle>
+        <SectionTitle>{t("teamTransfer.section")}</SectionTitle>
         <Text
           style={{
             fontSize: 22,
@@ -36,7 +43,7 @@ export function TeamTransferEmail({
             lineHeight: 1.3,
           }}
         >
-          Queres ficar com a equipa {teamName}?
+          {t("teamTransfer.title", { team: teamName })}
         </Text>
         <Text
           style={{
@@ -46,17 +53,23 @@ export function TeamTransferEmail({
             lineHeight: 1.6,
           }}
         >
-          <span style={{ color: colors.textSec, fontWeight: 600 }}>
-            {fromName}
-          </span>{" "}
-          quer passar-te a gestão da equipa{" "}
-          <strong style={{ color: colors.text }}>{teamName}</strong> no
-          JogaBola. Ao aceitar, passas a ser o dono da equipa.
+          {t.rich("teamTransfer.body", {
+            from: fromName,
+            team: teamName,
+            name: chunks => (
+              <span style={{ color: colors.textSec, fontWeight: 600 }}>
+                {chunks}
+              </span>
+            ),
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+          })}
         </Text>
 
         <PrimaryButton
           href={`${APP_URL}/transfer/${token}`}
-          label="Ver pedido de transferência"
+          label={t("transferAction")}
         />
       </CardBody>
 
@@ -72,10 +85,12 @@ export function TeamTransferEmail({
             borderLeft: `3px solid ${colors.info}`,
           }}
         >
-          O pedido expira a{" "}
-          <strong style={{ color: colors.text }}>{expiresAt}</strong>. Os
-          métodos de pagamento online da equipa ficam desativados até os
-          configurares.
+          {t.rich("teamTransfer.expiry", {
+            date: expiresAt,
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+          })}
         </Text>
       </Section>
 
@@ -88,8 +103,7 @@ export function TeamTransferEmail({
             lineHeight: 1.5,
           }}
         >
-          Não estavas à espera deste pedido? Ignora este email — nada muda até o
-          aceitares.
+          {t("transferUnexpected")}
         </Text>
       </CardFooter>
     </EmailLayout>

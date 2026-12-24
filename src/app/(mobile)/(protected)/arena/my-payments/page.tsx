@@ -5,9 +5,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { ScreenHeader } from "@/components/arena/screen-header";
 import {
+  listPersonalFines,
   listPersonalPayments,
   paymentNeedsAction,
 } from "@/db/queries/personal-callups";
+import { isEnabled } from "@/lib/features";
 import { getCachedSession } from "@/lib/get-session";
 import {
   resolvePaymentIntlLocale,
@@ -18,17 +20,42 @@ export default async function PersonalPaymentsPage() {
   const session = await getCachedSession();
   if (!session?.user.id) notFound();
 
-  const [t, locale, payments] = await Promise.all([
+  const [t, locale, payments, fines] = await Promise.all([
     getTranslations("personalCallups"),
     getLocale(),
     listPersonalPayments(session.user.id),
+    isEnabled("fines") ? listPersonalFines(session.user.id) : [],
   ]);
+  const money = (cents: number, currency: string) =>
+    new Intl.NumberFormat(resolvePaymentIntlLocale(locale), {
+      style: "currency",
+      currency,
+    }).format(cents / 100);
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <ScreenHeader
         title={t("payments")}
         back={{ href: "/arena", label: t("back") }}
       />
+      {fines.length > 0 && (
+        <section className="space-y-2 rounded-arena-control border border-arena-danger bg-arena-surface p-3">
+          <h2 className="font-bold">{t("fines")}</h2>
+          <ul className="space-y-1">
+            {fines.map(fine => (
+              <li
+                key={fine.id}
+                className="flex flex-wrap justify-between gap-2 wrap-anywhere"
+              >
+                <span>
+                  {fine.title} · {fine.team}
+                </span>
+                <strong>{money(fine.amount, fine.currency)}</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="text-arena-text-sec">{t("finesHint")}</p>
+        </section>
+      )}
       {payments.length ? (
         <ul className="grid gap-2">
           {payments.map(payment => {
@@ -55,10 +82,7 @@ export default async function PersonalPaymentsPage() {
                     </span>
                   </span>
                   <span className="flex items-center gap-2 font-semibold">
-                    {new Intl.NumberFormat(resolvePaymentIntlLocale(locale), {
-                      style: "currency",
-                      currency: payment.currency,
-                    }).format(payment.amount / 100)}
+                    {money(payment.amount, payment.currency)}
                     <span
                       className={
                         due ? "text-arena-primary" : "text-arena-text-sec"

@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,15 +11,17 @@ import {
 } from "./base/email-layout";
 
 interface AuthOtpEmailProps {
+  locale?: string | null;
   otp: string;
   email?: string;
 }
 
-export function AuthOtpEmail({ otp, email }: AuthOtpEmailProps) {
+export function AuthOtpEmail({ locale, otp, email }: AuthOtpEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   return (
-    <EmailLayout preview={`${otp} — o teu código de acesso JogaBola`}>
+    <EmailLayout locale={language} preview={t("authOtp.preview", { otp })}>
       <CardBody>
-        <SectionTitle>Código de acesso</SectionTitle>
+        <SectionTitle>{t("authOtp.section")}</SectionTitle>
         <Text
           style={{
             fontSize: 22,
@@ -28,7 +31,7 @@ export function AuthOtpEmail({ otp, email }: AuthOtpEmailProps) {
             lineHeight: 1.3,
           }}
         >
-          Entrar no JogaBola
+          {t("authOtp.title")}
         </Text>
         <Text
           style={{
@@ -38,15 +41,18 @@ export function AuthOtpEmail({ otp, email }: AuthOtpEmailProps) {
             lineHeight: 1.6,
           }}
         >
-          Usa este código para concluir o início de sessão.
+          {t("authOtp.body")}
           {email && (
             <>
               {" "}
-              Solicitado para{" "}
-              <span style={{ color: colors.textSec, fontWeight: 600 }}>
-                {email}
-              </span>
-              .
+              {t.rich("authOtp.requestedFor", {
+                email,
+                strong: chunks => (
+                  <span style={{ color: colors.textSec, fontWeight: 600 }}>
+                    {chunks}
+                  </span>
+                ),
+              })}
             </>
           )}
         </Text>
@@ -66,8 +72,11 @@ export function AuthOtpEmail({ otp, email }: AuthOtpEmailProps) {
             borderLeft: `3px solid ${colors.info}`,
           }}
         >
-          ⏱ Expira em <strong style={{ color: colors.text }}>5 minutos</strong>.
-          Não partilhes este código com ninguém.
+          {t.rich("authOtp.expiry", {
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+          })}
         </Text>
       </Section>
 
@@ -80,15 +89,16 @@ export function AuthOtpEmail({ otp, email }: AuthOtpEmailProps) {
             lineHeight: 1.5,
           }}
         >
-          Não foste tu? Ignora este email — a tua conta está segura. Se
-          receberes códigos sem teres solicitado, contacta-nos em{" "}
-          <a
-            href={`${APP_URL}/contact`}
-            style={{ color: colors.textMuted, textDecoration: "underline" }}
-          >
-            suporte
-          </a>
-          .
+          {t.rich("authOtp.notYou", {
+            link: chunks => (
+              <a
+                href={`${APP_URL}/contact`}
+                style={{ color: colors.textMuted, textDecoration: "underline" }}
+              >
+                {chunks}
+              </a>
+            ),
+          })}
         </Text>
       </CardFooter>
     </EmailLayout>

@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { createElement } from "react";
 import { CallupEmail } from "@/components/emails/callup-email";
 import { db } from "@/db/client";
+import { EXPECTED_STATUSES } from "@/db/queries/event-callup-deliveries";
 import {
   attendance,
   eventCallupDeliveries,
@@ -10,7 +11,7 @@ import {
   teams,
   user,
 } from "@/db/schema";
-import { callupMessages } from "@/lib/callup-messages";
+import { callupText } from "@/lib/callup-messages";
 import { sendTransactionalEmail } from "@/lib/email";
 import { hasEventEnded } from "@/lib/event-time";
 import { accessCan, getTeamAccess } from "@/lib/team-authz";
@@ -63,10 +64,14 @@ async function canSend(
   if (
     row.archivedAt ||
     hasEventEnded(event) ||
-    ["cancelled", "canceled", "completed"].includes(event.status) ||
+    event.status === "completed" ||
     row.notificationsEnabled === false
   )
     return false;
+  const cancelled = ["cancelled", "canceled"].includes(event.status);
+  if (cancelled !== (delivery.kind === "cancelled")) return false;
+  if (delivery.kind === "changed" || delivery.kind === "cancelled")
+    return EXPECTED_STATUSES.some(status => status === row.status);
   if (delivery.kind === "promotion") return row.status === "confirmed";
   if (!delivery.requestedBy || !responseExpected) return false;
   const access = await getTeamAccess(delivery.requestedBy, event.teamId);
@@ -115,22 +120,27 @@ export async function flushCallupEmails(eventIds?: number[]) {
       .returning({ id: eventCallupDeliveries.id });
     if (!lease) continue;
 
-    const t = await callupMessages(row.locale);
+    const { t, title, message, details } = await callupText(
+      row.locale,
+      delivery.kind,
+      event,
+    );
     const eventUrl = new URL(`/event/${event.shareToken}`, getBaseURL()).href;
-    const title = t(`${delivery.kind}Title`, { title: event.title });
-    const message = t(`${delivery.kind}Body`, { title: event.title });
+    const awaitingReply = row.status === "pending" || row.status === "invited";
     const result = await sendTransactionalEmail({
       to,
       subject: title,
       react: createElement(CallupEmail, {
+        locale: row.locale,
         title,
         message,
+        details,
         eventUrl,
         eventLabel: t("openEvent"),
         responses:
-          delivery.kind === "promotion"
-            ? undefined
-            : { going: t("going"), notGoing: t("notGoing") },
+          awaitingReply && delivery.kind !== "cancelled"
+            ? { going: t("going"), notGoing: t("notGoing") }
+            : undefined,
       }),
       idempotencyKey: `event-callup/${delivery.id}`,
     });
@@ -167,4 +177,40 @@ export function scheduleCallupEmails(eventIds: number[]) {
   } catch {
     // Test/CLI writes have no request lifecycle; the existing cron owns queued sends.
   }
+}
+
+type DeletedEventRecipient = { email: string | null; locale: string | null };
+
+/** The queue rows disappear with the event, so this notice is sent directly. */
+export function scheduleDeletionEmails(
+  event: { title: string; startsAt: Date; location: string },
+  recipients: DeletedEventRecipient[],
+) {
+  after(async () => {
+    let failed = 0;
+    for (const { email, locale } of recipients) {
+      if (!email) continue;
+      try {
+        const { title, message, details } = await callupText(
+          locale,
+          "cancelled",
+          event,
+        );
+        const result = await sendTransactionalEmail({
+          to: email,
+          subject: title,
+          react: createElement(CallupEmail, {
+            locale,
+            title,
+            message,
+            details,
+          }),
+        });
+        if (!result.success) failed++;
+      } catch {
+        failed++;
+      }
+    }
+    if (failed) console.warn("callup:deletionEmailFailed", { count: failed });
+  });
 }

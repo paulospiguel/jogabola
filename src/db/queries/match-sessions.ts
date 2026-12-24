@@ -9,7 +9,10 @@ import {
   rosterInviteTargets,
 } from "@/db/queries/callup-roster";
 import { linkNewCallupToFixture } from "@/db/queries/club-calendar";
-import { queueCallupDeliveries } from "@/db/queries/event-callup-deliveries";
+import {
+  queueCallupDeliveries,
+  queueEventChange,
+} from "@/db/queries/event-callup-deliveries";
 import { promoteEventWaitlist } from "@/db/queries/event-waitlist";
 import {
   canWithDb,
@@ -608,6 +611,11 @@ export async function updateMatchSessionWithPayout(
       if (endsAt && !validateEventRange(startsAt, endsAt).success) {
         throw new MatchSessionTransactionError("INVALID_DATE_RANGE");
       }
+      const moved = startsAt.getTime() !== current.startsAt.getTime();
+      // A past date would close the callup and leave no way to correct it.
+      if (moved && startsAt.getTime() <= Date.now()) {
+        throw new MatchSessionTransactionError("EVENT_DATE_PAST");
+      }
       if (
         input.priceCents !== undefined &&
         input.priceCents !== (current.priceCents ?? 0)
@@ -714,6 +722,16 @@ export async function updateMatchSessionWithPayout(
         resolveEffectiveCapacity(current.capacity)
       )
         await promoteEventWaitlist(tx, event);
+
+      const off = (status: string) =>
+        status === "cancelled" || status === "canceled";
+      if (off(event.status) !== off(current.status))
+        await queueEventChange(tx, event, {
+          kind: off(event.status) ? "cancelled" : "changed",
+          actorId: userId,
+        });
+      else if (moved || event.location !== current.location)
+        await queueEventChange(tx, event, { kind: "changed", actorId: userId });
 
       return event;
     });

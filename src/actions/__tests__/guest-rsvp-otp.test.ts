@@ -107,10 +107,11 @@ afterEach(() => {
 });
 
 describe("guest OTP delivery and attempts preservation (QA-002c)", () => {
-  it("keeps the request neutral when the origin budget is exhausted", async () => {
+  it("reports an exhausted origin budget before looking at the event or email", async () => {
     mocks.budget.mockResolvedValue(false);
     expect(await requestGuestOTP(4, "Guest", "guest@example.com")).toEqual({
-      success: true,
+      success: false,
+      error: "OTP_LOCKED",
     });
     expect(mocks.matchSessionFindFirst).not.toHaveBeenCalled();
     expect(mocks.sendGuestRsvpOtp).not.toHaveBeenCalled();

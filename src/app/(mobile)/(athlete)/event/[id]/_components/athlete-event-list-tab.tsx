@@ -1,9 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { getMyEventWaitlistPosition } from "@/actions/attendance.actions";
 import {
   ParticipantRow,
   participantRowPosition,
@@ -14,8 +12,6 @@ import type { Participant } from "@/hooks/use-event-attendance";
 import { groupResponses } from "@/lib/arena-personal-response";
 
 interface AthleteEventListTabProps {
-  eventId: number;
-  waiting: boolean;
   userId: string;
   confirmed: Participant[];
   confirmedCount?: number;
@@ -28,8 +24,6 @@ interface AthleteEventListTabProps {
 }
 
 export function AthleteEventListTab({
-  eventId,
-  waiting,
   userId,
   confirmed,
   confirmedCount,
@@ -43,24 +37,12 @@ export function AthleteEventListTab({
   const labels = useTranslations("arenaEventDetail.callup");
   const groups = { reserves, ...groupResponses(pending) };
   const detail = useTranslations("arenaEventDetail");
-  const workflow = useTranslations("callupWorkflow");
-  const { data: waitlistPosition } = useQuery({
-    queryKey: ["event", eventId, "my-waitlist-position", userId],
-    queryFn: () => getMyEventWaitlistPosition(eventId),
-    enabled: waiting,
-    staleTime: 0,
-  });
   const displayConfirmedCount = isRosterHidden
     ? (confirmedCount ?? confirmed.length)
     : confirmed.length;
 
   return (
     <div className="py-1">
-      {waiting && waitlistPosition != null && (
-        <output className="mb-3 block rounded-arena-control border border-arena-border bg-arena-surface px-3 py-2 text-arena-meta text-arena-text">
-          {workflow("waitlistPosition", { position: waitlistPosition })}
-        </output>
-      )}
       {isLoading ? (
         <LoadingStatus
           label={t("loading")}

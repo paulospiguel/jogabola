@@ -73,7 +73,8 @@ export function EventsList(props: Props) {
     useTeams();
   const athlete = useTeamGate().role === "athlete";
   const t = useTranslations("arenaHome"),
-    e = useTranslations("arenaEvents");
+    e = useTranslations("arenaEvents"),
+    personal = useTranslations("personalCallups");
   return (
     <div className="callups">
       {teamsError ? (
@@ -100,13 +101,13 @@ export function EventsList(props: Props) {
       ) : (
         <div className="fixture-empty">
           <CalendarPlus />
-          <h1>{t(athlete ? "playerTitle" : "noTeam")}</h1>
+          <h1>{athlete ? personal("games") : t("noTeam")}</h1>
           <p>{t(athlete ? "invitation" : "teamIntro")}</p>
           <Link
             className="press fixture-primary"
-            href={athlete ? "/arena/profile/public" : "/arena"}
+            href={athlete ? "/arena/my-games" : "/arena"}
           >
-            {t(athlete ? "playerLink" : "nameTeam")}
+            {athlete ? personal("games") : t("nameTeam")}
           </Link>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,23 +11,29 @@ import {
 } from "./base/email-layout";
 
 interface ClubTransferEmailProps {
+  locale?: string | null;
   clubName: string;
   fromName: string;
-  /** Already formatted for display (pt-PT). */
+  /** Already formatted for display in the recipient's language. */
   expiresAt: string;
   token: string;
 }
 
 export function ClubTransferEmail({
+  locale,
   clubName,
   fromName,
   expiresAt,
   token,
 }: ClubTransferEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   return (
-    <EmailLayout preview={`${fromName} quer passar-te o clube ${clubName}`}>
+    <EmailLayout
+      locale={language}
+      preview={t("clubTransfer.preview", { name: fromName, club: clubName })}
+    >
       <CardBody>
-        <SectionTitle>Transferência de clube</SectionTitle>
+        <SectionTitle>{t("clubTransfer.section")}</SectionTitle>
         <Text
           style={{
             fontSize: 22,
@@ -36,7 +43,7 @@ export function ClubTransferEmail({
             lineHeight: 1.3,
           }}
         >
-          Queres assumir a propriedade de {clubName}?
+          {t("clubTransfer.title", { club: clubName })}
         </Text>
         <Text
           style={{
@@ -46,17 +53,23 @@ export function ClubTransferEmail({
             lineHeight: 1.6,
           }}
         >
-          <span style={{ color: colors.textSec, fontWeight: 600 }}>
-            {fromName}
-          </span>{" "}
-          quer transferir-te a propriedade do clube{" "}
-          <strong style={{ color: colors.text }}>{clubName}</strong> no
-          JogaBola. Ao aceitar, passas a ser o Dono e administrador do clube.
+          {t.rich("clubTransfer.body", {
+            from: fromName,
+            club: clubName,
+            name: chunks => (
+              <span style={{ color: colors.textSec, fontWeight: 600 }}>
+                {chunks}
+              </span>
+            ),
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+          })}
         </Text>
 
         <PrimaryButton
           href={`${APP_URL}/club-transfer/${token}`}
-          label="Ver pedido de transferência"
+          label={t("transferAction")}
         />
       </CardBody>
 
@@ -72,9 +85,12 @@ export function ClubTransferEmail({
             borderLeft: `3px solid ${colors.info}`,
           }}
         >
-          O pedido expira a{" "}
-          <strong style={{ color: colors.text }}>{expiresAt}</strong>. Até
-          aceitares, a propriedade e as equipas do clube mantêm-se inalteradas.
+          {t.rich("clubTransfer.expiry", {
+            date: expiresAt,
+            strong: chunks => (
+              <strong style={{ color: colors.text }}>{chunks}</strong>
+            ),
+          })}
         </Text>
       </Section>
 
@@ -87,8 +103,7 @@ export function ClubTransferEmail({
             lineHeight: 1.5,
           }}
         >
-          Não estavas à espera deste pedido? Ignora este email — nada muda até o
-          aceitares.
+          {t("transferUnexpected")}
         </Text>
       </CardFooter>
     </EmailLayout>

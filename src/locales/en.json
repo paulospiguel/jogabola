@@ -34,12 +34,19 @@
     "alreadyStaff": "This person is already a staff member.",
     "alreadyInvited": "This team already has an active invitation for this email address.",
     "rosterFull": "The squad is full. Free a place to continue.",
-    "dailyLimit": "The team has reached its invitation limit for the past 24 hours."
+    "dailyLimit": "The team has reached its invitation limit for the past 24 hours.",
+    "pendingTitle": "Pending invitations",
+    "expires": "Expires on {date}",
+    "revoke": "Withdraw invitation",
+    "revokeFor": "Withdraw invitation for {name}",
+    "revokeHint": "The link already sent will stop working. You can invite this email again.",
+    "revokeError": "Could not withdraw it. The invitation may already have been accepted.",
+    "keep": "Keep invitation"
   },
   "athleteTeam": {
     "title": "My team",
     "leave": "Leave team",
-    "leaveDescription": "You are leaving {team}. Your attendance and payment history will be kept.",
+    "leaveDescription": "You are leaving {team}. Your attendance and payment history is kept. Places you have already confirmed stay until you cancel them in “My games”.",
     "leaving": "Leaving…",
     "leaveError": "Could not leave the team. Try again."
   },
@@ -222,11 +229,11 @@
     "planLead": "Your",
     "planEnd": "plan.",
     "free": "You can start without a club.",
-    "paid": "Paid plans are in early access. Joining the general waitlist does not activate a plan.",
+    "paid": "Paid plans are in early access. When you join the waitlist, we record the plan you chose. Joining does not activate it.",
     "perYear": "{price} per year",
     "perMonth": "per month",
     "annual": "per month on the annual plan",
-    "basic": "For weekly games, with payment receipts and reminders for outstanding payments.",
+    "basic": "For teams that play every week and need more events per month.",
     "amateur": "For organising several squads and call-ups.",
     "pro": "For managing more teams in one account. Season reports are planned.",
     "teams": "Active teams",
@@ -964,7 +971,8 @@
     },
     "status": {
       "cancelled": "Cancelled",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "completed": "Completed"
     },
     "title": "Events Calendar",
     "today": "Today",
@@ -1672,7 +1680,8 @@
     "more": "See other dates in the calendar.",
     "nextPeriod": "Next event this month",
     "fineRule": "Cancelling less than 24 hours before the start incurs a {amount} fine.",
-    "release": "You’ll give up your place. If you’ve already paid, ask the organiser about a refund."
+    "release": "You’ll give up your place. If you’ve already paid, ask the organiser about a refund.",
+    "releaseFree": "You will give up your place in this call-up."
   },
   "arenaEvents": {
     "actions": {
@@ -1747,7 +1756,7 @@
     "dangerZone": "Danger Zone",
     "deleteEvent": "Delete Event",
     "deleteWarningTitle": "Are you sure?",
-    "deleteWarningDesc": "This action cannot be undone. All confirmed players will be notified.",
+    "deleteWarningDesc": "This cannot be undone. Everyone called up will be told that it is cancelled.",
     "cannotDeletePaidEvent": "This event has associated payments. To ensure financial integrity, it cannot be deleted. Would you like to cancel it instead?",
     "cancelEventInstead": "Cancel Event",
     "eventDeleted": "Event successfully deleted",
@@ -3948,6 +3957,16 @@
     "emptyFilter": {
       "title": "No notifications in this category",
       "description": "Try another category or check back later."
+    },
+    "text": {
+      "eventReminderTitle": "Match reminder · {title}",
+      "eventReminderBody": "You have confirmed you’re coming.",
+      "paymentDeadlineTitle": "Payment overdue · {title}",
+      "paymentDeadlineBody": "The payment deadline for {title} has passed. Pay now to keep your place.",
+      "paymentReviewTitle": "Payment awaiting review",
+      "paymentReviewBody": "{name} submitted a payment for {title}.",
+      "fineWaivedTitle": "Fine forgiven",
+      "fineWaivedBody": "Your fine for {title} was forgiven. You no longer have to pay it."
     }
   },
   "payment": {
@@ -5144,7 +5163,8 @@
     "paymentConfirmed": "Confirmed",
     "paymentPending": "Pending",
     "confirmedSummaryPrivate": "{count, plural, =1 {# confirmed athlete} other {# confirmed athletes}} · Sign in to view the list.",
-    "manageGuest": "Manage my attendance"
+    "manageGuest": "Manage my attendance",
+    "notFoundLogin": "If you were called up for this event, sign in to see it."
   },
   "athleteRsvp": {
     "back": "Back",
@@ -5184,7 +5204,7 @@
     "receivePin": "Receive PIN",
     "confirmPresence": "Confirm attendance",
     "paymentReservedTitle": "Spot reserved!",
-    "paymentReservedSubtitle": "Secure your spot by paying now.",
+    "paymentReservedSubtitle": "Your place is secured. You can pay now or later.",
     "payLater": "Pay later",
     "presenceConfirmed": "Attendance confirmed!",
     "successGreetingWithName": "Hi, {name}! See you at the game!",
@@ -5229,7 +5249,8 @@
           "label": "Cash",
           "desc": "Pay in person",
           "amount": "Amount",
-          "paidMsg": "Marked as paid by the captain"
+          "paidMsg": "Marked as paid by the captain",
+          "defaultInstructions": "Pay the organiser directly in cash."
         },
         "transfer": {
           "label": "Transfer",
@@ -5256,7 +5277,7 @@
       "rosterPriority": "Only roster members can confirm attendance until {hours}h before the game.",
       "eventCancelled": "This event is cancelled.",
       "eventEnded": "This event has already ended and no longer accepts confirmations.",
-      "hasFines": "You have pending fines. Settle your debts to confirm attendance.",
+      "hasFines": "You have a pending fine in this team and cannot confirm. Talk to the team owner to settle it.",
       "processPayment": "Error processing payment.",
       "resend": "Error resending.",
       "resendPin": "Error resending PIN.",
@@ -5528,7 +5549,7 @@
     "pending": {
       "title": "Payment pending",
       "subtitle": "{amount} · {eventTitle}",
-      "caption": "Complete the payment to confirm attendance."
+      "caption": "Your place is reserved. The payment is still to be completed."
     },
     "details": {
       "from": "From",
@@ -5571,7 +5592,11 @@
       "forbidden": "You do not have permission to view this payment.",
       "notFound": "Payment not found."
     },
-    "viewPayment": "View payment"
+    "viewPayment": "View payment",
+    "rejected": {
+      "title": "Payment declined",
+      "caption": "The organiser did not validate this payment. You keep your place: talk to the organiser or pay again."
+    }
   },
   "videoDemo": {
     "closeModal": "Close demo",
@@ -6022,7 +6047,8 @@
       "save": "Save changes",
       "saving": "Saving..."
     },
-    "fixturesHint": "With competitive fixtures, this person joins the club and sees this team’s calendar."
+    "fixturesHint": "With competitive fixtures, this person joins the club and sees this team’s calendar.",
+    "unnamedMember": "Unnamed member"
   },
   "teamTransfer": {
     "entry": {
@@ -7201,11 +7227,26 @@
     "respondGoing": "Confirm that you’re coming",
     "respondNotGoing": "Confirm that you can’t make it",
     "respondIntro": "Confirm your reply. If this event is full, you’ll join the waiting list.",
-    "responseSaved": "Reply recorded.",
-    "responseUnavailable": "This call-up is no longer accepting your reply.",
     "waitlistPosition": "Waiting list position {position, number}",
     "capacityError": "Capacity must include everyone who has confirmed.",
-    "editClosed": "This call-up is closed."
+    "editClosed": "This call-up is closed.",
+    "eventDetails": "{when} · {place}",
+    "changedTitle": "Call-up changed · {title}",
+    "changedBody": "The details of {title} have changed. Check that you can still make it.",
+    "cancelledTitle": "Cancelled · {title}",
+    "cancelledBody": "{title} has been cancelled. If you have already paid, talk to the organiser.",
+    "notifyChange": "When you save, everyone called up will be told about the change.",
+    "notifyCancel": "When you save, the call-up is cancelled and everyone called up will be told.",
+    "createSends": "When you create it, each selected player gets the call-up in the app and by email.",
+    "paid": "Paid",
+    "toPay": "To pay",
+    "toReview": "To review",
+    "responseFailed": "We could not save your reply. Try again.",
+    "responseOtherAccount": "This account was not called up for this event. Sign in with the email that received the call-up.",
+    "respondGiveUp": "You had already replied that you are going. If you no longer can, give up your place.",
+    "respondDeclineIntro": "Confirm that you are not going. The organiser will get your reply.",
+    "openPayment": "View call-up and pay",
+    "unnamedAthlete": "Unnamed player"
   },
   "growth": {
     "createTeam": "Create your team",
@@ -7247,7 +7288,11 @@
       "refused": "Refused",
       "refunded": "Refunded",
       "credited": "Credited"
-    }
+    },
+    "fines": "Pending fines",
+    "finesHint": "While a fine is pending, you cannot confirm in that team. Talk to the team owner to settle it.",
+    "declined": "Not going",
+    "noReply": "No reply"
   },
   "matchReport": {
     "view": "View match report",
@@ -7271,6 +7316,129 @@
     "goalCount": "{count, plural, one {# goal} other {# goals}}",
     "noPlayers": "There are no players linked to this call-up yet.",
     "received": "Received",
-    "outstanding": "Outstanding"
+    "outstanding": "Outstanding",
+    "correct": "Correct report",
+    "saveCorrection": "Save correction",
+    "reportChanged": "Someone else updated the report. Review it before correcting.",
+    "confirmedPresent": "{count, plural, one {Mark # confirmed player as present} other {Mark all # confirmed players as present}}"
+  },
+  "emails": {
+    "layout": {
+      "rights": "All rights reserved",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "contact": "Contact"
+    },
+    "viewEvent": "View event →",
+    "authOtp": {
+      "subject": "{otp} — JogaBola sign-in code",
+      "preview": "{otp} — your JogaBola sign-in code",
+      "section": "Sign-in code",
+      "title": "Sign in to JogaBola",
+      "body": "Use this code to finish signing in.",
+      "requestedFor": "Requested for <strong>{email}</strong>.",
+      "expiry": "⏱ Expires in <strong>5 minutes</strong>. Do not share this code with anyone.",
+      "notYou": "Didn’t request this? Ignore this email — your account is safe. If you keep getting codes you didn’t request, contact <link>support</link>."
+    },
+    "guestOtp": {
+      "subject": "{otp} — PIN to confirm you’re coming",
+      "preview": "{otp} — confirm you’re coming",
+      "previewEvent": "{otp} — confirm you’re coming to {event}",
+      "section": "Attendance confirmation",
+      "title": "Hi, {name}! 👋",
+      "body": "Use this PIN to confirm you’re coming.",
+      "bodyEvent": "Use this PIN to confirm you’re coming to<strong> \"{event}\"</strong>.",
+      "expiry": "⏱ Expires in <strong>10 minutes</strong>. Enter this code in the PIN field on the site.",
+      "accountTitle": "Want a JogaBola account?",
+      "accountBody": "Create a free account at <link>jogabola.app</link> to manage attendance, payments and stats without a PIN for every event."
+    },
+    "attendance": {
+      "subject": "✅ You’re confirmed — {event}",
+      "preview": "✅ You’re confirmed for {event} — {date}",
+      "section": "Attendance confirmed",
+      "title": "You’re in, {name}!",
+      "body": "Your place is confirmed. Keep these details.",
+      "details": "Event details",
+      "spotsLeft": "{count, plural, one {# place left} other {# places left}}",
+      "guestNote": "You confirmed as a guest. Create a free account at <link>jogabola.app</link> to manage future call-ups faster.",
+      "cancelNote": "Need to cancel? Open the event and cancel your attendance before it starts."
+    },
+    "reminder": {
+      "subjectTomorrow": "🏆 Reminder: {event} tomorrow",
+      "subjectDays": "🏆 Reminder: {event} in {days, plural, one {# day} other {# days}}",
+      "today": "Today!",
+      "tomorrow": "Tomorrow!",
+      "days": "In {days, plural, one {# day} other {# days}}",
+      "preview": "🏆 {when} {event} — {confirmed}/{total} confirmed",
+      "sectionUrgent": "🔔 Urgent reminder",
+      "section": "📅 Event reminder",
+      "titleToday": "{name}, the match is today!",
+      "titleTomorrow": "{name}, the match is tomorrow!",
+      "titleDays": "{name}, the match is in {days, plural, one {# day} other {# days}}",
+      "body": "You confirmed you’re coming to <strong>{event}</strong>. Don’t forget!",
+      "confirmed": "Confirmed",
+      "cancelNote": "Can’t make it? Open the event and cancel your attendance to free the place for a teammate."
+    },
+    "proofRequest": {
+      "subject": "Payment proof missing — {event}",
+      "section": "Payment proof missing",
+      "title": "{name}, send your payment proof",
+      "body": "The captain needs the proof to approve your payment for <strong>{event}</strong>.",
+      "date": "Date",
+      "time": "Time",
+      "amount": "Amount",
+      "action": "Send payment proof",
+      "alreadySent": "If you have already sent the proof, you can ignore this email."
+    },
+    "paymentReminder": {
+      "underHour": "Less than 1 hour",
+      "hoursLeft": "{hours}h left",
+      "hoursToDeadline": "{hours}h to the deadline",
+      "preview": "⚠️ Payment pending — {when} — {event}",
+      "section": "💳 Payment pending",
+      "title": "{name}, complete your payment!",
+      "body": "Your place at <strong>{event}</strong> is awaiting payment. Time to pay: <urgent>{when}</urgent>.",
+      "amount": "Amount: {amount}",
+      "expiring": "⚠️ The deadline is close. Your place may be cancelled automatically.",
+      "complete": "ℹ️ Complete the payment to keep your place in the match.",
+      "action": "Pay now →",
+      "cancelNote": "If you don’t plan to play, open the event and cancel your attendance."
+    },
+    "teamTransfer": {
+      "subject": "Transfer of team {team}",
+      "preview": "{name} wants to hand you team {team}",
+      "section": "Team transfer",
+      "title": "Do you want to take over team {team}?",
+      "body": "<name>{from}</name> wants to hand you the management of team <strong>{team}</strong> on JogaBola. If you accept, you become the team owner.",
+      "expiry": "The request expires on <strong>{date}</strong>. The team’s online payment methods stay disabled until you set them up."
+    },
+    "transferAction": "View transfer request",
+    "transferUnexpected": "Weren’t expecting this request? Ignore this email — nothing changes until you accept it.",
+    "clubTransfer": {
+      "subject": "Transfer of club {club}",
+      "preview": "{name} wants to hand you club {club}",
+      "section": "Club transfer",
+      "title": "Do you want to take ownership of {club}?",
+      "body": "<name>{from}</name> wants to transfer ownership of club <strong>{club}</strong> to you on JogaBola. If you accept, you become the club’s owner and administrator.",
+      "expiry": "The request expires on <strong>{date}</strong>. Until you accept, the club’s ownership and teams stay the same."
+    },
+    "welcome": {
+      "subject": "Welcome to the JogaBola Arena! ⚽",
+      "preview": "Welcome, {name}! Your JogaBola account is ready.",
+      "section": "Account created",
+      "title": "Welcome to the Arena, <name>{first}</name>!",
+      "body": "Your JogaBola account has been created. You’re ready to play.",
+      "bodyEmail": "Your JogaBola account has been created for {email}. You’re ready to play.",
+      "featureAttendance": "Confirm you’re coming to matches in seconds",
+      "featureHistory": "Attendance history and stats",
+      "featurePayments": "Keep track of team payments",
+      "action": "Enter the Arena →",
+      "notYou": "You received this email because you created a JogaBola account. If you don’t recognise this account, <link>contact support</link>."
+    },
+    "rosterMessage": {
+      "greeting": "Hi {name},",
+      "athlete": "Player",
+      "footer": "Message sent through JogaBola."
+    }
   }
 }

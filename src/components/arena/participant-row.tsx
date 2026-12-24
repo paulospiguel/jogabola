@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import {
   managerBlockParticipant,
@@ -42,7 +42,12 @@ import { PAYMENT_STATUS } from "@/constants/payments";
 import type { Participant } from "@/hooks/use-event-attendance";
 import { athleteProfileHref } from "@/lib/athlete-slug";
 import { hasTeamHighlight } from "@/lib/attendance-sorting";
-import { isTerminalPaymentStatus } from "@/lib/payment-status";
+import {
+  isReviewPaymentStatus,
+  isSettledPaymentStatus,
+  isTerminalPaymentStatus,
+  resolvePaymentIntlLocale,
+} from "@/lib/payment-status";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "@/types/payments";
 import { JbAvatar } from "./avatar";
@@ -113,7 +118,7 @@ export function ParticipantRow({
   const c = useTranslations("callups");
   const workflow = useTranslations("callupWorkflow");
   const router = useRouter();
-  const format = useFormatter();
+  const locale = resolvePaymentIntlLocale(useLocale());
   const [failure, setFailure] = useState<"changeFailed" | "noVacancy">();
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
@@ -125,6 +130,15 @@ export function ParticipantRow({
     ? participant.paymentStatus
     : null;
   const shouldShowPayment = showPayment && paymentStatus;
+
+  // The icon alone does not say who still owes money.
+  const paymentLabel = isSettledPaymentStatus(paymentStatus)
+    ? workflow("paid")
+    : isReviewPaymentStatus(paymentStatus)
+      ? workflow("toReview")
+      : isTerminalPaymentStatus(paymentStatus)
+        ? null
+        : workflow("toPay");
 
   const profileHref =
     String(participant.id).startsWith("guest-") ||
@@ -349,10 +363,11 @@ export function ParticipantRow({
             />
             {participant.paymentAmountCents != null && (
               <span className="text-arena-meta tabular-nums text-arena-text-sec">
-                {format.number(participant.paymentAmountCents / 100, {
+                {paymentLabel && `${paymentLabel} · `}
+                {new Intl.NumberFormat(locale, {
                   style: "currency",
                   currency,
-                })}
+                }).format(participant.paymentAmountCents / 100)}
               </span>
             )}
           </span>
@@ -444,10 +459,10 @@ export function ParticipantRow({
               <AlertDialogDescription className="text-arena-text-sec">
                 {t("management.blockDescription", {
                   name: participant.name,
-                  amount: format.number(penalty.amountCents / 100, {
+                  amount: new Intl.NumberFormat(locale, {
                     style: "currency",
                     currency: penalty.currency,
-                  }),
+                  }).format(penalty.amountCents / 100),
                 })}
               </AlertDialogDescription>
             </AlertDialogHeader>

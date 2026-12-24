@@ -17,16 +17,9 @@ export const NOTIFICATION_FILTER_KEYS: NotificationFilterKey[] = [
   "system",
 ];
 
+/** Everything that is not somebody's yes or no, so no notice is left out. */
 export function isSystemType(type: string): boolean {
-  return (
-    type.startsWith("callup_") ||
-    type === "event_created" ||
-    type === "player_joined" ||
-    type === "player_added" ||
-    type === "payment_received" ||
-    type.includes("reserve") ||
-    type.includes("no_response")
-  );
+  return !type.includes("confirmed") && !type.includes("refused");
 }
 
 export function matchesFilter(
@@ -49,17 +42,17 @@ export function resolveNotificationIcon(type: string): {
   if (type.includes("confirmed"))
     return {
       Icon: Check,
-      cls: "bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20",
+      cls: "bg-arena-success/10 text-arena-success border border-arena-success/20",
     };
   if (type.includes("refused"))
     return {
       Icon: X,
-      cls: "bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/20",
+      cls: "bg-arena-danger/10 text-arena-danger border border-arena-danger/20",
     };
   if (type.includes("reserve"))
     return {
       Icon: Clock,
-      cls: "bg-[#F59E0B]/10 text-[#F59E0B] border border-[#F59E0B]/20",
+      cls: "bg-arena-warning/10 text-arena-warning border border-arena-warning/20",
     };
   if (type.includes("no_response"))
     return {
@@ -69,7 +62,7 @@ export function resolveNotificationIcon(type: string): {
   if (type === "event_created")
     return {
       Icon: Bell,
-      cls: "bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/20",
+      cls: "bg-arena-info/10 text-arena-info border border-arena-info/20",
     };
   if (type === "player_joined" || type === "player_added")
     return {
@@ -79,7 +72,7 @@ export function resolveNotificationIcon(type: string): {
   if (type === "payment_received")
     return {
       Icon: CreditCard,
-      cls: "bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20",
+      cls: "bg-arena-success/10 text-arena-success border border-arena-success/20",
     };
   return {
     Icon: Bell,

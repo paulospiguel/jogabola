@@ -104,6 +104,17 @@ export function AthleteRsvpSheet({
     return getGuestOtpErrorMessage(t, result, fallback);
   }
 
+  // The first request and every resend need the same event key.
+  function requestPin() {
+    return requestGuestOTP(
+      eventId,
+      guestName.trim() || t("defaultName"),
+      guestEmail.trim(),
+      eventSlug ?? undefined,
+      manageGuest,
+    ).catch(() => null);
+  }
+
   async function handleGuestSendOTP(e?: React.FormEvent) {
     if (e) e.preventDefault();
     if (
@@ -115,13 +126,7 @@ export function AthleteRsvpSheet({
     }
     setLoading(true);
     clearError();
-    const res = await requestGuestOTP(
-      eventId,
-      guestName.trim() || t("defaultName"),
-      guestEmail.trim(),
-      eventSlug ?? undefined,
-      manageGuest,
-    ).catch(() => null);
+    const res = await requestPin();
     setLoading(false);
     if (!res) return setError(t("errors.sendCode"));
     if (!res.success && res.error === "EVENT_ENDED") return onEnded();
@@ -378,11 +383,7 @@ export function AthleteRsvpSheet({
             onSubmit={handleGuestVerifyOTP}
             onResend={async () => {
               clearError();
-              const res = await requestGuestOTP(
-                eventId,
-                guestName.trim(),
-                guestEmail.trim(),
-              ).catch(() => null);
+              const res = await requestPin();
               if (!res) return setError(t("errors.resendPin"));
               if (!res.success && res.error === "EVENT_ENDED") return onEnded();
               if (!res.success)

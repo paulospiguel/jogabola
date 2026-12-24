@@ -6,6 +6,7 @@ import { useState } from "react";
 import QRCode from "react-qr-code";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { formatArenaDate } from "@/lib/arena-date";
 import { getBaseURL } from "@/lib/utils";
 
 interface ShareEventSheetProps {
@@ -42,15 +43,7 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
 
   const formattedDate = () => {
     try {
-      const date = new Date(event.startDate);
-      const datePart = date.toLocaleDateString(locale, {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-      });
-      const hours = String(date.getHours()).padStart(2, "0");
-      const minutes = String(date.getMinutes()).padStart(2, "0");
-      return `${datePart} · ${hours}h${minutes}`;
+      return formatArenaDate(event.startDate, locale);
     } catch {
       return "";
     }

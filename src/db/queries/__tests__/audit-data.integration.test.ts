@@ -1,17 +1,24 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { eq } from "drizzle-orm";
+import { asc, eq, isNull, sql } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { deleteAccount } from "@/actions/account.actions";
 import { cancelUserAttendance } from "@/actions/attendance.actions";
+import { deleteEvent } from "@/actions/match-sessions.actions";
 import {
   createPayment,
   markPaymentAsRefunded,
 } from "@/actions/payments/payment-lifecycle.actions";
 import * as schema from "@/db/schema";
-import { sendPaymentRemindersCron } from "@/lib/cron-reminders";
+import { checkAndRecordOtpRateLimit } from "@/lib/auth-otp-rate-limit";
+import { scheduleDeletionEmails } from "@/lib/callup-email-delivery";
+import {
+  sendEventReminderCron,
+  sendPaymentRemindersCron,
+} from "@/lib/cron-reminders";
 import { eraseAccountPersonalData } from "../account-deletion";
 import { exportPersonalData } from "../account-export";
 import { changeFixture, createFixture } from "../club-calendar";
@@ -45,6 +52,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/callup-email-delivery", () => ({
   scheduleCallupEmails: vi.fn(),
+  scheduleDeletionEmails: vi.fn(),
 }));
 vi.mock("@/lib/analytics-server", () => ({
   trackServerEvent: vi.fn().mockResolvedValue(undefined),
@@ -82,7 +90,15 @@ describe.skipIf(!enabled)(
           }
         }
       });
-      const identities = ["owner", "athlete", "other", "erase-me"];
+      const identities = [
+        "owner",
+        "athlete",
+        "other",
+        "erase-me",
+        "leaver",
+        "waiting",
+        "reminded",
+      ];
       await state.db
         .insert(schema.user)
         .values(
@@ -203,9 +219,11 @@ describe.skipIf(!enabled)(
       const { payment, reservation, matchSessionId } =
         await createPaymentFixture();
       state.actor = "athlete";
-      await expect(cancelUserAttendance(matchSessionId)).resolves.toEqual({
-        success: true,
-      });
+      await expect(cancelUserAttendance(matchSessionId)).resolves.toMatchObject(
+        {
+          success: true,
+        },
+      );
       const [cancelled] = await state.db
         .select()
         .from(schema.matchReservations)
@@ -252,7 +270,7 @@ describe.skipIf(!enabled)(
     });
 
     it("updates and cancels the linked callup while recording both changes", async () => {
-      const eventId = await createPaidEvent("Linked callup");
+      const eventId = await createPaidEvent("Linked callup vs Opponent");
       const [club] = await state.db
         .insert(schema.clubs)
         .values({ name: "Synthetic Club", ownerId: "owner" })
@@ -272,6 +290,19 @@ describe.skipIf(!enabled)(
         .insert(schema.opponents)
         .values({ clubId: club.id, name: "Opponent" })
         .returning();
+
+      await state.db.insert(schema.attendance).values([
+        { matchSessionId: eventId, playerId: "athlete", status: "invited" },
+        { matchSessionId: eventId, playerId: "other", status: "unavailable" },
+        { matchSessionId: eventId, playerId: "owner", status: "confirmed" },
+      ]);
+      const notices = async () =>
+        (
+          await state.db.query.notifications.findMany({
+            where: sql`${schema.notifications.type} in ('callup_changed', 'callup_cancelled') and ${schema.notifications.metadata}->>'eventId' = ${String(eventId)}`,
+            orderBy: asc(schema.notifications.createdAt),
+          })
+        ).map(row => [row.userId, row.type]);
 
       const initialDate = new Date(Date.now() + 3_600_000).toISOString();
       const created = await createFixture(state.db, "owner", {
@@ -298,10 +329,34 @@ describe.skipIf(!enabled)(
         .from(schema.matchSessions)
         .where(eq(schema.matchSessions.id, eventId));
       expect(rescheduled.startsAt.toISOString()).toBe(revisedDate);
+      expect(await notices()).toEqual([["athlete", "callup_changed"]]);
 
-      const cancelled = await changeFixture(state.db, "owner", {
+      const [rival] = await state.db
+        .insert(schema.opponents)
+        .values({ clubId: club.id, name: "Rival" })
+        .returning();
+      const retitled = await changeFixture(state.db, "owner", {
         fixtureId: revised.data.id,
         version: revised.data.version,
+        action: "edit",
+        opponentId: rival.id,
+        competitionName: "Revised competition",
+        startsAt: revisedDate,
+      });
+      if (!retitled.success) throw new Error(retitled.error.code);
+      expect(
+        await state.db.query.matchSessions.findFirst({
+          where: eq(schema.matchSessions.id, eventId),
+        }),
+      ).toMatchObject({ title: "Linked callup vs Rival" });
+      expect(await notices()).toEqual([
+        ["athlete", "callup_changed"],
+        ["athlete", "callup_changed"],
+      ]);
+
+      const cancelled = await changeFixture(state.db, "owner", {
+        fixtureId: retitled.data.id,
+        version: retitled.data.version,
         action: "cancel",
       });
       expect(cancelled.success).toBe(true);
@@ -310,12 +365,63 @@ describe.skipIf(!enabled)(
         .from(schema.matchSessions)
         .where(eq(schema.matchSessions.id, eventId));
       expect(callup.status).toBe("cancelled");
+      expect(await notices()).toEqual([
+        ["athlete", "callup_changed"],
+        ["athlete", "callup_changed"],
+        ["athlete", "callup_cancelled"],
+      ]);
+      const open = await state.db
+        .select({ kind: schema.eventCallupDeliveries.kind })
+        .from(schema.eventCallupDeliveries)
+        .where(isNull(schema.eventCallupDeliveries.finishedAt));
+      expect(open).toEqual([{ kind: "cancelled" }]);
       const history = await state.db
         .select()
         .from(schema.fixtureChanges)
         .where(eq(schema.fixtureChanges.fixtureId, created.data.id));
-      expect(history).toHaveLength(2);
-      expect(history.map(change => change.actorId)).toEqual(["owner", "owner"]);
+      expect(history.map(change => change.actorId)).toEqual([
+        "owner",
+        "owner",
+        "owner",
+      ]);
+    });
+
+    it("warns everyone still expected when an event is deleted", async () => {
+      const [event] = await state.db
+        .insert(schema.matchSessions)
+        .values({
+          teamId,
+          title: "Deleted match",
+          location: "Pitch",
+          startsAt: new Date(Date.now() + 86_400_000),
+        })
+        .returning();
+      await state.db.insert(schema.attendance).values([
+        { matchSessionId: event.id, playerId: "athlete", status: "invited" },
+        { matchSessionId: event.id, playerId: "other", status: "declined" },
+        {
+          matchSessionId: event.id,
+          guestName: "Guest",
+          guestEmail: "guest@example.test",
+          status: "confirmed",
+        },
+      ]);
+      const results = await Promise.all([
+        deleteEvent(event.id),
+        deleteEvent(event.id),
+      ]);
+      expect(results.filter(row => row.success)).toHaveLength(1);
+      expect(
+        await state.db.query.notifications.findMany({
+          where: eq(schema.notifications.type, "event_cancelled"),
+        }),
+      ).toMatchObject([{ userId: "athlete" }]);
+      expect(scheduleDeletionEmails).toHaveBeenCalledTimes(1);
+      const [, recipients] = vi.mocked(scheduleDeletionEmails).mock.calls[0];
+      expect(recipients.map(row => row.email).sort()).toEqual([
+        "athlete@example.test",
+        "guest@example.test",
+      ]);
     });
 
     it("exports the account's data and retains settled amounts after removing its identity", async () => {
@@ -368,6 +474,134 @@ describe.skipIf(!enabled)(
         .where(eq(schema.payments.matchReservationId, reservation.id));
       expect(payment).toMatchObject({ status: "approved", amountCents: 500 });
       expect(await exportPersonalData("erase-me")).toBeNull();
+    });
+
+    it("sends one sign-in code when many requests arrive together", async () => {
+      const decisions = await Promise.all(
+        Array.from({ length: 8 }, () =>
+          checkAndRecordOtpRateLimit("burst@example.test"),
+        ),
+      );
+      expect(decisions.filter(decision => decision.allowed)).toHaveLength(1);
+    });
+
+    it("reminds a player once per event even with reminders of other events", async () => {
+      const events = [
+        await createPaidEvent("Reminder A"),
+        await createPaidEvent("Reminder B"),
+      ];
+      await state.db.insert(schema.attendance).values(
+        events.map(matchSessionId => ({
+          matchSessionId,
+          playerId: "reminded",
+          status: "confirmed",
+        })),
+      );
+      for (const id of events)
+        expect(await sendEventReminderCron(id)).toEqual({
+          sent: 1,
+          skipped: 0,
+        });
+      for (const id of events)
+        expect(await sendEventReminderCron(id)).toEqual({
+          sent: 0,
+          skipped: 1,
+        });
+    });
+
+    it("deletes an account without leaving its place, payout or invitation data", async () => {
+      const [archived] = await state.db
+        .insert(schema.teams)
+        .values({
+          slug: "archived-team",
+          name: "Archived team",
+          ownerId: "leaver",
+          archivedAt: new Date(),
+        })
+        .returning();
+      await state.db.insert(schema.teamPaymentSettings).values({
+        teamId: archived.id,
+        mbwayEnabled: true,
+        mbwayPhone: "910000000",
+        mbwayName: "Leaver",
+        transferIban: "PT50000201231234567890154",
+        transferName: "Leaver",
+      });
+      await state.db.insert(schema.teamMembershipInvitations).values({
+        teamId,
+        email: "leaver@example.test",
+        name: "Leaver",
+        tokenDigest: "synthetic-digest",
+        kind: "roster",
+        joinRoster: true,
+        expiresAt: new Date(Date.now() + 86_400_000),
+      });
+      const eventId = await createPaidEvent("Full game");
+      await state.db
+        .update(schema.matchSessions)
+        .set({ capacity: 1 })
+        .where(eq(schema.matchSessions.id, eventId));
+      await state.db.insert(schema.attendance).values([
+        { matchSessionId: eventId, playerId: "leaver", status: "confirmed" },
+        {
+          matchSessionId: eventId,
+          playerId: "waiting",
+          status: "reserve",
+          waitlistedAt: new Date(),
+        },
+      ]);
+      await state.db.insert(schema.fines).values({
+        playerId: "leaver",
+        matchSessionId: eventId,
+        amountCents: 300,
+        reason: "no_show",
+      });
+
+      const exported = await exportPersonalData("leaver");
+      expect(exported?.fines).toEqual([
+        expect.objectContaining({ amountCents: 300, reason: "no_show" }),
+      ]);
+      expect(exported?.payoutDetails).toEqual([
+        expect.objectContaining({ mbwayPhone: "910000000" }),
+      ]);
+      expect(exported?.invitations).toHaveLength(1);
+      expect(JSON.stringify(exported)).not.toContain("synthetic-digest");
+
+      state.actor = "leaver";
+      expect(await deleteAccount({})).toEqual({ success: true, data: null });
+      state.actor = "owner";
+
+      const places = await state.db
+        .select()
+        .from(schema.attendance)
+        .where(eq(schema.attendance.matchSessionId, eventId));
+      expect(places).toEqual([
+        expect.objectContaining({ playerId: "waiting", status: "confirmed" }),
+      ]);
+      const [payout] = await state.db
+        .select()
+        .from(schema.teamPaymentSettings)
+        .where(eq(schema.teamPaymentSettings.teamId, archived.id));
+      expect(payout).toMatchObject({
+        mbwayEnabled: false,
+        mbwayPhone: null,
+        mbwayName: null,
+        transferIban: null,
+        transferName: null,
+      });
+      const [invitation] = await state.db
+        .select()
+        .from(schema.teamMembershipInvitations)
+        .where(
+          eq(schema.teamMembershipInvitations.tokenDigest, "synthetic-digest"),
+        );
+      expect(invitation).toMatchObject({ email: "", name: "" });
+      expect(invitation.revokedAt).toBeInstanceOf(Date);
+      const kept = await state.db
+        .select()
+        .from(schema.fines)
+        .where(eq(schema.fines.playerId, "leaver"));
+      expect(kept).toHaveLength(1);
     });
   },
 );

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, ArrowLeftRight, Check, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import {
   acceptClubOwnershipTransferById,
@@ -20,6 +20,7 @@ import { ScreenHeader } from "@/components/arena/screen-header";
 import { Loader } from "@/components/ui/loader";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
+import { formatArenaDate } from "@/lib/arena-date";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import {
@@ -46,7 +47,7 @@ export function ClubEntry() {
   const state = useTranslations("arenaClubCalendar.states");
   const start = useTranslations("managementStart");
   const tLifecycle = useTranslations("clubLifecycle");
-  const format = useFormatter();
+  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -289,8 +290,9 @@ export function ClubEntry() {
                       <p className="text-arena-meta text-arena-text-sec">
                         {tLifecycle("incoming.subtitle", {
                           from: req.fromName,
-                          date: format.dateTime(new Date(req.expiresAt), {
-                            dateStyle: "medium",
+                          date: formatArenaDate(req.expiresAt, locale, {
+                            showTime: false,
+                            showYear: true,
                           }),
                         })}
                       </p>
@@ -393,8 +395,9 @@ export function ClubEntry() {
                     <p className="wrap-anywhere">{club.name}</p>
                     {club.archivedAt && (
                       <p className="text-arena-label font-normal text-arena-text-muted">
-                        {format.dateTime(new Date(club.archivedAt), {
-                          dateStyle: "medium",
+                        {formatArenaDate(club.archivedAt, locale, {
+                          showTime: false,
+                          showYear: true,
                         })}
                       </p>
                     )}

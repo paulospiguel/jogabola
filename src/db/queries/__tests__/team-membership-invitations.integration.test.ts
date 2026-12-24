@@ -10,8 +10,10 @@ import { TITLE_PRESETS } from "@/lib/staff-permissions";
 import {
   acceptMembershipInvitation,
   createMembershipInvitation,
+  listOpenInvitations,
   readMembershipInvitation,
   redactExpiredMembershipInvitations,
+  revokeMembershipInvitation,
 } from "../team-membership-invitations";
 
 const state = vi.hoisted(() => ({
@@ -166,6 +168,63 @@ describe.skipIf(!enabled)("team invitation consent (PostgreSQL)", () => {
         where: eq(schema.teamMembers.playerId, coachId),
       }),
     ).toBeUndefined();
+  });
+
+  it("withdraws an unanswered invitation and frees its address", async () => {
+    const input = {
+      kind: "staff",
+      teamId,
+      email: "wrong@example.test",
+      name: "Email Errado",
+      title: "coach",
+      joinRoster: false,
+    } as const;
+    const sent = await createMembershipInvitation(ownerId, input);
+    if (!sent.success) throw new Error(sent.error.code);
+    expect(await listOpenInvitations(otherId, teamId, "staff")).toMatchObject({
+      success: false,
+    });
+    const open = await listOpenInvitations(ownerId, teamId, "staff");
+    if (!open.success) throw new Error("Missing invitations");
+    expect(open.data).toMatchObject([{ email: "wrong@example.test" }]);
+    const [{ id }] = open.data;
+    expect(await revokeMembershipInvitation(otherId, id)).toMatchObject({
+      success: false,
+    });
+    expect(await revokeMembershipInvitation(ownerId, id)).toMatchObject({
+      success: true,
+    });
+    expect(await revokeMembershipInvitation(ownerId, id)).toMatchObject({
+      success: false,
+    });
+    expect(await listOpenInvitations(ownerId, teamId, "staff")).toEqual({
+      success: true,
+      data: [],
+    });
+    const again = await createMembershipInvitation(ownerId, input);
+    if (!again.success) throw new Error(again.error.code);
+
+    await state.db.insert(schema.user).values({
+      id: "invite-newcomer",
+      name: "",
+      email: "wrong@example.test",
+      emailVerified: true,
+    });
+    expect(
+      await acceptMembershipInvitation(sent.data.token, "invite-newcomer"),
+    ).toMatchObject({ success: false });
+    expect(
+      await acceptMembershipInvitation(again.data.token, "invite-newcomer"),
+    ).toMatchObject({ success: true });
+    expect(
+      await state.db.query.user.findFirst({
+        where: eq(schema.user.id, "invite-newcomer"),
+      }),
+    ).toMatchObject({
+      name: "Email Errado",
+      onboardingCompleted: true,
+      role: "captain",
+    });
   });
 
   it("holds the last roster place for an invitation until the recipient accepts", async () => {

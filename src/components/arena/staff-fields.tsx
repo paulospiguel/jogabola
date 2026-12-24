@@ -103,7 +103,7 @@ export function StaffPermissionChips({
               key={permission}
               aria-pressed={active}
               className={cn(
-                "press inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-arena-meta font-semibold transition-colors",
+                "press inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-arena-meta font-semibold transition-colors",
                 active
                   ? "border-arena-primary/40 bg-arena-primary/15 text-arena-primary"
                   : "border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el",

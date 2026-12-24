@@ -1,96 +1,169 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
+  cancelUserAttendance,
   confirmUserAttendance,
   upsertAttendance,
 } from "@/actions/attendance.actions";
+import { AttendanceChange } from "@/components/arena/attendance-ticket";
 import { Button } from "@/components/ui/button";
+import { ATTENDANCE_STATUS } from "@/constants/attendance";
+import { personalResponseLabel } from "@/lib/arena-personal-response";
+import { getAttendanceErrorMessage } from "../_utils/athlete-rsvp-errors";
 
 interface Props {
   choice: "yes" | "no";
+  event: {
+    id: number;
+    slug: string | null;
+    startDate: Date | string;
+    priceCents: number;
+    currency: string;
+    cancellationFineCents?: number;
+    rosterPriorityHours?: number | null;
+  };
   eventHref: string;
-  eventId: number;
   userId: string;
-  shareToken?: string;
+  initialStatus: string | null;
 }
 
 export function CallupResponse({
   choice,
-  eventId,
+  event,
   eventHref,
   userId,
-  shareToken,
+  initialStatus,
 }: Props) {
   const t = useTranslations("callupWorkflow");
-  const [state, setState] = useState<
-    "ready" | "sending" | "saved" | "reserve" | "failed"
-  >("ready");
+  const ticket = useTranslations("ticket");
+  const rsvp = useTranslations("athleteRsvp");
+  const router = useRouter();
+  const [status, setStatus] = useState(initialStatus);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [position, setPosition] = useState<number | null>(null);
 
+  const answer = personalResponseLabel(status);
+  const holdsPlace =
+    status === ATTENDANCE_STATUS.CONFIRMED ||
+    status === ATTENDANCE_STATUS.RESERVE;
+  const settled = choice === "yes" ? holdsPlace : answer === "personal.absent";
+
   async function submit() {
-    setState("sending");
+    setSending(true);
+    setError("");
     try {
       if (choice === "yes") {
-        const result = await confirmUserAttendance(eventId, {
+        const result = await confirmUserAttendance(event.id, {
           requireInvitation: true,
-          shareToken,
+          shareToken: event.slug ?? undefined,
         });
-        if (result.success && result.status === "reserve") {
-          setPosition(result.waitlistPosition ?? null);
-          setState("reserve");
-          return;
-        }
-        setState(result.success ? "saved" : "failed");
+        if (!result.success) return fail(result.error);
+        setPosition(result.waitlistPosition ?? null);
+        setStatus(result.status);
         return;
       }
-      const result = await upsertAttendance({
-        matchSessionId: eventId,
-        playerId: userId,
-        status: "unavailable",
-        requireInvitation: true,
-        shareToken,
-      });
-      setState(result.success ? "saved" : "failed");
+      const result = holdsPlace
+        ? await cancelUserAttendance(event.id)
+        : await upsertAttendance({
+            matchSessionId: event.id,
+            playerId: userId,
+            status: "unavailable",
+            requireInvitation: true,
+            shareToken: event.slug ?? undefined,
+          });
+      if (!result.success)
+        return fail(
+          typeof result.error === "string" ? result.error : result.error.code,
+        );
+      setStatus("unavailable");
+      if ("lostAccess" in result && result.lostAccess)
+        router.replace(`/arena/my-games?cancelled=${event.id}`);
     } catch {
-      setState("failed");
+      fail();
+    } finally {
+      setSending(false);
     }
   }
 
+  function fail(code?: string) {
+    setError(
+      code === "EVENT_NOT_FOUND"
+        ? t("responseOtherAccount")
+        : getAttendanceErrorMessage(
+            rsvp,
+            code,
+            t("responseFailed"),
+            event.rosterPriorityHours ?? undefined,
+          ),
+    );
+  }
+
+  const button = (
+    <Button
+      type="button"
+      className="press min-h-11 w-full"
+      loading={sending}
+      disabled={sending}
+      onClick={choice === "no" && holdsPlace ? undefined : () => void submit()}
+    >
+      {t(choice === "yes" ? "respondGoing" : "respondNotGoing")}
+    </Button>
+  );
+  const owes = status === ATTENDANCE_STATUS.CONFIRMED && event.priceCents > 0;
+
   return (
     <div className="mt-4 space-y-4">
-      {state === "ready" || state === "sending" ? (
-        <>
-          <p className="text-arena-text-sec">{t("respondIntro")}</p>
-          <Button
-            type="button"
-            className="press min-h-11 w-full"
-            loading={state === "sending"}
-            disabled={state === "sending"}
-            onClick={() => void submit()}
-          >
-            {t(choice === "yes" ? "respondGoing" : "respondNotGoing")}
-          </Button>
-        </>
+      {settled ? (
+        <output className="block font-bold">
+          {position !== null
+            ? t("waitlistPosition", { position })
+            : ticket(
+                answer === "presenceConfirmed"
+                  ? "confirmed"
+                  : answer === "personal.waiting"
+                    ? "reserve"
+                    : "absent",
+              )}
+        </output>
       ) : (
-        <p
-          role={state === "failed" ? "alert" : "status"}
-          className="text-arena-text-sec"
-        >
-          {state === "failed"
-            ? t("responseUnavailable")
-            : position !== null
-              ? t("waitlistPosition", { position })
-              : t("responseSaved")}
+        <>
+          <p className="text-arena-text-sec">
+            {t(
+              choice === "yes"
+                ? "respondIntro"
+                : holdsPlace
+                  ? "respondGiveUp"
+                  : "respondDeclineIntro",
+            )}
+          </p>
+          {choice === "no" && holdsPlace ? (
+            <AttendanceChange
+              waiting={status === ATTENDANCE_STATUS.RESERVE}
+              event={event}
+              onDecline={() => void submit()}
+            >
+              {button}
+            </AttendanceChange>
+          ) : (
+            button
+          )}
+        </>
+      )}
+      {error && (
+        <p role="alert" className="font-semibold text-arena-danger">
+          {error}
         </p>
       )}
       <Link
-        href={eventHref}
-        className="press inline-flex min-h-11 items-center text-arena-primary"
+        href={owes ? `${eventHref}?openPayment=1` : eventHref}
+        className="press inline-flex min-h-11 items-center font-semibold text-arena-primary"
       >
-        {t("openEvent")}
+        {t(owes ? "openPayment" : "openEvent")}
       </Link>
     </div>
   );

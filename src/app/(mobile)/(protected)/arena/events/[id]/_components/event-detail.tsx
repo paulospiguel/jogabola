@@ -22,6 +22,7 @@ import {
   AttendanceTicket,
   EndedAttendance,
 } from "@/components/arena/attendance-ticket";
+import { AttendanceCost } from "@/components/arena/attendance-ticket-cost";
 import { CallupTicket } from "@/components/arena/callup-ticket";
 import { EditEventSheet } from "@/components/arena/edit-event-sheet";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
@@ -36,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ATTENDANCE_STATUS, isCancelledStatus } from "@/constants/attendance";
 import { useArenaTask } from "@/hooks/use-arena-task";
+import { useWaitlistPosition } from "@/hooks/use-event-attendance";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
 import { useTeams } from "@/hooks/use-teams";
 
@@ -66,6 +68,7 @@ interface EventDetailProps {
     priceCents?: number;
     currency?: string;
     paymentRequired?: boolean;
+    cancellationFineCents?: number;
     paymentDeadlineHours?: number | null;
     rosterOnly?: boolean;
     rosterPriorityHours?: number | null;
@@ -123,6 +126,11 @@ export function EventDetail({
   const [activeTab, setActiveTab] = useState<Tab>("roster");
   const [myStatus, setMyStatus] = useState<string | null>(
     initialMyStatus ?? null,
+  );
+  const waitlistPosition = useWaitlistPosition(
+    event.id,
+    userId,
+    myStatus === ATTENDANCE_STATUS.RESERVE,
   );
   const [isEditing, setIsEditing] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
@@ -261,7 +269,7 @@ export function EventDetail({
           });
       trackResponse(result.success ? "completed" : "error");
       if (result.success) {
-        setMyStatus(hasSpot ? null : "unavailable");
+        setMyStatus("unavailable");
         refreshAttendance();
       } else {
         const code =
@@ -379,11 +387,13 @@ export function EventDetail({
                     {actionError}
                   </p>
                 )}
+                <AttendanceCost event={event} status={myStatus} />
                 <AttendanceTicket
                   compact
                   event={event}
                   chatLocked={chatState === "locked"}
                   status={myStatus}
+                  waitlistPosition={waitlistPosition}
                   full={filledSpots >= totalSpots}
                   loading={actionLoading}
                   onConfirm={handleConfirmAttendance}
@@ -393,6 +403,7 @@ export function EventDetail({
             )}
             <EventRosterTab
               closed={ended || cancelled}
+              cancelled={cancelled}
               eventId={event.id}
               userId={userId}
               isManager={canManageAttendance}

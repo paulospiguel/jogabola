@@ -19,6 +19,7 @@ type Event = Pick<
   | "id"
   | "teamId"
   | "title"
+  | "location"
   | "shareToken"
   | "capacity"
   | "startsAt"

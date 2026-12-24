@@ -1,10 +1,11 @@
-import { getTranslations } from "next-intl/server";
 import { createElement } from "react";
 import { createMembershipInvitation } from "@/db/queries/team-membership-invitations";
 import type { ActionResult } from "@/types/common";
 import { sendEmail } from "./email";
+import { emailMessages } from "./email-messages";
+import { recipientLocale } from "./recipient-locale";
 import { classifyErrorSafely } from "./safe-error";
-import { getBaseURL } from "./utils";
+import { getBaseURL, getUserLocale } from "./utils";
 
 type CreatedInvitation = {
   id: string;
@@ -25,10 +26,12 @@ export async function sendTeamInvitation(
   const displayName = input.name;
   let emailSent = false;
   try {
-    const t = await getTranslations("teamInvitation");
+    // The person invited may read another language than who invites.
+    const language = (await recipientLocale(email)) ?? (await getUserLocale());
+    const { locale, t } = emailMessages(language, "teamInvitation");
     const role =
       input.kind === "staff"
-        ? (await getTranslations("teamStaff"))(`titles.${input.title}`)
+        ? emailMessages(language, "teamStaff").t(`titles.${input.title}`)
         : t("rosterRole");
     const detail =
       input.kind === "staff"
@@ -39,7 +42,7 @@ export async function sendTeamInvitation(
       subject: t("emailSubject", { team: teamName }),
       react: createElement(
         "div",
-        undefined,
+        { lang: locale },
         createElement(
           "p",
           undefined,

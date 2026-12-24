@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import {
@@ -39,6 +40,7 @@ export function useAthleteEventDetail({
   refetch,
 }: UseAthleteEventDetailOptions) {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const tRsvp = useTranslations("athleteRsvp");
   const [response, setResponse] = useState<{
@@ -164,7 +166,13 @@ export function useAthleteEventDetail({
     ).catch(() => null);
     trackTask(res?.success ? "completed" : "error");
     if (res?.success) {
-      setResponse({ status: null });
+      setResponse({ status: "unavailable" });
+      if ("lostAccess" in res && res.lostAccess) {
+        router.replace(`/arena/my-games?cancelled=${eventId}`);
+        return;
+      }
+      // An unpaid debt closes with the place.
+      void queryClient.invalidateQueries({ queryKey: ["myPayment", eventId] });
       void refetch();
     } else {
       if (res?.error === "EVENT_ENDED") setClosedByServer(true);

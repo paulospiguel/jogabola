@@ -26,6 +26,7 @@ import {
 import { JbAvatar } from "@/components/arena/avatar";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { OwnerBadge } from "@/components/arena/owner-badge";
+import { PendingInvitations } from "@/components/arena/pending-invitations";
 import {
   SCREEN_HEADER_ACTION,
   SCREEN_HEADER_PRIMARY_ACTION,
@@ -296,6 +297,8 @@ export function StaffList({
             />
           )}
         </section>
+
+        {viewerIsOwner && <PendingInvitations teamId={teamId} kind="staff" />}
 
         {/* 4. Subtle Helper Footer Card */}
         {viewerIsOwner && staffRows.length > 0 && (

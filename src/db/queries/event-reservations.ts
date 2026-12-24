@@ -42,7 +42,9 @@ export async function reserveEventPlace(
     };
   }
   const fields = {
-    status: "reserved_unpaid",
+    // A waitlisted athlete owes nothing: a debt left from an earlier
+    // confirmation stays closed until a place opens.
+    status: !confirmed && payment ? "cancelled" : "reserved_unpaid",
     updatedAt: new Date(),
     ...(guestAccessToken ? { guestAccessToken } : {}),
   };

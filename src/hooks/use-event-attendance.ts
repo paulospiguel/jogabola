@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import {
   getEventAttendanceWithUsers,
+  getMyEventWaitlistPosition,
   getPublicEventAvailability,
 } from "@/actions/attendance.actions";
 import { filterUnanswered } from "@/lib/arena-personal-response";
@@ -25,6 +26,22 @@ export interface Participant {
   paymentAmountCents?: number | null;
   waitlistPosition?: number | null;
   responseRecorder?: string | null;
+}
+
+/** The viewer's own place in the queue, while they are waiting. */
+export function useWaitlistPosition(
+  eventId: number,
+  viewerId: string,
+  waiting: boolean,
+) {
+  const { data } = useQuery({
+    // Shares the event prefix, so refreshing the event refreshes the position.
+    queryKey: ["event", eventId, "my-waitlist-position", viewerId],
+    queryFn: () => getMyEventWaitlistPosition(eventId),
+    enabled: waiting,
+    staleTime: 0,
+  });
+  return waiting ? (data ?? null) : null;
 }
 
 export function useEventAttendance(

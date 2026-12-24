@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import * as clubCalendar from "@/db/queries/club-calendar";
 import { withAuthAction } from "@/lib/action-helpers";
+import { scheduleCallupEmails } from "@/lib/callup-email-delivery";
 import {
   changeFixtureSchema,
   createFixtureSchema,
@@ -52,6 +53,7 @@ export const changeFixture = withAuthAction(
         revalidatePath("/arena/events");
         revalidatePath(`/arena/events/${linkedMatchSessionId}`);
         revalidatePath("/event/[id]", "page");
+        scheduleCallupEmails([linkedMatchSessionId]);
       }
     }
     return result;

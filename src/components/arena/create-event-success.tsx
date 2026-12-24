@@ -11,6 +11,7 @@ interface Props {
 
 export function CreateEventSuccess({ created, onClose }: Props) {
   const t = useTranslations("arenaCreateEvent");
+  const workflow = useTranslations("callupWorkflow");
   const home = useTranslations("arenaDashboard.panorama");
   return (
     <BottomSheet
@@ -27,7 +28,7 @@ export function CreateEventSuccess({ created, onClose }: Props) {
         </h2>
         <p className="mb-5 mt-2 text-arena-body text-arena-text-sec">
           {created.count
-            ? t("invite.summary", { count: created.count })
+            ? workflow("inviteSent", { count: created.count })
             : t("ticket.noInvites")}
         </p>
         <Link

@@ -14,6 +14,7 @@ import {
   SCREEN_HEADER_ACTION,
   ScreenHeader,
 } from "@/components/arena/screen-header";
+import { notificationText } from "@/lib/notification-text";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import {
   matchesFilter,
@@ -241,14 +242,21 @@ function NotificationRow({
   const { Icon, cls } = resolveNotificationIcon(notification.type);
   const t = useTranslations("notificationsPage");
   const callup = useTranslations("callupWorkflow");
+  const charges = useTranslations("charges");
+  const text = notificationText(notification, useTranslations(), locale);
   const timeAgo = formatRelativeTime(notification.createdAt, locale);
   const metadata = notification.metadata as {
     eventSlug?: unknown;
     audience?: unknown;
+    paymentId?: unknown;
   } | null;
-  const href =
-    typeof metadata?.eventSlug === "string" &&
-    /^[\da-f-]{36}$/i.test(metadata.eventSlug)
+  const review =
+    notification.type === "payment_validation_required" &&
+    Number.isSafeInteger(metadata?.paymentId);
+  const href = review
+    ? `/arena/payments/PAY-${metadata?.paymentId}`
+    : typeof metadata?.eventSlug === "string" &&
+        /^[\da-f-]{36}$/i.test(metadata.eventSlug)
       ? `${metadata.audience === "staff" ? "/arena/events" : "/event"}/${metadata.eventSlug}`
       : null;
 
@@ -281,15 +289,19 @@ function NotificationRow({
               notification.read ? "text-arena-text-muted" : "text-arena-text",
             )}
           >
-            {renderFormattedText(notification.title, notification.read)}
-            {notification.message.trim() &&
-              notification.message.trim() !== notification.title.trim() && (
+            {renderFormattedText(text.title, notification.read)}
+            {text.message.trim() &&
+              text.message.trim() !== text.title.trim() && (
                 <span className="mt-1 block text-arena-body leading-relaxed">
-                  {renderFormattedText(notification.message, notification.read)}
+                  {renderFormattedText(text.message, notification.read)}
                 </span>
               )}
           </span>
-          <span className="mt-1.5 block text-arena-meta font-medium text-arena-text-muted">
+          <span
+            // Seconds may pass between the server render and hydration.
+            suppressHydrationWarning
+            className="mt-1.5 block text-arena-meta font-medium text-arena-text-muted"
+          >
             {timeAgo}
           </span>
         </span>
@@ -308,7 +320,7 @@ function NotificationRow({
           href={href}
           className="press inline-flex min-h-11 items-center px-4 text-arena-body font-bold text-arena-primary"
         >
-          {callup("openEvent")}
+          {review ? charges("reviewTitle") : callup("openEvent")}
         </Link>
       )}
     </li>

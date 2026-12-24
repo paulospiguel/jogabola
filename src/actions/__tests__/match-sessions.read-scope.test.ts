@@ -21,6 +21,7 @@ vi.mock("@/db/client", () => {
       where: vi.fn(() => {
         const result = Promise.resolve(mocks.selectResults.shift() ?? []);
         return Object.assign(result, {
+          limit: vi.fn(() => result),
           orderBy: vi.fn(async () => mocks.selectResults.shift() ?? []),
         });
       }),
@@ -32,6 +33,7 @@ vi.mock("@/db/client", () => {
       select: vi.fn(() => makeSelectChain()),
       query: {
         matchSessions: { findFirst: mocks.matchSessionFindFirst },
+        attendance: { findFirst: async () => undefined },
         teams: { findFirst: async () => ({ cancellationFineCents: 0 }) },
       },
     },

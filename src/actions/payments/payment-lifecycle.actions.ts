@@ -38,6 +38,14 @@ const updatePaymentStatusSchema = paymentReviewSchema.extend({
   ]),
 });
 
+// What the payer needs. The manager's note and who recorded the payment stay
+// on the server.
+const payerPaymentFields = {
+  id: payments.id,
+  status: payments.status,
+  method: payments.method,
+};
+
 const paymentUnavailable = {
   success: false as const,
   error: { code: "FORBIDDEN" },
@@ -123,7 +131,8 @@ export const createPayment = withAction(createPaymentSchema, async data => {
     const status = declared
       ? PAYMENT_STATUS.PAID_UNVERIFIED
       : PAYMENT_STATUS.PENDING;
-    const existing = await tx.query.payments.findFirst({
+    const current = await tx.query.payments.findFirst({
+      columns: { id: true, status: true, method: true },
       extras: { revision: sql<string>`xmin::text`.as("payment_revision") },
       where: eq(payments.matchReservationId, matchReservationId),
     });
@@ -137,7 +146,8 @@ export const createPayment = withAction(createPaymentSchema, async data => {
           }
         : undefined;
 
-    if (existing) {
+    if (current) {
+      const { revision, ...existing } = current;
       const retry =
         existing.status === PAYMENT_STATUS.REJECTED ||
         existing.status === PAYMENT_STATUS.FAILED;
@@ -163,10 +173,10 @@ export const createPayment = withAction(createPaymentSchema, async data => {
           and(
             eq(payments.id, existing.id),
             eq(payments.status, existing.status),
-            sql`xmin::text = ${existing.revision}`,
+            sql`xmin::text = ${revision}`,
           ),
         )
-        .returning();
+        .returning(payerPaymentFields);
       if (!updated)
         return { success: false as const, error: { code: "PAYMENT_CHANGED" } };
       return { success: true as const, data: updated, notification };
@@ -182,9 +192,10 @@ export const createPayment = withAction(createPaymentSchema, async data => {
         status,
       })
       .onConflictDoNothing({ target: payments.matchReservationId })
-      .returning();
+      .returning(payerPaymentFields);
     if (payment) return { success: true as const, data: payment, notification };
     const concurrent = await tx.query.payments.findFirst({
+      columns: { id: true, status: true, method: true },
       where: eq(payments.matchReservationId, matchReservationId),
     });
     return concurrent

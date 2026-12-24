@@ -1,6 +1,8 @@
 interface ArenaDateOptions {
   style?: "short" | "long";
   showTime?: boolean;
+  /** Adds the year to the short style, for dates outside the current season. */
+  showYear?: boolean;
   timeZone?: string;
 }
 
@@ -40,7 +42,12 @@ export function formatArenaTime(
 export function formatArenaDate(
   value: Date | string,
   locale: string,
-  { style = "short", showTime = true, timeZone }: ArenaDateOptions = {},
+  {
+    style = "short",
+    showTime = true,
+    showYear = false,
+    timeZone,
+  }: ArenaDateOptions = {},
 ) {
   const date = new Date(value);
   const label =
@@ -49,7 +56,10 @@ export function formatArenaDate(
           dateStyle: "full",
           timeZone,
         }).format(date)
-      : arenaDateParts(date, locale, timeZone).label;
+      : arenaDateParts(date, locale, timeZone).label +
+        (showYear
+          ? ` ${new Intl.DateTimeFormat("en-GB", { year: "numeric", timeZone }).format(date)}`
+          : "");
 
   return showTime
     ? `${label} · ${formatArenaTime(date, locale, timeZone)}`

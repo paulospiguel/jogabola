@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,16 +11,19 @@ import {
 } from "./base/email-layout";
 
 interface WelcomeEmailProps {
+  locale?: string | null;
   name: string;
   email?: string;
 }
 
-export function WelcomeEmail({ name, email }: WelcomeEmailProps) {
+export function WelcomeEmail({ locale, name, email }: WelcomeEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   const firstName = name.split(" ")[0] ?? name;
 
   return (
     <EmailLayout
-      preview={`Bem-vindo, ${firstName}! A tua conta JogaBola está pronta.`}
+      locale={language}
+      preview={t("welcome.preview", { name: firstName })}
     >
       {/* Green accent stripe */}
       <div
@@ -30,7 +34,7 @@ export function WelcomeEmail({ name, email }: WelcomeEmailProps) {
       />
 
       <CardBody>
-        <SectionTitle>Conta criada</SectionTitle>
+        <SectionTitle>{t("welcome.section")}</SectionTitle>
         <Text
           style={{
             fontSize: 24,
@@ -40,8 +44,12 @@ export function WelcomeEmail({ name, email }: WelcomeEmailProps) {
             lineHeight: 1.3,
           }}
         >
-          Bem-vindo à Arena,{" "}
-          <span style={{ color: colors.primary }}>{firstName}</span>!
+          {t.rich("welcome.title", {
+            first: firstName,
+            name: chunks => (
+              <span style={{ color: colors.primary }}>{chunks}</span>
+            ),
+          })}
         </Text>
         <Text
           style={{
@@ -51,16 +59,15 @@ export function WelcomeEmail({ name, email }: WelcomeEmailProps) {
             lineHeight: 1.7,
           }}
         >
-          A tua conta JogaBola foi criada com sucesso
-          {email ? ` para ${email}` : ""}. Estás pronto para jogar.
+          {email ? t("welcome.bodyEmail", { email }) : t("welcome.body")}
         </Text>
 
         {/* Feature pills */}
         <Section style={{ marginBottom: 24 }}>
           {[
-            { emoji: "⚽", label: "Confirma presença nos jogos em segundos" },
-            { emoji: "📊", label: "Histórico de presenças e estatísticas" },
-            { emoji: "💰", label: "Acompanha pagamentos da equipa" },
+            { emoji: "⚽", label: t("welcome.featureAttendance") },
+            { emoji: "📊", label: t("welcome.featureHistory") },
+            { emoji: "💰", label: t("welcome.featurePayments") },
           ].map(({ emoji, label }) => (
             <div
               key={label}
@@ -85,7 +92,7 @@ export function WelcomeEmail({ name, email }: WelcomeEmailProps) {
           ))}
         </Section>
 
-        <PrimaryButton href={`${APP_URL}/arena`} label="Entrar na Arena →" />
+        <PrimaryButton href={`${APP_URL}/arena`} label={t("welcome.action")} />
       </CardBody>
 
       <Section style={{ padding: "16px 28px 0" }} />
@@ -99,15 +106,16 @@ export function WelcomeEmail({ name, email }: WelcomeEmailProps) {
             lineHeight: 1.5,
           }}
         >
-          Recebeste este email porque criaste uma conta JogaBola. Se não
-          reconheces esta conta,{" "}
-          <a
-            href={`${APP_URL}/contact`}
-            style={{ color: colors.textMuted, textDecoration: "underline" }}
-          >
-            contacta o suporte
-          </a>
-          .
+          {t.rich("welcome.notYou", {
+            link: chunks => (
+              <a
+                href={`${APP_URL}/contact`}
+                style={{ color: colors.textMuted, textDecoration: "underline" }}
+              >
+                {chunks}
+              </a>
+            ),
+          })}
         </Text>
       </CardFooter>
     </EmailLayout>

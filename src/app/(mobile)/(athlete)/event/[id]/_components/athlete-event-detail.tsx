@@ -19,7 +19,10 @@ import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { EVENT_STATUS } from "@/constants/event-status";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import type { EventOrganizerInfo } from "@/db/queries/events";
-import { useEventAttendance } from "@/hooks/use-event-attendance";
+import {
+  useEventAttendance,
+  useWaitlistPosition,
+} from "@/hooks/use-event-attendance";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
 import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
 import { hasEventEnded } from "@/lib/event-time";
@@ -162,6 +165,7 @@ export function AthleteEventDetail({
       myPaymentStatus === PAYMENT_STATUS.FAILED);
 
   const compact = event.priceCents === 0;
+  const waitlistPosition = useWaitlistPosition(event.id, userId, waiting);
   const chatState = eventChatState({
     eligible: isConfirmedParticipant,
     teaser: Boolean(userId) && compact && !inactive && !waiting,
@@ -189,7 +193,9 @@ export function AthleteEventDetail({
   });
 
   const compactResponse =
-    !ended && (compact || waiting) && Boolean(userId || guestVerified);
+    !ended &&
+    (compact || myStatus !== ATTENDANCE_STATUS.CONFIRMED) &&
+    Boolean(userId || guestVerified);
   const showRsvpBar =
     canResumePayment ||
     (!compactResponse &&
@@ -202,8 +208,6 @@ export function AthleteEventDetail({
 
   const list = (
     <AthleteEventListTab
-      eventId={event.id}
-      waiting={waiting}
       userId={userId}
       confirmed={confirmed}
       confirmedCount={confirmedCount}
@@ -400,32 +404,34 @@ export function AthleteEventDetail({
         </Tabs>
       </main>
 
-      {compactResponse && activeTab === "list" && (
-        <div className="athlete-response sticky bottom-0 z-20 border-t border-arena-border bg-arena-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-          <div className="mx-auto max-w-3xl">
-            {actionError && (
-              <p role="alert" className="text-center text-arena-danger">
-                {actionError}
-              </p>
-            )}
-            <AttendanceTicket
-              compact
-              event={event}
-              status={myStatus}
-              full={isFull}
-              cancelled={isCancelled}
-              loading={actionLoading || isLoading}
-              onConfirm={() => handleConfirm(inactive)}
-              onDecline={
-                myStatus === ATTENDANCE_STATUS.CONFIRMED ||
-                myStatus === ATTENDANCE_STATUS.RESERVE
-                  ? handleCancel
-                  : handleDecline
-              }
-            />
+      {compactResponse &&
+        (compact ? activeTab === "list" : activeTab !== "chat") && (
+          <div className="athlete-response sticky bottom-0 z-20 border-t border-arena-border bg-arena-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div className="mx-auto max-w-3xl">
+              {actionError && (
+                <p role="alert" className="text-center text-arena-danger">
+                  {actionError}
+                </p>
+              )}
+              <AttendanceTicket
+                compact
+                event={event}
+                status={myStatus}
+                waitlistPosition={waitlistPosition}
+                full={isFull}
+                cancelled={isCancelled}
+                loading={actionLoading || isLoading}
+                onConfirm={() => handleConfirm(inactive)}
+                onDecline={
+                  myStatus === ATTENDANCE_STATUS.CONFIRMED ||
+                  myStatus === ATTENDANCE_STATUS.RESERVE
+                    ? handleCancel
+                    : handleDecline
+                }
+              />
+            </div>
           </div>
-        </div>
-      )}
+        )}
       {!userId &&
         !guestVerified &&
         !inactive &&

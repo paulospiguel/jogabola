@@ -15,9 +15,6 @@
   box-shadow: 0 6px 26px rgb(5 30 17 / 0.22);
   overscroll-behavior: contain;
 }
-html[data-arena-theme] .jb-cookie {
-  font-family: var(--font-manrope), sans-serif;
-}
 .jb-cookie :is(button, a) {
   cursor: pointer;
   min-height: 44px;
@@ -401,6 +398,39 @@ html.light .jb-cookie .jb-cookie-switch[data-state] {
   background: transparent;
 }
 
+/* Inside the Arena the notice follows the Arena type and radius scale. */
+html[data-arena-theme] .jb-cookie,
+html[data-arena-theme] .jb-cookie h2 {
+  font-family: var(--font-manrope), sans-serif;
+  letter-spacing: normal;
+}
+html[data-arena-theme] .jb-cookie h2 {
+  font-size: var(--text-arena-section);
+}
+html[data-arena-theme] .jb-cookie :is(button, a, p) {
+  font-size: var(--text-arena-body);
+}
+html[data-arena-theme] .jb-cookie-banner {
+  border-radius: var(--radius-arena-card);
+}
+html[data-arena-theme]
+  .jb-cookie
+  :is(.jb-cookie-decisions button, .jb-cookie-save) {
+  border-radius: var(--radius-arena-control);
+}
+html[data-arena-theme] .jb-cookie-banner .jb-cookie-decisions button {
+  background: var(--arena-primary);
+  color: var(--arena-primary-foreground);
+}
+html[data-arena-theme="light"] .jb-cookie {
+  --cookie-bg: var(--arena-surface);
+  --cookie-ink: var(--arena-text);
+  --cookie-green: var(--arena-primary);
+  --cookie-edge: var(--arena-border);
+}
+html[data-arena-theme="light"] .jb-cookie p {
+  color: var(--arena-text-sec);
+}
 html[data-arena-theme="dark"] .jb-cookie {
   --cookie-bg: var(--arena-surface);
   --cookie-ink: var(--arena-text);

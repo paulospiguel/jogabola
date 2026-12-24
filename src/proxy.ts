@@ -2,11 +2,10 @@ import { randomBytes } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-function r2Origin() {
-  const endpoint = process.env.R2_ENDPOINT?.trim();
-  if (!endpoint) return [];
+function storageOrigin(value: string | undefined) {
+  if (!value?.trim()) return [];
   try {
-    const { origin, protocol } = new URL(endpoint);
+    const { origin, protocol } = new URL(value.trim());
     return protocol === "https:" || process.env.NODE_ENV === "development"
       ? [origin]
       : [];
@@ -29,11 +28,18 @@ function contentSecurityPolicy(nonce: string) {
     "https://*.ably-realtime.com",
     "wss://*.ably.io",
     "wss://*.ably-realtime.com",
+    // Statsig: configuration, events and registry each use their own domain.
+    "https://statsigapi.net",
     "https://*.statsigapi.net",
-    "https://*.statsig.com",
     "https://*.statsigcdn.com",
+    "https://featureassets.org",
+    "https://prodregistryv2.org",
     "https://nominatim.openstreetmap.org",
-    ...r2Origin(),
+    // Sharing a player card reads its photo with fetch.
+    "https://*.googleusercontent.com",
+    "https://avatars.githubusercontent.com",
+    ...storageOrigin(process.env.R2_PUBLIC_URL),
+    ...storageOrigin(process.env.R2_ENDPOINT),
     ...(development ? ["ws:"] : []),
   ];
 

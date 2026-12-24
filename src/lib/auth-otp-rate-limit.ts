@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { db } from "@/db/client";
 import { verification } from "@/db/schema";
@@ -52,7 +52,37 @@ export async function getClientIpHash(): Promise<string | null> {
   }
 }
 
+export type OtpStore = Pick<
+  typeof db,
+  "select" | "insert" | "update" | "delete"
+>;
+
+/**
+ * Runs the check and the record of one request in a single transaction, one
+ * at a time per email and per origin, so simultaneous requests cannot all
+ * read the same counter and send several emails.
+ */
+export function withOtpLock<T>(
+  email: string,
+  ipHash: string | null,
+  run: (store: OtpStore) => Promise<T>,
+): Promise<T> {
+  const keys = [
+    ...(ipHash ? [getIpRateLimitIdentifier(ipHash)] : []),
+    getEmailRateLimitIdentifier(email),
+  ];
+  return db.transaction(async tx => {
+    for (const key of keys) {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${key}, 0))`,
+      );
+    }
+    return run(tx);
+  });
+}
+
 export async function upsertRateLimitRow(params: {
+  store: OtpStore;
   existingRow: typeof verification.$inferSelect | undefined;
   identifier: string;
   count: number;
@@ -62,7 +92,7 @@ export async function upsertRateLimitRow(params: {
 }) {
   const value = `${params.count}:${params.windowStartMs}:${params.now.getTime()}`;
   if (params.existingRow) {
-    await db
+    await params.store
       .update(verification)
       .set({
         value,
@@ -73,7 +103,7 @@ export async function upsertRateLimitRow(params: {
     return;
   }
 
-  await db.insert(verification).values({
+  await params.store.insert(verification).values({
     id: randomUUID(),
     identifier: params.identifier,
     value,
@@ -83,17 +113,30 @@ export async function upsertRateLimitRow(params: {
   });
 }
 
-export async function checkAndRecordOtpRateLimit(rawEmail: string): Promise<
+type RateLimitDecision =
   | { allowed: true }
   | {
       allowed: false;
       errorCode: "OTP_COOLDOWN" | "RATE_LIMITED";
       retryAfterSeconds: number;
-    }
-> {
+    };
+
+export async function checkAndRecordOtpRateLimit(
+  rawEmail: string,
+): Promise<RateLimitDecision> {
   const email = rawEmail.trim().toLowerCase();
-  const emailRateLimitIdentifier = getEmailRateLimitIdentifier(email);
   const ipHash = await getClientIpHash();
+  return withOtpLock(email, ipHash, store =>
+    decideAndRecord(store, email, ipHash),
+  );
+}
+
+async function decideAndRecord(
+  store: OtpStore,
+  email: string,
+  ipHash: string | null,
+): Promise<RateLimitDecision> {
+  const emailRateLimitIdentifier = getEmailRateLimitIdentifier(email);
   const ipRateLimitIdentifier = ipHash
     ? getIpRateLimitIdentifier(ipHash)
     : null;
@@ -104,7 +147,7 @@ export async function checkAndRecordOtpRateLimit(rawEmail: string): Promise<
   const now = new Date();
   const nowMs = now.getTime();
 
-  const rows = await db
+  const rows = await store
     .select()
     .from(verification)
     .where(inArray(verification.identifier, identifiers))
@@ -179,6 +222,7 @@ export async function checkAndRecordOtpRateLimit(rawEmail: string): Promise<
   }
 
   await upsertRateLimitRow({
+    store,
     existingRow: emailRateLimitRow,
     identifier: emailRateLimitIdentifier,
     count: emailWindowActive && parsedEmailRl ? parsedEmailRl.count + 1 : 1,
@@ -193,6 +237,7 @@ export async function checkAndRecordOtpRateLimit(rawEmail: string): Promise<
 
   if (ipRateLimitIdentifier) {
     await upsertRateLimitRow({
+      store,
       existingRow: ipRateLimitRow,
       identifier: ipRateLimitIdentifier,
       count: ipWindowActive && parsedIpRl ? parsedIpRl.count + 1 : 1,

@@ -39,7 +39,12 @@ export const formatDate = (date: Date | string, locale?: string) => {
 export const formatRelativeTime = (date: Date | string, locale = "pt") => {
   const d = typeof date === "string" ? new Date(date) : date;
   const fnsLocale = DATE_FNS_LOCALES[locale] ?? pt;
-  return formatDistanceToNowStrict(d, { locale: fnsLocale, addSuffix: false });
+  if (Date.now() - d.getTime() < 60_000)
+    return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
+      0,
+      "second",
+    );
+  return formatDistanceToNowStrict(d, { locale: fnsLocale, addSuffix: true });
 };
 
 export function formatTime(d: Date | string) {

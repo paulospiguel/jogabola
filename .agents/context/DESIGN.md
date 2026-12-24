@@ -8,7 +8,7 @@
 ## 0. Contrato Rápido Anti-Deriva (para qualquer modelo de IA)
 
 Ao gerar ou editar qualquer interface do **JogaBola Arena**:
-1. **Idioma e formatação:** 100% **Português europeu (PT-PT)** na UI. Moeda com símbolo à direita (`185 €`, `0 €`), nunca `€ 185`. Datas curtas em maiúsculas nos headers (`DOM 20 DEZ · 18:00`).
+1. **Idioma e formatação:** 100% **Português europeu (PT-PT)** na UI. Moeda com símbolo à direita (`185 €`, `0 €`), nunca `€ 185`. Datas curtas em maiúsculas nos headers (`DOM 20 DEZ · 18:00`), sempre através de `formatArenaDate`; o ano só aparece quando não é o atual ou num intervalo de época (`SÁB 1 AGO 2026`).
 2. **Tipografia exclusiva da Arena:** **`Barlow Condensed Bold`** (`--font-barlow-condensed`, `.jb-font-esports`, `.jb-title`) para títulos desportivos e grandes números/KPIs; **`Manrope`** (`--font-manrope`) para todo o corpo, rótulos, controlos e tabelas. **Nunca** usar `Exo 2`, `Inter` ou `Sora` em novos ecrãs da Arena (reservados à landing pública).
 3. **Dois temas de igual prioridade:**
    - **Claro (`[data-arena-theme="light"]`) — referência dos mockups:** fundo limpo (`#FFFFFF` / canvas `#F5F7FA`), cartões brancos com borda subtil `#CBD4E3`, texto e títulos em **Midnight Navy `#04114A`**, heróis e fotografias sobre **Noite de Relvado `#08120E`** e um único verde de ação, **`#06783B`**, em todos os ecrãs.

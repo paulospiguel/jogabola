@@ -6,6 +6,7 @@ import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { GET as getToken } from "@/app/api/ably/token/route";
+import { withdrawPendingCallups } from "@/db/queries/event-invitations";
 import * as schema from "@/db/schema";
 import {
   cancelUserAttendance,
@@ -24,6 +25,7 @@ import {
   getEventMessages,
   sendEventMessage,
 } from "../event-chat.actions";
+import { waiveTeamFine } from "../fines.actions";
 import { verifyGuestOTP } from "../guest-rsvp.actions";
 import { createEvent, getEvents } from "../match-sessions.actions";
 import { createPayment } from "../payments/payment-lifecycle.actions";
@@ -303,7 +305,14 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
       expect((await cancelUserAttendance(event.id)).success).toBe(true);
       state.actor = "owner";
     }
-    expect((await roster(event.id)).pending).toEqual(result.pending);
+    const after = (await roster(event.id)).pending;
+    expect(after).toEqual(expect.arrayContaining(result.pending));
+    // Cancelling is an answer: the captain stays listed, as an absence.
+    expect(
+      after
+        .filter(entry => !result.pending.some(({ id }) => id === entry.id))
+        .map(entry => entry.status),
+    ).toEqual(mode === "guest" ? [] : ["unavailable"]);
     expect((await roster(other.id)).pending).toHaveLength(2);
     expect(await getPublicEventAvailability(event.id)).toMatchObject({
       success: true,
@@ -360,7 +369,12 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
       );
     }
     state.actor = "owner";
-    expect((await roster((await fixture(true)).id)).management).toBeNull();
+    // After the event only payments can still be recorded.
+    expect((await roster((await fixture(true)).id)).management).toMatchObject({
+      canManage: false,
+      canManagePayments: true,
+      reminder: null,
+    });
     await client`UPDATE match_sessions SET status='cancelled' WHERE id=${event.id}`;
     expect((await roster(event.id)).management).toBeNull();
     await client`UPDATE match_sessions SET status='scheduled' WHERE id=${event.id}`;
@@ -618,6 +632,101 @@ describe.skipIf(!enabled)("event detail and chat (PostgreSQL)", () => {
         .from(schema.payments)
         .where(eq(schema.payments.matchReservationId, existing.id)),
     ).toEqual([payment]);
+  });
+
+  it("keeps the absence and owes nothing while waiting again", async () => {
+    const event = await fixture();
+    const owed = () =>
+      client`SELECT r.status FROM match_reservations r JOIN payments p ON p.match_reservation_id=r.id
+        WHERE r.match_session_id=${event.id} AND r.player_id='recipient'`;
+    state.actor = "player";
+    expect((await cancelUserAttendance(event.id)).success).toBe(true);
+    expect(
+      await client`SELECT status FROM attendance WHERE match_session_id=${event.id} AND player_id='player'`,
+    ).toEqual([{ status: "unavailable" }]);
+
+    state.actor = "recipient";
+    expect(await confirmUserAttendance(event.id)).toMatchObject({
+      status: "confirmed",
+    });
+    expect(await owed()).toEqual([{ status: "reserved_unpaid" }]);
+    expect((await cancelUserAttendance(event.id)).success).toBe(true);
+
+    state.actor = "player";
+    expect(await confirmUserAttendance(event.id)).toMatchObject({
+      status: "confirmed",
+    });
+    state.actor = "recipient";
+    expect(await confirmUserAttendance(event.id)).toMatchObject({
+      status: "reserve",
+    });
+    expect(await owed()).toEqual([{ status: "cancelled" }]);
+
+    // The place opens: the wait ends and the debt is due again.
+    state.actor = "player";
+    expect((await cancelUserAttendance(event.id)).success).toBe(true);
+    expect(await owed()).toEqual([{ status: "reserved_unpaid" }]);
+  });
+
+  it("tells the athlete once that a fine was forgiven", async () => {
+    const event = await fixture();
+    const [fine] = await state.db
+      .insert(schema.fines)
+      .values({
+        playerId: "player",
+        matchSessionId: event.id,
+        amountCents: 500,
+        reason: "late_cancellation",
+        teamPolicyApplied: true,
+      })
+      .returning();
+    const input = { teamId: event.teamId, fineId: fine.id };
+    const notices = () =>
+      client`SELECT user_id, metadata->'params'->>'title' AS title FROM notification WHERE dedupe_key=${`fine:${fine.id}:waived`}`;
+    state.actor = "staff";
+    expect((await waiveTeamFine(input)).success).toBe(false);
+    expect(await notices()).toHaveLength(0);
+    state.actor = "owner";
+    const results = await Promise.all([
+      waiveTeamFine(input),
+      waiveTeamFine(input),
+    ]);
+    expect(results.filter(result => result.success)).toHaveLength(1);
+    expect(await notices()).toEqual([
+      { user_id: "player", title: event.title },
+    ]);
+  });
+
+  it("reports lost access only to whoever left a roster-only event", async () => {
+    const event = await fixture();
+    await client`UPDATE match_sessions SET roster_only=true, capacity=5 WHERE id=${event.id}`;
+    await state.db
+      .insert(schema.teamMembers)
+      .values({ teamId: event.teamId, playerId: "recipient" });
+    await client`UPDATE attendance SET status='confirmed' WHERE match_session_id=${event.id}`;
+    state.actor = "player";
+    expect(await cancelUserAttendance(event.id)).toEqual({
+      success: true,
+      lostAccess: true,
+    });
+    state.actor = "recipient";
+    expect(await cancelUserAttendance(event.id)).toEqual({
+      success: true,
+      lostAccess: false,
+    });
+  });
+
+  it("withdraws only the unanswered call-ups of whoever leaves the roster", async () => {
+    const event = await fixture();
+    const other = await fixture();
+    await state.db.transaction(async tx => {
+      await withdrawPendingCallups(tx, event.teamId, { playerId: "recipient" });
+      await withdrawPendingCallups(tx, event.teamId, { playerId: "player" });
+    });
+    const left = (id: number) =>
+      client`SELECT player_id FROM attendance WHERE match_session_id=${id} ORDER BY player_id`;
+    expect(await left(event.id)).toEqual([{ player_id: "player" }]);
+    expect(await left(other.id)).toHaveLength(2);
   });
 
   it("blocks charging a waitlisted player even if they have a reservation ID", async () => {

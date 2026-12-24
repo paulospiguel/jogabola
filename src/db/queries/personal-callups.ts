@@ -1,15 +1,31 @@
-import { and, desc, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  inArray,
+  ne,
+  notInArray,
+  or,
+  sql,
+} from "drizzle-orm";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
 import {
   attendance,
+  fines,
   matchReservations,
   matchSessions,
   payments,
   teams,
 } from "@/db/schema";
 
-export function listPersonalCallups(userId: string) {
+/** Next events first, then the most recent past ones. */
+export function listPersonalCallups(userId: string, now = new Date()) {
+  const upcoming = gt(
+    sql`coalesce(${matchSessions.endsAt}, ${matchSessions.startsAt})`,
+    sql.param(now, matchSessions.startsAt),
+  );
   return db
     .select({
       id: matchSessions.id,
@@ -17,8 +33,11 @@ export function listPersonalCallups(userId: string) {
       title: matchSessions.title,
       start: matchSessions.startsAt,
       team: teams.name,
+      teamId: matchSessions.teamId,
+      rosterOnly: matchSessions.rosterOnly,
       eventStatus: matchSessions.status,
       status: attendance.status,
+      ended: sql<boolean>`not (${upcoming})`,
     })
     .from(attendance)
     .innerJoin(matchSessions, eq(matchSessions.id, attendance.matchSessionId))
@@ -26,15 +45,24 @@ export function listPersonalCallups(userId: string) {
     .where(
       and(
         eq(attendance.playerId, userId),
-        inArray(attendance.status, [
-          "confirmed",
-          "reserve",
-          "pending",
-          "invited",
-        ]),
+        or(
+          inArray(attendance.status, [
+            "confirmed",
+            "reserve",
+            "pending",
+            "invited",
+          ]),
+          // A declined event stays reachable while the answer can still change.
+          and(eq(attendance.status, "unavailable"), upcoming),
+        ),
       ),
     )
-    .orderBy(desc(matchSessions.startsAt), desc(matchSessions.id))
+    .orderBy(
+      sql`${upcoming} desc`,
+      sql`case when ${upcoming} then ${matchSessions.startsAt} end asc`,
+      desc(matchSessions.startsAt),
+      desc(matchSessions.id),
+    )
     .limit(50);
 }
 
@@ -100,6 +128,30 @@ export function listPersonalPayments(userId: string) {
     )
     .orderBy(desc(matchSessions.startsAt), desc(payments.id))
     .limit(50);
+}
+
+/** The fines that block confirmations. Keep in step with `hasPendingFines`. */
+export function listPersonalFines(userId: string) {
+  return db
+    .select({
+      id: fines.id,
+      amount: fines.amountCents,
+      currency: fines.currency,
+      title: matchSessions.title,
+      team: teams.name,
+    })
+    .from(fines)
+    .innerJoin(matchSessions, eq(matchSessions.id, fines.matchSessionId))
+    .innerJoin(teams, eq(teams.id, matchSessions.teamId))
+    .where(
+      and(
+        eq(fines.playerId, userId),
+        eq(fines.status, "pending"),
+        eq(fines.teamPolicyApplied, true),
+        gt(teams.cancellationFineCents, 0),
+      ),
+    )
+    .orderBy(desc(fines.id));
 }
 
 export function paymentNeedsAction(status: string, eventStatus: string) {

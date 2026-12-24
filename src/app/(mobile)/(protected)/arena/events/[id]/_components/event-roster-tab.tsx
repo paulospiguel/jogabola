@@ -24,6 +24,7 @@ interface EventRosterTabProps {
   canInvite: boolean;
   capacity: number;
   closed: boolean;
+  cancelled: boolean;
   priceCents: number;
 }
 
@@ -35,6 +36,7 @@ export function EventRosterTab({
   canInvite,
   capacity,
   closed,
+  cancelled,
   priceCents,
 }: EventRosterTabProps) {
   const t = useTranslations("arenaEventDetail");
@@ -228,6 +230,19 @@ export function EventRosterTab({
               ))}
           </div>
         )}
+        {canReview && active === "unanswered" && players.length > 0 && (
+          <button
+            type="button"
+            className="press mb-3 fixture-primary"
+            onClick={() => {
+              setSelected("unanswered");
+              setReview(true);
+            }}
+          >
+            <Bell size={17} aria-hidden />
+            {workflow("remind")}
+          </button>
+        )}
         {players.map((player, i) => (
           <ParticipantRow
             key={player.id}
@@ -235,7 +250,9 @@ export function EventRosterTab({
             position={participantRowPosition(i, players.length)}
             currentUserId={userId}
             isManager={canEdit}
-            canReceiveCash={Boolean(management?.canManagePayments && !closed)}
+            canReceiveCash={Boolean(
+              management?.canManagePayments && !cancelled,
+            )}
             currency={management?.currency}
             full={confirmed.length >= limit}
             fine={
@@ -260,21 +277,9 @@ export function EventRosterTab({
             }
           />
         ))}
-        {canReview && active === "unanswered" && players.length > 0 && (
-          <button
-            type="button"
-            className="press mt-3 fixture-primary"
-            onClick={() => {
-              setSelected("unanswered");
-              setReview(true);
-            }}
-          >
-            <Bell size={17} aria-hidden />
-            {workflow("remind")}
-          </button>
-        )}
         {management &&
           !canReview &&
+          !closed &&
           active === "unanswered" &&
           players.length > 0 && (
             <p className="mt-3 text-arena-body text-arena-text-sec">

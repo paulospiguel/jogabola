@@ -18,7 +18,9 @@ export const eventCallupDeliveries = pgTable(
       .notNull()
       .references(() => attendance.id, { onDelete: "cascade" }),
     kind: text("kind")
-      .$type<"invitation" | "reminder" | "promotion">()
+      .$type<
+        "invitation" | "reminder" | "promotion" | "changed" | "cancelled"
+      >()
       .notNull(),
     generation: integer("generation").notNull().default(0),
     requestedBy: text("requested_by").references(() => user.id, {

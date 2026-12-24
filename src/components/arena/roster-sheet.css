@@ -125,13 +125,17 @@ html[data-arena-theme="dark"] :is(.squad-page, .sq-sheet) {
 }
 html[data-arena-theme] .sq-sheet :is(input, textarea, select) {
   border: none;
-  background: var(--arena-surface);
+  background-color: var(--arena-surface);
   font: 730 var(--text-arena-section) / 1.5 var(--font-manrope);
   width: 100%;
   display: block;
   color: var(--arena-text);
   outline: none;
   padding: 2px 0;
+}
+html[data-arena-theme] .sq-sheet select {
+  padding-inline-end: 28px;
+  background-position: right 0 center;
 }
 .sq-sheet textarea {
   resize: vertical;

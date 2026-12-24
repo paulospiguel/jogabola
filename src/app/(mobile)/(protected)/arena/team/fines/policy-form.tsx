@@ -1,10 +1,11 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
 import { setTeamFinePolicy, waiveTeamFine } from "@/actions/fines.actions";
 import { Cta } from "@/components/arena/cta";
 import { ArenaField, ArenaInput } from "@/components/arena/form-field";
+import { resolvePaymentIntlLocale } from "@/lib/payment-status";
 
 interface FineRow {
   id: number;
@@ -24,7 +25,8 @@ export function FinePolicyForm({
   pending: FineRow[];
 }) {
   const t = useTranslations("finePolicy");
-  const format = useFormatter();
+  const locale = useLocale();
+  const workflow = useTranslations("callupWorkflow");
   const [busy, start] = useTransition();
   const [feedback, setFeedback] = useState<
     "saved" | "waived" | "failed" | null
@@ -84,13 +86,13 @@ export function FinePolicyForm({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-arena-control border border-arena-border bg-arena-surface p-3"
               >
                 <div>
-                  <strong>{fine.name}</strong>
+                  <strong>{fine.name || workflow("unnamedAthlete")}</strong>
                   <p className="text-arena-text-sec">
                     {fine.event} ·{" "}
-                    {format.number(fine.amount / 100, {
+                    {new Intl.NumberFormat(resolvePaymentIntlLocale(locale), {
                       style: "currency",
                       currency: fine.currency,
-                    })}
+                    }).format(fine.amount / 100)}
                   </p>
                 </div>
                 <Cta

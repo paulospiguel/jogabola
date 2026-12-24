@@ -25,6 +25,7 @@ vi.mock("@/db/client", () => {
       select: vi.fn(() => makeSelectChain()),
       query: {
         matchSessions: { findFirst: mocks.matchSessionFindFirst },
+        attendance: { findFirst: async () => undefined },
         eventNotices: { findFirst: vi.fn() },
       },
     },

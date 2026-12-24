@@ -1,10 +1,12 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { MailPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { inviteTeamStaff } from "@/actions/team-membership.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { openInvitationsKey } from "@/components/arena/pending-invitations";
 import { SCREEN_HEADER_PRIMARY_ACTION } from "@/components/arena/screen-header";
 import { TeamInvitationReceipt } from "@/components/arena/team-invitation-receipt";
 import { STAFF_TITLES } from "@/lib/staff-permissions";
@@ -24,6 +26,7 @@ export function StaffInvitationSheet({
   const t = useTranslations("teamInvitation");
   const fields = useTranslations("arenaAddPlayer.labels");
   const staff = useTranslations("teamStaff");
+  const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
   const [created, setCreated] = useState<{
     name: string;
@@ -43,8 +46,13 @@ export function StaffInvitationSheet({
         title: form.get("title"),
         joinRoster: form.get("roster") === "yes",
       });
-      if (result.success) setCreated(result.data);
-      else {
+      if (result.success) {
+        setCreated(result.data);
+        void queryClient.invalidateQueries({
+          queryKey: openInvitationsKey(teamId, "staff"),
+        });
+      }
+      if (!result.success) {
         const code = result.error.code;
         if (code === "INVITATION_DAILY_LIMIT") setError(t("dailyLimit"));
         else if (code === "STAFF_ALREADY_IN_TEAM") setError(t("alreadyStaff"));

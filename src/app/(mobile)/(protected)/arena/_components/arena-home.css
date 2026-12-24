@@ -526,14 +526,6 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
     letter-spacing: -0.02em;
     font-weight: 690;
   }
-  .jb-arena:has(.pitch-home) #arena-bottom-nav button:has(.absolute) {
-    flex: 1;
-  }
-  .jb-arena:has(.pitch-home)
-    #arena-bottom-nav
-    > :is(:nth-child(3), :nth-child(4)) {
-    flex-grow: 1.16;
-  }
   .pitch-home:has(.pitch-income) {
     padding-bottom: 64px;
   }

@@ -4,6 +4,8 @@ import { db } from "@/db/client";
 import { attendance, matchReservations, payments } from "@/db/schema";
 import { user } from "@/db/schema/users";
 import { sendEventReminder } from "@/lib/email";
+import { emailDate, emailMessages } from "@/lib/email-messages";
+import { eventNotificationParams } from "@/lib/notification-text";
 import { sendNotification } from "@/lib/notifications";
 
 /**
@@ -45,6 +47,7 @@ export async function sendEventReminderCron(
       playerId: attendance.playerId,
       playerName: user.name,
       playerEmail: user.email,
+      locale: user.locale,
       guestEmail: attendance.guestEmail,
     })
     .from(attendance)
@@ -53,6 +56,7 @@ export async function sendEventReminderCron(
       and(
         eq(attendance.matchSessionId, eventId),
         eq(attendance.status, "confirmed"),
+        isNull(user.anonymizedAt),
       ),
     );
 
@@ -64,20 +68,6 @@ export async function sendEventReminderCron(
     (event.startsAt.getTime() - now.getTime()) / 3_600_000,
   );
 
-  const eventDate = event.startsAt.toLocaleDateString("pt-PT", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "Europe/Lisbon",
-  });
-
-  const eventTime = event.startsAt.toLocaleTimeString("pt-PT", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Lisbon",
-  });
-
   let sent = 0;
   let skipped = 0;
 
@@ -88,36 +78,50 @@ export async function sendEventReminderCron(
       continue;
     }
 
-    // Idempotency: check if reminder already sent for this event
+    // Idempotency: look for a reminder of this exact event, since the player
+    // may already have reminders of other events.
     const existingReminder = await db.query.notifications.findFirst({
       where: (n, { and, eq }) =>
-        and(eq(n.userId, playerId), eq(n.type, "event_reminder_24h")),
-      columns: { id: true, metadata: true },
+        and(
+          eq(n.userId, playerId),
+          eq(n.type, "event_reminder_24h"),
+          sql`${n.metadata}->>'matchSessionId' = ${String(eventId)}`,
+        ),
+      columns: { id: true },
     });
 
-    const isDuplicate =
-      existingReminder &&
-      (existingReminder.metadata as Record<string, unknown>)?.matchSessionId ===
-        eventId;
-
-    if (isDuplicate) {
+    if (existingReminder) {
       skipped++;
       continue;
     }
 
-    // Send email
-    await sendEventReminder(playerEmail, attendee.playerName, {
-      eventRef: event.shareToken,
-      isGuest: Boolean(attendee.guestEmail),
-      rosterOnly: event.rosterOnly,
-      title: event.title,
-      date: eventDate,
-      time: eventTime,
-      location: event.location,
-      hoursUntil,
-      confirmedCount,
-      totalSpots: event.capacity ?? 0,
-    });
+    // Send email in the language saved by this player
+    const { locale } = emailMessages(attendee.locale);
+    await sendEventReminder(
+      playerEmail,
+      attendee.playerName,
+      {
+        eventRef: event.shareToken,
+        isGuest: Boolean(attendee.guestEmail),
+        rosterOnly: event.rosterOnly,
+        title: event.title,
+        date: emailDate(event.startsAt, locale, {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }),
+        time: emailDate(event.startsAt, locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        location: event.location,
+        hoursUntil,
+        confirmedCount,
+        totalSpots: event.capacity ?? 0,
+      },
+      locale,
+    );
 
     // Send in-app notification
     await sendNotification({
@@ -128,6 +132,7 @@ export async function sendEventReminderCron(
       metadata: {
         matchSessionId: event.id,
         startsAt: event.startsAt.toISOString(),
+        params: eventNotificationParams(event),
       },
     });
 
@@ -234,6 +239,7 @@ export async function sendPaymentRemindersCron(): Promise<{
         metadata: {
           eventId: event.id,
           deadlineAt: deadlineAt.toISOString(),
+          params: { title: event.title },
         },
       });
 

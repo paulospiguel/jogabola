@@ -2,6 +2,7 @@
 
 import { and, desc, eq, ne } from "drizzle-orm";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { db } from "@/db/client";
 import {
@@ -117,6 +118,7 @@ export const getTeamPayments = withAuthAction(
         isTerminalPaymentStatus(payment.status) ||
         isReviewPaymentStatus(payment.status),
     );
+    const t = await getTranslations("callupWorkflow");
     const formattedPayments = visiblePayments.map(p => {
       const proofUrl = paymentProofPath(
         p.proofId,
@@ -147,7 +149,7 @@ export const getTeamPayments = withAuthAction(
         unavailableProof: Boolean(p.proofUrl && !proofUrl),
         player: {
           id: p.playerId,
-          name: p.playerName,
+          name: p.playerName || t("unnamedAthlete"),
           image: p.playerImage,
           isVerified: p.playerVerified ?? false,
           createdAt: p.playerCreatedAt

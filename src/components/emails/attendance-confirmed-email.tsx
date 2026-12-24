@@ -1,4 +1,5 @@
 import { Section, Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,6 +11,7 @@ import {
 } from "./base/email-layout";
 
 interface AttendanceConfirmedEmailProps {
+  locale?: string | null;
   name: string;
   eventTitle: string;
   eventDate: string;
@@ -23,6 +25,7 @@ interface AttendanceConfirmedEmailProps {
 }
 
 export function AttendanceConfirmedEmail({
+  locale,
   name,
   eventTitle,
   eventDate,
@@ -34,18 +37,20 @@ export function AttendanceConfirmedEmail({
   isGuest = false,
   spotsLeft,
 }: AttendanceConfirmedEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
   const firstName = name.split(" ")[0] ?? name;
   const eventUrl = `${APP_URL}/event/${eventRef ?? eventId}${isGuest && eventRef ? "?manage=1" : ""}`;
 
   return (
     <EmailLayout
-      preview={`✅ Presença confirmada em ${eventTitle} — ${eventDate}`}
+      locale={language}
+      preview={t("attendance.preview", { event: eventTitle, date: eventDate })}
     >
       {/* Success stripe */}
       <div style={{ height: 4, backgroundColor: colors.success }} />
 
       <CardBody>
-        <SectionTitle>Presença confirmada</SectionTitle>
+        <SectionTitle>{t("attendance.section")}</SectionTitle>
         <Text
           style={{
             fontSize: 22,
@@ -55,7 +60,7 @@ export function AttendanceConfirmedEmail({
             lineHeight: 1.3,
           }}
         >
-          Estás dentro, {firstName}!{" "}
+          {t("attendance.title", { name: firstName })}{" "}
           <span style={{ color: colors.success }}>✅</span>
         </Text>
         <Text
@@ -66,7 +71,7 @@ export function AttendanceConfirmedEmail({
             lineHeight: 1.6,
           }}
         >
-          A tua presença foi confirmada. Guarda estes detalhes.
+          {t("attendance.body")}
         </Text>
 
         {/* Event card */}
@@ -96,7 +101,7 @@ export function AttendanceConfirmedEmail({
                 margin: 0,
               }}
             >
-              Detalhes do evento
+              {t("attendance.details")}
             </Text>
           </div>
           <div style={{ padding: "14px 16px" }}>
@@ -136,13 +141,13 @@ export function AttendanceConfirmedEmail({
                   fontWeight: 600,
                 }}
               >
-                {`${spotsLeft} vaga${spotsLeft === 1 ? "" : "s"} restante${spotsLeft === 1 ? "" : "s"}`}
+                {t("attendance.spotsLeft", { count: spotsLeft })}
               </Text>
             )}
           </div>
         </div>
 
-        <PrimaryButton href={eventUrl} label={actionLabel ?? "Ver evento →"} />
+        <PrimaryButton href={eventUrl} label={actionLabel ?? t("viewEvent")} />
       </CardBody>
 
       <Section style={{ padding: "16px 28px 0" }} />
@@ -157,18 +162,20 @@ export function AttendanceConfirmedEmail({
               lineHeight: 1.5,
             }}
           >
-            Confirmaste como convidado. Cria uma conta gratuita em{" "}
-            <a
-              href={`${APP_URL}/auth`}
-              style={{
-                color: colors.primary,
-                textDecoration: "none",
-                fontWeight: 600,
-              }}
-            >
-              jogabola.app
-            </a>{" "}
-            para gerir futuras presenças mais rapidamente.
+            {t.rich("attendance.guestNote", {
+              link: chunks => (
+                <a
+                  href={`${APP_URL}/auth`}
+                  style={{
+                    color: colors.primary,
+                    textDecoration: "none",
+                    fontWeight: 600,
+                  }}
+                >
+                  {chunks}
+                </a>
+              ),
+            })}
           </Text>
         ) : (
           <Text
@@ -179,8 +186,7 @@ export function AttendanceConfirmedEmail({
               lineHeight: 1.5,
             }}
           >
-            Precisas de cancelar? Acede ao evento e clica em "Cancelar presença"
-            antes do início.
+            {t("attendance.cancelNote")}
           </Text>
         )}
       </CardFooter>

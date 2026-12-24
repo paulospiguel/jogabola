@@ -36,6 +36,7 @@ interface TicketProps {
     cancellationFineCents?: number;
   };
   status: string | null;
+  waitlistPosition?: number | null;
   training?: boolean;
   full?: boolean;
   cancelled?: boolean;
@@ -74,6 +75,7 @@ export function AttendanceTicket({
   time,
   location,
   status,
+  waitlistPosition,
   training,
   chatLocked,
   event,
@@ -86,6 +88,7 @@ export function AttendanceTicket({
 }: AttendanceTicketProps) {
   const t = useTranslations("ticket");
   const c = useTranslations("callups");
+  const workflow = useTranslations("callupWorkflow");
   const home = useTranslations("arenaHome");
   const athlete = useTranslations("athleteEventPublic");
   const action = compact
@@ -108,7 +111,9 @@ export function AttendanceTicket({
     : confirmed
       ? t("confirmed")
       : waiting
-        ? t("reserve")
+        ? waitlistPosition
+          ? workflow("waitlistPosition", { position: waitlistPosition })
+          : t("reserve")
         : absent
           ? t("absent")
           : t("pending");
@@ -283,9 +288,11 @@ export function AttendanceChange({
           <AlertDialogDescription className="text-arena-text-sec">
             {waiting
               ? c("leaveBody")
-              : compact
-                ? c("release")
-                : detail("actions.cancelConfirm.description")}
+              : event?.priceCents === 0
+                ? c("releaseFree")
+                : compact
+                  ? c("release")
+                  : detail("actions.cancelConfirm.description")}
             {event && !waiting && <CancellationFine event={event} />}
           </AlertDialogDescription>
         </AlertDialogHeader>

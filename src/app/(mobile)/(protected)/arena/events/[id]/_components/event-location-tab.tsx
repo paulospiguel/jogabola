@@ -59,7 +59,7 @@ export function EventLocationTab({
 
           <div className="flex gap-3 border-t border-arena-border/30 pt-3.5">
             <div className="w-8 h-8 rounded-arena-control bg-arena-bg-sec flex items-center justify-center shrink-0 border border-arena-border/60">
-              <Car className="w-4.5 h-4.5 text-[#EF4444]" />
+              <Car className="w-4.5 h-4.5 text-arena-danger" />
             </div>
             <div>
               <span className="font-extrabold text-arena-meta text-arena-text block">

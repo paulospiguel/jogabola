@@ -234,12 +234,12 @@ function MatchScenario({ format }: { format: MatchFormat }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-arena-body font-semibold">
               <span className="text-arena-primary">{t("home")}</span>
-              <strong className="rounded-arena-badge bg-arena-bg px-2 py-1 font-mono text-arena-section">
+              <strong className="rounded-arena-badge bg-arena-bg px-2 py-1 text-arena-section tabular-nums">
                 {frame.score.join("–")}
               </strong>
               <span className="text-arena-warning">{t("away")}</span>
             </div>
-            <span className="font-mono text-arena-body tabular-nums">
+            <span className="text-arena-body tabular-nums">
               {clock(second)} / {clock(matchDuration)}
             </span>
           </div>
@@ -403,7 +403,7 @@ function MatchScenario({ format }: { format: MatchFormat }) {
                       seek(event.second);
                     }}
                   >
-                    <span className="font-mono text-arena-text-sec">
+                    <span className="tabular-nums text-arena-text-sec">
                       {clock(event.second)}
                     </span>
                     {eventLabel(event)}

@@ -1,12 +1,15 @@
 "use server";
 
 import { randomInt, timingSafeEqual } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { recordAttendanceResponse } from "@/db/queries/attendance-responses";
+import {
+  giveUpEventPlace,
+  recordAttendanceResponse,
+} from "@/db/queries/attendance-responses";
 import {
   claimEventInvitation,
   removeDuplicateInvitations,
@@ -29,6 +32,7 @@ import {
 import { trackServerEvent } from "@/lib/analytics-server";
 import { scheduleCallupEmails } from "@/lib/callup-email-delivery";
 import { sendAttendanceConfirmed, sendGuestRsvpOtp } from "@/lib/email";
+import { emailDate, emailMessages } from "@/lib/email-messages";
 import { resolveAttendanceStatusForCapacity } from "@/lib/event-capacity";
 import {
   emailBelongsToTeamRoster,
@@ -45,6 +49,7 @@ import {
 } from "@/lib/reservation-access";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { canReadSharedEvent } from "@/lib/shared-event-access";
+import { getUserLocale } from "@/lib/utils";
 
 const inputSchema = z.object({
   eventId: z.number().int().positive(),
@@ -98,7 +103,9 @@ export async function requestGuestOTP(
     return { success: false as const, error: "INVALID_INPUT" };
 
   try {
-    if (!(await takeGuestOtpBudget("request"))) return neutralRequest;
+    // The limit depends on the origin only, so this answer says nothing about
+    // the email, and nobody waits for a code that was not sent.
+    if (!(await takeGuestOtpBudget("request"))) return lockedOtp;
     const event = await getAccessibleEvent(eventId, shareToken);
     if (!event || (!manage && isClosed(event))) return neutralRequest;
     const normalizedEmail = input.data.email;
@@ -183,6 +190,7 @@ export async function verifyGuestOTP(
     const event = await getAccessibleEvent(eventId, shareToken);
     if (!event) return invalidOtp;
     const normalizedEmail = input.data.email;
+    const requestLocale = await getUserLocale();
     const result = await db.transaction(async tx => {
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtextextended(${`guest-otp:${eventId}:${normalizedEmail}`}, 0))`,
@@ -294,6 +302,7 @@ export async function verifyGuestOTP(
             email: normalizedEmail,
             name: input.data.name,
             emailVerified: false,
+            locale: requestLocale,
           })
           .onConflictDoNothing({ target: user.email })
           .returning();
@@ -381,6 +390,7 @@ export async function verifyGuestOTP(
       );
       if (result.status === "confirmed") {
         const t = await getTranslations("athleteRsvp");
+        const { locale } = emailMessages(requestLocale);
         await sendAttendanceConfirmed(
           normalizedEmail,
           input.data.name,
@@ -389,11 +399,8 @@ export async function verifyGuestOTP(
             eventRef: event.shareToken,
             actionLabel: t("guestManage"),
             title: event.title,
-            date: event.startsAt.toLocaleDateString("pt-PT", {
-              timeZone: "Europe/Lisbon",
-            }),
-            time: event.startsAt.toLocaleTimeString("pt-PT", {
-              timeZone: "Europe/Lisbon",
+            date: emailDate(event.startsAt, locale, {}),
+            time: emailDate(event.startsAt, locale, {
               hour: "2-digit",
               minute: "2-digit",
             }),
@@ -441,31 +448,19 @@ export async function cancelGuestAttendance(eventId: number) {
       .for("update");
     if (!current || !team || team.archivedAt || isClosed(current))
       return "EVENT_ENDED";
-    const [removed] = await tx
-      .delete(attendance)
-      .where(
-        and(
-          eq(attendance.matchSessionId, eventId),
-          eq(attendance.playerId, reservation.playerId),
-          inArray(attendance.status, ["confirmed", "reserve"]),
-        ),
-      )
-      .returning({
-        status: attendance.status,
-        guestEmail: attendance.guestEmail,
-      });
-    if (!removed) return null;
+    const held = await giveUpEventPlace(tx, eventId, reservation.playerId);
+    if (!held) return null;
     await removeDuplicateInvitations(
       tx,
       eventId,
       reservation.playerId,
-      removed.guestEmail,
+      held.guestEmail,
     );
     const fine =
       isEnabled("fines") && (current.priceCents ?? 0) > 0
         ? lateCancellationFine(
             current.startsAt,
-            removed.status,
+            held.status,
             team.cancellationFineCents,
           )
         : null;
@@ -494,13 +489,13 @@ export async function cancelGuestAttendance(eventId: number) {
     await releaseUnpaidReservation(tx, eventId, reservation.playerId);
     await recordAttendanceResponse(tx, {
       eventId,
-      attendanceId: null,
+      attendanceId: held.id,
       playerId: reservation.playerId,
       actorId: reservation.playerId,
       source: "guest",
       status: "cancelled",
     });
-    if (removed.status === "confirmed") await promoteEventWaitlist(tx, current);
+    if (held.status === "confirmed") await promoteEventWaitlist(tx, current);
     return null;
   });
   if (error) return { success: false as const, error };

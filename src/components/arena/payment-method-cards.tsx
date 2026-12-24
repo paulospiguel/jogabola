@@ -9,12 +9,20 @@ import {
   Landmark,
   Smartphone,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader } from "@/components/ui/loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
+import { resolvePaymentIntlLocale } from "@/lib/payment-status";
 import type { TeamPaymentConfig } from "@/types/payments";
 import type { PaymentMethodStatus } from "./payment-method-shared";
 import { CopyButton } from "./payment-method-shared";
+
+function useAmount(amountCents: number, currency: string) {
+  return new Intl.NumberFormat(resolvePaymentIntlLocale(useLocale()), {
+    style: "currency",
+    currency: currency || "EUR",
+  }).format(amountCents / 100);
+}
 
 function formatIban(iban: string): string {
   const clean = iban.replace(/\s+/g, "").toUpperCase();
@@ -41,7 +49,7 @@ export function StripeMethodCard({
   locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
-  const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
+  const amount = useAmount(amountCents, currency);
   const isPaid = status === PAYMENT_STATUS.PAID;
 
   return (
@@ -99,7 +107,7 @@ export function MbwayMethodCard({
   locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
-  const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
+  const amount = useAmount(amountCents, currency);
 
   return (
     <div className="flex flex-col gap-3">
@@ -185,7 +193,7 @@ export function CashMethodCard({
   locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
-  const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
+  const amount = useAmount(amountCents, currency);
 
   return (
     <div className="flex flex-col gap-3">
@@ -247,7 +255,7 @@ export function TransferMethodCard({
   locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
-  const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
+  const amount = useAmount(amountCents, currency);
   const formattedIban = config.iban ? formatIban(config.iban) : "";
 
   return (

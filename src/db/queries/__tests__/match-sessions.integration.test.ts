@@ -7,7 +7,11 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
 import { hasEventCapacity } from "@/lib/plan-usage";
-import { readMatchReport, recordMatchReport } from "../match-reports";
+import {
+  correctMatchReport,
+  readMatchReport,
+  recordMatchReport,
+} from "../match-reports";
 import {
   createMatchSessionsWithPayout,
   type MatchSessionDb,
@@ -745,6 +749,30 @@ describe.skipIf(!enabled)("match-sessions + payout (PostgreSQL)", () => {
       success: false,
       error: { code: "FORBIDDEN" },
     });
+    // Nothing can be closed before it is over: neither a future kick-off nor
+    // a match that is still being played.
+    const played = { startsAt: event.startsAt, endsAt: event.endsAt };
+    for (const schedule of [
+      { startsAt: new Date(Date.now() + 3_600_000), endsAt: null },
+      {
+        startsAt: new Date(Date.now() - 3_600_000),
+        endsAt: new Date(Date.now() + 3_600_000),
+      },
+    ]) {
+      await db
+        .update(schema.matchSessions)
+        .set(schedule)
+        .where(eq(schema.matchSessions.id, event.id));
+      await expect(recordMatchReport(db, input)).resolves.toEqual({
+        success: false,
+        error: { code: "REPORT_UNAVAILABLE" },
+      });
+      expect(await readMatchReport(db, event.id)).toBeFalsy();
+    }
+    await db
+      .update(schema.matchSessions)
+      .set(played)
+      .where(eq(schema.matchSessions.id, event.id));
     const concurrent = await Promise.all([
       recordMatchReport(db, input),
       recordMatchReport(db, input),
@@ -776,5 +804,47 @@ describe.skipIf(!enabled)("match-sessions + payout (PostgreSQL)", () => {
         where: eq(schema.matchSessions.id, event.id),
       }),
     ).toMatchObject({ status: "completed" });
+
+    if (!report) throw new Error("Missing report");
+    const correction = {
+      actorId: U.owner,
+      eventId: event.id,
+      version: report.closedAt,
+      score: { goalsFor: 0, goalsAgainst: 0 },
+      participants: report.participants.map(({ id }) => ({
+        key: `participant:${id}`,
+        status: "absent" as const,
+        goals: 0,
+      })),
+    };
+    await expect(
+      correctMatchReport(db, { ...correction, actorId: U.loner }),
+    ).resolves.toEqual({ success: false, error: { code: "FORBIDDEN" } });
+    await expect(
+      correctMatchReport(db, {
+        ...correction,
+        participants: correction.participants.map(row => ({
+          ...row,
+          goals: 1,
+        })),
+      }),
+    ).resolves.toEqual({ success: false, error: { code: "INVALID_SCORERS" } });
+    const attempts = await Promise.all([
+      correctMatchReport(db, correction),
+      correctMatchReport(db, correction),
+    ]);
+    expect(attempts.filter(row => row.success)).toHaveLength(1);
+    expect(attempts.filter(row => !row.success)).toEqual([
+      { success: false, error: { code: "REPORT_CHANGED" } },
+    ]);
+    expect(await readMatchReport(db, event.id)).toMatchObject({
+      goalsFor: 0,
+      goalsAgainst: 0,
+      participants: report.participants.map(({ id }) => ({
+        id,
+        status: "absent",
+        goals: 0,
+      })),
+    });
   });
 });

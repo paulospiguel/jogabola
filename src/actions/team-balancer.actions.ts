@@ -2,12 +2,13 @@
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
+import { getRatingsForUsers } from "@/db/queries/player-ratings";
 import { matchSessions } from "@/db/schema";
 import { getAuthUser } from "@/lib/action-helpers";
+import { classifyErrorSafely } from "@/lib/safe-error";
 import { DEFAULT_RATING } from "@/lib/self-assessment";
 import { can } from "@/lib/team-authz";
 import { getEventAttendanceWithUsers } from "./attendance.actions";
-import { getRatingsForUsers } from "./player-ratings.actions";
 
 export interface BalancedPlayer {
   id: string;
@@ -123,7 +124,7 @@ export async function balanceTeamsWithAI(
       },
     };
   } catch (error) {
-    console.error("Error balancing teams:", error);
+    console.error("Error balancing teams", classifyErrorSafely(error));
     return { success: false as const, error: "Erro ao balancear equipas" };
   }
 }

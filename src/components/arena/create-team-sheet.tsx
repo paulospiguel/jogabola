@@ -18,6 +18,7 @@ import {
   uploadTeamLogoFile,
   validateTeamLogoFile,
 } from "@/lib/team-logo-upload";
+import { teamSlug } from "@/lib/team-slug";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -262,20 +263,13 @@ export function CreateTeamSheet({
     setLogoFile(null);
   };
 
-  const generateSlug = (name: string) => {
-    return name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)+/g, "");
-  };
-
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
     setForm(f => ({
       ...f,
       name: newName,
-      // Only auto-generate slug if it's untouched or matches the old auto-generated one
-      slug: generateSlug(newName),
+      // Keep a slug the person edited by hand.
+      slug: f.slug === teamSlug(f.name) ? teamSlug(newName) : f.slug,
     }));
   };
 

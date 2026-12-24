@@ -9,6 +9,7 @@ import { useTeams } from "@/hooks/use-teams";
 import { POSITIONS } from "@/lib/self-assessment";
 import { addPlayerErrorKey, invalidateRosterQueries } from "@/lib/staff-ui";
 import { BottomSheet } from "./bottom-sheet";
+import { openInvitationsKey } from "./pending-invitations";
 import { TeamInvitationReceipt } from "./team-invitation-receipt";
 import "./roster-sheet.css";
 
@@ -61,6 +62,9 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
       }
       setAdded(result.data);
       onAdded?.();
+      void query.invalidateQueries({
+        queryKey: openInvitationsKey(teamId, "roster"),
+      });
       await invalidateRosterQueries(query);
     } catch {
       setError("UNKNOWN_ERROR");

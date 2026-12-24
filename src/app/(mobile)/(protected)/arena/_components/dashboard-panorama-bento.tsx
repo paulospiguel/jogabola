@@ -23,6 +23,7 @@ import type {
 import type { usePayments } from "@/hooks/use-payments";
 import type { TeamSummary } from "@/hooks/use-teams";
 import { formatArenaDate } from "@/lib/arena-date";
+import { notificationText } from "@/lib/notification-text";
 import {
   computePaymentsPulse,
   computeSquadPulse,
@@ -286,7 +287,7 @@ interface FeedProps {
   pending: number;
   finance: boolean;
   payments: ReturnType<typeof usePayments>;
-  notices: { id: string; title: string; message: string }[];
+  notices: ({ id: string } & Parameters<typeof notificationText>[0])[];
 }
 export function DashboardActivity({
   eventId,
@@ -296,6 +297,8 @@ export function DashboardActivity({
   notices,
 }: FeedProps) {
   const t = useTranslations("arenaHome");
+  const root = useTranslations();
+  const locale = useLocale();
   const { money } = useChargeFormat();
   const summary =
     finance && !payments.error
@@ -323,7 +326,7 @@ export function DashboardActivity({
       {notices.map(n => (
         <Link className="press" key={n.id} href="/arena/notifications">
           <Bell size={20} aria-hidden />
-          {n.title || n.message}
+          {notificationText(n, root, locale).title || n.message}
           <ChevronRight size={18} aria-hidden />
         </Link>
       ))}

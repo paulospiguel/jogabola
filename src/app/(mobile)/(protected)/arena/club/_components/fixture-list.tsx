@@ -65,7 +65,7 @@ function FixtureRow({
             {fixture.competitionName}
           </span>
           {fixture.cancelledAt && (
-            <span className="font-semibold text-arena-danger">
+            <span className="text-arena-meta font-semibold text-arena-danger">
               {t("cancelled")}
             </span>
           )}

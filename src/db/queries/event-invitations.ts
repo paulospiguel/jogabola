@@ -1,5 +1,5 @@
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
-import { attendance, user } from "@/db/schema";
+import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { attendance, matchSessions, user } from "@/db/schema";
 import type { CapacityExecutor } from "@/lib/event-capacity";
 
 function verifiedAccountEmail(playerId: string) {
@@ -85,6 +85,40 @@ export async function removeDuplicateInvitations(
       inArray(attendance.status, ["pending", "invited"]),
       sql`nullif(lower(trim(${attendance.guestEmail})), '') in
       (${verifiedAccountEmail(playerId)}, ${guestEmail?.trim().toLowerCase() || null})`,
+    ),
+  );
+}
+
+/**
+ * Someone who left the roster is no longer expected to reply to the team's next
+ * events. Confirmed places, past events and payments stay as they are.
+ */
+export async function withdrawPendingCallups(
+  tx: CapacityExecutor,
+  teamId: number,
+  member: { playerId: string } | { email: string },
+) {
+  await tx.delete(attendance).where(
+    and(
+      inArray(
+        attendance.matchSessionId,
+        tx
+          .select({ id: matchSessions.id })
+          .from(matchSessions)
+          .where(
+            and(
+              eq(matchSessions.teamId, teamId),
+              gt(matchSessions.startsAt, new Date()),
+            ),
+          ),
+      ),
+      inArray(attendance.status, ["pending", "invited"]),
+      "playerId" in member
+        ? eq(attendance.playerId, member.playerId)
+        : and(
+            isNull(attendance.playerId),
+            sql`lower(trim(${attendance.guestEmail})) = ${member.email.trim().toLowerCase()}`,
+          ),
     ),
   );
 }

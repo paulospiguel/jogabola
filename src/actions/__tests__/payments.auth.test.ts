@@ -61,6 +61,9 @@ vi.mock("@/db/client", () => ({
 vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
   cookies: async () => ({ get: mocks.guestCookie }),
@@ -78,9 +81,6 @@ vi.mock("@/lib/s3", () => ({
 
 const { createPayment, submitPaymentProof } = await import(
   "@/actions/payments/payments.actions"
-);
-const { verifyPaymentProof } = await import(
-  "@/actions/payments/payment-verification.actions"
 );
 
 const paymentInput = {
@@ -461,146 +461,6 @@ describe("payment reservation authorization", () => {
       error: { code },
     });
     expect(mocks.uploadPrivateProof).not.toHaveBeenCalled();
-    expect(mocks.insert).not.toHaveBeenCalled();
-  });
-
-  it("rejects verifyPaymentProof from a different authenticated user", async () => {
-    mocks.getSession.mockResolvedValue({
-      session: {},
-      user: { id: "stranger", name: "Other", email: "other@example.com" },
-    });
-    mocks.selectResults.push([{ id: 3, paymentId: 9 }]);
-    mocks.paymentFindFirst.mockResolvedValue({
-      matchReservationId: 7,
-      status: "paid_unverified",
-    });
-    mocks.reservationFindFirst.mockResolvedValue({
-      playerId: "owner",
-      guestAccessToken: null,
-    });
-
-    const result = await verifyPaymentProof({
-      paymentProofId: 3,
-      aiCheck: {
-        decision: "needs_review",
-        confidence: 0.5,
-        riskFlags: [],
-      },
-    });
-
-    expect(result).toEqual({
-      success: false,
-      error: { code: "FORBIDDEN" },
-    });
-  });
-
-  it("rejects verifyPaymentProof when payment is already finalized", async () => {
-    mocks.getSession.mockResolvedValue({
-      session: {},
-      user: { id: "owner", name: "Owner", email: "owner@example.com" },
-    });
-    mocks.selectResults.push([{ id: 3, paymentId: 9 }]);
-    mocks.paymentFindFirst.mockResolvedValue({
-      matchReservationId: 7,
-      status: "approved",
-    });
-    mocks.reservationFindFirst.mockResolvedValue({
-      playerId: "owner",
-      guestAccessToken: null,
-    });
-
-    const result = await verifyPaymentProof({
-      paymentProofId: 3,
-      aiCheck: {
-        decision: "likely_valid",
-        confidence: 0.99,
-        riskFlags: [],
-      },
-    });
-
-    expect(result).toEqual({
-      success: false,
-      error: { code: "PAYMENT_ALREADY_FINALIZED" },
-    });
-    expect(mocks.insert).not.toHaveBeenCalled();
-  });
-
-  it("sanitizes client AI hints and requires manual review in verifyPaymentProof", async () => {
-    mocks.getSession.mockResolvedValue({
-      session: {},
-      user: { id: "owner", name: "Owner", email: "owner@example.com" },
-    });
-    mocks.selectResults.push([{ id: 3, paymentId: 9 }], [{ archivedAt: null }]);
-    mocks.paymentFindFirst.mockResolvedValue({
-      matchReservationId: 7,
-      status: "paid_unverified",
-    });
-    mocks.reservationFindFirst.mockResolvedValue({
-      playerId: "owner",
-      guestAccessToken: null,
-    });
-
-    const result = await verifyPaymentProof({
-      paymentProofId: 3,
-      aiCheck: {
-        decision: "likely_valid",
-        confidence: 0.99,
-        extractedAmount: 10,
-        extractedDate: "2026-12-01",
-        extractedRecipient: "Clube Fake",
-        riskFlags: [],
-      },
-    });
-
-    expect(result.success).toBe(true);
-    expect(mocks.values).toHaveBeenCalledWith({
-      paymentProofId: 3,
-      decision: "needs_review",
-      confidence: 0,
-      extractedAmount: null,
-      extractedDate: null,
-      extractedRecipient: null,
-      riskFlags: ["unverified_client_hint"],
-      rawCheck: {
-        decision: "needs_review",
-        confidence: 0,
-        riskFlags: ["unverified_client_hint"],
-      },
-    });
-    expect(mocks.set).toHaveBeenCalledWith(
-      expect.objectContaining({ status: "review_required" }),
-    );
-  });
-
-  it("guards verifyPaymentProof against TOCTOU downgrade if finalized concurrently", async () => {
-    mocks.getSession.mockResolvedValue({
-      session: {},
-      user: { id: "owner", name: "Owner", email: "owner@example.com" },
-    });
-    mocks.selectResults.push([{ id: 3, paymentId: 9 }], [{ archivedAt: null }]);
-    mocks.paymentFindFirst.mockResolvedValue({
-      matchReservationId: 7,
-      status: "paid_unverified",
-    });
-    mocks.reservationFindFirst.mockResolvedValue({
-      playerId: "owner",
-      guestAccessToken: null,
-    });
-    mocks.updateReturning.mockResolvedValueOnce([]);
-
-    const result = await verifyPaymentProof({
-      paymentProofId: 3,
-      aiCheck: {
-        decision: "needs_review",
-        confidence: 0.5,
-        riskFlags: [],
-      },
-    });
-
-    expect(result).toEqual({
-      success: false,
-      error: { code: "PAYMENT_ALREADY_FINALIZED" },
-    });
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 });

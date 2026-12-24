@@ -99,7 +99,7 @@ describe("auth runtime contract", () => {
   });
 
   it("delegates API errors without request metadata", () => {
-    expect(authErrorSource).toContain("logAuthErrorSafely(error)");
+    expect(authErrorSource).toContain("onAPIError: { throw: true }");
     expect(authErrorSource).not.toContain("getRequestMethodSafely");
     expect(authErrorSource).not.toContain("method");
     expect(authSource).not.toMatch(/from ["'](?:node:)?fs["']/);
@@ -133,6 +133,23 @@ describe("auth runtime contract", () => {
     expect(consoleError).toHaveBeenCalledWith("[auth] request failed", {
       error: { name: "Error" },
     });
+  });
+
+  it("removes query values from the messages of the auth library", async () => {
+    const { logAuthLibraryMessage } = await import("@/lib/auth-error-logger");
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    const query =
+      'Failed query: insert into "verification"\nparams: user@example.com,123456:0';
+
+    logAuthLibraryMessage("error", "Task failed:", new Error(query), query);
+    logAuthLibraryMessage("error", query);
+
+    expect(consoleError.mock.calls).toEqual([
+      ["[auth] Task failed:", { name: "Error" }],
+      ["[auth] database error"],
+    ]);
   });
 
   it("does not expose unused password authentication", () => {

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getTeamFinePolicy } from "@/actions/fines.actions";
 import { ScreenHeader } from "@/components/arena/screen-header";
@@ -10,6 +10,7 @@ export default async function TeamFinesPage({
   searchParams: Promise<{ teamId?: string }>;
 }) {
   const teamId = Number((await searchParams).teamId);
+  if (!teamId) redirect("/arena/team");
   const [t, policy] = await Promise.all([
     getTranslations("finePolicy"),
     getTeamFinePolicy({ teamId }),

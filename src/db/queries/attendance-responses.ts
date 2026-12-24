@@ -1,4 +1,4 @@
-import { desc, eq, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import {
   attendance,
   attendanceResponses,
@@ -19,6 +19,38 @@ type ResponseInput = {
   source: typeof attendanceResponses.$inferInsert.source;
   status: string;
 };
+
+/**
+ * Give up a confirmed or waitlisted place. The row stays as a "not going" reply,
+ * so the athlete, the owner and the notification all tell the same story.
+ */
+export async function giveUpEventPlace(
+  tx: CapacityExecutor,
+  eventId: number,
+  playerId: string,
+) {
+  const [held] = await tx
+    .select({
+      id: attendance.id,
+      status: attendance.status,
+      guestEmail: attendance.guestEmail,
+    })
+    .from(attendance)
+    .where(
+      and(
+        eq(attendance.matchSessionId, eventId),
+        eq(attendance.playerId, playerId),
+        inArray(attendance.status, ["confirmed", "reserve"]),
+      ),
+    )
+    .for("update");
+  if (!held) return null;
+  await tx
+    .update(attendance)
+    .set({ status: "unavailable", waitlistedAt: null, updatedAt: new Date() })
+    .where(eq(attendance.id, held.id));
+  return held;
+}
 
 /** Record replies while holding the event lock, deduplicating repeated replies. */
 export async function recordAttendanceResponse(
@@ -126,6 +158,7 @@ async function notifyEventResponse(
             eventSlug: row.shareToken,
             teamId: row.teamId,
             audience: "staff",
+            params: { title: row.title, name: row.playerName },
           },
         };
       }),

@@ -11,6 +11,8 @@ import { GuestRsvpOtpEmail } from "@/components/emails/guest-rsvp-otp-email";
 import { PaymentProofRequestEmail } from "@/components/emails/payment-proof-request-email";
 import { TeamTransferEmail } from "@/components/emails/team-transfer-email";
 import { WelcomeEmail } from "@/components/emails/welcome-email";
+import { emailDate, emailMessages } from "./email-messages";
+import { getUserLocale } from "./utils";
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -104,19 +106,49 @@ export function getEmailDeliveryErrorCode(
 
 // ── Public send functions ─────────────────────────────────────────────────
 
-export async function sendAuthOtp(to: string, otp: string) {
+// Pass the saved language of a known recipient. Without one, the text follows
+// the current request, and Portuguese when there is no request (cron).
+async function recipientMessages(locale?: string | null) {
+  return emailMessages(locale ?? (await getUserLocale()));
+}
+
+const TRANSFER_DATE = {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+} as const;
+
+export async function sendAuthOtp(
+  to: string,
+  otp: string,
+  locale?: string | null,
+) {
+  const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
-    subject: `${otp} — Código de acesso JogaBola`,
-    react: React.createElement(AuthOtpEmail, { otp, email: to }),
+    subject: t("authOtp.subject", { otp }),
+    react: React.createElement(AuthOtpEmail, {
+      locale: language,
+      otp,
+      email: to,
+    }),
   });
 }
 
-export async function sendWelcomeEmail(to: string, name: string) {
+export async function sendWelcomeEmail(
+  to: string,
+  name: string,
+  locale?: string | null,
+) {
+  const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
-    subject: "Bem-vindo à Arena JogaBola! ⚽",
-    react: React.createElement(WelcomeEmail, { name, email: to }),
+    subject: t("welcome.subject"),
+    react: React.createElement(WelcomeEmail, {
+      locale: language,
+      name,
+      email: to,
+    }),
   });
 }
 
@@ -125,11 +157,14 @@ export async function sendGuestRsvpOtp(
   name: string,
   otp: string,
   event?: { title?: string; date?: string; location?: string },
+  locale?: string | null,
 ) {
+  const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
-    subject: `${otp} — PIN de confirmação de presença`,
+    subject: t("guestOtp.subject", { otp }),
     react: React.createElement(GuestRsvpOtpEmail, {
+      locale: language,
       name,
       otp,
       eventTitle: event?.title,
@@ -153,11 +188,14 @@ export async function sendAttendanceConfirmed(
     spotsLeft?: number;
   },
   isGuest = false,
+  locale?: string | null,
 ) {
+  const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
-    subject: `✅ Presença confirmada — ${event.title}`,
+    subject: t("attendance.subject", { event: event.title }),
     react: React.createElement(AttendanceConfirmedEmail, {
+      locale: language,
       name,
       eventTitle: event.title,
       eventDate: event.date,
@@ -187,11 +225,20 @@ export async function sendEventReminder(
     confirmedCount: number;
     totalSpots: number;
   },
+  locale?: string | null,
 ) {
+  const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
-    subject: `🏆 Lembrete: ${event.title} ${event.hoursUntil <= 24 ? "amanhã" : `dentro de ${Math.round(event.hoursUntil / 24)} dias`}`,
+    subject:
+      event.hoursUntil <= 24
+        ? t("reminder.subjectTomorrow", { event: event.title })
+        : t("reminder.subjectDays", {
+            event: event.title,
+            days: Math.round(event.hoursUntil / 24),
+          }),
     react: React.createElement(EventReminderEmail, {
+      locale: language,
       name,
       eventTitle: event.title,
       eventDate: event.date,
@@ -221,11 +268,16 @@ export async function sendPaymentProofRequest(
     rosterOnly?: boolean;
     paymentId: number;
   },
+  locale?: string | null,
 ) {
+  const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
-    subject: `Comprovativo em falta — ${payment.eventTitle}`,
-    react: React.createElement(PaymentProofRequestEmail, payment),
+    subject: t("proofRequest.subject", { event: payment.eventTitle }),
+    react: React.createElement(PaymentProofRequestEmail, {
+      ...payment,
+      locale: language,
+    }),
   });
 }
 
@@ -237,19 +289,17 @@ export async function sendTeamTransferEmail(
     expiresAt: Date;
     token: string;
   },
+  locale?: string | null,
 ) {
+  const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
-    subject: `Transferência da equipa ${transfer.teamName}`,
+    subject: t("teamTransfer.subject", { team: transfer.teamName }),
     react: React.createElement(TeamTransferEmail, {
+      locale: language,
       teamName: transfer.teamName,
       fromName: transfer.fromName,
-      expiresAt: transfer.expiresAt.toLocaleDateString("pt-PT", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Europe/Lisbon",
-      }),
+      expiresAt: emailDate(transfer.expiresAt, language, TRANSFER_DATE),
       token: transfer.token,
     }),
   });
@@ -263,19 +313,17 @@ export async function sendClubTransferEmail(
     expiresAt: Date;
     token: string;
   },
+  locale?: string | null,
 ) {
+  const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
-    subject: `Transferência do clube ${transfer.clubName}`,
+    subject: t("clubTransfer.subject", { club: transfer.clubName }),
     react: React.createElement(ClubTransferEmail, {
+      locale: language,
       clubName: transfer.clubName,
       fromName: transfer.fromName,
-      expiresAt: transfer.expiresAt.toLocaleDateString("pt-PT", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Europe/Lisbon",
-      }),
+      expiresAt: emailDate(transfer.expiresAt, language, TRANSFER_DATE),
       token: transfer.token,
     }),
   });

@@ -3,8 +3,12 @@
 import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { db } from "@/db/client";
-import { recordAttendanceResponse } from "@/db/queries/attendance-responses";
+import {
+  giveUpEventPlace,
+  recordAttendanceResponse,
+} from "@/db/queries/attendance-responses";
 import {
   claimEventInvitation,
   currentEventAttendance,
@@ -61,7 +65,10 @@ import {
 import { extractAthleteProfileDetails } from "@/lib/profile-details";
 import { findGuestReservation } from "@/lib/reservation-access";
 import { classifyErrorSafely } from "@/lib/safe-error";
-import { canReadSharedEvent } from "@/lib/shared-event-access";
+import {
+  canReadRosterOnlyEvents,
+  canReadSharedEvent,
+} from "@/lib/shared-event-access";
 import {
   accessCan,
   can,
@@ -320,19 +327,19 @@ export async function getEventAttendanceWithUsers(eventId: number) {
 
   const staffViewer =
     membership.ownerId === userAuth.id || membership.staffIds.has(userAuth.id);
+  const open = !isClosedEvent(event.status) && !hasEventEnded(event);
+  // Money is often collected at the pitch, so payments outlive the kick-off.
   const access =
-    staffViewer &&
-    !membership.archived &&
-    !isClosedEvent(event.status) &&
-    !hasEventEnded(event)
+    staffViewer && !membership.archived && !isCancelledEventStatus(event.status)
       ? await getTeamAccess(userAuth.id, event.teamId)
       : null;
   const canRemind =
+    open &&
     access &&
     (accessCan(access, "attendance.manage") ||
       accessCan(access, "communication.manage"));
   const owner =
-    access && !canRemind && membership.ownerId
+    open && access && !canRemind && membership.ownerId
       ? await db.query.user.findFirst({
           columns: { name: true },
           where: eq(user.id, membership.ownerId),
@@ -340,7 +347,7 @@ export async function getEventAttendanceWithUsers(eventId: number) {
       : null;
   const management = access
     ? {
-        canManage: accessCan(access, "attendance.manage"),
+        canManage: open && accessCan(access, "attendance.manage"),
         canManagePayments: accessCan(access, "payments.manage"),
         reminder: canRemind
           ? { title: event.title, slug: event.shareToken }
@@ -377,8 +384,9 @@ export async function getEventAttendanceWithUsers(eventId: number) {
           ((b.waitlistedAt ?? b.createdAt)?.getTime() ?? 0) || a.id - b.id,
     );
   const positions = new Map(queue.map((row, index) => [row.id, index + 1]));
+  const t = await getTranslations("callupWorkflow");
   for (const r of uniqueRecords.values()) {
-    const name = r.guestName || r.user?.name || "Desconhecido";
+    const name = r.guestName || r.user?.name || t("unnamedAthlete");
     const role = r.user?.id ? "player" : "guest";
     const id = r.user?.id || `guest-${r.id}`;
     const participantUserId = r.user?.id;
@@ -526,6 +534,7 @@ export async function getEventRoster(eventId: number) {
     }
   }
 
+  const t = await getTranslations("callupWorkflow");
   for (const r of uniqueRecords.values()) {
     const isTeamOwner = Boolean(r.userId && membership.ownerId === r.userId);
     const isTeamStaff = Boolean(r.userId && membership.staffIds.has(r.userId));
@@ -536,7 +545,7 @@ export async function getEventRoster(eventId: number) {
 
     const entry: EventRosterEntry = {
       id: r.userId || `guest-${r.attendanceId}`,
-      name: r.guestName || r.userName || "Desconhecido",
+      name: r.guestName || r.userName || t("unnamedAthlete"),
       pos: r.position || "—",
       status:
         r.attendanceStatus === "reserve"
@@ -732,26 +741,14 @@ export async function cancelUserAttendance(eventId: number) {
       if (hasEventEnded(event) || event.status === "completed")
         return { error: "EVENT_ENDED" } as const;
 
-      const [deleted] = await tx
-        .delete(attendance)
-        .where(
-          and(
-            eq(attendance.matchSessionId, eventId),
-            eq(attendance.playerId, userId),
-            inArray(attendance.status, ["confirmed", "reserve"]),
-          ),
-        )
-        .returning({
-          status: attendance.status,
-          guestEmail: attendance.guestEmail,
-        });
-      if (!deleted) return { cancelled: false } as const;
+      const held = await giveUpEventPlace(tx, eventId, userId);
+      if (!held) return { cancelled: false } as const;
 
-      await removeDuplicateInvitations(tx, eventId, userId, deleted.guestEmail);
+      await removeDuplicateInvitations(tx, eventId, userId, held.guestEmail);
       const team =
         isEnabled("fines") &&
         !isCancelledEventStatus(event.status) &&
-        deleted.status === "confirmed" &&
+        held.status === "confirmed" &&
         (event.priceCents ?? 0) > 0
           ? await tx.query.teams.findFirst({
               columns: { cancellationFineCents: true },
@@ -760,7 +757,7 @@ export async function cancelUserAttendance(eventId: number) {
           : undefined;
       const fine = lateCancellationFine(
         event.startsAt,
-        deleted.status,
+        held.status,
         team?.cancellationFineCents,
       );
       if (fine !== null) {
@@ -790,18 +787,20 @@ export async function cancelUserAttendance(eventId: number) {
 
       await recordAttendanceResponse(tx, {
         eventId,
-        attendanceId: null,
+        attendanceId: held.id,
         playerId: userId,
         actorId: userId,
         source: "self",
         status: "cancelled",
       });
       await releaseUnpaidReservation(tx, eventId, userId);
-      if (deleted.status === "confirmed") await promoteEventWaitlist(tx, event);
+      if (held.status === "confirmed") await promoteEventWaitlist(tx, event);
       return {
         cancelled: true,
         isLateCancellation: fine !== null,
         shareToken: event.shareToken,
+        teamId: event.teamId,
+        rosterOnly: event.rosterOnly,
       } as const;
     });
 
@@ -810,10 +809,17 @@ export async function cancelUserAttendance(eventId: number) {
       await trackServerEvent(userId, "attendance_cancelled", {
         is_late_cancellation: result.isLateCancellation,
       });
-      revalidateAttendance(eventId, result.shareToken);
       scheduleCallupEmails([eventId]);
+      // Someone who left the team could read the event only through the place
+      // they just gave up. Refreshing it here would show them "not found".
+      if (
+        result.rosterOnly &&
+        !(await canReadRosterOnlyEvents(userId, result.teamId))
+      )
+        return { success: true as const, lostAccess: true };
+      revalidateAttendance(eventId, result.shareToken);
     }
-    return { success: true as const };
+    return { success: true as const, lostAccess: false };
   } catch (error) {
     console.error(
       "attendance:cancelUserAttendance failed",
@@ -985,7 +991,7 @@ export async function getPlayerHistory(playerId: string, teamId: number) {
       })),
     };
   } catch (error) {
-    console.error("Error fetching player history:", error);
+    console.error("Error fetching player history", classifyErrorSafely(error));
     return { success: false as const, error: "Failed to fetch history" };
   }
 }

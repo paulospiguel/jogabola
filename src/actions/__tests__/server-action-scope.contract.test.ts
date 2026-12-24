@@ -49,12 +49,6 @@ const PUBLIC_OR_EXEMPT_ACTIONS: Record<string, string> = {
     "Authorized via canActOnReservation(matchReservationId).",
   "payments/payment-proofs.actions.ts#submitPaymentProof":
     "Authorized via canActOnReservation(matchReservationId) and the request session.",
-  "payments/payment-verification.actions.ts#verifyPaymentProof":
-    "Authorized via canActOnReservation(matchReservationId) and the request session.",
-
-  // Internal server-only helpers exported from `"use server"` modules (marked react-doctor ignore):
-  "player-ratings.actions.ts#getRatingsForUsers":
-    "Internal server helper called by balanceTeamsWithAI.",
 };
 
 interface ExportedAction {
@@ -239,6 +233,8 @@ function hasScopeVerification(action: ExportedAction): boolean {
     /\brecordMatchReport\s*\(/,
     /\bsendTeamInvitation\s*\(/,
     /\bacceptMembershipInvitation\s*\(\s*token,\s*user\.id\s*\)/,
+    /\blistOpenInvitations\s*\(\s*user\.id,/,
+    /\brevokeMembershipInvitation\s*\(\s*user\.id,/,
     /\bcreateMatchSessionsWithPayout\s*\(/,
     /\bupdateMatchSessionWithPayout\s*\(/,
     /\bupsertTeamPaymentSettingsForUser\s*\(/,

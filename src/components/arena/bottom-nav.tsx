@@ -41,7 +41,7 @@ export function BottomNav() {
               key={item.href}
               type="button"
               onClick={() => requireTeam()}
-              className="press relative flex min-h-11 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 opacity-60"
+              className="press relative flex min-h-11 min-w-[44px] flex-auto flex-col items-center justify-center gap-0.5 opacity-60"
             >
               <div className="relative">
                 <Icon
@@ -66,7 +66,7 @@ export function BottomNav() {
             key={item.href}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className="press relative flex min-h-11 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 no-underline focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-arena-primary"
+            className="press relative flex min-h-11 min-w-[44px] flex-auto flex-col items-center justify-center gap-0.5 no-underline focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-arena-primary"
           >
             <BottomNavLinkContent
               icon={item.icon}

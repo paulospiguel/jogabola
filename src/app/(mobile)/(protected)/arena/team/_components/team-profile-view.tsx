@@ -14,6 +14,7 @@ import {
   Compass,
   Lock,
   Pencil,
+  ReceiptText,
   Save,
   Settings,
   ShieldAlert,
@@ -23,7 +24,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   archiveTeam,
@@ -58,6 +59,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { TeamLifecycleStatusDto } from "@/db/queries/team-lifecycle";
 import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
+import { formatArenaDate } from "@/lib/arena-date";
 import { type OwnerTransferData, teamNameMatches } from "@/lib/transfer-ui";
 import { cn } from "@/lib/utils";
 import { CreateClubSheet } from "../../club/_components/create-club-sheet";
@@ -129,7 +131,7 @@ export function TeamProfileView({
   const tNav = useTranslations("arenaNav");
   const tSettings = useTranslations("teamSettings");
   const tTransfer = useTranslations("teamTransfer");
-  const format = useFormatter();
+  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { myTeams, selectTeamForNavigation } = useTeams();
@@ -385,8 +387,9 @@ export function TeamProfileView({
                   <p className="text-arena-meta leading-relaxed text-amber-800/90 dark:text-amber-200/80">
                     {t("archivedBanner.description", {
                       date: team.archivedAt
-                        ? format.dateTime(new Date(team.archivedAt), {
-                            dateStyle: "medium",
+                        ? formatArenaDate(team.archivedAt, locale, {
+                            showTime: false,
+                            showYear: true,
                           })
                         : "—",
                     })}
@@ -497,12 +500,14 @@ export function TeamProfileView({
                 {isOwner && !isArchived && (
                   <Link
                     href={`/arena/team/fines?teamId=${team.id}`}
-                    className="press flex min-h-11 items-center gap-3 rounded-arena-card border border-arena-border bg-arena-surface p-3.5 font-semibold text-arena-text"
+                    className="press flex w-full items-center gap-3.5 rounded-arena-card border border-arena-border bg-arena-surface p-3.5 text-arena-body font-bold text-arena-text shadow-xs transition-colors hover:border-arena-primary/50"
                   >
-                    <ShieldCheck size={18} aria-hidden />
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-arena-control bg-arena-surface-el text-arena-primary">
+                      <ReceiptText size={18} strokeWidth={2} aria-hidden />
+                    </span>
                     {finePolicy("title")}
                     <ChevronRight
-                      className="ml-auto text-arena-text-muted"
+                      className="ml-auto shrink-0 text-arena-text-muted"
                       size={17}
                       aria-hidden
                     />
@@ -825,9 +830,10 @@ export function TeamProfileView({
                             pendingTransfer.toName ??
                             pendingTransfer.toEmail ??
                             "",
-                          date: format.dateTime(
-                            new Date(pendingTransfer.expiresAt),
-                            { dateStyle: "medium" },
+                          date: formatArenaDate(
+                            pendingTransfer.expiresAt,
+                            locale,
+                            { showTime: false, showYear: true },
                           ),
                         })}
                       </span>
@@ -975,7 +981,7 @@ export function TeamProfileView({
                           <Link
                             href={`/arena/team?teamId=${item.id}`}
                             onClick={() => setActiveSheet(null)}
-                            className="press inline-flex min-h-9 items-center rounded-arena-control border border-arena-border px-2.5 text-arena-meta font-bold text-arena-text"
+                            className="press inline-flex min-h-11 items-center rounded-arena-control border border-arena-border px-2.5 text-arena-meta font-bold text-arena-text"
                           >
                             {t("actions.viewReadOnly")}
                           </Link>
@@ -988,7 +994,7 @@ export function TeamProfileView({
                                 isReactivating && reactivatingId === item.id
                               }
                               onClick={() => handleReactivate(item.id)}
-                              className="press min-h-9 bg-arena-primary text-arena-meta text-arena-on-primary"
+                              className="press min-h-11 bg-arena-primary text-arena-meta text-arena-on-primary"
                             >
                               {t("actions.reactivateShort")}
                             </Button>

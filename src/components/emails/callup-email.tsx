@@ -1,4 +1,5 @@
 import { Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   CardBody,
   EmailLayout,
@@ -7,26 +8,31 @@ import {
 } from "./base/email-layout";
 
 type Props = {
+  locale?: string | null;
   title: string;
   message: string;
-  eventUrl: string;
-  eventLabel: string;
+  details?: string;
+  eventUrl?: string;
+  eventLabel?: string;
   responses?: { going: string; notGoing: string };
 };
 
 export function CallupEmail({
+  locale,
   title,
   message,
+  details,
   eventUrl,
   eventLabel,
   responses,
 }: Props) {
   return (
-    <EmailLayout preview={title}>
+    <EmailLayout locale={emailMessages(locale).locale} preview={title}>
       <CardBody>
         <SectionTitle>{title}</SectionTitle>
         <Text>{message}</Text>
-        {responses ? (
+        {details && <Text>{details}</Text>}
+        {eventUrl && responses ? (
           <>
             <PrimaryButton
               href={`${eventUrl}/respond?choice=yes`}
@@ -37,9 +43,9 @@ export function CallupEmail({
               label={responses.notGoing}
             />
           </>
-        ) : (
+        ) : eventUrl && eventLabel ? (
           <PrimaryButton href={eventUrl} label={eventLabel} />
-        )}
+        ) : null}
       </CardBody>
     </EmailLayout>
   );

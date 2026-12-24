@@ -10,6 +10,23 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  const date = new Date(`${week}T12:00:00Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(week) ||
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== week
+  ) {
+    console.error(`Data inválida: ${week}. Usa o formato AAAA-MM-DD.`);
+    process.exitCode = 1;
+    return;
+  }
+  if (date.getUTCDay() !== 1) {
+    console.error(
+      `A data de início tem de ser uma segunda-feira: ${week} não é.`,
+    );
+    process.exitCode = 1;
+    return;
+  }
   console.log(
     JSON.stringify(
       await weeklyTeamActivation(db, week, excludedTeams.map(Number)),
