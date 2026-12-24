@@ -226,7 +226,7 @@ export function FixtureForm({
             <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:flex-row">
               <ArenaSelect
                 ref={opponentSelectRef}
-                className="min-w-0 flex-1"
+                className="min-w-0 sm:flex-1"
                 value={opponentId}
                 disabled={opponents.length === 0}
                 placeholder={
