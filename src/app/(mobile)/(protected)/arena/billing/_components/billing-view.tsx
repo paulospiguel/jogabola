@@ -184,12 +184,12 @@ export function BillingView({
         </div>
       )}
 
-      <div className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="xl:grid xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start xl:gap-6">
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
-          className="rounded-2xl border border-arena-border bg-arena-surface p-4 lg:sticky lg:top-4"
+          className="rounded-2xl border border-arena-border bg-arena-surface p-4 xl:sticky xl:top-4"
         >
           <p className="text-xs font-extrabold tracking-widest text-arena-text-muted uppercase">
             {t("current.label")}
@@ -259,7 +259,7 @@ export function BillingView({
         </motion.section>
 
         {!hasSubscription && (
-          <section className="mt-5 space-y-4 lg:mt-0">
+          <section className="mt-5 space-y-4 xl:mt-0">
             <div className="inline-flex items-center gap-1 rounded-full border border-arena-border bg-arena-surface p-1">
               {(["month", "year"] as const).map(value => {
                 const active = interval === value;
@@ -300,7 +300,7 @@ export function BillingView({
               })}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-3">
               {PAID_TIERS.map((tier, index) => {
                 const pricing = PLAN_PRICING[tier];
                 const limits = PLAN_LIMITS[tier];
