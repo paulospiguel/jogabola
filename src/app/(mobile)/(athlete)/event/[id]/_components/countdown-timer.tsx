@@ -104,21 +104,20 @@ export function CountdownTimer({
   }, [targetDate, forceZero]);
 
   if (timeLeft.isExpired) {
+    // Same height as the digit boxes so the page does not shift when the
+    // server-rendered countdown is replaced by the "ended" state.
     return (
-      <div
-        className={cn(
-          "flex items-center gap-2 rounded-full border border-arena-border bg-arena-surface-el/50 px-4 py-2",
-          className,
-        )}
-      >
-        <CheckCircle2
-          size={16}
-          className="text-arena-text-muted"
-          strokeWidth={2.2}
-        />
-        <span className="text-[12px] font-bold uppercase tracking-wider text-arena-text-muted">
-          {concludedLabel ?? "Já decorreu"}
-        </span>
+      <div className={cn("flex min-h-[73.75px] items-center", className)}>
+        <div className="flex items-center gap-2 rounded-full border border-arena-border bg-arena-surface-el/50 px-4 py-2">
+          <CheckCircle2
+            size={16}
+            className="text-arena-text-muted"
+            strokeWidth={2.2}
+          />
+          <span className="text-[12px] font-bold uppercase tracking-wider text-arena-text-muted">
+            {concludedLabel ?? "Já decorreu"}
+          </span>
+        </div>
       </div>
     );
   }
