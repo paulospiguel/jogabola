@@ -124,10 +124,7 @@ function Library() {
         <Sample n={2} title={t("colors")}>
           <div className="grid grid-cols-7 gap-1">
             {colors.map(c => (
-              <div
-                key={c}
-                className="text-[clamp(7px,0.64vw,10px)] tracking-tight font-bold"
-              >
+              <div key={c} className="text-2xs tracking-tight font-bold">
                 <div
                   className="rounded-lg border border-slate-300 mb-2 h-16"
                   style={{ background: c }}
@@ -295,7 +292,7 @@ function Preview({
           <header className="mb-7 mt-10 flex items-center justify-between font-display font-bold text-2xl">
             <button
               type="button"
-              className="press flex items-center gap-1"
+              className="press flex min-h-11 items-center gap-1"
               onClick={() => setOpen(false)}
             >
               <ChevronLeft />
@@ -307,6 +304,7 @@ function Preview({
             </span>
           </header>
           <AttendanceTicket
+            titleLevel={2}
             title={current.title}
             location={current.location}
             date={current.date.toLocaleDateString(locale, {
@@ -390,11 +388,17 @@ export function VisualGuide() {
     <main className="mx-auto max-w-[1536px] bg-slate-100 font-sans text-[#04114a]">
       <p className="p-3 text-center text-sm">
         {t("demo")} ·{" "}
-        <Link href="/design-system/player-card" className="underline">
+        <Link
+          href="/design-system/player-card"
+          className="inline-flex min-h-11 items-center underline"
+        >
           {card("title")}
         </Link>{" "}
         ·{" "}
-        <a className="underline" href="#tickets">
+        <a
+          className="inline-flex min-h-11 items-center underline"
+          href="#tickets"
+        >
           {t("tickets")}
         </a>
       </p>

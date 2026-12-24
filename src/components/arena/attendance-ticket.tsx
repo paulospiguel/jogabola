@@ -24,6 +24,8 @@ interface TicketProps {
   full?: boolean;
   cancelled?: boolean;
   loading?: boolean;
+  /** Heading level of the ticket title; use 2 when the page already has an h1. */
+  titleLevel?: 1 | 2;
   onConfirm?: () => void;
   onDecline?: () => void;
 }
@@ -63,9 +65,11 @@ export function AttendanceTicket({
   full,
   cancelled,
   loading,
+  titleLevel = 1,
   onConfirm,
   onDecline,
 }: AttendanceTicketProps) {
+  const TitleTag = titleLevel === 2 ? "h2" : "h1";
   const t = useTranslations("ticket");
   const athlete = useTranslations("athleteEventPublic");
   const action = compact
@@ -123,9 +127,9 @@ export function AttendanceTicket({
             className="aspect-[7/4] w-full object-cover"
           />
           <div className="px-[8%] pb-5 pt-2">
-            <h1 className="mb-1 wrap-anywhere font-display text-[clamp(1.875rem,12cqw,3.25rem)] font-extrabold uppercase leading-tight">
+            <TitleTag className="mb-1 wrap-anywhere font-display text-[clamp(1.875rem,12cqw,3.25rem)] font-extrabold uppercase leading-tight">
               {title}
-            </h1>
+            </TitleTag>
             <div className="divide-y divide-[#041336]/40 font-semibold text-base leading-tight @sm:text-xl">
               {(
                 [
