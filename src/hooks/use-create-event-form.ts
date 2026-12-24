@@ -11,6 +11,7 @@ import {
   generateRecurringOccurrences,
   validateEventRange,
 } from "@/lib/event-recurrence";
+import { markPasskeyPromptEligible } from "@/lib/passkey-prompt";
 import { canManagePayments } from "@/lib/staff-ui";
 
 interface UseCreateEventFormOptions {
@@ -282,6 +283,7 @@ export function useCreateEventForm({
 
       if (result.success) {
         setDone(true);
+        markPasskeyPromptEligible();
         onCreated?.();
       } else {
         const code = result.error.code;

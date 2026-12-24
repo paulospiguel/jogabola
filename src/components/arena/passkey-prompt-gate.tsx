@@ -7,6 +7,7 @@ import {
   Lock,
   Zap,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Loader } from "@/components/ui/loader";
 import { registerPasskey } from "@/lib/auth-client";
+import { PASSKEY_ELIGIBLE_KEY } from "@/lib/passkey-prompt";
 
 interface PasskeyPromptGateProps {
   hasPasskey: boolean;
@@ -39,13 +41,10 @@ interface PasskeyPromptGateProps {
   };
 }
 
-const MAX_PROMPT_ATTEMPTS = 3;
+const MAX_PROMPT_ATTEMPTS = 1;
 
 function refusedKey(userId: string) {
   return `jogabola-passkey-prompt-refused-${userId}`;
-}
-function skippedKey(userId: string) {
-  return `jogabola-passkey-prompt-skipped-${userId}`;
 }
 function countKey(userId: string) {
   return `jogabola-passkey-prompt-count-${userId}`;
@@ -68,29 +67,28 @@ export function PasskeyPromptGate({
     setMounted(true);
   }, []);
 
+  const pathname = usePathname();
+
+  // Shown at most once, on the first navigation after a completed action
+  // (see `markPasskeyPromptEligible`). Any outcome is stored, so a refusal is
+  // never asked again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger
   useEffect(() => {
     if (!mounted || hasPasskey) return;
 
+    const eligible = localStorage.getItem(PASSKEY_ELIGIBLE_KEY);
     const refused = localStorage.getItem(refusedKey(userId));
-    const skipped = sessionStorage.getItem(skippedKey(userId));
     const attempts = Number(localStorage.getItem(countKey(userId)) || "0");
 
-    if (refused || skipped) return;
+    if (!eligible || refused || attempts >= MAX_PROMPT_ATTEMPTS) return;
 
-    if (attempts >= MAX_PROMPT_ATTEMPTS) {
-      // Já perguntámos as vezes suficientes — parar de incomodar e
-      // deixar o registo disponível em Perfil > Segurança a partir daqui.
-      localStorage.setItem(refusedKey(userId), "true");
-      return;
-    }
-
-    // Pequeno delay para uma experiência de transição suave ao carregar a página
     const timer = setTimeout(() => {
       localStorage.setItem(countKey(userId), String(attempts + 1));
+      localStorage.setItem(refusedKey(userId), "true");
       setIsOpen(true);
     }, 800);
     return () => clearTimeout(timer);
-  }, [mounted, hasPasskey, userId]);
+  }, [mounted, hasPasskey, userId, pathname]);
 
   if (!mounted || !isOpen) return null;
 
@@ -110,7 +108,6 @@ export function PasskeyPromptGate({
   }
 
   function handleSkip() {
-    sessionStorage.setItem(skippedKey(userId), "true");
     setIsOpen(false);
   }
 
