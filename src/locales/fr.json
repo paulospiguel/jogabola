@@ -6322,11 +6322,10 @@
     "manage": "Gérer l'abonnement",
     "manageHint": "Carte, factures, changer d'offre ou résilier.",
     "perMonth": "/mois",
-    "billedYearly": "{total} facturés une fois par an",
+    "billedYearly": "{total} par an, tu économises {percent}%",
     "limits": "{teams} équipes, {players} joueurs par équipe, {events} matchs par mois",
     "virtualStaff": "Staff virtuel IA inclus",
     "subscribe": "S'abonner",
-    "unavailable": "Indisponible",
     "cardNote": "Paiement par carte avec renouvellement automatique. Résiliation à tout moment dans le portail.",
     "errors": {
       "BILLING_NOT_CONFIGURED": "Les paiements ne sont pas encore activés.",
@@ -6335,6 +6334,21 @@
       "NO_CUSTOMER": "Tu n'as pas encore de données de facturation.",
       "UNAUTHORIZED": "Connecte-toi pour continuer.",
       "GENERIC": "Impossible de continuer. Réessaie."
+    },
+    "currentBadge": "Offre actuelle",
+    "comingSoon": "Bientôt disponible",
+    "redirecting": "Ouverture du paiement…",
+    "return": {
+      "success": {
+        "title": "Paiement reçu",
+        "description": "Ton offre se met à jour dans un instant, dès la confirmation du paiement."
+      },
+      "cancelled": {
+        "title": "Paiement annulé",
+        "description": "Rien n'a été débité. Choisis une offre quand tu veux."
+      },
+      "refresh": "Actualiser maintenant",
+      "dismiss": "Fermer l'avis"
     }
   }
 }

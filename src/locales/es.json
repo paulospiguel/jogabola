@@ -6322,11 +6322,10 @@
     "manage": "Gestionar suscripción",
     "manageHint": "Tarjeta, facturas, cambiar de plan o cancelar.",
     "perMonth": "/mes",
-    "billedYearly": "{total} cobrados una vez al año",
+    "billedYearly": "{total} al año, ahorras un {percent}%",
     "limits": "{teams} equipos, {players} atletas por equipo, {events} partidos al mes",
     "virtualStaff": "Staff virtual IA incluido",
     "subscribe": "Suscribirse",
-    "unavailable": "No disponible",
     "cardNote": "Pago con tarjeta y renovación automática. Cancelas cuando quieras en el portal.",
     "errors": {
       "BILLING_NOT_CONFIGURED": "Los pagos aún no están activados.",
@@ -6335,6 +6334,21 @@
       "NO_CUSTOMER": "Todavía no tienes datos de facturación.",
       "UNAUTHORIZED": "Inicia sesión para continuar.",
       "GENERIC": "No se pudo continuar. Inténtalo de nuevo."
+    },
+    "currentBadge": "Plan actual",
+    "comingSoon": "Próximamente",
+    "redirecting": "Abriendo el pago…",
+    "return": {
+      "success": {
+        "title": "Pago recibido",
+        "description": "El plan se actualiza en unos instantes, en cuanto se confirme el pago."
+      },
+      "cancelled": {
+        "title": "Pago cancelado",
+        "description": "No se cobró nada. Elige un plan cuando quieras."
+      },
+      "refresh": "Actualizar ahora",
+      "dismiss": "Cerrar aviso"
     }
   }
 }

@@ -6322,11 +6322,10 @@
     "manage": "Manage subscription",
     "manageHint": "Card, invoices, change plan or cancel.",
     "perMonth": "/month",
-    "billedYearly": "{total} billed once a year",
+    "billedYearly": "{total} per year, you save {percent}%",
     "limits": "{teams} teams, {players} athletes per team, {events} games per month",
     "virtualStaff": "Virtual AI staff included",
     "subscribe": "Subscribe",
-    "unavailable": "Unavailable",
     "cardNote": "Card payment with automatic renewal. Cancel any time in the portal.",
     "errors": {
       "BILLING_NOT_CONFIGURED": "Payments are not enabled yet.",
@@ -6335,6 +6334,21 @@
       "NO_CUSTOMER": "You have no billing details yet.",
       "UNAUTHORIZED": "Sign in to continue.",
       "GENERIC": "Could not continue. Please try again."
+    },
+    "currentBadge": "Current plan",
+    "comingSoon": "Coming soon",
+    "redirecting": "Opening payment…",
+    "return": {
+      "success": {
+        "title": "Payment received",
+        "description": "Your plan updates in a moment, as soon as the payment is confirmed."
+      },
+      "cancelled": {
+        "title": "Payment cancelled",
+        "description": "You were not charged. Pick a plan whenever you like."
+      },
+      "refresh": "Refresh now",
+      "dismiss": "Dismiss notice"
     }
   }
 }

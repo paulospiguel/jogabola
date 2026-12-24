@@ -6322,11 +6322,10 @@
     "manage": "Gerir subscrição",
     "manageHint": "Cartão, faturas, mudar de plano ou cancelar.",
     "perMonth": "/mês",
-    "billedYearly": "{total} cobrados uma vez por ano",
+    "billedYearly": "{total} por ano, poupas {percent}%",
     "limits": "{teams} equipas, {players} atletas por equipa, {events} jogos por mês",
     "virtualStaff": "Staff virtual IA incluído",
     "subscribe": "Subscrever",
-    "unavailable": "Indisponível",
     "cardNote": "Pagamento por cartão, com renovação automática. Cancelas quando quiseres no portal.",
     "errors": {
       "BILLING_NOT_CONFIGURED": "Os pagamentos ainda não estão ativados.",
@@ -6335,6 +6334,21 @@
       "NO_CUSTOMER": "Ainda não tens dados de faturação.",
       "UNAUTHORIZED": "Inicia sessão para continuares.",
       "GENERIC": "Não foi possível continuar. Tenta novamente."
+    },
+    "currentBadge": "Plano atual",
+    "comingSoon": "Em breve",
+    "redirecting": "A abrir pagamento…",
+    "return": {
+      "success": {
+        "title": "Pagamento recebido",
+        "description": "O plano atualiza em instantes, assim que o pagamento for confirmado."
+      },
+      "cancelled": {
+        "title": "Pagamento cancelado",
+        "description": "Não foi cobrado nada. Podes escolher um plano quando quiseres."
+      },
+      "refresh": "Atualizar agora",
+      "dismiss": "Fechar aviso"
     }
   }
 }

@@ -11,7 +11,12 @@ import { getCachedSession } from "@/lib/get-session";
 import { normalizePlanTier } from "@/lib/plan-limits";
 import { BillingView } from "./_components/billing-view";
 
-export default async function ArenaBillingPage() {
+export default async function ArenaBillingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ billing?: string }>;
+}) {
+  const { billing } = await searchParams;
   const session = await getCachedSession();
   if (!session?.user) redirect("/auth");
 
@@ -38,6 +43,9 @@ export default async function ArenaBillingPage() {
     <div className="jb-page">
       <div className="jb-page-inner">
         <BillingView
+          returnStatus={
+            billing === "success" || billing === "cancelled" ? billing : null
+          }
           configured={configured}
           available={available}
           currentTier={normalizePlanTier(
