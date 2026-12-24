@@ -41,7 +41,7 @@ export function RankingsClient() {
       <ScreenHeader title={t("title")} />
 
       <div className="jb-page">
-        <div className="jb-page-inner space-y-4">
+        <div className="jb-page-inner max-w-4xl space-y-4">
           <p className="rounded-[12px] border border-arena-warning/30 bg-arena-warning/10 px-3.5 py-2.5 text-xs font-semibold text-arena-warning">
             {t("demoNotice")}
           </p>

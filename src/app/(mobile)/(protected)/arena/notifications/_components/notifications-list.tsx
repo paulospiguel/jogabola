@@ -118,7 +118,9 @@ export function NotificationsList({
       <div className="jb-page-inner flex flex-1 flex-col gap-5 pb-20">
         <header className="jb-topbar flex-wrap">
           <div className="flex items-center gap-2.5">
-            <h1 className="jb-title">{t("header.title")}</h1>
+            <h1 className="jb-title uppercase tracking-tight">
+              {t("header.title")}
+            </h1>
             {unreadCount > 0 && (
               <span className="jb-stat-value flex h-6 min-w-6 items-center justify-center rounded-full bg-arena-primary px-2 text-xs text-arena-bg shadow-[0_0_12px_rgba(124,255,79,0.4)]">
                 {unreadCount}

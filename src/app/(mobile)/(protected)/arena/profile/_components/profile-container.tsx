@@ -144,9 +144,9 @@ export function ProfileContainer({
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-24 lg:max-w-3xl">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-24 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-x-6">
       {/* Header */}
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex items-center justify-between gap-3 lg:col-span-2">
         <h1 className="jb-title uppercase tracking-tight">{tNav("profile")}</h1>
 
         <div className="flex items-center gap-2">
@@ -264,7 +264,9 @@ export function ProfileContainer({
       </Link>
 
       {/* 4. My Teams */}
-      <ProfileTeams teams={realTeams} />
+      <div className="lg:col-start-2 lg:row-span-3 lg:row-start-2">
+        <ProfileTeams teams={realTeams} />
+      </div>
 
       <AnimatePresence>
         {activeSheet === "preferences" && (
