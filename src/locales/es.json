@@ -362,7 +362,11 @@
     "or": "o"
   },
   "arenaAthleteProfile": {
-    "view": { "label": "Vista del jugador", "card": "Tarjeta", "3d": "3D" },
+    "view": {
+      "label": "Vista del jugador",
+      "card": "Tarjeta",
+      "3d": "3D"
+    },
     "title": "Perfil del Atleta",
     "loading": "Cargando perfil del atleta...",
     "notFound": "Atleta no encontrado",
@@ -816,7 +820,8 @@
       "athlete": "Atleta"
     },
     "quickActions": {
-      "label": "Acciones rápidas"
+      "label": "Acciones rápidas",
+      "team": "Equipo"
     },
     "pending": {
       "title": "Pendientes",

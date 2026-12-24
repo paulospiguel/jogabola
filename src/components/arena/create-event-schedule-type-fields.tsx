@@ -135,7 +135,7 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
                   type="button"
                   onClick={() => set("recurrenceEndDate", null)}
                   aria-label={t("invite.clear")}
-                  className="press absolute right-2.5 flex size-7 items-center justify-center rounded-lg text-arena-text-muted hover:bg-arena-surface-el hover:text-arena-text transition-colors"
+                  className="press absolute right-2.5 flex size-7 after:absolute after:-inset-2 after:content-[''] items-center justify-center rounded-lg text-arena-text-muted hover:bg-arena-surface-el hover:text-arena-text transition-colors"
                 >
                   <X className="size-3.5" />
                 </button>

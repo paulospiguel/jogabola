@@ -521,7 +521,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
               <button
                 type="button"
                 onClick={() => setSheet("create-event")}
-                className="press flex h-9 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
+                className="press flex h-11 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
               >
                 <CalendarPlus
                   size={14}
@@ -534,7 +534,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
             ) : (
               <Link
                 href="/arena/events"
-                className="press flex h-9 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
+                className="press flex h-11 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
               >
                 <Calendar
                   size={14}
@@ -550,7 +550,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
               <button
                 type="button"
                 onClick={() => setSheet("add-player")}
-                className="press flex h-9 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
+                className="press flex h-11 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
               >
                 <UserPlus
                   size={14}
@@ -563,7 +563,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
             ) : (
               <Link
                 href="/arena/squads"
-                className="press flex h-9 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
+                className="press flex h-11 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
               >
                 <Users
                   size={14}
@@ -577,7 +577,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
 
             <Link
               href="/arena/team"
-              className="press flex h-9 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
+              className="press flex h-11 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface px-2 text-xs font-bold text-arena-text shadow-2xs transition-colors hover:border-arena-primary/50"
             >
               <Shield
                 size={14}
@@ -585,7 +585,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                 className="shrink-0 text-arena-text"
                 aria-hidden="true"
               />
-              <span className="truncate">{t("sections.teamProfile")}</span>
+              <span className="truncate">{t("quickActions.team")}</span>
             </Link>
           </section>
 

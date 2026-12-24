@@ -396,7 +396,7 @@ export function TeamProfileView({
                   onClick={() => setActiveSheet("edit")}
                   aria-label={t("overview.edit")}
                   title={t("overview.edit")}
-                  className="press absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-arena-primary text-arena-on-primary shadow-sm ring-2 ring-arena-surface"
+                  className="press absolute -bottom-1 -right-1 flex size-7 after:absolute after:-inset-2 after:content-[''] items-center justify-center rounded-full bg-arena-primary text-arena-on-primary shadow-sm ring-2 ring-arena-surface"
                 >
                   <Pencil size={12} strokeWidth={2.4} aria-hidden="true" />
                 </button>
