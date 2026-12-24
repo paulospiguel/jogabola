@@ -369,7 +369,7 @@ export function BillingView({
                               <dd className="font-sora text-base font-extrabold text-arena-text tabular-nums">
                                 {value}
                               </dd>
-                              <dt className="truncate text-xs text-arena-text-muted">
+                              <dt className="text-xs leading-tight text-arena-text-muted">
                                 {tp(`limits.${key}`)}
                               </dt>
                             </div>
@@ -390,7 +390,7 @@ export function BillingView({
                       onClick={() =>
                         go(tier, () => startCheckout({ tier, interval }))
                       }
-                      className="press mt-4 min-h-11 w-full rounded-full font-extrabold"
+                      className="press mt-4 min-h-11 w-full rounded-full font-extrabold disabled:border disabled:border-arena-border disabled:bg-arena-bg disabled:text-arena-text-sec disabled:opacity-100"
                     >
                       {isBusy && <Loader size="sm" className="mr-2" />}
                       {isBusy
