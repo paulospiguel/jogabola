@@ -3215,7 +3215,8 @@
     "allRead": "All notifications read",
     "empty": {
       "description": "You have no pending notifications at the moment. Check back later for updates.",
-      "title": "All caught up"
+      "title": "All caught up",
+      "cta": "Manage notifications"
     },
     "header": {
       "description": "Keep track of everything happening in your team and your matches.",

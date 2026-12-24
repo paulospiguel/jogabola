@@ -3215,7 +3215,8 @@
     "allRead": "Toutes les notifications lues",
     "empty": {
       "description": "Vous n'avez aucune notification en attente pour le moment. Revenez plus tard pour des mises à jour.",
-      "title": "Tout est à jour"
+      "title": "Tout est à jour",
+      "cta": "Gérer les notifications"
     },
     "header": {
       "description": "Restez au courant de tout ce qui se passe dans votre équipe et vos matchs.",

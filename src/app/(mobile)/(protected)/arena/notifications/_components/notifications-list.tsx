@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import {
@@ -160,7 +161,11 @@ export function NotificationsList({
 
           <div className="flex-1 overflow-y-auto p-3 sm:p-5">
             {filtered.length === 0 ? (
-              <EmptyState t={t} hasFilter={filter !== "all"} />
+              <EmptyState
+                t={t}
+                hasFilter={filter !== "all"}
+                onShowAll={() => setFilter("all")}
+              />
             ) : (
               <ul className="space-y-2.5">
                 {filtered.map(notification => (
@@ -251,10 +256,14 @@ function NotificationRow({
 function EmptyState({
   t,
   hasFilter,
+  onShowAll,
 }: {
   t: ReturnType<typeof useTranslations<"notificationsPage">>;
   hasFilter: boolean;
+  onShowAll: () => void;
 }) {
+  const ctaClass =
+    "press inline-flex min-h-11 items-center rounded-full border border-arena-border bg-arena-surface-el px-4 text-sm font-semibold text-arena-text hover:border-arena-primary";
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
       <div className="flex size-14 items-center justify-center rounded-[14px] border border-arena-border bg-arena-surface text-arena-text-muted">
@@ -268,6 +277,15 @@ function EmptyState({
           {hasFilter ? t("emptyFilter.description") : t("empty.description")}
         </p>
       </div>
+      {hasFilter ? (
+        <button type="button" onClick={onShowAll} className={ctaClass}>
+          {t("filters.all")}
+        </button>
+      ) : (
+        <Link href="/arena/profile?sheet=notifications" className={ctaClass}>
+          {t("empty.cta")}
+        </Link>
+      )}
     </div>
   );
 }

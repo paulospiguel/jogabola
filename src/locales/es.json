@@ -3215,7 +3215,8 @@
     "allRead": "Todas las notificaciones leídas",
     "empty": {
       "description": "No tienes notificaciones pendientes en este momento. Vuelve más tarde para novedades.",
-      "title": "Todo al día"
+      "title": "Todo al día",
+      "cta": "Gestionar notificaciones"
     },
     "header": {
       "description": "Mantente al tanto de todo lo que sucede en tu equipo y en tus partidos.",
