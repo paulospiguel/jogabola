@@ -71,7 +71,7 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 | `--arena-bg-sec` (`bg-arena-bg-sec`) | `#FFFFFF` | `#06164A` | Sidebar, drawers, popovers |
 | `--arena-surface` (`bg-arena-surface`) | `#FFFFFF` | `#0C1E54` | Cartões, listas, inputs, modais |
 | `--arena-surface-el` (`bg-arena-surface-el`) | `#F0F4FA` | `#14295D` | Superfícies aninhadas, chips neutros, hover, avatares |
-| `--arena-border` (`border-arena-border`) | `#CBD4E3` *(subtil: `#E2E8F0`)* | `#465B8A` | Bordas de cartões, divisórias |
+| `--arena-border` (`border-arena-border`) | `#CBD4E3` *(subtil: `#E2E8F0`)* | `#5A71A3` | Bordas de cartões, divisórias (≥ 3:1 sobre `#04114A` e `#0C1E54`) |
 | `--arena-control` | `#66738C` | `#91A3C6` | Bordas de inputs/selects (contraste ≥ 3:1) |
 | `--arena-text` (`text-arena-text`) | `#04114A` (Midnight Navy) | `#FFFFFF` | Títulos, texto primário, KPIs |
 | `--arena-text-sec` (`text-arena-text-sec`) | `#374151` | `#C3CFE6` | Subtítulos, descrições, corpo secundário |
