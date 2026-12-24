@@ -29,7 +29,10 @@ export function EsportsBreadcrumb({
 
   return (
     <div
-      className={cn("flex items-center justify-between gap-3 py-3", className)}
+      className={cn(
+        "flex items-center justify-between gap-3 py-1.5",
+        className,
+      )}
     >
       <nav
         aria-label="Breadcrumb"
@@ -39,18 +42,22 @@ export function EsportsBreadcrumb({
           <Link
             href={backHref}
             aria-label={tCommon("back")}
-            className="press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.28)] transition-colors hover:bg-arena-primary/90"
+            className="press group flex size-11 shrink-0 items-center justify-center"
           >
-            <ChevronLeft size={16} strokeWidth={2.8} />
+            <span className="flex size-8 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.28)] transition-colors hover:bg-arena-primary/90 group-hover:bg-arena-primary/90">
+              <ChevronLeft size={16} strokeWidth={2.8} />
+            </span>
           </Link>
         ) : (
           <button
             type="button"
             onClick={() => router.back()}
             aria-label={tCommon("back")}
-            className="press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.28)] transition-colors hover:bg-arena-primary/90"
+            className="press group flex size-11 shrink-0 items-center justify-center"
           >
-            <ChevronLeft size={16} strokeWidth={2.8} />
+            <span className="flex size-8 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_rgba(124,255,79,0.28)] transition-colors hover:bg-arena-primary/90 group-hover:bg-arena-primary/90">
+              <ChevronLeft size={16} strokeWidth={2.8} />
+            </span>
           </button>
         )}
 
@@ -58,24 +65,31 @@ export function EsportsBreadcrumb({
           {segments.map((seg, idx) => {
             const isLast = idx === segments.length - 1;
             const pillClass = cn(
-              "jb-crumb-clip jb-font-esports inline-flex h-8 max-w-[180px] items-center px-4 text-[12px] font-bold tracking-wide transition-colors",
+              "jb-crumb-clip jb-font-esports inline-flex h-8 max-w-[180px] min-w-0 items-center px-4 text-[12px] font-bold tracking-wide transition-colors",
               isLast
                 ? "bg-arena-surface-el text-arena-text"
-                : "bg-arena-surface/75 text-arena-text-muted hover:bg-arena-surface-el/80 hover:text-arena-text-sec",
+                : "bg-arena-surface/75 text-arena-text-muted group-hover:bg-arena-surface-el/80 group-hover:text-arena-text-sec",
             );
 
             return (
               <li key={`${seg.label}-${idx}`} className="min-w-0 shrink-0">
                 {seg.href && !isLast ? (
-                  <Link href={seg.href} className={pillClass}>
-                    <span className="truncate">{seg.label}</span>
+                  <Link
+                    href={seg.href}
+                    className="group flex h-11 items-center"
+                  >
+                    <span className={pillClass}>
+                      <span className="truncate">{seg.label}</span>
+                    </span>
                   </Link>
                 ) : (
                   <span
-                    className={pillClass}
+                    className="flex h-11 items-center"
                     aria-current={isLast ? "page" : undefined}
                   >
-                    <span className="truncate">{seg.label}</span>
+                    <span className={pillClass}>
+                      <span className="truncate">{seg.label}</span>
+                    </span>
                   </span>
                 )}
               </li>
