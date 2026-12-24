@@ -1144,9 +1144,36 @@ html[data-arena-theme="dark"] {
     transform: scale(0.97);
   }
 
+  /* Baseline touch feedback for any control that has not opted into
+     .press: zero specificity, so component classes always win. */
+  :where(
+      a[href],
+      button,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      summary
+    ) {
+    transition-property:
+      transform, background-color, border-color, color, opacity, box-shadow;
+    transition-duration: 120ms;
+    transition-timing-function: ease;
+  }
+
+  :where(
+      a[href],
+      button:not(:disabled),
+      [role="button"]:not([aria-disabled="true"]),
+      [role="tab"],
+      summary
+    ):active {
+    transform: scale(0.98);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .press:active,
-    .btn-press:active {
+    .btn-press:active,
+    :where(a[href], button, [role="button"], [role="tab"], summary):active {
       transform: none;
     }
   }
