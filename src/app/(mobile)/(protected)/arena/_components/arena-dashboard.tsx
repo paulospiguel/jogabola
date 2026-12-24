@@ -425,7 +425,7 @@ export function ArenaDashboard({ userId }: ArenaDashboardProps) {
                       <span className="flex size-11 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
                         <Timer size={20} strokeWidth={1.9} />
                       </span>
-                      <span className="rounded-full border border-arena-border bg-arena-surface-el px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
+                      <span className="rounded-full border border-arena-border bg-arena-surface-el px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-arena-text-muted">
                         {tNav("soon")}
                       </span>
                     </div>

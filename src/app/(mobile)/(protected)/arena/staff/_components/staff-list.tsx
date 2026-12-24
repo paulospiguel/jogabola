@@ -215,7 +215,7 @@ export function StaffList({
                       {ownerRow.name}
                       {ownerRow.userId === viewerId ? ` ${t("list.you")}` : ""}
                     </span>
-                    <span className="inline-flex shrink-0 items-center rounded-md bg-[#F59E0B] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#04114A]">
+                    <span className="inline-flex shrink-0 items-center rounded-md bg-[#F59E0B] px-2 py-0.5 text-2xs font-extrabold uppercase tracking-wider text-[#04114A]">
                       {t("owner")}
                     </span>
                   </div>
@@ -346,14 +346,14 @@ function StaffRowCard({
           )}
           <span
             className={cn(
-              "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide",
+              "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-2xs font-extrabold uppercase tracking-wide",
               getRoleBadgeClasses(row.title),
             )}
           >
             {titleLabel}
           </span>
           {row.isAthlete && (
-            <span className="inline-flex shrink-0 items-center rounded-md bg-arena-surface-el px-2 py-0.5 text-[10px] font-semibold text-arena-text-sec">
+            <span className="inline-flex shrink-0 items-center rounded-md bg-arena-surface-el px-2 py-0.5 text-2xs font-semibold text-arena-text-sec">
               {t("list.athlete")}
             </span>
           )}

@@ -32,7 +32,7 @@ export function SquadGroupsStrip({
     <div className="w-full min-w-0 max-w-full shrink-0 px-4 pb-3">
       <div className="w-full min-w-0 max-w-full rounded-[14px] border border-arena-border bg-arena-surface p-3">
         <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-[10px] font-black uppercase tracking-widest text-arena-text-muted">
+          <span className="min-w-0 truncate text-2xs font-black uppercase tracking-widest text-arena-text-muted">
             {t("groups.title")}
           </span>
           <button
@@ -54,7 +54,7 @@ export function SquadGroupsStrip({
                 <div className="truncate text-[12px] font-bold text-arena-text">
                   {group.name}
                 </div>
-                <div className="truncate text-[10px] text-arena-text-muted">
+                <div className="truncate text-2xs text-arena-text-muted">
                   {t("groups.count", { count: group.playerIds.length })}
                 </div>
               </div>

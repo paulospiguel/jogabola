@@ -158,7 +158,7 @@ export function SurveyStep({
             <h2 className="font-sora text-[15px] arena-pilot:text-base font-bold text-arena-text">
               {t("q1Label")}
             </h2>
-            <span className="shrink-0 text-[10px] arena-pilot:text-sm font-bold tracking-[0.12em] text-arena-text-muted uppercase">
+            <span className="shrink-0 text-2xs arena-pilot:text-sm font-bold tracking-[0.12em] text-arena-text-muted uppercase">
               {t("q1Hint")}
             </span>
           </div>
@@ -197,7 +197,7 @@ export function SurveyStep({
             <h2 className="font-sora text-[15px] arena-pilot:text-base font-bold text-arena-text">
               {t("nationalityLabel")}
             </h2>
-            <span className="shrink-0 text-[10px] arena-pilot:text-xs font-bold tracking-[0.12em] text-arena-text-muted uppercase">
+            <span className="shrink-0 text-2xs arena-pilot:text-xs font-bold tracking-[0.12em] text-arena-text-muted uppercase">
               {t("nationalityOptional")}
             </span>
           </div>

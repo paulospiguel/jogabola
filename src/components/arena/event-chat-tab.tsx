@@ -268,7 +268,7 @@ export function EventChatTab({
               >
                 {!msg.self && (
                   <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 border border-black/10 text-arena-bg shadow-sm"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-2xs font-extrabold shrink-0 border border-black/10 text-arena-bg shadow-sm"
                     style={{ backgroundColor: msg.color }}
                   >
                     {msg.initials}
@@ -281,7 +281,7 @@ export function EventChatTab({
 
                 <div className="flex flex-col">
                   {!msg.self && (
-                    <span className="text-[10px] font-bold text-arena-text-muted ml-1.5 mb-0.5">
+                    <span className="text-2xs font-bold text-arena-text-muted ml-1.5 mb-0.5">
                       {msg.name}
                     </span>
                   )}
@@ -310,7 +310,7 @@ export function EventChatTab({
                             size={11}
                             className="text-arena-text-muted shrink-0"
                           />
-                          <span className="text-[10px] font-bold text-arena-text-muted">
+                          <span className="text-2xs font-bold text-arena-text-muted">
                             {t("interactive.messageCensored")}
                           </span>
                         </div>
@@ -321,7 +321,7 @@ export function EventChatTab({
                   </div>
                   <span
                     className={cn(
-                      "text-[10px] text-arena-text-muted mt-0.5 px-1.5",
+                      "text-2xs text-arena-text-muted mt-0.5 px-1.5",
                       msg.self ? "text-right" : "text-left",
                     )}
                   >

@@ -291,7 +291,7 @@ export function AthleteEventDetail({
               <LocationMap location={event.location} />
               {event.description && (
                 <div className="mt-4 rounded-2xl border border-arena-border bg-arena-surface p-4">
-                  <p className="mb-1 text-[10px] arena-pilot:text-sm font-bold uppercase tracking-wider text-arena-text-muted">
+                  <p className="mb-1 text-2xs arena-pilot:text-sm font-bold uppercase tracking-wider text-arena-text-muted">
                     {t("notes")}
                   </p>
                   <p className="text-[13px] arena-pilot:text-base text-arena-text-sec">

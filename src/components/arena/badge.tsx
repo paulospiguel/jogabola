@@ -117,7 +117,7 @@ export function JbBadge({ status, animate, size = "md" }: JbBadgeProps) {
       className={cn(
         "inline-flex items-center gap-1 whitespace-nowrap rounded-lg border font-bold tracking-[0.2px]",
         size === "sm"
-          ? "px-1.5 py-[2px] text-[10px]"
+          ? "px-1.5 py-[2px] text-2xs"
           : "px-2 py-[3px] text-[11px]",
         animate && "animate-[badgePop_.4s_ease]",
         m.className,

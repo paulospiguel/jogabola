@@ -63,7 +63,7 @@ export function AthleteHistoryRow({ item, index }: AthleteHistoryRowProps) {
       </div>
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-1 rounded-[8px] border px-2 py-1 text-[10px] font-bold",
+          "inline-flex shrink-0 items-center gap-1 rounded-[8px] border px-2 py-1 text-2xs font-bold",
           badge.cls,
         )}
       >

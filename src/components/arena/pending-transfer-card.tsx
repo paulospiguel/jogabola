@@ -123,7 +123,7 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
           <ArrowLeftRight size={18} strokeWidth={2.2} aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1 text-left">
-          <p className="text-[10px] font-black uppercase tracking-[0.08em] text-arena-highlight">
+          <p className="text-2xs font-black uppercase tracking-[0.08em] text-arena-highlight">
             {t("card.kicker")}
           </p>
           <h2 className="mt-0.5 text-[14px] font-bold leading-5 text-arena-text">

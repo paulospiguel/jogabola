@@ -252,7 +252,7 @@ export function OnboardingMenu() {
                                 <Loader />
                               )}
                               {isSelected && (
-                                <span className="size-4 rounded-full bg-arena-primary/20 text-center text-[10px] font-bold leading-4 text-arena-primary">
+                                <span className="size-4 rounded-full bg-arena-primary/20 text-center text-2xs font-bold leading-4 text-arena-primary">
                                   ✓
                                 </span>
                               )}

@@ -110,7 +110,7 @@ export function AiBalancerModal({
 
           <div className="flex flex-col p-6 pt-5">
             <div className="mb-2 text-center">
-              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-arena-primary/30 bg-arena-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-arena-primary">
+              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-arena-primary/30 bg-arena-primary/10 px-2.5 py-1 text-2xs font-bold uppercase tracking-wider text-arena-primary">
                 <Zap
                   size={12}
                   className="fill-arena-primary"

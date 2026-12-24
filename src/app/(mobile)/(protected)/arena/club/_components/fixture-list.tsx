@@ -15,7 +15,7 @@ import { CLUB_STAGGER } from "./club-ui";
 export function LinkedCallupBadge() {
   const t = useTranslations("arenaClubCalendar.fixture");
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-arena-info/35 bg-arena-info/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.5px] text-arena-info">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-arena-info/35 bg-arena-info/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-[0.5px] text-arena-info">
       <Link2 size={10} strokeWidth={2.4} aria-hidden="true" />
       {t("linkedBadge")}
     </span>
@@ -61,7 +61,7 @@ function FixtureRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <span className="min-w-0 break-words text-[10px] font-bold uppercase tracking-[0.6px] text-arena-primary">
+          <span className="min-w-0 break-words text-2xs font-bold uppercase tracking-[0.6px] text-arena-primary">
             {fixture.competitionName}
           </span>
           {fixture.linkedMatchSessionId !== null && <LinkedCallupBadge />}

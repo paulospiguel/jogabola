@@ -32,7 +32,7 @@ export function AiProTab({ t }: AiProTabProps) {
             <h3 className="font-sora text-[17px] font-black text-arena-text">
               {t("iapro.title")}
             </h3>
-            <span className="rounded-full bg-arena-primary px-2 py-0.5 text-[10px] font-black text-arena-bg tracking-widest uppercase">
+            <span className="rounded-full bg-arena-primary px-2 py-0.5 text-2xs font-black text-arena-bg tracking-widest uppercase">
               {t("iapro.premium")}
             </span>
           </div>

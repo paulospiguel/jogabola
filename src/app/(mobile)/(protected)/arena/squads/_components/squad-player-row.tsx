@@ -87,7 +87,7 @@ export function SquadPlayerRow({
               {leadershipLabel && (
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide",
+                    "inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-bold uppercase leading-none tracking-wide",
                     isOwner
                       ? "bg-amber-100 text-amber-900 dark:bg-amber-400/20 dark:text-amber-300"
                       : "bg-sky-100 text-sky-900 dark:bg-sky-400/20 dark:text-sky-200",
@@ -98,7 +98,7 @@ export function SquadPlayerRow({
               )}
 
               {!player.isVerified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-2xs font-bold uppercase leading-none tracking-wide text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
                   <Clock size={10} strokeWidth={2.4} aria-hidden="true" />
                   <span>{t("status.pendingVerify")}</span>
                 </span>

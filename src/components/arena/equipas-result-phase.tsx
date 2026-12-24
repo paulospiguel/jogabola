@@ -80,7 +80,7 @@ export function EquipasResultPhase({
           </div>
           <span
             className={cn(
-              "text-[10px] font-bold uppercase tracking-[0.4px]",
+              "text-2xs font-bold uppercase tracking-[0.4px]",
               isBalanced ? "text-arena-primary" : "text-arena-warning",
             )}
           >
@@ -144,13 +144,13 @@ export function EquipasResultPhase({
                   <div className="text-[13px] font-bold text-arena-text">
                     {team.name}
                   </div>
-                  <div className="text-[10px] text-arena-text-muted">
+                  <div className="text-2xs text-arena-text-muted">
                     {t("result.playerCount", { count: team.players.length })}
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-[0.6px] text-arena-text-muted">
+                <div className="text-2xs font-bold uppercase tracking-[0.6px] text-arena-text-muted">
                   {t("result.avgRating")}
                 </div>
                 <div

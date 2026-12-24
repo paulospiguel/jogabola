@@ -258,7 +258,7 @@ export function PublicProfileForm({ user, initial, savedHandle }: Props) {
               <label htmlFor={`${id}-bio`} className="jb-kicker mb-0!">
                 {tProfile("editProfileSheet.bio")}
               </label>
-              <span className="jb-mono text-[10px] font-semibold text-arena-text-muted">
+              <span className="jb-mono text-2xs font-semibold text-arena-text-muted">
                 {values.bio.length}/200
               </span>
             </div>

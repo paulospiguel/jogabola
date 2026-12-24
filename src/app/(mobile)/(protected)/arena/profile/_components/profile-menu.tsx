@@ -126,7 +126,7 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
                 <span className="font-bold text-sm text-arena-text block">
                   {t("menu.proPlan")}
                 </span>
-                <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 bg-arena-info/20 text-arena-info rounded border border-arena-info/30 leading-none">
+                <span className="text-2xs uppercase tracking-wider font-extrabold px-1.5 py-0.5 bg-arena-info/20 text-arena-info rounded border border-arena-info/30 leading-none">
                   PRO
                 </span>
               </div>

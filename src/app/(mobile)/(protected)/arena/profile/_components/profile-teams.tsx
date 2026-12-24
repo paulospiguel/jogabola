@@ -113,7 +113,7 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
     return (
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[10px] uppercase font-bold tracking-widest text-arena-text-muted">
+          <span className="text-2xs uppercase font-bold tracking-widest text-arena-text-muted">
             {t("dashboard.associatedTeams")}
           </span>
         </div>
@@ -129,10 +129,10 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between px-1">
-        <span className="text-[10px] uppercase font-bold tracking-widest text-arena-text-muted">
+        <span className="text-2xs uppercase font-bold tracking-widest text-arena-text-muted">
           {t("dashboard.associatedTeams")}
         </span>
-        <span className="text-[10px] text-arena-text-muted font-medium">
+        <span className="text-2xs text-arena-text-muted font-medium">
           {t("dashboard.associatedTeamsCount", { count: teams.length })}
         </span>
       </div>
@@ -174,7 +174,7 @@ export function ProfileTeams({ teams }: ProfileTeamsProps) {
                       </span>
                       <span
                         className={cn(
-                          "text-[10px] uppercase font-bold px-1.5 py-0.25 rounded",
+                          "text-2xs uppercase font-bold px-1.5 py-0.25 rounded",
                           team.role !== "player"
                             ? "bg-arena-primary/15 text-arena-primary border border-arena-primary/20"
                             : "bg-arena-info/15 text-arena-info border border-arena-info/20",

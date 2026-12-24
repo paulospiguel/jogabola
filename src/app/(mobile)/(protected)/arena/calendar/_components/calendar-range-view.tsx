@@ -83,7 +83,7 @@ export function CalendarRangeView({
                     {format(day, "EEE, d MMM", { locale: dfLocale })}
                   </span>
                   {today && (
-                    <span className="text-[10px] font-bold text-arena-primary bg-arena-primary/10 rounded-md px-1.5 py-0.5">
+                    <span className="text-2xs font-bold text-arena-primary bg-arena-primary/10 rounded-md px-1.5 py-0.5">
                       {todayLabel}
                     </span>
                   )}

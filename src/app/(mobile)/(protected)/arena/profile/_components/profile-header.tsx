@@ -113,7 +113,7 @@ export function ProfileIdentity({
         <VerifiedBadge verified={verified} size="md" />
       </h1>
       <div className="mt-1 flex flex-wrap items-center justify-center gap-2 md:justify-start">
-        <span className="rounded border border-arena-primary/30 bg-arena-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-arena-primary">
+        <span className="rounded border border-arena-primary/30 bg-arena-primary/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-arena-primary">
           {t("roles.manager")}
         </span>
         <span className="select-all text-xs text-arena-text-muted">

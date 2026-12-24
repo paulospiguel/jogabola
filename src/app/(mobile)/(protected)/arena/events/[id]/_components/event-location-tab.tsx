@@ -24,7 +24,7 @@ export function EventLocationTab({
 
       {/* Directions */}
       <div className="flex flex-col gap-3">
-        <span className="text-[10px] uppercase font-bold tracking-widest text-arena-text-muted px-1">
+        <span className="text-2xs uppercase font-bold tracking-widest text-arena-text-muted px-1">
           {t("interactive.howToGet")}
         </span>
 

@@ -38,7 +38,7 @@ export function AttributeList({
                   style={{ color: tone }}
                 >
                   {item.value}
-                  <span className="text-[10px] font-bold text-arena-text-muted">
+                  <span className="text-2xs font-bold text-arena-text-muted">
                     /{max}
                   </span>
                 </span>

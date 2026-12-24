@@ -617,7 +617,7 @@ export function PlayerAvatar360({
           {labels.customize}
         </button>
       ) : (
-        <p className="pointer-events-none absolute right-3 top-3 max-w-[55%] text-right text-[10px] font-semibold uppercase tracking-[0.08em] text-arena-text-muted">
+        <p className="pointer-events-none absolute right-3 top-3 max-w-[55%] text-right text-2xs font-semibold uppercase tracking-[0.08em] text-arena-text-muted">
           {labels.hint}
         </p>
       )}

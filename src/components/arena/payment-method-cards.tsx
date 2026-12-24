@@ -105,7 +105,7 @@ export function MbwayMethodCard({
     <div className="flex flex-col gap-3">
       {config.phone && (
         <div className="rounded-[10px] border border-arena-border bg-arena-bg-sec/60 p-3">
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+          <p className="mb-1.5 text-2xs font-bold uppercase tracking-wider text-arena-text-muted">
             {t("methods.mbway.sendTo")}
           </p>
           <div className="flex items-center justify-between gap-2">
@@ -255,7 +255,7 @@ export function TransferMethodCard({
       <div className="rounded-[10px] border border-arena-border bg-arena-bg-sec/60 p-3">
         {config.name && (
           <div className="mb-3">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+            <p className="mb-1 text-2xs font-bold uppercase tracking-wider text-arena-text-muted">
               {t("methods.transfer.holder")}
             </p>
             <div className="flex items-center justify-between gap-2">
@@ -269,7 +269,7 @@ export function TransferMethodCard({
 
         {config.iban && (
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+            <p className="mb-1 text-2xs font-bold uppercase tracking-wider text-arena-text-muted">
               {t("methods.transfer.iban")}
             </p>
             <div className="flex items-center justify-between gap-2">

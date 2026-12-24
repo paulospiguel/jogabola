@@ -43,7 +43,7 @@ export function DesktopTopBar({ user }: Pick<UserMenuProps, "user">) {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-arena-primary px-1 text-[10px] font-black text-arena-on-primary"
+              className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-arena-primary px-1 text-2xs font-black text-arena-on-primary"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>

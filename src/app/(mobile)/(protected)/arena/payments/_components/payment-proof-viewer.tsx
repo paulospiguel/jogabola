@@ -130,7 +130,7 @@ export function PaymentProofViewer({
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between rounded-[16px] border border-arena-border bg-arena-bg/45 p-5 gap-6">
       <div className="flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-arena-text-muted">
+        <p className="text-2xs font-bold uppercase tracking-[0.14em] text-arena-text-muted">
           {receivedKicker}
         </p>
         <h3 className="mt-2 font-sora text-[18px] font-bold text-arena-text">

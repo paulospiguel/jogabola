@@ -138,7 +138,7 @@ export function EventTeamsTab({
       {/* Format selector */}
       <div className="bg-arena-surface border border-arena-border rounded-[16px] p-3.5 flex flex-col gap-3.5">
         <div className="flex flex-col gap-2">
-          <span className="text-[10px] font-extrabold text-arena-text-muted uppercase tracking-wider">
+          <span className="text-2xs font-extrabold text-arena-text-muted uppercase tracking-wider">
             {t("interactive.formatLabel")}
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -186,7 +186,7 @@ export function EventTeamsTab({
 
       {/* Player list */}
       <div className="flex flex-col gap-2">
-        <div className="text-[10px] uppercase font-bold tracking-widest text-arena-text-muted px-1.5">
+        <div className="text-2xs uppercase font-bold tracking-widest text-arena-text-muted px-1.5">
           {t("interactive.squadCount", {
             count: totalFilled,
           } as TranslationValues)}
@@ -202,7 +202,7 @@ export function EventTeamsTab({
               )}
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-4 shrink-0 text-center text-[10px] font-bold text-arena-text-muted">
+                <span className="w-4 shrink-0 text-center text-2xs font-bold text-arena-text-muted">
                   {idx + 1}
                 </span>
                 <div className="relative shrink-0">
@@ -217,7 +217,7 @@ export function EventTeamsTab({
                   <span className="font-bold text-sm text-arena-text truncate block">
                     {player.name}
                   </span>
-                  <span className="text-[10px] uppercase tracking-wider font-extrabold text-arena-text-muted mt-0.5 block truncate">
+                  <span className="text-2xs uppercase tracking-wider font-extrabold text-arena-text-muted mt-0.5 block truncate">
                     {player.pos}
                   </span>
                 </div>
@@ -231,7 +231,7 @@ export function EventTeamsTab({
               className="flex items-center justify-between p-3.5 gap-3"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-4 shrink-0 text-center text-[10px] font-bold text-arena-text-muted">
+                <span className="w-4 shrink-0 text-center text-2xs font-bold text-arena-text-muted">
                   {roster.length + idx + 1}
                 </span>
                 <div className="relative shrink-0">
@@ -247,12 +247,12 @@ export function EventTeamsTab({
                     <span className="font-bold text-sm text-arena-text truncate">
                       {guest.name}
                     </span>
-                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.25 bg-arena-primary/15 text-arena-primary rounded border border-arena-primary/20 leading-none shrink-0">
+                    <span className="text-2xs font-extrabold uppercase px-1.5 py-0.25 bg-arena-primary/15 text-arena-primary rounded border border-arena-primary/20 leading-none shrink-0">
                       {t("interactive.guest")}
                     </span>
                   </div>
                   <span
-                    className="text-[10px] uppercase tracking-wider font-extrabold mt-0.5 block font-bold"
+                    className="text-2xs uppercase tracking-wider font-extrabold mt-0.5 block font-bold"
                     style={{ color: guest.levelColor }}
                   >
                     {guest.levelLabel}
@@ -314,7 +314,7 @@ export function EventTeamsTab({
               <span className="font-extrabold text-sm text-arena-text truncate block">
                 {t("interactive.aiBalancerBeta")}
               </span>
-              <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.25 bg-arena-primary/20 text-arena-primary rounded border border-arena-primary/30 leading-none shrink-0">
+              <span className="text-2xs uppercase tracking-wider font-extrabold px-1.5 py-0.25 bg-arena-primary/20 text-arena-primary rounded border border-arena-primary/30 leading-none shrink-0">
                 BETA
               </span>
             </div>
@@ -357,12 +357,12 @@ export function EventTeamsTab({
                 className="bg-arena-bg-sec/50 border border-arena-border rounded-xl p-3 flex flex-col gap-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-extrabold tracking-wider text-arena-primary">
+                  <span className="text-2xs uppercase font-extrabold tracking-wider text-arena-primary">
                     {t("interactive.teamLabel", {
                       label: side.label,
                     } as TranslationValues)}
                   </span>
-                  <span className="text-[10px] font-bold text-arena-text-muted">
+                  <span className="text-2xs font-bold text-arena-text-muted">
                     {side.avg}
                   </span>
                 </div>

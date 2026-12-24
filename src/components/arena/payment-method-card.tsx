@@ -80,7 +80,7 @@ export function PaymentMethodCard({
   return (
     <div className="flex flex-col gap-0 overflow-hidden rounded-[16px] border border-arena-border bg-arena-surface">
       <div className="border-b border-arena-border px-4 py-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
+        <p className="text-2xs font-bold uppercase tracking-widest text-arena-text-muted">
           {t("title")}
         </p>
       </div>

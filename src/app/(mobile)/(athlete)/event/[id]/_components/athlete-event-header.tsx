@@ -128,7 +128,7 @@ function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] arena-pilot:text-xs font-bold uppercase tracking-wider",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-2xs arena-pilot:text-xs font-bold uppercase tracking-wider",
         onMedia ? s.mediaColor : s.color,
       )}
     >
@@ -293,7 +293,7 @@ export function AthleteEventHero({
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] arena-pilot:text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md",
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-2xs arena-pilot:text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md",
                   isGame
                     ? "border-arena-primary/40 bg-black/50 text-arena-primary"
                     : "border-sky-300/40 bg-black/50 text-sky-200",
@@ -330,7 +330,7 @@ export function AthleteEventHero({
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <span
                 className={cn(
-                  "text-[10px] arena-pilot:text-xs font-bold uppercase tracking-[0.18em]",
+                  "text-2xs arena-pilot:text-xs font-bold uppercase tracking-[0.18em]",
                   isGame ? "text-arena-primary" : "text-arena-info",
                 )}
               >
@@ -369,7 +369,7 @@ export function AthleteEventHero({
           <div className="mb-4 flex flex-col items-center justify-center rounded-2xl border border-arena-border/60 bg-arena-surface/70 px-3 py-4">
             <div className="mb-3 flex items-center gap-2">
               <div className="size-1.5 animate-pulse rounded-full bg-arena-primary" />
-              <p className="text-[10px] arena-pilot:text-xs font-black uppercase tracking-[0.22em] text-arena-text-muted">
+              <p className="text-2xs arena-pilot:text-xs font-black uppercase tracking-[0.22em] text-arena-text-muted">
                 {t("countdown")}
               </p>
             </div>

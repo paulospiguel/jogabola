@@ -226,7 +226,7 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
                     strokeWidth={1.8}
                   />
                 </div>
-                <p className="mb-1.5 text-[10px] font-bold tracking-[0.16em] text-arena-text-muted uppercase">
+                <p className="mb-1.5 text-2xs font-bold tracking-[0.16em] text-arena-text-muted uppercase">
                   {t("intro.eyebrow")}
                 </p>
                 <h1 className="mb-3 font-sora text-[26px] font-extrabold leading-tight text-arena-text">
@@ -276,7 +276,7 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
                     <h2 className="font-sora text-[14px] font-bold text-arena-text">
                       {t("position.secondaryLabel")}
                     </h2>
-                    <span className="shrink-0 text-[10px] font-bold tracking-[0.1em] text-arena-text-muted uppercase">
+                    <span className="shrink-0 text-2xs font-bold tracking-[0.1em] text-arena-text-muted uppercase">
                       {t("position.optional")}
                     </span>
                   </div>
@@ -321,7 +321,7 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
 
                 <div className="mb-4 flex items-center justify-between rounded-[16px] border border-arena-primary/35 bg-arena-primary/8 px-4 py-3.5">
                   <div>
-                    <p className="text-[10px] font-bold tracking-[0.12em] text-arena-text-muted uppercase">
+                    <p className="text-2xs font-bold tracking-[0.12em] text-arena-text-muted uppercase">
                       {t("review.overallLabel")}
                     </p>
                     <p className="mt-0.5 text-[12px] text-arena-text-sec">
@@ -451,7 +451,7 @@ function StepHeading({
 }) {
   return (
     <div className="mb-6">
-      <p className="mb-1.5 text-[10px] font-bold tracking-[0.16em] text-arena-text-muted uppercase">
+      <p className="mb-1.5 text-2xs font-bold tracking-[0.16em] text-arena-text-muted uppercase">
         {eyebrow}
       </p>
       <h1 className="font-sora text-[23px] font-extrabold leading-tight text-arena-text">
@@ -514,7 +514,7 @@ function PositionChip({
         >
           {label}
         </span>
-        <span className="block truncate text-[10.5px] text-arena-text-muted">
+        <span className="block truncate text-2xs text-arena-text-muted">
           {hint}
         </span>
       </span>
@@ -542,7 +542,7 @@ function SkillStep({
         <div className="mb-4 flex size-[60px] items-center justify-center rounded-[18px] border border-arena-primary/40 bg-arena-primary/12 text-arena-primary shadow-[0_0_30px_rgba(124,255,79,.16)]">
           <Icon size={26} strokeWidth={1.8} />
         </div>
-        <p className="mb-1.5 text-[10px] font-bold tracking-[0.16em] text-arena-text-muted uppercase">
+        <p className="mb-1.5 text-2xs font-bold tracking-[0.16em] text-arena-text-muted uppercase">
           {t("skill.eyebrow")}
         </p>
         <h1 className="font-sora text-[23px] font-extrabold leading-tight text-arena-text">
@@ -599,7 +599,7 @@ function SkillStep({
           );
         })}
       </div>
-      <div className="mt-2 flex justify-between px-0.5 text-[10px] font-semibold text-arena-text-muted">
+      <div className="mt-2 flex justify-between px-0.5 text-2xs font-semibold text-arena-text-muted">
         <span>{t("scale.minHint")}</span>
         <span>{t("scale.maxHint")}</span>
       </div>

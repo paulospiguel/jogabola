@@ -304,7 +304,7 @@ export function EventNoticeWall({ eventId, isManager }: EventNoticeWallProps) {
                   </span>
                 </div>
                 {notice.createdAt && (
-                  <span className="shrink-0 text-[10px] text-arena-text-muted">
+                  <span className="shrink-0 text-2xs text-arena-text-muted">
                     {formatDistanceToNow(new Date(notice.createdAt), {
                       addSuffix: true,
                       locale: LOCALE_MAP[locale] || pt,

@@ -81,7 +81,7 @@ export function DashboardPanoramaBento({
         className="press flex min-h-[112px] flex-col justify-between rounded-2xl border border-arena-border bg-arena-surface p-3 shadow-2xs transition-colors hover:border-arena-primary/40"
       >
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-arena-text-muted">
+          <span className="text-2xs font-extrabold uppercase tracking-wider text-arena-text-muted">
             {t("panorama.squad.title")}
           </span>
           <div className="mt-1 flex items-baseline gap-1.5">
@@ -92,7 +92,7 @@ export function DashboardPanoramaBento({
               {t("panorama.squad.active")}
             </span>
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-medium leading-tight tracking-tight text-arena-text-sec">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs font-medium leading-tight tracking-tight text-arena-text-sec">
             <span className="inline-flex items-center gap-1 whitespace-nowrap">
               <span
                 className="size-1.5 shrink-0 rounded-full bg-arena-primary"
@@ -141,7 +141,7 @@ export function DashboardPanoramaBento({
               />
             )}
           </div>
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+          <div className="flex items-center justify-between text-2xs font-bold uppercase tracking-wider text-arena-text-muted">
             <span>{t("panorama.squad.sectors.gk")}</span>
             <span>{t("panorama.squad.sectors.def")}</span>
             <span>{t("panorama.squad.sectors.mid")}</span>
@@ -156,7 +156,7 @@ export function DashboardPanoramaBento({
         className="press flex min-h-[112px] flex-col justify-between rounded-2xl border border-arena-border bg-arena-surface p-3 shadow-2xs transition-colors hover:border-arena-primary/40"
       >
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-arena-text-muted">
+          <span className="text-2xs font-extrabold uppercase tracking-wider text-arena-text-muted">
             {t("panorama.payments.title")}
           </span>
           {canManagePayments ? (
@@ -187,13 +187,13 @@ export function DashboardPanoramaBento({
 
         <div className="mt-2">
           {canManagePayments && paymentsPulse.awaitingValidationCount > 0 ? (
-            <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+            <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-2xs font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
               {t("panorama.payments.awaitingValidation", {
                 count: paymentsPulse.awaitingValidationCount,
               })}
             </span>
           ) : (
-            <span className="inline-flex items-center rounded-full bg-arena-primary/12 px-2 py-0.5 text-[10px] font-bold text-arena-primary">
+            <span className="inline-flex items-center rounded-full bg-arena-primary/12 px-2 py-0.5 text-2xs font-bold text-arena-primary">
               {canManagePayments
                 ? t("panorama.payments.upToDate")
                 : t("panorama.payments.viewOwn")}
@@ -208,7 +208,7 @@ export function DashboardPanoramaBento({
         className="press flex min-h-[112px] flex-col justify-between rounded-2xl border border-arena-border bg-arena-surface p-3 shadow-2xs transition-colors hover:border-arena-primary/40"
       >
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-arena-text-muted">
+          <span className="text-2xs font-extrabold uppercase tracking-wider text-arena-text-muted">
             {t("panorama.club.title")}
           </span>
 
@@ -221,7 +221,7 @@ export function DashboardPanoramaBento({
                 <p className="line-clamp-2 text-[12px] font-bold leading-tight text-arena-text">
                   {club ? club.name : t("panorama.club.independentTitle")}
                 </p>
-                <p className="mt-0.5 truncate text-[10px] font-medium text-arena-text-muted">
+                <p className="mt-0.5 truncate text-2xs font-medium text-arena-text-muted">
                   {club
                     ? club.seasonName || t("panorama.club.activeSeason")
                     : t("panorama.club.independentSub")}
@@ -238,7 +238,7 @@ export function DashboardPanoramaBento({
         </div>
 
         <div className="mt-2">
-          <span className="inline-flex max-w-full items-center truncate rounded-full bg-arena-surface-el px-2 py-0.5 text-[10px] font-semibold text-arena-text-sec">
+          <span className="inline-flex max-w-full items-center truncate rounded-full bg-arena-surface-el px-2 py-0.5 text-2xs font-semibold text-arena-text-sec">
             {club
               ? t("panorama.club.teamsCount", { count: club.teamsCount })
               : t("panorama.club.setupCta")}
@@ -252,7 +252,7 @@ export function DashboardPanoramaBento({
         className="press flex min-h-[112px] flex-col justify-between rounded-2xl border border-arena-border bg-arena-surface p-3 shadow-2xs transition-colors hover:border-arena-primary/40"
       >
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-arena-text-muted">
+          <span className="text-2xs font-extrabold uppercase tracking-wider text-arena-text-muted">
             {t("panorama.week.title")}
           </span>
 
@@ -312,7 +312,7 @@ export function DashboardNoticesActivityCard({
       aria-label={t("panorama.notices.title")}
       className="rounded-2xl border border-arena-border bg-arena-surface p-3.5 shadow-2xs"
     >
-      <h2 className="text-[10px] font-extrabold uppercase tracking-wider text-arena-text-muted">
+      <h2 className="text-2xs font-extrabold uppercase tracking-wider text-arena-text-muted">
         {t("panorama.notices.title")}
       </h2>
 

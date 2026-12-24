@@ -74,7 +74,7 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
       <div className="flex flex-col gap-4 px-5 py-4 pb-8 max-h-[82vh] overflow-y-auto">
         {/* 1. Event Briefing Header Card */}
         <div className="rounded-2xl border border-arena-border bg-arena-surface/40 p-4 flex flex-col min-w-0">
-          <span className="text-[10px] font-black uppercase tracking-wider text-arena-text-muted">
+          <span className="text-2xs font-black uppercase tracking-wider text-arena-text-muted">
             {t("event")}
           </span>
           <span className="font-extrabold text-arena-text text-base mt-1.5 leading-snug truncate">
@@ -97,7 +97,7 @@ export function ShareEventSheet({ event, onClose }: ShareEventSheetProps) {
               style={{ height: 96, width: 96 }}
             />
           </div>
-          <span className="text-[10px] font-black text-arena-text-muted uppercase tracking-widest leading-none">
+          <span className="text-2xs font-black text-arena-text-muted uppercase tracking-widest leading-none">
             {t("qrCode")}
           </span>
         </div>

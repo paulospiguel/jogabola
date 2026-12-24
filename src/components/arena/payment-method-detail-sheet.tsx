@@ -232,7 +232,7 @@ export function PaymentMethodDetailSheet({
                 "w-full resize-none rounded-[10px] border border-arena-border bg-arena-bg-sec/50 px-3.5 py-3 text-[13px] text-arena-text placeholder:text-arena-text-muted outline-none transition-all focus:border-arena-primary focus:ring-2 focus:ring-arena-primary/10",
               )}
             />
-            <p className="text-right text-[10px] text-arena-text-muted">
+            <p className="text-right text-2xs text-arena-text-muted">
               {cashInstructions.length}/300
             </p>
           </FieldRow>

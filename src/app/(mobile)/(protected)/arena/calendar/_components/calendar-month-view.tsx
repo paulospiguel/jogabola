@@ -48,7 +48,7 @@ export function CalendarMonthView({
           return (
             <div
               key={format(day, "yyyy-MM-dd")}
-              className="text-center text-[10px] font-bold uppercase tracking-wider text-arena-text-muted py-1.5"
+              className="text-center text-2xs font-bold uppercase tracking-wider text-arena-text-muted py-1.5"
             >
               {format(day, "EEE", { locale: dfLocale })}
             </div>
@@ -103,7 +103,7 @@ export function CalendarMonthView({
                     );
                   })}
                   {overflow > 0 && (
-                    <span className="text-[10px] font-bold text-arena-text-muted">
+                    <span className="text-2xs font-bold text-arena-text-muted">
                       +{overflow}
                     </span>
                   )}

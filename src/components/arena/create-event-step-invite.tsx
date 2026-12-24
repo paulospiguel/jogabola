@@ -96,7 +96,7 @@ export function CreateEventStepInvite({
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={cn(
-                      "size-8 rounded-full flex items-center justify-center text-[10px] font-black shrink-0",
+                      "size-8 rounded-full flex items-center justify-center text-2xs font-black shrink-0",
                       initialsBg,
                     )}
                   >

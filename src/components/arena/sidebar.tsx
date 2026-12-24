@@ -132,7 +132,7 @@ export function ArenaSidebar() {
                                   <span className="truncate">
                                     {t(item.labelKey)}
                                   </span>
-                                  <span className="shrink-0 rounded-full border border-arena-border bg-arena-surface-el px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-text-muted">
+                                  <span className="shrink-0 rounded-full border border-arena-border bg-arena-surface-el px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-arena-text-muted">
                                     {t("soon")}
                                   </span>
                                 </span>

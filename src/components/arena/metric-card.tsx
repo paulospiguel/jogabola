@@ -85,7 +85,7 @@ export function MetricCard({
               "min-w-0 font-bold",
               compact
                 ? "text-xs leading-tight [overflow-wrap:anywhere] sm:text-sm"
-                : "truncate text-[10px] uppercase tracking-wider",
+                : "truncate text-2xs uppercase tracking-wider",
             ),
             highlighted ? "text-arena-on-primary" : "text-arena-text-muted",
           )}

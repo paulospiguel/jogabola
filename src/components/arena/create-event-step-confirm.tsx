@@ -100,7 +100,7 @@ export function CreateEventStepConfirm({
             </span>
             <span
               className={cn(
-                "text-[10px] font-black uppercase tracking-widest ml-2",
+                "text-2xs font-black uppercase tracking-widest ml-2",
                 form.type === "game" ? "text-arena-primary" : "text-arena-info",
               )}
             >

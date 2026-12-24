@@ -183,7 +183,7 @@ function PendingPanel({
     <>
       <div className="min-h-0 flex-1 space-y-4 overflow-auto px-5 py-5">
         <div className="rounded-[14px] border border-arena-border bg-arena-surface p-4">
-          <p className="text-[10px] font-black uppercase tracking-[0.08em] text-arena-text-muted">
+          <p className="text-2xs font-black uppercase tracking-[0.08em] text-arena-text-muted">
             {t("pending.recipient")}
           </p>
           <div className="mt-2 flex items-center gap-3">

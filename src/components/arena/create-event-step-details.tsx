@@ -107,7 +107,7 @@ export function CreateEventStepDetails({
             <span className="block text-[13px] font-extrabold text-arena-text leading-none">
               {t("labels.private")}
             </span>
-            <span className="mt-1.5 block text-[10px] text-arena-text-muted leading-tight">
+            <span className="mt-1.5 block text-2xs text-arena-text-muted leading-tight">
               {t("labels.privateSub")}
             </span>
           </div>

@@ -75,7 +75,7 @@ export function DashboardMatchdayHero({
 
       <div className="relative z-10">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-md bg-[#C6FF00] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#04114A]">
+          <span className="inline-flex items-center rounded-md bg-[#C6FF00] px-2 py-0.5 text-2xs font-extrabold uppercase tracking-wider text-[#04114A]">
             {t("hero.nextMatch")}
           </span>
           <span className="text-[11px] font-semibold tracking-wide text-white/80">
@@ -133,11 +133,11 @@ export function DashboardMatchdayHero({
                   name={player.name}
                   image={player.image}
                   size={26}
-                  className="border-white/25 bg-[#1B2A6B] text-[10px] text-white ring-2 ring-[#04114A]"
+                  className="border-white/25 bg-[#1B2A6B] text-2xs text-white ring-2 ring-[#04114A]"
                 />
               ))}
               {overflowCount > 0 && (
-                <span className="grid size-[26px] place-items-center rounded-full border border-white/25 bg-[#1B2A6B] text-[10px] font-bold text-white ring-2 ring-[#04114A]">
+                <span className="grid size-[26px] place-items-center rounded-full border border-white/25 bg-[#1B2A6B] text-2xs font-bold text-white ring-2 ring-[#04114A]">
                   +{overflowCount}
                 </span>
               )}

@@ -121,13 +121,13 @@ export function PaymentDetailSidebar({
           </h2>
         </div>
         <div className="rounded-[14px] border border-arena-primary/35 bg-arena-primary/8 px-4 py-3">
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-arena-text-muted">
+          <div className="mb-2 text-2xs font-bold uppercase tracking-[0.14em] text-arena-text-muted">
             {t("detail.currentStatus")}
           </div>
           <JbBadge status={payment.status as BadgeStatus} animate />
         </div>
         <div className="mt-3">
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-arena-text-muted">
+          <div className="mb-2 text-2xs font-bold uppercase tracking-[0.14em] text-arena-text-muted">
             {t("detail.possibleStatuses")}
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-2">
@@ -135,7 +135,7 @@ export function PaymentDetailSidebar({
               <span
                 key={status}
                 className={cn(
-                  "inline-flex items-center gap-1.5 text-[10px] font-semibold text-arena-text-muted",
+                  "inline-flex items-center gap-1.5 text-2xs font-semibold text-arena-text-muted",
                   payment.status === status && "text-arena-text",
                 )}
               >

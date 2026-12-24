@@ -77,7 +77,7 @@ export function CalendarYearView({
                       );
                     })}
                     {monthEvents.length > 8 && (
-                      <span className="text-[10px] font-bold text-arena-text-muted">
+                      <span className="text-2xs font-bold text-arena-text-muted">
                         +{monthEvents.length - 8}
                       </span>
                     )}

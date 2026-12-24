@@ -56,7 +56,7 @@ export function CalendarWeekView({
                 }
               >
                 <p
-                  className="text-[10px] font-bold uppercase tracking-wider"
+                  className="text-2xs font-bold uppercase tracking-wider"
                   style={{
                     color: today
                       ? "var(--color-arena-primary)"
@@ -171,7 +171,7 @@ export function CalendarWeekView({
                   {format(day, "EEEE", { locale: dfLocale })}
                 </span>
                 {today && (
-                  <span className="ml-auto text-[10px] font-bold text-arena-primary bg-arena-primary/10 rounded-md px-1.5 py-0.5">
+                  <span className="ml-auto text-2xs font-bold text-arena-primary bg-arena-primary/10 rounded-md px-1.5 py-0.5">
                     {todayLabel}
                   </span>
                 )}

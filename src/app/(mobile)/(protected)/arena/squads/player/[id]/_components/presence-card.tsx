@@ -49,7 +49,7 @@ export function PresenceCard({ history }: { history: HistoryItem[] }) {
     <div className="rounded-[16px] border border-arena-border bg-arena-surface p-4">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.1em] text-arena-text-muted">
+          <p className="text-2xs font-black uppercase tracking-[0.1em] text-arena-text-muted">
             {t("rate")}
           </p>
           <p className="mt-1 text-[32px] font-black leading-none tabular-nums text-arena-text">
@@ -59,7 +59,7 @@ export function PresenceCard({ history }: { history: HistoryItem[] }) {
 
         {form.length > 0 && (
           <div className="text-right">
-            <p className="mb-1.5 text-[10px] font-black uppercase tracking-[0.1em] text-arena-text-muted">
+            <p className="mb-1.5 text-2xs font-black uppercase tracking-[0.1em] text-arena-text-muted">
               {t("form")}
             </p>
             <ul className="flex justify-end gap-1.5">
@@ -92,7 +92,7 @@ export function PresenceCard({ history }: { history: HistoryItem[] }) {
             <span className="text-[18px] font-black tabular-nums text-arena-text">
               {cell.value}
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-arena-text-muted">
+            <span className="text-2xs font-bold uppercase tracking-[0.06em] text-arena-text-muted">
               {cell.label}
             </span>
           </div>

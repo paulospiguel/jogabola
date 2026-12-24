@@ -193,7 +193,7 @@ export function ProofReviewSheet({
                   : t("ia.highDesc")
             }
             className={cn(
-              "rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider border shrink-0",
+              "rounded-full px-2 py-0.5 text-2xs font-black uppercase tracking-wider border shrink-0",
               payment.score === "low"
                 ? "bg-arena-primary/10 border-arena-primary/30 text-arena-primary"
                 : payment.score === "medium"
@@ -244,7 +244,7 @@ export function ProofReviewSheet({
                   <span className="mt-2.5 text-[11px] font-bold text-arena-text-sec uppercase tracking-widest leading-none">
                     {t("documentLabel")}
                   </span>
-                  <span className="text-[10px] text-arena-text-muted mt-1.5 leading-none">
+                  <span className="text-2xs text-arena-text-muted mt-1.5 leading-none">
                     {payment.method.toUpperCase()} {payment.amount}
                   </span>
                 </div>

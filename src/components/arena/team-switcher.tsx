@@ -266,7 +266,7 @@ function HeaderTeamSwitcher() {
           align="start"
           sideOffset={6}
         >
-          <DropdownMenuLabel className="px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
+          <DropdownMenuLabel className="px-2 py-1 text-2xs font-bold uppercase tracking-widest text-arena-text-muted">
             {t("teamsLabel")}
           </DropdownMenuLabel>
           <DropdownMenuSeparator className="bg-arena-border" />
@@ -354,7 +354,7 @@ function SidebarTeamSwitcher() {
                   <span className="block truncate text-xs font-bold text-arena-text-muted">
                     {displayName}
                   </span>
-                  <span className="block truncate text-[10px] text-arena-text-muted/60">
+                  <span className="block truncate text-2xs text-arena-text-muted/60">
                     {t("lockedToTeam")}
                   </span>
                 </div>
@@ -394,7 +394,7 @@ function SidebarTeamSwitcher() {
                   <p className="truncate text-xs font-semibold text-arena-primary">
                     {t("noTeam")}
                   </p>
-                  <p className="truncate text-[10px] text-arena-primary/70">
+                  <p className="truncate text-2xs text-arena-primary/70">
                     {t("createTeam")}
                   </p>
                 </div>
@@ -446,7 +446,7 @@ function SidebarTeamSwitcher() {
                     <span className="block truncate text-xs font-bold text-arena-text">
                       {activeTeam?.name ?? t("select")}
                     </span>
-                    <span className="block truncate text-[10px] text-arena-text-muted">
+                    <span className="block truncate text-2xs text-arena-text-muted">
                       {subLabel}
                     </span>
                   </div>
@@ -466,7 +466,7 @@ function SidebarTeamSwitcher() {
             >
               {myTeams.length > 1 && (
                 <>
-                  <DropdownMenuLabel className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
+                  <DropdownMenuLabel className="px-2 py-1.5 text-2xs font-bold uppercase tracking-widest text-arena-text-muted">
                     {t("teamsLabel")}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-arena-border" />
@@ -504,7 +504,7 @@ function SidebarTeamSwitcher() {
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{team.name}</p>
-                        <p className="truncate text-[10px] text-arena-text-muted">
+                        <p className="truncate text-2xs text-arena-text-muted">
                           {team.slug}
                         </p>
                       </div>

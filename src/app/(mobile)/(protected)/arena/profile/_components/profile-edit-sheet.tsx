@@ -224,7 +224,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
           <div className="flex flex-col gap-2">
             <Label
               htmlFor="profile-name"
-              className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+              className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted"
             >
               {t("editProfileSheet.fullName")}
             </Label>
@@ -240,11 +240,11 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
             <div className="flex items-center justify-between gap-2">
               <Label
                 htmlFor="profile-bio"
-                className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+                className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted"
               >
                 {t("editProfileSheet.bio")}
               </Label>
-              <span className="jb-mono text-[10px] font-semibold text-arena-text-muted">
+              <span className="jb-mono text-2xs font-semibold text-arena-text-muted">
                 {form.bio.length}/200
               </span>
             </div>
@@ -265,7 +265,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
             <div className="flex flex-col gap-2">
               <Label
                 htmlFor="profile-nationality"
-                className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+                className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted"
               >
                 {t("editProfileSheet.nationality")}
               </Label>
@@ -331,12 +331,12 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
               <div className="flex items-center justify-between gap-2">
                 <Label
                   htmlFor="profile-birth-date"
-                  className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+                  className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted"
                 >
                   {t("editProfileSheet.birthDate")}
                 </Label>
                 {computedAge !== null && (
-                  <span className="rounded-md border border-arena-primary/25 bg-arena-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-arena-primary">
+                  <span className="rounded-md border border-arena-primary/25 bg-arena-primary/10 px-1.5 py-0.5 text-2xs font-bold text-arena-primary">
                     {t("editProfileSheet.yearsOld", { age: computedAge })}
                   </span>
                 )}
@@ -357,7 +357,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
           <div className="flex flex-col gap-2">
             <Label
               htmlFor="profile-phone"
-              className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+              className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted"
             >
               {t("editProfileSheet.phone")}
             </Label>
@@ -374,7 +374,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
           <div className="relative flex flex-col gap-2">
             <Label
               htmlFor="profile-email"
-              className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+              className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted"
             >
               {t("editProfileSheet.email")}
             </Label>
@@ -397,13 +397,13 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
 
         {/* Athlete details section */}
         <div className="flex flex-col gap-3.5 rounded-2xl border border-arena-border/80 bg-arena-surface/60 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+          <p className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted">
             {t("editProfileSheet.sportSection")}
           </p>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[1fr_116px]">
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+              <span className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted">
                 {t("editProfileSheet.preferredFoot")}
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -437,7 +437,7 @@ export function ProfileEditSheet({ user, onClose }: ProfileEditSheetProps) {
             <div className="flex flex-col gap-2">
               <Label
                 htmlFor="profile-shirt"
-                className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+                className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted"
               >
                 {t("editProfileSheet.shirtNumber")}
               </Label>

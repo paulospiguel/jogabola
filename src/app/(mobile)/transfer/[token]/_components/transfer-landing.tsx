@@ -250,7 +250,7 @@ function PendingView({
         <div className="flex size-12 items-center justify-center rounded-2xl border border-arena-highlight/30 bg-arena-highlight/10 text-arena-highlight">
           <ArrowLeftRight size={22} strokeWidth={2.2} aria-hidden="true" />
         </div>
-        <p className="text-[10px] font-black uppercase tracking-[0.1em] text-arena-highlight">
+        <p className="text-2xs font-black uppercase tracking-[0.1em] text-arena-highlight">
           {t("page.kicker")}
         </p>
         <h1 className="text-2xl font-bold tracking-tight text-arena-text">

@@ -122,7 +122,7 @@ export function GuestInfoStep({
         {t("receivePin")} <ArrowRight size={16} />
       </SubmitBtn>
 
-      <p className="text-center text-[10px] text-arena-text-muted">
+      <p className="text-center text-2xs text-arena-text-muted">
         {t("terms.prefix")}{" "}
         <Link
           href="/terms"

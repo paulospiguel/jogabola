@@ -72,7 +72,7 @@ export function RadiusSlider({
           <SliderPrimitive.Thumb className="block size-5 rounded-full border-2 border-arena-primary bg-arena-bg shadow-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/50" />
         </SliderPrimitive.Root>
 
-        <div className="mt-1.5 flex items-center justify-between text-[10px] font-medium tabular-nums text-arena-text-muted">
+        <div className="mt-1.5 flex items-center justify-between text-2xs font-medium tabular-nums text-arena-text-muted">
           <span>{t("kmValue", { km: TEAM_DISCOVERY_MIN_RADIUS_KM })}</span>
           <span>{t("kmValue", { km: TEAM_DISCOVERY_MAX_RADIUS_KM })}</span>
         </div>

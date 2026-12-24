@@ -79,7 +79,7 @@ export function EventRow({
             </span>
           )}
           {statusLabel && (
-            <span className="block text-[10px] font-semibold text-arena-text-muted">
+            <span className="block text-2xs font-semibold text-arena-text-muted">
               {statusLabel}
             </span>
           )}

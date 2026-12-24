@@ -278,7 +278,7 @@ export function LocationMap({
 
       {/* Share Location */}
       <div className="rounded-[14px] border border-arena-border bg-arena-surface p-3.5">
-        <div className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+        <div className="mb-2.5 text-2xs font-bold uppercase tracking-wider text-arena-text-muted">
           {t("locationMap.shareTitle")}
         </div>
         <div className="flex gap-2">

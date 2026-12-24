@@ -257,7 +257,7 @@ export function OnboardingClient({ userName }: OnboardingClientProps) {
                 </h1>
               ) : (
                 <div className="mb-8 px-1">
-                  <p className="mb-1.5 text-[10px] arena-pilot:text-sm font-bold tracking-[0.16em] text-arena-text-muted uppercase">
+                  <p className="mb-1.5 text-2xs arena-pilot:text-sm font-bold tracking-[0.16em] text-arena-text-muted uppercase">
                     {t("header.eyebrow")}
                   </p>
                   <h1 className="mb-2 font-sora text-[28px] font-extrabold lowercase leading-none tracking-tight text-arena-text">

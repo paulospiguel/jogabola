@@ -228,7 +228,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+              <p className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted">
                 {t("ownerLabel")}
               </p>
               <p className="truncate text-sm font-bold text-arena-text">
@@ -245,7 +245,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
           <div className="flex flex-col gap-2">
             <Label
               htmlFor="club-profile-name"
-              className="text-[10px] font-bold uppercase tracking-wider text-arena-text-muted"
+              className="text-2xs font-bold uppercase tracking-wider text-arena-text-muted"
             >
               {t("nameLabel")}
             </Label>

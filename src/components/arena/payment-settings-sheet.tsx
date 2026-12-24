@@ -223,7 +223,7 @@ export function PaymentSettingsSheet({
                 <p className="text-[13px] font-bold text-arena-text/70">
                   {t("stripe.title")}
                 </p>
-                <span className="rounded-full bg-arena-border px-2 py-0.5 text-[10px] font-bold uppercase text-arena-text-muted">
+                <span className="rounded-full bg-arena-border px-2 py-0.5 text-2xs font-bold uppercase text-arena-text-muted">
                   {t("soon")}
                 </span>
               </div>

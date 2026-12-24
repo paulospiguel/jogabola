@@ -60,7 +60,7 @@ export function ScoreBar({ score, className }: ScoreBarProps) {
           }}
         >
           <p
-            className="text-[10px] font-bold uppercase leading-none tracking-widest"
+            className="text-2xs font-bold uppercase leading-none tracking-widest"
             style={{ color: "rgba(11,15,20,0.75)" }}
           >
             {t("scoreIs")}
