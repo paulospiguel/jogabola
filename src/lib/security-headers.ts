@@ -53,7 +53,10 @@ const SENTRY = [
   "https://*.ingest.de.sentry.io",
 ];
 const GEOCODING = ["https://nominatim.openstreetmap.org"];
-const MAP_TILES = ["https://*.tile.openstreetmap.org"];
+const MAP_TILES = [
+  "https://tile.openstreetmap.org",
+  "https://*.tile.openstreetmap.org",
+];
 const GOOGLE_AVATARS = ["https://lh3.googleusercontent.com"];
 
 function unique(values: Array<string | null>): string[] {
