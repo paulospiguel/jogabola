@@ -189,7 +189,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
   }
 
   const canSubmitDelete =
-    data.decision.canDelete &&
+    data.decision?.canDelete === true &&
     teamNameMatches(confirmDeleteName, data.club.name);
 
   return (
@@ -284,7 +284,7 @@ export function ClubLifecyclePanel({ clubId }: { clubId: number }) {
         </div>
 
         {/* Owner-only Transfer + Closure / Reactivate */}
-        {isOwner && (
+        {isOwner && data.decision && data.facts && (
           <div className="flex flex-col gap-4">
             {!isArchived && (
               <div className="rounded-2xl border border-arena-border bg-arena-surface p-5">

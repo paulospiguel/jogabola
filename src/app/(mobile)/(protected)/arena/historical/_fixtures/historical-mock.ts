@@ -52,7 +52,7 @@ export const RECENT_RESULTS = [
 ] as const;
 
 export const RESULT_STYLE: Record<string, { text: string; bg: string }> = {
-  V: { text: "text-arena-success", bg: "bg-arena-success/20" },
-  E: { text: "text-arena-warning", bg: "bg-arena-warning/20" },
-  D: { text: "text-arena-danger", bg: "bg-arena-danger/20" },
+  V: { text: "text-arena-success", bg: "bg-arena-success/10" },
+  E: { text: "text-arena-warning", bg: "bg-arena-warning/10" },
+  D: { text: "text-arena-danger", bg: "bg-arena-danger/10" },
 };

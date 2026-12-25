@@ -1,23 +1,3 @@
-.jb-arena:has(.pay-page) .arena-team-pick {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  gap: 10px;
-  font: 810 1.06rem / 1.2 var(--font-manrope);
-  letter-spacing: -0.02em;
-}
-.jb-arena:has(.pay-page) .arena-team-pick > span {
-  flex: 0 1 auto;
-}
-.jb-arena:has(.pay-page) .arena-team-pick small {
-  font-size: 0.82rem;
-  font-weight: 650;
-  margin-top: 3px;
-}
-.jb-arena:has(.pay-page) .arena-team-pick > div {
-  width: 32px;
-  height: 32px;
-}
 .jb-arena:has(.pay-page) .arena-mobile-header {
   border-bottom: 1px solid var(--arena-border);
 }
@@ -28,7 +8,7 @@
   --soft: var(--arena-surface-el);
   --green: var(--arena-primary);
   --mint: #e2f4e9;
-  --forest: #14532d;
+  --forest: var(--arena-primary);
   color: var(--arena-text);
   font:
     650 1rem / 1.36 var(--font-manrope),
@@ -37,7 +17,7 @@
   overflow-wrap: anywhere;
 }
 html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
-  --mint: #213f40;
+  --mint: var(--arena-surface-el);
   --forest: #c6ff00;
 }
 :is(.pay-page, .pay-sheet) :is(button, a, select) {
@@ -167,7 +147,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   overflow: hidden;
   border-radius: 19px;
   color: white;
-  background: #04114a;
+  background: var(--arena-night);
   padding: 15px 17px 18px;
   font-size: 0.93rem;
   font-weight: 750;
@@ -192,8 +172,16 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #04114a 30%, #04114abd 50%, transparent 80%),
-    linear-gradient(transparent 27%, #020f36eb);
+    linear-gradient(
+      90deg,
+      var(--arena-night) 30%,
+      color-mix(in srgb, var(--arena-night) 74%, transparent) 50%,
+      transparent 80%
+    ),
+    linear-gradient(
+      transparent 27%,
+      color-mix(in srgb, var(--arena-night) 92%, transparent)
+    );
 }
 .pay-route {
   position: absolute;
@@ -263,8 +251,8 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
   text-align: left;
   min-height: 58px;
   padding: 8px 10px;
-  background: #04143ecf;
-  border: 1px solid #7183ad;
+  background: color-mix(in srgb, var(--arena-night) 81%, transparent);
+  border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 12px;
   gap: 2px;
   font-size: 0.82rem;
@@ -341,7 +329,7 @@ html[data-arena-theme="dark"] :is(.pay-page, .pay-sheet) {
 .pay-toggle [aria-pressed="true"] {
   background: var(--arena-surface);
   box-shadow:
-    0 1px 3px #04114a20,
+    0 1px 3px color-mix(in srgb, var(--arena-night) 13%, transparent),
     inset 0 0 0 1px var(--arena-border);
   color: var(--forest);
 }

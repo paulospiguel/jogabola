@@ -54,7 +54,7 @@ export function ClubCalendarAside({
             <Trophy size={12} strokeWidth={2} aria-hidden="true" />
             {t("nextFixture")}
           </div>
-          <div className="mt-2 font-[family-name:var(--font-sora)] text-lg font-extrabold leading-tight text-arena-text">
+          <div className="mt-2 font-display text-lg font-extrabold leading-tight text-arena-text">
             {next.team.name}
             <span className="mx-1.5 text-arena-text-muted">{t("vs")}</span>
             {next.opponent.name}
@@ -81,7 +81,7 @@ export function ClubCalendarAside({
             <dt className="wrap-anywhere text-xs font-bold uppercase tracking-[0.5px] text-arena-text-muted">
               {stat.label}
             </dt>
-            <dd className="mt-1 font-[family-name:var(--font-sora)] text-xl font-extrabold text-arena-text">
+            <dd className="mt-1 font-display text-xl font-extrabold text-arena-text">
               {isLoading ? "–" : stat.value}
             </dd>
           </div>

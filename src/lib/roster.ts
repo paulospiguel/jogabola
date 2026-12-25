@@ -1,4 +1,4 @@
-import { db } from "@/db/client";
+import type { TeamWriteTransaction } from "@/db/queries/team-authz";
 import { teamMembers } from "@/db/schema";
 
 /**
@@ -8,11 +8,12 @@ import { teamMembers } from "@/db/schema";
  * `teams.owner_id` and `team_staff`. Existing roster rows are kept as-is.
  */
 export async function insertRosterMember(
+  tx: TeamWriteTransaction,
   teamId: number,
   userId: string,
   position?: string | null,
 ): Promise<void> {
-  await db
+  await tx
     .insert(teamMembers)
     .values({
       teamId,

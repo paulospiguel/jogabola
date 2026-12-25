@@ -6,9 +6,11 @@ import { createEvent } from "@/actions/match-sessions.actions";
 import type { SetFormField } from "@/components/arena/create-event-form-types";
 import { useEventDraft } from "@/hooks/use-event-draft";
 import { useTeamSquad } from "@/hooks/use-squad";
+import type { CallupFixture } from "@/lib/event-creation";
 import { creationInput, feeInCents, validSchedule } from "@/lib/event-creation";
 
 interface Options {
+  fixture?: CallupFixture;
   teamId: number;
   userId: string;
   onCreated?: () => void;
@@ -19,6 +21,7 @@ interface Options {
 export function useCreateEventForm({
   teamId,
   userId,
+  fixture,
   onCreated,
   onCreateError,
   onRosterChanged,
@@ -36,6 +39,7 @@ export function useCreateEventForm({
   const { draft, setDraft, resumed, clearDraft } = useEventDraft(
     userId,
     teamId,
+    fixture,
   );
   const { form, selected: selectedPlayerIds, fee: inputFee } = draft;
   const [searchQuery, setSearchQuery] = useState("");
@@ -106,6 +110,7 @@ export function useCreateEventForm({
       teamId,
       selectedPlayerIds,
       draft.requestId,
+      fixture?.id,
     );
     if (!input) {
       setError(c("future"));

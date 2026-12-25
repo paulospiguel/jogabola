@@ -10,6 +10,15 @@ export function offeredOrientations(
   return orientations.filter(choice => clubCalendar || choice !== "club");
 }
 
+// Public links can suggest a starting point, never a role or an entity.
+export function parseManagementIntent(
+  value: unknown,
+  clubCalendar: boolean = FEATURES.clubCalendar,
+): ManagementIntent | null {
+  if (value === "team") return "team";
+  return clubCalendar && value === "club" ? "club" : null;
+}
+
 // Only the entry point crosses the URL. The account's saved choice stays private.
 export function onboardingDestination(
   answers?: Choice,
@@ -32,8 +41,7 @@ export function savedManagementIntent(
     !("managementIntent" in value)
   )
     return null;
-  if (value.managementIntent === "team") return "team";
-  return clubCalendar && value.managementIntent === "club" ? "club" : null;
+  return parseManagementIntent(value.managementIntent, clubCalendar);
 }
 
 // Active selection can lag behind the first team refetch. Keep the dashboard

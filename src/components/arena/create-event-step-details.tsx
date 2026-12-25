@@ -39,6 +39,7 @@ interface CreateEventStepDetailsProps {
   onFeeFocus: () => void;
   onFeeBlur: () => void;
   t: ReturnType<typeof useTranslations<"arenaCreateEvent">>;
+  single?: boolean;
 }
 
 export function CreateEventStepDetails({
@@ -50,6 +51,7 @@ export function CreateEventStepDetails({
   onFeeFocus,
   onFeeBlur,
   t,
+  single,
 }: CreateEventStepDetailsProps) {
   const c = useTranslations("callups");
   const [showOptional, setShowOptional] = useState(
@@ -176,7 +178,7 @@ export function CreateEventStepDetails({
       )}
       {showOptional && (
         <div className="flex flex-col gap-4 pb-5">
-          <ScheduleTypeFields form={form} set={set} t={t} />
+          <ScheduleTypeFields single={single} form={form} set={set} t={t} />
           {optionalFields}
         </div>
       )}

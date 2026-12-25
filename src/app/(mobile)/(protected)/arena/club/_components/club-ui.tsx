@@ -109,6 +109,7 @@ interface ClubQueryProblemProps {
   onRetry: () => void;
   isRetrying?: boolean;
   backHref?: string;
+  retryLabel?: string;
 }
 
 /**
@@ -121,19 +122,21 @@ export function ClubQueryProblem({
   onRetry,
   isRetrying,
   backHref,
+  retryLabel,
 }: ClubQueryProblemProps) {
   const t = useTranslations("arenaClubCalendar.states");
-  const backAction = backHref ? (
+  const entry = useTranslations("arenaClubCalendar.entry");
+  const backAction = (
     <Link
-      href={backHref}
+      href={backHref ?? "/arena"}
       className={cn(
         CLUB_LINK_BUTTON_CLASS,
-        "h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 md:h-9 text-xs text-arena-text-sec hover:bg-arena-surface-el",
+        "h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
       )}
     >
-      {t("backToCalendar")}
+      {backHref ? t("backToCalendar") : entry("backToDashboard")}
     </Link>
-  ) : undefined;
+  );
 
   if (isNotFoundCode(code)) {
     return (
@@ -159,7 +162,7 @@ export function ClubQueryProblem({
     <ArenaQueryError
       title={t("errorTitle")}
       description={t("errorDescription")}
-      retryLabel={t("retry")}
+      retryLabel={retryLabel ?? t("retry")}
       onRetry={onRetry}
       isRetrying={isRetrying}
     />

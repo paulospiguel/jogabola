@@ -8,6 +8,7 @@ import {
 } from "@/actions/team-lifecycle.actions";
 import { getTeamStaff } from "@/actions/team-staff.actions";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { LockedTeamProvider } from "@/components/arena/locked-team-context";
 import { db } from "@/db/client";
 import { loadTeamCategoriesAndDiscovery } from "@/db/queries/team-settings";
 import { getAuthUser } from "@/lib/action-helpers";
@@ -91,9 +92,10 @@ export default async function ArenaTeamProfilePage({
     );
   }
 
-  return (
+  const view = (
     <TeamProfileView
       key={status.team.id}
+      accountId={user.id}
       archivedTeams={archivedTeams}
       initialCategories={teamExtras.categories}
       initialDiscovery={teamExtras.discovery}
@@ -101,5 +103,12 @@ export default async function ArenaTeamProfilePage({
       initialStatus={status}
       transfer={transferData}
     />
+  );
+  return requestedId === status.team.id || status.team.archivedAt ? (
+    <LockedTeamProvider teamId={status.team.id} teamName={status.team.name}>
+      {view}
+    </LockedTeamProvider>
+  ) : (
+    view
   );
 }

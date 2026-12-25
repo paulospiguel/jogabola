@@ -21,7 +21,10 @@ import {
 
 const noInput = z.object({}).optional();
 const listClubsInput = z
-  .object({ includeArchived: z.boolean().optional() })
+  .object({
+    includeArchived: z.boolean().optional(),
+    expectedAccountId: z.string().min(1).optional(),
+  })
   .optional();
 
 export const createClubWithTeam = withAuthAction(
@@ -46,12 +49,24 @@ export const attachTeamToClub = withAuthAction(
   },
 );
 
-export const listMyClubs = withAuthAction(listClubsInput, (user, input) =>
-  clubCalendar.listMyClubs(db, user.id, input ?? {}),
+export const listMyClubs = withAuthAction(
+  listClubsInput,
+  async (user, input) => {
+    if (input?.expectedAccountId && input.expectedAccountId !== user.id)
+      return { success: false as const, error: { code: "UNAUTHORIZED" } };
+    return clubCalendar.listMyClubs(db, user.id, {
+      includeArchived: input?.includeArchived,
+    });
+  },
 );
 
 export const listAttachableTeams = withAuthAction(noInput, user =>
   clubCalendar.listAttachableTeams(db, user.id),
+);
+
+export const listVisibleClubTeams = withAuthAction(
+  clubScopeSchema,
+  (user, input) => clubCalendar.listVisibleClubTeams(db, user.id, input),
 );
 
 export const listClubSeasons = withAuthAction(clubScopeSchema, (user, input) =>

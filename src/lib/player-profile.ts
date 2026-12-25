@@ -105,6 +105,15 @@ export type PublishBlocker = "BIRTH_DATE_REQUIRED" | "UNDERAGE";
 export function getPublishBlocker(
   birthDate: string | null | undefined,
 ): PublishBlocker | null {
+  // A legacy year alone or a normalized impossible date cannot prove eligibility.
+  if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate))
+    return "BIRTH_DATE_REQUIRED";
+  const date = new Date(`${birthDate}T00:00:00Z`);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== birthDate
+  )
+    return "BIRTH_DATE_REQUIRED";
   const age = calculateAgeFromBirthDate(birthDate);
   if (age === null) return "BIRTH_DATE_REQUIRED";
   return age < PUBLIC_PROFILE_MIN_AGE ? "UNDERAGE" : null;

@@ -472,6 +472,30 @@ describe("setMyAthleteStatus", () => {
   });
 });
 
+describe("fixtures permission (ADR 0013)", () => {
+  it("writes nothing when the club membership cannot be granted", async () => {
+    accessFor({ actor: ownerAccess, target: athleteAccess });
+    // Owner re-check, then a team that belongs to no club.
+    mocks.results.select.push(
+      [{ ownerId: "actor", archivedAt: null }],
+      [{ clubId: null }],
+    );
+
+    const result = await promoteToStaff({
+      teamId: 7,
+      userId: "target",
+      title: "coach",
+      permissions: ["fixtures.manage"],
+    });
+
+    expect(result).toEqual({
+      success: false,
+      error: { code: "TEAM_NOT_IN_CLUB" },
+    });
+    expect(mocks.ops.filter(op => op.kind !== "select")).toHaveLength(0);
+  });
+});
+
 describe("getTeamStaff", () => {
   it("forbids a plain athlete", async () => {
     accessFor({ actor: athleteAccess });
@@ -506,7 +530,7 @@ describe("getTeamStaff", () => {
       title: "owner",
       isAthlete: true,
     });
-    expect(result.data[0].permissions).toHaveLength(6);
+    expect(result.data[0].permissions).toHaveLength(7);
     expect(result.data[1]).toEqual({
       userId: "actor",
       name: "Actor",
@@ -563,7 +587,7 @@ describe("staff mutations after an ownership transfer", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("insert", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -579,7 +603,7 @@ describe("staff mutations after an ownership transfer", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("update", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
   });
@@ -590,7 +614,7 @@ describe("staff mutations after an ownership transfer", () => {
     const result = await demoteStaff({ teamId: 7, userId: "target" });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("delete", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
   });

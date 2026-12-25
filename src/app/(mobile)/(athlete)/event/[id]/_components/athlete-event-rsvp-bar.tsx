@@ -7,6 +7,7 @@ import { LoadingStatus } from "@/components/ui/page-loader";
 
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { cn } from "@/lib/utils";
+import { eventAuthHref } from "../_utils/event-auth-href";
 
 interface AthleteEventRsvpBarProps {
   eventId: number;
@@ -67,7 +68,7 @@ export function AthleteEventRsvpBar({
                 type="button"
                 disabled={actionLoading}
                 onClick={onResumePayment}
-                className="press flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-arena-primary text-[15px] arena-pilot:text-base font-bold text-arena-on-primary shadow-[0_0_24px_rgba(124,255,79,0.22)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
+                className="press flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-arena-primary text-[15px] arena-pilot:text-base font-bold text-arena-on-primary shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_22%,transparent)] transition-all hover:bg-arena-primary/90 disabled:opacity-60"
               >
                 <Banknote size={18} />
                 {t("payNow")}
@@ -86,7 +87,7 @@ export function AthleteEventRsvpBar({
                   ? "border border-arena-danger/30 bg-arena-danger/10 text-arena-danger"
                   : isFull
                     ? "border border-arena-info bg-arena-info text-arena-on-primary hover:bg-arena-info/90 arena-pilot:border-arena-primary arena-pilot:bg-arena-primary arena-pilot:text-arena-on-primary"
-                    : "bg-arena-primary text-arena-on-primary shadow-[0_0_24px_rgba(124,255,79,0.22)] hover:bg-arena-primary/90",
+                    : "bg-arena-primary text-arena-on-primary shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_22%,transparent)] hover:bg-arena-primary/90",
               )}
             >
               {isCancelled ? (
@@ -105,7 +106,7 @@ export function AthleteEventRsvpBar({
               <p className="pt-0.5 text-center text-[12px] arena-pilot:text-base text-arena-text-sec">
                 {t("hasAccount")}{" "}
                 <Link
-                  href={`/auth?callbackURL=/event/${eventSlug || eventId}`}
+                  href={eventAuthHref({ eventId, eventSlug })}
                   className="press inline-flex min-h-11 items-center font-bold text-arena-primary underline underline-offset-2 transition-colors hover:text-arena-primary/80"
                 >
                   {t("login")}

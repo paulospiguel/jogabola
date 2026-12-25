@@ -126,15 +126,15 @@ export function PasskeyPromptGate({
         if (!open) handleSkip();
       }}
     >
-      <DialogContent className="border-arena-border bg-arena-bg/98 max-w-[360px] p-6 sm:rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.8),0_0_20px_rgba(124,255,79,0.08)] arena-light:shadow-none outline-none overflow-hidden [&>button]:absolute [&>button]:right-3 [&>button]:top-3 [&>button]:flex [&>button]:min-h-11 [&>button]:min-w-11 [&>button]:items-center [&>button]:justify-center [&>button]:bg-arena-surface/80 [&>button]:border [&>button]:border-arena-border [&>button]:rounded-xl [&>button]:p-1.5 [&>button]:text-arena-text-sec [&>button]:hover:text-arena-text [&>button]:hover:bg-arena-surface-el [&>button]:transition-all [&>button]:opacity-100">
+      <DialogContent className="border-arena-border bg-arena-bg/98 max-w-[360px] p-6 sm:rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.8),0_0_20px_color-mix(in_srgb,var(--color-arena-primary)_8%,transparent)] arena-light:shadow-none outline-none overflow-hidden [&>button]:absolute [&>button]:right-3 [&>button]:top-3 [&>button]:flex [&>button]:min-h-11 [&>button]:min-w-11 [&>button]:items-center [&>button]:justify-center [&>button]:bg-arena-surface/80 [&>button]:border [&>button]:border-arena-border [&>button]:rounded-xl [&>button]:p-1.5 [&>button]:text-arena-text-sec [&>button]:hover:text-arena-text [&>button]:hover:bg-arena-surface-el [&>button]:transition-all [&>button]:opacity-100">
         <DialogHeader className="flex flex-col items-center">
-          <div className="flex h-20 w-20 items-center justify-center rounded-[20px] border border-arena-primary/20 bg-arena-primary/5 text-arena-primary mb-5 relative shadow-[inset_0_0_12px_rgba(124,255,79,0.15)]">
+          <div className="flex h-20 w-20 items-center justify-center rounded-[20px] border border-arena-primary/20 bg-arena-primary/5 text-arena-primary mb-5 relative shadow-[inset_0_0_12px_color-mix(in_srgb,var(--color-arena-primary)_15%,transparent)]">
             <Fingerprint
               className="h-10 w-10 text-arena-primary"
               strokeWidth={1.5}
             />
           </div>
-          <DialogTitle className="text-2xl font-extrabold text-arena-text text-center font-sora tracking-tight mt-1">
+          <DialogTitle className="text-2xl font-extrabold text-arena-text text-center font-display tracking-tight mt-1">
             {translations.title}
           </DialogTitle>
           <DialogDescription className="text-arena-text-sec text-sm mt-3 max-w-[280px] text-center leading-relaxed">
@@ -192,7 +192,7 @@ export function PasskeyPromptGate({
         <DialogFooter className="flex flex-col gap-0 sm:flex-col sm:space-x-0 w-full">
           <Button
             aria-busy={status === "adding"}
-            className="w-full h-12 bg-arena-primary hover:bg-arena-primary/95 text-arena-on-primary font-bold rounded-2xl flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_rgba(124,255,79,0.25)] arena-light:shadow-none hover:shadow-[0_0_32px_rgba(124,255,79,0.4)] arena-light:hover:shadow-none btn-press press"
+            className="w-full h-12 bg-arena-primary hover:bg-arena-primary/95 text-arena-on-primary font-bold rounded-2xl flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_25%,transparent)] arena-light:shadow-none hover:shadow-[0_0_32px_color-mix(in_srgb,var(--color-arena-primary)_40%,transparent)] arena-light:hover:shadow-none btn-press press"
             disabled={status === "adding" || status === "success"}
             onClick={handleRegister}
           >

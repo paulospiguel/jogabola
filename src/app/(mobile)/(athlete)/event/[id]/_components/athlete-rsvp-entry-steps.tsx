@@ -3,6 +3,7 @@
 import { ArrowRight, LogIn, User } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { eventAuthHref } from "../_utils/event-auth-href";
 import { SubmitBtn } from "./athlete-rsvp-fields";
 
 interface GuestIdentity {
@@ -59,11 +60,18 @@ export function WelcomeBackStep({
 }
 
 interface ChooseStepProps {
+  eventId: number;
+  eventSlug?: string | null;
   onGuest: () => void;
   onLogin: () => void;
 }
 
-export function ChooseStep({ onGuest, onLogin }: ChooseStepProps) {
+export function ChooseStep({
+  eventId,
+  eventSlug,
+  onGuest,
+  onLogin,
+}: ChooseStepProps) {
   const t = useTranslations("athleteRsvp");
 
   return (
@@ -117,7 +125,7 @@ export function ChooseStep({ onGuest, onLogin }: ChooseStepProps) {
       <p className="wrap-anywhere text-center text-sm text-arena-text-sec">
         {t("noAccountPrefix")}{" "}
         <Link
-          href="/auth"
+          href={eventAuthHref({ eventId, eventSlug, mode: "register" })}
           className="press inline-flex min-h-11 items-center font-semibold text-arena-primary underline underline-offset-2"
         >
           {t("createNow")}

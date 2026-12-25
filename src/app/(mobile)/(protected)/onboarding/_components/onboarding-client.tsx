@@ -12,7 +12,10 @@ import { Cta } from "@/components/arena/cta";
 import { Logo } from "@/components/logo";
 import { useArenaTask } from "@/hooks/use-arena-task";
 import type { SurveyDraft, UserRole } from "@/lib/onboarding";
-import { onboardingDestination } from "@/lib/onboarding-continuation";
+import {
+  type ManagementIntent,
+  onboardingDestination,
+} from "@/lib/onboarding-continuation";
 import { useAnalytics } from "@/providers/analytics";
 import { OnboardingMenu } from "./onboarding-menu";
 import { RoleCards, SurveyStep } from "./survey-step";
@@ -26,10 +29,12 @@ type Failure = Extract<
 
 export function OnboardingClient({
   initialRole,
+  initialIntent,
   accountId,
 }: {
   accountId: string;
   initialRole: UserRole | null;
+  initialIntent: ManagementIntent | null;
 }) {
   const t = useTranslations("entry");
   const o = useTranslations("onboarding");
@@ -39,7 +44,11 @@ export function OnboardingClient({
   const [step, setStep] = useState<Step>(initialRole ? 2 : 1);
   const [selected, select] = useState<UserRole | null>(initialRole);
   const [drafts, setDrafts] = useState<Record<UserRole, SurveyDraft>>({
-    captain: { intentions: [], context: "" },
+    captain: {
+      intentions: [],
+      context: "",
+      managementIntent: initialIntent ?? undefined,
+    },
     athlete: { intentions: [], context: "" },
   });
   const [pending, setPending] = useState<Operation | null>(null);
@@ -61,7 +70,7 @@ export function OnboardingClient({
     (draft.intentions.length ||
       draft.context ||
       draft.nationality ||
-      draft.managementIntent)
+      (step === 3 && draft.managementIntent))
   );
   const refresh = error === "sessionChanged" || error === "invalid";
   const completed =

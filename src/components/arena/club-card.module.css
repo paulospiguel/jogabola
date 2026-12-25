@@ -24,7 +24,7 @@
   border: 1cqw solid var(--lime);
   border-radius: 6cqw;
   overflow: hidden;
-  background: #020b22;
+  background: var(--arena-night);
   text-align: center;
 }
 .front {
@@ -38,7 +38,7 @@
       var(--kit) 65% 74%,
       transparent 74%
     ),
-    #020b22;
+    var(--arena-night);
   mask-image:
     radial-gradient(circle at left 83%, transparent 4cqw, black 4.2cqw),
     radial-gradient(circle at right 83%, transparent 4cqw, black 4.2cqw);
@@ -124,7 +124,7 @@
   right: 4%;
   bottom: 4%;
   border-radius: 50%;
-  background: #04114a;
+  background: var(--arena-night);
 }
 .initials {
   display: grid;
@@ -150,16 +150,16 @@
   width: 15cqw;
   height: 15cqw;
   border-radius: 50%;
-  border: 0.9cqw solid #020b22;
+  border: 0.9cqw solid var(--arena-night);
   box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 45%);
 }
 .avatarRoleBadge[data-tone="owner"] {
   background: #fbbf24;
-  color: #020b22;
+  color: var(--arena-night);
 }
 .avatarRoleBadge[data-tone="staff"] {
   background: #38bdf8;
-  color: #020b22;
+  color: var(--arena-night);
 }
 .avatarRoleBadge[data-tone="pending"] {
   background: #fef3c7;
@@ -176,7 +176,7 @@
   height: 10.5cqw;
   border-radius: 50%;
   border: 0.45cqw solid rgb(255 255 255 / 28%);
-  background: rgb(2 11 34 / 68%);
+  background: color-mix(in srgb, var(--arena-night) 68%, transparent);
   color: #fff;
   cursor: pointer;
   transition:
@@ -196,12 +196,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #020b22;
+  color: var(--arena-night);
   background: var(--lime);
   font-style: italic;
 }
 .stub {
-  border-top: 1.4cqw dotted #020b22;
+  border-top: 1.4cqw dotted var(--arena-night);
   text-transform: uppercase;
   font-size: 5.4cqw;
   padding-inline: 4cqw;
@@ -256,7 +256,7 @@
       color-mix(in srgb, var(--kit) 28%, transparent),
       transparent 80%
     ),
-    #001321;
+    var(--arena-night);
   grid-template-rows: 10% 16% 8% 49% 17%;
 }
 .top,
@@ -280,7 +280,7 @@
 }
 .top strong,
 .heading strong {
-  color: #020b22;
+  color: var(--arena-night);
   background: var(--lime);
   text-transform: uppercase;
   font-size: 6.3cqw;

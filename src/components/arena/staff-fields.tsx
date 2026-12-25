@@ -68,6 +68,8 @@ interface StaffPermissionChipsProps {
   onChange: (permissions: StaffPermission[]) => void;
   hint?: string;
   action?: React.ReactNode;
+  /** Competitive fixtures only exist for teams that belong to a club. */
+  inClub?: boolean;
 }
 
 /** Toggleable permission chips, always in catalog order. */
@@ -76,6 +78,7 @@ export function StaffPermissionChips({
   onChange,
   hint,
   action,
+  inClub = false,
 }: StaffPermissionChipsProps) {
   const t = useTranslations("teamStaff");
 
@@ -89,7 +92,9 @@ export function StaffPermissionChips({
       </div>
       {hint && <p className="mb-3 text-[11px] text-arena-text-muted">{hint}</p>}
       <div className="flex flex-wrap gap-2">
-        {STAFF_PERMISSIONS.map(permission => {
+        {STAFF_PERMISSIONS.filter(
+          permission => inClub || permission !== "fixtures.manage",
+        ).map(permission => {
           const active = value.includes(permission);
           return (
             <button
@@ -110,6 +115,11 @@ export function StaffPermissionChips({
           );
         })}
       </div>
+      {value.includes("fixtures.manage") && (
+        <p className="mt-3 text-[12px] leading-relaxed text-arena-text-sec">
+          {t("fixturesHint")}
+        </p>
+      )}
     </fieldset>
   );
 }

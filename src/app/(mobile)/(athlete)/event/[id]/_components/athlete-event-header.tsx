@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  Banknote,
-  Calendar,
-  Check,
-  Clock,
-  MapPin,
-  Share as ShareIcon,
-  Trophy,
-} from "lucide-react";
+import { Banknote, Check, Share as ShareIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AttendanceChange } from "@/components/arena/attendance-ticket";
+import { CallupTicket } from "@/components/arena/callup-ticket";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Loader } from "@/components/ui/loader";
 import { Progress } from "@/components/ui/progress";
@@ -24,7 +17,7 @@ import {
   isReviewPaymentStatus,
   isSettledPaymentStatus,
 } from "@/lib/payment-status";
-import { cn, formatDate, formatTime } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useArenaTheme } from "@/providers/arena-theme";
 import { AthleteEventOrganizer } from "./athlete-event-organizer";
 import { CountdownTimer } from "./countdown-timer";
@@ -83,39 +76,23 @@ function AttendanceBar({ confirmed, total, t }: AttendanceBarProps) {
   );
 }
 
-function StatusBadge({
-  status,
-  onMedia = false,
-  t,
-}: {
-  status: string;
-  onMedia?: boolean;
-  t: T;
-}) {
-  const map: Record<
-    string,
-    { key: string; color: string; mediaColor: string }
-  > = {
+function StatusBadge({ status, t }: { status: string; t: T }) {
+  const map: Record<string, { key: string; color: string }> = {
     scheduled: {
       key: "scheduled",
       color: "text-arena-info border-arena-info/30 bg-arena-info/10",
-      mediaColor: "text-sky-200 border-sky-300/35 bg-black/45 backdrop-blur-md",
     },
     ongoing: {
       key: "ongoing",
       color: "text-arena-success border-arena-success/30 bg-arena-success/10",
-      mediaColor:
-        "text-emerald-200 border-emerald-300/35 bg-black/45 backdrop-blur-md",
     },
     completed: {
       key: "completed",
       color: "text-arena-text-muted border-arena-border bg-arena-surface",
-      mediaColor: "text-white/85 border-white/25 bg-black/45 backdrop-blur-md",
     },
     cancelled: {
       key: "cancelled",
       color: "text-arena-danger border-arena-danger/30 bg-arena-danger/10",
-      mediaColor: "text-red-200 border-red-300/35 bg-black/45 backdrop-blur-md",
     },
   };
   const s = map[status] ?? map.scheduled;
@@ -123,7 +100,7 @@ function StatusBadge({
     <span
       className={cn(
         "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] arena-pilot:text-xs font-bold uppercase tracking-wider",
-        onMedia ? s.mediaColor : s.color,
+        s.color,
       )}
     >
       {t(`status.${s.key}`)}
@@ -133,11 +110,9 @@ function StatusBadge({
 
 export function EventShareButton({
   eventTitle,
-  onMedia = false,
   t,
 }: {
   eventTitle: string;
-  onMedia?: boolean;
   t: T;
 }) {
   const [copied, setCopied] = useState(false);
@@ -158,19 +133,14 @@ export function EventShareButton({
     <button
       type="button"
       onClick={handleShare}
-      className={cn(
-        "press flex size-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary",
-        onMedia
-          ? "border-white/20 bg-black/45 text-white backdrop-blur-md hover:bg-black/65"
-          : "border-arena-border/60 bg-arena-surface/70 text-arena-text-sec hover:border-arena-border hover:bg-arena-surface-el hover:text-arena-text",
-      )}
+      className="press flex size-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary border-arena-border/60 bg-arena-surface/70 text-arena-text-sec hover:border-arena-border hover:bg-arena-surface-el hover:text-arena-text"
       aria-label={t("share")}
     >
       {copied ? (
         <Check
           size={18}
           strokeWidth={2}
-          className={onMedia ? "text-emerald-300" : "text-arena-primary"}
+          className="text-arena-primary"
           aria-hidden="true"
         />
       ) : (
@@ -254,8 +224,8 @@ export function AthleteEventHero({
   t,
 }: AthleteEventHeroProps) {
   const { enabled } = useArenaTheme();
+  const ticket = useTranslations("ticket");
   const badge = useTranslations("arenaBadges");
-  const [coverError, setCoverError] = useState(false);
 
   const isGame =
     event.type === "match" ||
@@ -265,95 +235,36 @@ export function AthleteEventHero({
     event.status === EVENT_STATUS.CANCELLED || event.status === "canceled";
   const isRosterOnly = event.rosterOnly ?? false;
   const total = Number(event.maxParticipants) || 14;
-  const hasCover = Boolean(event.coverImageUrl && !coverError);
   const hasPrice = event.priceCents > 0;
 
   return (
     <div className="border-b border-arena-border/60 pb-5">
-      {/* Cover banner (when uploaded during creation) */}
-      {hasCover && event.coverImageUrl ? (
-        <div className="relative mb-4 overflow-hidden bg-arena-surface sm:mt-4 sm:rounded-2xl sm:border sm:border-arena-border/60">
-          {/* biome-ignore lint/performance/noImgElement: dynamic user-uploaded event cover */}
-          <img
-            src={event.coverImageUrl}
-            alt={t("coverAlt", { title: event.title })}
-            onError={() => setCoverError(true)}
-            className="h-52 w-full object-cover sm:h-64"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
-
-          <div className="absolute right-3 top-3">
-            <EventShareButton eventTitle={event.title} onMedia t={t} />
-          </div>
-
-          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-            <div className="mb-1.5 flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] arena-pilot:text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md",
-                  isGame
-                    ? "border-arena-primary/40 bg-black/50 text-arena-primary"
-                    : "border-sky-300/40 bg-black/50 text-sky-200",
-                )}
-              >
-                <Trophy size={11} strokeWidth={2.2} aria-hidden="true" />
-                {isGame ? t("type.game") : t("type.training")}
-              </span>
-              <StatusBadge
-                status={endedNotice ? "completed" : event.status}
-                onMedia
-                t={t}
-              />
-            </div>
-            <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-2xl wrap-anywhere">
-              {event.title}
-            </h1>
-          </div>
-        </div>
-      ) : (
-        /* Title row without cover */
-        <div className="mb-4 flex items-start gap-3 px-4 pt-5 sm:px-0">
-          <div
-            className={cn(
-              "flex size-12 shrink-0 items-center justify-center rounded-2xl border",
-              isGame
-                ? "border-arena-primary/30 bg-arena-primary/10"
-                : "border-arena-info/30 bg-arena-info/10",
-            )}
-          >
-            <Trophy
-              size={22}
-              className={isGame ? "text-arena-primary" : "text-arena-info"}
-              aria-hidden="true"
-            />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  "text-[10px] arena-pilot:text-xs font-bold uppercase tracking-[0.18em]",
-                  isGame ? "text-arena-primary" : "text-arena-info",
-                )}
-              >
-                {isGame ? t("type.game") : t("type.training")}
-              </span>
-              <StatusBadge
-                status={endedNotice ? "completed" : event.status}
-                t={t}
-              />
-            </div>
-            <h1
-              className={cn(
-                "text-[21px] font-extrabold leading-tight tracking-tight text-arena-text sm:text-2xl wrap-anywhere",
-                enabled && "text-2xl",
-              )}
-            >
-              {event.title}
-            </h1>
-          </div>
+      {/* `.callups` provides the card's display font and tokens. */}
+      <div className="px-4 pt-1 sm:px-0">
+        <div className="mb-1 flex items-center justify-between">
+          <h1 className="font-display text-2xl font-bold text-arena-text">
+            {ticket("title")}
+          </h1>
           <EventShareButton eventTitle={event.title} t={t} />
         </div>
-      )}
+        <div className="callups p-0!">
+          <CallupTicket event={event} />
+        </div>
+        <div className="my-3 flex flex-wrap items-center gap-2">
+          <span
+            className={cn(
+              "text-[10px] arena-pilot:text-xs font-bold uppercase tracking-[0.18em]",
+              isGame ? "text-arena-primary" : "text-arena-info",
+            )}
+          >
+            {isGame ? t("type.game") : t("type.training")}
+          </span>
+          <StatusBadge
+            status={endedNotice ? "completed" : event.status}
+            t={t}
+          />
+        </div>
+      </div>
 
       <div className="px-4 sm:px-0">
         {endedNotice}
@@ -392,68 +303,21 @@ export function AthleteEventHero({
           </div>
         )}
 
-        {/* Responsive Info Bento Grid */}
-        <div className="mb-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <div
-            className={cn(
-              "flex items-center gap-3 rounded-2xl border border-arena-border/60 bg-arena-surface/75 px-3.5 py-3",
-              !hasPrice && "sm:col-span-2",
-            )}
-          >
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-bg text-arena-primary">
-              <Calendar size={15} strokeWidth={2} aria-hidden="true" />
+        {hasPrice && (
+          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-arena-warning/25 bg-arena-warning/5 px-3.5 py-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-warning/30 bg-arena-warning/10 text-arena-warning">
+              <Banknote size={15} strokeWidth={2} aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] arena-pilot:text-xs font-semibold uppercase tracking-wider text-arena-text-muted">
-                {t("labels.date")}
+                {t("labels.price")}
               </p>
-              <p className="text-sm arena-pilot:text-base font-bold text-arena-text">
-                {formatDate(event.startDate)}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 rounded-xl border border-arena-border/60 bg-arena-bg/70 px-2.5 py-1.5">
-              <Clock
-                size={13}
-                className="text-arena-text-muted"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-              <span className="text-xs arena-pilot:text-sm font-bold tabular-nums text-arena-text">
-                {formatTime(event.startDate)}
-              </span>
-            </div>
-          </div>
-
-          {hasPrice && (
-            <div className="flex items-center gap-3 rounded-2xl border border-arena-warning/25 bg-arena-warning/5 px-3.5 py-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-warning/30 bg-arena-warning/10 text-arena-warning">
-                <Banknote size={15} strokeWidth={2} aria-hidden="true" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] arena-pilot:text-xs font-semibold uppercase tracking-wider text-arena-text-muted">
-                  {t("labels.price")}
-                </p>
-                <p className="text-sm arena-pilot:text-base font-extrabold tabular-nums text-arena-warning">
-                  {`${(event.priceCents / 100).toFixed(2).replace(".", ",")} ${event.currency}`}
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-center gap-3 rounded-2xl border border-arena-border/60 bg-arena-surface/75 px-3.5 py-3 sm:col-span-2">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-bg text-arena-info">
-              <MapPin size={15} strokeWidth={2} aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] arena-pilot:text-xs font-semibold uppercase tracking-wider text-arena-text-muted">
-                {t("labels.location")}
-              </p>
-              <p className="text-sm arena-pilot:text-base font-bold wrap-anywhere text-arena-text">
-                {event.location}
+              <p className="text-sm arena-pilot:text-base font-extrabold tabular-nums text-arena-warning">
+                {`${(event.priceCents / 100).toFixed(2).replace(".", ",")} ${event.currency}`}
               </p>
             </div>
           </div>
-        </div>
+        )}
 
         {!isLoading &&
           !endedNotice &&

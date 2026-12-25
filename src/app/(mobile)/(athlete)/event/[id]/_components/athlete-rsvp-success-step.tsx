@@ -4,6 +4,7 @@ import { Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { eventAuthHref } from "../_utils/event-auth-href";
 
 interface RsvpSuccessStepProps {
   eventId: number;
@@ -54,7 +55,12 @@ export function RsvpSuccessStep({
             {t("createAccountFree")}
           </p>
           <Link
-            href={`/auth?mode=register&email=${encodeURIComponent(registerEmail)}&callbackURL=/event/${eventSlug || eventId}`}
+            href={eventAuthHref({
+              eventId,
+              eventSlug,
+              mode: "register",
+              email: registerEmail,
+            })}
             className={cn(
               "press flex h-[44px] w-full items-center justify-center gap-2 rounded-[12px] bg-arena-primary text-[13px] font-bold text-arena-on-primary no-underline transition-all hover:bg-arena-primary/90",
             )}

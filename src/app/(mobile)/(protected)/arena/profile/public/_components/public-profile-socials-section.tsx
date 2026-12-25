@@ -34,35 +34,30 @@ export function PublicProfileSocialsSection({
     {
       key: "instagram" as const,
       label: t("instagram"),
-      placeholder: "@teuperfil",
       icon: Instagram,
       maxLength: 100,
     },
     {
       key: "tiktok" as const,
       label: t("tiktok"),
-      placeholder: "@teuperfil",
       icon: Music2,
       maxLength: 100,
     },
     {
       key: "youtube" as const,
       label: t("youtube"),
-      placeholder: "@teucanal",
       icon: Youtube,
       maxLength: 100,
     },
     {
       key: "x" as const,
       label: t("x"),
-      placeholder: "@teuperfil",
       icon: AtSign,
       maxLength: 100,
     },
     {
       key: "website" as const,
       label: t("website"),
-      placeholder: "https://...",
       icon: Globe,
       maxLength: 200,
     },
@@ -71,12 +66,12 @@ export function PublicProfileSocialsSection({
   return (
     <div className="flex flex-col gap-3 border-t border-arena-border/60 pt-4">
       <div>
-        <h2 className="jb-kicker mb-0.5!">{t("socialsTitle")}</h2>
+        <h3 className="pf-kicker">{t("socialsTitle")}</h3>
         <p className="text-xs text-arena-text-muted">{t("socialsSub")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {fields.map(({ key, label, placeholder, icon: Icon, maxLength }) => (
+        {fields.map(({ key, label, icon: Icon, maxLength }) => (
           <div
             key={key}
             className={
@@ -85,10 +80,7 @@ export function PublicProfileSocialsSection({
                 : "flex flex-col gap-1.5"
             }
           >
-            <label
-              htmlFor={`${idPrefix}-${key}`}
-              className="flex items-center gap-1.5 text-xs font-bold text-arena-text-sec"
-            >
+            <label htmlFor={`${idPrefix}-${key}`} className="pf-social">
               <Icon
                 className="size-3.5 text-arena-text-muted"
                 aria-hidden="true"
@@ -100,7 +92,6 @@ export function PublicProfileSocialsSection({
               className={inputClass}
               value={values[key]}
               onChange={e => onChange(key, e.target.value)}
-              placeholder={placeholder}
               autoCapitalize="none"
               spellCheck={false}
               maxLength={maxLength}

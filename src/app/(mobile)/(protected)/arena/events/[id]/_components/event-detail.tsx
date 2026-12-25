@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ChevronLeft,
   LockKeyhole,
-  MapPin,
   MessageSquare,
   Settings2,
 } from "lucide-react";
@@ -23,10 +22,10 @@ import {
   AttendanceTicket,
   EndedAttendance,
 } from "@/components/arena/attendance-ticket";
+import { CallupTicket } from "@/components/arena/callup-ticket";
 import { EditEventSheet } from "@/components/arena/edit-event-sheet";
 import { EventChatTab } from "@/components/arena/event-chat-tab";
 import { EventNoticeWall } from "@/components/arena/event-notice-wall";
-import { FixturePhoto } from "@/components/arena/fixture-photo";
 import { attachDialogFocusTrap } from "@/components/arena/focus-trap";
 import { ShareEventSheet } from "@/components/arena/share-event-sheet";
 import { Button } from "@/components/ui/button";
@@ -95,7 +94,6 @@ export function EventDetail({
   const { myTeams } = useTeams();
   const team = myTeams?.find(item => item.id === event.teamId);
   const c = useTranslations("callups");
-  const date = new Date(event.startDate);
   const now = useNow({ updateInterval: 30000 });
   const [closedByServer, setClosedByServer] = useState(false);
   const ended =
@@ -307,38 +305,10 @@ export function EventDetail({
               </button>
             )}
           </header>
-          <article className="fixture-face fixture-stub">
-            <FixturePhoto cover={event.coverImageUrl} />
-            {mounted && team?.name && (
-              <span className="sr-only">{team.name}</span>
-            )}
-            <span className="fixture-label">
-              {new Intl.DateTimeFormat(locale, {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
-                .formatToParts(date)
-                .filter(part => part.type !== "literal")
-                .map(part => part.value.replaceAll(".", ""))
-                .join(" ")}
-            </span>
-            <h2>{event.title}</h2>
-            <time dateTime={date.toISOString()}>
-              {date.toLocaleTimeString(locale, {
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false,
-              })}
-            </time>
-            {event.location && (
-              <p>
-                <MapPin aria-hidden />
-                {event.location}
-              </p>
-            )}
-          </article>
+          {mounted && team?.name && (
+            <span className="sr-only">{team.name}</span>
+          )}
+          <CallupTicket event={event} />
           {!cancelled && ended && (
             <EndedAttendance
               status={myStatus}
@@ -371,7 +341,7 @@ export function EventDetail({
               <TabsTrigger
                 key={id}
                 value={id}
-                className="press min-h-11 rounded-none px-0 text-[14px] font-medium text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-[#14532d] data-[state=active]:font-bold data-[state=active]:text-[#14532d] dark:after:bg-arena-primary dark:data-[state=active]:text-arena-text sm:text-base"
+                className="press min-h-11 rounded-none px-0 text-[14px] font-medium text-arena-text-sec after:bottom-0 after:h-[3px] after:bg-arena-primary data-[state=active]:font-bold data-[state=active]:text-arena-primary dark:after:bg-arena-primary dark:data-[state=active]:text-arena-text sm:text-base"
               >
                 {id === "chat" && !canChat && (
                   <LockKeyhole size={14} aria-hidden />

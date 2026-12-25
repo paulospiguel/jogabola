@@ -47,7 +47,7 @@ interface CatalogPanelProps {
 }
 
 const ICON_BUTTON =
-  "btn-press grid size-11 shrink-0 place-items-center rounded-[10px] text-arena-text-muted transition-[transform,color,background-color] active:scale-[0.94] hover:bg-arena-surface-el focus-visible:outline-2 focus-visible:outline-arena-primary md:size-9";
+  "btn-press grid size-11 shrink-0 place-items-center rounded-[10px] text-arena-text-muted transition-[transform,color,background-color] active:scale-[0.94] hover:bg-arena-surface-el focus-visible:outline-2 focus-visible:outline-arena-primary";
 
 export function CatalogPanel({
   kind,

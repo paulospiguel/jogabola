@@ -13,8 +13,6 @@ import {
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, useState } from "react";
-import { Avatar3D } from "@/components/avatar3d/avatar-3d";
-import type { AvatarConfig } from "@/components/avatar3d/avatar-config";
 import type { OutfieldSkill } from "@/lib/self-assessment";
 import css from "./club-card.module.css";
 import { NationalityFlag } from "./nationality-flag";
@@ -27,7 +25,6 @@ export interface ClubCardData {
   color?: string | null;
   accentColor?: string | null;
   image?: string | null;
-  avatarConfig?: AvatarConfig | null;
   cutout?: boolean | null;
   nationality?: string | null;
   position?: string | null;
@@ -218,7 +215,6 @@ function Front({
 }) {
   const [failed, setFailed] = useState<string>();
   const t = useTranslations("clubCard");
-  const [unsupported, setUnsupported] = useState(false);
   const hasImage = p.image && p.image !== failed;
   return (
     <>
@@ -276,17 +272,6 @@ function Front({
             onError={() => setFailed(p.image ?? undefined)}
             className={p.cutout ? css.cutout : css.photo}
           />
-        ) : p.avatarConfig && !unsupported ? (
-          <div className={css.photo} style={{ overflow: "hidden" }}>
-            <Avatar3D
-              config={p.avatarConfig}
-              view="face"
-              interactive={false}
-              autoRotate={false}
-              className="size-full"
-              onUnsupported={() => setUnsupported(true)}
-            />
-          </div>
         ) : (
           <div className={css.initials}>{initials(p.name)}</div>
         )}

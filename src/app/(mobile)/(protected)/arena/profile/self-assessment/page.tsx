@@ -12,11 +12,5 @@ export default async function SelfAssessmentPage() {
 
   const current = await getMyRating();
 
-  return (
-    <div className="jb-page">
-      <div className="jb-page-inner">
-        <SelfAssessmentClient initial={current} />
-      </div>
-    </div>
-  );
+  return <SelfAssessmentClient initial={current} />;
 }

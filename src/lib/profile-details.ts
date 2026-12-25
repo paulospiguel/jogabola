@@ -1,7 +1,3 @@
-import {
-  type AvatarConfig,
-  sanitizeAvatarConfig,
-} from "@/components/avatar3d/avatar-config";
 import { PREFERRED_FEET, type PreferredFoot } from "@/schemas/profile.schema";
 
 export interface PlayerSocialLinks {
@@ -18,7 +14,6 @@ export interface AthleteProfileDetails {
   birthDate?: string | null;
   preferredFoot?: PreferredFoot | null;
   shirtNumber?: number | null;
-  avatarConfig?: AvatarConfig | null;
   socialLinks?: PlayerSocialLinks | null;
 }
 
@@ -78,8 +73,6 @@ export function extractAthleteProfileDetails(
       ? rawBirthDate
       : null;
 
-  const avatarConfig = sanitizeAvatarConfig(customFields.avatarConfig);
-
   const rawSocials = customFields.socialLinks;
   const socialLinks: PlayerSocialLinks | null =
     rawSocials && typeof rawSocials === "object"
@@ -113,7 +106,6 @@ export function extractAthleteProfileDetails(
     birthDate,
     preferredFoot,
     shirtNumber,
-    avatarConfig,
     socialLinks,
   };
 }

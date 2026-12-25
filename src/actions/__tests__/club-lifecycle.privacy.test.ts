@@ -7,6 +7,7 @@ import {
 function createFakeDb(options: {
   membershipRole: "admin" | "member" | null;
   ownerId: string;
+  callerIsOwner?: boolean;
 }) {
   const selectQueue: unknown[][] = [
     options.membershipRole ? [{ role: options.membershipRole }] : [],
@@ -18,8 +19,7 @@ function createFakeDb(options: {
         archivedAt: null,
       },
     ],
-    [{ value: 1 }],
-    [{ value: 2 }],
+    ...(options.callerIsOwner ? [[{ value: 1 }], [{ value: 2 }]] : []),
     [
       {
         id: options.ownerId,
@@ -66,6 +66,8 @@ describe("getClubLifecycleStatus ownerEmail privacy (QA-013)", () => {
     if (res.success) {
       expect(res.data.owner?.name).toBe("Dono Clube");
       expect(res.data.owner?.email).toBeNull();
+      expect(res.data.facts).toBeNull();
+      expect(res.data.decision).toBeNull();
     }
   });
 
@@ -77,11 +79,17 @@ describe("getClubLifecycleStatus ownerEmail privacy (QA-013)", () => {
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data.owner?.email).toBe("dono@clube.pt");
+      expect(res.data.facts).toBeNull();
+      expect(res.data.decision).toBeNull();
     }
   });
 
   it("exposes owner email to the club owner", async () => {
-    const db = createFakeDb({ membershipRole: "admin", ownerId: "owner-1" });
+    const db = createFakeDb({
+      membershipRole: "admin",
+      ownerId: "owner-1",
+      callerIsOwner: true,
+    });
 
     const res = await getClubLifecycleStatus(db, "owner-1", { clubId: 10 });
 

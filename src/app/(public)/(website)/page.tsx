@@ -1,7 +1,9 @@
+import "./home.css";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { FEATURES } from "@/lib/features";
 import { FaqSection } from "./_components/faq-section";
-import { FinalCtaSection } from "./_components/final-cta-section";
+import { GameClosing } from "./_components/game-closing";
 import { HeroSection } from "./_components/hero-section";
 import { ImpactSection } from "./_components/impact-section";
 import { PlansTeaserSection } from "./_components/plans-teaser-section";
@@ -9,12 +11,21 @@ import { ProductShowcaseSection } from "./_components/product-showcase-section";
 import { SecretarySection } from "./_components/secretary-section";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("homeSecretary");
+  const t = await getTranslations();
   const locale = await getLocale();
-  const title = t("pageTitle");
-  const description = t("description");
+  const title = FEATURES.clubCalendar
+    ? t("homeSecretary.pageTitle")
+    : `${t("company.name")} | ${t("entry.team")}`;
+  const description = t(
+    FEATURES.clubCalendar
+      ? "homeSecretary.description"
+      : "homeHero.description",
+  );
   const images = [
-    { url: "/images/website/jb-chegada.webp", alt: t("photoAlt") },
+    {
+      url: "/images/website/field.webp",
+      alt: t("insideGame.photo"),
+    },
   ];
   return {
     title,
@@ -34,14 +45,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Home() {
   return (
-    <main className="relative overflow-x-clip bg-arena-bg font-[family-name:var(--font-inter)] text-arena-text [&_section[id]]:scroll-mt-24 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4">
+    <main className="game-home">
       <HeroSection />
       <ProductShowcaseSection />
-      <SecretarySection />
+
       <ImpactSection />
-      <PlansTeaserSection />
-      <FaqSection />
-      <FinalCtaSection />
+      <SecretarySection />
+      <div className="game-commercial">
+        <PlansTeaserSection />
+        <FaqSection />
+      </div>
+      <GameClosing />
     </main>
   );
 }

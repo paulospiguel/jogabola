@@ -142,7 +142,7 @@ export function PitchView({
               ) : (
                 <span
                   className={cn(
-                    "grid size-4 place-items-center rounded-full font-display text-xs font-bold leading-none text-[#04114a] shadow-sm ring-1 ring-[#04114a]",
+                    "grid size-4 place-items-center rounded-full font-display text-xs font-bold leading-none text-arena-night shadow-sm ring-1 ring-arena-night",
                     player.side === 0 ? "bg-[#c6ff00]" : "bg-[#ff9757]",
                   )}
                 >

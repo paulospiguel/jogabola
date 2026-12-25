@@ -105,7 +105,8 @@ function Tile({
 function TeamTile({ team }: { team: TeamSummary }) {
   const t = useTranslations("arenaHome");
   const o = useTranslations("arenaDashboard.panorama.club");
-  const { data, error } = useMyClubs();
+  const w = useTranslations("clubWorkspace");
+  const { data, error } = useMyClubs(!!team.clubId, true);
   const club = !error && data?.find(c => c.id === team.clubId);
   if (club)
     return (
@@ -115,20 +116,22 @@ function TeamTile({ team }: { team: TeamSummary }) {
         label={o("title")}
         value={club.name}
         hint={
-          club.ownedTeams.length
-            ? t("ownedTeams", { count: club.ownedTeams.length })
-            : t("openClub")
+          club.archivedAt
+            ? w("archived")
+            : club.ownedTeams.length
+              ? t("ownedTeams", { count: club.ownedTeams.length })
+              : t("openClub")
         }
       />
     );
-  if (!team.clubId && team.isOwner)
+  if (!team.clubId)
     return (
       <Tile
-        href="/arena/club"
+        href={team.isOwner ? "/arena/club" : "/arena/team"}
         icon={<Shield size={18} aria-hidden />}
         label={o("title")}
-        value={o("independentTitle")}
-        hint={t("independent")}
+        value={w("independent")}
+        hint={team.isOwner ? t("independent") : t("seeTeam")}
       />
     );
   return (

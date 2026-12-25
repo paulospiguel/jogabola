@@ -115,7 +115,7 @@ export function SubmitBtn({
       disabled={loading}
       onClick={onClick}
       className={cn(
-        "press flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.2)] transition-all hover:bg-arena-primary/90 disabled:opacity-60",
+        "press flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary text-[14px] font-bold text-arena-bg shadow-[0_0_20px_color-mix(in_srgb,var(--color-arena-primary)_20%,transparent)] transition-all hover:bg-arena-primary/90 disabled:opacity-60",
         // The loader stands in for the label's icon, never next to it.
         loading && "[&>svg:not([data-slot=loader])]:hidden",
       )}

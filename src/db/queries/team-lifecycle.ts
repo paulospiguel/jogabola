@@ -14,6 +14,7 @@ import { PAYMENT_STATUS } from "@/constants/payments";
 import { accessCanView, getTeamAccessWithDb } from "@/db/queries/team-authz";
 import type * as schema from "@/db/schema";
 import {
+  clubMembers,
   clubs,
   fixtures,
   matchReservations,
@@ -60,8 +61,9 @@ export interface TeamLifecycleStatusDto {
     archivedAt: string | null;
   };
   isOwner: boolean;
-  facts: TeamClosureFacts;
-  decision: TeamClosureDecision;
+  canManagePage: boolean;
+  facts: TeamClosureFacts | null;
+  decision: TeamClosureDecision | null;
   reactivationDecision: TeamReactivationDecision;
 }
 
@@ -164,10 +166,16 @@ export async function getTeamLifecycleStatus(
       logoUrl: teams.logoUrl,
       clubId: teams.clubId,
       clubName: clubs.name,
+      clubMemberId: clubMembers.userId,
+      clubArchivedAt: clubs.archivedAt,
       ownerId: teams.ownerId,
       archivedAt: teams.archivedAt,
     })
     .from(teams)
+    .leftJoin(
+      clubMembers,
+      and(eq(clubMembers.clubId, teams.clubId), eq(clubMembers.userId, userId)),
+    )
     .leftJoin(clubs, eq(clubs.id, teams.clubId))
     .where(eq(teams.id, input.teamId))
     .limit(1);
@@ -177,8 +185,11 @@ export async function getTeamLifecycleStatus(
   }
 
   const isArchived = teamRow.archivedAt !== null;
-  const facts = await collectTeamFacts(db, input.teamId, isArchived);
-  const decision = evaluateTeamClosure(facts);
+  const { clubArchivedAt, clubMemberId, clubName, ...profile } = teamRow;
+  const facts = access.isOwner
+    ? await collectTeamFacts(db, input.teamId, isArchived)
+    : null;
+  const decision = facts ? evaluateTeamClosure(facts) : null;
 
   let reactivationDecision: TeamReactivationDecision = {
     canReactivate: false,
@@ -206,13 +217,15 @@ export async function getTeamLifecycleStatus(
     success: true,
     data: {
       team: {
-        ...teamRow,
+        ...profile,
+        clubName: clubMemberId ? clubName : null,
         logoUrl: teamRow.logoUrl ?? null,
         archivedAt: teamRow.archivedAt
           ? teamRow.archivedAt.toISOString()
           : null,
       },
       isOwner: access.isOwner,
+      canManagePage: access.isOwner && !isArchived && !clubArchivedAt,
       facts,
       decision,
       reactivationDecision,
@@ -481,17 +494,17 @@ export async function reactivateTeam(
       return { success: false, error: { code: "TEAM_NOT_ARCHIVED" } };
     }
 
-    const [[userRow], [activeOwnedRow]] = await Promise.all([
-      tx
-        .select({ planTier: userTable.planTier })
-        .from(userTable)
-        .where(eq(userTable.id, userId))
-        .limit(1),
-      tx
-        .select({ value: count() })
-        .from(teams)
-        .where(and(eq(teams.ownerId, userId), isNull(teams.archivedAt))),
-    ]);
+    // Creation, transfer acceptance and reactivation share the same quota.
+    // Read the count in a new statement after acquiring the account lock.
+    const [userRow] = await tx
+      .select({ planTier: userTable.planTier })
+      .from(userTable)
+      .where(eq(userTable.id, userId))
+      .for("no key update");
+    const [activeOwnedRow] = await tx
+      .select({ value: count() })
+      .from(teams)
+      .where(and(eq(teams.ownerId, userId), isNull(teams.archivedAt)));
 
     const reactivation = evaluateTeamReactivation(
       userRow?.planTier,

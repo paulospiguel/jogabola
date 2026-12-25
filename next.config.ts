@@ -45,7 +45,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Preserve shared links and QR codes, including the encoded result query.
     return [
-      { source: "/ia", destination: "/ai" },
+      { source: "/ia", destination: "/ai-secretary" },
+      { source: "/ai", destination: "/ai-secretary" },
       { source: "/j/:handle", destination: "/players/:handle" },
       { source: "/equipas/:slug", destination: "/teams/:slug" },
       // Resolve the legacy calendar URL before streaming the protected layout.

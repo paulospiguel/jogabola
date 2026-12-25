@@ -1,33 +1,8 @@
-.jb-arena:has(.callups) .arena-team-pick {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  gap: 10px;
-  font: 810 1.06rem / 1.2 var(--font-manrope);
-  letter-spacing: -0.02em;
-}
-.jb-arena:has(.callups) .arena-team-pick > span {
-  flex: 0 1 auto;
-}
-.jb-arena:has(.callups) .arena-team-pick small {
-  font-size: 0.82rem;
-  font-weight: 650;
-  margin-top: 3px;
-}
-.jb-arena:has(.callups) .arena-team-pick > div {
-  width: 32px;
-  height: 32px;
-}
-.jb-arena:has(.callups) .arena-team-pick > svg:first-child {
-  width: 23px;
-  height: 23px;
-}
-
 .jb-arena:has(.callups) .arena-mobile-header {
   border-bottom: 1px solid var(--arena-border);
 }
 .callups {
-  --accent: #14532d;
+  --accent: var(--arena-primary);
   --on: #fff;
   --faint: #e4f4eb;
   --warning: #804400;
@@ -47,8 +22,8 @@
 html[data-arena-theme="dark"] .callups,
 .dark .callups {
   --accent: #c6ff00;
-  --on: #04114a;
-  --faint: #253c57;
+  --on: var(--arena-night);
+  --faint: var(--arena-surface-el);
   --warning: #ffdf8d;
 }
 .callups :is(a, button, summary) {
@@ -137,7 +112,7 @@ html[data-arena-theme="dark"] .callups,
   background: var(--arena-surface);
   border: var(--edge);
   font-weight: 810;
-  box-shadow: 0 1px 3px #04114a10;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--arena-night) 6%, transparent);
 }
 .callup-week {
   display: grid;
@@ -229,13 +204,13 @@ html[data-arena-theme="dark"] .callups,
   font: 700 clamp(2.28rem, 10.45vw, 3.8rem) / 1.02 var(--display);
   letter-spacing: -0.018em;
   max-width: 86%;
-  text-shadow: 0 1px 8px #041136ab;
+  text-shadow: 0 1px 8px color-mix(in srgb, var(--arena-night) 67%, transparent);
   margin-bottom: 3px;
 }
 .fixture-face :is(time, p) {
   font-size: 0.97rem;
   font-weight: 730;
-  text-shadow: 0 1px 4px #041136;
+  text-shadow: 0 1px 4px var(--arena-night);
 }
 .fixture-face time {
   text-transform: uppercase;
@@ -740,13 +715,6 @@ html[data-arena-theme="dark"] .callups,
 }
 
 @media (max-width: 767px) {
-  .jb-arena:has(.callups) .arena-team-pick {
-    font-size: min(1.06rem, 5vw);
-  }
-  .jb-arena:has(.callups) .arena-team-pick > svg:last-child {
-    width: 20px;
-    height: 20px;
-  }
   .callups {
     container-type: inline-size;
   }

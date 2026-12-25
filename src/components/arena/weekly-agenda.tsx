@@ -134,9 +134,9 @@ export function WeeklyAgenda({
               className={cn(
                 "press flex min-h-14 flex-col items-center justify-center rounded-lg border font-display font-semibold leading-tight",
                 selected
-                  ? "border-transparent bg-[#087831] text-white dark:bg-[#c6ff00] dark:text-[#04114a]"
+                  ? "border-transparent bg-arena-primary text-arena-on-primary"
                   : index >= 0
-                    ? "border-[#087831] dark:border-[#c6ff00]"
+                    ? "border-arena-primary"
                     : "border-slate-300 dark:border-slate-500",
               )}
             >
@@ -157,7 +157,7 @@ export function WeeklyAgenda({
             upcoming ? "border-current pb-3" : "border-transparent",
           )}
         >
-          <span className={cn(marker, "bg-[#087831] dark:bg-[#c6ff00]")} />
+          <span className={cn(marker, "bg-arena-primary")} />
           <div className="grid gap-2 @2xl:grid-cols-2 @2xl:items-center @2xl:gap-6">
             <div>
               <div aria-live="polite">
@@ -220,7 +220,7 @@ export function WeeklyAgenda({
               <button
                 type="button"
                 onClick={() => onOpen(active.id)}
-                className="press flex min-h-12 w-full items-center justify-center rounded-lg bg-[#087831] px-3 font-display text-xl font-bold text-white dark:bg-[#c6ff00] dark:text-[#04114a]"
+                className="press flex min-h-12 w-full items-center justify-center rounded-lg bg-arena-primary px-3 font-display text-xl font-bold text-arena-on-primary"
               >
                 <span className="flex-1">
                   {t(canManage ? "manage" : "view")}

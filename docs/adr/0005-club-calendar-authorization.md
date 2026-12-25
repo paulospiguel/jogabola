@@ -2,6 +2,8 @@
 
 Data: 2026-11-26
 
+Atualização de 2026-12-23: o [ADR 0013](0013-club-owner-operation.md) permite a escrita de jogos ao staff com `fixtures.manage` que seja membro do clube. As restantes regras mantêm-se.
+
 ## Estado
 
 Aceite em 2026-11-26.

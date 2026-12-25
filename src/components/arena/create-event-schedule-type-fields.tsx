@@ -31,9 +31,16 @@ interface ScheduleTypeFieldsProps {
   >;
   set: SetFormField;
   t: ReturnType<typeof useTranslations<"arenaCreateEvent">>;
+  /** A callup for one fixture cannot repeat. */
+  single?: boolean;
 }
 
-export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
+export function ScheduleTypeFields({
+  form,
+  set,
+  t,
+  single,
+}: ScheduleTypeFieldsProps) {
   function handleScheduleTypeChange(next: ScheduleType) {
     if (next === form.scheduleType) return;
     set("scheduleType", next);
@@ -48,8 +55,12 @@ export function ScheduleTypeFields({ form, set, t }: ScheduleTypeFieldsProps) {
         <Label className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5">
           {t("labels.scheduleType")}
         </Label>
-        <div className="grid grid-cols-3 gap-2">
-          {SCHEDULE_TYPES.map(option => (
+        <div
+          className={cn("grid gap-2", single ? "grid-cols-2" : "grid-cols-3")}
+        >
+          {SCHEDULE_TYPES.filter(
+            option => !single || option !== "recurring",
+          ).map(option => (
             <button
               key={option}
               type="button"

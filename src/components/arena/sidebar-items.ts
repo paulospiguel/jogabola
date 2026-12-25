@@ -33,7 +33,7 @@ export const SIDEBAR_CLUB_ITEM: SidebarNavItem = {
   href: "/arena/club",
   icon: ClubCrestIcon,
   labelKey: "club",
-  requiresTeam: true,
+  requiresTeam: false,
 };
 
 export const SIDEBAR_TEAM_HOME_ITEM: SidebarNavItem = {

@@ -95,8 +95,7 @@ function BottomNavLinkContent({
     <span
       className={cn(
         "flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-xl text-arena-text transition-colors",
-        isActive &&
-          "bg-green-100 dark:bg-arena-primary dark:text-arena-on-primary",
+        isActive && "bg-arena-primary/12 text-arena-primary",
       )}
     >
       {pending ? (

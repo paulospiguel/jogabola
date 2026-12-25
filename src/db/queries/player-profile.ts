@@ -35,7 +35,7 @@ export async function getCareerEntries(userId: string) {
 }
 
 /** Roster teams plus past confirmed matches per team. */
-async function getVerifiedHistory(userId: string) {
+export async function getVerifiedHistory(userId: string) {
   const [memberships, played] = await Promise.all([
     db
       .select({ teamId: teams.id, teamName: teams.name })

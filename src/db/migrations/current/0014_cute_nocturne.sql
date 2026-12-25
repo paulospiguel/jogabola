@@ -1,0 +1,2 @@
+ALTER TABLE "team_staff" DROP CONSTRAINT "team_staff_permissions_check";--> statement-breakpoint
+ALTER TABLE "team_staff" ADD CONSTRAINT "team_staff_permissions_check" CHECK ("team_staff"."permissions" <@ ARRAY['events.manage', 'attendance.manage', 'roster.manage', 'payments.manage', 'communication.manage', 'match.manage', 'fixtures.manage']::text[]);

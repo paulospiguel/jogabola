@@ -43,7 +43,7 @@ const largeAction =
   "press flex min-h-16 w-full items-center justify-center rounded-xl px-3 py-2 font-display text-[clamp(1.25rem,7cqw,1.875rem)] font-extrabold uppercase leading-tight transition-colors disabled:opacity-60";
 const largeSecondary = cn(
   largeAction,
-  "border-2 border-[#006a30] text-[#006a30] hover:bg-green-500/10 dark:border-white dark:text-white",
+  "border-2 border-arena-primary text-arena-primary hover:bg-green-500/10 dark:border-white dark:text-white",
 );
 
 type AttendanceTicketProps = TicketProps &
@@ -89,7 +89,7 @@ export function AttendanceTicket({
   const secondary = compact
     ? cn(
         action,
-        "border border-arena-border bg-arena-surface text-[#14532d] dark:border-arena-primary dark:bg-transparent dark:text-arena-primary",
+        "border border-arena-border bg-arena-surface text-arena-primary dark:border-arena-primary dark:bg-transparent",
       )
     : largeSecondary;
   const detail = useTranslations("arenaEventDetail");
@@ -136,7 +136,7 @@ export function AttendanceTicket({
           {chatLocked && <small>{c("chat")}</small>}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[1.25rem] border-[3px] border-[#008534] bg-[#fffcf4] text-[#041336] dark:border-[#c6ff00] [mask-image:radial-gradient(circle_at_left_calc(100%_-_5.5rem),transparent_1rem,black_1.06rem),radial-gradient(circle_at_right_calc(100%_-_5.5rem),transparent_1rem,black_1.06rem)] [mask-composite:intersect]">
+        <div className="overflow-hidden rounded-[1.25rem] border-[3px] border-arena-primary bg-[#fffcf4] text-[#041336] [mask-image:radial-gradient(circle_at_left_calc(100%_-_5.5rem),transparent_1rem,black_1.06rem),radial-gradient(circle_at_right_calc(100%_-_5.5rem),transparent_1rem,black_1.06rem)] [mask-composite:intersect]">
           <Image
             src="/images/ticket.webp"
             width={840}
@@ -237,8 +237,8 @@ export function AttendanceTicket({
                 className={cn(
                   action,
                   compact
-                    ? "bg-[#14532d] text-white dark:bg-arena-primary dark:text-arena-on-primary"
-                    : "bg-[#006a30] text-white hover:bg-[#005525] dark:bg-[#c6ff00] dark:text-[#04114a] dark:hover:bg-lime-300",
+                    ? "bg-arena-primary text-arena-on-primary"
+                    : "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90",
                 )}
                 disabled={loading}
                 onClick={onConfirm}

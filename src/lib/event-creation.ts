@@ -5,8 +5,15 @@ import {
   validateEventRange,
 } from "@/lib/event-recurrence";
 
-export function draftKey(userId: string, teamId: number) {
-  return ["callup-draft", userId, teamId] as const;
+/** A callup opened from a fixture, with its own draft. */
+export interface CallupFixture {
+  id: number;
+  title: string;
+  startsAt: string;
+}
+
+export function draftKey(userId: string, teamId: number, fixtureId?: number) {
+  return ["callup-draft", userId, teamId, fixtureId ?? null] as const;
 }
 
 export function feeInCents(raw: string) {
@@ -45,6 +52,7 @@ export function creationInput(
   teamId: number,
   selectedPlayerIds: string[],
   requestId: string,
+  fixtureId?: number,
 ): CreateMatchSessionInput | null {
   if (
     !form.startDate ||
@@ -61,6 +69,7 @@ export function creationInput(
         ? undefined
         : Intl.DateTimeFormat().resolvedOptions().timeZone,
     teamId,
+    fixtureId,
     type: form.type === "other" ? "challenge" : form.type,
     title: form.title.trim(),
     location: form.location.trim(),

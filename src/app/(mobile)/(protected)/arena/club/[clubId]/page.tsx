@@ -1,5 +1,4 @@
-import { ClubCalendar } from "../_components/club-calendar";
-
-export default function ClubCalendarPage() {
-  return <ClubCalendar />;
+import { ClubOverview } from "../_components/club-overview";
+export default function ClubPage() {
+  return <ClubOverview />;
 }

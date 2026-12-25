@@ -195,7 +195,7 @@ html.dark .journey-tools svg + svg {
   padding: 20px 36% 20px 18px;
   min-height: 164px;
   color: white;
-  background: #04143d;
+  background: var(--arena-night);
 }
 .journey-card img,
 .journey-mural img {
@@ -221,10 +221,10 @@ html.dark .journey-tools svg + svg {
   z-index: -1;
   background: linear-gradient(
     90deg,
-    #04143dfa,
-    #04143dcf 45%,
-    #041438ab 60%,
-    #04143814 80%
+    color-mix(in srgb, var(--arena-night) 98%, transparent),
+    color-mix(in srgb, var(--arena-night) 81%, transparent) 45%,
+    color-mix(in srgb, var(--arena-night) 67%, transparent) 60%,
+    color-mix(in srgb, var(--arena-night) 8%, transparent) 80%
   );
 }
 .journey-card[aria-pressed="true"]:after {
@@ -263,12 +263,12 @@ html.dark .journey-tools svg + svg {
   position: absolute;
   right: 16px;
   top: 15px;
-  background: #05132888;
+  background: color-mix(in srgb, var(--arena-night) 53%, transparent);
   border-color: white;
 }
 .journey-card .journey-mark[data-checked="true"] {
   background: #c6ff00;
-  color: #04114a;
+  color: var(--arena-night);
   border-color: transparent;
 }
 .journey-info {
@@ -527,7 +527,7 @@ html.dark .journey-tools svg + svg {
 .journey-exit {
   position: fixed;
   inset: 0;
-  background: #04114a;
+  background: var(--arena-night);
   color: #c6ff00;
   display: flex;
   align-items: center;
@@ -683,7 +683,12 @@ body:has([data-cookie-banner]) .journey {
     padding: 48px 14px 18px;
   }
   .journey-card:before {
-    background: linear-gradient(0deg, #04143dfa 18%, #04143dcc 72%, #04143d55);
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--arena-night) 98%, transparent) 18%,
+      color-mix(in srgb, var(--arena-night) 80%, transparent) 72%,
+      color-mix(in srgb, var(--arena-night) 33%, transparent)
+    );
   }
   .journey-card strong {
     font-size: 1.38rem;
@@ -801,7 +806,7 @@ body:has([data-cookie-banner]) .journey {
     overflow: clip;
     min-height: clamp(500px, calc(100svh - 242px), 690px);
     color: white;
-    background: #04143d;
+    background: var(--arena-night);
     border-radius: 23px;
     padding: clamp(24px, 3vw, 48px);
   }
@@ -814,7 +819,11 @@ body:has([data-cookie-banner]) .journey {
   }
   .journey-mural:after {
     content: "";
-    background: linear-gradient(0deg, #03113df7, transparent 83%);
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--arena-night) 97%, transparent),
+      transparent 83%
+    );
     z-index: 0;
   }
   .journey[data-step="3"] .journey-mural img {
@@ -877,8 +886,6 @@ body:has([data-cookie-banner]) .journey {
   .journey-stage h1,
   .journey-heading p,
   .journey-body,
-  .journey-failure,
-  .journey-tip,
   .journey-exit svg {
     animation: journey-slide 0.36s ease-out backwards;
   }
@@ -907,7 +914,7 @@ body:has([data-cookie-banner]) .journey {
     animation-delay: 0.225s;
   }
   .journey-mark[data-checked="true"] {
-    animation: journey-check 0.32s cubic-bezier(0.22, 1.55, 0.5, 1);
+    animation: journey-check 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .journey-mural {
     animation: journey-zoom 1.5s cubic-bezier(0.16, 0.76, 0.36, 1) backwards;
@@ -931,7 +938,7 @@ body:has([data-cookie-banner]) .journey {
 @keyframes journey-slide {
   from {
     opacity: 0;
-    translate: calc(var(--direction, 1) * 18px) 0;
+    translate: calc(var(--direction, 1) * min(18px, var(--gap))) 0;
   }
 }
 @keyframes journey-rise {

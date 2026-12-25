@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertTriangle, Clock, Mail, Trash2, X } from "lucide-react";
+import { ChevronRight, Clock, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
@@ -9,8 +10,8 @@ import {
   cancelTransferRequest,
   deleteAccount,
   getAccountDeletionBlockers,
-  transferAccount,
 } from "@/actions/account.actions";
+import { BottomSheet } from "@/components/arena/bottom-sheet";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,9 +23,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Loader } from "@/components/ui/loader";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { authClient } from "@/lib/auth-client";
@@ -45,9 +43,9 @@ export function DangerZone({
 }: DangerZoneProps) {
   const t = useTranslations();
   const format = useFormatter();
-  const [newEmail, setNewEmail] = useState("");
+  const router = useRouter();
+  const [transferOpen, setTransferOpen] = useState(false);
   const [isDeleting, startDelete] = useTransition();
-  const [isTransferring, startTransfer] = useTransition();
   const [isCancelling, startCancel] = useTransition();
   const [pending, setPending] = useState<PendingTransfer | null>(
     initialPending,
@@ -76,10 +74,12 @@ export function DangerZone({
   };
 
   async function handleDeleteDialogOpenChange(open: boolean) {
+    if (isDeleting) return;
     setDeleteDialogOpen(open);
     if (open) {
       setError(null);
       setBlockerCheckFailed(false);
+      setBlockers(null);
       setIsCheckingBlockers(true);
       try {
         const res = await getAccountDeletionBlockers({});
@@ -101,345 +101,252 @@ export function DangerZone({
   async function handleDelete() {
     setError(null);
     startDelete(async () => {
-      const result = await deleteAccount({});
-      if (result.success) {
-        await authClient.signOut();
-        window.location.href = "/auth";
-      } else if (result.error?.code === "ACCOUNT_HAS_ACTIVE_OWNED_SPACES") {
-        const latest = await getAccountDeletionBlockers({});
-        if (latest.success) {
-          setBlockers(latest.data);
-          setBlockerCheckFailed(false);
+      try {
+        const result = await deleteAccount({});
+        if (result.success) {
+          await authClient.signOut();
+          window.location.href = "/auth";
+        } else if (result.error?.code === "ACCOUNT_HAS_ACTIVE_OWNED_SPACES") {
+          const latest = await getAccountDeletionBlockers({});
+          if (latest.success) {
+            setBlockers(latest.data);
+            setBlockerCheckFailed(false);
+          } else {
+            setBlockers(null);
+            setBlockerCheckFailed(true);
+          }
         } else {
-          setBlockers(null);
-          setBlockerCheckFailed(true);
+          setDeleteDialogOpen(false);
+          setError("DELETE_FAILED");
         }
-      } else {
+      } catch {
         setDeleteDialogOpen(false);
         setError("DELETE_FAILED");
       }
     });
   }
 
-  async function handleTransfer() {
-    if (!newEmail) return;
-    startTransfer(async () => {
-      setError(null);
-      const result = await transferAccount({ newEmail });
-      if (result.success) {
-        setPending({
-          id: Date.now(), // optimistic — server will revalidate
-          newEmail,
-          createdAt: new Date(),
-          expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
-        });
-        setNewEmail("");
-      } else {
-        setError(result.error?.code || "TRANSFER_FAILED");
-      }
-    });
-  }
-
-  async function handleCancel() {
+  function handleCancel() {
     if (!pending) return;
+    setError(null);
     startCancel(async () => {
-      const result = await cancelTransferRequest({ requestId: pending.id });
-      if (result.success) {
-        setPending(null);
-      }
+      try {
+        const result = await cancelTransferRequest({ requestId: pending.id });
+        if (result.success) {
+          setPending(null);
+          setTransferOpen(false);
+          router.refresh();
+          return;
+        }
+      } catch {}
+      setError("CANCEL_FAILED");
     });
   }
-
   return (
-    <section className="space-y-4">
-      <div className="flex items-center gap-2 px-1">
-        <AlertTriangle className="size-4 text-arena-danger" />
-        <h2 className="text-sm font-bold uppercase tracking-wider text-arena-danger">
-          {profileDangerZoneLabel("title")}
-        </h2>
-      </div>
-
-      <div className="grid gap-4">
-        {/* Account Transfer */}
-        <div className="relative">
-          <div className="absolute opacity-75 inset-0 z-10 flex items-center justify-center bg-arena-surface text-lg font-bold text-arena-text">
-            {t("common.comingSoon")}
-          </div>
-          <div className="jb-card border-arena-border/50 p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <h3 className="font-bold text-arena-text">
-                  {profileDangerZoneLabel("transfer.title")}
-                </h3>
-                <p className="text-sm text-arena-text-sec">
-                  {profileDangerZoneLabel("transfer.description")}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 space-y-4">
-              {pending ? (
-                /* Persistent pending transfer message */
-                <div className="rounded-xl border border-arena-warning/25 bg-arena-warning/8 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-warning/15">
-                        <Clock size={15} className="text-arena-warning" />
-                      </div>
-                      <div className="space-y-0.5">
-                        <p className="text-sm font-semibold text-arena-text">
-                          {profileDangerZoneLabel("transfer.pending.title")}
-                        </p>
-                        <p className="text-xs text-arena-text-muted">
-                          {profileDangerZoneLabel(
-                            "transfer.pending.description",
-                          )}{" "}
-                          <span className="font-mono font-semibold text-arena-warning">
-                            {pending.newEmail}
-                          </span>
-                        </p>
-                        <p className="text-[11px] text-arena-text-muted">
-                          {t("profileDangerZone.transfer.pending.expiresAt", {
-                            date: format.dateTime(new Date(pending.expiresAt), {
-                              day: "2-digit",
-                              month: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            }),
-                          })}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      aria-busy={isCancelling}
-                      type="button"
-                      onClick={handleCancel}
-                      disabled={isCancelling}
-                      className="press flex shrink-0 items-center gap-1.5 rounded-lg border border-arena-danger/25 bg-arena-danger/10 px-2.5 py-1.5 text-[11px] font-semibold text-arena-danger transition-colors hover:bg-arena-danger/15 disabled:opacity-50"
-                    >
-                      {isCancelling ? (
-                        <Loader className="size-2.75" />
-                      ) : (
-                        <X size={11} />
-                      )}
-                      {commonLabel("cancel")}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                /* Transfer form */
-                <div className="space-y-2">
-                  <Label
-                    className="text-arena-text-sec"
-                    htmlFor="transfer-email"
-                  >
-                    {profileDangerZoneLabel("transfer.label")}
-                  </Label>
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <Input
-                      className="flex-1 border-arena-border bg-arena-surface text-arena-text"
-                      id="transfer-email"
-                      onChange={e => setNewEmail(e.target.value)}
-                      placeholder={profileDangerZoneLabel(
-                        "transfer.placeholder",
-                      )}
-                      type="email"
-                      value={newEmail}
-                    />
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          loading={isTransferring}
-                          className="bg-arena-surface-el text-arena-text hover:bg-arena-surface-el/80"
-                          disabled={!newEmail || isTransferring}
-                          variant="outline"
-                        >
-                          {!isTransferring && <Mail className="mr-2 size-4" />}
-                          {profileDangerZoneLabel("transfer.button")}
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
-                        <AlertDialogHeader>
-                          <AlertDialogTitle className="text-arena-text">
-                            {profileDangerZoneLabel("transfer.confirm.title")}
-                          </AlertDialogTitle>
-                          <AlertDialogDescription className="text-arena-text-sec">
-                            {profileDangerZoneLabel(
-                              "transfer.confirm.description",
-                            )}
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel className="border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el">
-                            {commonLabel("cancel")}
-                          </AlertDialogCancel>
-                          <AlertDialogAction
-                            className="press bg-arena-primary text-arena-bg hover:bg-arena-primary/90"
-                            onClick={handleTransfer}
-                          >
-                            {profileDangerZoneLabel("transfer.confirm.action")}
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                </div>
-              )}
-
-              {error && (
-                <p
-                  role="alert"
-                  className="text-xs font-medium text-arena-danger"
-                >
-                  {error === "EMAIL_ALREADY_IN_USE"
-                    ? commonLabel("error.emailInUse")
-                    : commonLabel("error.generic")}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Account Deletion */}
-        <div className="jb-card border-arena-danger/25 bg-arena-danger/5 p-4">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="space-y-1">
-              <h3 className="font-bold text-arena-danger">
-                {profileDangerZoneLabel("delete.title")}
-              </h3>
-              <p className="text-sm text-arena-text-sec">
-                {profileDangerZoneLabel("delete.description")}
-              </p>
-            </div>
-
-            <AlertDialog
-              open={deleteDialogOpen}
-              onOpenChange={handleDeleteDialogOpenChange}
+    <section>
+      {pending && (
+        <>
+          <button
+            type="button"
+            className="press pf-row pf-entry"
+            onClick={() => {
+              setTransferOpen(true);
+              setError(null);
+            }}
+          >
+            <Clock className="pf-icon" />
+            <span>
+              <b>{profileDangerZoneLabel("transfer.title")}</b>
+              <small>{profileDangerZoneLabel("transfer.pending.title")}</small>
+            </span>
+            <ChevronRight size={17} />
+          </button>
+          {transferOpen && (
+            <BottomSheet
+              title={profileDangerZoneLabel("transfer.title")}
+              onClose={() => {
+                if (!isCancelling) setTransferOpen(false);
+              }}
             >
-              <AlertDialogTrigger asChild>
-                <Button
-                  loading={isDeleting}
-                  className="press bg-arena-danger/10 text-arena-danger hover:bg-arena-danger hover:text-arena-text"
-                  disabled={isDeleting}
-                  variant="outline"
+              <div className="pf-stack pf-scroll pf-account break-words py-3">
+                <div className="pf-inline">
+                  <Clock size={18} />
+                  {profileDangerZoneLabel("transfer.pending.title")}
+                </div>
+                <p className="pf-muted">
+                  {profileDangerZoneLabel("transfer.pending.description")}{" "}
+                  {pending.newEmail}
+                </p>
+                <p className="pf-muted">
+                  {t("profileDangerZone.transfer.pending.expiresAt", {
+                    date: format.dateTime(new Date(pending.expiresAt), {
+                      day: "2-digit",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }),
+                  })}
+                </p>
+                <button
+                  type="button"
+                  className="press pf-button bg-arena-danger! text-arena-on-primary!"
+                  disabled={isCancelling}
+                  onClick={handleCancel}
                 >
-                  {!isDeleting && <Trash2 className="mr-2 size-4" />}
-                  {profileDangerZoneLabel("delete.button")}
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="border-arena-danger/30 bg-arena-surface shadow-2xl">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-arena-text">
-                    {hasActiveBlockers
-                      ? profileDangerZoneLabel("delete.blocked.title")
-                      : profileDangerZoneLabel("delete.confirm.title")}
-                  </AlertDialogTitle>
-                  <AlertDialogDescription className="text-arena-text-sec">
-                    {hasActiveBlockers
-                      ? profileDangerZoneLabel("delete.blocked.description")
-                      : profileDangerZoneLabel("delete.confirm.description")}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
+                  {t("profileV5.cancelRequest")}
+                </button>
+                {error && <p role="alert">{commonLabel("error.generic")}</p>}
+                <button
+                  type="button"
+                  disabled={isCancelling}
+                  onClick={() => setTransferOpen(false)}
+                  className="press pf-soft"
+                >
+                  {t("profileV5.backPrefs")}
+                </button>
+              </div>
+            </BottomSheet>
+          )}
+        </>
+      )}
+      <AlertDialog
+        open={deleteDialogOpen}
+        onOpenChange={handleDeleteDialogOpenChange}
+      >
+        <AlertDialogTrigger asChild>
+          <button
+            type="button"
+            className="pf-row pf-danger press"
+            disabled={isDeleting}
+          >
+            <Trash2 className="pf-icon" />
+            <span>
+              <b>{profileDangerZoneLabel("delete.title")}</b>
+              <small>{t("profileV5.deleteHint")}</small>
+            </span>
+            <ChevronRight size={17} />
+          </button>
+        </AlertDialogTrigger>
+        <AlertDialogContent
+          aria-describedby="pf-account-delete-info"
+          className="pf-account-alert border-arena-danger/30 bg-arena-surface shadow-2xl"
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-arena-text">
+              {hasActiveBlockers
+                ? t("profileV5.accountBlock")
+                : profileDangerZoneLabel("delete.confirm.title")}
+            </AlertDialogTitle>
+            <AlertDialogDescription
+              id="pf-account-delete-info"
+              className="text-arena-text-sec"
+            >
+              {hasActiveBlockers
+                ? t("profileV5.accountBlockHint")
+                : profileDangerZoneLabel("delete.confirm.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
 
-                {isCheckingBlockers ? (
-                  <LoadingStatus
-                    label={profileDangerZoneLabel("delete.blocked.checking")}
-                    className="py-2 text-xs text-arena-text-muted"
-                  />
-                ) : blockerCheckFailed ? (
-                  <p
-                    role="alert"
-                    className="text-xs font-medium text-arena-danger"
-                  >
-                    {commonLabel("error.generic")}
-                  </p>
-                ) : (
-                  hasActiveBlockers &&
-                  blockers && (
-                    <div className="flex flex-col gap-2.5 rounded-xl border border-arena-warning/30 bg-arena-warning/8 p-3 text-xs">
-                      {blockers.activeTeams.length > 0 && (
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between gap-2 font-bold text-arena-text">
-                            <span>
-                              {profileDangerZoneLabel("delete.blocked.teams")}
-                            </span>
-                            <Link
-                              href="/arena/team"
-                              onClick={() => setDeleteDialogOpen(false)}
-                              className="text-arena-primary hover:underline"
-                            >
-                              {profileDangerZoneLabel(
-                                "delete.blocked.manageTeams",
-                              )}
-                            </Link>
-                          </div>
-                          <ul className="list-disc pl-4 text-arena-text-sec">
-                            {blockers.activeTeams.map(team => (
-                              <li key={team.id}>{team.name}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      {blockers.activeClubs.length > 0 && (
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between gap-2 font-bold text-arena-text">
-                            <span>
-                              {profileDangerZoneLabel("delete.blocked.clubs")}
-                            </span>
-                            <Link
-                              href="/arena/club"
-                              onClick={() => setDeleteDialogOpen(false)}
-                              className="text-arena-primary hover:underline"
-                            >
-                              {profileDangerZoneLabel(
-                                "delete.blocked.manageClubs",
-                              )}
-                            </Link>
-                          </div>
-                          <ul className="list-disc pl-4 text-arena-text-sec">
-                            {blockers.activeClubs.map(club => (
-                              <li key={club.id}>
-                                <Link
-                                  href={`/arena/club/${club.id}/settings`}
-                                  onClick={() => setDeleteDialogOpen(false)}
-                                  className="hover:underline"
-                                >
-                                  {club.name}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
+          {isCheckingBlockers ? (
+            <LoadingStatus
+              label={profileDangerZoneLabel("delete.blocked.checking")}
+              className="py-2 text-xs text-arena-text-muted"
+            />
+          ) : blockerCheckFailed ? (
+            <p role="alert" className="text-xs font-medium text-arena-danger">
+              {commonLabel("error.generic")}
+            </p>
+          ) : (
+            hasActiveBlockers &&
+            blockers && (
+              <div className="flex flex-col gap-2.5 rounded-xl border border-arena-warning/30 bg-arena-warning/8 p-3 text-xs">
+                {blockers.activeTeams.length > 0 && (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2 font-bold text-arena-text">
+                      <span>
+                        {profileDangerZoneLabel("delete.blocked.teams")}
+                      </span>
                     </div>
-                  )
+                    <ul className="list-disc pl-4 text-arena-text-sec">
+                      {blockers.activeTeams.map(team => (
+                        <li key={team.id}>
+                          <Link
+                            href={`/arena/team?teamId=${team.id}`}
+                            onClick={() => setDeleteDialogOpen(false)}
+                            className="press min-h-11 flex items-center justify-between gap-2 text-arena-primary hover:underline"
+                          >
+                            {team.name}
+                            <ChevronRight size={16} />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
+                {blockers.activeClubs.length > 0 && (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2 font-bold text-arena-text">
+                      <span>
+                        {profileDangerZoneLabel("delete.blocked.clubs")}
+                      </span>
+                      <Link
+                        href="/arena/club"
+                        onClick={() => setDeleteDialogOpen(false)}
+                        className="text-arena-primary hover:underline"
+                      >
+                        {profileDangerZoneLabel("delete.blocked.manageClubs")}
+                      </Link>
+                    </div>
+                    <ul className="list-disc pl-4 text-arena-text-sec">
+                      {blockers.activeClubs.map(club => (
+                        <li key={club.id}>
+                          <Link
+                            href={`/arena/club/${club.id}/settings`}
+                            onClick={() => setDeleteDialogOpen(false)}
+                            className="press min-h-11 flex items-center hover:underline"
+                          >
+                            {club.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )
+          )}
 
-                <AlertDialogFooter>
-                  <AlertDialogCancel className="press border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el">
-                    {commonLabel("cancel")}
-                  </AlertDialogCancel>
-                  {!hasActiveBlockers && (
-                    <AlertDialogAction
-                      aria-busy={isDeleting}
-                      disabled={cannotConfirmDelete}
-                      className="press bg-arena-danger text-arena-text hover:bg-arena-danger/90"
-                      onClick={e => {
-                        e.preventDefault();
-                        void handleDelete();
-                      }}
-                    >
-                      {isDeleting && <Loader />}
-                      {profileDangerZoneLabel("delete.confirm.action")}
-                    </AlertDialogAction>
-                  )}
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
-        </div>
-      </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="press min-h-11 border-arena-border bg-transparent text-arena-text hover:bg-arena-surface-el"
+            >
+              {hasActiveBlockers
+                ? t("profileV5.backAccount")
+                : commonLabel("cancel")}
+            </AlertDialogCancel>
+            {!hasActiveBlockers &&
+              !blockerCheckFailed &&
+              !isCheckingBlockers && (
+                <AlertDialogAction
+                  aria-busy={isDeleting}
+                  disabled={cannotConfirmDelete}
+                  className="press min-h-11 bg-arena-danger text-arena-on-primary hover:bg-arena-danger/90"
+                  onClick={e => {
+                    e.preventDefault();
+                    void handleDelete();
+                  }}
+                >
+                  {isDeleting && <Loader />}
+                  {profileDangerZoneLabel("delete.confirm.action")}
+                </AlertDialogAction>
+              )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {error === "DELETE_FAILED" && (
+        <p role="alert">{commonLabel("error.generic")}</p>
+      )}
     </section>
   );
 }

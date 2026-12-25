@@ -1,7 +1,7 @@
 "use client";
 
 import { Flag } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CircleFlag } from "react-circle-flags";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +61,13 @@ export function NationalityFlag({
 }: NationalityFlagProps) {
   const [failedCode, setFailedCode] = useState<string | null>(null);
   const code = resolveCountryCode(nationality);
+  const flag = useRef<HTMLSpanElement>(null);
+
+  // The CDN request can fail before React attaches the error handler.
+  useEffect(() => {
+    const image = flag.current?.querySelector("img");
+    if (image?.complete && !image.naturalWidth) setFailedCode(code);
+  }, [code]);
 
   if (!code) {
     return (
@@ -88,6 +95,7 @@ export function NationalityFlag({
 
   return (
     <span
+      ref={flag}
       role="img"
       aria-label={label}
       className={cn(

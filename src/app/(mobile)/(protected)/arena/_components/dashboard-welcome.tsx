@@ -1,7 +1,10 @@
 import { ArrowRight, ChevronRight, ScanLine, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { PendingTransferCards } from "@/components/arena/pending-transfer-card";
+import { FEATURES } from "@/lib/features";
+import { useMyClubs } from "../club/_hooks/use-club-calendar";
 import { ArenaPhoto } from "./dashboard-matchday-hero";
 
 export function FirstVisit({
@@ -14,6 +17,8 @@ export function FirstVisit({
   const t = useTranslations("arenaHome");
   const dash = useTranslations("arenaDashboard");
   const nav = useTranslations("arenaNav");
+  const clubs = useMyClubs(FEATURES.clubCalendar, true);
+  const calendar = useTranslations("arenaClubCalendar");
   return (
     <div className="pitch-home pitch-welcome">
       <ArenaPhoto image={athlete ? "kick" : "tunel"}>
@@ -24,6 +29,16 @@ export function FirstVisit({
       </ArenaPhoto>
       <div className="pitch-guide">
         <PendingTransferCards className="mb-4" />
+        {FEATURES.clubCalendar && !clubs.error && !!clubs.data?.length && (
+          <Link
+            className="press pitch-resource mb-4 min-h-11"
+            href="/arena/club?choose=1"
+          >
+            <ClubCrestIcon className="size-5" />
+            <span>{calendar("entry.myClubsLabel")}</span>
+            <ChevronRight size={18} aria-hidden />
+          </Link>
+        )}
         <p>{t(athlete ? "invitation" : "teamIntro")}</p>
         {athlete ? (
           <>

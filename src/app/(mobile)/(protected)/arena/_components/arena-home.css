@@ -2,7 +2,7 @@
 .pitch-home {
   --gap: clamp(14px, 4.1vw, 24px);
   --lime: #c6ff00;
-  --ink: #04114a;
+  --ink: var(--arena-night);
   --edge: 1px solid var(--arena-border);
   width: 100%;
   margin: auto;
@@ -84,7 +84,7 @@
   z-index: 3;
   width: clamp(25px, 7%, 52px);
   height: auto;
-  filter: drop-shadow(0 2px 4px #001107);
+  filter: drop-shadow(0 2px 4px var(--arena-night));
 }
 .pitch-frame:before,
 .pitch-frame:after {
@@ -92,12 +92,22 @@
   z-index: 1;
 }
 .pitch-frame:before {
-  background: linear-gradient(90deg, #04143dfe, #02193800);
+  background: linear-gradient(
+    90deg,
+    var(--arena-night),
+    color-mix(in srgb, var(--arena-night) 0%, transparent)
+  );
 }
 .pitch-frame:after {
   background:
-    linear-gradient(#020f35cc, transparent 46%),
-    linear-gradient(transparent 25%, #031139fc);
+    linear-gradient(
+      color-mix(in srgb, var(--arena-night) 80%, transparent),
+      transparent 46%
+    ),
+    linear-gradient(
+      transparent 25%,
+      color-mix(in srgb, var(--arena-night) 99%, transparent)
+    );
 }
 .pitch-copy {
   width: 100%;
@@ -485,30 +495,6 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
 }
 
 /* The top bar becomes opaque once the title can scroll underneath it. */
-.jb-arena:has(.pitch-home) .arena-team-pick {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  gap: 10px;
-  font: 810 1.06rem / 1.2 var(--font-manrope);
-  letter-spacing: -0.02em;
-}
-.jb-arena:has(.pitch-home) .arena-team-pick > span {
-  flex: 0 1 auto;
-}
-.jb-arena:has(.pitch-home) .arena-team-pick small {
-  font-size: 0.82rem;
-  font-weight: 650;
-  margin-top: 3px;
-}
-.jb-arena:has(.pitch-home) .arena-team-pick > div {
-  width: 32px;
-  height: 32px;
-}
-.jb-arena:has(.pitch-home) .arena-team-pick > svg:first-child {
-  width: 23px;
-  height: 23px;
-}
 @media (max-width: 767px) {
   .jb-arena:has(.pitch-photo) .jb-arena-shell {
     padding-top: 0;
@@ -523,23 +509,12 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
   }
   .jb-arena:has(.pitch-photo)
     .arena-mobile-header[data-top="true"]
-    :is(.arena-team-pick, .arena-team-pick > svg, a) {
+    :is(.arena-team-pick, .arena-team-pick > svg, .arena-team-pick small, a) {
     color: white;
   }
   .jb-arena:has(.pitch-photo) .arena-mobile-header[data-top="true"] a span {
     background: #c6ff00;
-    box-shadow: 0 0 0 1px #04114a;
-  }
-  .jb-arena:has(.pitch-home) #arena-bottom-nav a[aria-current] > span {
-    background: none;
-    color: var(--arena-primary);
-  }
-  .jb-arena:has(.pitch-home) #arena-bottom-nav a[aria-current] svg {
-    width: 48px;
-    height: 31px;
-    padding: 3px 11px;
-    background: color-mix(in srgb, var(--arena-primary) 12%, transparent);
-    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--arena-night);
   }
 }
 .jb-arena:has(.pitch-home) #arena-bottom-nav button {
@@ -572,7 +547,7 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
   > span
   > span {
   color: white;
-  background: #162957;
+  background: rgb(255 255 255 / 16%);
 }
 .jb-arena:has(.pitch-photo)
   .arena-mobile-header[data-top="true"]
@@ -660,10 +635,18 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
     border-radius: 22px;
   }
   .pitch-frame:before {
-    background: linear-gradient(90deg, #04143dfd, #04143d7a 60%, #04143809);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--arena-night) 99%, transparent),
+      color-mix(in srgb, var(--arena-night) 48%, transparent) 60%,
+      color-mix(in srgb, var(--arena-night) 4%, transparent)
+    );
   }
   .pitch-frame:after {
-    background: linear-gradient(transparent 25%, #031139de);
+    background: linear-gradient(
+      transparent 25%,
+      color-mix(in srgb, var(--arena-night) 87%, transparent)
+    );
   }
   .pitch-copy {
     padding: 42px 32px 32px;
@@ -924,11 +907,4 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
   }
 }
 @media (max-width: 767px) {
-  .jb-arena:has(.pitch-home) .arena-team-pick {
-    font-size: min(1.06rem, 5vw);
-  }
-  .jb-arena:has(.pitch-home) .arena-team-pick > svg:last-child {
-    width: 20px;
-    height: 20px;
-  }
 }

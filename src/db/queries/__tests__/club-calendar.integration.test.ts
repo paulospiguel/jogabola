@@ -7,6 +7,8 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import * as calendar from "../club-calendar";
+import { createMatchSessionsWithPayout } from "../match-sessions";
+import { getTeamLifecycleStatus } from "../team-lifecycle";
 
 /**
  * ADR 0004/0005 "Verificação" against a real PostgreSQL. Runs only when
@@ -216,6 +218,7 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
         isOwner: true,
         archivedAt: null,
         ownedTeams: [{ id: ids.teamA, name: "it-team-a" }],
+        fixtureTeams: [{ id: ids.teamA, name: "it-team-a" }],
       },
     ]);
 
@@ -257,6 +260,153 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
     );
     expect(unwrap(await calendar.listAttachableTeams(db, U.capA))).toEqual([
       { id: ids.teamFree, name: "it-team-free" },
+    ]);
+  });
+
+  it("lists visible teams even before the first fixture and requires both links", async () => {
+    const visible = async (actor: string) =>
+      unwrap(
+        await calendar.listVisibleClubTeams(db, actor, { clubId: ids.clubA }),
+      );
+    const first = {
+      id: ids.teamA,
+      name: "it-team-a",
+      logoUrl: null,
+      tags: [],
+      access: true,
+      archived: false,
+    };
+    expect(await visible(U.capA)).toEqual([
+      first,
+      expect.objectContaining({ id: ids.teamA2 }),
+    ]);
+    for (const actor of [U.athleteA, U.staffA, U.staffOnlyA]) {
+      expect(await visible(actor)).toEqual([first]);
+    }
+    for (const actor of [U.adminA2, U.memberNoTeam, U.capB, U.outsider]) {
+      expect(await visible(actor)).toEqual([]);
+    }
+    await client`DELETE FROM club_members WHERE club_id=${ids.clubA} AND user_id=${U.athleteNoClub}`;
+    try {
+      expect(await visible(U.athleteNoClub)).toEqual([]);
+      const profile = async (actor: string) =>
+        unwrap(await getTeamLifecycleStatus(db, actor, { teamId: ids.teamA }))
+          .team;
+      expect((await profile(U.athleteNoClub)).clubName).toBeNull();
+      expect((await profile(U.athleteA)).clubName).toBe("Clube A");
+      for (const actor of [U.athleteNoClub, U.athleteA, U.staffA]) {
+        expect(
+          unwrap(
+            await getTeamLifecycleStatus(db, actor, { teamId: ids.teamA }),
+          ),
+        ).toMatchObject({ facts: null, decision: null, canManagePage: false });
+      }
+      expect(
+        unwrap(await getTeamLifecycleStatus(db, U.capA, { teamId: ids.teamA })),
+      ).toMatchObject({
+        canManagePage: true,
+        facts: expect.any(Object),
+        decision: expect.any(Object),
+      });
+    } finally {
+      await addMember(ids.clubA, U.athleteNoClub, "member");
+    }
+  });
+
+  it("keeps an archived club readable, omits archived teams and groups tags by team", async () => {
+    const [{ id }] = await client<
+      { id: number }[]
+    >`INSERT INTO team_categories(name,slug) VALUES ('Juniors QA','juniors-qa') RETURNING id`;
+    await client`INSERT INTO team_category_assignments(team_id,category_id) VALUES (${ids.teamA},${id})`;
+    await client`UPDATE teams SET archived_at=now() WHERE id=${ids.teamA2}`;
+    await client`UPDATE clubs SET archived_at=now() WHERE id=${ids.clubA}`;
+    try {
+      expect(
+        unwrap(await getTeamLifecycleStatus(db, U.capA, { teamId: ids.teamA }))
+          .canManagePage,
+      ).toBe(false);
+      expect(
+        unwrap(
+          await calendar.listVisibleClubTeams(db, U.capA, {
+            clubId: ids.clubA,
+          }),
+        ),
+      ).toEqual([
+        {
+          id: ids.teamA,
+          name: "it-team-a",
+          logoUrl: null,
+          tags: ["Juniors QA"],
+          access: true,
+          archived: false,
+        },
+        // The owner also sees the state of archived teams (ADR 0013).
+        expect.objectContaining({ id: ids.teamA2, archived: true }),
+      ]);
+    } finally {
+      await client`UPDATE teams SET archived_at=NULL WHERE id=${ids.teamA2}`;
+      await client`UPDATE clubs SET archived_at=NULL WHERE id=${ids.clubA}`;
+      await client`DELETE FROM team_categories WHERE id=${id}`;
+    }
+  });
+
+  it("keeps the original roster, staff, match, payment and proof when attaching a team", async () => {
+    const teamId = await insertTeam("it-history", U.adminA2);
+    const clubId = ids.clubA;
+    const eventId = await insertSession(teamId);
+    await client`INSERT INTO team_members (team_id, player_id) VALUES (${teamId}, ${U.athleteA})`;
+    await client`INSERT INTO team_staff (team_id, user_id, title, permissions)
+      VALUES (${teamId}, ${U.staffA}, 'coach', ARRAY['events.manage'])`;
+    const [reservation] =
+      await client`INSERT INTO match_reservations (match_session_id, player_id)
+      VALUES (${eventId}, ${U.athleteA}) RETURNING id`;
+    const [payment] =
+      await client`INSERT INTO payments (match_reservation_id, amount_cents, method)
+      VALUES (${reservation.id}, 450, 'transfer') RETURNING id`;
+    await client`INSERT INTO payment_proofs (payment_id, file_url)
+      VALUES (${payment.id}, 'https://example.test/receipt')`;
+    const history = () => client`
+      SELECT t.id, t.owner_id, m.player_id, s.user_id, s.permissions, e.id AS event_id,
+             r.id AS reservation_id, p.id AS payment_id, p.amount_cents, f.id AS proof_id, f.file_url,
+             (SELECT count(*) FROM teams WHERE owner_id=t.owner_id AND archived_at IS NULL) AS quota
+      FROM teams t
+      JOIN team_members m ON m.team_id=t.id
+      JOIN team_staff s ON s.team_id=t.id
+      JOIN match_sessions e ON e.team_id=t.id
+      JOIN match_reservations r ON r.match_session_id=e.id AND r.player_id=m.player_id
+      JOIN payments p ON p.match_reservation_id=r.id
+      JOIN payment_proofs f ON f.payment_id=p.id
+      WHERE t.id=${teamId}`;
+    const before = await history();
+    expect(before).toHaveLength(1);
+    expect(
+      unwrap(
+        await calendar.attachTeamToClub(db, U.adminA2, { teamId, clubId }),
+      ),
+    ).toEqual({ clubId, teamId });
+    expect(await history()).toEqual(before);
+  });
+
+  it("rejects archived teams and clubs before attaching and leaves the team independent", async () => {
+    const teamId = await insertTeam("it-archive", U.capA);
+    const [{ id: clubId }] =
+      await client`INSERT INTO clubs (name, owner_id, archived_at)
+      VALUES ('Archived', ${U.capA}, now()) RETURNING id`;
+    await addMember(clubId, U.capA, "admin");
+    const attach = () =>
+      calendar.attachTeamToClub(db, U.capA, { teamId, clubId });
+    expect(await attach()).toEqual({
+      success: false,
+      error: { code: "CLUB_ARCHIVED" },
+    });
+    await client`UPDATE clubs SET archived_at=NULL WHERE id=${clubId}`;
+    await client`UPDATE teams SET archived_at=now() WHERE id=${teamId}`;
+    expect(await attach()).toEqual({
+      success: false,
+      error: { code: "TEAM_ARCHIVED" },
+    });
+    expect(await client`SELECT club_id FROM teams WHERE id=${teamId}`).toEqual([
+      { club_id: null },
     ]);
   });
 
@@ -669,5 +819,183 @@ describe.skipIf(!enabled)("club calendar authorization (PostgreSQL)", () => {
     ).rejects.toMatchObject({
       cause: { code: "23503", constraint_name: "fixtures_team_club_fk" },
     });
+  });
+
+  const setStaffPermissions = (userId: string, permissions: string[]) =>
+    client`UPDATE team_staff SET permissions = ${permissions} WHERE team_id = ${ids.teamA} AND user_id = ${userId}`;
+
+  it("lets staff with fixtures.manage run the fixtures of that team only (ADR 0013)", async () => {
+    await setStaffPermissions(U.staffA, ["events.manage", "fixtures.manage"]);
+
+    const created = unwrap(
+      await calendar.createFixture(db, U.staffA, {
+        ...fixtureInput(),
+        startsAt: "2027-01-10T15:00:00Z",
+      }),
+    );
+    expect(created.canManage).toBe(true);
+    const session = await insertSession(ids.teamA);
+    unwrap(
+      await calendar.linkMatchSession(db, U.staffA, {
+        fixtureId: created.id,
+        matchSessionId: session,
+      }),
+    );
+    unwrap(
+      await calendar.unlinkMatchSession(db, U.staffA, {
+        fixtureId: created.id,
+      }),
+    );
+    await expect(
+      calendar.createFixture(db, U.staffA, {
+        ...fixtureInput(),
+        teamId: ids.teamA2,
+      }),
+    ).resolves.toEqual({ success: false, error: { code: "TEAM_NOT_FOUND" } });
+    const [club] = unwrap(await calendar.listMyClubs(db, U.staffA));
+    expect(club.ownedTeams).toEqual([]);
+    expect(club.fixtureTeams).toEqual([{ id: ids.teamA, name: "it-team-a" }]);
+    // Seasons and opponents stay with club admins.
+    await expect(
+      calendar.createOpponent(db, U.staffA, {
+        clubId: ids.clubA,
+        name: "Novo",
+      }),
+    ).resolves.toEqual({ success: false, error: { code: "FORBIDDEN" } });
+
+    // Revocation stops writes at once.
+    await setStaffPermissions(U.staffA, ["events.manage"]);
+    await expect(
+      calendar.createFixture(db, U.staffA, fixtureInput()),
+    ).resolves.toEqual({ success: false, error: { code: "FORBIDDEN" } });
+    await expect(
+      calendar.linkMatchSession(db, U.staffA, {
+        fixtureId: created.id,
+        matchSessionId: session,
+      }),
+    ).resolves.toEqual({ success: false, error: { code: "FORBIDDEN" } });
+  });
+
+  it("requires club membership besides the permission", async () => {
+    await setStaffPermissions(U.staffOnlyA, ["fixtures.manage"]);
+    await client`DELETE FROM club_members WHERE club_id = ${ids.clubA} AND user_id = ${U.staffOnlyA}`;
+    await expect(
+      calendar.createFixture(db, U.staffOnlyA, fixtureInput()),
+    ).resolves.toEqual({ success: false, error: { code: "FORBIDDEN" } });
+  });
+
+  it("adds the staff member to the club only when a club admin grants", async () => {
+    const role = async (userId: string) =>
+      (
+        await client<{ role: string }[]>`
+          SELECT role FROM club_members WHERE club_id = ${ids.clubA} AND user_id = ${userId}`
+      )[0]?.role;
+    const grant = (actorId: string, targetId: string, teamId = ids.teamA) =>
+      db.transaction(tx =>
+        calendar.grantFixtureClubMembership(tx, { actorId, targetId, teamId }),
+      );
+
+    const clubless = await insertTeam("it-team-clubless", U.capA);
+    await expect(grant(U.capA, U.staffOnlyA, clubless)).resolves.toEqual({
+      ok: false,
+      code: "TEAM_NOT_IN_CLUB",
+    });
+    // A team owner who does not administer the club cannot add people.
+    await expect(grant(U.capB, U.staffOnlyA)).resolves.toEqual({
+      ok: false,
+      code: "STAFF_NOT_CLUB_MEMBER",
+    });
+    expect(await role(U.staffOnlyA)).toBeUndefined();
+
+    await expect(grant(U.capA, U.staffOnlyA)).resolves.toMatchObject({
+      added: true,
+    });
+    expect(await role(U.staffOnlyA)).toBe("member");
+    // Existing members keep their role.
+    await expect(grant(U.capA, U.adminA2)).resolves.toMatchObject({
+      added: false,
+    });
+    expect(await role(U.adminA2)).toBe("admin");
+  });
+
+  it("shows the club owner every team, without private data (ADR 0013)", async () => {
+    const other = await insertTeam("it-team-other-owner", U.capB);
+    await client`UPDATE teams SET club_id = ${ids.clubA}, logo_url = 'https://example.test/l.png' WHERE id = ${other}`;
+    const list = async (userId: string) =>
+      unwrap(
+        await calendar.listVisibleClubTeams(db, userId, { clubId: ids.clubA }),
+      );
+
+    expect((await list(U.capA)).find(t => t.id === other)).toEqual({
+      id: other,
+      name: "it-team-other-owner",
+      logoUrl: null,
+      tags: [],
+      access: false,
+      archived: false,
+    });
+    for (const userId of [U.adminA2, U.memberNoTeam, U.staffA]) {
+      expect((await list(userId)).some(t => t.id === other)).toBe(false);
+    }
+    await client`UPDATE teams SET archived_at = now() WHERE id = ${other}`;
+    expect((await list(U.capA)).find(t => t.id === other)?.archived).toBe(true);
+  });
+
+  it("creates a callup from a fixture, linked, or nothing at all (ADR 0013)", async () => {
+    const open = unwrap(
+      await calendar.createFixture(db, U.capA, {
+        ...fixtureInput(),
+        startsAt: "2030-02-10T15:00:00Z",
+      }),
+    );
+    const create = (userId: string, requestId: string) =>
+      createMatchSessionsWithPayout(db, {
+        userId,
+        defaultTeamName: "X",
+        checkCapacity: async () => true,
+        input: {
+          teamId: ids.teamA,
+          fixtureId: open.id,
+          requestId,
+          type: "game",
+          title: "Jogo vs Rivais",
+          location: "Campo",
+          startDate: new Date(open.startsAt),
+        },
+      });
+    const sessions = async () =>
+      (
+        await client<{ count: number }[]>`
+          SELECT count(*)::int FROM match_sessions WHERE team_id = ${ids.teamA}`
+      )[0].count;
+
+    // events.manage alone does not allow touching the fixture.
+    await setStaffPermissions(U.staffA, ["events.manage"]);
+    const before = await sessions();
+    await expect(create(U.staffA, randomUUID())).resolves.toEqual({
+      success: false,
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await sessions()).toBe(before);
+
+    await setStaffPermissions(U.staffA, ["events.manage", "fixtures.manage"]);
+    const requestId = randomUUID();
+    const created = await create(U.staffA, requestId);
+    if (!created.success) throw new Error(created.error.code);
+    expect(
+      unwrap(await calendar.getFixture(db, U.capA, { fixtureId: open.id }))
+        .linkedMatchSessionId,
+    ).toBe(created.data.event.id);
+
+    // Retrying the same request returns it; a new one cannot add a second.
+    await expect(create(U.staffA, requestId)).resolves.toMatchObject({
+      success: true,
+      data: { replayed: true },
+    });
+    await expect(create(U.capA, randomUUID())).resolves.toEqual({
+      success: false,
+      error: { code: "FIXTURE_ALREADY_LINKED" },
+    });
+    expect(await sessions()).toBe(before + 1);
   });
 });
