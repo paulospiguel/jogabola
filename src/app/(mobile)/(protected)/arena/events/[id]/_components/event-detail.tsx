@@ -25,7 +25,6 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ATTENDANCE_STATUS, isCancelledStatus } from "@/constants/attendance";
 import { useEventDetailChat } from "@/hooks/use-event-chat";
-import { useTeams } from "@/hooks/use-teams";
 
 import { cn } from "@/lib/utils";
 import type { EventStatus } from "@/types/events";
@@ -36,6 +35,8 @@ import { EventRosterTab } from "./event-roster-tab";
 import { EventTeamsTab } from "./event-teams-tab";
 
 interface EventDetailProps {
+  /** Resolved on the server so SSR and the first client render agree. */
+  teamName?: string;
   event: {
     id: number;
     slug?: string | null;
@@ -72,6 +73,7 @@ type Tab = "roster" | "teams" | "location" | "chat";
 
 export function EventDetail({
   event,
+  teamName,
   userId,
   canEdit = false,
   canManageAttendance,
@@ -82,8 +84,6 @@ export function EventDetail({
   initialChatMessages,
   initialMyStatus,
 }: EventDetailProps) {
-  const { myTeams } = useTeams();
-  const team = myTeams?.find(item => item.id === event.teamId);
   const ticket = useTranslations("ticket");
   const queryClient = useQueryClient();
   const submitting = useRef(false);
@@ -294,7 +294,7 @@ export function EventDetail({
               )}
             </div>
           </div>
-          <CallupTicket event={event} teamName={team?.name} />
+          <CallupTicket event={event} teamName={teamName} />
           {cancelled && (
             <output className="mt-2 text-center font-bold text-arena-danger">
               {t("actions.cancelled")}

@@ -10,6 +10,7 @@ import { getEventMessages } from "@/actions/event-chat.actions";
 import { getEvent } from "@/actions/match-sessions.actions";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { LockedTeamProvider } from "@/components/arena/locked-team-context";
+import { queryEventOrganizerByTeamId } from "@/db/queries/events";
 import { getCachedSession } from "@/lib/get-session";
 import { accessCan, accessCanView, getTeamAccess } from "@/lib/team-authz";
 import { EventDetail } from "./_components/event-detail";
@@ -88,17 +89,20 @@ export default async function ArenaEventDetailPage({ params }: Params) {
     );
   }
 
-  const [rosterResult, chatResult, initialMyStatus] = await Promise.all([
-    getEventRoster(eventId),
-    getEventMessages(eventId),
-    getUserEventAttendanceStatus(eventId, user.id),
-  ]);
+  const [rosterResult, chatResult, initialMyStatus, organizer] =
+    await Promise.all([
+      getEventRoster(eventId),
+      getEventMessages(eventId),
+      getUserEventAttendanceStatus(eventId, user.id),
+      queryEventOrganizerByTeamId(event.teamId),
+    ]);
   return (
     <div className="jb-page" style={{ paddingLeft: 0, paddingRight: 0 }}>
       <div className="jb-page-inner max-w-5xl">
         <LockedTeamProvider teamId={event.teamId}>
           <EventDetail
             event={event}
+            teamName={organizer?.teamName}
             userId={user.id}
             canEdit={accessCan(access, "events.manage")}
             canManageAttendance={accessCan(access, "attendance.manage")}
