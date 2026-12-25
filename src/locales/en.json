@@ -1304,7 +1304,13 @@
     },
     "format": "Format",
     "formatOption": "{players}-a-side football",
-    "formatReset": "Changing format starts a new scenario."
+    "formatReset": "Changing format starts a new scenario.",
+    "zoom": {
+      "label": "Pitch zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "reset": "Reset zoom"
+    }
   },
   "arenaNav": {
     "simulator": "Simulator",

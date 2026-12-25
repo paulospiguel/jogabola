@@ -1304,7 +1304,13 @@
     },
     "format": "Formato",
     "formatOption": "Fútbol {players}",
-    "formatReset": "Cambiar de formato inicia un nuevo escenario."
+    "formatReset": "Cambiar de formato inicia un nuevo escenario.",
+    "zoom": {
+      "label": "Zoom del campo",
+      "in": "Acercar",
+      "out": "Alejar",
+      "reset": "Restablecer zoom"
+    }
   },
   "arenaNav": {
     "simulator": "Simulador",
