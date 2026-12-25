@@ -35,7 +35,7 @@ Não foi usado Lighthouse. As rotas dinâmicas sem dados locais (`/arena/payment
 | `/auth` | 8,0 / 8,5 / 9,0 | 9,5 / 9,0 / 9,0 | Código já enviado leva ao passo do código. |
 | `/arena` (dashboard) | 8,5 / 8,5 / 9,0 | 9,5 / 9,5 / 9,5 | Medido: 60 fps, p95 17 ms, CLS 0. Toque base em todos os controlos. |
 | `/arena/events` | 8,0 / 8,5 / 8,5 | 9,5 / 9,5 / 9,0 | Medido igual ao dashboard; estado vazio com CTA. |
-| `/arena/calendar` (→ events) | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | Rótulos de dia a 11px. |
+| `/arena/calendar` (→ events, vista calendário) | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Em `lg` grelha do mês à esquerda e lista dos eventos do mês à direita (dados que a vista já tinha). |
 | `/arena/events/[id]` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Erro de hidratação no bilhete (nome da equipa vinha de cache cliente) corrigido: nome resolvido no servidor, CLS 0,26 → 0,00 em carga repetida (0,04 na 1.ª carga). Estado "não encontrado" com ícone, texto e botão. Revisto com evento real em 375/768/1280, claro e escuro. |
 | `/arena/squads` | 8,5 / 8,5 / 9,0 | 9,5 / 9,5 / 9,0 | Alvo 44px; fluidez medida. |
 | `/arena/squads/player/[id]` (+ chat) | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,5 | Migalhas e voltar com área de 44px sem cortar. Chat: página mostra "Em breve" (sem Ably ativo), só avaliei o aspeto. |
@@ -43,12 +43,13 @@ Não foi usado Lighthouse. As rotas dinâmicas sem dados locais (`/arena/payment
 | `/arena/profile` | 8,5 / 8,5 / 7,5 | 9,5 / 9,5 / 9,5 | 2 colunas em `lg`; fluidez medida. |
 | `/arena/profile/public`, `/self-assessment` | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,0 | Barra de guardar fixa; interruptores com área 44px e contorno 3:1 no tema claro. |
 | `/arena/rankings`, `/arena/historical` | 8,0 / 8,5 / 7,0 | 9,0 / 9,0 / 9,0 | Largura limitada, `loading.tsx`. Dados de demonstração. |
-| `/arena/notifications` | 8,0 / 8,0 / 8,5 | 9,5 / 9,5 / 9,0 | CTA no vazio; fluidez medida. |
+| `/arena/notifications` | 8,0 / 8,0 / 8,5 | 9,5 / 9,5 / 9,5 | Em `lg` coluna de filtros com contagens (calculadas das notificações carregadas) ao lado da lista. |
 | `/arena/team` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Em `lg` duas colunas (identidade e página pública / gestão da equipa). |
 | `/arena/team/public` (editor) | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | Etiquetas 11px, botões de ordenar 44px, `h1` único. Alguns controlos do editor a 18px (caixas de seleção dentro de etiqueta de 44px). |
-| `/arena/staff` | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | `loading.tsx` novo. |
-| `/arena/club`, `/arena/club/[id]` e subpáginas | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,0 | Barra de ações fixa; select de adversário já não colapsa; rótulo "Com convocatória" já não parte a palavra a 375px. CLS definições 0,09 (ficou). Em desktop usa pouco o espaço no calendário. |
-| `/arena/simulator` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Área de toque por vizinho mais próximo: 0 seleções erradas em 264 toques no 11v11 a 375px. 3D medido com GPU real (Metal): 60 fps nas 3 vistas; CPU 4× mais lento: 49–55 fps. |
+| `/arena/staff` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Em `lg` resumo (dono e indicadores) fixo à esquerda e equipa técnica à direita. |
+| `/arena/club`, `/arena/club/[id]` e subpáginas | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,0 | Barra de ações fixa; select de adversário já não colapsa; rótulos das estatísticas já não partem a palavra (em `lg` empilham no painel lateral). CLS das definições 0,09 → 0,01 (painel de ciclo de vida só monta depois dos catálogos). Calendário e definições já tinham duas colunas. |
+| `/arena/simulator` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | **Zoom** 100–300% (+/−, reset, pinça, arrastar, duplo toque), `prefers-reduced-motion` sem transição.  Área de toque por vizinho mais próximo: 0 seleções erradas em 264 toques no 11v11 a 375px. 3D medido com GPU real (Metal): 60 fps nas 3 vistas; CPU 4× mais lento: 49–55 fps. |
+| `/arena/profile/self-assessment` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Em `lg` painel com avaliação geral e atributos preenchidos, atualizado ao vivo, ao lado do assistente. |
 | `/onboarding` | 8,5 / 8,5 / 8,0 | 9,5 / 9,0 / 9,0 | Menu já não sobrepõe a barra. |
 | `/transfer/[token]`, `/club-transfer/[token]` | 9,0 / 8,5 / 9,0 | 9,5 / 9,5 / 9,5 | Revistos com token válido (dados locais apagados): sem overflow nem erros, botões de 44px, claro e escuro. |
 | `/event/[id]` (atleta) e `/event/[id]/payment/result/[id]` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Hidratação do logótipo corrigida, CLS 0,24 → 0,01. Resultado de pagamento (pendente e pago) revisto em todos os tamanhos. |
@@ -88,12 +89,12 @@ Os dados vêm de `_fixtures/rankings-mock.ts` e `historical-mock.ts`, fixos e ig
 ## O que não chegou a 9,5 e porquê
 - **Tema claro, bordas de cartões**: 1,49:1 (decisão do Paulo: manter nos cartões; controlos de formulário ficam a 3:1).
 - **Rankings e Histórico**: dados de demonstração com aviso permanente (decisão: não mexer). Não conta como 9,5 de usabilidade até haver dados reais.
-- **Densidade em desktop** em páginas de coluna única: calendário de eventos, notificações, staff, autoavaliação e clube ficam centrados com muito espaço livre. Usam o ecrã de forma correta mas não aproveitam como `/arena/team` e `/timer` agora fazem. Exige decidir painéis laterais (ex. lista do dia ao lado do calendário).
-- **Simulador 11v11 a 375px**: tokens continuam sobrepostos visualmente; a seleção certa está garantida mas a área de toque de 22 dos 22 tokens não é 44px (só 2). Resolver visualmente pede zoom ou campo maior, decisão de produto.
+- **Densidade em desktop**: calendário, notificações, staff, autoavaliação e clube já usam painéis. Continuam em coluna única centrada a vista Lista de eventos, página de jogadores e outras fora desta ronda. As notificações e o staff, quando vazios (como localmente), mostram painel quase vazio: o ganho só se vê com dados.
+- **Simulador 11v11 a 375px**: com zoom a 250% mantêm-se 0 seleções erradas e 8 de 8 tokens visíveis têm 44px; sem zoom só 2 de 22. O zoom é CSS sobre o canvas: a imagem 3D fica menos nítida acima de 200% (não renderiza a mais resolução). Pinça testada com eventos de toque simulados (CDP), não num telemóvel real.
 - **Chat com atleta**: mostra "Em breve"; sem Ably ativo local só avaliei o aspeto, não o fluxo em tempo real.
 - **Medições em Mac**: fluidez medida em Chrome desktop com CPU 4× reduzido, não em dispositivo real.
 - **Capturas**: vi as 246 do varrimento final (41 rotas × 3 larguras × 2 temas) em grelhas por rota, mais capturas individuais dos ecrãs corrigidos. Em tamanho de grelha não se distinguem diferenças de 1–2px; para isso usei as métricas.
-- **CLS na primeira carga** de `/arena/events/[id]` 0,04 e de definições de clube 0,09, abaixo do limite de 0,1 mas não zero.
+- **CLS na primeira carga** de `/arena/events/[id]` 0,04 (abaixo do limite de 0,1, não zero).
 
 ## `/arena/billing` (branch `claude/project-thread-ozdfy3`, só leitura; nada alterado)
 Avaliação por leitura de código (não vi no browser, a branch não corre aqui).
