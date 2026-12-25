@@ -172,8 +172,7 @@ export function EventsList({
       >
         <div
           className={cn(
-            "jb-page-inner mx-auto max-w-2xl space-y-5 pb-20 lg:max-w-3xl",
-            view === "calendar" && "lg:max-w-6xl",
+            "jb-page-inner mx-auto max-w-2xl space-y-5 pb-20 lg:max-w-6xl",
           )}
         >
           <header className="space-y-3">
@@ -289,15 +288,24 @@ export function EventsList({
               />
 
               {featured ? (
-                <ol className="relative space-y-4 before:absolute before:bottom-4 before:left-[5px] before:top-3 before:w-[2px] before:bg-arena-border/60">
-                  <FeaturedEventTimelineItem
-                    event={featured}
-                    canManage={canCreateEvent}
-                  />
-                  {restUpcoming.map(event => (
-                    <CompactEventTimelineItem key={event.id} event={event} />
-                  ))}
-                </ol>
+                <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
+                  <ol className="relative lg:sticky lg:top-6">
+                    <FeaturedEventTimelineItem
+                      event={featured}
+                      canManage={canCreateEvent}
+                    />
+                  </ol>
+                  {restUpcoming.length > 0 && (
+                    <ol className="relative space-y-4 before:absolute before:bottom-4 before:left-[5px] before:top-3 before:w-[2px] before:bg-arena-border/60">
+                      {restUpcoming.map(event => (
+                        <CompactEventTimelineItem
+                          key={event.id}
+                          event={event}
+                        />
+                      ))}
+                    </ol>
+                  )}
+                </div>
               ) : selectedDateKey ? (
                 <div className="rounded-2xl border border-arena-border bg-arena-surface px-4 py-8 text-center space-y-3">
                   <p className="text-sm font-medium text-arena-text-sec">
