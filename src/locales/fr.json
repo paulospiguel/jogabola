@@ -3856,7 +3856,9 @@
       "logoutTitle": "Se déconnecter ?",
       "logoutDescription": "Vous allez quitter JogaBola. Vous pourrez vous reconnecter quand vous voulez.",
       "logoutAction": "Déconnexion",
-      "logoutCancel": "Annuler"
+      "logoutCancel": "Annuler",
+      "billing": "Offre et abonnement",
+      "billingSub": "Voir l'offre, payer et gérer"
     },
     "notificationsSheet": {
       "title": "Notifications",
@@ -6696,5 +6698,59 @@
     "nextPeriod": "Prochain événement du mois",
     "fineRule": "Une annulation moins de 24 heures avant le début entraîne une amende de {amount}.",
     "release": "Tu vas libérer ta place. Si tu as déjà payé, contacte l’organisateur pour le remboursement."
+  },
+  "billingPage": {
+    "title": "Offre et abonnement",
+    "subtitle": "L'abonnement appartient à ton compte et couvre toutes tes équipes.",
+    "notConfigured": {
+      "title": "Paiements pas encore activés",
+      "description": "L'abonnement en ligne n'est pas encore disponible. Reviens plus tard."
+    },
+    "current": {
+      "label": "Offre actuelle",
+      "pastDue": "Le dernier paiement a échoué. Mets à jour ta carte pour garder ton offre.",
+      "renewsOn": "Renouvellement le {date}",
+      "endsOn": "Se termine le {date}"
+    },
+    "interval": {
+      "month": "Mensuel",
+      "year": "Annuel"
+    },
+    "manage": "Gérer l'abonnement",
+    "manageHint": "Carte, factures, changer d'offre ou résilier.",
+    "perMonth": "/mois",
+    "billedYearly": "{total} par an, tu économises {percent}%",
+    "limits": "{teams} équipes, {players} joueurs par équipe, {events} matchs par mois",
+    "virtualStaff": "Staff virtuel IA inclus",
+    "subscribe": "S'abonner",
+    "cardNote": "Paiement par carte avec renouvellement automatique. Résiliation à tout moment dans le portail.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Les paiements ne sont pas encore activés.",
+      "PRICE_NOT_CONFIGURED": "Cette offre n'est pas encore disponible.",
+      "ALREADY_SUBSCRIBED": "Tu as déjà un abonnement actif. Change d'offre dans Gérer l'abonnement.",
+      "NO_CUSTOMER": "Tu n'as pas encore de données de facturation.",
+      "UNAUTHORIZED": "Connecte-toi pour continuer.",
+      "GENERIC": "Impossible de continuer. Réessaie."
+    },
+    "currentBadge": "Offre actuelle",
+    "comingSoon": "Bientôt disponible",
+    "redirecting": "Ouverture du paiement…",
+    "return": {
+      "success": {
+        "title": "Paiement reçu",
+        "description": "Ton offre se met à jour dans un instant, dès la confirmation du paiement."
+      },
+      "cancelled": {
+        "title": "Paiement annulé",
+        "description": "Rien n'a été débité. Choisis une offre quand tu veux."
+      },
+      "refresh": "Actualiser maintenant",
+      "dismiss": "Fermer l'avis"
+    },
+    "limitLabels": {
+      "teams": "Équipes",
+      "players": "Joueurs",
+      "events": "Matchs"
+    }
   }
 }

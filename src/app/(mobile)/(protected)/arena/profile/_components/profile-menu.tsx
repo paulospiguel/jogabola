@@ -114,7 +114,7 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
         </button>
 
         <Link
-          href="/pricing"
+          href="/arena/billing"
           className="press w-full flex items-center justify-between p-3.5 text-left transition-colors active:bg-arena-surface-el/40 no-underline"
         >
           <div className="flex items-center gap-3">
@@ -124,14 +124,11 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-sm text-arena-text block">
-                  {t("menu.proPlan")}
-                </span>
-                <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 bg-arena-info/20 text-arena-info rounded border border-arena-info/30 leading-none">
-                  PRO
+                  {t("menu.billing")}
                 </span>
               </div>
               <span className="text-xs text-arena-text-muted block mt-0.5">
-                {t("menu.proPlanSub")}
+                {t("menu.billingSub")}
               </span>
             </div>
           </div>

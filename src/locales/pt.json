@@ -3836,7 +3836,9 @@
       "logoutTitle": "Terminar sessão?",
       "logoutDescription": "Vais sair do JogaBola. Podes voltar a entrar quando quiseres.",
       "logoutAction": "Sair",
-      "logoutCancel": "Cancelar"
+      "logoutCancel": "Cancelar",
+      "billing": "Plano e subscrição",
+      "billingSub": "Ver plano, pagar e gerir"
     },
     "notificationsSheet": {
       "title": "Notificações",
@@ -6696,5 +6698,59 @@
     "nextPeriod": "Próximo evento deste mês",
     "fineRule": "Se cancelares a menos de 24 horas do início, a multa é de {amount}.",
     "release": "Vais libertar a tua vaga nesta convocatória. Se já pagaste, fala com o organizador sobre o reembolso."
+  },
+  "billingPage": {
+    "title": "Plano e subscrição",
+    "subtitle": "A subscrição pertence à tua conta e cobre todas as tuas equipas.",
+    "notConfigured": {
+      "title": "Pagamentos ainda não ativados",
+      "description": "A subscrição online ainda não está disponível. Volta mais tarde."
+    },
+    "current": {
+      "label": "Plano atual",
+      "pastDue": "O último pagamento falhou. Atualiza o cartão para manteres o plano.",
+      "renewsOn": "Renova a {date}",
+      "endsOn": "Termina a {date}"
+    },
+    "interval": {
+      "month": "Mensal",
+      "year": "Anual"
+    },
+    "manage": "Gerir subscrição",
+    "manageHint": "Cartão, faturas, mudar de plano ou cancelar.",
+    "perMonth": "/mês",
+    "billedYearly": "{total} por ano, poupas {percent}%",
+    "limits": "{teams} equipas, {players} atletas por equipa, {events} jogos por mês",
+    "virtualStaff": "Staff virtual IA incluído",
+    "subscribe": "Subscrever",
+    "cardNote": "Pagamento por cartão, com renovação automática. Cancelas quando quiseres no portal.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Os pagamentos ainda não estão ativados.",
+      "PRICE_NOT_CONFIGURED": "Este plano ainda não está disponível.",
+      "ALREADY_SUBSCRIBED": "Já tens uma subscrição ativa. Muda de plano em Gerir subscrição.",
+      "NO_CUSTOMER": "Ainda não tens dados de faturação.",
+      "UNAUTHORIZED": "Inicia sessão para continuares.",
+      "GENERIC": "Não foi possível continuar. Tenta novamente."
+    },
+    "currentBadge": "Plano atual",
+    "comingSoon": "Em breve",
+    "redirecting": "A abrir pagamento…",
+    "return": {
+      "success": {
+        "title": "Pagamento recebido",
+        "description": "O plano atualiza em instantes, assim que o pagamento for confirmado."
+      },
+      "cancelled": {
+        "title": "Pagamento cancelado",
+        "description": "Não foi cobrado nada. Podes escolher um plano quando quiseres."
+      },
+      "refresh": "Atualizar agora",
+      "dismiss": "Fechar aviso"
+    },
+    "limitLabels": {
+      "teams": "Equipas",
+      "players": "Atletas",
+      "events": "Jogos"
+    }
   }
 }
