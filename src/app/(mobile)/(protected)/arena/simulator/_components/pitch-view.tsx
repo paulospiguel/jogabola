@@ -115,6 +115,16 @@ export function PitchView({
   const frameRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<Zoom>(NO_ZOOM);
   const [gesturing, setGesturing] = useState(false);
+  /** Re-render the 3D canvas at higher resolution once zoom settles. */
+  const [sharpness, setSharpness] = useState(1);
+  useEffect(() => {
+    if (gesturing) return;
+    const id = window.setTimeout(
+      () => setSharpness(Math.round(zoom.scale * 2) / 2),
+      150,
+    );
+    return () => window.clearTimeout(id);
+  }, [zoom.scale, gesturing]);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{
     distance: number;
@@ -304,6 +314,7 @@ export function PitchView({
               overhead={view === "top"}
               onUnavailable={fail}
               buttons={buttons}
+              sharpness={sharpness}
             />
           )}
           <div

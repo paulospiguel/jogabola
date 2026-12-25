@@ -17,7 +17,11 @@ interface PitchProps {
   overhead: boolean;
   onUnavailable: () => void;
   buttons: RefObject<(HTMLButtonElement | null)[]>;
+  /** Extra render resolution multiplier so a zoomed pitch stays sharp. */
+  sharpness?: number;
 }
+
+const MAX_PIXEL_RATIO = 3;
 
 function makePitch(scene: THREE.Scene, settings: MatchFormatSettings) {
   const { length, width, goalHeight, goalWidth } = settings;
@@ -93,7 +97,10 @@ export default function Pitch3d({
   overhead,
   onUnavailable,
   buttons,
+  sharpness = 1,
 }: PitchProps) {
+  const quality = useRef(sharpness);
+  const applyQuality = useRef<() => void>(() => {});
   const container = useRef<HTMLDivElement>(null);
   const renderFrame = useRef<(frame: Frame) => void>(() => {});
   const setCamera = useRef<(overhead: boolean) => void>(() => {});
@@ -109,7 +116,12 @@ export default function Pitch3d({
       onUnavailable();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    const pixelRatio = () =>
+      Math.min(
+        window.devicePixelRatio * quality.current,
+        quality.current > 1 ? MAX_PIXEL_RATIO : 1.75,
+      );
+    renderer.setPixelRatio(pixelRatio());
     renderer.domElement.className = "block size-full";
     renderer.domElement.addEventListener("webglcontextlost", onUnavailable);
     host.append(renderer.domElement);
@@ -258,11 +270,21 @@ export default function Pitch3d({
       draw();
     });
     resize.observe(host);
+    applyQuality.current = () => {
+      renderer.setPixelRatio(pixelRatio());
+      renderer.setSize(
+        Math.max(1, host.clientWidth),
+        Math.max(1, host.clientHeight),
+        false,
+      );
+      draw();
+    };
 
     return () => {
       resize.disconnect();
       controls.dispose();
       setCamera.current = () => {};
+      applyQuality.current = () => {};
       renderFrame.current = () => {};
       const geometries = new Set<THREE.BufferGeometry>();
       const materials = new Set<THREE.Material>();
@@ -287,6 +309,10 @@ export default function Pitch3d({
     };
   }, [buttons, onUnavailable, settings]);
 
+  useEffect(() => {
+    quality.current = sharpness;
+    applyQuality.current();
+  }, [sharpness]);
   useEffect(() => setCamera.current(overhead), [overhead]);
   useEffect(() => renderFrame.current(frame), [frame]);
 

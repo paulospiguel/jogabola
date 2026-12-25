@@ -210,7 +210,7 @@ export function AthleteProfileView({
         )}
 
         <section className="rounded-[22px] border border-arena-border bg-arena-surface p-3 sm:p-6">
-          <div className="grid items-center gap-6 lg:grid-cols-[minmax(280px,384px)_minmax(240px,1fr)] xl:gap-8">
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(280px,384px)_minmax(240px,1fr)] lg:items-start xl:gap-8">
             <div className="mx-auto w-full max-w-[24rem] min-w-0">
               <fieldset
                 className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-arena-border bg-arena-surface-el p-1"
