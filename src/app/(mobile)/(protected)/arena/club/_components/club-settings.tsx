@@ -139,7 +139,10 @@ export function ClubSettings() {
 
       {/* Constrain child ClubLifecyclePanel cards and flex inputs against narrow mobile viewports */}
       <div className="w-full min-w-0 max-w-full [&_.jb-card]:min-w-0 [&_.relative]:min-w-0 [&_input]:min-w-0">
-        <ClubLifecyclePanel clubId={club.id} />
+        {/* Mounted once the catalogs settle so their skeleton-to-content height change never pushes it. */}
+        {!seasonsQuery.isLoading && !opponentsQuery.isLoading && (
+          <ClubLifecyclePanel clubId={club.id} />
+        )}
       </div>
 
       {editing?.kind === "season" && (

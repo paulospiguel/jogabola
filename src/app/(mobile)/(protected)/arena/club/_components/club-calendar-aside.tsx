@@ -75,13 +75,16 @@ export function ClubCalendarAside({
         </Link>
       ) : null}
 
-      <dl className="jb-stat-grid">
+      <dl className="jb-stat-grid lg:!grid-cols-1">
         {stats.map(stat => (
-          <div key={stat.label} className="jb-card px-2 py-2.5 sm:px-3">
+          <div
+            key={stat.label}
+            className="jb-card px-2 py-2.5 sm:px-3 lg:flex lg:items-center lg:justify-between lg:gap-3"
+          >
             <dt className="text-2xs font-bold uppercase leading-tight tracking-[0.2px] text-arena-text-muted [overflow-wrap:anywhere]">
               {stat.label}
             </dt>
-            <dd className="mt-1 font-[family-name:var(--font-sora)] text-xl font-extrabold text-arena-text">
+            <dd className="mt-1 lg:mt-0 font-[family-name:var(--font-sora)] text-xl font-extrabold text-arena-text">
               {isLoading ? "–" : stat.value}
             </dd>
           </div>
