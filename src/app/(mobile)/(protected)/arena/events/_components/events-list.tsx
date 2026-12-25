@@ -170,7 +170,12 @@ export function EventsList({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="jb-page-inner mx-auto max-w-2xl space-y-5 pb-20 lg:max-w-3xl">
+        <div
+          className={cn(
+            "jb-page-inner mx-auto max-w-2xl space-y-5 pb-20 lg:max-w-3xl",
+            view === "calendar" && "lg:max-w-6xl",
+          )}
+        >
           <header className="space-y-3">
             <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h1 className="jb-title uppercase tracking-tight">
