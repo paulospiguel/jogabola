@@ -1,6 +1,10 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import {
+  buildImageRemotePatterns,
+  buildSecurityHeaders,
+} from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -8,17 +12,20 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
 
+const securityOptions = {
+  isDev: process.env.NODE_ENV !== "production",
+  cspMode: process.env.CSP_MODE,
+  r2PublicUrl: process.env.R2_PUBLIC_URL,
+  r2Endpoint: process.env.R2_ENDPOINT,
+};
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ["postgres"],
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-    ],
+    // Apenas o R2 configurado e os avatares do Google (antes: qualquer host).
+    remotePatterns: buildImageRemotePatterns(securityOptions),
   },
 
   turbopack: {
@@ -61,12 +68,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: [
-          {
-            key: "X-Frame-Options",
-            value: "DENY",
-          },
-        ],
+        headers: buildSecurityHeaders(securityOptions),
       },
     ];
   },
