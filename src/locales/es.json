@@ -715,12 +715,7 @@
       "recurringIndeterminateSummary": "{frequency}, indeterminado"
     },
     "playersCount": "{count} jugadores",
-    "steps": [
-      "Tipo de evento",
-      "Detalles",
-      "Convocar",
-      "Confirmar"
-    ],
+    "steps": ["Tipo de evento", "Detalles", "Convocar", "Confirmar"],
     "success": "¡Evento creado!",
     "successSubtitle": "Convocatoria enviada con éxito.",
     "types": {
