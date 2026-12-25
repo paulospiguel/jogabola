@@ -715,7 +715,12 @@
       "recurringIndeterminateSummary": "{frequency}, indeterminate"
     },
     "playersCount": "{count} players",
-    "steps": ["Event Type", "Details", "Invite", "Confirm"],
+    "steps": [
+      "Event Type",
+      "Details",
+      "Invite",
+      "Confirm"
+    ],
     "success": "Event created!",
     "successSubtitle": "Invitation sent successfully.",
     "types": {
@@ -1215,7 +1220,9 @@
     },
     "errors": {
       "TEAM_ARCHIVED": "This team is archived and cannot be edited."
-    }
+    },
+    "eventNotFoundDescription": "The event was removed or does not belong to the active team. Go back to the list to pick another.",
+    "backToEvents": "Back to events"
   },
   "matchSimulator": {
     "playerCard": {

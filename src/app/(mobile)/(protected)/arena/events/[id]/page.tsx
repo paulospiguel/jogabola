@@ -1,3 +1,5 @@
+import { CalendarX } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import {
@@ -6,6 +8,7 @@ import {
 } from "@/actions/attendance.actions";
 import { getEventMessages } from "@/actions/event-chat.actions";
 import { getEvent } from "@/actions/match-sessions.actions";
+import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { LockedTeamProvider } from "@/components/arena/locked-team-context";
 import { getCachedSession } from "@/lib/get-session";
 import { accessCan, accessCanView, getTeamAccess } from "@/lib/team-authz";
@@ -13,6 +16,35 @@ import { EventDetail } from "./_components/event-detail";
 
 interface Params {
   params: Promise<{ id: string }>;
+}
+
+function EventNotFound({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action: string;
+}) {
+  return (
+    <div className="jb-page flex items-center justify-center">
+      <ArenaEmptyState
+        icon={CalendarX}
+        title={title}
+        description={description}
+        className="max-w-md"
+        action={
+          <Link
+            href="/arena/events"
+            className="press inline-flex min-h-11 items-center rounded-xl border border-arena-border bg-arena-surface px-4 text-sm font-bold text-arena-text transition-colors hover:border-arena-primary/50"
+          >
+            {action}
+          </Link>
+        }
+      />
+    </div>
+  );
 }
 
 export default async function ArenaEventDetailPage({ params }: Params) {
@@ -30,9 +62,11 @@ export default async function ArenaEventDetailPage({ params }: Params) {
 
   if (!event) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-arena-text-muted">
-        {t("eventNotFound")}
-      </div>
+      <EventNotFound
+        title={t("eventNotFound")}
+        description={t("eventNotFoundDescription")}
+        action={t("backToEvents")}
+      />
     );
   }
 
@@ -46,9 +80,11 @@ export default async function ArenaEventDetailPage({ params }: Params) {
   const canAccessTeam = accessCanView(access);
   if (!canAccessTeam) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-arena-text-muted">
-        {t("eventNotFound")}
-      </div>
+      <EventNotFound
+        title={t("eventNotFound")}
+        description={t("eventNotFoundDescription")}
+        action={t("backToEvents")}
+      />
     );
   }
 

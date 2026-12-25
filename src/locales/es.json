@@ -715,7 +715,12 @@
       "recurringIndeterminateSummary": "{frequency}, indeterminado"
     },
     "playersCount": "{count} jugadores",
-    "steps": ["Tipo de evento", "Detalles", "Convocar", "Confirmar"],
+    "steps": [
+      "Tipo de evento",
+      "Detalles",
+      "Convocar",
+      "Confirmar"
+    ],
     "success": "¡Evento creado!",
     "successSubtitle": "Convocatoria enviada con éxito.",
     "types": {
@@ -1215,7 +1220,9 @@
     },
     "errors": {
       "TEAM_ARCHIVED": "Este equipo está archivado y no admite cambios."
-    }
+    },
+    "eventNotFoundDescription": "El evento se eliminó o no pertenece al equipo activo. Vuelve a la lista para elegir otro.",
+    "backToEvents": "Volver a los eventos"
   },
   "matchSimulator": {
     "playerCard": {
