@@ -77,7 +77,7 @@ export function ClubCalendarAside({
 
       <dl className="jb-stat-grid">
         {stats.map(stat => (
-          <div key={stat.label} className="jb-card px-3 py-2.5">
+          <div key={stat.label} className="jb-card px-2 py-2.5 sm:px-3">
             <dt className="text-2xs font-bold uppercase leading-tight tracking-[0.2px] text-arena-text-muted [overflow-wrap:anywhere]">
               {stat.label}
             </dt>
