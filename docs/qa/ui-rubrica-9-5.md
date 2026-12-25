@@ -36,28 +36,28 @@ Não foi usado Lighthouse. As rotas dinâmicas sem dados locais (`/arena/payment
 | `/arena` (dashboard) | 8,5 / 8,5 / 9,0 | 9,5 / 9,5 / 9,5 | Medido: 60 fps, p95 17 ms, CLS 0. Toque base em todos os controlos. |
 | `/arena/events` | 8,0 / 8,5 / 8,5 | 9,5 / 9,5 / 9,0 | Medido igual ao dashboard; estado vazio com CTA. |
 | `/arena/calendar` (→ events) | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | Rótulos de dia a 11px. |
-| `/arena/events/[id]` | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | Varrimento limpo (sem overflow, sem erros). Sem revisão visual detalhada. |
+| `/arena/events/[id]` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Erro de hidratação no bilhete (nome da equipa vinha de cache cliente) corrigido: nome resolvido no servidor, CLS 0,26 → 0,00 em carga repetida (0,04 na 1.ª carga). Estado "não encontrado" com ícone, texto e botão. Revisto com evento real em 375/768/1280, claro e escuro. |
 | `/arena/squads` | 8,5 / 8,5 / 9,0 | 9,5 / 9,5 / 9,0 | Alvo 44px; fluidez medida. |
-| `/arena/squads/player/[id]` (+ chat) | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | Varrimento limpo. Migalhas de pão e voltar a 32px (container com scroll horizontal corta a área extra). |
-| `/arena/payments` (+ `[id]`) | 8,5 / 8,5 / 8,5 | 9,0 / 9,5 / 9,0 | Fluidez medida. `[id]` sem dados locais, não testado. |
+| `/arena/squads/player/[id]` (+ chat) | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,5 | Migalhas e voltar com área de 44px sem cortar. Chat: página mostra "Em breve" (sem Ably ativo), só avaliei o aspeto. |
+| `/arena/payments` (+ `[id]`) | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Testado com 4 pagamentos locais (apagados no fim). Corrigido: ação de editar caía para baixo do título em 375px; barra de risco alargava a página 2px. |
 | `/arena/profile` | 8,5 / 8,5 / 7,5 | 9,5 / 9,5 / 9,5 | 2 colunas em `lg`; fluidez medida. |
-| `/arena/profile/public`, `/self-assessment` | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,0 | Barra de guardar fixa; interruptores com área 44px. |
+| `/arena/profile/public`, `/self-assessment` | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,0 | Barra de guardar fixa; interruptores com área 44px e contorno 3:1 no tema claro. |
 | `/arena/rankings`, `/arena/historical` | 8,0 / 8,5 / 7,0 | 9,0 / 9,0 / 9,0 | Largura limitada, `loading.tsx`. Dados de demonstração. |
 | `/arena/notifications` | 8,0 / 8,0 / 8,5 | 9,5 / 9,5 / 9,0 | CTA no vazio; fluidez medida. |
-| `/arena/team` | 8,5 / 8,5 / 8,5 | 9,0 / 9,5 / 9,0 | Coluna única centrada em desktop (largura ~600px): usa pouco o espaço. |
+| `/arena/team` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Em `lg` duas colunas (identidade e página pública / gestão da equipa). |
 | `/arena/team/public` (editor) | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | Etiquetas 11px, botões de ordenar 44px, `h1` único. Alguns controlos do editor a 18px (caixas de seleção dentro de etiqueta de 44px). |
 | `/arena/staff` | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | `loading.tsx` novo. |
-| `/arena/club`, `/arena/club/[id]` e subpáginas | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 9,0 | Barra de ações fixa nos formulários de página; select de adversário já não colapsa a 26px; CLS definições 0,09. |
-| `/arena/simulator` | 8,5 / 8,5 / 8,5 | 9,0 / 9,0 / 8,5 | Alvo 44px (área invisível); sobreposição de tokens a 375px em 11v11 (ver abaixo). 3D não medido (WebGL em headless não representa). |
+| `/arena/club`, `/arena/club/[id]` e subpáginas | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,0 | Barra de ações fixa; select de adversário já não colapsa; rótulo "Com convocatória" já não parte a palavra a 375px. CLS definições 0,09 (ficou). Em desktop usa pouco o espaço no calendário. |
+| `/arena/simulator` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Área de toque por vizinho mais próximo: 0 seleções erradas em 264 toques no 11v11 a 375px. 3D medido com GPU real (Metal): 60 fps nas 3 vistas; CPU 4× mais lento: 49–55 fps. |
 | `/onboarding` | 8,5 / 8,5 / 8,0 | 9,5 / 9,0 / 9,0 | Menu já não sobrepõe a barra. |
-| `/transfer/[token]`, `/club-transfer/[token]` | 9,0 / 8,5 / 9,0 | 9,0 / 8,5 / 9,0 | Revistos com token válido, sem alterações. |
-| `/event/[id]` (atleta) | 8,5 / 8,5 / 8,5 | 9,5 / 9,0 / 9,0 | Hidratação do logótipo corrigida, CLS 0,24 → 0,01. Chat e pagamento não testados. |
+| `/transfer/[token]`, `/club-transfer/[token]` | 9,0 / 8,5 / 9,0 | 9,5 / 9,5 / 9,5 | Revistos com token válido (dados locais apagados): sem overflow nem erros, botões de 44px, claro e escuro. |
+| `/event/[id]` (atleta) e `/event/[id]/payment/result/[id]` | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Hidratação do logótipo corrigida, CLS 0,24 → 0,01. Resultado de pagamento (pendente e pago) revisto em todos os tamanhos. |
 | `/` (landing) e páginas do site | 9,0 / 8,5 / 9,0 | 9,5 / 9,0 / 9,0 | Hidratação corrigida (sessão). Tema escuro não se aplica ao site. |
 | `/waitlist`, `/contact`, `/pricing`, `/roadmap`, `/ai` | 8,5 / 8,5 / 9,0 | 9,0 / 9,0 / 9,0 | `/ai` sem erro de hidratação nem "script tag". |
 | `/teams/[slug]` | 7,5 / 8,0 / 8,5 | 9,0 / 8,5 / 9,0 | Estado "a preparar" quando não há conteúdo. |
 | `/players/[handle]` | 9,0 / 8,5 / 9,0 | 9,5 / 8,5 / 9,0 | Chip de nacionalidade só se existir. |
-| `/timer` e subpáginas | 8,5 / 8,5 / 8,5 | 8,5 / 8,5 / 8,5 | Varrimento limpo; em desktop a coluna é muito estreita (~330px) com vazio dos lados. |
-| `design-system` | 8,0 / 8,0 / 8,0 | 8,0 / 8,0 / 8,0 | Ferramenta interna; botão "Convocatória" 32px. |
+| `/timer` e subpáginas | 8,5 / 8,5 / 8,5 | 9,5 / 9,5 / 9,5 | Hub em 2 colunas em `lg` (ações à esquerda fixas, jogos recentes em grelha). 60 fps, CLS 0 em hub e jogo. Botão "Novo jogo" volta a 100% de largura em telemóvel (regressão apanhada na revisão das capturas). |
+| `design-system` | 8,0 / 8,0 / 8,0 | 9,5 / 9,5 / 9,5 | Alvos 44px, um só `h1` (bilhete aceita `titleLevel`), rótulos de cor a 11px. |
 | 404 | 8,0 / 8,5 / 9,0 | 9,5 / 9,0 / 9,0 | "Voltar atrás", ano dinâmico. |
 
 ## Medições (2.ª passagem)
@@ -74,21 +74,26 @@ Não foi usado Lighthouse. As rotas dinâmicas sem dados locais (`/arena/payment
 
 Servidor de desenvolvimento (Turbopack): valores de produção devem ser iguais ou melhores. Não medido: simulador 3D (WebGL), `prefers-reduced-motion` no browser real (verificado só por CSS/`MotionConfig`).
 
-### Simulador: alvos de 44px
-Área de toque 44px com `::after` (desenho de 32px mantido). Em 11v11 a 375px a distância mínima entre tokens é 11px e 39 pares ficam a menos de 44px (7 pares a menos de 32px, ou seja, desenhos já sobrepostos). A 1024px o mínimo é 30px (3 pares < 44px). Nas zonas de sobreposição ganha o token posterior no DOM. Em 7v7 não medi.
+### Simulador: alvos de toque
+Desenho de 32px com área de toque até 44px (raio máximo 22px). Em 11v11 a 375px há 39 pares a menos de 44px (mínimo 11px). Cada token limita a área circular a metade da distância ao vizinho mais próximo (recalculada a cada 150ms durante a reprodução). Medido com `sim.mjs`: 264 toques a 90% do raio de cada token em 22 tokens, 0 errados e 0 falhados; só 2 de 22 tokens mantêm 44px completos a 375px (os outros ficam entre 11px e 43px de diâmetro onde há sobreposição). A 1280px, 15 de 22 mantêm 44px. Não medi 7v7.
+
+### Medições desta fase (GPU real e animações)
+- **3D** (Chrome com ANGLE/Metal, Apple M1 Pro): 60 fps, p95 17ms, 0 de 479 frames acima de 33ms nas vistas 3D, aérea e 2D, a 375px e a 1280px. Com CPU 4× mais lento (375px): 3D 49 fps (9/387 frames > 33ms), aérea 55 fps, 2D 52 fps (24/414). Sem tarefas longas no modo normal.
+- **Site, timer e arena** (375px, rolagem completa): p95 17ms, CLS 0, 0 frames acima de 33ms em `/`, `/pricing`, `/ai`, `/roadmap`, `/timer`, `/timer/match/19`, `/arena`, também com CPU 4×. Animações infinitas só em `/ai` (`pulse`) e `/roadmap` (`ping`); com `prefers-reduced-motion` ficam a 0.
+- Limite: medi num Mac, não num telemóvel Android de gama baixa. O CPU 4× aproxima, não substitui.
 
 ### Rankings e Histórico
 Os dados vêm de `_fixtures/rankings-mock.ts` e `historical-mock.ts`, fixos e iguais para toda a gente. Qualquer utilizador, mesmo sem equipa ou jogos, vê estas tabelas e o aviso permanente "Dados de demonstração — os teus resultados reais vão aparecer aqui em breve" (`demoNotice`). Ou seja, vê dados de demonstração com aviso, não sem aviso. Para dados reais seria preciso: agregar resultados por equipa e competição (modelo de jogo/golos/marcadores, hoje só há `match_sessions`), classificações por época, uma Server Action com permissões por equipa, estado vazio real para equipas sem jogos e remover o aviso quando houver dados.
 
 ## O que não chegou a 9,5 e porquê
-- **Animações fora do arena**: site, timer e simulador 3D ficam em 9,0 (não medi o 3D; o timer é só texto/botões).
-- **Tablet (768px)**: confirmei por varrimento (sem overflow) e capturas por amostragem; o desenho de 2 colunas só foi revisto à mão no dashboard, plantel, eventos e perfil.
-- **Desktop estreito**: `/arena/team`, `/timer` e outras páginas de coluna única ficam centradas com pouca densidade (9,0 e 8,5). Adaptar exigiria desenho de produto (painéis laterais).
-- **Alvos < 44px**: migalhas de pão e botão voltar (32px, dentro de contentor com scroll), tokens de jogador sobrepostos a 375px em 11v11, selecionadores nativos/caixas dentro de etiquetas (área efetiva ok).
-- **Modal de passkey** aparece em todo o primeiro carregamento de um browser novo e tapa o ecrã (3 vezes no máximo). Não alterei a regra; está nas decisões.
-- **design-system** (ferramenta interna) fica em 8,0.
-- **Tema claro**: bordas de cartões abaixo de 3:1 (1,49:1).
-- Revisão visual completa de cada captura (258) não foi feita; usei métricas automáticas e grelhas por amostragem.
+- **Tema claro, bordas de cartões**: 1,49:1 (decisão do Paulo: manter nos cartões; controlos de formulário ficam a 3:1).
+- **Rankings e Histórico**: dados de demonstração com aviso permanente (decisão: não mexer). Não conta como 9,5 de usabilidade até haver dados reais.
+- **Densidade em desktop** em páginas de coluna única: calendário de eventos, notificações, staff, autoavaliação e clube ficam centrados com muito espaço livre. Usam o ecrã de forma correta mas não aproveitam como `/arena/team` e `/timer` agora fazem. Exige decidir painéis laterais (ex. lista do dia ao lado do calendário).
+- **Simulador 11v11 a 375px**: tokens continuam sobrepostos visualmente; a seleção certa está garantida mas a área de toque de 22 dos 22 tokens não é 44px (só 2). Resolver visualmente pede zoom ou campo maior, decisão de produto.
+- **Chat com atleta**: mostra "Em breve"; sem Ably ativo local só avaliei o aspeto, não o fluxo em tempo real.
+- **Medições em Mac**: fluidez medida em Chrome desktop com CPU 4× reduzido, não em dispositivo real.
+- **Capturas**: vi as 246 do varrimento final (41 rotas × 3 larguras × 2 temas) em grelhas por rota, mais capturas individuais dos ecrãs corrigidos. Em tamanho de grelha não se distinguem diferenças de 1–2px; para isso usei as métricas.
+- **CLS na primeira carga** de `/arena/events/[id]` 0,04 e de definições de clube 0,09, abaixo do limite de 0,1 mas não zero.
 
 ## `/arena/billing` (branch `claude/project-thread-ozdfy3`, só leitura; nada alterado)
 Avaliação por leitura de código (não vi no browser, a branch não corre aqui).
@@ -108,10 +113,10 @@ Alterações propostas:
 7. Tratar o regresso do checkout (`?status=success|cancelled`) com mensagem.
 8. Em `lg` usar `lg:grid-cols-3` com a cartão do plano atual em coluna lateral; `md` com 3 colunas fica apertado ao lado da sidebar.
 
-## Decisões do Paulo
-1. Tema claro: subir as bordas de cartões para 3:1 (`#8A97AD` aprox.) deixa o claro mais pesado; manter 1,49:1 com sombra/preenchimento a definir o cartão?
-2. Simulador 11v11 em telemóvel: aceitar sobreposição de tokens (ganha o último) ou limitar a área de toque nas zonas densas / dar zoom no campo?
-3. Rankings e Histórico: dados de demonstração para todos (com aviso). Esconder as páginas da navegação até haver dados reais, ou manter?
-4. Modal de passkey no 1.º carregamento de cada browser: manter, ou mostrar só depois de uma ação concluída (ex. 1.ª convocatória)?
-5. Migalhas e botão voltar a 32px: aumentar a barra para 44px (muda o desenho do cabeçalho)?
-6. Billing: aplicar as 8 alterações no thread dos pagamentos.
+## Decisões do Paulo (tomadas) e o que mudou
+1. Tema claro: manter bordas de cartões; controlos de formulário a 3:1 → feito (interruptores e contornos de campos).
+2. Simulador 11v11 em telemóvel: limitar a área de toque nas zonas densas → feito (vizinho mais próximo).
+3. Rankings e Histórico: manter com aviso, não tocar → mantido.
+4. Passkey: sugerir só depois de uma ação concluída, uma vez, nunca insistir após recusa → feito (após criar o 1.º evento; guarda a recusa).
+5. Migalhas e voltar: área de 44px sem mudar o desenho → feito.
+6. Billing: 8 alterações propostas acima, para o thread dos pagamentos (não alterei a branch).
