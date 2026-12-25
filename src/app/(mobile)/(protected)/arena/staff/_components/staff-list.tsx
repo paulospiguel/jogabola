@@ -112,7 +112,7 @@ export function StaffList({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
     >
-      <div className="jb-page-inner mx-auto flex max-w-2xl flex-col space-y-4 pb-24 lg:max-w-5xl lg:space-y-5">
+      <div className="jb-page-inner mx-auto flex max-w-2xl flex-col space-y-4 pb-24 lg:max-w-6xl lg:space-y-5">
         {/* 1. Clean Header Row */}
         <header className="flex items-center justify-between gap-3 pt-1">
           <div className="min-w-0">
@@ -135,159 +135,166 @@ export function StaffList({
           )}
         </header>
 
-        {/* 2. Featured Midnight Hero (KPIs + Owner Row) */}
-        <section
-          aria-label={t("page.summaryLabel")}
-          className="relative overflow-hidden rounded-2xl border border-[#14256A] bg-[#04114A] p-4 text-white shadow-md"
-        >
-          {/* Subtle geometric pitch watermark */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 220 140"
-            fill="none"
-            className="pointer-events-none absolute -top-2 -right-3 h-36 w-52 text-white/[0.08]"
+        <div className="space-y-4 lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0">
+          {/* 2. Featured Midnight Hero (KPIs + Owner Row) */}
+          <section
+            aria-label={t("page.summaryLabel")}
+            className="relative overflow-hidden rounded-2xl lg:sticky lg:top-6 lg:col-start-1 lg:row-start-1 border border-[#14256A] bg-[#04114A] p-4 text-white shadow-md"
           >
-            <g
-              transform="rotate(-22 110 70)"
-              stroke="currentColor"
-              strokeWidth="1.5"
+            {/* Subtle geometric pitch watermark */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 220 140"
+              fill="none"
+              className="pointer-events-none absolute -top-2 -right-3 h-36 w-52 text-white/[0.08]"
             >
-              <rect x="20" y="14" width="170" height="104" rx="4" />
-              <line x1="105" y1="14" x2="105" y2="118" />
-              <circle cx="105" cy="66" r="22" />
-              <circle cx="105" cy="66" r="2.5" fill="currentColor" />
-            </g>
-          </svg>
+              <g
+                transform="rotate(-22 110 70)"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <rect x="20" y="14" width="170" height="104" rx="4" />
+                <line x1="105" y1="14" x2="105" y2="118" />
+                <circle cx="105" cy="66" r="22" />
+                <circle cx="105" cy="66" r="2.5" fill="currentColor" />
+              </g>
+            </svg>
 
-          <div className="relative z-10">
-            {/* Top KPI summary bar */}
-            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border-b border-white/15 pb-3 text-xs text-white/85">
-              <span>
-                <strong className="font-bold text-white">
-                  {summary.membersCount}
-                </strong>{" "}
-                {t("page.kpiMembers", { count: summary.membersCount })}
-              </span>
-              <span aria-hidden="true" className="text-white/40">
-                ·
-              </span>
-              <span>
-                <strong className="font-bold text-white">
-                  {summary.rolesCount}
-                </strong>{" "}
-                {t("page.kpiRoles", { count: summary.rolesCount })}
-              </span>
-              <span aria-hidden="true" className="text-white/40">
-                ·
-              </span>
-              <span>
-                <strong className="font-bold text-white">
-                  {summary.activePermissionsCount}
-                </strong>{" "}
-                {t("page.kpiPermissions", {
-                  count: summary.activePermissionsCount,
-                })}
-              </span>
-            </div>
+            <div className="relative z-10">
+              {/* Top KPI summary bar */}
+              <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border-b border-white/15 pb-3 text-xs text-white/85">
+                <span>
+                  <strong className="font-bold text-white">
+                    {summary.membersCount}
+                  </strong>{" "}
+                  {t("page.kpiMembers", { count: summary.membersCount })}
+                </span>
+                <span aria-hidden="true" className="text-white/40">
+                  ·
+                </span>
+                <span>
+                  <strong className="font-bold text-white">
+                    {summary.rolesCount}
+                  </strong>{" "}
+                  {t("page.kpiRoles", { count: summary.rolesCount })}
+                </span>
+                <span aria-hidden="true" className="text-white/40">
+                  ·
+                </span>
+                <span>
+                  <strong className="font-bold text-white">
+                    {summary.activePermissionsCount}
+                  </strong>{" "}
+                  {t("page.kpiPermissions", {
+                    count: summary.activePermissionsCount,
+                  })}
+                </span>
+              </div>
 
-            {/* Owner identity row */}
-            {ownerRow && (
-              <div className="flex items-center gap-3 pt-3">
-                <div className="relative shrink-0">
-                  <JbAvatar
-                    id={ownerRow.userId}
-                    image={ownerRow.image}
-                    name={ownerRow.name}
-                    size={44}
-                    className="!border-white/80 !bg-[#04114A] !text-white"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full bg-[#F59E0B] text-[#04114A] ring-2 ring-[#04114A]"
-                  >
-                    <Crown size={9} strokeWidth={2.6} />
-                  </span>
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-[15px] font-bold leading-tight text-white">
-                      {ownerRow.name}
-                      {ownerRow.userId === viewerId ? ` ${t("list.you")}` : ""}
-                    </span>
-                    <span className="inline-flex shrink-0 items-center rounded-md bg-[#F59E0B] px-2 py-0.5 text-2xs font-extrabold uppercase tracking-wider text-[#04114A]">
-                      {t("owner")}
+              {/* Owner identity row */}
+              {ownerRow && (
+                <div className="flex items-center gap-3 pt-3">
+                  <div className="relative shrink-0">
+                    <JbAvatar
+                      id={ownerRow.userId}
+                      image={ownerRow.image}
+                      name={ownerRow.name}
+                      size={44}
+                      className="!border-white/80 !bg-[#04114A] !text-white"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full bg-[#F59E0B] text-[#04114A] ring-2 ring-[#04114A]"
+                    >
+                      <Crown size={9} strokeWidth={2.6} />
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-white/75">
-                    {t("page.ownerFullAccess")}
-                  </p>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="truncate text-[15px] font-bold leading-tight text-white">
+                        {ownerRow.name}
+                        {ownerRow.userId === viewerId
+                          ? ` ${t("list.you")}`
+                          : ""}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center rounded-md bg-[#F59E0B] px-2 py-0.5 text-2xs font-extrabold uppercase tracking-wider text-[#04114A]">
+                        {t("owner")}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-white/75">
+                      {t("page.ownerFullAccess")}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </section>
+              )}
+            </div>
+          </section>
 
-        {/* 3. Technical Staff Section */}
-        <section aria-label={t("page.technicalStaff")} className="space-y-2.5">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-arena-text-muted">
-            {t("page.technicalStaff")} · {staffRows.length}
-          </p>
+          {/* 3. Technical Staff Section */}
+          <section
+            aria-label={t("page.technicalStaff")}
+            className="space-y-2.5 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          >
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-arena-text-muted">
+              {t("page.technicalStaff")} · {staffRows.length}
+            </p>
 
-          {staffRows.length > 0 ? (
-            <ul className="grid gap-2.5 lg:grid-cols-2 lg:gap-3">
-              {staffRows.map((row, index) => (
-                <motion.li
-                  key={row.userId}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.16,
-                    delay: index * 0.03,
-                    ease: [0.4, 0, 0.2, 1],
-                  }}
-                >
-                  <StaffRowCard
-                    isViewer={row.userId === viewerId}
-                    onEdit={() => setSelectedId(row.userId)}
-                    row={row}
-                  />
-                </motion.li>
-              ))}
-            </ul>
-          ) : (
-            <ArenaEmptyState
-              className="mt-1"
-              icon={ShieldCheck}
-              title={t("empty.title")}
-              description={t("empty.sub")}
-              action={
-                viewerIsOwner ? (
-                  <Link
-                    className="press btn-press inline-flex h-9 items-center gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
-                    href="/arena/squads"
+            {staffRows.length > 0 ? (
+              <ul className="grid gap-2.5 xl:grid-cols-2 xl:gap-3">
+                {staffRows.map((row, index) => (
+                  <motion.li
+                    key={row.userId}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.16,
+                      delay: index * 0.03,
+                      ease: [0.4, 0, 0.2, 1],
+                    }}
                   >
-                    <Users2 size={14} strokeWidth={2.2} />
-                    {t("empty.cta")}
-                  </Link>
-                ) : undefined
-              }
-            />
-          )}
-        </section>
+                    <StaffRowCard
+                      isViewer={row.userId === viewerId}
+                      onEdit={() => setSelectedId(row.userId)}
+                      row={row}
+                    />
+                  </motion.li>
+                ))}
+              </ul>
+            ) : (
+              <ArenaEmptyState
+                className="mt-1"
+                icon={ShieldCheck}
+                title={t("empty.title")}
+                description={t("empty.sub")}
+                action={
+                  viewerIsOwner ? (
+                    <Link
+                      className="press btn-press inline-flex h-9 items-center gap-1.5 rounded-xl bg-arena-primary px-4 text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
+                      href="/arena/squads"
+                    >
+                      <Users2 size={14} strokeWidth={2.2} />
+                      {t("empty.cta")}
+                    </Link>
+                  ) : undefined
+                }
+              />
+            )}
+          </section>
 
-        {/* 4. Subtle Helper Footer Card */}
-        {viewerIsOwner && staffRows.length > 0 && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-arena-border/70 bg-arena-surface-el/60 px-3.5 py-2.5 text-xs text-arena-text-sec">
-            <ShieldCheck
-              size={16}
-              strokeWidth={2}
-              className="shrink-0 text-arena-text-sec"
-              aria-hidden="true"
-            />
-            <p className="leading-snug">{t("page.editHint")}</p>
-          </div>
-        )}
+          {/* 4. Subtle Helper Footer Card */}
+          {viewerIsOwner && staffRows.length > 0 && (
+            <div className="flex items-center gap-2.5 rounded-xl border border-arena-border/70 bg-arena-surface-el/60 px-3.5 py-2.5 text-xs text-arena-text-sec lg:col-start-1 lg:row-start-2">
+              <ShieldCheck
+                size={16}
+                strokeWidth={2}
+                className="shrink-0 text-arena-text-sec"
+                aria-hidden="true"
+              />
+              <p className="leading-snug">{t("page.editHint")}</p>
+            </div>
+          )}
+        </div>
       </div>
 
       {selected?.editable && (
