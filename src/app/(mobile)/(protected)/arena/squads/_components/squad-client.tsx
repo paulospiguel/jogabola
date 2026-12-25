@@ -158,7 +158,7 @@ export function SquadClient({ userId }: { userId: string }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="jb-page-inner mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24 lg:max-w-3xl">
+        <div className="jb-page-inner mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24 lg:max-w-6xl">
           <header className="flex w-full min-w-0 items-center justify-between gap-3">
             <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h1 className="jb-title uppercase tracking-tight">
@@ -211,204 +211,208 @@ export function SquadClient({ userId }: { userId: string }) {
               }
             />
           ) : (
-            <>
-              {/* Midnight editorial summary + integrated search */}
-              <section className="space-y-3 rounded-2xl bg-arena-text p-3.5 text-arena-bg shadow-sm dark:bg-arena-surface-el dark:text-arena-text">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-medium leading-relaxed">
-                    <span className="font-bold">
-                      {t("summary.athletes", { count: summary.total })}
-                    </span>
-                    <span className="mx-1.5 opacity-60">·</span>
-                    <span className="opacity-90">
-                      {t("summary.verified", { count: summary.verified })}
-                    </span>
-                    {summary.pending > 0 && (
-                      <>
-                        <span className="mx-1.5 opacity-60">·</span>
-                        <span className="opacity-90">
-                          {t("summary.pending", { count: summary.pending })}
-                        </span>
-                      </>
-                    )}
-                  </p>
+            <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+              <div className="flex flex-col gap-4 lg:sticky lg:top-6">
+                {/* Midnight editorial summary + integrated search */}
+                <section className="space-y-3 rounded-2xl bg-arena-text p-3.5 text-arena-bg shadow-sm dark:bg-arena-surface-el dark:text-arena-text">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-medium leading-relaxed">
+                      <span className="font-bold">
+                        {t("summary.athletes", { count: summary.total })}
+                      </span>
+                      <span className="mx-1.5 opacity-60">·</span>
+                      <span className="opacity-90">
+                        {t("summary.verified", { count: summary.verified })}
+                      </span>
+                      {summary.pending > 0 && (
+                        <>
+                          <span className="mx-1.5 opacity-60">·</span>
+                          <span className="opacity-90">
+                            {t("summary.pending", { count: summary.pending })}
+                          </span>
+                        </>
+                      )}
+                    </p>
 
-                  {showStaffLink && (
-                    <Link
-                      href="/arena/staff"
-                      className="press inline-flex items-center gap-1 text-xs font-bold text-arena-bg transition-opacity hover:opacity-80 dark:text-arena-primary"
+                    {showStaffLink && (
+                      <Link
+                        href="/arena/staff"
+                        className="press inline-flex items-center gap-1 text-xs font-bold text-arena-bg transition-opacity hover:opacity-80 dark:text-arena-primary"
+                      >
+                        <span>{tNav("staff")}</span>
+                        <ArrowRight
+                          size={13}
+                          strokeWidth={2.4}
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="relative flex items-center">
+                    <Search
+                      size={16}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 text-arena-text-muted"
+                    />
+                    <input
+                      type="text"
+                      value={search}
+                      onChange={e => setSearch(e.target.value)}
+                      placeholder={t("search.placeholder")}
+                      aria-label={t("search.placeholder")}
+                      className="min-h-11 w-full rounded-xl border border-transparent bg-arena-bg pl-10 pr-10 text-sm font-medium text-arena-text placeholder:text-arena-text-muted focus:border-arena-primary focus:outline-none dark:bg-arena-surface dark:text-arena-text"
+                    />
+                    {search && (
+                      <button
+                        type="button"
+                        onClick={() => setSearch("")}
+                        aria-label={t("search.clearSearch")}
+                        className="press absolute right-2 flex size-8 items-center justify-center rounded-lg text-arena-text-muted hover:text-arena-text"
+                      >
+                        <X size={15} strokeWidth={2.2} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </section>
+
+                {/* Position filters + compact view switcher */}
+                <div className="flex items-center justify-between gap-2 lg:items-start">
+                  <fieldset
+                    aria-label={t("positions.all")}
+                    className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto border-0 p-0 scrollbar-none sm:gap-1.5 lg:flex-wrap lg:overflow-visible"
+                  >
+                    {POSITION_FILTERS.map(posKey => {
+                      const active = positionFilter === posKey;
+                      const label =
+                        posKey === "all"
+                          ? t("filters.all")
+                          : t(`positionShort.${posKey}`);
+
+                      return (
+                        <button
+                          key={posKey}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setPositionFilter(posKey)}
+                          className={cn(
+                            "press inline-flex min-h-10 shrink-0 items-center rounded-full px-2.5 text-xs font-bold transition-colors sm:px-3.5",
+                            active
+                              ? "bg-arena-primary text-arena-on-primary"
+                              : "bg-arena-surface-el text-arena-text-sec hover:text-arena-text",
+                          )}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </fieldset>
+
+                  <fieldset
+                    aria-label={t("view.label")}
+                    className="inline-flex shrink-0 items-center rounded-xl border border-arena-border bg-arena-surface p-0.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("list")}
+                      aria-pressed={viewMode === "list"}
+                      aria-label={t("view.list")}
+                      title={t("view.list")}
+                      className={cn(
+                        "press inline-flex size-9 items-center justify-center rounded-lg transition-colors",
+                        viewMode === "list"
+                          ? "bg-arena-surface-el text-arena-primary"
+                          : "text-arena-text-muted hover:text-arena-text",
+                      )}
                     >
-                      <span>{tNav("staff")}</span>
-                      <ArrowRight
-                        size={13}
-                        strokeWidth={2.4}
+                      <List size={16} strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("cards")}
+                      aria-pressed={viewMode === "cards"}
+                      aria-label={t("view.cards")}
+                      title={t("view.cards")}
+                      className={cn(
+                        "press inline-flex size-9 items-center justify-center rounded-lg transition-colors",
+                        viewMode === "cards"
+                          ? "bg-arena-surface-el text-arena-primary"
+                          : "text-arena-text-muted hover:text-arena-text",
+                      )}
+                    >
+                      <LayoutGrid
+                        size={16}
+                        strokeWidth={2.2}
                         aria-hidden="true"
                       />
-                    </Link>
-                  )}
-                </div>
-
-                <div className="relative flex items-center">
-                  <Search
-                    size={16}
-                    strokeWidth={2}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-3.5 text-arena-text-muted"
-                  />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={e => setSearch(e.target.value)}
-                    placeholder={t("search.placeholder")}
-                    aria-label={t("search.placeholder")}
-                    className="min-h-11 w-full rounded-xl border border-transparent bg-arena-bg pl-10 pr-10 text-sm font-medium text-arena-text placeholder:text-arena-text-muted focus:border-arena-primary focus:outline-none dark:bg-arena-surface dark:text-arena-text"
-                  />
-                  {search && (
-                    <button
-                      type="button"
-                      onClick={() => setSearch("")}
-                      aria-label={t("search.clearSearch")}
-                      className="press absolute right-2 flex size-8 items-center justify-center rounded-lg text-arena-text-muted hover:text-arena-text"
-                    >
-                      <X size={15} strokeWidth={2.2} aria-hidden="true" />
                     </button>
-                  )}
+                  </fieldset>
                 </div>
-              </section>
-
-              {/* Position filters + compact view switcher */}
-              <div className="flex items-center justify-between gap-2">
-                <fieldset
-                  aria-label={t("positions.all")}
-                  className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto border-0 p-0 scrollbar-none sm:gap-1.5"
-                >
-                  {POSITION_FILTERS.map(posKey => {
-                    const active = positionFilter === posKey;
-                    const label =
-                      posKey === "all"
-                        ? t("filters.all")
-                        : t(`positionShort.${posKey}`);
-
-                    return (
-                      <button
-                        key={posKey}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setPositionFilter(posKey)}
-                        className={cn(
-                          "press inline-flex min-h-10 shrink-0 items-center rounded-full px-2.5 text-xs font-bold transition-colors sm:px-3.5",
-                          active
-                            ? "bg-arena-primary text-arena-on-primary"
-                            : "bg-arena-surface-el text-arena-text-sec hover:text-arena-text",
-                        )}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </fieldset>
-
-                <fieldset
-                  aria-label={t("view.label")}
-                  className="inline-flex shrink-0 items-center rounded-xl border border-arena-border bg-arena-surface p-0.5"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("list")}
-                    aria-pressed={viewMode === "list"}
-                    aria-label={t("view.list")}
-                    title={t("view.list")}
-                    className={cn(
-                      "press inline-flex size-9 items-center justify-center rounded-lg transition-colors",
-                      viewMode === "list"
-                        ? "bg-arena-surface-el text-arena-primary"
-                        : "text-arena-text-muted hover:text-arena-text",
-                    )}
-                  >
-                    <List size={16} strokeWidth={2.2} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("cards")}
-                    aria-pressed={viewMode === "cards"}
-                    aria-label={t("view.cards")}
-                    title={t("view.cards")}
-                    className={cn(
-                      "press inline-flex size-9 items-center justify-center rounded-lg transition-colors",
-                      viewMode === "cards"
-                        ? "bg-arena-surface-el text-arena-primary"
-                        : "text-arena-text-muted hover:text-arena-text",
-                    )}
-                  >
-                    <LayoutGrid
-                      size={16}
-                      strokeWidth={2.2}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </fieldset>
               </div>
 
-              {visiblePlayers.length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-arena-border bg-arena-surface py-12 text-center">
-                  <Users2
-                    size={24}
-                    className="text-arena-text-muted"
-                    strokeWidth={1.6}
-                  />
-                  <p className="text-sm font-semibold text-arena-text">
-                    {t("search.noResults")}
-                  </p>
-                  {(search || positionFilter !== "all") && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearch("");
-                        setPositionFilter("all");
-                      }}
-                      className="press inline-flex min-h-10 items-center rounded-full border border-arena-border bg-arena-surface-el px-4 text-xs font-bold text-arena-text hover:border-arena-primary"
-                    >
-                      {t("filters.clear")}
-                    </button>
-                  )}
-                </div>
-              ) : viewMode === "list" ? (
-                <div className="space-y-5">
-                  {sectorGroups.map(sector => (
-                    <section key={sector.key} className="space-y-2">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
-                        {t(`sectors.${sector.key}`)} · {sector.players.length}
-                      </h2>
-                      <div className="space-y-2.5">
-                        {sector.players.map((player, index) => (
-                          <SquadPlayerRow
-                            key={player.id}
-                            player={player}
-                            index={index}
-                            onEmail={openEmail}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                </div>
-              ) : (
-                <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                  {visiblePlayers.map((player, index) => (
-                    <ArenaPlayerCard
-                      key={player.id}
-                      player={player}
-                      index={index}
-                      teamName={activeTeam?.name}
-                      teamLogo={activeTeam?.logoUrl}
-                      teamColor={activeTeam?.kitColor}
-                      teamAccentColor={activeTeam?.accentColor}
-                      onEmail={openEmail}
+              <div className="min-w-0 lg:col-start-2">
+                {visiblePlayers.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-arena-border bg-arena-surface py-12 text-center">
+                    <Users2
+                      size={24}
+                      className="text-arena-text-muted"
+                      strokeWidth={1.6}
                     />
-                  ))}
-                </div>
-              )}
-            </>
+                    <p className="text-sm font-semibold text-arena-text">
+                      {t("search.noResults")}
+                    </p>
+                    {(search || positionFilter !== "all") && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearch("");
+                          setPositionFilter("all");
+                        }}
+                        className="press inline-flex min-h-10 items-center rounded-full border border-arena-border bg-arena-surface-el px-4 text-xs font-bold text-arena-text hover:border-arena-primary"
+                      >
+                        {t("filters.clear")}
+                      </button>
+                    )}
+                  </div>
+                ) : viewMode === "list" ? (
+                  <div className="space-y-5">
+                    {sectorGroups.map(sector => (
+                      <section key={sector.key} className="space-y-2">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-arena-text-muted">
+                          {t(`sectors.${sector.key}`)} · {sector.players.length}
+                        </h2>
+                        <div className="space-y-2.5 xl:grid xl:grid-cols-2 xl:gap-3 xl:space-y-0">
+                          {sector.players.map((player, index) => (
+                            <SquadPlayerRow
+                              key={player.id}
+                              player={player}
+                              index={index}
+                              onEmail={openEmail}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {visiblePlayers.map((player, index) => (
+                      <ArenaPlayerCard
+                        key={player.id}
+                        player={player}
+                        index={index}
+                        teamName={activeTeam?.name}
+                        teamLogo={activeTeam?.logoUrl}
+                        teamColor={activeTeam?.kitColor}
+                        teamAccentColor={activeTeam?.accentColor}
+                        onEmail={openEmail}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </motion.div>
