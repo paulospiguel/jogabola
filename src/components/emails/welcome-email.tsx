@@ -1,12 +1,15 @@
-import { Section, Text } from "@react-email/components";
+import { Section } from "@react-email/components";
 import {
   APP_URL,
   CardBody,
   CardFooter,
-  colors,
+  DetailCard,
   EmailLayout,
+  firstNameOf,
+  Paragraph,
   PrimaryButton,
   SectionTitle,
+  Strong,
 } from "./base/email-layout";
 
 interface WelcomeEmailProps {
@@ -15,100 +18,55 @@ interface WelcomeEmailProps {
 }
 
 export function WelcomeEmail({ name, email }: WelcomeEmailProps) {
-  const firstName = name.split(" ")[0] ?? name;
+  const firstName = firstNameOf(name);
 
   return (
     <EmailLayout
       preview={`Bem-vindo, ${firstName}! A tua conta JogaBola está pronta.`}
+      hero={{
+        kicker: "Conta criada",
+        title: `Bem-vindo à Arena, ${firstName}`,
+        subtitle: "A tua conta está pronta. Encontra a tua malta.",
+        badge: "lima",
+      }}
     >
-      {/* Green accent stripe */}
-      <div
-        style={{
-          height: 4,
-          background: `linear-gradient(90deg, ${colors.primary} 0%, ${colors.info} 100%)`,
-        }}
-      />
-
       <CardBody>
-        <SectionTitle>Conta criada</SectionTitle>
-        <Text
-          style={{
-            fontSize: 24,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 6px",
-            lineHeight: 1.3,
-          }}
-        >
-          Bem-vindo à Arena,{" "}
-          <span style={{ color: colors.primary }}>{firstName}</span>!
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 24px",
-            lineHeight: 1.7,
-          }}
-        >
+        <Paragraph>
           A tua conta JogaBola foi criada com sucesso
-          {email ? ` para ${email}` : ""}. Estás pronto para jogar.
-        </Text>
-
-        {/* Feature pills */}
-        <Section style={{ marginBottom: 24 }}>
-          {[
-            { emoji: "⚽", label: "Confirma presença nos jogos em segundos" },
-            { emoji: "📊", label: "Histórico de presenças e estatísticas" },
-            { emoji: "💰", label: "Acompanha pagamentos da equipa" },
-          ].map(({ emoji, label }) => (
-            <div
-              key={label}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                backgroundColor: "#0D1520",
-                border: `1px solid ${colors.border}`,
-                borderRadius: 10,
-                padding: "10px 14px",
-                marginBottom: 8,
-              }}
-            >
-              <span style={{ fontSize: 18, flexShrink: 0 }}>{emoji}</span>
-              <span
-                style={{ fontSize: 13, color: colors.textSec, lineHeight: 1.4 }}
-              >
-                {label}
-              </span>
-            </div>
-          ))}
-        </Section>
-
-        <PrimaryButton href={`${APP_URL}/arena`} label="Entrar na Arena →" />
+          {email ? (
+            <>
+              {" "}
+              para <Strong>{email}</Strong>
+            </>
+          ) : null}
+          . Já podes entrar e começar a jogar.
+        </Paragraph>
+        <SectionTitle>O que podes fazer</SectionTitle>
+        <DetailCard
+          rows={[
+            {
+              icon: "calendar",
+              label: "Convocatórias",
+              value: "Confirma presença nos jogos em segundos",
+            },
+            {
+              icon: "users",
+              label: "Plantel e estatísticas",
+              value: "Histórico de presenças, rankings e resultados",
+            },
+            {
+              icon: "wallet",
+              label: "Cobranças",
+              value: "Acompanha os pagamentos da equipa",
+            },
+          ]}
+        />
+        <PrimaryButton href={`${APP_URL}/arena`} label="Entrar na Arena" />
       </CardBody>
-
-      <Section style={{ padding: "16px 28px 0" }} />
-
+      <Section style={{ padding: "0 0 0" }} />
       <CardFooter>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          Recebeste este email porque criaste uma conta JogaBola. Se não
-          reconheces esta conta,{" "}
-          <a
-            href={`${APP_URL}/contact`}
-            style={{ color: colors.textMuted, textDecoration: "underline" }}
-          >
-            contacta o suporte
-          </a>
-          .
-        </Text>
+        Recebeste este e-mail porque criaste uma conta JogaBola. Se não
+        reconheces esta conta, contacta o suporte em {APP_URL}/contact.
       </CardFooter>
     </EmailLayout>
   );
