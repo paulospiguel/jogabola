@@ -177,265 +177,311 @@ export function SelfAssessmentClient({ initial }: SelfAssessmentClientProps) {
   });
 
   return (
-    <div className="relative mx-auto flex min-h-[70vh] w-full max-w-[480px] flex-col px-1 py-4">
-      {/* Header */}
-      <div className="mb-5 flex items-center gap-3">
-        {index > 0 ? (
-          <button
-            type="button"
-            onClick={() => go(index - 1)}
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec transition-colors active:scale-95 hover:text-arena-text"
-            aria-label={t("actions.back")}
-          >
-            <ArrowLeft size={17} strokeWidth={2} />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => router.push("/arena/profile")}
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec transition-colors active:scale-95 hover:text-arena-text"
-            aria-label={t("actions.back")}
-          >
-            <ArrowLeft size={17} strokeWidth={2} />
-          </button>
-        )}
-        <div className="flex-1">
-          <ProgressBar value={progress} max={100} showPercent={false} />
+    <div className="mx-auto w-full lg:grid lg:max-w-4xl lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
+      <div className="relative mx-auto flex min-h-[70vh] w-full max-w-[480px] flex-col px-1 py-4 lg:max-w-none">
+        {/* Header */}
+        <div className="mb-5 flex items-center gap-3">
+          {index > 0 ? (
+            <button
+              type="button"
+              onClick={() => go(index - 1)}
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec transition-colors active:scale-95 hover:text-arena-text"
+              aria-label={t("actions.back")}
+            >
+              <ArrowLeft size={17} strokeWidth={2} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => router.push("/arena/profile")}
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-surface text-arena-text-sec transition-colors active:scale-95 hover:text-arena-text"
+              aria-label={t("actions.back")}
+            >
+              <ArrowLeft size={17} strokeWidth={2} />
+            </button>
+          )}
+          <div className="flex-1">
+            <ProgressBar value={progress} max={100} showPercent={false} />
+          </div>
+          <span className="shrink-0 text-[11px] font-bold tabular-nums text-arena-text-muted">
+            {index + 1}/{steps.length}
+          </span>
         </div>
-        <span className="shrink-0 text-[11px] font-bold tabular-nums text-arena-text-muted">
-          {index + 1}/{steps.length}
-        </span>
-      </div>
 
-      <div className="relative flex-1">
-        <AnimatePresence mode="wait" custom={direction}>
-          <motion.div
-            key={index}
-            custom={direction}
-            initial={{ opacity: 0, x: direction * 48 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: direction * -48 }}
-            transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
-          >
-            {step.kind === "intro" && (
-              <div className="flex flex-col items-center pt-6 text-center">
-                <div className="mb-6 flex size-[72px] items-center justify-center rounded-[20px] border border-arena-primary/45 bg-arena-primary/12 shadow-[0_0_40px_rgba(124,255,79,.22)]">
-                  <Sparkles
-                    size={32}
-                    className="text-arena-primary"
-                    strokeWidth={1.8}
-                  />
-                </div>
-                <p className="mb-1.5 text-2xs font-bold tracking-[0.16em] text-arena-text-muted uppercase">
-                  {t("intro.eyebrow")}
-                </p>
-                <h1 className="mb-3 font-sora text-[26px] font-extrabold leading-tight text-arena-text">
-                  {t("intro.title")}
-                </h1>
-                <p className="max-w-[360px] text-[13.5px] leading-relaxed text-arena-text-sec">
-                  {t("intro.description")}
-                </p>
-                <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-arena-border bg-arena-surface px-3 py-1.5 text-[11px] font-semibold text-arena-text-muted">
-                  <Sparkles size={12} className="text-arena-primary" />
-                  {t("intro.estimate")}
-                </div>
-              </div>
-            )}
-
-            {step.kind === "position" && (
-              <div>
-                <StepHeading
-                  eyebrow={t("position.eyebrow")}
-                  title={t("position.title")}
-                  description={t("position.description")}
-                />
-                <section className="mb-6">
-                  <h2 className="mb-3 font-sora text-[14px] font-bold text-arena-text">
-                    {t("position.primaryLabel")}
-                  </h2>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {POSITIONS.map(pos => {
-                      const Icon = POSITION_ICONS[pos];
-                      const selected = primaryPosition === pos;
-                      return (
-                        <PositionChip
-                          key={pos}
-                          icon={Icon}
-                          label={t(`positions.${pos}.label`)}
-                          hint={t(`positions.${pos}.hint`)}
-                          selected={selected}
-                          onClick={() => selectPrimary(pos)}
-                        />
-                      );
-                    })}
+        <div className="relative flex-1">
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
+              key={index}
+              custom={direction}
+              initial={{ opacity: 0, x: direction * 48 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction * -48 }}
+              transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
+            >
+              {step.kind === "intro" && (
+                <div className="flex flex-col items-center pt-6 text-center">
+                  <div className="mb-6 flex size-[72px] items-center justify-center rounded-[20px] border border-arena-primary/45 bg-arena-primary/12 shadow-[0_0_40px_rgba(124,255,79,.22)]">
+                    <Sparkles
+                      size={32}
+                      className="text-arena-primary"
+                      strokeWidth={1.8}
+                    />
                   </div>
-                </section>
+                  <p className="mb-1.5 text-2xs font-bold tracking-[0.16em] text-arena-text-muted uppercase">
+                    {t("intro.eyebrow")}
+                  </p>
+                  <h1 className="mb-3 font-sora text-[26px] font-extrabold leading-tight text-arena-text">
+                    {t("intro.title")}
+                  </h1>
+                  <p className="max-w-[360px] text-[13.5px] leading-relaxed text-arena-text-sec">
+                    {t("intro.description")}
+                  </p>
+                  <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-arena-border bg-arena-surface px-3 py-1.5 text-[11px] font-semibold text-arena-text-muted">
+                    <Sparkles size={12} className="text-arena-primary" />
+                    {t("intro.estimate")}
+                  </div>
+                </div>
+              )}
 
-                <section>
-                  <div className="mb-3 flex items-end justify-between gap-3">
-                    <h2 className="font-sora text-[14px] font-bold text-arena-text">
-                      {t("position.secondaryLabel")}
+              {step.kind === "position" && (
+                <div>
+                  <StepHeading
+                    eyebrow={t("position.eyebrow")}
+                    title={t("position.title")}
+                    description={t("position.description")}
+                  />
+                  <section className="mb-6">
+                    <h2 className="mb-3 font-sora text-[14px] font-bold text-arena-text">
+                      {t("position.primaryLabel")}
                     </h2>
-                    <span className="shrink-0 text-2xs font-bold tracking-[0.1em] text-arena-text-muted uppercase">
-                      {t("position.optional")}
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {POSITIONS.map(pos => {
+                        const Icon = POSITION_ICONS[pos];
+                        const selected = primaryPosition === pos;
+                        return (
+                          <PositionChip
+                            key={pos}
+                            icon={Icon}
+                            label={t(`positions.${pos}.label`)}
+                            hint={t(`positions.${pos}.hint`)}
+                            selected={selected}
+                            onClick={() => selectPrimary(pos)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </section>
+
+                  <section>
+                    <div className="mb-3 flex items-end justify-between gap-3">
+                      <h2 className="font-sora text-[14px] font-bold text-arena-text">
+                        {t("position.secondaryLabel")}
+                      </h2>
+                      <span className="shrink-0 text-2xs font-bold tracking-[0.1em] text-arena-text-muted uppercase">
+                        {t("position.optional")}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {POSITIONS.map(pos => {
+                        const Icon = POSITION_ICONS[pos];
+                        const disabled = pos === primaryPosition;
+                        const selected = secondaryPosition === pos;
+                        return (
+                          <PositionChip
+                            key={pos}
+                            icon={Icon}
+                            label={t(`positions.${pos}.label`)}
+                            hint={t(`positions.${pos}.hint`)}
+                            selected={selected}
+                            disabled={disabled}
+                            onClick={() => toggleSecondary(pos)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {step.kind === "skill" && (
+                <SkillStep
+                  skill={step.skill}
+                  value={skills[step.skill]}
+                  onSelect={value => setSkill(step.skill, value)}
+                  t={t}
+                />
+              )}
+
+              {step.kind === "review" && (
+                <div>
+                  <StepHeading
+                    eyebrow={t("review.eyebrow")}
+                    title={t("review.title")}
+                    description={t("review.description")}
+                  />
+
+                  <div className="mb-4 flex items-center justify-between rounded-[16px] border border-arena-primary/35 bg-arena-primary/8 px-4 py-3.5">
+                    <div>
+                      <p className="text-2xs font-bold tracking-[0.12em] text-arena-text-muted uppercase">
+                        {t("review.overallLabel")}
+                      </p>
+                      <p className="mt-0.5 text-[12px] text-arena-text-sec">
+                        {primaryPosition
+                          ? t(`positions.${primaryPosition}.label`)
+                          : "—"}
+                        {secondaryPosition
+                          ? ` · ${t(`positions.${secondaryPosition}.label`)}`
+                          : ""}
+                      </p>
+                    </div>
+                    <span className="font-sora text-[30px] font-extrabold leading-none text-arena-primary">
+                      {previewOverall.toFixed(1)}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {POSITIONS.map(pos => {
-                      const Icon = POSITION_ICONS[pos];
-                      const disabled = pos === primaryPosition;
-                      const selected = secondaryPosition === pos;
-                      return (
-                        <PositionChip
-                          key={pos}
-                          icon={Icon}
-                          label={t(`positions.${pos}.label`)}
-                          hint={t(`positions.${pos}.hint`)}
-                          selected={selected}
-                          disabled={disabled}
-                          onClick={() => toggleSecondary(pos)}
-                        />
-                      );
-                    })}
+
+                  <div className="overflow-hidden rounded-[16px] border border-arena-border bg-arena-surface divide-y divide-arena-border/50">
+                    {OUTFIELD_SKILLS.map(skill => (
+                      <ReviewRow
+                        key={skill}
+                        icon={SKILL_ICONS[skill]}
+                        label={t(`skills.${skill}.label`)}
+                        value={skills[skill]}
+                      />
+                    ))}
+                    {primaryPosition === "GK" && (
+                      <ReviewRow
+                        icon={SKILL_ICONS.goalkeeping}
+                        label={t("skills.goalkeeping.label")}
+                        value={skills.goalkeeping}
+                      />
+                    )}
                   </div>
-                </section>
-              </div>
-            )}
 
-            {step.kind === "skill" && (
-              <SkillStep
-                skill={step.skill}
-                value={skills[step.skill]}
-                onSelect={value => setSkill(step.skill, value)}
-                t={t}
-              />
-            )}
-
-            {step.kind === "review" && (
-              <div>
-                <StepHeading
-                  eyebrow={t("review.eyebrow")}
-                  title={t("review.title")}
-                  description={t("review.description")}
-                />
-
-                <div className="mb-4 flex items-center justify-between rounded-[16px] border border-arena-primary/35 bg-arena-primary/8 px-4 py-3.5">
-                  <div>
-                    <p className="text-2xs font-bold tracking-[0.12em] text-arena-text-muted uppercase">
-                      {t("review.overallLabel")}
-                    </p>
-                    <p className="mt-0.5 text-[12px] text-arena-text-sec">
-                      {primaryPosition
-                        ? t(`positions.${primaryPosition}.label`)
-                        : "—"}
-                      {secondaryPosition
-                        ? ` · ${t(`positions.${secondaryPosition}.label`)}`
-                        : ""}
-                    </p>
-                  </div>
-                  <span className="font-sora text-[30px] font-extrabold leading-none text-arena-primary">
-                    {previewOverall.toFixed(1)}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => go(1)}
+                    className="mt-3 w-full text-center text-[12px] font-semibold text-arena-text-muted transition-colors hover:text-arena-text"
+                  >
+                    {t("review.edit")}
+                  </button>
                 </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
-                <div className="overflow-hidden rounded-[16px] border border-arena-border bg-arena-surface divide-y divide-arena-border/50">
-                  {OUTFIELD_SKILLS.map(skill => (
-                    <ReviewRow
-                      key={skill}
-                      icon={SKILL_ICONS[skill]}
-                      label={t(`skills.${skill}.label`)}
-                      value={skills[skill]}
-                    />
-                  ))}
-                  {primaryPosition === "GK" && (
-                    <ReviewRow
-                      icon={SKILL_ICONS.goalkeeping}
-                      label={t("skills.goalkeeping.label")}
-                      value={skills.goalkeeping}
-                    />
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => go(1)}
-                  className="mt-3 w-full text-center text-[12px] font-semibold text-arena-text-muted transition-colors hover:text-arena-text"
-                >
-                  {t("review.edit")}
-                </button>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      <AnimatePresence>
-        {saved && (
-          <motion.div
-            role="status"
-            aria-live="polite"
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-arena-success/35 bg-arena-success/10 px-4 py-3 text-sm font-semibold text-arena-success"
-          >
-            <Check size={16} strokeWidth={2.5} aria-hidden="true" />
-            <span>{t("actions.saved")}</span>
-          </motion.div>
-        )}
-        {error && (
-          <motion.p
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="mt-4 text-center text-sm text-arena-danger"
-          >
-            {error}
-          </motion.p>
-        )}
-      </AnimatePresence>
-
-      {/* Footer */}
-      <div className="mt-6 pt-2">
-        {step.kind === "review" ? (
-          saved ? (
-            <Link
-              href="/arena/profile"
-              className="press flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary px-6 text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/90 no-underline"
+        <AnimatePresence>
+          {saved && (
+            <motion.div
+              role="status"
+              aria-live="polite"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-arena-success/35 bg-arena-success/10 px-4 py-3 text-sm font-semibold text-arena-success"
             >
-              <ArrowLeft size={16} strokeWidth={2.5} aria-hidden="true" />
-              <span>{t("actions.back")}</span>
-            </Link>
+              <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+              <span>{t("actions.saved")}</span>
+            </motion.div>
+          )}
+          {error && (
+            <motion.p
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="mt-4 text-center text-sm text-arena-danger"
+            >
+              {error}
+            </motion.p>
+          )}
+        </AnimatePresence>
+
+        {/* Footer */}
+        <div className="mt-6 pt-2">
+          {step.kind === "review" ? (
+            saved ? (
+              <Link
+                href="/arena/profile"
+                className="press flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-primary px-6 text-[14px] font-bold text-arena-bg shadow-[0_0_20px_rgba(124,255,79,0.25)] transition-all hover:bg-arena-primary/90 no-underline"
+              >
+                <ArrowLeft size={16} strokeWidth={2.5} aria-hidden="true" />
+                <span>{t("actions.back")}</span>
+              </Link>
+            ) : (
+              <Cta
+                type="button"
+                onClick={handleSave}
+                loading={saving}
+                fullWidth
+                size="lg"
+                className="gap-2 shadow-[0_0_20px_rgba(124,255,79,0.25)]"
+              >
+                {saving ? t("actions.saving") : t("actions.finish")}
+                {!saving && <Check size={16} strokeWidth={2.5} />}
+              </Cta>
+            )
           ) : (
             <Cta
               type="button"
-              onClick={handleSave}
-              loading={saving}
+              onClick={() => go(index + 1)}
+              disabled={!canAdvance}
               fullWidth
               size="lg"
-              className="gap-2 shadow-[0_0_20px_rgba(124,255,79,0.25)]"
+              className={cn(
+                "gap-2",
+                canAdvance && "shadow-[0_0_20px_rgba(124,255,79,0.25)]",
+              )}
             >
-              {saving ? t("actions.saving") : t("actions.finish")}
-              {!saving && <Check size={16} strokeWidth={2.5} />}
+              {step.kind === "intro"
+                ? t("actions.start")
+                : t("actions.continue")}
+              <ArrowRight size={16} strokeWidth={2.5} />
             </Cta>
-          )
-        ) : (
-          <Cta
-            type="button"
-            onClick={() => go(index + 1)}
-            disabled={!canAdvance}
-            fullWidth
-            size="lg"
-            className={cn(
-              "gap-2",
-              canAdvance && "shadow-[0_0_20px_rgba(124,255,79,0.25)]",
-            )}
-          >
-            {step.kind === "intro" ? t("actions.start") : t("actions.continue")}
-            <ArrowRight size={16} strokeWidth={2.5} />
-          </Cta>
-        )}
+          )}
+        </div>
       </div>
+      {step.kind !== "review" && (
+        <aside
+          aria-label={t("review.overallLabel")}
+          className="sticky top-6 mt-4 hidden flex-col gap-3 lg:flex"
+        >
+          <div className="flex items-center justify-between rounded-[16px] border border-arena-primary/35 bg-arena-primary/8 px-4 py-3.5">
+            <div>
+              <p className="text-2xs font-bold tracking-[0.12em] text-arena-text-muted uppercase">
+                {t("review.overallLabel")}
+              </p>
+              <p className="mt-0.5 text-[12px] text-arena-text-sec">
+                {primaryPosition
+                  ? t(`positions.${primaryPosition}.label`)
+                  : "—"}
+                {secondaryPosition
+                  ? ` · ${t(`positions.${secondaryPosition}.label`)}`
+                  : ""}
+              </p>
+            </div>
+            <span className="font-sora text-[30px] font-extrabold leading-none text-arena-primary">
+              {previewOverall.toFixed(1)}
+            </span>
+          </div>
+          <div className="divide-y divide-arena-border/50 overflow-hidden rounded-[16px] border border-arena-border bg-arena-surface">
+            {OUTFIELD_SKILLS.map(skill => (
+              <ReviewRow
+                key={skill}
+                icon={SKILL_ICONS[skill]}
+                label={t(`skills.${skill}.label`)}
+                value={skills[skill]}
+              />
+            ))}
+            {primaryPosition === "GK" && (
+              <ReviewRow
+                icon={SKILL_ICONS.goalkeeping}
+                label={t("skills.goalkeeping.label")}
+                value={skills.goalkeeping}
+              />
+            )}
+          </div>
+        </aside>
+      )}
     </div>
   );
 }
