@@ -138,50 +138,82 @@ export function NotificationsList({
           )}
         </header>
 
-        <section className="jb-esports-panel flex flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-center gap-1 overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none">
+        <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+          <nav
+            aria-label={t("header.title")}
+            className="jb-esports-panel sticky top-6 hidden flex-col gap-1 p-2 lg:flex"
+          >
             {NOTIFICATION_FILTER_KEYS.map(key => {
               const active = filter === key;
+              const count = notifications.filter(n =>
+                matchesFilter(n.type, n.read, key),
+              ).length;
               return (
                 <button
                   key={key}
                   type="button"
-                  data-active={active}
+                  aria-pressed={active}
                   onClick={() => setFilter(key)}
                   className={cn(
-                    "jb-tab-underline shrink-0 px-4 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
+                    "press flex min-h-11 items-center justify-between gap-3 rounded-xl px-3.5 text-sm font-bold transition-colors",
                     active
-                      ? "text-arena-text"
-                      : "text-arena-text-muted hover:text-arena-text-sec",
+                      ? "bg-arena-primary/12 text-arena-text"
+                      : "text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text",
                   )}
                 >
-                  {t(`filters.${key}`)}
+                  <span>{t(`filters.${key}`)}</span>
+                  <span className="text-2xs font-extrabold tabular-nums text-arena-text-muted">
+                    {count}
+                  </span>
                 </button>
               );
             })}
-          </div>
+          </nav>
+          <section className="jb-esports-panel flex flex-1 flex-col">
+            <div className="flex shrink-0 items-center justify-center gap-1 lg:hidden overflow-x-auto border-b border-dashed border-arena-border/80 px-4 pt-2 scrollbar-none">
+              {NOTIFICATION_FILTER_KEYS.map(key => {
+                const active = filter === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    data-active={active}
+                    onClick={() => setFilter(key)}
+                    className={cn(
+                      "jb-tab-underline shrink-0 px-4 py-3.5 text-[13px] tracking-wide whitespace-nowrap",
+                      active
+                        ? "text-arena-text"
+                        : "text-arena-text-muted hover:text-arena-text-sec",
+                    )}
+                  >
+                    {t(`filters.${key}`)}
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="flex-1 overflow-y-auto p-3 sm:p-5">
-            {filtered.length === 0 ? (
-              <EmptyState
-                t={t}
-                hasFilter={filter !== "all"}
-                onShowAll={() => setFilter("all")}
-              />
-            ) : (
-              <ul className="space-y-2.5">
-                {filtered.map(notification => (
-                  <NotificationRow
-                    key={notification.id}
-                    notification={notification}
-                    locale={locale}
-                    onMarkAsRead={handleMarkAsRead}
-                  />
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+            <div className="flex-1 overflow-y-auto p-3 sm:p-5">
+              {filtered.length === 0 ? (
+                <EmptyState
+                  t={t}
+                  hasFilter={filter !== "all"}
+                  onShowAll={() => setFilter("all")}
+                />
+              ) : (
+                <ul className="space-y-2.5">
+                  {filtered.map(notification => (
+                    <NotificationRow
+                      key={notification.id}
+                      notification={notification}
+                      locale={locale}
+                      onMarkAsRead={handleMarkAsRead}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );
