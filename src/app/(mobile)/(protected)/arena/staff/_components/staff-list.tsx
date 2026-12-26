@@ -119,9 +119,9 @@ export function StaffList({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
     >
-      <div className="jb-page-inner mx-auto flex max-w-2xl flex-col space-y-4 pb-24 lg:max-w-5xl lg:space-y-5">
+      <div className="jb-page-inner mx-auto flex max-w-2xl flex-col space-y-4 pb-24 lg:grid lg:max-w-6xl lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0">
         {/* 1. Clean Header Row */}
-        <header className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <header className="flex flex-wrap items-center justify-between gap-3 pt-1 lg:col-span-2">
           <div className="min-w-0">
             <p className="jb-kicker mb-1 wrap-anywhere">{teamName}</p>
             <h1 className="jb-font-esports text-[26px] font-extrabold uppercase leading-none tracking-tight text-arena-text">
@@ -146,7 +146,7 @@ export function StaffList({
         {/* 2. Featured Midnight Hero (KPIs + Owner Row) */}
         <section
           aria-label={t("page.summaryLabel")}
-          className="relative overflow-hidden rounded-2xl border border-white/15 bg-arena-night p-4 text-white shadow-md"
+          className="relative overflow-hidden rounded-2xl border border-white/15 bg-arena-night p-4 text-white shadow-md lg:sticky lg:top-6 lg:col-start-1 lg:row-start-2"
         >
           {/* Subtle geometric pitch watermark */}
           <svg
@@ -237,13 +237,16 @@ export function StaffList({
         </section>
 
         {/* 3. Technical Staff Section */}
-        <section aria-label={t("page.technicalStaff")} className="space-y-2.5">
+        <section
+          aria-label={t("page.technicalStaff")}
+          className="space-y-2.5 lg:col-start-2 lg:row-span-2 lg:row-start-2"
+        >
           <p className="text-xs font-extrabold uppercase tracking-wider text-arena-text-muted">
             {t("page.technicalStaff")} · {staffRows.length}
           </p>
 
           {staffRows.length > 0 ? (
-            <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+            <ul className="grid grid-cols-1 gap-2.5 2xl:grid-cols-2 lg:gap-3">
               {staffRows.map((row, index) => (
                 <motion.li
                   key={row.userId}
