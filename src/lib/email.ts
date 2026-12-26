@@ -5,10 +5,25 @@ import { Resend } from "resend";
 import { AttendanceConfirmedEmail } from "@/components/emails/attendance-confirmed-email";
 import { AuthOtpEmail } from "@/components/emails/auth-otp-email";
 import { ClubTransferEmail } from "@/components/emails/club-transfer-email";
+import { EventCancelledEmail } from "@/components/emails/event-cancelled-email";
 import { EventReminderEmail } from "@/components/emails/event-reminder-email";
+import {
+  type EventChange,
+  EventUpdatedEmail,
+} from "@/components/emails/event-updated-email";
 import { GuestRsvpOtpEmail } from "@/components/emails/guest-rsvp-otp-email";
+import { NewCallupEmail } from "@/components/emails/new-callup-email";
+import { PaymentConfirmedEmail } from "@/components/emails/payment-confirmed-email";
 import { PaymentProofRequestEmail } from "@/components/emails/payment-proof-request-email";
+import { PaymentRejectedEmail } from "@/components/emails/payment-rejected-email";
+import { PaymentReminderEmail } from "@/components/emails/payment-reminder-email";
+import { RosterMessageEmail } from "@/components/emails/roster-message-email";
 import { TeamTransferEmail } from "@/components/emails/team-transfer-email";
+import {
+  type TransferOutcome,
+  TransferResolvedEmail,
+} from "@/components/emails/transfer-resolved-email";
+import { WaitlistPromotedEmail } from "@/components/emails/waitlist-promoted-email";
 import { WelcomeEmail } from "@/components/emails/welcome-email";
 
 const resend = process.env.RESEND_API_KEY
@@ -198,7 +213,7 @@ export async function sendAuthOtp(to: string, otp: string) {
 export async function sendWelcomeEmail(to: string, name: string) {
   return send({
     to,
-    subject: "Bem-vindo à Arena JogaBola! ⚽",
+    subject: "Bem-vindo à Arena JogaBola",
     react: React.createElement(WelcomeEmail, { name, email: to }),
   });
 }
@@ -237,7 +252,7 @@ export async function sendAttendanceConfirmed(
 ) {
   return send({
     to,
-    subject: `✅ Presença confirmada — ${event.title}`,
+    subject: `Presença confirmada — ${event.title}`,
     react: React.createElement(AttendanceConfirmedEmail, {
       name,
       eventTitle: event.title,
@@ -267,7 +282,7 @@ export async function sendEventReminder(
 ) {
   return send({
     to,
-    subject: `🏆 Lembrete: ${event.title} ${event.hoursUntil <= 24 ? "amanhã" : `dentro de ${Math.round(event.hoursUntil / 24)} dias`}`,
+    subject: `Lembrete: ${event.title} ${event.hoursUntil <= 24 ? "amanhã" : `dentro de ${Math.round(event.hoursUntil / 24)} dias`}`,
     react: React.createElement(EventReminderEmail, {
       name,
       eventTitle: event.title,
@@ -351,6 +366,180 @@ export async function sendClubTransferEmail(
       }),
       token: transfer.token,
     }),
+  });
+}
+
+export async function sendPaymentReminder(
+  to: string,
+  payment: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    amountCents: number;
+    currency: string;
+    eventId: number;
+    deadlineHours: number;
+  },
+) {
+  return send({
+    to,
+    subject: `Pagamento pendente — ${payment.eventTitle}`,
+    react: React.createElement(PaymentReminderEmail, payment),
+  });
+}
+
+export async function sendPaymentConfirmed(
+  to: string,
+  payment: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    amountCents: number;
+    currency: string;
+    eventId: number;
+    method?: string;
+  },
+) {
+  return send({
+    to,
+    subject: `Pagamento confirmado — ${payment.eventTitle}`,
+    react: React.createElement(PaymentConfirmedEmail, payment),
+  });
+}
+
+export async function sendPaymentRejected(
+  to: string,
+  payment: {
+    name: string;
+    eventTitle: string;
+    amountCents: number;
+    currency: string;
+    eventId: number;
+    paymentId: number;
+    reason?: string;
+  },
+) {
+  return send({
+    to,
+    subject: `Comprovativo recusado — ${payment.eventTitle}`,
+    react: React.createElement(PaymentRejectedEmail, payment),
+  });
+}
+
+export async function sendNewCallup(
+  to: string,
+  callup: {
+    name: string;
+    teamName: string;
+    organizerName: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    eventLocation: string;
+    eventId: number;
+    confirmedCount?: number;
+    totalSpots?: number;
+  },
+) {
+  return send({
+    to,
+    subject: `Nova convocatória — ${callup.eventTitle}`,
+    react: React.createElement(NewCallupEmail, callup),
+  });
+}
+
+export async function sendEventCancelled(
+  to: string,
+  event: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    eventLocation: string;
+    reason?: string;
+  },
+) {
+  return send({
+    to,
+    subject: `Jogo cancelado — ${event.eventTitle}`,
+    react: React.createElement(EventCancelledEmail, event),
+  });
+}
+
+export async function sendEventUpdated(
+  to: string,
+  event: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    eventLocation: string;
+    eventId: number;
+    changes: EventChange[];
+  },
+) {
+  return send({
+    to,
+    subject: `Alteração ao jogo — ${event.eventTitle}`,
+    react: React.createElement(EventUpdatedEmail, event),
+  });
+}
+
+export async function sendWaitlistPromoted(
+  to: string,
+  event: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    eventLocation: string;
+    eventId: number;
+  },
+) {
+  return send({
+    to,
+    subject: `Abriu uma vaga — ${event.eventTitle}`,
+    react: React.createElement(WaitlistPromotedEmail, event),
+  });
+}
+
+export async function sendRosterMessage(
+  to: string,
+  message: {
+    name: string;
+    teamName?: string;
+    senderName?: string;
+    subject: string;
+    message: string;
+  },
+) {
+  return send({
+    to,
+    subject: message.subject,
+    react: React.createElement(RosterMessageEmail, message),
+  });
+}
+
+export async function sendTransferResolved(
+  to: string,
+  transfer: {
+    kind: "team" | "club";
+    entityName: string;
+    recipientName: string;
+    outcome: TransferOutcome;
+  },
+) {
+  const label = {
+    accepted: "concluída",
+    declined: "recusada",
+    expired: "expirada",
+  }[transfer.outcome];
+  return send({
+    to,
+    subject: `Transferência ${label} — ${transfer.entityName}`,
+    react: React.createElement(TransferResolvedEmail, transfer),
   });
 }
 

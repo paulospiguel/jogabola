@@ -1,12 +1,12 @@
-import { Section, Text } from "@react-email/components";
 import {
   APP_URL,
   CardBody,
   CardFooter,
-  colors,
   EmailLayout,
+  Notice,
+  Paragraph,
   PrimaryButton,
-  SectionTitle,
+  Strong,
 } from "./base/email-layout";
 
 interface ClubTransferEmailProps {
@@ -24,72 +24,33 @@ export function ClubTransferEmail({
   token,
 }: ClubTransferEmailProps) {
   return (
-    <EmailLayout preview={`${fromName} quer passar-te o clube ${clubName}`}>
+    <EmailLayout
+      preview={`${fromName} quer passar-te o clube ${clubName}`}
+      hero={{
+        kicker: "Transferência de clube",
+        title: `Queres assumir a propriedade de ${clubName}?`,
+        subtitle: "Tens um pedido de transferência à espera de resposta.",
+        badge: "shield",
+      }}
+    >
       <CardBody>
-        <SectionTitle>Transferência de clube</SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          Queres assumir a propriedade de {clubName}?
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 20px",
-            lineHeight: 1.6,
-          }}
-        >
-          <span style={{ color: colors.textSec, fontWeight: 600 }}>
-            {fromName}
-          </span>{" "}
-          quer transferir-te a propriedade do clube{" "}
-          <strong style={{ color: colors.text }}>{clubName}</strong> no
-          JogaBola. Ao aceitar, passas a ser o Dono e administrador do clube.
-        </Text>
-
+        <Paragraph>
+          <Strong>{fromName}</Strong> quer transferir-te a propriedade do clube{" "}
+          <Strong>{clubName}</Strong> no JogaBola. Ao aceitar, passas a ser o
+          Dono e administrador do clube.
+        </Paragraph>
+        <Notice tone="info" title={`Válido até ${expiresAt}`}>
+          Até aceitares, a propriedade e as equipas do clube mantêm-se
+          inalteradas.
+        </Notice>
         <PrimaryButton
           href={`${APP_URL}/club-transfer/${token}`}
           label="Ver pedido de transferência"
         />
       </CardBody>
-
-      <Section style={{ padding: "16px 28px 24px" }}>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: 0,
-            padding: "12px 16px",
-            backgroundColor: "#0B1622",
-            borderRadius: 10,
-            borderLeft: `3px solid ${colors.info}`,
-          }}
-        >
-          O pedido expira a{" "}
-          <strong style={{ color: colors.text }}>{expiresAt}</strong>. Até
-          aceitares, a propriedade e as equipas do clube mantêm-se inalteradas.
-        </Text>
-      </Section>
-
       <CardFooter>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          Não estavas à espera deste pedido? Ignora este email — nada muda até o
-          aceitares.
-        </Text>
+        Não estavas à espera deste pedido? Ignora este e-mail, nada muda até o
+        aceitares.
       </CardFooter>
     </EmailLayout>
   );
