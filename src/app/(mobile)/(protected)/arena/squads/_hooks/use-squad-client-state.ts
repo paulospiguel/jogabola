@@ -74,6 +74,7 @@ export function useSquadClientState(manage: boolean) {
       manage && recipient
         ? players.find(p => p.id === recipient && p.email)
         : null,
+    manage,
     visible: filterSquad(players, search, filters, manage),
     squad: deriveSquadQueryState({
       data: players,
