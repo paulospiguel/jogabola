@@ -325,7 +325,7 @@ export function DashboardActivity({
       {notices.map(n => (
         <Link className="press" key={n.id} href="/arena/notifications">
           <Bell size={20} aria-hidden />
-          {n.title || n.message}
+          {(n.title || n.message).replaceAll("**", "")}
           <ChevronRight size={18} aria-hidden />
         </Link>
       ))}

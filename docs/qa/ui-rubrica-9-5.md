@@ -6,6 +6,28 @@ Revisão de 24-12-2026 (duas passagens). Notas são **julgamento do revisor** ap
 - **Leitura de código** para o que o varrimento não vê (estados, i18n, tokens).
 Não foi usado Lighthouse. As rotas dinâmicas sem dados locais (`/arena/payments/[id]`, `transfer/*`) não entraram na 2.ª passagem.
 
+## Estado atual: revisão sobre a develop + PR 69 (26-12-2026)
+
+As notas das secções seguintes foram dadas **antes** da fusão com a `develop`. A fusão (67 ficheiros em conflito) fez prevalecer o desenho novo da `develop`; por isso as notas abaixo **não se aplicam sem reverificação** aos ecrãs redesenhados. Estado real:
+
+**Reaplicado e medido sobre o desenho novo**
+- Simulador: zoom 100–300% (+/−, repor, pinça, arrastar, duplo toque, sem transição com `prefers-reduced-motion`), áreas de toque limitadas ao vizinho mais próximo (0 seleções erradas em 264 toques a 100% e 0 a 250% em 2D e 3D a 375px) e canvas 3D re-renderizado com mais resolução quando o zoom assenta.
+- Notificações: em `lg` coluna de filtros à esquerda; badges com a contagem em cada filtro (também em mobile).
+- Staff: em `lg` resumo fixo à esquerda e equipa técnica à direita.
+- Plantel: chips de posição numa só linha com badge de contagem real e `aria-label` com posição e número; cabem a 375px e deslizam abaixo disso.
+- Início: o resumo de atividade já não mostra os `**` do texto das notificações.
+
+**Já resolvido pela própria develop (confirmado em captura)**
+- Eventos (lista e calendário) com duas colunas em desktop; CLS das definições do clube (painel de ciclo de vida só monta depois dos catálogos); estatísticas do clube sem partir palavras.
+
+**Não reaplicado**
+- Autoavaliação: a `develop` redesenhou-a com CSS próprio (`pf-*`); o painel lateral com a avaliação ao vivo não foi portado. Continua um assistente centrado de uma coluna.
+- Rankings e Histórico continuam com dados de demonstração (decisão do Paulo pendente).
+
+**Por medir/rever**
+- Fps do 3D com zoom: nesta máquina o Chrome ficou limitado a 30 fps em qualquer página, por isso não há prova de 60 fps; a pinça só foi testada com toques simulados.
+- O varrimento completo de 43 rotas e as notas por ecrã abaixo não foram repetidos sobre a develop; só Plantel, Eventos, Início, Cobranças, Notificações e Staff (375/768/1280, claro e escuro, sem overflow nem erros de consola; CLS de `/arena` a 375px 0,08).
+
 ## Rubrica (cada critério vale 0–10; nota do ecrã = média dos três critérios, mas nenhum critério pode ficar abaixo de 9,5 para o ecrã contar como "9,5")
 
 ### Usabilidade
