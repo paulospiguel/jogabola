@@ -72,9 +72,7 @@ export const Logo: React.FC<LogoProps> = ({
         sizes="(max-width: 768px) 40vw, 200px"
         className="object-contain"
       />
-      <span className="sr-only">
-        {t(APP.COMPANY.NAME)} — {t(APP.COMPANY.SLOGAN)}
-      </span>
+      <span className="sr-only">{t(APP.COMPANY.SLOGAN)}</span>
     </>
   );
 

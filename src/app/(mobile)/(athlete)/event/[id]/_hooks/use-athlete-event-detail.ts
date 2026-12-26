@@ -1,5 +1,7 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import {
   cancelUserAttendance,
@@ -8,52 +10,77 @@ import {
 } from "@/actions/attendance.actions";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { useArenaTask } from "@/hooks/use-arena-task";
+import { getAttendanceErrorMessage } from "../_utils/athlete-rsvp-errors";
 
 interface UseAthleteEventDetailOptions {
   eventId: number;
+  canRespond: boolean;
   userId: string;
   initialMyStatus: string | null;
   priceCents: number;
-  rosterOnly?: boolean;
+  rosterPriorityHours?: number;
+  initialReservationId?: number;
   t: (key: string) => string;
   refetch: () => void;
 }
 
 export function useAthleteEventDetail({
   eventId,
+  canRespond,
   userId,
   initialMyStatus,
   priceCents,
+  rosterPriorityHours,
+  initialReservationId,
   t,
   refetch,
 }: UseAthleteEventDetailOptions) {
-  const trackTask = useArenaTask("attendance", eventId);
+  const queryClient = useQueryClient();
 
   const [myStatus, setMyStatus] = useState<string | null>(initialMyStatus);
-  const [guestReservationId, setGuestReservationId] = useState<number | null>(
-    null,
+  const tRsvp = useTranslations("athleteRsvp");
+  const [reservation, setReservation] = useState<
+    { id: number; token?: string; protectedPaymentStatus?: string } | undefined
+  >(initialReservationId ? { id: initialReservationId } : undefined);
+  const [closedByServer, setClosedByServer] = useState(false);
+  const trackTask = useArenaTask(
+    "attendance",
+    eventId,
+    Boolean(userId) && canRespond && !closedByServer,
+    true,
   );
   const [showRsvpSheet, setShowRsvpSheet] = useState(false);
-  const [resumePayment, setResumePayment] = useState(false);
   const submitting = useRef(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState("");
 
-  function handleAttendanceSuccess(status: string, reservationId?: number) {
-    if (reservationId && !userId) {
-      setGuestReservationId(reservationId);
-    }
+  function handleAttendanceSuccess(
+    status: string,
+    reservationId?: number,
+    token?: string,
+    protectedPaymentStatus?: string,
+  ) {
+    const confirmed = status === ATTENDANCE_STATUS.CONFIRMED;
+    setReservation(
+      confirmed && reservationId
+        ? { id: reservationId, token, protectedPaymentStatus }
+        : undefined,
+    );
     setMyStatus(status);
-    setShowRsvpSheet(false);
+    setShowRsvpSheet(
+      Boolean(
+        confirmed && priceCents > 0 && reservationId && !protectedPaymentStatus,
+      ),
+    );
+    if (userId && priceCents > 0)
+      void queryClient.invalidateQueries({ queryKey: ["myPayment", eventId] });
     void refetch();
   }
 
-  async function handleConfirm(isCancelled: boolean) {
-    if (isCancelled || submitting.current) return;
+  async function handleConfirm(inactive: boolean) {
+    if (inactive || submitting.current) return;
     setActionError("");
-
-    if (!userId || (priceCents && priceCents > 0)) {
-      setResumePayment(false);
+    if (!userId) {
       setShowRsvpSheet(true);
       return;
     }
@@ -64,13 +91,22 @@ export function useAthleteEventDetail({
     const res = await confirmUserAttendance(eventId).catch(() => null);
     trackTask(res?.success ? "completed" : "error");
     if (res?.success) {
-      handleAttendanceSuccess(res.status ?? ATTENDANCE_STATUS.CONFIRMED);
-    } else if (res?.error === "EVENT_ROSTER_ONLY") {
-      setActionError(t("rosterOnlyError"));
-    } else if (res?.error === "EVENT_ENDED") {
-      setActionError(t("errors.eventEnded"));
+      handleAttendanceSuccess(
+        res.status,
+        res.reservationId,
+        undefined,
+        res.protectedPaymentStatus,
+      );
     } else {
-      setActionError(t("errors.confirmAttendance"));
+      if (res?.error === "EVENT_ENDED") setClosedByServer(true);
+      setActionError(
+        getAttendanceErrorMessage(
+          tRsvp,
+          res?.error,
+          t("errors.confirmAttendance"),
+          rosterPriorityHours,
+        ),
+      );
     }
     submitting.current = false;
     setActionLoading(false);
@@ -110,12 +146,20 @@ export function useAthleteEventDetail({
     setActionError("");
     submitting.current = true;
     setActionLoading(true);
+    trackTask("first_action");
     const res = await cancelUserAttendance(eventId).catch(() => null);
+    trackTask(res?.success ? "completed" : "error");
     if (res?.success) {
       setMyStatus(null);
+      setReservation(undefined);
       void refetch();
     } else {
-      setActionError(t("errors.cancelAttendance"));
+      if (res?.error === "EVENT_ENDED") setClosedByServer(true);
+      setActionError(
+        res?.error === "EVENT_ENDED"
+          ? tRsvp("errors.eventEnded")
+          : t("errors.cancelAttendance"),
+      );
     }
     submitting.current = false;
     setActionLoading(false);
@@ -123,11 +167,11 @@ export function useAthleteEventDetail({
 
   return {
     myStatus,
-    guestReservationId,
+    reservation,
+    closedByServer,
+    setClosedByServer,
     showRsvpSheet,
     setShowRsvpSheet,
-    resumePayment,
-    setResumePayment,
     actionLoading,
     actionError,
     handleAttendanceSuccess,

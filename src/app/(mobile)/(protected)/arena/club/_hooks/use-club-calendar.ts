@@ -6,6 +6,7 @@ import {
   listClubOpponents,
   listClubSeasons,
   listMyClubs,
+  listVisibleClubTeams,
 } from "@/actions/clubs.actions";
 import { getFixture, listClubFixtures } from "@/actions/fixtures.actions";
 import { getEvent, getEvents } from "@/actions/match-sessions.actions";
@@ -48,10 +49,14 @@ function retryOnce(failureCount: number, error: unknown) {
     : false;
 }
 
-export function useMyClubs() {
+export function useMyClubs(enabled = true, includeArchived = false) {
   return useQuery({
-    queryKey: clubCalendarKeys.myClubs(),
-    queryFn: async () => unwrapClubResult(await listMyClubs({})),
+    enabled,
+    queryKey: includeArchived
+      ? [...clubCalendarKeys.myClubs(), "with-archived"]
+      : clubCalendarKeys.myClubs(),
+    queryFn: async () =>
+      unwrapClubResult(await listMyClubs({ includeArchived })),
     staleTime: STALE_TIME,
     retry: retryOnce,
   });
@@ -63,7 +68,16 @@ export function useAttachableTeams(enabled: boolean) {
     queryKey: clubCalendarKeys.attachableTeams(),
     enabled,
     queryFn: async () => unwrapClubResult(await listAttachableTeams({})),
-    staleTime: STALE_TIME,
+    staleTime: 0,
+    retry: retryOnce,
+  });
+}
+
+export function useVisibleClubTeams(clubId: number) {
+  return useQuery({
+    queryKey: [...clubCalendarKeys.club(clubId), "teams"],
+    queryFn: async () =>
+      unwrapClubResult(await listVisibleClubTeams({ clubId })),
     retry: retryOnce,
   });
 }

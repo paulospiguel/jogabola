@@ -9,6 +9,7 @@ export const STAFF_PERMISSIONS = [
   "payments.manage",
   "communication.manage",
   "match.manage",
+  "fixtures.manage",
 ] as const;
 
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
@@ -26,7 +27,8 @@ export type StaffTitle = (typeof STAFF_TITLES)[number];
 
 export const TITLE_PRESETS: Record<StaffTitle, StaffPermission[]> = {
   coach: ["events.manage", "attendance.manage", "match.manage"],
-  director: [...STAFF_PERMISSIONS],
+  // Competitive fixtures are always an explicit owner decision (ADR 0013).
+  director: STAFF_PERMISSIONS.filter(p => p !== "fixtures.manage"),
   finance: ["payments.manage"],
   secretary: ["events.manage", "attendance.manage", "communication.manage"],
   other: [],

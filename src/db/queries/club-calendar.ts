@@ -21,6 +21,8 @@ import {
   fixtures,
   opponents,
   seasons,
+  teamCategories,
+  teamCategoryAssignments,
   teamMembers,
   teamStaff,
   teams,
@@ -32,6 +34,7 @@ import {
 } from "@/lib/club-calendar-errors";
 import { currentFootballSeason } from "@/lib/club-season";
 import { classifyErrorSafely } from "@/lib/safe-error";
+import type { StaffPermission } from "@/lib/staff-permissions";
 import type {
   AttachTeamToClubInput,
   ClubScopeInput,
@@ -68,6 +71,11 @@ export interface ClubSummary {
   archivedAt: string | null;
   /** Teams in this club whose registered owner is the caller. */
   ownedTeams: { id: number; name: string }[];
+  /**
+   * Active teams whose fixtures the caller may run: owned ones plus those
+   * where the caller is staff with `fixtures.manage` (ADR 0013).
+   */
+  fixtureTeams: { id: number; name: string }[];
 }
 
 export interface TeamSummary {
@@ -109,7 +117,7 @@ export interface FixtureDto {
   /** ISO 8601 instant (UTC). */
   startsAt: string;
   linkedMatchSessionId: number | null;
-  /** Presentation-only: the caller is the team's registered owner. */
+  /** Presentation-only: owner of the team, or staff with `fixtures.manage`. */
   canManage: boolean;
 }
 
@@ -219,6 +227,108 @@ async function lockOwnedTeam(
   return { id: team.id, clubId: team.clubId };
 }
 
+const FIXTURES_PERMISSION = "fixtures.manage" satisfies StaffPermission;
+
+const holdsFixturesPermission = sql`${FIXTURES_PERMISSION} = ANY(${teamStaff.permissions})`;
+
+/**
+ * Whether the caller is staff with `fixtures.manage`. The staff row is locked
+ * so a revocation cannot interleave with the write it authorizes.
+ */
+async function lockFixturesStaff(
+  tx: Transaction,
+  userId: string,
+  teamId: number,
+): Promise<boolean> {
+  const [staff] = await tx
+    .select({ id: teamStaff.id })
+    .from(teamStaff)
+    .where(
+      and(
+        eq(teamStaff.teamId, teamId),
+        eq(teamStaff.userId, userId),
+        holdsFixturesPermission,
+      ),
+    )
+    .for("share");
+  return Boolean(staff);
+}
+
+/**
+ * ADR 0013 write rule for fixtures: the registered owner, or staff holding
+ * `fixtures.manage`. Club membership is checked separately by the caller.
+ */
+async function lockFixtureTeam(
+  tx: Transaction,
+  userId: string,
+  teamId: number,
+): Promise<{ id: number; clubId: number | null }> {
+  const [team] = await tx
+    .select({
+      id: teams.id,
+      ownerId: teams.ownerId,
+      clubId: teams.clubId,
+      archivedAt: teams.archivedAt,
+    })
+    .from(teams)
+    .where(eq(teams.id, teamId))
+    .for("share");
+  if (!team) throw new ClubCalendarError(E.TEAM_NOT_FOUND);
+  if (
+    team.ownerId !== userId &&
+    !(await lockFixturesStaff(tx, userId, teamId))
+  ) {
+    const linked = await hasTeamLink(tx, userId, teamId);
+    throw new ClubCalendarError(linked ? E.FORBIDDEN : E.TEAM_NOT_FOUND);
+  }
+  if (team.archivedAt != null) throw new ClubCalendarError(E.TEAM_ARCHIVED);
+  return { id: team.id, clubId: team.clubId };
+}
+
+export type FixtureClubGrant =
+  | { ok: true; added: boolean; clubId: number }
+  | { ok: false; code: "TEAM_NOT_IN_CLUB" | "STAFF_NOT_CLUB_MEMBER" };
+
+/**
+ * Fixtures staff must belong to the team's club and there are no invites yet,
+ * so a club admin granting the permission adds them as a plain member. Call
+ * inside the transaction that grants the permission.
+ */
+export async function grantFixtureClubMembership(
+  tx: Transaction,
+  {
+    actorId,
+    targetId,
+    teamId,
+  }: { actorId: string; targetId: string; teamId: number },
+): Promise<FixtureClubGrant> {
+  const [team] = await tx
+    .select({ clubId: teams.clubId })
+    .from(teams)
+    .where(eq(teams.id, teamId))
+    .for("share");
+  if (team?.clubId == null) return { ok: false, code: "TEAM_NOT_IN_CLUB" };
+  const clubId = team.clubId;
+  const [club] = await tx
+    .select({ archivedAt: clubs.archivedAt })
+    .from(clubs)
+    .where(eq(clubs.id, clubId))
+    .for("share");
+  if (await lockMembership(tx, targetId, clubId)) {
+    return { ok: true, added: false, clubId };
+  }
+  const actor = await lockMembership(tx, actorId, clubId);
+  if (actor?.role !== "admin" || club?.archivedAt != null) {
+    return { ok: false, code: "STAFF_NOT_CLUB_MEMBER" };
+  }
+  const added = await tx
+    .insert(clubMembers)
+    .values({ clubId, userId: targetId, role: "member" })
+    .onConflictDoNothing()
+    .returning({ clubId: clubMembers.clubId });
+  return { ok: true, added: added.length > 0, clubId };
+}
+
 // ─── Clubs ───────────────────────────────────────────────────────────────
 
 /**
@@ -325,6 +435,23 @@ export async function listMyClubs(
         )
         .orderBy(asc(teams.name))
     : [];
+  const staffed = clubIds.length
+    ? await db
+        .select({ id: teams.id, name: teams.name, clubId: teams.clubId })
+        .from(teamStaff)
+        .innerJoin(teams, eq(teams.id, teamStaff.teamId))
+        .where(
+          and(
+            eq(teamStaff.userId, userId),
+            holdsFixturesPermission,
+            inArray(teams.clubId, clubIds),
+            isNull(teams.archivedAt),
+          ),
+        )
+    : [];
+  const manageable = [
+    ...new Map([...owned, ...staffed].map(team => [team.id, team])).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name));
   return {
     success: true,
     data: memberships.map(club => ({
@@ -334,6 +461,9 @@ export async function listMyClubs(
       isOwner: club.ownerId === userId,
       archivedAt: club.archivedAt ? club.archivedAt.toISOString() : null,
       ownedTeams: owned
+        .filter(team => team.clubId === club.id)
+        .map(({ id, name }) => ({ id, name })),
+      fixtureTeams: manageable
         .filter(team => team.clubId === club.id)
         .map(({ id, name }) => ({ id, name })),
     })),
@@ -590,7 +720,7 @@ export function deleteOpponent(
  * ADR 0005 read rule: the caller is a member of the fixture's club AND has
  * a server-validated link to the fixture's team (registered owner, roster
  * row or `team_staff` row). Club membership alone never grants access to a
- * team's fixtures. Staff read only; writes stay with the registered owner.
+ * team's fixtures. Writes need the registered owner or `fixtures.manage`.
  */
 function readableFixture(executor: Executor, userId: string): SQL {
   const clubMembership = exists(
@@ -604,32 +734,101 @@ function readableFixture(executor: Executor, userId: string): SQL {
         ),
       ),
   );
-  const rosterLink = exists(
-    executor
-      .select({ one: sql`1` })
-      .from(teamMembers)
-      .where(
-        and(
-          eq(teamMembers.teamId, fixtures.teamId),
-          eq(teamMembers.playerId, userId),
+  return and(clubMembership, readableTeam(executor, userId)) as SQL;
+}
+
+// Both reads join teams. A club role alone never grants access to a team.
+function readableTeam(executor: Executor, userId: string) {
+  return or(
+    eq(teams.ownerId, userId),
+    exists(
+      executor
+        .select({ one: sql`1` })
+        .from(teamMembers)
+        .where(
+          and(
+            eq(teamMembers.teamId, teams.id),
+            eq(teamMembers.playerId, userId),
+          ),
         ),
-      ),
-  );
-  const staffLink = exists(
-    executor
-      .select({ one: sql`1` })
-      .from(teamStaff)
-      .where(
-        and(
-          eq(teamStaff.teamId, fixtures.teamId),
-          eq(teamStaff.userId, userId),
+    ),
+    exists(
+      executor
+        .select({ one: sql`1` })
+        .from(teamStaff)
+        .where(
+          and(eq(teamStaff.teamId, teams.id), eq(teamStaff.userId, userId)),
         ),
-      ),
+    ),
   );
-  return and(
-    clubMembership,
-    or(eq(teams.ownerId, userId), rosterLink, staffLink),
-  ) as SQL;
+}
+
+export interface VisibleClubTeam extends TeamSummary {
+  logoUrl: string | null;
+  tags: string[];
+  /** False for teams only listed because the caller owns the club. */
+  access: boolean;
+  archived: boolean;
+}
+
+/**
+ * Members see the active teams they are linked to. The club owner also sees
+ * every other team of the club, limited to name, categories and state
+ * (ADR 0013): no logo, roster or way into the team.
+ */
+export async function listVisibleClubTeams(
+  db: ClubCalendarDb,
+  userId: string,
+  { clubId }: ClubScopeInput,
+): Promise<ActionResult<VisibleClubTeam[]>> {
+  const readable = readableTeam(db, userId) as SQL;
+  const rows = await db
+    .select({
+      id: teams.id,
+      name: teams.name,
+      logoUrl: teams.logoUrl,
+      archivedAt: teams.archivedAt,
+      access: sql<boolean>`coalesce(${readable}, false)`,
+      tag: teamCategories.name,
+    })
+    .from(teams)
+    .innerJoin(clubs, eq(clubs.id, teams.clubId))
+    .innerJoin(
+      clubMembers,
+      and(eq(clubMembers.clubId, teams.clubId), eq(clubMembers.userId, userId)),
+    )
+    .leftJoin(
+      teamCategoryAssignments,
+      eq(teamCategoryAssignments.teamId, teams.id),
+    )
+    .leftJoin(
+      teamCategories,
+      eq(teamCategories.id, teamCategoryAssignments.categoryId),
+    )
+    .where(
+      and(
+        eq(teams.clubId, clubId),
+        or(eq(clubs.ownerId, userId), and(isNull(teams.archivedAt), readable)),
+      ),
+    )
+    .orderBy(
+      asc(teams.name),
+      asc(teams.id),
+      asc(teamCategories.sortOrder),
+      asc(teamCategories.name),
+    );
+  const result = new Map<number, VisibleClubTeam>();
+  for (const { tag, archivedAt, ...team } of rows) {
+    const item = result.get(team.id) ?? {
+      ...team,
+      logoUrl: team.access ? team.logoUrl : null,
+      archived: archivedAt != null,
+      tags: [] as string[],
+    };
+    if (tag) item.tags.push(tag);
+    result.set(team.id, item);
+  }
+  return { success: true, data: [...result.values()] };
 }
 
 async function selectReadableFixtures(
@@ -644,6 +843,20 @@ async function selectReadableFixtures(
       teamId: teams.id,
       teamName: teams.name,
       teamOwnerId: teams.ownerId,
+      staffManages: sql<boolean>`${exists(
+        executor
+          .select({ one: sql`1` })
+          .from(teamStaff)
+          .where(
+            and(
+              eq(teamStaff.teamId, teams.id),
+              eq(teamStaff.userId, userId),
+              holdsFixturesPermission,
+            ),
+          ),
+      )}`,
+      teamArchivedAt: teams.archivedAt,
+      clubArchivedAt: clubs.archivedAt,
       seasonId: seasons.id,
       seasonName: seasons.name,
       opponentId: opponents.id,
@@ -654,6 +867,7 @@ async function selectReadableFixtures(
     })
     .from(fixtures)
     .innerJoin(teams, eq(teams.id, fixtures.teamId))
+    .innerJoin(clubs, eq(clubs.id, fixtures.clubId))
     .innerJoin(seasons, eq(seasons.id, fixtures.seasonId))
     .innerJoin(opponents, eq(opponents.id, fixtures.opponentId))
     .leftJoin(
@@ -672,7 +886,10 @@ async function selectReadableFixtures(
     competitionName: row.competitionName,
     startsAt: row.startsAt.toISOString(),
     linkedMatchSessionId: row.linkedMatchSessionId ?? null,
-    canManage: row.teamOwnerId === userId,
+    canManage:
+      (row.teamOwnerId === userId || row.staffManages) &&
+      !row.clubArchivedAt &&
+      !row.teamArchivedAt,
   }));
 }
 
@@ -724,7 +941,8 @@ async function readCreatedFixture(
 }
 
 /**
- * ADR 0005 write rule: club member AND registered team owner. Club scope is
+ * ADR 0005/0013 write rule: club member AND (registered team owner or staff
+ * with `fixtures.manage`). Club scope is
  * taken from the persisted team row, never from the client. An optional
  * match-session link is created in the same transaction, so a refused link
  * leaves no fixture behind.
@@ -736,7 +954,7 @@ export function createFixture(
 ): Promise<ActionResult<FixtureDto>> {
   return run("write", () =>
     db.transaction(async tx => {
-      const team = await lockOwnedTeam(tx, userId, input.teamId, "share");
+      const team = await lockFixtureTeam(tx, userId, input.teamId);
       if (team.clubId === null) {
         throw new ClubCalendarError(E.TEAM_NOT_IN_CLUB);
       }
@@ -775,7 +993,7 @@ export function createFixture(
   );
 }
 
-async function lockFixtureForOwner(
+async function lockFixtureForManager(
   tx: Transaction,
   userId: string,
   fixtureId: number,
@@ -799,7 +1017,10 @@ async function lockFixtureForOwner(
   if (!(await lockMembership(tx, userId, fixture.clubId))) {
     throw new ClubCalendarError(E.FIXTURE_NOT_FOUND);
   }
-  if (fixture.ownerId !== userId) {
+  if (
+    fixture.ownerId !== userId &&
+    !(await lockFixturesStaff(tx, userId, fixture.teamId))
+  ) {
     const linked = await hasTeamLink(tx, userId, fixture.teamId);
     throw new ClubCalendarError(linked ? E.FORBIDDEN : E.FIXTURE_NOT_FOUND);
   }
@@ -812,6 +1033,27 @@ async function lockFixtureForOwner(
   return { id: fixture.id, teamId: fixture.teamId };
 }
 
+/**
+ * Links a callup created in the same transaction to a fixture of its team.
+ * Throws `ClubCalendarError` or a unique violation, so the caller's
+ * transaction rolls the new callup back.
+ */
+export async function linkNewCallupToFixture(
+  tx: Transaction,
+  userId: string,
+  input: { fixtureId: number; teamId: number; matchSessionId: number },
+): Promise<void> {
+  const fixture = await lockFixtureForManager(tx, userId, input.fixtureId);
+  if (fixture.teamId !== input.teamId) {
+    throw new ClubCalendarError(E.FIXTURE_NOT_FOUND);
+  }
+  await tx.insert(fixtureMatchSessions).values({
+    fixtureId: fixture.id,
+    teamId: fixture.teamId,
+    matchSessionId: input.matchSessionId,
+  });
+}
+
 export function linkMatchSession(
   db: ClubCalendarDb,
   userId: string,
@@ -819,7 +1061,7 @@ export function linkMatchSession(
 ): Promise<ActionResult<FixtureDto>> {
   return run("write", () =>
     db.transaction(async tx => {
-      const fixture = await lockFixtureForOwner(tx, userId, input.fixtureId);
+      const fixture = await lockFixtureForManager(tx, userId, input.fixtureId);
       // The composite FK rejects a match session of another team.
       await tx.insert(fixtureMatchSessions).values({
         fixtureId: fixture.id,
@@ -838,7 +1080,7 @@ export function unlinkMatchSession(
 ): Promise<ActionResult<FixtureDto>> {
   return run("write", () =>
     db.transaction(async tx => {
-      const fixture = await lockFixtureForOwner(tx, userId, input.fixtureId);
+      const fixture = await lockFixtureForManager(tx, userId, input.fixtureId);
       await tx
         .delete(fixtureMatchSessions)
         .where(eq(fixtureMatchSessions.fixtureId, fixture.id));

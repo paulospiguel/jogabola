@@ -36,9 +36,7 @@ export async function PlayerCard({ player }: { player: PublicPlayerProfile }) {
           // Only a single visible verified team is unambiguous. Never use hidden history.
           team:
             player.verified.length === 1 ? player.verified[0].teamName : null,
-          games: player.verified.length
-            ? player.verified.reduce((sum, entry) => sum + entry.matches, 0)
-            : null,
+          // Event confirmations do not establish games played. The history lists them separately.
         }}
       />
       <div className="flex flex-col items-center text-center">

@@ -9,10 +9,14 @@ interface Props {
 
 export default async function PaymentResultPage({ params }: Props) {
   const { id, paymentId } = await params;
-  const eventId = parseInt(id, 10);
-  const paymentIdNum = parseInt(paymentId, 10);
+  const paymentIdNum = Number(paymentId);
 
-  if (Number.isNaN(eventId) || Number.isNaN(paymentIdNum)) {
+  if (
+    !id ||
+    !/^\d+$/.test(paymentId) ||
+    !Number.isSafeInteger(paymentIdNum) ||
+    paymentIdNum < 1
+  ) {
     notFound();
   }
 
@@ -22,7 +26,7 @@ export default async function PaymentResultPage({ params }: Props) {
         <PageLoader className="min-h-screen bg-arena-bg justify-center" />
       }
     >
-      <PaymentResultClient paymentId={paymentIdNum} eventId={eventId} />
+      <PaymentResultClient paymentId={paymentIdNum} eventRef={id} />
     </Suspense>
   );
 }

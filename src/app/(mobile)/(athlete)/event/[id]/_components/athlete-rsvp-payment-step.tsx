@@ -3,7 +3,6 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PaymentMethodCard } from "@/components/arena/payment-method-card";
-import { LoadingStatus } from "@/components/ui/page-loader";
 import type { TeamPaymentConfig } from "@/types/payments";
 
 interface RsvpPaymentStepProps {
@@ -14,8 +13,6 @@ interface RsvpPaymentStepProps {
   onMbwayProof: () => Promise<boolean>;
   onTransferProof: () => Promise<boolean>;
   onPayLater: () => void;
-  /** True while the reservation the payment belongs to is being created. */
-  preparing: boolean;
 }
 
 export function RsvpPaymentStep({
@@ -26,7 +23,6 @@ export function RsvpPaymentStep({
   onMbwayProof,
   onTransferProof,
   onPayLater,
-  preparing,
 }: RsvpPaymentStepProps) {
   const t = useTranslations("athleteRsvp");
 
@@ -46,23 +42,19 @@ export function RsvpPaymentStep({
         </p>
       </div>
 
-      {preparing ? (
-        <LoadingStatus className="justify-center py-6" />
-      ) : (
-        <PaymentMethodCard
-          config={paymentConfig}
-          amountCents={amountCents}
-          currency={currency}
-          onCashIntent={onCashIntent}
-          onMbwayProof={onMbwayProof}
-          onTransferProof={onTransferProof}
-        />
-      )}
+      <PaymentMethodCard
+        config={paymentConfig}
+        amountCents={amountCents}
+        currency={currency}
+        onCashIntent={onCashIntent}
+        onMbwayProof={onMbwayProof}
+        onTransferProof={onTransferProof}
+      />
 
       <button
         type="button"
         onClick={onPayLater}
-        className="mt-2 text-center text-[12px] font-bold text-arena-text-muted hover:text-arena-text"
+        className="press mt-2 min-h-11 text-center text-sm font-bold text-arena-text-sec hover:text-arena-text"
       >
         {t("payLater")}
       </button>

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
 @import "./accessibility.css" layer(base);
+@import "./arena-accessibility.css";
 
 @plugin "tailwindcss-animate";
 
@@ -9,8 +10,8 @@
 @custom-variant arena-pilot (&:is(html[data-arena-theme] *));
 
 .dark {
-  --background: #0b0f14;
-  --foreground: #f5f7fa;
+  --background: #08120e;
+  --foreground: #f3f7f4;
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
@@ -118,17 +119,17 @@ html:not(.dark):not([data-arena-theme]) {
 
 /* The component guide can show both themes side by side. */
 [data-arena-theme]:not(html) {
-  --color-arena-bg: var(--arena-bg, #0b0f14);
-  --color-arena-bg-sec: var(--arena-bg-sec, #111827);
-  --color-arena-surface: var(--arena-surface, #151c26);
-  --color-arena-surface-el: var(--arena-surface-el, #1b2430);
-  --color-arena-border: var(--arena-border, #263244);
-  --color-arena-control: var(--arena-control, #66738c);
-  --color-arena-text: var(--arena-text, #f5f7fa);
-  --color-arena-text-sec: var(--arena-text-sec, #a7b0be);
-  --color-arena-text-muted: var(--arena-text-muted, #8b94a5);
-  --color-arena-primary: var(--arena-primary, #7cff4f);
-  --color-arena-on-primary: var(--arena-primary-foreground, #0b0f14);
+  --color-arena-night: var(--arena-night);
+  --color-arena-bg: var(--arena-bg, #08120e);
+  --color-arena-bg-sec: var(--arena-bg-sec, #0b1712);
+  --color-arena-surface: var(--arena-surface, #111f19);
+  --color-arena-surface-el: var(--arena-surface-el, #1a2c24);
+  --color-arena-border: var(--arena-border, #2b4238);
+  --color-arena-text: var(--arena-text, #f3f7f4);
+  --color-arena-text-sec: var(--arena-text-sec, #b9c9c0);
+  --color-arena-text-muted: var(--arena-text-muted, #8fa499);
+  --color-arena-primary: var(--arena-primary, #c6ff00);
+  --color-arena-on-primary: var(--arena-primary-foreground, #08120e);
   --color-arena-success: var(--arena-success, #22c55e);
   --color-arena-warning: var(--arena-warning, #f59e0b);
   --color-arena-danger: var(--arena-danger, #ef4444);
@@ -137,14 +138,12 @@ html:not(.dark):not([data-arena-theme]) {
   --color-arena-verified: var(--arena-verified, #22c55e);
 }
 
-html.light [role="switch"][data-state="unchecked"],
-html[data-arena-theme="light"] [role="switch"][data-state="unchecked"] {
+html.light [role="switch"][data-state="unchecked"] {
   background-color: var(--arena-control);
   border-color: var(--arena-control);
 }
 
-html.light [role="switch"][data-state="checked"],
-html[data-arena-theme="light"] [role="switch"][data-state="checked"] {
+html.light [role="switch"][data-state="checked"] {
   background-color: var(--arena-primary);
   border-color: var(--arena-primary);
 }
@@ -182,6 +181,7 @@ html[data-arena-theme="light"] .jb-tier-card:hover {
 }
 html[data-arena-theme] body {
   font-family: var(--font-manrope), sans-serif;
+  letter-spacing: normal;
 }
 
 html[data-arena-theme]
@@ -191,6 +191,55 @@ html[data-arena-theme]
   letter-spacing: -0.015em;
   font-weight: 700;
 }
+html[data-arena-theme] .jb-section-label {
+  font-family: var(--font-manrope), sans-serif;
+  letter-spacing: 0.06em;
+}
+
+/* One team picker for every Arena screen. Photo headers only change colour. */
+.arena-team-pick {
+  gap: 10px;
+  font: 810 min(1.06rem, 5vw) / 1.2 var(--font-manrope);
+  letter-spacing: -0.02em;
+}
+.arena-team-pick > span {
+  flex: 0 1 auto;
+}
+.arena-team-pick small {
+  margin-top: 3px;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+.arena-team-pick > div {
+  width: 32px;
+  height: 32px;
+}
+.arena-team-pick > svg:first-child {
+  width: 23px;
+  height: 23px;
+}
+
+.jb-check {
+  appearance: none;
+  border: 1.5px solid var(--arena-control);
+  border-radius: 6px;
+  background: var(--arena-surface);
+}
+.jb-check:checked {
+  border-color: var(--arena-primary);
+  background: var(--arena-primary);
+}
+.jb-check:checked::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 11px;
+  margin: 1px auto 0;
+  border: solid var(--arena-primary-foreground);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
 html[data-arena-theme="light"]
   [data-slot="sidebar-menu-button"][data-active="true"] {
   color: var(--arena-primary);
@@ -323,17 +372,17 @@ html[data-arena-theme="dark"] [data-slot="select-item"]:focus {
 [data-arena-theme="dark"],
 html[data-arena-theme="dark"] {
   color-scheme: dark;
-  --arena-bg: #04114a;
-  --arena-bg-sec: #06164a;
-  --arena-surface: #0c1e54;
-  --arena-surface-el: #14295d;
-  --arena-border: #5a71a3;
-  --arena-control: #91a3c6;
-  --arena-text: #ffffff;
-  --arena-text-sec: #c3cfe6;
-  --arena-text-muted: #c3cfe6;
+  --arena-bg: #08120e;
+  --arena-bg-sec: #0b1712;
+  --arena-surface: #111f19;
+  --arena-surface-el: #1a2c24;
+  --arena-border: #2b4238;
+  --arena-control: #6f8b7e;
+  --arena-text: #f3f7f4;
+  --arena-text-sec: #b9c9c0;
+  --arena-text-muted: #8fa499;
   --arena-primary: #c6ff00;
-  --arena-primary-foreground: #04114a;
+  --arena-primary-foreground: #08120e;
   --arena-success: #4ade80;
   --arena-warning: #fbbf24;
   --arena-danger: #ff9393;
@@ -345,9 +394,11 @@ html[data-arena-theme="dark"] {
 }
 
 :root {
+  /* Night-pitch ground for photo overlays and heroes, shared by both themes. */
+  --arena-night: #08120e;
   /* Usar valores dark como padrão */
-  --background: #0b0f14;
-  --foreground: #f5f7fa;
+  --background: #08120e;
+  --foreground: #f3f7f4;
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
@@ -420,17 +471,17 @@ html[data-arena-theme="dark"] {
   --color-popover-dark: #0b1933;
 
   /* JogaBola Arena v2 */
-  --color-arena-bg: var(--arena-bg, #0b0f14);
-  --color-arena-bg-sec: var(--arena-bg-sec, #111827);
-  --color-arena-surface: var(--arena-surface, #151c26);
-  --color-arena-surface-el: var(--arena-surface-el, #1b2430);
-  --color-arena-border: var(--arena-border, #263244);
-  --color-arena-control: var(--arena-control, #66738c);
-  --color-arena-text: var(--arena-text, #f5f7fa);
-  --color-arena-text-sec: var(--arena-text-sec, #a7b0be);
-  --color-arena-text-muted: var(--arena-text-muted, #8b94a5);
-  --color-arena-primary: var(--arena-primary, #7cff4f);
-  --color-arena-on-primary: var(--arena-primary-foreground, #0b0f14);
+  --color-arena-night: var(--arena-night);
+  --color-arena-bg: var(--arena-bg, #08120e);
+  --color-arena-bg-sec: var(--arena-bg-sec, #0b1712);
+  --color-arena-surface: var(--arena-surface, #111f19);
+  --color-arena-surface-el: var(--arena-surface-el, #1a2c24);
+  --color-arena-border: var(--arena-border, #2b4238);
+  --color-arena-text: var(--arena-text, #f3f7f4);
+  --color-arena-text-sec: var(--arena-text-sec, #b9c9c0);
+  --color-arena-text-muted: var(--arena-text-muted, #8fa499);
+  --color-arena-primary: var(--arena-primary, #c6ff00);
+  --color-arena-on-primary: var(--arena-primary-foreground, #08120e);
   --color-arena-success: var(--arena-success, #22c55e);
   --color-arena-warning: var(--arena-warning, #f59e0b);
   --color-arena-danger: var(--arena-danger, #ef4444);
@@ -639,7 +690,7 @@ html[data-arena-theme="dark"] {
     background:
       radial-gradient(
         circle at 18% 12%,
-        rgba(124, 255, 79, 0.05),
+        color-mix(in srgb, var(--color-arena-primary) 5%, transparent),
         transparent 28%
       ),
       radial-gradient(
@@ -647,7 +698,7 @@ html[data-arena-theme="dark"] {
         rgba(56, 189, 248, 0.06),
         transparent 30%
       ),
-      linear-gradient(180deg, rgba(11, 15, 20, 0.2), rgba(11, 15, 20, 0.82));
+      linear-gradient(180deg, rgba(8, 18, 14, 0.2), rgba(8, 18, 14, 0.82));
     z-index: 0;
   }
 
@@ -733,22 +784,14 @@ html[data-arena-theme="dark"] {
 
   .jb-panel,
   .jb-card {
-    background: linear-gradient(
-      180deg,
-      rgba(21, 28, 38, 0.96) 0%,
-      rgba(17, 24, 39, 0.92) 100%
-    );
+    background: var(--color-arena-surface);
     border: 1px solid var(--color-arena-border);
     border-radius: 16px;
   }
 
   /* Esports tabbed showcase panel (inspired by reference dashboard lower deck) */
   .jb-esports-panel {
-    background: linear-gradient(
-      180deg,
-      rgba(17, 24, 39, 0.92) 0%,
-      rgba(11, 15, 20, 0.96) 100%
-    );
+    background: var(--color-arena-surface);
     border: 1px solid var(--color-arena-border);
     border-radius: 20px;
     overflow: hidden;
@@ -771,7 +814,7 @@ html[data-arena-theme="dark"] {
       linear-gradient(
         180deg,
         var(--color-arena-surface) 0%,
-        rgba(11, 15, 20, 0.96) 100%
+        rgba(8, 18, 14, 0.96) 100%
       );
     transition:
       transform 140ms ease,
@@ -855,7 +898,9 @@ html[data-arena-theme="dark"] {
       drop-shadow(-1.5px 0 0 var(--color-arena-primary))
       drop-shadow(0 1.5px 0 var(--color-arena-primary))
       drop-shadow(0 -1.5px 0 var(--color-arena-primary))
-      drop-shadow(0 0 12px rgba(124, 255, 79, 0.45));
+      drop-shadow(
+        0 0 12px color-mix(in srgb, var(--color-arena-primary) 45%, transparent)
+      );
   }
 
   .jb-player-banner-wrap:has(:focus-visible) .jb-player-banner-frame {
@@ -1024,7 +1069,8 @@ html[data-arena-theme="dark"] {
     height: 2px;
     border-radius: 99px;
     background: var(--color-arena-primary);
-    box-shadow: 0 0 12px rgba(124, 255, 79, 0.55);
+    box-shadow: 0 0 12px
+      color-mix(in srgb, var(--color-arena-primary) 55%, transparent);
     opacity: 0;
     transform: scaleX(0.4);
     transition:
@@ -1045,15 +1091,21 @@ html[data-arena-theme="dark"] {
     display: block;
     padding: 16px;
     border-radius: 18px;
-    border: 1px solid rgba(124, 255, 79, 0.2);
+    border: 1px solid
+      color-mix(in srgb, var(--color-arena-primary) 20%, transparent);
     background:
       radial-gradient(
         circle at 88% 12%,
-        rgba(56, 189, 248, 0.16),
+        color-mix(in srgb, var(--color-arena-primary) 10%, transparent),
         transparent 32%
       ),
-      linear-gradient(135deg, var(--color-arena-surface-el), #1e2b3c);
-    box-shadow: 0 4px 24px rgba(124, 255, 79, 0.05);
+      linear-gradient(
+        135deg,
+        var(--color-arena-surface-el),
+        var(--color-arena-surface)
+      );
+    box-shadow: 0 4px 24px
+      color-mix(in srgb, var(--color-arena-primary) 5%, transparent);
     text-decoration: none;
   }
 
@@ -1066,23 +1118,28 @@ html[data-arena-theme="dark"] {
     background:
       radial-gradient(
         circle at 88% 12%,
-        rgba(56, 189, 248, 0.16),
+        color-mix(in srgb, var(--color-arena-primary) 10%, transparent),
         transparent 32%
       )
       padding-box,
-      linear-gradient(135deg, var(--color-arena-surface-el), #1e2b3c)
+      linear-gradient(
+        135deg,
+        var(--color-arena-surface-el),
+        var(--color-arena-surface)
+      )
       padding-box,
       conic-gradient(
         from var(--jb-border-angle),
-        rgba(38, 50, 68, 0.55) 78%,
+        rgba(43, 66, 56, 0.55) 78%,
         var(--color-arena-primary) 86%,
         #d6ffc4 90%,
         var(--color-arena-info) 92%,
         var(--color-arena-primary) 94%,
-        rgba(38, 50, 68, 0.55)
+        rgba(43, 66, 56, 0.55)
       )
       border-box;
-    box-shadow: 0 4px 28px rgba(124, 255, 79, 0.1);
+    box-shadow: 0 4px 28px
+      color-mix(in srgb, var(--color-arena-primary) 10%, transparent);
     animation: jb-border-spin 4s linear infinite;
   }
 
@@ -1103,8 +1160,9 @@ html[data-arena-theme="dark"] {
 
   .jb-action {
     border-radius: 12px;
-    border: 1px solid rgba(124, 255, 79, 0.27);
-    background: rgba(124, 255, 79, 0.04);
+    border: 1px solid
+      color-mix(in srgb, var(--color-arena-primary) 27%, transparent);
+    background: color-mix(in srgb, var(--color-arena-primary) 4%, transparent);
     color: var(--color-arena-primary);
     font-size: 15px;
     font-weight: 700;
@@ -1121,7 +1179,11 @@ html[data-arena-theme="dark"] {
 
   .jb-action:hover {
     opacity: 0.92;
-    border-color: rgba(124, 255, 79, 0.45);
+    border-color: color-mix(
+      in srgb,
+      var(--color-arena-primary) 45%,
+      transparent
+    );
   }
 
   .jb-action:active {
@@ -1131,7 +1193,7 @@ html[data-arena-theme="dark"] {
   .jb-action-primary {
     border-color: transparent;
     background: var(--color-arena-primary);
-    color: #0b0f14;
+    color: #08120e;
   }
 
   /* DESIGN.md microinteraction: every clickable scales to 0.97 on press. */
@@ -1148,36 +1210,9 @@ html[data-arena-theme="dark"] {
     transform: scale(0.97);
   }
 
-  /* Baseline touch feedback for any control that has not opted into
-     .press: zero specificity, so component classes always win. */
-  :where(
-      a[href],
-      button,
-      [role="button"],
-      [role="tab"],
-      [role="menuitem"],
-      summary
-    ) {
-    transition-property:
-      transform, background-color, border-color, color, opacity, box-shadow;
-    transition-duration: 120ms;
-    transition-timing-function: ease;
-  }
-
-  :where(
-      a[href],
-      button:not(:disabled),
-      [role="button"]:not([aria-disabled="true"]),
-      [role="tab"],
-      summary
-    ):active {
-    transform: scale(0.98);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .press:active,
-    .btn-press:active,
-    :where(a[href], button, [role="button"], [role="tab"], summary):active {
+    .btn-press:active {
       transform: none;
     }
   }
@@ -1232,8 +1267,12 @@ html[data-arena-theme="dark"] {
   }
 
   .jb-chip-active {
-    border-color: rgba(124, 255, 79, 0.4);
-    background: rgba(124, 255, 79, 0.08);
+    border-color: color-mix(
+      in srgb,
+      var(--color-arena-primary) 40%,
+      transparent
+    );
+    background: color-mix(in srgb, var(--color-arena-primary) 8%, transparent);
     color: var(--color-arena-primary);
   }
 
@@ -1364,9 +1403,6 @@ html[data-arena-theme="dark"] {
 }
 
 @theme inline {
-  /* Smallest allowed text size (kickers, badges, table heads). */
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1.25;
   --font-display: var(--font-barlow-condensed), sans-serif;
   --font-sans: var(--font-manrope), sans-serif;
   --font-sora: var(--font-sora);

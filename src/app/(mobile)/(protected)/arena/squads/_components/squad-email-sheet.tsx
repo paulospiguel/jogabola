@@ -1,88 +1,226 @@
-import { Send } from "lucide-react";
+"use client";
+import { Check, Copy, Mail, Send, SquarePen } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { sendRosterPlayerEmail } from "@/actions/teams.actions";
+import { JbAvatar } from "@/components/arena/avatar";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
-import { Cta } from "@/components/arena/cta";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useRosterLimits } from "@/hooks/use-roster-limits";
 import type { SquadPlayer } from "@/hooks/use-squad";
+import type { TeamSummary } from "@/hooks/use-teams";
+import { monthKey } from "@/lib/plan-limits";
 
-type TranslationFn = (
-  key: string,
-  values?: Record<string, string | number | Date>,
-) => string;
-
-interface SquadEmailSheetProps {
-  emailFeedback: string | null;
-  emailLimit: number;
-  emailMessage: string;
-  emailPlayer: SquadPlayer;
-  emailSubject: string;
-  emailUsage: number;
-  isSendingEmail: boolean;
-  onClose: () => void;
-  onEmailMessageChange: (value: string) => void;
-  onEmailSubjectChange: (value: string) => void;
-  onSend: () => void;
-  t: TranslationFn;
+function key() {
+  return `jogabola.rosterEmailUsage.${monthKey(new Date())}`;
 }
-
+function usage() {
+  try {
+    const used = Number(localStorage.getItem(key()));
+    return Number.isSafeInteger(used) && used > 0 ? used : 0;
+  } catch {
+    return 0;
+  }
+}
 export function SquadEmailSheet({
-  emailFeedback,
-  emailLimit,
-  emailMessage,
-  emailPlayer,
-  emailSubject,
-  emailUsage,
-  isSendingEmail,
+  player,
+  team,
   onClose,
-  onEmailMessageChange,
-  onEmailSubjectChange,
-  onSend,
-  t,
-}: SquadEmailSheetProps) {
+}: {
+  player: Pick<SquadPlayer, "id" | "name" | "image"> & {
+    isVerified?: boolean | null;
+  };
+  team: TeamSummary;
+  onClose: () => void;
+}) {
+  const s = useTranslations("plantel"),
+    t = useTranslations("arenaSquad.email"),
+    c = useTranslations("common");
+  const { data, isError, refetch, isFetching } = useRosterLimits(team.id);
+  const [used, setUsed] = useState(usage);
+  const [message, setMessage] = useState("");
+  const [subject, setSubject] = useState(t("defaultSubject"));
+  const [state, setState] = useState<
+    "ready" | "busy" | "sent" | "error" | "copied" | "failed"
+  >("ready");
+  const busy = state === "busy",
+    sent = state === "sent";
+  const max = data?.maxEmailsPerMonth;
+  const limited = max != null && used >= max;
+  async function send() {
+    if (!data || sent || busy || isFetching || isError) return;
+    const total = usage(),
+      storage = key();
+    if (max != null && total >= max) {
+      setUsed(total);
+      return;
+    }
+    setState("busy");
+    try {
+      const result = await sendRosterPlayerEmail({
+        teamId: team.id,
+        playerId: player.id,
+        subject: subject.trim(),
+        message: message.trim(),
+      });
+      if (!result.success) {
+        setState("error");
+        return;
+      }
+      setState("sent");
+      try {
+        localStorage.setItem(storage, String(total + 1));
+      } catch {
+        /* Delivery has already succeeded. */
+      }
+    } catch {
+      setState("error");
+    }
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(message);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  }
   return (
     <BottomSheet
-      title={t("email.title", { name: emailPlayer.name })}
-      onClose={onClose}
+      title={t("open")}
+      noPad
+      onClose={() => {
+        if (!busy) onClose();
+      }}
     >
-      <div className="space-y-3 overflow-auto">
-        <div className="rounded-[14px] border border-arena-border bg-arena-surface px-3 py-2 text-[12px] text-arena-text-sec">
-          {Number.isFinite(emailLimit)
-            ? t("email.usage", { used: emailUsage, limit: emailLimit })
-            : t("email.unlimited")}
-        </div>
-        <Input
-          value={emailSubject}
-          onChange={event => onEmailSubjectChange(event.target.value)}
-          placeholder={t("email.subject")}
-          className="border-arena-border bg-arena-surface text-arena-text"
-        />
-        <Textarea
-          value={emailMessage}
-          onChange={event => onEmailMessageChange(event.target.value)}
-          placeholder={t("email.message")}
-          className="min-h-32 border-arena-border bg-arena-surface text-arena-text"
-        />
-        {emailFeedback && (
-          <div className="rounded-[12px] border border-arena-border bg-arena-bg px-3 py-2 text-[12px] text-arena-text-sec">
-            {emailFeedback}
+      <form
+        className="sq-sheet"
+        onSubmit={e => {
+          e.preventDefault();
+          void send();
+        }}
+      >
+        <div className="sq-recipient">
+          <JbAvatar
+            size={46}
+            image={player.image}
+            verified={player.isVerified}
+            name={player.name}
+          />
+          <div>
+            <strong>{player.name}</strong>
+            <p>{team.name}</p>
           </div>
+        </div>
+        {sent ? (
+          <p aria-live="polite" className="sq-note">
+            <Check />
+            {t("sent")}
+          </p>
+        ) : (
+          <>
+            <label>
+              {t("subject")}
+              <input
+                value={subject}
+                onChange={e => setSubject(e.target.value)}
+                minLength={3}
+                maxLength={120}
+                required
+                disabled={busy}
+              />
+              <SquarePen size={19} />
+            </label>
+            <label>
+              {t("message")}
+              <textarea
+                value={message}
+                minLength={5}
+                maxLength={2000}
+                required
+                rows={5}
+                onChange={e => {
+                  setMessage(e.target.value);
+                  setState("ready");
+                }}
+                disabled={busy}
+              />
+            </label>
+            {state === "error" && (
+              <p role="alert" className="sq-note">
+                {t("error")}
+              </p>
+            )}
+            {isError ? (
+              <button
+                type="button"
+                className="press sq-link"
+                onClick={() => void refetch()}
+              >
+                {s("retry")}
+              </button>
+            ) : (
+              data && (
+                <div
+                  className={limited ? "sq-note" : "sq-usage"}
+                  aria-live="polite"
+                >
+                  <Mail size={18} />
+                  <span>
+                    {limited && (
+                      <strong className="block">{t("limitReached")}</strong>
+                    )}
+                    {max == null
+                      ? t("unlimited")
+                      : s("usage", { used, limit: max })}
+                  </span>
+                </div>
+              )
+            )}
+            {limited ? (
+              <>
+                <button
+                  className="press sq-main"
+                  type="button"
+                  disabled={!message.trim()}
+                  onClick={copy}
+                >
+                  {state === "copied" ? s("copied") : s("copy")}
+                  <Copy size={18} />
+                </button>
+                {state === "failed" && <p role="alert">{s("failed")}</p>}
+              </>
+            ) : (
+              <>
+                <p>{s("recipient", { name: player.name })}</p>
+                <button
+                  type="submit"
+                  className="press sq-main"
+                  aria-busy={busy}
+                  disabled={
+                    busy ||
+                    !data ||
+                    isFetching ||
+                    isError ||
+                    subject.trim().length < 3 ||
+                    message.trim().length < 5
+                  }
+                >
+                  {busy ? s("sending") : t("send")}
+                  <Send size={18} />
+                </button>
+              </>
+            )}
+          </>
         )}
-        <Cta
-          variant="primary"
-          size="md"
-          fullWidth
-          onClick={onSend}
-          loading={isSendingEmail}
-          disabled={
-            !emailSubject.trim() ||
-            !emailMessage.trim() ||
-            emailUsage >= emailLimit
-          }
+        <button
+          type="button"
+          className="press sq-link"
+          onClick={onClose}
+          disabled={busy}
         >
-          {!isSendingEmail && <Send size={15} />}
-          {t("email.send")}
-        </Cta>
-      </div>
+          {sent || limited ? c("close") : c("cancel")}
+        </button>
+      </form>
     </BottomSheet>
   );
 }

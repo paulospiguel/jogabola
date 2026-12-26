@@ -47,8 +47,8 @@ export interface ClubLifecycleStatusDto {
     image: string | null;
   } | null;
   isOwner: boolean;
-  facts: ClubClosureFacts;
-  decision: ClubClosureDecision;
+  facts: ClubClosureFacts | null;
+  decision: ClubClosureDecision | null;
   candidates: ClubTransferCandidate[];
 }
 
@@ -185,7 +185,7 @@ export async function getClubLifecycleStatus(
   const canViewOwnerEmail = isOwner || isAdmin;
 
   const [facts, ownerRow, memberRows] = await Promise.all([
-    collectClubFacts(db, input.clubId, isArchived),
+    isOwner ? collectClubFacts(db, input.clubId, isArchived) : null,
     clubRow.ownerId
       ? db
           .select({
@@ -237,7 +237,7 @@ export async function getClubLifecycleStatus(
       owner: ownerRow,
       isOwner,
       facts,
-      decision: evaluateClubClosure(facts),
+      decision: facts ? evaluateClubClosure(facts) : null,
       candidates,
     },
   };

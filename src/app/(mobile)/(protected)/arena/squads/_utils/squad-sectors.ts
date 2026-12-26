@@ -7,7 +7,7 @@ export interface SquadSectorGroup {
   players: SquadPlayer[];
 }
 
-const SECTOR_ORDER: readonly TacticalSectorKey[] = [
+export const SECTOR_ORDER: readonly TacticalSectorKey[] = [
   "GK",
   "DEF",
   "MID",
@@ -18,6 +18,9 @@ const SECTOR_ORDER: readonly TacticalSectorKey[] = [
 export function normalizePlayerSector(
   position?: string | null,
 ): TacticalSectorKey {
+  position = position?.trim().toUpperCase();
+  if (position === "CB") return "DEF";
+  if (position === "FW") return "FWD";
   if (
     position === "GK" ||
     position === "DEF" ||
@@ -50,7 +53,11 @@ export function groupPlayersBySector(
 
   return SECTOR_ORDER.filter(key => buckets[key].length > 0).map(key => ({
     key,
-    players: buckets[key],
+    players: buckets[key].sort(
+      (a, b) =>
+        (a.shirtNumber ?? 100) - (b.shirtNumber ?? 100) ||
+        a.name.localeCompare(b.name),
+    ),
   }));
 }
 
@@ -73,4 +80,38 @@ export function summarizeSquadVerification(
     verified,
     pending: total - verified,
   };
+}
+
+export type SquadFilters = {
+  position: TacticalSectorKey | "all";
+  verification: "all" | "verified" | "pending";
+};
+export const noFilters: SquadFilters = { position: "all", verification: "all" };
+const searchable = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+export function filterSquad(
+  players: SquadPlayer[],
+  search: string,
+  filters: SquadFilters,
+  contacts: boolean,
+) {
+  const query = searchable(search);
+  return players.filter(p => {
+    if (
+      filters.position !== "all" &&
+      normalizePlayerSector(p.position) !== filters.position
+    )
+      return false;
+    if (
+      filters.verification !== "all" &&
+      Boolean(p.isVerified) !== (filters.verification === "verified")
+    )
+      return false;
+    return (
+      !query ||
+      [p.name, p.shirtNumber, p.position, contacts ? p.email : null].some(
+        value => value != null && searchable(String(value)).includes(query),
+      )
+    );
+  });
 }

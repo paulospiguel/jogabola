@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { upsertTeamPaymentSettingsForUser } from "@/db/queries/match-sessions";
+import { lockTeamForWrite } from "@/db/queries/team-authz";
 import { teamPaymentSettings } from "@/db/schema";
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import {
@@ -24,10 +25,13 @@ type PaymentSettingsRow = typeof teamPaymentSettings.$inferSelect;
 export const upsertTeamPaymentSettings = withAuthAction(
   upsertTeamPaymentSettingsSchema,
   async (user, data) =>
-    upsertTeamPaymentSettingsForUser(db, user.id, data, {
-      can,
-      isTeamOwner,
-      isTeamArchived,
+    db.transaction(async tx => {
+      await lockTeamForWrite(tx, data.teamId);
+      return upsertTeamPaymentSettingsForUser(tx, user.id, data, {
+        can: (actor, team, permission) => can(actor, team, permission, tx),
+        isTeamOwner: (actor, team) => isTeamOwner(actor, team, tx),
+        isTeamArchived: team => isTeamArchived(team, tx),
+      });
     }),
 );
 
@@ -42,7 +46,12 @@ export const getTeamPaymentSettings = withAuthAction(
     const settings = await db.query.teamPaymentSettings.findFirst({
       where: eq(teamPaymentSettings.teamId, teamId),
     });
-    return { success: true as const, data: maskPayoutSettings(settings) };
+    const masked = maskPayoutSettings(settings);
+    const manage = await can(user.id, teamId, "payments.manage");
+    return {
+      success: true as const,
+      data: manage ? masked : toPublicPaymentSettings(masked),
+    };
   },
 );
 
@@ -90,10 +99,12 @@ function toPublicPaymentSettings(
 export async function resolveTeamPaymentConfig(
   teamId: number,
 ): Promise<TeamPaymentConfig> {
-  const settings = maskPayoutSettings(
-    await db.query.teamPaymentSettings.findFirst({
-      where: eq(teamPaymentSettings.teamId, teamId),
-    }),
+  const settings = toPublicPaymentSettings(
+    maskPayoutSettings(
+      await db.query.teamPaymentSettings.findFirst({
+        where: eq(teamPaymentSettings.teamId, teamId),
+      }),
+    ),
   );
 
   return {

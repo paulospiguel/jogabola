@@ -37,15 +37,15 @@ export function TacticalPitch() {
               d="M-6 -16Q0 -10 6 -16L14 -13L20 -3L13 1L11 -3V16H-11V-3L-13 1L-20 -3L-14 -13Z"
               strokeLinejoin="round"
               strokeWidth="1.6"
-              fill={bright ? "#c6ff00" : "#04114a"}
-              stroke={bright ? "#04114a" : "white"}
+              fill={bright ? "#c6ff00" : "var(--arena-night)"}
+              stroke={bright ? "var(--arena-night)" : "white"}
             />
             <text
               y="9"
               textAnchor="middle"
               className="font-display font-bold"
               fontSize="22"
-              fill={bright ? "#04114a" : "white"}
+              fill={bright ? "var(--arena-night)" : "white"}
             >
               {n}
             </text>

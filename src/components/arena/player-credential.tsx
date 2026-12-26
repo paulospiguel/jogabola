@@ -98,7 +98,7 @@ export function PlayerCredential({
       >
         <button
           type="button"
-          className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#c6ff00] bg-[#04114a] px-2 py-2 uppercase text-white disabled:opacity-60"
+          className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#c6ff00] bg-arena-night px-2 py-2 uppercase text-white disabled:opacity-60"
           aria-pressed={reverse}
           disabled={busy}
           onClick={() => {
@@ -112,7 +112,7 @@ export function PlayerCredential({
         {(showcase || publicUrl) && (
           <button
             type="button"
-            className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#c6ff00] bg-[#04114a] px-2 py-2 uppercase text-white disabled:opacity-60"
+            className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#c6ff00] bg-arena-night px-2 py-2 uppercase text-white disabled:opacity-60"
             disabled={busy}
             aria-busy={busy}
             onClick={share}

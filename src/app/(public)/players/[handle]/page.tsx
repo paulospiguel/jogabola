@@ -170,10 +170,12 @@ export default async function PublicPlayerPage({ params }: Props) {
                     aria-hidden="true"
                     className="size-3.5 text-arena-primary"
                   />
-                  <span>{t("summary.matches")}</span>
+                  <span className="[overflow-wrap:anywhere]">
+                    {t("summary.matches")}
+                  </span>
                 </div>
                 <p className="jb-stat-value mt-1.5 text-2xl text-arena-text sm:text-3xl">
-                  {totalMatches}
+                  {verified.length ? totalMatches : "—"}
                 </p>
               </div>
 

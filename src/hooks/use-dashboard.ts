@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getEvents } from "@/actions/match-sessions.actions";
 import { getTeamSquad } from "@/actions/teams.actions";
 import type { PlayerStatus } from "@/constants/player";
@@ -131,6 +131,8 @@ export function useDashboardData() {
     activeTeam,
     activeTeamCan,
     isLoading: teamsLoading,
+    teamsError,
+    refetch: retryTeams,
   } = useTeams();
 
   const eventsQuery = useQuery({
@@ -161,13 +163,13 @@ export function useDashboardData() {
           location: e.location,
           status: e.status,
           confirmed: Number(e.currentParticipants) || 0,
-          total: Number(e.maxParticipants) || 14,
+          total: Number(e.maxParticipants) || 0,
           startsAt: d,
         };
       });
     },
-    enabled: !!activeTeamId,
-    placeholderData: keepPreviousData,
+    enabled: !!activeTeam,
+    networkMode: "always",
     // One retry keeps a hung request from holding the skeleton for minutes.
     retry: 1,
   });
@@ -183,8 +185,8 @@ export function useDashboardData() {
       if (!response.success) throw new Error("Failed to fetch squad");
       return response.data as SquadMember[];
     },
-    enabled: !!activeTeamId,
-    placeholderData: keepPreviousData,
+    enabled: !!activeTeam,
+    networkMode: "always",
     // One retry keeps a hung request from holding the skeleton for minutes.
     retry: 1,
   });
@@ -230,6 +232,8 @@ export function useDashboardData() {
     activeTeam,
     activeTeamCan,
     teamsLoading,
+    teamsError,
+    retryTeams,
     events: eventsState.data,
     squad: squadState.data,
     eventsState,

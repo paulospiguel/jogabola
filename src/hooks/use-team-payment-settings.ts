@@ -18,7 +18,8 @@ export function useTeamPaymentSettings(teamId?: number | string) {
 
       return res.data;
     },
-    staleTime: 1000 * 60 * 10, // 10 minutes
+    staleTime: 0,
+    retry: 1,
   });
 
   return {

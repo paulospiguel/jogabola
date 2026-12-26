@@ -35,7 +35,7 @@ export function ProfileSelfAssessmentCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-sora text-[20px] font-extrabold leading-none text-arena-primary tabular-nums">
+          <span className="font-display text-[20px] font-extrabold leading-none text-arena-primary tabular-nums">
             {rating.overall.toFixed(1)}
           </span>
           <ChevronRight size={16} className="text-arena-text-muted" />
@@ -49,9 +49,9 @@ export function ProfileSelfAssessmentCard({
       href="/arena/profile/self-assessment"
       className="group relative block overflow-hidden rounded-[16px] border border-arena-primary/40 bg-arena-primary/8 p-4 transition-colors active:bg-arena-primary/12"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(124,255,79,.16),transparent_42%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,color-mix(in_srgb,var(--color-arena-primary)_16%,transparent),transparent_42%)]" />
       <div className="relative flex items-center gap-3">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-primary/45 bg-arena-primary/15 text-arena-primary shadow-[0_0_24px_rgba(124,255,79,.18)] arena-light:shadow-none">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-primary/45 bg-arena-primary/15 text-arena-primary shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_18%,transparent)] arena-light:shadow-none">
           <Sparkles className="size-5" strokeWidth={1.9} />
         </div>
         <div className="min-w-0 flex-1">

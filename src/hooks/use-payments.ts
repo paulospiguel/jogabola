@@ -2,6 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { PaymentOverviewStatus } from "@/constants/payments";
+import { useSession } from "@/lib/auth-client";
+import type {
+  ProofRequestStatus,
+  ReviewDestination,
+} from "@/lib/payment-review";
 import { useTeams } from "./use-teams";
 
 export interface Payment {
@@ -9,7 +14,7 @@ export interface Payment {
   amount: string;
   method: string;
   status: PaymentOverviewStatus;
-  score: "low" | "medium" | "high";
+  score?: "low" | "medium" | "high";
   date: string;
   proofUrl?: string;
   player: {
@@ -40,13 +45,33 @@ export type PaymentDetail = {
   transferRequiresProof: boolean;
 };
 
-export function usePayments() {
-  const { activeTeamId } = useTeams();
+export interface Charge extends Payment {
+  version: string;
+  reviewerId?: string;
+  destination?: ReviewDestination | null;
+  proofRequestStatus?: ProofRequestStatus | null;
+  canSubmitProof?: boolean;
+  unavailableProof?: boolean;
+  currency: string;
+  amountCents: number;
+  transferRequiresProof: boolean;
+  event: Payment["event"] & { startsAt: string };
+}
+export function usePayments(archiveId?: number) {
+  const { activeTeamId: current, activeTeamCan } = useTeams();
+  const activeTeamId = archiveId ?? current;
+  const { data: session } = useSession();
 
-  const { data, isLoading, isFetching, error, refetch } = useQuery({
-    queryKey: ["payments", activeTeamId],
-    enabled: !!activeTeamId,
-    queryFn: async (): Promise<Payment[]> => {
+  const { data, isPending, isFetching, error, refetch } = useQuery({
+    queryKey: [
+      "payments",
+      activeTeamId,
+      activeTeamCan("payments.manage"),
+      !!archiveId,
+      session?.user.id,
+    ],
+    enabled: !!activeTeamId && !!session?.user.id,
+    queryFn: async (): Promise<Charge[]> => {
       if (!activeTeamId) return [];
 
       const { getTeamPayments } = await import(
@@ -58,14 +83,16 @@ export function usePayments() {
         throw new Error("Failed to fetch payments");
       }
 
-      return res.data as Payment[];
+      return res.data as Charge[];
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    retry: 1,
   });
 
   return {
     payments: data ?? [],
-    isLoading,
+    isLoading: isPending && !!activeTeamId,
     isFetching,
     error,
     refetch,

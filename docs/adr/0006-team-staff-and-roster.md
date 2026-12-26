@@ -4,6 +4,8 @@ Data: 2026-11-26
 
 ## Estado
 
+Atualização de 2026-12-23: o [ADR 0013](0013-club-owner-operation.md) junta a permissão `fixtures.manage`, fora de todos os cargos sugeridos.
+
 Aceite. Desenho de referência: `docs/superpowers/specs/2026-11-26-team-staff-and-roster-design.md`.
 
 ## Contexto

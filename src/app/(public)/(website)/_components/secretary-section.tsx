@@ -1,99 +1,134 @@
 "use client";
 
-import {
-  ArrowRight,
-  Check,
-  ChevronDown,
-  ClipboardList,
-  MessageCircleQuestion,
-} from "lucide-react";
+import { ArrowUpRight, LockKeyhole, Sparkles } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { useAnalytics } from "@/providers/analytics";
+import { SecretaryDraft } from "./secretary-draft";
+import { SecretarySignal } from "./secretary-signal";
+import "./secretary.css";
+
+const replies = ["yes", "maybe", "silent"] as const;
+const tallyMarks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+type Reply = (typeof replies)[number];
+
+function SecretaryDemo() {
+  const t = useTranslations("homeSecretary.demo");
+  const site = useTranslations("touchline");
+  const [reply, setReply] = useState<Reply>("maybe");
+  const [edits, setEdits] = useState<Partial<Record<Reply, string>>>({});
+  const count = reply === "yes" ? 9 : 8;
+  const draft = edits[reply] ?? t(`${reply}Draft`);
+
+  return (
+    <div className="pilot-demo">
+      <div className="pilot-pitch">
+        <Image
+          src="/images/website/stadium.webp"
+          fill
+          sizes="(min-width: 760px) 55vw, 100vw"
+          alt=""
+        />
+      </div>
+      <div className="pilot-interaction">
+        <p className="pilot-match">{site("sample")}</p>
+        <fieldset>
+          <legend>
+            <Image
+              src="/images/tiago-avatar.webp"
+              alt=""
+              width={36}
+              height={36}
+            />
+            {t("try")}
+          </legend>
+          <div className="pilot-replies">
+            {replies.map(option => (
+              <button
+                key={option}
+                className="press"
+                type="button"
+                aria-pressed={reply === option}
+                onClick={() => setReply(option)}
+              >
+                {t(option)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <SecretarySignal key={reply} />
+        <div className="pilot-result">
+          <div aria-live="polite" aria-atomic="true">
+            <div className="pilot-tally">
+              <Sparkles size={18} aria-hidden />
+              {t("tally", { count })}
+              <span aria-hidden="true">
+                {tallyMarks.map(mark => (
+                  <i key={mark} data-confirmed={mark <= count} />
+                ))}
+              </span>
+            </div>
+            <h3 key={reply}>{t(`${reply}Read`)}</h3>
+          </div>
+          <SecretaryDraft
+            key={reply}
+            draft={draft}
+            onDone={message => setEdits({ ...edits, [reply]: message })}
+          />
+        </div>
+        <small id="pilot-notice">
+          <LockKeyhole size={14} aria-hidden />
+          {t("preview")}
+        </small>
+      </div>
+    </div>
+  );
+}
 
 export function SecretarySection() {
+  const ui = useTranslations();
   const t = useTranslations("homeSecretary");
+  const locale = useLocale();
   const { logEvent } = useAnalytics();
+
   return (
     <section
       id="secretary"
-      aria-labelledby="secretary-title"
-      className="border-y border-arena-border bg-[#eaf3eb] px-5 scroll-mt-24 py-10 text-arena-text sm:px-10 lg:px-16 lg:py-24"
+      aria-labelledby="pilot-title"
+      className="game-pilot"
     >
-      <div className="mx-auto grid max-w-[1200px] items-center gap-5 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <p className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-arena-primary">
-            <ClipboardList size={18} aria-hidden />
-            {t("pilot")}
-          </p>
-          <h2
-            id="secretary-title"
-            className="max-w-lg font-sora text-3xl font-bold leading-tight tracking-tight text-balance sm:text-5xl"
-          >
-            {t("title")}
-          </h2>
-          <p className="mt-3 max-w-lg text-base leading-6 text-arena-text-sec sm:text-lg">
-            {t("body")}
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link
-              href="/waitlist"
-              onClick={() =>
-                logEvent("landing_cta_clicked", undefined, {
-                  location: "secretary_pilot",
-                  destination: "waitlist",
-                })
-              }
-              className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-arena-primary px-5 py-3 text-center font-semibold text-arena-on-primary hover:bg-[#09663e]"
-            >
-              {t("cta")}
-              <ArrowRight size={17} className="shrink-0" aria-hidden />
-            </Link>
-            <Link
-              href="/ai"
-              className="press inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
-            >
-              {t("learn")}
-            </Link>
-          </div>
-        </div>
-        <div className="rounded-3xl border border-arena-border bg-white p-5 text-[#102e22] sm:p-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-sora text-xl font-bold">{t("match")}</h3>
-            <span className="text-sm text-[#496456]">{t("example")}</span>
-          </div>
-          <div className="my-3 flex flex-wrap gap-x-5 gap-y-2 border-y border-[#dce6e0] py-3">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#09663e]">
-              <Check size={18} aria-hidden />
-              {t("confirmed", { count: 12 })}
-            </span>
-            <span>{t("waiting", { count: 2 })}</span>
-          </div>
-          <div className="flex items-start gap-3">
-            <MessageCircleQuestion
-              aria-hidden
-              size={21}
-              className="mt-1 shrink-0 text-[#865300]"
-            />
-            <div>
-              <p className="font-semibold">{t("reply")}</p>
-              <p className="mt-1 leading-6 text-[#496456]">{t("pending")}</p>
-            </div>
-          </div>
-          <details className="group mt-5 border-t border-[#dce6e0] pt-2">
-            <summary className="press flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-[#09663e] [&::-webkit-details-marker]:hidden">
-              {t("review")}
-              <ChevronDown
-                aria-hidden
-                className="size-5 shrink-0 group-open:rotate-180 motion-safe:transition-transform"
-              />
-            </summary>
-            <p className="rounded-xl bg-[#e6f1e9] p-4 leading-6">
-              {t("draft")}
-            </p>
-            <p className="mt-3 text-sm text-[#496456]">{t("notice")}</p>
-          </details>
-        </div>
+      <div className="pilot-copy">
+        <p className="pilot-label">
+          <Sparkles aria-hidden size={21} />
+          {ui("homePage.nav.evolution")}
+          <span>{ui("touchline.pilot")}</span>
+        </p>
+        <h2 id="pilot-title">
+          {t("demo.lead")} <em>{t("demo.payoff")}</em>
+        </h2>
+        <p>{t("demo.body")}</p>
+      </div>
+      <SecretaryDemo key={locale} />
+      <div className="pilot-links">
+        <Link
+          href="/waitlist"
+          className="press game-action"
+          onClick={() =>
+            logEvent("landing_cta_clicked", undefined, {
+              location: "secretary_pilot",
+              destination: "waitlist",
+            })
+          }
+        >
+          {t("cta")}
+          <ArrowUpRight aria-hidden size={19} />
+        </Link>
+        <Link className="press" href="/ai-secretary">
+          {t("learn")}
+        </Link>
+        <p>{ui("touchline.general")}</p>
       </div>
     </section>
   );

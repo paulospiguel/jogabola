@@ -1,340 +1,209 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
-import { createEvent, updateEvent } from "@/actions/match-sessions.actions";
-import type { CreateEventFormState } from "@/components/arena/create-event-form-types";
-import { useSquad } from "@/hooks/use-squad";
-import { useTeamPaymentSettings } from "@/hooks/use-team-payment-settings";
-import { useTeams } from "@/hooks/use-teams";
-import {
-  generateRecurringOccurrences,
-  validateEventRange,
-} from "@/lib/event-recurrence";
-import { markPasskeyPromptEligible } from "@/lib/passkey-prompt";
-import { canManagePayments } from "@/lib/staff-ui";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useRef, useState } from "react";
+import { createEvent } from "@/actions/match-sessions.actions";
+import type { SetFormField } from "@/components/arena/create-event-form-types";
+import { useEventDraft } from "@/hooks/use-event-draft";
+import { useTeamSquad } from "@/hooks/use-squad";
+import type { CallupFixture } from "@/lib/event-creation";
+import { creationInput, feeInCents, validSchedule } from "@/lib/event-creation";
 
-interface UseCreateEventFormOptions {
-  teamId?: number;
+interface Options {
+  fixture?: CallupFixture;
+  teamId: number;
+  userId: string;
   onCreated?: () => void;
-  eventToEdit?: {
-    id: number;
-    title: string;
-    coverImageUrl?: string | null;
-    type: string;
-    location: string;
-    startDate: Date | string;
-    status: string;
-    recurrence: string;
-    teamId: number;
-    maxParticipants?: string | null;
-    priceCents?: number;
-    paymentRequired?: boolean;
-    paymentDeadlineHours?: number | null;
-    rosterOnly?: boolean;
-    mbwayEnabled?: boolean;
-    mbwayPhone?: string;
-    transferRequiresProof?: boolean;
-  };
+  onCreateError?: () => void;
+  onRosterChanged: () => void;
 }
 
 export function useCreateEventForm({
   teamId,
+  userId,
+  fixture,
   onCreated,
-  eventToEdit,
-}: UseCreateEventFormOptions) {
+  onCreateError,
+  onRosterChanged,
+}: Options) {
+  const language = useLocale();
   const t = useTranslations("arenaCreateEvent");
+  const c = useTranslations("callups");
   const {
     players,
     isLoading,
+    isFetching,
     error: rosterError,
     refetch,
-    activeTeamId,
-  } = useSquad();
-  const { settings } = useTeamPaymentSettings(teamId);
-  const { myTeams } = useTeams();
-  const paymentTeamId = eventToEdit?.teamId ?? teamId;
-  // Only the owner or payments.manage staff write team payment settings.
-  const canEditPaymentSettings = canManagePayments(
-    myTeams.find(team => team.id === paymentTeamId) ?? null,
+  } = useTeamSquad(teamId, true);
+  const { draft, setDraft, resumed, clearDraft } = useEventDraft(
+    userId,
+    teamId,
+    fixture,
   );
-
-  function defaultDate() {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    d.setHours(18, 0, 0, 0);
-    return d;
-  }
-
-  const [form, setForm] = useState<CreateEventFormState>(() => {
-    if (eventToEdit) {
-      return {
-        type:
-          eventToEdit.type === "training" ||
-          eventToEdit.type === "game" ||
-          eventToEdit.type === "challenge"
-            ? eventToEdit.type
-            : "game",
-        title: eventToEdit.title,
-        coverImageUrl: eventToEdit.coverImageUrl ?? null,
-        location: eventToEdit.location,
-        startDate:
-          typeof eventToEdit.startDate === "string"
-            ? new Date(eventToEdit.startDate)
-            : eventToEdit.startDate,
-        maxPlayers: eventToEdit.maxParticipants || "14",
-        scheduleType: "fixed",
-        endDate: null,
-        recurrenceEndDate: null,
-        recurrence:
-          eventToEdit.recurrence === "weekly" ||
-          eventToEdit.recurrence === "monthly"
-            ? eventToEdit.recurrence
-            : "once",
-        priceCents: eventToEdit.priceCents || 0,
-        paymentRequired: eventToEdit.paymentRequired || false,
-        paymentDeadlineHours:
-          eventToEdit.paymentDeadlineHours?.toString() || "",
-        rosterOnly: eventToEdit.rosterOnly || false,
-        rosterPriorityHours: 0,
-        mbwayEnabled: eventToEdit.mbwayEnabled || false,
-        mbwayPhone: eventToEdit.mbwayPhone || "",
-        transferRequiresProof: eventToEdit.transferRequiresProof !== false,
-      };
-    }
-    return {
-      type: "game",
-      title: "",
-      coverImageUrl: null,
-      location: "",
-      startDate: defaultDate(),
-      maxPlayers: "14",
-      scheduleType: "fixed",
-      endDate: null,
-      recurrenceEndDate: null,
-      recurrence: "once",
-      priceCents: 0,
-      paymentRequired: false,
-      paymentDeadlineHours: "",
-      rosterOnly: false,
-      rosterPriorityHours: 0,
-      mbwayEnabled: false,
-      mbwayPhone: "",
-      transferRequiresProof: true,
-    };
-  });
-
-  const [inputFee, setInputFee] = useState(() => {
-    if (eventToEdit?.priceCents && eventToEdit.priceCents > 0) {
-      return `${(eventToEdit.priceCents / 100).toFixed(2)}€`;
-    }
-    return t("placeholders.fee");
-  });
+  const { form, selected: selectedPlayerIds, fee: inputFee } = draft;
   const [searchQuery, setSearchQuery] = useState("");
+  const lock = useRef(false);
   const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
+  const [created, setCreated] = useState<{
+    id: number;
+    count: number;
+    title: string;
+  }>();
   const [error, setError] = useState<string | null>(null);
-  const [selectedPlayerIds, setSelectedPlayerIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (settings) {
-      setForm(f => ({
-        ...f,
-        mbwayEnabled: settings.mbwayEnabled,
-        mbwayPhone: settings.mbwayPhone || f.mbwayPhone,
-      }));
-    }
-  }, [settings]);
-
   const rosterPlayers = useMemo(
-    () => players.filter(player => player.status !== "refused"),
+    () => players.filter(p => p.status !== "refused" && p.canInvite !== false),
     [players],
   );
-
-  const filteredPlayers = useMemo(
-    () =>
-      rosterPlayers.filter(p =>
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      ),
-    [rosterPlayers, searchQuery],
+  const filteredPlayers = rosterPlayers.filter(p =>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
-
-  const set = <K extends keyof CreateEventFormState>(
-    k: K,
-    v: CreateEventFormState[K],
-  ) => setForm(f => ({ ...f, [k]: v }));
-
-  const scheduleValid =
-    !form.startDate ||
-    form.startDate.getTime() < new Date().setHours(0, 0, 0, 0) ||
-    form.location.trim().length === 0
-      ? false
-      : form.scheduleType === "range"
-        ? !!form.endDate &&
-          validateEventRange(form.startDate, form.endDate).success
-        : form.scheduleType === "recurring"
-          ? !form.recurrenceEndDate ||
-            generateRecurringOccurrences({
-              start: form.startDate,
-              frequency: form.recurrence === "monthly" ? "monthly" : "weekly",
-              endDate: form.recurrenceEndDate,
-            }).success
-          : true;
-
+  const missing = selectedPlayerIds.some(
+    id => !rosterPlayers.some(player => player.id === id),
+  );
+  const set: SetFormField = (key, value) =>
+    setDraft(prev => ({ ...prev, form: { ...prev.form, [key]: value } }));
+  const scheduleValid = validSchedule(form);
   const canAdvance =
     !!form.title.trim() &&
+    !!form.location.trim() &&
     scheduleValid &&
     !isLoading &&
+    !isFetching &&
     !rosterError &&
-    !!teamId &&
-    activeTeamId === teamId;
-
+    !missing &&
+    feeInCents(inputFee) !== null;
   function handleFeeChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setInputFee(e.target.value);
+    const fee = e.target.value;
+    setDraft(prev => ({
+      ...prev,
+      fee,
+      form: { ...prev.form, priceCents: feeInCents(fee) ?? 0 },
+    }));
   }
-
-  function handleFeeFocus() {
-    const freeLabel = t("placeholders.fee");
-    if (inputFee === freeLabel) {
-      setInputFee("");
-    } else {
-      setInputFee(inputFee.replace("€", "").trim());
-    }
-  }
-
   function handleFeeBlur() {
-    const sanitized = inputFee.replace(",", ".").replace(/[^0-9.]/g, "");
-    const parsed = parseFloat(sanitized);
-    if (Number.isNaN(parsed) || parsed <= 0) {
-      setInputFee(t("placeholders.fee"));
-      set("priceCents", 0);
-    } else {
-      setInputFee(`${parsed.toFixed(2)}€`);
-      set("priceCents", Math.round(parsed * 100));
-    }
+    const cents = feeInCents(inputFee);
+    if (cents === null) return;
+    setDraft(prev => ({
+      ...prev,
+      fee: cents
+        ? `${new Intl.NumberFormat(language === "pt" ? "pt-PT" : language, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(cents / 100)} €`
+        : "",
+    }));
+  }
+  function choose(selected: string[]) {
+    setDraft(prev => ({ ...prev, selected }));
+  }
+  function reconcile() {
+    choose(
+      rosterPlayers
+        .filter(p => selectedPlayerIds.includes(p.id))
+        .map(p => p.id),
+    );
+    onRosterChanged();
   }
 
   async function handleSend() {
-    if (sending || !canAdvance) return;
+    if (lock.current || created || !canAdvance) return;
+    const input = creationInput(
+      form,
+      teamId,
+      selectedPlayerIds,
+      draft.requestId,
+      fixture?.id,
+    );
+    if (!input) {
+      setError(c("future"));
+      return;
+    }
+    lock.current = true;
     setSending(true);
     setError(null);
     try {
-      const paymentSettingsInput = canEditPaymentSettings
-        ? { mbwayEnabled: form.mbwayEnabled, mbwayPhone: form.mbwayPhone }
-        : {};
-      const result = eventToEdit
-        ? await updateEvent(eventToEdit.id, {
-            title: form.title || t("noTitle"),
-            coverImageUrl: form.coverImageUrl,
-            startDate: form.startDate || new Date(),
-            recurrence: form.recurrence,
-            location: form.location || "",
-            maxParticipants: form.maxPlayers,
-            priceCents: form.priceCents,
-            paymentRequired: form.paymentRequired,
-            paymentDeadlineHours: form.paymentDeadlineHours
-              ? Number.parseInt(form.paymentDeadlineHours, 10)
-              : null,
-            rosterOnly: form.rosterOnly,
-            transferRequiresProof: form.transferRequiresProof,
-            ...paymentSettingsInput,
-          })
-        : await createEvent({
-            title: form.title || t("noTitle"),
-            coverImageUrl: form.coverImageUrl,
-            type: form.type === "other" ? "challenge" : form.type,
-            location: form.location || "",
-            startDate: form.startDate || new Date(),
-            endDate:
-              form.scheduleType === "range"
-                ? (form.endDate ?? undefined)
-                : undefined,
-            maxParticipants: form.maxPlayers,
-            isPublic: true,
-            recurrence:
-              form.scheduleType === "recurring" ? form.recurrence : "once",
-            recurrenceFrequency:
-              form.scheduleType === "recurring" && form.recurrence !== "once"
-                ? form.recurrence
-                : undefined,
-            recurrenceEndDate:
-              form.scheduleType === "recurring"
-                ? (form.recurrenceEndDate ?? undefined)
-                : undefined,
-            teamId,
-            priceCents: form.priceCents,
-            paymentRequired: form.paymentRequired,
-            paymentDeadlineHours: form.paymentDeadlineHours
-              ? Number.parseInt(form.paymentDeadlineHours, 10)
-              : null,
-            rosterOnly: form.rosterOnly,
-            rosterPriorityHours: form.rosterPriorityHours,
-            ...paymentSettingsInput,
-            transferRequiresProof: form.transferRequiresProof,
-            invitedPlayers: rosterPlayers
-              .filter(player => selectedPlayerIds.includes(player.id))
-              .map(player => ({
-                id: player.id,
-                name: player.name,
-                email: player.email,
-                isVerified: player.isVerified,
-              })),
-          });
-
+      const result = await createEvent(input);
       if (result.success) {
-        setDone(true);
-        markPasskeyPromptEligible();
+        setCreated({
+          id: result.data.id,
+          title: result.data.title,
+          count: selectedPlayerIds.length,
+        });
+        clearDraft();
         onCreated?.();
-      } else {
-        const code = result.error.code;
-        setError(t.has(`errors.${code}`) ? t(`errors.${code}`) : t("error"));
+        return;
       }
+      const code = result.error.code;
+      onCreateError?.();
+      if (code === "ROSTER_CHANGED") {
+        const next = await refetch();
+        if (next.isSuccess)
+          choose(
+            selectedPlayerIds.filter(id =>
+              next.data.some(
+                p =>
+                  p.id === id &&
+                  p.status !== "refused" &&
+                  p.canInvite !== false,
+              ),
+            ),
+          );
+        setSearchQuery("");
+        onRosterChanged();
+        return;
+      }
+      setError(
+        code === "REQUEST_CHANGED"
+          ? c("attemptChanged")
+          : t.has(`errors.${code}`)
+            ? t(`errors.${code}`)
+            : t("error"),
+      );
     } catch {
-      setError(t("error"));
+      onCreateError?.();
+      setError(c("creationUncertain"));
     } finally {
+      lock.current = false;
       setSending(false);
     }
   }
 
-  function togglePlayer(id: string) {
-    setSelectedPlayerIds(current =>
-      current.includes(id) ? current.filter(i => i !== id) : [...current, id],
-    );
-  }
-
-  function selectAllPlayers() {
-    setSelectedPlayerIds(rosterPlayers.map(p => p.id));
-  }
-
-  function clearAllPlayers() {
-    setSelectedPlayerIds([]);
-  }
-
   return {
-    t,
-    isLoading,
-    rosterError,
-    refetch,
-    scheduleValid,
     form,
     set,
-    inputFee,
+    resumed,
+    clearDraft,
     searchQuery,
     setSearchQuery,
-    sending,
-    done,
-    error,
-    selectedPlayerIds,
+    isLoading,
+    isFetching,
+    rosterError,
+    refetch,
     rosterPlayers,
     filteredPlayers,
-    canAdvance,
+    scheduleValid,
+    inputFee,
+    feeInvalid: feeInCents(inputFee) === null,
     handleFeeChange,
-    handleFeeFocus,
     handleFeeBlur,
+    handleFeeFocus: () => {
+      if (inputFee.endsWith("€"))
+        setDraft(prev => ({ ...prev, fee: prev.fee.slice(0, -1).trimEnd() }));
+    },
+    sending,
+    created,
+    canAdvance,
+    error,
+    clearError: () => setError(null),
+    selectedPlayerIds,
+    needsReconciliation: missing && !isFetching && !rosterError,
+    reconcile,
     handleSend,
-    setSelectedPlayerIds,
-    togglePlayer,
-    selectAllPlayers,
-    clearAllPlayers,
+    togglePlayer: (id: string) =>
+      choose(
+        selectedPlayerIds.includes(id)
+          ? selectedPlayerIds.filter(item => item !== id)
+          : [...selectedPlayerIds, id],
+      ),
+    selectAllPlayers: () => choose(rosterPlayers.map(p => p.id)),
+    clearAllPlayers: () => choose([]),
   };
 }

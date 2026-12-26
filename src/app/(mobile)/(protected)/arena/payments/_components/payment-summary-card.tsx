@@ -1,71 +1,99 @@
-import { Calendar, Wallet } from "lucide-react";
-import { type BadgeStatus, JbBadge } from "@/components/arena/badge";
-import type { Payment } from "@/hooks/use-payments";
+"use client";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { ChevronRight } from "lucide-react";
+import type { Charge } from "@/hooks/use-payments";
+import { useChargeFormat } from "../_hooks/use-charge-format";
+import { totals } from "../ledger";
 
-type TranslationFn = (key: string) => string;
-
-interface PaymentSummaryCardProps {
-  payment: Payment;
-  t: TranslationFn;
-  showPlayer?: boolean;
-}
-
-export function PaymentSummaryCard({
-  payment,
-  t,
-  showPlayer = false,
-}: PaymentSummaryCardProps) {
-  const rows = [
-    ...(showPlayer ? [[t("table.player"), payment.player.name]] : []),
-    [t("table.amount"), payment.amount],
-    [t("table.event"), payment.event.title],
-    [t("table.status"), payment.status],
-    [t("table.date"), payment.date],
-    [t("table.method"), payment.method],
-    [t("table.risk"), payment.score],
-  ];
+export function Cover({
+  field = false,
+  ball = false,
+}: {
+  field?: boolean;
+  ball?: boolean;
+}) {
+  const { scrollY } = useScroll(),
+    reduce = useReducedMotion();
+  const y = useTransform(scrollY, [0, 330], [0, 28]);
   return (
-    <section className="jb-card overflow-hidden">
-      <div className="border-b border-arena-border bg-arena-surface-el/45 px-6 py-4">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-arena-text-muted">
-          {t("detail.summary")}
-        </h2>
+    <>
+      <motion.div
+        aria-hidden
+        className={`pay-photo ${field ? "field" : ball ? "ball" : ""}`}
+        style={{ y: reduce ? 0 : y }}
+      />
+      <svg
+        className="pay-route"
+        aria-hidden="true"
+        viewBox="0 0 64 64"
+        stroke="currentColor"
+        strokeWidth="2"
+        fill="none"
+      >
+        <path d="M1 1l8 8m-8 0 8-8M48 51l10 4 2-10" />
+        <path strokeDasharray="5 5" d="M15 10Q51 26 58 55" />
+      </svg>
+    </>
+  );
+}
+export function Meter({ value }: { value: number }) {
+  return (
+    <span className="pay-track" aria-hidden>
+      <span style={{ transform: `scaleX(${value / 100})` }} />
+    </span>
+  );
+}
+export function Summary({
+  rows,
+  manage,
+  byEvent,
+  filter,
+}: {
+  rows: Charge[];
+  manage: boolean;
+  byEvent: boolean;
+  filter: (status: "validating" | "pending" | "refused") => void;
+}) {
+  const { t, money } = useChargeFormat(),
+    stats = totals(rows);
+  const fmt = (n: number) => money(n, rows[0].currency);
+  const actions = (["validating", "pending", "refused"] as const).filter(
+    status => rows.some(p => p.status === status),
+  );
+  return (
+    <section className="pay-hero" data-field={byEvent}>
+      <Cover field={byEvent} />
+      <h2>{manage ? t("received") : t("paid")}</h2>
+      <div className="pay-amount">
+        <strong key={stats.confirmed}>{fmt(stats.confirmed)}</strong>{" "}
+        {t("of", { value: fmt(stats.expected) })}
       </div>
-      <div className="grid gap-x-10 gap-y-5 p-6 md:grid-cols-2">
-        {rows.map(([label, value]) => (
-          <div
-            key={label}
-            className="flex items-center justify-between gap-4 arena-pilot:flex-wrap arena-pilot:gap-2 arena-pilot:wrap-anywhere border-b border-arena-border/55 pb-3"
-          >
-            <span className="text-[13px] arena-pilot:text-sm text-arena-text-muted">
-              {label}
-            </span>
-            {label === t("table.amount") ? (
-              <span className="font-sora text-2xl font-extrabold text-arena-primary">
-                {value}
-              </span>
-            ) : label === t("table.status") ? (
-              <JbBadge status={payment.status as BadgeStatus} animate />
-            ) : label === t("table.method") ? (
-              <span className="flex items-center gap-2 font-bold text-arena-text">
-                <Wallet size={16} className="text-arena-primary" />
-                {value}
-              </span>
-            ) : label === t("table.date") ? (
-              <span className="flex items-center gap-2 font-bold text-arena-text">
-                <Calendar size={16} className="text-arena-text-muted" />
-                {value}
-              </span>
-            ) : label === t("table.risk") ? (
-              <JbBadge status={payment.score as BadgeStatus} />
-            ) : (
-              <span className="text-right font-bold text-arena-text">
-                {value}
-              </span>
-            )}
-          </div>
-        ))}
+      <div className="pay-meter">
+        <Meter value={stats.percent} />
+        {stats.percent}%
       </div>
+      {actions.length > 0 && (
+        <div className="pay-values">
+          {actions.map(status => (
+            <button
+              type="button"
+              className="press"
+              data-state={status}
+              key={status}
+              onClick={() => filter(status)}
+            >
+              <span>{t(`group_${status}`)}</span>
+              <strong>{fmt(stats[status])}</strong>
+              <ChevronRight size={17} aria-hidden />
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

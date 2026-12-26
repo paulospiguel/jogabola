@@ -99,7 +99,7 @@ export function EquipasSetupPhase({
               </div>
             </div>
           </div>
-          <div className="shrink-0 font-sora text-[18px] font-extrabold leading-none text-arena-text">
+          <div className="shrink-0 font-display text-[18px] font-extrabold leading-none text-arena-text">
             {filled}
             <span className="text-[13px] font-semibold text-arena-text-muted">
               /{required}
@@ -265,14 +265,14 @@ export function EquipasSetupPhase({
         className="relative overflow-hidden rounded-[16px] border border-arena-primary/33 p-4"
         style={{
           background:
-            "linear-gradient(135deg,rgba(124,255,79,0.10) 0%,var(--color-arena-surface) 60%)",
+            "linear-gradient(135deg,color-mix(in srgb,var(--color-arena-primary) 10%,transparent) 0%,var(--color-arena-surface) 60%)",
         }}
       >
         <div
           className="pointer-events-none absolute -top-8 -right-8 size-[140px] rounded-full"
           style={{
             background:
-              "radial-gradient(circle,rgba(124,255,79,0.22) 0%,transparent 70%)",
+              "radial-gradient(circle,color-mix(in srgb,var(--color-arena-primary) 22%,transparent) 0%,transparent 70%)",
           }}
         />
         <div className="relative mb-2.5 flex items-center gap-2.5">
@@ -298,7 +298,8 @@ export function EquipasSetupPhase({
           disabled={!canGenerate}
           onClick={onGenerate}
           className={cn(
-            canGenerate && "shadow-[0_0_24px_rgba(124,255,79,0.33)]",
+            canGenerate &&
+              "shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_33%,transparent)]",
           )}
         >
           <Sparkles size={17} strokeWidth={2.2} />

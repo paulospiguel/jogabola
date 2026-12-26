@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="pt-PT">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+  />
+  <title>Ensaio de campo · Arena</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f6f1;
+      color: #102e22;
+      font:
+        500 16px/1.45 system-ui,
+        sans-serif;
+    }
+    main,
+    header > div {
+      max-width: 1120px;
+      padding: 18px;
+      margin: auto;
+    }
+    header {
+      background: #071d30;
+      color: white;
+    }
+    header > div,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    b {
+      font-weight: 850;
+    }
+    header b {
+      font-size: 22px;
+      letter-spacing: -0.7px;
+    }
+    header b span {
+      color: #caff29;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(29px, 4vw, 47px);
+      letter-spacing: -0.045em;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.03em;
+    }
+    main,
+    section,
+    fieldset,
+    form {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+    fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+    section {
+      padding: clamp(15px, 3vw, 26px);
+      background: white;
+      border: 1px solid #d5dfd9;
+      border-radius: 20px;
+      align-content: start;
+    }
+    label {
+      display: grid;
+      align-content: start;
+      min-width: 0;
+      gap: 6px;
+      font-weight: 650;
+      font-size: 14px;
+    }
+    input,
+    select,
+    button,
+    .file {
+      font: inherit;
+      font-size: 16px;
+      color: inherit;
+      background: white;
+      padding: 10px 12px;
+      border: 1px solid #82988c;
+      border-radius: 10px;
+      min-height: 46px;
+      max-width: 100%;
+      min-width: 0;
+      width: 100%;
+    }
+    button,
+    .file {
+      cursor: pointer;
+      font-weight: 680;
+      transition: transform 0.12s;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button:disabled,
+    fieldset:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .primary {
+      background: #066a40;
+      color: #fff;
+      border-color: #066a40;
+    }
+    :focus-visible,
+    .file:focus-within {
+      outline: 3px solid #0475d1;
+      outline-offset: 3px;
+    }
+    .tools,
+    .pair {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+    }
+    .tools {
+      grid-template-columns: repeat(auto-fit, minmax(min(174px, 100%), 1fr));
+    }
+    .file {
+      display: block;
+      text-align: center;
+      position: relative;
+    }
+    .file input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    small,
+    .note,
+    #stats {
+      color: #465f53;
+      font-size: 14px;
+    }
+    #assignment {
+      border-left: 4px solid #0c8052;
+      padding: 6px 12px;
+      font-weight: 700;
+    }
+    .clock {
+      background: #091c38;
+      color: #fff;
+      border-color: #091c38;
+      position: relative;
+    }
+    .clock .note {
+      color: #c5d5ec;
+    }
+    #question {
+      font-size: clamp(23px, 3.8vw, 33px);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-wrap: pretty;
+    }
+    .clock button {
+      background: #182f4c;
+      border-color: #5a7996;
+    }
+    .clock .primary {
+      background: #c9ff34;
+      color: #112912;
+      border-color: transparent;
+    }
+    .clock button:disabled {
+      opacity: 0.65;
+    }
+    #timer {
+      font-weight: 750;
+      font-size: clamp(38px, 6vw, 57px);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.045em;
+    }
+    #notice:not(:empty) {
+      padding: 12px 14px;
+      border: 1px solid #97ada2;
+      background: #fffbdc;
+      border-radius: 12px;
+      position: sticky;
+      bottom: 10px;
+      z-index: 2;
+      overflow-wrap: anywhere;
+    }
+    .report {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 14px;
+      width: 100%;
+      text-align: left;
+    }
+    th,
+    td {
+      padding: 11px 9px;
+      border-bottom: 1px solid #d0ddd4;
+      vertical-align: top;
+    }
+    th {
+      background: #edf4ee;
+    }
+    td:last-child {
+      font-weight: 720;
+    }
+    td {
+      min-width: 80px;
+    }
+    td:first-child {
+      min-width: 150px;
+    }
+    tr.bad td:last-child {
+      color: #a12718;
+    }
+    @media (min-width: 850px) {
+      form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .both {
+        grid-column: span 2;
+      }
+      .clock {
+        align-content: space-between;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button:active {
+        transform: none;
+      }
+      button {
+        transition: none;
+      }
+    }
+  </style>
+  <body>
+    <header>
+      <div>
+        <b>Joga<span>Bola</span> / Arena</b><span>Etapa 4 · Uso local</span>
+      </div>
+    </header>
+    <main>
+      <div>
+        <h1>Ensaio de campo</h1>
+        <p>
+          Ficha do moderador. Usa outro dispositivo e lê apenas a tarefa. Não registes nomes,
+          contactos ou imagens.
+        </p>
+      </div>
+      <form id="sheet">
+        <section>
+          <h2>Preparar a tentativa</h2>
+          <fieldset id="setup">
+            <div class="pair">
+              <label
+                >Perfil<select id="role">
+                  <option>Capitão</option>
+                  <option>Atleta</option>
+                  <option>Convidado</option>
+                  <option>Staff limitado</option>
+                </select></label
+              >
+              <label
+                >N.º anónimo no perfil<input
+                  id="pid"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="999"
+                  value="1"
+                  required
+              /></label>
+            </div>
+            <label>Tarefa<select id="task"></select></label>
+            <div class="pair">
+              <label
+                >Ambiente<select id="place">
+                  <option>Campo ao sol</option>
+                  <option>Campo à sombra</option>
+                  <option>Casa com pouca luz</option>
+                  <option>Escritório</option>
+                </select></label
+              >
+              <label
+                >Dispositivo<select id="device">
+                  <option>iPhone · Safari</option>
+                  <option>Android · Chrome</option>
+                  <option>Computador</option>
+                  <option>Tablet</option>
+                </select></label
+              >
+              <label
+                >Comparação<select id="block">
+                  <option>1 · Desenho</option>
+                  <option>2 · Temas</option>
+                </select></label
+              >
+              <label
+                >Ordem<select id="turn">
+                  <option>1.ª tarefa</option>
+                  <option>2.ª tarefa</option>
+                </select></label
+              >
+            </div>
+            <p id="assignment"></p>
+          </fieldset>
+          <p class="note">
+            Atribui números consecutivos dentro de cada perfil. Usa o mesmo brilho e
+            dispositivo no par. Troca os dados do jogo em cada tentativa. Começa com o ecrã
+            pronto.
+          </p>
+        </section>
+        <section class="clock">
+          <p class="note">Lê em voz alta</p>
+          <p id="question"></p>
+          <div id="timer" role="timer">0,0 s</div>
+          <button type="button" class="primary" id="start">Iniciar</button>
+          <div class="pair">
+            <button type="button" id="first" disabled>Primeira escolha</button
+            ><button type="button" id="correct" disabled>Ação correta</button>
+          </div>
+          <p class="note">
+            Se acertar à primeira, assinala só «Ação correta». Termina quando o resultado
+            estiver visível ou a pessoa parar.
+          </p>
+          <button type="button" id="stop" disabled>Terminar tentativa</button>
+        </section>
+        <section class="both">
+          <div class="row">
+            <h2>O que ficou registado?</h2>
+            <span class="note">Pergunta à pessoa antes de a ajudar.</span>
+          </div>
+          <fieldset id="observations" disabled>
+            <div class="pair">
+              <label
+                >Primeira escolha<select id="choice" required>
+                  <option value="">Selecionar</option>
+                  <option>Correta</option>
+                  <option>Outro comando</option>
+                  <option>Outro menu</option>
+                  <option>Apenas consulta</option>
+                  <option>Nenhuma</option>
+                </select></label
+              >
+              <label
+                >Resultado<select id="outcome" required>
+                  <option value="">Selecionar</option>
+                  <option>Sem ajuda</option>
+                  <option>Com ajuda</option>
+                  <option>Não concluiu</option>
+                  <option>Desistiu</option>
+                </select></label
+              >
+              <label
+                >Percebeu o resultado?<select id="understood" required>
+                  <option value="">Selecionar</option>
+                  <option>Sim</option>
+                  <option>Não</option>
+                  <option>Não verificável</option>
+                </select></label
+              >
+              <label
+                >Erro crítico<select id="critical" required>
+                  <option value="">Selecionar</option>
+                  <option>Nenhum</option>
+                  <option>Pessoa errada</option>
+                  <option>Resposta errada</option>
+                  <option>Valor errado</option>
+                  <option>Duplicação</option>
+                  <option>Acesso indevido</option>
+                  <option>Outro crítico</option>
+                </select></label
+              >
+            </div>
+            <div class="pair">
+              <label
+                >Principal dificuldade<select id="cause" required>
+                  <option value="">Selecionar</option>
+                  <option>Nenhuma</option>
+                  <option>Legibilidade</option>
+                  <option>Navegação</option>
+                  <option>Confirmação</option>
+                  <option>Ligação</option>
+                  <option>Outra</option>
+                </select></label
+              >
+              <label
+                >Erros totais<input
+                  id="mistakes"
+                  type="number"
+                  required
+                  min="0"
+                  max="99"
+                  value="0"
+              /></label>
+              <label
+                >Recuos<input id="backs" type="number" min="0" max="99" required value="0"
+              /></label>
+              <label
+                >Espera técnica em s<input
+                  id="delay"
+                  type="number"
+                  step=".01"
+                  min="0"
+                  placeholder="Se medida"
+              /></label>
+            </div>
+            <div class="pair">
+              <button type="button" id="discard">Descartar tentativa</button
+              ><button class="primary" id="save">Guardar na sessão</button>
+            </div>
+          </fieldset>
+        </section>
+      </form>
+      <p id="notice" role="status"></p>
+      <section>
+        <div class="row">
+          <h2>Resultados observados</h2>
+          <span id="stats"></span>
+        </div>
+        <p>
+          As observações ficam apenas nesta janela. Exporta a sessão antes de sair. Podes
+          juntar ficheiros de sessões com códigos distintos.
+        </p>
+        <div class="tools">
+          <button id="backup" class="primary" disabled>Exportar sessão</button
+          ><label class="file"
+            >Importar sessão<input
+              type="file"
+              id="import"
+              accept=".json,application/json" /></label
+          ><button id="csv" disabled>Descarregar CSV</button>
+        </div>
+        <div class="report" tabindex="0" aria-label="Resultados por grupo">
+          <table>
+            <thead>
+              <tr>
+                <th>Perfil e tarefa</th>
+                <th>Ambiente</th>
+                <th>Versão</th>
+                <th>Sem ajuda</th>
+                <th>Até 5 s e sem ajuda</th>
+                <th>Mediana até ao resultado</th>
+                <th>Críticos</th>
+                <th>Desistências</th>
+                <th>Leitura do grupo</th>
+              </tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <p class="note">
+          Cada grupo conta pessoas distintas por perfil, tarefa, ambiente e versão. O
+          dispositivo de cada pessoa consta do CSV. A mediana usa o tempo total das conclusões
+          sem ajuda. A espera técnica é registada à parte. As metas de 10 s aplicam-se à
+          resposta e à localização de pendências. Com menos de cinco pessoas ou pares em falta,
+          a amostra fica incompleta. Um erro crítico exige revisão, mesmo num grupo pequeno.
+        </p>
+      </section>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const tasks = [
+        ["A · Presença", "Vais ao próximo jogo. Avisa a equipa.", 0],
+        ["B · Pendentes", "Quem ainda não disse se vai?", 0],
+        ["C · Próximo jogo", "Mostra quando voltas a jogar.", 2],
+        ["C · Criar", "Começa a organizar o treino de amanhã.", 2],
+        ["D · Entrada", "Entra na equipa que te convidou.", 2],
+        ["E · Cobranças", "Descobre o que falta receber e de quem.", 3],
+        ["Aparência", "Altera a aparência para leres melhor.", 2],
+        ["A · Convite expirado", "Recebeste este convite. Ainda podes ir ao jogo?", 2],
+        [
+          "B · Permissão limitada",
+          "Descobre o que podes fazer pela equipa nesta convocatória.",
+          3,
+        ],
+      ];
+      tasks.forEach(([label]) => $("task").add(new Option(label)));
+      const setup = ["role", "pid", "task", "place", "device", "block", "turn"];
+      const observation = [
+        "choice",
+        "outcome",
+        "understood",
+        "critical",
+        "cause",
+        "mistakes",
+        "backs",
+        "delay",
+      ];
+      const columns = [...setup, ...observation, "first", "correct", "elapsed"];
+      const records = [];
+      let start = null,
+        tick,
+        marks = {},
+        dirty = false;
+      const elapsed = () => Math.round((performance.now() - start) / 10) / 100;
+      const duration = (n) =>
+        n === null ? "—" : n.toLocaleString("pt-PT", { maximumFractionDigits: 2 }) + " s";
+      const message = (text) => ($("notice").textContent = text);
+      const read = (keys) =>
+        Object.fromEntries(
+          keys.map((k) => [
+            k,
+            $(k).tagName === "SELECT"
+              ? $(k).selectedIndex
+              : $(k).value === ""
+                ? null
+                : Number($(k).value),
+          ]),
+        );
+      const label = (k, i) => $(k).options[i].text;
+      const variant = (r) =>
+        [
+          ["Referência", "Novo escuro"],
+          ["Novo claro", "Novo escuro"],
+        ][r.block][(r.turn + r.pid - 1) % 2];
+      const dataset = (r) => ["A", "B", "C", "D"][r.block * 2 + r.turn];
+      const identity = (r) => [r.role, r.pid, r.task, r.place, r.block, r.turn].join("-");
+      function promptTask() {
+        const r = read(setup);
+        $("question").textContent = tasks[r.task][1];
+        $("assignment").textContent =
+          r.pid > 0
+            ? variant(r) + " · Jogo " + dataset(r)
+            : "Indica o número do participante.";
+      }
+      $("task").onchange = () => {
+        $("place").selectedIndex = tasks[$("task").selectedIndex][2];
+        promptTask();
+      };
+      $("setup").oninput = promptTask;
+      function reset() {
+        clearInterval(tick);
+        start = null;
+        marks = { first: null, correct: null, elapsed: null };
+        $("timer").textContent = "0,0 s";
+        $("start").disabled = false;
+        $("setup").disabled = false;
+        for (const k of ["first", "correct", "stop", "observations"]) $(k).disabled = true;
+        $("first").textContent = "Primeira escolha";
+        $("correct").textContent = "Ação correta";
+        for (const k of observation) {
+          const e = $(k);
+          if (e.tagName === "SELECT") e.selectedIndex = 0;
+          else e.value = e.defaultValue;
+        }
+        promptTask();
+      }
+      function checkSetup() {
+        if (!$("sheet").reportValidity()) return false;
+        const r = read(setup);
+        if (records.some((x) => identity(x) === identity(r))) {
+          message("Esta tentativa já foi guardada. Muda a ordem, a tarefa ou o participante.");
+          return false;
+        }
+        if (
+          records.some(
+            (x) =>
+              x.role === r.role &&
+              x.pid === r.pid &&
+              x.task === r.task &&
+              x.place === r.place &&
+              x.device !== r.device,
+          )
+        ) {
+          message("Mantém o dispositivo usado na comparação.");
+          return false;
+        }
+        return true;
+      }
+      $("start").onclick = () => {
+        if (!checkSetup()) return;
+        message("");
+        $("setup").disabled = true;
+        $("start").disabled = true;
+        for (const k of ["first", "correct", "stop"]) $(k).disabled = false;
+        start = performance.now();
+        tick = setInterval(() => ($("timer").textContent = duration(elapsed())), 100);
+        $("first").focus();
+      };
+      function mark(k, time) {
+        marks[k] = time;
+        $(k).disabled = true;
+        $(k).textContent = (k === "first" ? "Primeira · " : "Correta · ") + duration(time);
+      }
+      $("first").onclick = () => {
+        mark("first", elapsed());
+        $("correct").focus();
+      };
+      $("correct").onclick = () => {
+        const t = elapsed();
+        if (marks.first === null) {
+          mark("first", t);
+          $("choice").selectedIndex = 1;
+        }
+        mark("correct", t);
+        $("stop").focus();
+      };
+      $("stop").onclick = () => {
+        marks.elapsed = elapsed();
+        clearInterval(tick);
+        $("timer").textContent = duration(marks.elapsed);
+        for (const k of ["first", "correct", "stop"]) $(k).disabled = true;
+        if (marks.first === null) $("choice").selectedIndex = 5;
+        $("observations").disabled = false;
+        $("choice").focus();
+      };
+      $("discard").onclick = () => {
+        if (confirm("Descartar os tempos desta tentativa?")) {
+          reset();
+          message("Tentativa descartada.");
+        }
+      };
+      function valid(r) {
+        if (!r || !columns.every((k) => Object.hasOwn(r, k))) return false;
+        for (const k of columns) {
+          const el = $(k),
+            v = r[k];
+          if (el?.tagName === "SELECT") {
+            if (!Number.isInteger(v) || !el.options[v] || !el.options[v].value) return false;
+          } else if (["pid", "backs", "mistakes"].includes(k)) {
+            if (!Number.isInteger(v) || v < Number(el.min) || v > Number(el.max)) return false;
+          } else if (v !== null && (!Number.isFinite(v) || v < 0)) return false;
+        }
+        return (
+          r.elapsed !== null &&
+          [r.first, r.correct, r.delay].every((t) => t === null || t <= r.elapsed) &&
+          (r.correct === null || (r.first !== null && r.first <= r.correct)) &&
+          (r.choice === 5) === (r.first === null) &&
+          (r.choice !== 1 || r.first === r.correct) &&
+          (r.outcome > 2 || r.correct !== null) &&
+          (r.critical === 1 || r.mistakes >= 1)
+        );
+      }
+      $("sheet").onsubmit = (e) => {
+        e.preventDefault();
+        if (marks.elapsed === null) return;
+        const r = { ...read([...setup, ...observation]), ...marks };
+        if (!valid(r)) {
+          message(
+            "Confere os tempos e a primeira escolha. Para uma conclusão marca a ação correta. Inclui os erros críticos no total de erros.",
+          );
+          return;
+        }
+        records.push(r);
+        dirty = true;
+        if (!r.turn) $("turn").selectedIndex = 1;
+        reset();
+        render();
+        message("Tentativa guardada nesta janela. Exporta antes de sair.");
+      };
+      function median(list) {
+        if (!list.length) return null;
+        const ordered = [...list].sort((a, b) => a - b),
+          mid = Math.floor(ordered.length / 2);
+        return ordered.length % 2 ? ordered[mid] : (ordered[mid] + ordered[mid - 1]) / 2;
+      }
+      function count(n, word) {
+        return n + " " + word + (n === 1 ? "" : "s");
+      }
+      function render() {
+        $("results").replaceChildren();
+        const groups = new Map();
+        for (const r of records) {
+          const key = [r.role, r.task, r.place, r.block, variant(r)].join("-");
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(r);
+        }
+        for (const rows of groups.values()) {
+          const r = rows[0],
+            n = rows.length;
+          const done = rows.filter((x) => x.outcome === 1 && x.correct !== null);
+          const hits = done.filter((x) => x.correct <= 5 && x.critical === 1).length;
+          const med = median(done.map((x) => x.elapsed));
+          const critical = rows.filter((x) => x.critical > 1).length;
+          const badTime = [0, 1, 5].includes(r.task) && (med === null || med > 10);
+          const paired = rows.filter((x) =>
+            records.some((y) => identity(y) === identity({ ...x, turn: 1 - x.turn })),
+          ).length;
+          const incomplete = n < 5 || paired < n;
+          const firstCount = rows.filter((x) => x.turn === 0).length;
+          const unbalanced = Math.abs(firstCount - (n - firstCount)) > 1;
+          const status = critical
+            ? "Rever erro crítico"
+            : incomplete
+              ? "Amostra incompleta"
+              : unbalanced
+                ? "Rever ordem das versões"
+                : hits / n < 0.8 || badTime
+                  ? "Rever tarefa"
+                  : "Meta do grupo atingida";
+          const tr = document.createElement("tr");
+          if (status.startsWith("Rever")) tr.className = "bad";
+          for (const text of [
+            label("role", r.role) + " · " + label("task", r.task),
+            label("place", r.place),
+            label("block", r.block) + " · " + variant(r),
+            done.length + " / " + n,
+            hits + " / " + n,
+            duration(med),
+            critical,
+            rows.filter((x) => x.outcome === 4).length,
+            status + " · " + paired + (paired === 1 ? " par" : " pares"),
+          ]) {
+            const td = document.createElement("td");
+            td.textContent = text;
+            tr.append(td);
+          }
+          $("results").append(tr);
+        }
+        $("stats").textContent =
+          count(records.length, "tentativa") +
+          " · " +
+          count(new Set(records.map((x) => x.role + "-" + x.pid)).size, "participante");
+        $("backup").disabled = $("csv").disabled = records.length === 0;
+      }
+      function download(name, data, type) {
+        const link = document.createElement("a");
+        link.download = name;
+        link.href = URL.createObjectURL(new Blob([data], { type }));
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+      $("backup").onclick = () => {
+        download(
+          "arena-ensaio.json",
+          JSON.stringify({ version: 1, records }),
+          "application/json",
+        );
+        dirty = false;
+      };
+      $("csv").onclick = () => {
+        const table = [
+          [
+            "Perfil",
+            "Código",
+            "Tarefa",
+            "Ambiente",
+            "Dispositivo",
+            "Comparação",
+            "Ordem",
+            "Escolha",
+            "Resultado",
+            "Percebeu",
+            "Crítico",
+            "Dificuldade",
+            "Erros",
+            "Recuos",
+            "Espera (s)",
+            "Primeira (s)",
+            "Correta (s)",
+            "Total (s)",
+            "Versão",
+            "Jogo",
+          ],
+        ];
+        for (const r of records)
+          table.push([
+            ...columns.map((k) =>
+              $(k)?.tagName === "SELECT"
+                ? label(k, r[k])
+                : (r[k]?.toLocaleString("pt-PT") ?? ""),
+            ),
+            variant(r),
+            dataset(r),
+          ]);
+        download(
+          "arena-ensaio.csv",
+          "\uFEFF" +
+            table
+              .map((row) => row.map((v) => '"' + v.replaceAll('"', '""') + '"').join(";"))
+              .join("\r\n"),
+          "text/csv",
+        );
+      };
+      $("import").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          if (start !== null || file.size > 2e6) throw Error();
+          const data = JSON.parse(await file.text());
+          if (data.version !== 1 || !Array.isArray(data.records) || !data.records.every(valid))
+            throw Error();
+          const rows = data.records.map((r) =>
+            Object.fromEntries(columns.map((k) => [k, r[k]])),
+          );
+          const combined = [...records, ...rows];
+          if (new Set(combined.map(identity)).size !== combined.length) {
+            message("Há tentativas repetidas. O ficheiro não foi adicionado.");
+            return;
+          }
+          const devices = new Map();
+          for (const r of combined) {
+            const key = [r.role, r.pid, r.task, r.place].join("-");
+            if (devices.has(key) && devices.get(key) !== r.device) throw Error();
+            devices.set(key, r.device);
+          }
+          records.push(...rows);
+          dirty = true;
+          render();
+          message("Sessão importada.");
+        } catch {
+          message(
+            "Não foi possível importar. Termina a tentativa e confirma o formato e os dispositivos da sessão.",
+          );
+        } finally {
+          e.target.value = "";
+        }
+      };
+      window.addEventListener("beforeunload", (e) => {
+        if (dirty || start !== null) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+      reset();
+      render();
+    </script>
+  </body>
+</html>

@@ -1,6 +1,14 @@
-import { and, eq, gte } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  getTableColumns,
+  gte,
+  lt,
+  notInArray,
+} from "drizzle-orm";
 import { db } from "@/db/client";
-import { matchSessions, teams, user } from "@/db/schema";
+import { attendance, matchSessions, teams, user } from "@/db/schema";
 
 export interface EventOrganizerInfo {
   teamId: number;
@@ -47,20 +55,60 @@ export async function queryEventOrganizerByTeamId(
 }
 
 export async function queryEvents(options?: {
+  agenda?: boolean;
   limit?: number;
   upcomingOnly?: boolean;
   teamId?: number | string;
 }) {
   const { limit = 10, upcomingOnly = true, teamId } = options ?? {};
+  // Page both sides of "now" independently so long histories cannot hide the next game.
+  if (options?.agenda && teamId) {
+    const now = new Date();
+    const team = eq(matchSessions.teamId, Number(teamId));
+    const select = () =>
+      db
+        .select({
+          ...getTableColumns(matchSessions),
+          confirmedCount: db.$count(
+            attendance,
+            and(
+              eq(attendance.matchSessionId, matchSessions.id),
+              eq(attendance.status, "confirmed"),
+            ),
+          ),
+        })
+        .from(matchSessions);
+    const [future, past] = await Promise.all([
+      select()
+        .where(
+          and(
+            team,
+            gte(matchSessions.startsAt, now),
+            notInArray(matchSessions.status, ["cancelled", "canceled"]),
+          ),
+        )
+        .orderBy(matchSessions.startsAt, matchSessions.id)
+        .limit(limit),
+      select()
+        .where(and(team, lt(matchSessions.startsAt, now)))
+        .orderBy(desc(matchSessions.startsAt), desc(matchSessions.id))
+        .limit(limit),
+    ]);
+    return [...future, ...past];
+  }
   const conditions = [];
   if (teamId) conditions.push(eq(matchSessions.teamId, Number(teamId)));
-  if (upcomingOnly) conditions.push(gte(matchSessions.startsAt, new Date()));
+  if (upcomingOnly)
+    conditions.push(
+      gte(matchSessions.startsAt, new Date()),
+      notInArray(matchSessions.status, ["cancelled", "canceled"]),
+    );
 
   return db
     .select()
     .from(matchSessions)
     .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(matchSessions.startsAt)
+    .orderBy(matchSessions.startsAt, matchSessions.id)
     .limit(limit);
 }
 

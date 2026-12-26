@@ -2,18 +2,22 @@
 
 import { format } from "date-fns";
 import { enGB, es, fr, pt } from "date-fns/locale";
-import { Calendar, Clock, Compass, MapPin, Repeat, Shield } from "lucide-react";
-import { useLocale, type useTranslations } from "next-intl";
+import { Calendar, MapPin, Repeat, Users } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { generateRecurringOccurrences } from "@/lib/event-recurrence";
-import { cn } from "@/lib/utils";
-
+import { JbAvatar } from "./avatar";
 import type { CreateEventFormState } from "./create-event-form-types";
+import { FixturePhoto } from "./fixture-photo";
 
 interface CreateEventStepConfirmProps {
+  teamName?: string;
   form: Pick<
     CreateEventFormState,
     | "type"
     | "title"
+    | "maxPlayers"
+    | "priceCents"
+    | "rosterOnly"
     | "coverImageUrl"
     | "startDate"
     | "location"
@@ -24,7 +28,6 @@ interface CreateEventStepConfirmProps {
   >;
   rosterPlayers: { id: string; name: string }[];
   selectedPlayerIds: string[];
-  error: string | null;
   t: ReturnType<typeof useTranslations<"arenaCreateEvent">>;
 }
 
@@ -35,7 +38,7 @@ function getScheduleSummary(
 ) {
   if (form.scheduleType === "range" && form.startDate && form.endDate) {
     const start = format(form.startDate, "d MMM", { locale });
-    const end = format(form.endDate, "d MMM, HH'h'mm", { locale });
+    const end = format(form.endDate, "d MMM yyyy · HH:mm", { locale });
     return t("confirm.rangeSummary", { start, end });
   }
 
@@ -44,7 +47,7 @@ function getScheduleSummary(
     if (!form.recurrenceEndDate) {
       return t("confirm.recurringIndeterminateSummary", { frequency });
     }
-    const end = format(form.recurrenceEndDate, "d MMM", { locale });
+    const end = format(form.recurrenceEndDate, "d MMM yyyy", { locale });
     const result = generateRecurringOccurrences({
       start: form.startDate,
       frequency: form.recurrence === "monthly" ? "monthly" : "weekly",
@@ -59,133 +62,93 @@ function getScheduleSummary(
 
 export function CreateEventStepConfirm({
   form,
+  teamName,
   rosterPlayers,
   selectedPlayerIds,
-  error,
   t,
 }: CreateEventStepConfirmProps) {
+  const c = useTranslations("callups");
+  const language = useLocale();
   const locale =
-    new Map(Object.entries({ pt, es, fr, en: enGB })).get(useLocale()) ?? pt;
+    new Map(Object.entries({ pt, es, fr, en: enGB })).get(language) ?? pt;
   const scheduleSummary = getScheduleSummary(form, t, locale);
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Event briefing card */}
-      <div className="rounded-2xl border border-arena-border bg-arena-bg/40 overflow-hidden flex flex-col min-w-0">
-        {form.coverImageUrl && (
-          <div className="h-24 w-full overflow-hidden border-b border-arena-border/40">
-            {/* biome-ignore lint/performance/noImgElement: dynamic user-uploaded R2 cover */}
-            <img
-              src={form.coverImageUrl}
-              alt={t("cover.previewAlt")}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        )}
-        <div className="p-4 flex flex-col gap-3">
-          <div className="flex items-center">
-            <span
-              className={cn(
-                "size-7 rounded-lg flex items-center justify-center shrink-0",
-                form.type === "game"
-                  ? "bg-arena-primary/10"
-                  : "bg-arena-info/10",
-              )}
-            >
-              {form.type === "game" ? (
-                <Shield size={12} className="text-arena-primary" />
-              ) : (
-                <Compass size={12} className="text-arena-info" />
-              )}
-            </span>
-            <span
-              className={cn(
-                "text-2xs font-black uppercase tracking-widest ml-2",
-                form.type === "game" ? "text-arena-primary" : "text-arena-info",
-              )}
-            >
-              {form.type === "game"
-                ? t("types.game.label")
-                : t("types.training.label")}
-            </span>
-          </div>
-
-          <div className="text-sm font-extrabold text-arena-text leading-none mt-0.5">
-            {form.title ||
-              (form.type === "game"
-                ? t("placeholders.match")
-                : t("placeholders.training"))}
-          </div>
-
-          <div className="flex flex-col gap-2 border-t border-arena-border/30 pt-3 mt-0.5">
-            <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
-              <Calendar size={12} className="text-arena-text-muted" />
-              <span>
-                {form.startDate
-                  ? format(form.startDate, "EEE, d MMM", { locale })
-                      .replace(/^\w/, c => c.toUpperCase())
-                      .replace(".", "")
-                  : t("confirm.noDate")}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
-              <Clock size={12} className="text-arena-text-muted" />
-              <span>
-                {form.startDate
-                  ? format(form.startDate, "HH'h'mm")
-                  : t("confirm.noTime")}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-[11px] text-arena-text-sec font-semibold">
-              <MapPin size={12} className="text-arena-text-muted" />
-              <span className="truncate">
-                {form.location || t("placeholders.location")}
-              </span>
-            </div>
-            {scheduleSummary && (
-              <div className="flex items-center gap-2 text-[11px] text-arena-primary font-semibold">
-                <Repeat size={12} className="text-arena-primary" />
-                <span>{scheduleSummary}</span>
-              </div>
-            )}
-          </div>
+    <div className="callup-review">
+      <div className="callup-banner">
+        <FixturePhoto cover={form.coverImageUrl} />
+        <span>{t(`types.${form.type}.label`)}</span>
+        <h3>{form.title}</h3>
+        <div>
+          {teamName}
+          <b>{c("places", { count: Number(form.maxPlayers) })}</b>
         </div>
       </div>
-
-      {/* Roster preview */}
-      <div className="rounded-2xl border border-arena-border bg-arena-bg/40 p-4 flex flex-col gap-3 min-w-0">
-        <span className="text-[11px] font-black tracking-wider uppercase text-arena-text-sec leading-none block">
-          {t("final.confirm.rosterTitle")}
-        </span>
-
-        {selectedPlayerIds.length ? (
-          <>
-            <p className="text-sm font-bold text-arena-text">
-              {t("invite.summary", { count: selectedPlayerIds.length })}
-            </p>
-            <ul className="divide-y divide-arena-border text-base text-arena-text">
-              {rosterPlayers
-                .filter(player => selectedPlayerIds.includes(player.id))
-                .map(player => (
-                  <li className="break-words py-1" key={player.id}>
-                    {player.name}
-                  </li>
-                ))}
-            </ul>
-          </>
-        ) : (
-          <p className="text-sm text-arena-text-sec">
-            {t("confirm.noPlayers")}
-          </p>
-        )}
-      </div>
-      {error && (
-        <div
-          role="alert"
-          className="rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3.5 py-2.5 text-xs text-arena-danger font-semibold mt-0.5"
-        >
-          {error}
+      <div className="callup-line">
+        <Calendar size={20} />
+        <div>
+          {c("when")}
+          <strong>
+            {form.startDate
+              ? format(form.startDate, "EEE d MMM yyyy · HH:mm", {
+                  locale,
+                }).replaceAll(".", "")
+              : t("confirm.noDate")}
+          </strong>
         </div>
+      </div>
+      {scheduleSummary && (
+        <div className="callup-line">
+          <Repeat size={19} />
+          {scheduleSummary}
+        </div>
+      )}
+      <div className="callup-line">
+        <MapPin size={20} />
+        <div>
+          {t("labels.location")}
+          <strong>{form.location}</strong>
+        </div>
+      </div>
+      {form.priceCents > 0 && (
+        <div className="callup-line">
+          {t("labels.fee")}
+          <strong>
+            {new Intl.NumberFormat(language === "pt" ? "pt-PT" : language, {
+              style: "currency",
+              currency: "EUR",
+            }).format(form.priceCents / 100)}
+          </strong>
+        </div>
+      )}
+      {form.rosterOnly && <p className="callup-line">{c("rosterAccess")}</p>}
+      <div className="callup-line">
+        <Users size={20} />
+        <div>
+          {t("ticket.invite")}
+          <strong>
+            {selectedPlayerIds.length
+              ? c("selected", { count: selectedPlayerIds.length })
+              : c("noInvites")}
+          </strong>
+        </div>
+      </div>
+      {selectedPlayerIds.length > Number(form.maxPlayers) && (
+        <p className="callup-over">{c("over")}</p>
+      )}
+      {selectedPlayerIds.length ? (
+        <ul>
+          {rosterPlayers
+            .filter(p => selectedPlayerIds.includes(p.id))
+            .map(p => (
+              <li key={p.id}>
+                <JbAvatar name={p.name} size={26} />
+                {p.name}
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <p className="callup-hint">{c("later")}</p>
       )}
     </div>
   );

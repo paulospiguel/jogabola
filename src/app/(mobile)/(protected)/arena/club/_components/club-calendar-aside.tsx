@@ -54,7 +54,7 @@ export function ClubCalendarAside({
             <Trophy size={12} strokeWidth={2} aria-hidden="true" />
             {t("nextFixture")}
           </div>
-          <div className="mt-2 font-[family-name:var(--font-sora)] text-lg font-extrabold leading-tight text-arena-text">
+          <div className="mt-2 font-display text-lg font-extrabold leading-tight text-arena-text">
             {next.team.name}
             <span className="mx-1.5 text-arena-text-muted">{t("vs")}</span>
             {next.opponent.name}
@@ -75,16 +75,13 @@ export function ClubCalendarAside({
         </Link>
       ) : null}
 
-      <dl className="jb-stat-grid lg:!grid-cols-1">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-2">
         {stats.map(stat => (
-          <div
-            key={stat.label}
-            className="jb-card px-2 py-2.5 sm:px-3 lg:flex lg:items-center lg:justify-between lg:gap-3"
-          >
-            <dt className="text-2xs font-bold uppercase leading-tight tracking-[0.2px] text-arena-text-muted [overflow-wrap:anywhere]">
+          <div key={stat.label} className="jb-card px-3 py-2.5">
+            <dt className="wrap-anywhere text-xs font-bold uppercase tracking-[0.5px] text-arena-text-muted">
               {stat.label}
             </dt>
-            <dd className="mt-1 lg:mt-0 font-[family-name:var(--font-sora)] text-xl font-extrabold text-arena-text">
+            <dd className="mt-1 font-display text-xl font-extrabold text-arena-text">
               {isLoading ? "–" : stat.value}
             </dd>
           </div>

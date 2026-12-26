@@ -126,7 +126,7 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
           <p className="text-2xs font-black uppercase tracking-[0.08em] text-arena-highlight">
             {t("card.kicker")}
           </p>
-          <h2 className="mt-0.5 text-[14px] font-bold leading-5 text-arena-text">
+          <h2 className="mt-0.5 wrap-anywhere text-[14px] font-bold leading-5 text-arena-text">
             {t("card.title", {
               from: transfer.fromName,
               team: transfer.teamName,
@@ -151,7 +151,7 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
           {t(transferErrorKey(errorCode))}
           {errorCode === "TEAM_LIMIT_REACHED" && (
             <Link
-              className="press ml-1 font-bold underline underline-offset-2"
+              className="press inline-flex min-h-11 items-center font-bold underline underline-offset-2"
               href="/pricing"
             >
               {tCreate("upgradeCta")}
@@ -163,7 +163,7 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           aria-busy={busy === "decline"}
-          className="press btn-press inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface text-[13px] font-semibold text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-text disabled:opacity-60"
+          className="press btn-press inline-flex min-h-11 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface text-[13px] font-semibold text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-text disabled:opacity-60"
           disabled={busy !== null}
           onClick={handleDecline}
           type="button"
@@ -177,7 +177,7 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
         </button>
         <button
           aria-busy={busy === "accept"}
-          className="press btn-press inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-arena-primary text-[13px] font-bold text-arena-bg transition-colors hover:bg-arena-primary/90 disabled:opacity-60"
+          className="press btn-press inline-flex min-h-11 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-[10px] bg-arena-primary text-[13px] font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/90 disabled:opacity-60"
           disabled={busy !== null}
           onClick={handleAccept}
           type="button"

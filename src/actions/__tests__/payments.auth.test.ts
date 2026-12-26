@@ -77,6 +77,7 @@ const paymentInput = {
 };
 
 const pricedSession = {
+  attendanceStatus: "confirmed",
   priceCents: 1000,
   currency: "EUR",
   transferRequiresProof: true,
@@ -123,6 +124,21 @@ describe("payment reservation authorization", () => {
 
     expect(result.success).toBe(true);
     expect(mocks.reservationFindFirst).toHaveBeenCalled();
+  });
+
+  it("rejects a guest reservation on the waiting list before creating a payment", async () => {
+    mocks.getSession.mockResolvedValue(null);
+    mocks.reservationFindFirst.mockResolvedValue({
+      playerId: "guest",
+      guestAccessToken: "guest-token",
+    });
+    mocks.selectResults.push([
+      { ...pricedSession, attendanceStatus: "reserve" },
+    ]);
+    expect(
+      await createPayment({ ...paymentInput, guestAccessToken: "guest-token" }),
+    ).toEqual({ success: false, error: { code: "ATTENDANCE_NOT_CONFIRMED" } });
+    expect(mocks.insert).not.toHaveBeenCalled();
   });
 
   it("allows createPayment for the authenticated reservation owner", async () => {
@@ -211,6 +227,32 @@ describe("payment reservation authorization", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
+  it.each([
+    "pending",
+    "rejected",
+  ])("does not overwrite a concurrent decision on a %s retry", async status => {
+    mocks.getSession.mockResolvedValue({
+      session: {},
+      user: { id: "user-1", name: "User", email: "user@example.com" },
+    });
+    mocks.reservationFindFirst.mockResolvedValue({
+      playerId: "user-1",
+      guestAccessToken: null,
+    });
+    mocks.selectResults.push([pricedSession]);
+    mocks.paymentFindFirst.mockResolvedValue({
+      id: 9,
+      matchReservationId: 7,
+      method: "mbway",
+      status,
+      revision: "8",
+    });
+    mocks.updateReturning.mockResolvedValue([]);
+    expect(await createPayment(paymentInput)).toEqual({
+      success: false,
+      error: { code: "PAYMENT_CHANGED" },
+    });
+  });
   it("resets rejected or failed payment when retrying createPayment", async () => {
     mocks.getSession.mockResolvedValue({
       session: {},

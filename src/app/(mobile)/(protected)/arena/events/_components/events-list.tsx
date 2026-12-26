@@ -1,45 +1,39 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { startOfWeek } from "date-fns";
-import { motion } from "framer-motion";
-import { Calendar, ChevronDown, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
-import { CalendarEvents } from "@/app/(mobile)/(protected)/arena/calendar/_components/calendar-events";
-import type { SessionRow } from "@/app/(mobile)/(protected)/arena/calendar/_types/calendar-events";
-import { CreateEventSheet } from "@/components/arena/create-event-sheet";
-import { Cta } from "@/components/arena/cta";
-import { ArenaEmptyState } from "@/components/arena/empty-state";
 import {
-  ArenaQueryError,
-  deriveQueryViewState,
-} from "@/components/arena/query-state";
+  Calendar,
+  CalendarPlus,
+  ChevronDown,
+  History,
+  List,
+  Plus,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { getEvents } from "@/actions/match-sessions.actions";
+import { CalendarEvents } from "@/app/(mobile)/(protected)/arena/calendar/_components/calendar-events";
+import { CreateEventSheet } from "@/components/arena/create-event-sheet";
+import { FixturePhoto } from "@/components/arena/fixture-photo";
+import { ArenaQueryError } from "@/components/arena/query-state";
+import { useTeamGate } from "@/components/arena/team-gate-context";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEvents } from "@/hooks/use-events";
+import { useHasEventDraft } from "@/hooks/use-event-draft";
 import { useTeams } from "@/hooks/use-teams";
-import { cn } from "@/lib/utils";
 import type { EventView } from "@/types/events";
 import {
   buildWeekStripDays,
   partitionEventsByDate,
-  toLocalDateKey,
 } from "../_utils/events-view";
 import {
   CompactEventTimelineItem,
   FeaturedEventTimelineItem,
 } from "./events-timeline";
 import { EventsWeekStrip } from "./events-week-strip";
-
-interface EventsListProps {
-  upcoming: EventView[];
-  past: EventView[];
-  initialView?: "list" | "calendar";
-  initialCalendarEvents?: SessionRow[];
-  initialWeekStart?: string;
-}
 
 type EventsViewMode = "list" | "calendar";
 
@@ -66,320 +60,309 @@ function EventsListSkeleton() {
   );
 }
 
-export function EventsList({
-  upcoming,
-  past,
-  initialView = "list",
-  initialCalendarEvents = [],
-  initialWeekStart,
-}: EventsListProps) {
-  const t = useTranslations("arenaEvents");
-  const tCommon = useTranslations("common");
-  const tSquad = useTranslations("arenaSquad");
-  const router = useRouter();
-  const queryClient = useQueryClient();
-
-  const [sheet, setSheet] = useState(false);
-  const [view, setView] = useState<EventsViewMode>(initialView);
-  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
-  const [showPast, setShowPast] = useState(false);
-  const [fallbackWeekStart] = useState(() =>
-    startOfWeek(new Date(), { weekStartsOn: 1 }).toISOString(),
+interface Props {
+  userId: string;
+  initialView: EventsViewMode;
+}
+export function EventsList(props: Props) {
+  const { activeTeam, activeTeamCan, myTeams, isLoading, teamsError, refetch } =
+    useTeams();
+  const athlete = useTeamGate().role === "athlete";
+  const t = useTranslations("arenaHome"),
+    e = useTranslations("arenaEvents");
+  return (
+    <div className="callups">
+      {teamsError ? (
+        <ArenaQueryError
+          title={t("teamsError")}
+          description={e("empty.errorDescription")}
+          retryLabel={e("actions.retry")}
+          onRetry={() => void refetch()}
+        />
+      ) : activeTeam ? (
+        <TeamAgenda
+          key={activeTeam.id}
+          {...props}
+          teamId={activeTeam.id}
+          name={activeTeam.name}
+          create={activeTeamCan("events.manage")}
+          manage={
+            activeTeamCan("attendance.manage") ||
+            activeTeamCan("communication.manage")
+          }
+        />
+      ) : isLoading || myTeams.length ? (
+        <EventsListSkeleton />
+      ) : (
+        <div className="fixture-empty">
+          <CalendarPlus />
+          <h1>{t(athlete ? "playerTitle" : "noTeam")}</h1>
+          <p>{t(athlete ? "invitation" : "teamIntro")}</p>
+          <Link
+            className="press fixture-primary"
+            href={athlete ? "/arena/profile/public" : "/arena"}
+          >
+            {t(athlete ? "playerLink" : "nameTeam")}
+          </Link>
+        </div>
+      )}
+    </div>
   );
-  const resolvedWeekStart = initialWeekStart ?? fallbackWeekStart;
-
+}
+function TeamAgenda({
+  teamId,
+  userId,
+  name,
+  create,
+  manage,
+  initialView,
+}: Props & { teamId: number; name: string; create: boolean; manage: boolean }) {
+  const resume = useHasEventDraft(userId, teamId);
+  const scope = useTranslations("clubWorkspace");
+  const dash = useTranslations("arenaDashboard.cockpit");
+  const t = useTranslations("arenaEvents"),
+    c = useTranslations("callups"),
+    home = useTranslations("arenaHome"),
+    squad = useTranslations("arenaSquad");
+  const locale = useLocale(),
+    router = useRouter(),
+    client = useQueryClient();
+  const [sheet, setSheet] = useState(false),
+    [view, setView] = useState(initialView),
+    [day, setDay] = useState<string | null>(null),
+    [history, setHistory] = useState(false);
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    setView(initialView);
-  }, [initialView]);
-
-  const switchView = (nextView: EventsViewMode) => {
-    setView(nextView);
-    const nextUrl =
-      nextView === "calendar" ? "/arena/events?view=calendar" : "/arena/events";
-    window.history.replaceState(null, "", nextUrl);
-  };
-
-  const { activeTeamId, activeTeamCan } = useTeams();
-  const canCreateEvent = activeTeamCan("events.manage");
-  const {
-    events,
-    isLoading: eventsLoading,
-    isRefetching: eventsRefetching,
-    error: eventsError,
-    refetch: refetchEvents,
-  } = useEvents({
-    upcomingOnly: false,
-    limit: 50,
-    enabled: Boolean(activeTeamId),
-  });
-
-  const fallbackEvents = useMemo(
-    () => [...upcoming, ...past],
-    [upcoming, past],
-  );
-  const hasSettledQueryData = Boolean(activeTeamId) && !eventsLoading;
-  const sourceEvents = hasSettledQueryData ? events : fallbackEvents;
-
-  const eventsViewState = deriveQueryViewState({
-    hasData: sourceEvents.length > 0,
-    isInitialLoading:
-      Boolean(activeTeamId) && eventsLoading && fallbackEvents.length === 0,
-    isFetching: Boolean(activeTeamId) && (eventsLoading || eventsRefetching),
-    error: activeTeamId ? eventsError : null,
-  });
-
-  const now = useMemo(() => new Date(), []);
-  const { upcoming: visibleUpcoming, past: visiblePast } = useMemo(
-    () => partitionEventsByDate(sourceEvents, now),
-    [sourceEvents, now],
-  );
-
-  const weekDays = useMemo(
-    () => buildWeekStripDays(now, sourceEvents),
-    [now, sourceEvents],
-  );
-
-  const filteredUpcoming = useMemo(() => {
-    if (!selectedDateKey) return visibleUpcoming;
-    return visibleUpcoming.filter(
-      event => toLocalDateKey(new Date(event.startDate)) === selectedDateKey,
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => setView(initialView), [initialView]);
+  function switchView(mode: EventsViewMode) {
+    setView(mode);
+    window.history.replaceState(
+      null,
+      "",
+      mode === "calendar" ? "/arena/events?view=calendar" : "/arena/events",
     );
-  }, [visibleUpcoming, selectedDateKey]);
-
-  const [featured, ...restUpcoming] = filteredUpcoming;
-  const hasAnyEvents = visibleUpcoming.length > 0 || visiblePast.length > 0;
-  const showHeaderCreate =
-    canCreateEvent && (view === "calendar" || hasAnyEvents);
-
+  }
+  const query = useQuery({
+    networkMode: "always",
+    retry: false,
+    queryKey: ["events", teamId, "agenda"],
+    staleTime: 0,
+    enabled: view === "list",
+    queryFn: async () => {
+      const result = await getEvents({ teamId, limit: 50, agenda: true });
+      if (!result.success) throw Error(result.error.code);
+      return result.data;
+    },
+  });
+  const events = query.data ?? [];
+  const {
+    upcoming: [next, ...rest],
+    past,
+  } = partitionEventsByDate(events, now, day);
+  function rows(items: EventView[], past = false) {
+    const month = (e: EventView) =>
+      e.startDate.toLocaleDateString(locale, {
+        month: "long",
+        year: "numeric",
+      });
+    return items.map((event, i) => (
+      <div key={event.id}>
+        {((i === 0 && past) ||
+          month(event) !==
+            (i === 0 ? next && month(next) : month(items[i - 1]))) && (
+          <h3 className="fixture-month">{month(event)}</h3>
+        )}
+        <CompactEventTimelineItem event={event} index={i} />
+      </div>
+    ));
+  }
   return (
     <>
-      {sheet ? (
+      {sheet && create && (
         <CreateEventSheet
+          teamName={name}
+          userId={userId}
+          teamId={teamId}
           onClose={() => setSheet(false)}
           onCreated={() => {
-            void queryClient.invalidateQueries({ queryKey: ["events"] });
+            client.setQueryData(["dashboard", "has-history", teamId], true);
+            void client.invalidateQueries({ queryKey: ["events", teamId] });
+            void client.invalidateQueries({
+              queryKey: ["dashboard", "events", teamId],
+            });
+            setDay(null);
+            switchView("list");
             router.refresh();
           }}
-          teamId={activeTeamId ?? undefined}
         />
-      ) : null}
-
-      <motion.div
-        className="jb-page"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-      >
-        <div
-          className={cn(
-            "jb-page-inner mx-auto max-w-2xl space-y-5 pb-20 lg:max-w-6xl",
+      )}
+      <header className="fixture-head">
+        <h1>{c("title")}</h1>
+        {create &&
+          (view === "calendar" || events.length > 0 || query.isError) && (
+            <button
+              type="button"
+              className="press fixture-primary"
+              onClick={() => setSheet(true)}
+            >
+              <Plus size={20} />
+              {resume ? c("resumeShort") : t("actions.create")}
+            </button>
           )}
-        >
-          <header className="space-y-3">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <h1 className="jb-title uppercase tracking-tight">
-                {t("title")}
-              </h1>
-              {eventsViewState.status === "success" &&
-                eventsViewState.isRefreshing && (
-                  <LoadingStatus label={tCommon("updating")} />
-                )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <fieldset
-                aria-label={tSquad("view.label")}
-                className="inline-flex min-h-11 items-center gap-1 rounded-full bg-arena-surface-el p-1"
+        <fieldset aria-label={squad("view.label")} className="fixture-switch">
+          <button
+            type="button"
+            className="press"
+            aria-pressed={view === "list"}
+            onClick={() => switchView("list")}
+          >
+            <List />
+            {squad("view.list")}
+          </button>
+          <button
+            type="button"
+            className="press"
+            aria-pressed={view === "calendar"}
+            onClick={() => switchView("calendar")}
+          >
+            <Calendar />
+            {t("actions.viewCalendar")}
+          </button>
+        </fieldset>
+      </header>
+      <p className="mb-3 text-xs leading-relaxed text-arena-text-sec wrap-anywhere">
+        <strong className="text-arena-text">{name}</strong> · {scope("callups")}
+      </p>
+      {view === "calendar" ? (
+        <CalendarEvents
+          hideHeader
+          initialEvents={[]}
+          initialWeekStart={startOfWeek(now, { weekStartsOn: 1 }).toISOString()}
+        />
+      ) : query.isPending ? (
+        <EventsListSkeleton />
+      ) : query.isError ? (
+        <ArenaQueryError
+          title={t("empty.errorTitle")}
+          description={t("empty.errorDescription")}
+          retryLabel={t("actions.retry")}
+          onRetry={() => void query.refetch()}
+          isRetrying={query.isRefetching}
+        />
+      ) : !events.length ? (
+        <div className="fixture-empty">
+          <div className="fixture-face">
+            <FixturePhoto scene={create ? "tunel" : "bola"} />
+            <span className="fixture-label">{name}</span>
+          </div>
+          <div>
+            {create ? <CalendarPlus /> : <Calendar />}
+            <h2>{home(create ? "schedule" : "noEvents")}</h2>
+            <p>{create ? c("first") : c("empty", { name })}</p>
+            {create ? (
+              <button
+                type="button"
+                className="press fixture-primary"
+                onClick={() => setSheet(true)}
               >
-                <button
-                  type="button"
-                  aria-pressed={view === "list"}
-                  onClick={() => switchView("list")}
-                  className={cn(
-                    "press inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors",
-                    view === "list"
-                      ? "bg-arena-text text-arena-bg dark:bg-arena-primary dark:text-arena-on-primary"
-                      : "text-arena-text-sec hover:text-arena-text",
-                  )}
-                >
-                  {tSquad("view.list")}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={view === "calendar"}
-                  onClick={() => switchView("calendar")}
-                  className={cn(
-                    "press inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors",
-                    view === "calendar"
-                      ? "bg-arena-text text-arena-bg dark:bg-arena-primary dark:text-arena-on-primary"
-                      : "text-arena-text-sec hover:text-arena-text",
-                  )}
-                >
-                  {t("actions.viewCalendar")}
-                </button>
-              </fieldset>
-
-              {showHeaderCreate && (
-                <button
-                  type="button"
-                  onClick={() => setSheet(true)}
-                  className="press inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-arena-primary bg-arena-surface px-4 text-sm font-bold text-arena-primary transition-colors hover:bg-arena-primary/10"
-                >
-                  <Plus size={15} strokeWidth={2.6} aria-hidden="true" />
-                  <span>{t("actions.create")}</span>
-                </button>
-              )}
-            </div>
-          </header>
-
-          {view === "calendar" ? (
-            <CalendarEvents
-              hideHeader
-              initialEvents={initialCalendarEvents}
-              initialWeekStart={resolvedWeekStart}
-            />
-          ) : eventsViewState.status === "loading" ? (
-            <EventsListSkeleton />
-          ) : eventsViewState.status === "error" ? (
-            <ArenaQueryError
-              title={t("empty.errorTitle")}
-              description={t("empty.errorDescription")}
-              retryLabel={t("actions.retry")}
-              onRetry={() => void refetchEvents()}
-              isRetrying={eventsRefetching}
-            />
-          ) : !hasAnyEvents ? (
-            <ArenaEmptyState
-              icon={Calendar}
-              title={t("empty.title")}
-              description={
-                canCreateEvent
-                  ? t("empty.subtitle")
-                  : t("hero.noEventsMemberDescription")
-              }
-              action={
-                canCreateEvent ? (
-                  <Cta
-                    variant="primary"
-                    size="sm"
-                    onClick={() => setSheet(true)}
-                  >
-                    <Plus size={14} />
-                    {t("actions.createEvent")}
-                  </Cta>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => switchView("calendar")}
-                    className="jb-action press"
-                  >
-                    <Calendar size={14} />
-                    {t("actions.viewCalendar")}
-                  </button>
-                )
-              }
-            />
-          ) : (
-            <div className="space-y-5">
-              <EventsWeekStrip
-                days={weekDays}
-                selectedDateKey={selectedDateKey}
-                onSelectDay={setSelectedDateKey}
+                {resume ? c("resume") : c("create")} <Plus />
+              </button>
+            ) : (
+              <Link href="/arena/squads" className="press fixture-primary">
+                {dash("viewSquad")}
+              </Link>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          <EventsWeekStrip
+            days={buildWeekStripDays(now, events)}
+            selectedDateKey={day}
+            onSelectDay={key => {
+              setDay(key);
+              setHistory(!!key);
+            }}
+          />
+          <div className="fixture-agenda">
+            {next ? (
+              <FeaturedEventTimelineItem
+                key={next.id}
+                event={next}
+                canManage={manage || create}
+                canSeePending={manage}
+                userId={userId}
               />
-
-              {featured ? (
-                <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
-                  <ol className="relative lg:sticky lg:top-6">
-                    <FeaturedEventTimelineItem
-                      event={featured}
-                      canManage={canCreateEvent}
-                    />
-                  </ol>
-                  {restUpcoming.length > 0 && (
-                    <ol className="relative space-y-4 before:absolute before:bottom-4 before:left-[5px] before:top-3 before:w-[2px] before:bg-arena-border/60">
-                      {restUpcoming.map(event => (
-                        <CompactEventTimelineItem
-                          key={event.id}
-                          event={event}
-                        />
-                      ))}
-                    </ol>
-                  )}
-                </div>
-              ) : selectedDateKey ? (
-                <div className="rounded-2xl border border-arena-border bg-arena-surface px-4 py-8 text-center space-y-3">
-                  <p className="text-sm font-medium text-arena-text-sec">
-                    {t("weekStrip.noEventsForDay")}
-                  </p>
+            ) : day && past.length ? null : (
+              <div className="fixture-gap">
+                <Calendar />
+                {day ? t("weekStrip.noEventsForDay") : c("noUpcoming")}
+                {day ? (
                   <button
                     type="button"
-                    onClick={() => setSelectedDateKey(null)}
-                    className="press inline-flex min-h-11 items-center rounded-full border border-arena-border bg-arena-surface-el px-4 text-sm font-semibold text-arena-text hover:border-arena-primary"
+                    className="press"
+                    onClick={() => setDay(null)}
                   >
                     {t("weekStrip.showAll")}
                   </button>
-                </div>
-              ) : (
-                <ArenaEmptyState
-                  icon={Calendar}
-                  title={t("sections.noWeekEvents")}
-                  description={canCreateEvent ? t("empty.subtitle") : undefined}
-                  action={
-                    canCreateEvent ? (
-                      <Cta
-                        variant="primary"
-                        size="sm"
-                        onClick={() => setSheet(true)}
-                      >
-                        <Plus size={14} />
-                        {t("actions.createEvent")}
-                      </Cta>
-                    ) : undefined
-                  }
-                />
+                ) : create ? (
+                  <button
+                    type="button"
+                    className="press"
+                    onClick={() => setSheet(true)}
+                  >
+                    {resume ? c("resume") : c("create")}
+                  </button>
+                ) : (
+                  <Link href="/arena/squads" className="press">
+                    {dash("viewSquad")}
+                  </Link>
+                )}
+              </div>
+            )}
+            <section className="fixture-upcoming">
+              {rest.length > 0 && (
+                <>
+                  <h2 className="fixture-label">{home("next")}</h2>
+                  {rows(rest)}
+                </>
               )}
-
-              {visiblePast.length > 0 && (
-                <section className="space-y-4 pt-1">
-                  <div className="flex justify-center">
-                    <button
-                      type="button"
-                      aria-expanded={showPast}
-                      onClick={() => setShowPast(prev => !prev)}
-                      className="press inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-arena-text transition-colors hover:text-arena-primary"
-                    >
-                      <span>
-                        {t("timeline.viewPast", { count: visiblePast.length })}
-                      </span>
-                      <ChevronDown
-                        size={16}
-                        strokeWidth={2.4}
-                        aria-hidden="true"
-                        className={cn(
-                          "transition-transform",
-                          showPast && "rotate-180",
-                        )}
-                      />
-                    </button>
-                  </div>
-
-                  {showPast && (
-                    <ol className="relative space-y-4 before:absolute before:bottom-4 before:left-[5px] before:top-3 before:w-[2px] before:bg-arena-border/50">
-                      {visiblePast.slice(0, 12).map(event => (
-                        <CompactEventTimelineItem
-                          key={event.id}
-                          event={event}
-                          showStatus
-                        />
-                      ))}
-                    </ol>
-                  )}
-                </section>
+              {past.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={history}
+                    className="press fixture-history"
+                    onClick={() => setHistory(!history)}
+                  >
+                    <History size={18} />
+                    {c(past.length >= 50 ? "recent" : "past", {
+                      count: past.length,
+                    })}
+                    <ChevronDown size={18} />
+                  </button>
+                  {history && rows(past, true)}
+                </>
               )}
-            </div>
-          )}
-        </div>
-      </motion.div>
+              {((history && past.length >= 50) ||
+                events.length - past.length >= 50) &&
+                !day && (
+                  <button
+                    type="button"
+                    className="press fixture-history"
+                    onClick={() => switchView("calendar")}
+                  >
+                    <Calendar size={17} />
+                    {c("more")}
+                  </button>
+                )}
+            </section>
+          </div>
+        </>
+      )}
     </>
   );
 }

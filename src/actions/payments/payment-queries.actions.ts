@@ -5,15 +5,23 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/db/client";
 import {
+  latestProofId,
+  proofRequestState,
+  reviewVersion,
+} from "@/db/queries/payment-review";
+import {
   matchReservations,
   matchSessions,
   paymentProofs,
   payments,
+  teamPaymentSettings,
   teams,
   user,
 } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
 import { auth } from "@/lib/auth";
+import { paymentProofUrl } from "@/lib/payment-proof-url";
+import { reviewDestination, supportsProof } from "@/lib/payment-review";
 import { toUiPaymentStatus } from "@/lib/payment-status";
 import { canActOnReservation } from "@/lib/reservation-access";
 import { classifyErrorSafely } from "@/lib/safe-error";
@@ -35,6 +43,25 @@ export const getTeamPayments = withAuthAction(
     const rawPayments = await db
       .select({
         id: payments.id,
+        version: reviewVersion,
+        proofRequestStatus: proofRequestState,
+        ...(canManage
+          ? {
+              settings: {
+                mbwayEnabled: teamPaymentSettings.mbwayEnabled,
+                mbwayPhone: teamPaymentSettings.mbwayPhone,
+                mbwayName: teamPaymentSettings.mbwayName,
+                transferEnabled: teamPaymentSettings.transferEnabled,
+                transferIban: teamPaymentSettings.transferIban,
+                transferName: teamPaymentSettings.transferName,
+                payoutReconfigureRequiredAt:
+                  teamPaymentSettings.payoutReconfigureRequiredAt,
+              },
+            }
+          : {}),
+        currency: payments.currency,
+        startsAt: matchSessions.startsAt,
+        transferRequiresProof: matchSessions.transferRequiresProof,
         amountCents: payments.amountCents,
         method: payments.method,
         status: payments.status,
@@ -42,7 +69,6 @@ export const getTeamPayments = withAuthAction(
         proofUrl: paymentProofs.fileUrl,
         playerId: user.id,
         playerName: user.name,
-        playerEmail: user.email,
         playerImage: user.image,
         playerVerified: user.emailVerified,
         playerCreatedAt: user.createdAt,
@@ -60,7 +86,11 @@ export const getTeamPayments = withAuthAction(
         eq(matchReservations.matchSessionId, matchSessions.id),
       )
       .innerJoin(user, eq(matchReservations.playerId, user.id))
-      .leftJoin(paymentProofs, eq(paymentProofs.paymentId, payments.id))
+      .leftJoin(paymentProofs, eq(paymentProofs.id, latestProofId))
+      .leftJoin(
+        teamPaymentSettings,
+        eq(teamPaymentSettings.teamId, matchSessions.teamId),
+      )
       .where(
         canManage
           ? eq(matchSessions.teamId, teamId)
@@ -69,22 +99,32 @@ export const getTeamPayments = withAuthAction(
               eq(matchReservations.playerId, currentUser.id),
             ),
       )
-      .orderBy(desc(payments.createdAt));
+      .orderBy(desc(payments.createdAt), desc(payments.id));
 
     const formattedPayments = rawPayments.map(p => ({
       id: `PAY-${p.id}`,
+      version: p.version,
+      ...(canManage
+        ? {
+            reviewerId: currentUser.id,
+            destination: reviewDestination(p.method, p.settings ?? null),
+            proofRequestStatus: p.proofRequestStatus,
+          }
+        : {}),
+      canSubmitProof:
+        p.playerId === currentUser.id && supportsProof(p.method, p.status),
+      currency: p.currency,
+      amountCents: p.amountCents,
+      transferRequiresProof: p.transferRequiresProof,
       amount: `€${(p.amountCents / 100).toFixed(2).replace(".", ",")}`,
       method: p.method,
       status: toUiPaymentStatus(p.status),
-      score: "low" as const,
-      date: p.createdAt
-        ? p.createdAt.toISOString().slice(0, 16).replace("T", " ")
-        : "",
-      proofUrl: p.proofUrl ?? undefined,
+      date: p.createdAt?.toISOString() ?? "",
+      proofUrl: paymentProofUrl(p.proofUrl, p.id),
+      unavailableProof: !!p.proofUrl && !paymentProofUrl(p.proofUrl, p.id),
       player: {
         id: p.playerId,
         name: p.playerName,
-        email: p.playerEmail,
         image: p.playerImage,
         isVerified: p.playerVerified ?? false,
         createdAt: p.playerCreatedAt
@@ -93,6 +133,7 @@ export const getTeamPayments = withAuthAction(
       },
       event: {
         id: p.matchId,
+        startsAt: p.startsAt.toISOString(),
         title: p.matchTitle,
         status: p.matchStatus,
       },
@@ -114,6 +155,7 @@ export async function getPaymentById(
         method: string;
         amountCents: number;
         currency: string;
+        canSubmitProof: boolean;
         payerName: string | null;
         teamName: string;
         eventTitle: string;
@@ -143,6 +185,7 @@ export async function getPaymentById(
         matchReservationId: payments.matchReservationId,
         teamId: teams.id,
         teamName: teams.name,
+        archivedAt: teams.archivedAt,
         eventTitle: matchSessions.title,
         eventId: matchSessions.id,
         eventSlug: matchSessions.slug,
@@ -166,19 +209,14 @@ export async function getPaymentById(
       return { success: false, error: "PAYMENT_NOT_FOUND" };
     }
 
-    if (session?.user?.id) {
-      const userId = session.user.id;
-      const isPayer = row.payerId === userId;
-      if (!isPayer && !(await can(userId, row.teamId, "payments.manage"))) {
-        if (
-          !guestAccessToken ||
-          !(await canActOnReservation(row.matchReservationId, guestAccessToken))
-        ) {
-          return { success: false, error: "FORBIDDEN" };
-        }
-      }
-    } else if (
-      !(await canActOnReservation(row.matchReservationId, guestAccessToken))
+    const isPayer =
+      session?.user?.id === row.payerId ||
+      (!!guestAccessToken &&
+        (await canActOnReservation(row.matchReservationId, guestAccessToken)));
+    if (
+      !isPayer &&
+      (!session?.user?.id ||
+        !(await can(session.user.id, row.teamId, "payments.manage")))
     ) {
       return { success: false, error: "FORBIDDEN" };
     }
@@ -187,6 +225,8 @@ export async function getPaymentById(
       success: true,
       data: {
         id: row.id,
+        canSubmitProof:
+          isPayer && !row.archivedAt && supportsProof(row.method, row.status),
         status: row.status,
         method: row.method,
         amountCents: row.amountCents,
@@ -252,10 +292,15 @@ export async function getMyPaymentForEvent(eventId: number): Promise<
           eq(matchReservations.playerId, userId),
         ),
       )
-      .orderBy(desc(paymentProofs.createdAt))
+      .orderBy(desc(paymentProofs.createdAt), desc(paymentProofs.id))
       .limit(1);
 
-    return { success: true, data: row || null };
+    return {
+      success: true,
+      data: row
+        ? { ...row, proofUrl: paymentProofUrl(row.proofUrl, row.id) ?? null }
+        : null,
+    };
   } catch (error) {
     console.error("[getMyPaymentForEvent]", error);
     return { success: false, error: "PAYMENT_LOAD_FAILED" };

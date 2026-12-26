@@ -41,7 +41,7 @@ export function BottomNav() {
               key={item.href}
               type="button"
               onClick={() => requireTeam()}
-              className="press relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 opacity-60"
+              className="press relative flex min-h-11 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 opacity-60"
             >
               <div className="relative">
                 <Icon
@@ -54,7 +54,7 @@ export function BottomNav() {
                   className="absolute -right-1.5 -bottom-1 text-arena-text-muted"
                 />
               </div>
-              <span className="max-w-full truncate text-[11px] font-medium text-arena-text-muted">
+              <span className="max-w-full truncate text-[clamp(10px,3vw,0.75rem)] font-medium text-arena-text-muted">
                 {t(item.labelKey)}
               </span>
             </button>
@@ -66,7 +66,7 @@ export function BottomNav() {
             key={item.href}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className="press relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 no-underline focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-arena-primary"
+            className="press relative flex min-h-11 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 no-underline focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-arena-primary"
           >
             <BottomNavLinkContent
               icon={item.icon}
@@ -95,8 +95,7 @@ function BottomNavLinkContent({
     <span
       className={cn(
         "flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-xl text-arena-text transition-colors",
-        isActive &&
-          "bg-green-100 dark:bg-arena-primary dark:text-arena-on-primary",
+        isActive && "bg-arena-primary/12 text-arena-primary",
       )}
     >
       {pending ? (
@@ -107,7 +106,7 @@ function BottomNavLinkContent({
       ) : (
         <Icon aria-hidden="true" size={22} strokeWidth={isActive ? 2.4 : 1.9} />
       )}
-      <span className="max-w-full truncate text-[clamp(0.625rem,3vw,0.75rem)] font-bold leading-tight tracking-normal">
+      <span className="max-w-full truncate text-[clamp(10px,3vw,0.75rem)] font-bold leading-tight tracking-normal">
         {label}
       </span>
     </span>

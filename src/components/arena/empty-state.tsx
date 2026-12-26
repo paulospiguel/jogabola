@@ -60,7 +60,9 @@ export function ArenaEmptyState(props: ArenaEmptyStateProps) {
           {description}
         </p>
       )}
-      {action && <div className="mt-4">{action}</div>}
+      {action && (
+        <div className="mt-4 min-w-0 max-w-full wrap-anywhere">{action}</div>
+      )}
     </div>
   );
 }

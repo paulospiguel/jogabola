@@ -15,7 +15,7 @@ export function CalendarEventCard({
     <EventRow
       href={`/arena/events/${session.id}`}
       title={session.title}
-      type={inferType(session.title)}
+      type={inferType(session.title, session.eventType)}
       timeLabel={formatDuration(session.startsAt, session.endsAt)}
       location={session.location}
       statusLabel={statusLabel}

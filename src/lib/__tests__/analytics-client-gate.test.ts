@@ -5,6 +5,25 @@ import {
 } from "@/lib/analytics-client-gate";
 
 describe("analytics client fail-closed gate", () => {
+  it("isolates provider failures from the completed action", async () => {
+    const client = {
+      logEvent: vi
+        .fn()
+        .mockImplementationOnce(() => {
+          throw new Error("offline");
+        })
+        .mockRejectedValueOnce(new Error("offline")),
+    };
+    const logEvent = createConsentGatedLogger(
+      { current: true },
+      { current: client },
+    );
+    expect(() => logEvent("onboarding_role_selected")).not.toThrow();
+    expect(() => logEvent("onboarding_role_selected")).not.toThrow();
+    await Promise.resolve();
+    expect(client.logEvent).toHaveBeenCalledTimes(2);
+  });
+
   it("blocks a stale log callback immediately when consent is revoked", () => {
     const consentRef = { current: true };
     const client = { logEvent: vi.fn() };

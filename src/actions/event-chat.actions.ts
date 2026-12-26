@@ -1,16 +1,21 @@
 "use server";
 
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { eventMessages, matchSessions, user } from "@/db/schema";
 import {
   EVENT_CHAT_MESSAGE_EVENT,
   eventChannelName,
   getAblyRest,
+  isChatRealtimeConfigured,
 } from "@/lib/ably";
 import { getAuthUser } from "@/lib/action-helpers";
-import { canParticipateInChat } from "@/lib/event-chat-access";
-import { can, isTeamArchived } from "@/lib/team-authz";
+import {
+  canParticipateInChat,
+  isEventTeamArchived,
+} from "@/lib/event-chat-access";
+import { classifyErrorSafely } from "@/lib/safe-error";
+import { can } from "@/lib/team-authz";
 
 export interface ChatMessage {
   id: number;
@@ -35,12 +40,17 @@ async function canModerateEventChat(
   return can(userId, event.teamId, "events.manage");
 }
 
-async function isEventTeamArchived(eventId: number): Promise<boolean> {
-  const event = await db.query.matchSessions.findFirst({
-    columns: { teamId: true },
-    where: eq(matchSessions.id, eventId),
-  });
-  return event ? isTeamArchived(event.teamId) : false;
+// Only signal a change. Reading content always requires a fresh access check.
+async function notifyChatChanged(eventId: number) {
+  if (!isChatRealtimeConfigured()) return;
+  try {
+    await getAblyRest()
+      .channels.get(eventChannelName(eventId))
+      .publish(EVENT_CHAT_MESSAGE_EVENT, null);
+  } catch (error) {
+    // Committed changes stay successful even during a provider outage.
+    console.error("event-chat: publish failed", classifyErrorSafely(error));
+  }
 }
 
 export async function getEventMessages(eventId: number) {
@@ -75,14 +85,14 @@ export async function getEventMessages(eventId: number) {
         isNull(eventMessages.deletedAt),
       ),
     )
-    .orderBy(asc(eventMessages.createdAt))
+    .orderBy(desc(eventMessages.createdAt), desc(eventMessages.id))
     .limit(100);
 
-  const data: ChatMessage[] = rows.map(r => ({
+  const data: ChatMessage[] = rows.reverse().map(r => ({
     id: r.id,
     authorId: r.authorId,
     authorName: r.authorName || "Desconhecido",
-    text: r.text,
+    text: r.censoredAt ? "" : r.text,
     createdAt: (r.createdAt ?? new Date()).toISOString(),
     deletedAt: r.deletedAt?.toISOString() ?? null,
     censoredAt: r.censoredAt?.toISOString() ?? null,
@@ -132,17 +142,7 @@ export async function sendEventMessage(eventId: number, text: string) {
     censoredAt: null,
   };
 
-  // Publish to Ably so other participants receive it in real time.
-  try {
-    const rest = getAblyRest();
-    await rest.channels
-      .get(eventChannelName(eventId))
-      .publish(EVENT_CHAT_MESSAGE_EVENT, message);
-  } catch (err) {
-    // Message is persisted; realtime fan-out failure should not fail the send.
-    console.error("Ably publish failed:", err);
-  }
-
+  await notifyChatChanged(eventId);
   return { success: true as const, data: message };
 }
 
@@ -171,6 +171,7 @@ export async function deleteMyMessage(messageId: number) {
     .update(eventMessages)
     .set({ deletedAt: new Date() })
     .where(eq(eventMessages.id, messageId));
+  await notifyChatChanged(msg.matchSessionId);
 
   return { success: true as const };
 }
@@ -201,6 +202,7 @@ export async function censorMessage(messageId: number) {
     .update(eventMessages)
     .set({ censoredAt: new Date() })
     .where(eq(eventMessages.id, messageId));
+  await notifyChatChanged(msg.matchSessionId);
 
   return { success: true as const };
 }
@@ -231,6 +233,7 @@ export async function uncensorMessage(messageId: number) {
     .update(eventMessages)
     .set({ censoredAt: null })
     .where(eq(eventMessages.id, messageId));
+  await notifyChatChanged(msg.matchSessionId);
 
   return { success: true as const };
 }

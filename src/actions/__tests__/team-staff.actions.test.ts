@@ -42,7 +42,9 @@ const mocks = vi.hoisted(() => {
     return queue?.length ? queue.shift() : [];
   }
 
+  const teamsFindFirst = vi.fn();
   const exec = {
+    query: { teams: { findFirst: teamsFindFirst } },
     insert: vi.fn((table: unknown) =>
       chain("insert", table, next(results.insert, table)),
     ),
@@ -60,7 +62,7 @@ const mocks = vi.hoisted(() => {
     results,
     exec,
     transaction: vi.fn(async (fn: (tx: typeof exec) => unknown) => fn(exec)),
-    teamsFindFirst: vi.fn(),
+    teamsFindFirst,
     getTeamAccess: vi.fn(),
     getSession: vi.fn(),
     revalidatePath: vi.fn(),
@@ -93,6 +95,10 @@ vi.mock("@/lib/team-authz", () => ({
 const { isTeamArchived: mockedIsTeamArchived } = await import(
   "@/lib/team-authz"
 );
+vi.mock("@/lib/plan-usage", () => ({
+  hasRosterCapacity: vi.fn(async () => true),
+}));
+const { hasRosterCapacity } = await import("@/lib/plan-usage");
 vi.mock("@/lib/email", () => ({ sendEmail: vi.fn() }));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
 
@@ -378,6 +384,34 @@ describe("updateStaffMember", () => {
 });
 
 describe("setMyAthleteStatus", () => {
+  it("does not opt the next account into a roster from a stale prompt", async () => {
+    await expect(
+      setMyAthleteStatus({
+        teamId: 7,
+        isAthlete: true,
+        expectedAccountId: "previous-user",
+      }),
+    ).resolves.toEqual({ success: false, error: { code: "UNAUTHORIZED" } });
+    expect(mocks.getTeamAccess).not.toHaveBeenCalled();
+    expect(eventTypes()).toEqual([]);
+  });
+  it("reserves capacity only for new athletes", async () => {
+    accessFor({ actor: staffOnlyAccess });
+    vi.mocked(hasRosterCapacity).mockResolvedValueOnce(false);
+    expect(await setMyAthleteStatus({ teamId: 7, isAthlete: true })).toEqual({
+      success: false,
+      error: { code: "PLAYER_LIMIT_REACHED" },
+    });
+    accessFor({ actor: staffAccess });
+    expect(await setMyAthleteStatus({ teamId: 7, isAthlete: true })).toEqual({
+      success: true,
+      data: { isAthlete: true },
+    });
+    expect(hasRosterCapacity).toHaveBeenCalledTimes(1);
+    expect(opsOf("insert", teamMembers)).toHaveLength(0);
+    expect(eventTypes()).toEqual([]);
+  });
+
   it("opting in twice keeps one roster row", async () => {
     accessFor({ actor: ownerAccess });
     queue(mocks.results.insert, teamMembers, [{ id: 1 }], []);
@@ -421,7 +455,7 @@ describe("setMyAthleteStatus", () => {
     const result = await setMyAthleteStatus({ teamId: 7, isAthlete: false });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(mocks.transaction).not.toHaveBeenCalled();
+    expect(mocks.ops.filter(op => op.kind !== "select")).toHaveLength(0);
   });
 
   it("blocks changes when the team is archived", async () => {
@@ -434,7 +468,31 @@ describe("setMyAthleteStatus", () => {
       success: false,
       error: { code: "TEAM_ARCHIVED" },
     });
-    expect(mocks.transaction).not.toHaveBeenCalled();
+    expect(mocks.ops.filter(op => op.kind !== "select")).toHaveLength(0);
+  });
+});
+
+describe("fixtures permission (ADR 0013)", () => {
+  it("writes nothing when the club membership cannot be granted", async () => {
+    accessFor({ actor: ownerAccess, target: athleteAccess });
+    // Owner re-check, then a team that belongs to no club.
+    mocks.results.select.push(
+      [{ ownerId: "actor", archivedAt: null }],
+      [{ clubId: null }],
+    );
+
+    const result = await promoteToStaff({
+      teamId: 7,
+      userId: "target",
+      title: "coach",
+      permissions: ["fixtures.manage"],
+    });
+
+    expect(result).toEqual({
+      success: false,
+      error: { code: "TEAM_NOT_IN_CLUB" },
+    });
+    expect(mocks.ops.filter(op => op.kind !== "select")).toHaveLength(0);
   });
 });
 
@@ -472,7 +530,7 @@ describe("getTeamStaff", () => {
       title: "owner",
       isAthlete: true,
     });
-    expect(result.data[0].permissions).toHaveLength(6);
+    expect(result.data[0].permissions).toHaveLength(7);
     expect(result.data[1]).toEqual({
       userId: "actor",
       name: "Actor",
@@ -529,7 +587,7 @@ describe("staff mutations after an ownership transfer", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("insert", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -545,7 +603,7 @@ describe("staff mutations after an ownership transfer", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("update", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
   });
@@ -556,7 +614,7 @@ describe("staff mutations after an ownership transfer", () => {
     const result = await demoteStaff({ teamId: 7, userId: "target" });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("delete", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
   });

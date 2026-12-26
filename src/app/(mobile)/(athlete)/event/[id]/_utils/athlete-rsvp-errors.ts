@@ -34,7 +34,12 @@ export function getGuestOtpErrorMessage(
   if (res.error === "OTP_LOCKED") return t("errors.otpLocked");
   if (res.error === "OTP_COOLDOWN") return t("errors.otpCooldown");
 
-  return res.error || fallback;
+  return getAttendanceErrorMessage(
+    t,
+    res.errorCode || res.error,
+    fallback,
+    rosterPriorityHours,
+  );
 }
 
 export function getAttendanceErrorMessage(
@@ -50,5 +55,5 @@ export function getAttendanceErrorMessage(
     return t("errors.rosterPriority", { hours: rosterPriorityHours || 0 });
   }
   if (error === "EVENT_HAS_FINES") return t("errors.hasFines");
-  return error || fallback;
+  return fallback;
 }

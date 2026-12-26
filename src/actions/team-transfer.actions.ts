@@ -326,16 +326,17 @@ async function acceptTransfer(
 
       // Online payment methods stay stored but inactive and masked until
       // the new owner enters fresh details (ADR 0006). Cash is untouched.
+      const reset = {
+        stripeEnabled: false,
+        mbwayEnabled: false,
+        transferEnabled: false,
+        payoutReconfigureRequiredAt: now,
+        updatedAt: now,
+      };
       await tx
-        .update(teamPaymentSettings)
-        .set({
-          stripeEnabled: false,
-          mbwayEnabled: false,
-          transferEnabled: false,
-          payoutReconfigureRequiredAt: now,
-          updatedAt: now,
-        })
-        .where(eq(teamPaymentSettings.teamId, row.teamId));
+        .insert(teamPaymentSettings)
+        .values({ teamId: row.teamId, ...reset })
+        .onConflictDoUpdate({ target: teamPaymentSettings.teamId, set: reset });
 
       const accepted = await tx
         .update(T)

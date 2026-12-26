@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { listMyClubs } from "@/actions/clubs.actions";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { getCachedSession } from "@/lib/get-session";
 import { ClubProvider } from "../_components/club-context";
 import { ClubShell } from "../_components/club-shell";
 
@@ -31,7 +32,8 @@ export default async function ClubLayout({
     ? result.data.find(item => item.id === clubId)
     : undefined;
 
-  if (!club) {
+  const session = await getCachedSession();
+  if (!club || !session) {
     const t = await getTranslations("arenaClubCalendar.states");
     return (
       <div className="jb-page">
@@ -42,8 +44,8 @@ export default async function ClubLayout({
             description={t("clubNotFoundDescription")}
             action={
               <Link
-                href="/arena/club"
-                className="btn-press inline-flex h-11 items-center md:h-9 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs font-bold text-arena-text-sec transition-transform active:scale-[0.97] hover:bg-arena-surface-el"
+                href="/arena/club?choose=1"
+                className="btn-press inline-flex min-h-11 items-center rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs font-bold text-arena-text-sec transition-transform active:scale-[0.97] hover:bg-arena-surface-el"
               >
                 {t("backToClub")}
               </Link>
@@ -55,7 +57,11 @@ export default async function ClubLayout({
   }
 
   return (
-    <ClubProvider club={club}>
+    <ClubProvider
+      key={`${session.user.id}:${club.id}`}
+      club={club}
+      accountId={session.user.id}
+    >
       <ClubShell>{children}</ClubShell>
     </ClubProvider>
   );

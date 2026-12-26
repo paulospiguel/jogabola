@@ -19,6 +19,7 @@ interface PromoteStaffSheetProps {
   teamId: number;
   userId: string;
   name: string;
+  inClub: boolean;
   onClose: () => void;
   onPromoted: () => void;
 }
@@ -29,6 +30,7 @@ export function PromoteStaffSheet({
   teamId,
   userId,
   name,
+  inClub,
   onClose,
   onPromoted,
 }: PromoteStaffSheetProps) {
@@ -90,6 +92,7 @@ export function PromoteStaffSheet({
         </div>
 
         <StaffPermissionChips
+          inClub={inClub}
           hint={t("promoteSheet.permissionsHint")}
           onChange={setPermissions}
           value={permissions}

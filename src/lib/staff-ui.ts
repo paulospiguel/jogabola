@@ -140,12 +140,15 @@ export function togglePermission(
 }
 
 const STAFF_ERROR_CODES = new Set([
+  "PLAYER_LIMIT_REACHED",
   "FORBIDDEN",
   "TEAM_NOT_FOUND",
   "TEAM_ARCHIVED",
   "NOT_AN_ATHLETE",
   "CANNOT_MODIFY_OWNER",
   "NOT_STAFF",
+  "STAFF_NOT_CLUB_MEMBER",
+  "TEAM_NOT_IN_CLUB",
   "VALIDATION_ERROR",
 ]);
 

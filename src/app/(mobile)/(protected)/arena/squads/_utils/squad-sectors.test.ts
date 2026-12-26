@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { SquadPlayer } from "@/hooks/use-squad";
 import {
+  filterSquad,
   groupPlayersBySector,
+  noFilters,
   summarizeSquadVerification,
 } from "./squad-sectors";
 
@@ -52,5 +54,50 @@ describe("summarizeSquadVerification", () => {
       verified: 2,
       pending: 2,
     });
+  });
+});
+describe("squad filters", () => {
+  const players = [
+    makePlayer({
+      name: "Inês",
+      position: "CB",
+      isVerified: true,
+      shirtNumber: 12,
+    }),
+    makePlayer({ name: "Rui", position: "FW", email: "private@example.test" }),
+    makePlayer({ name: "Leo" }),
+  ];
+  it("combines legacy positions with email verification, search and missing data", () => {
+    expect(
+      filterSquad(
+        players,
+        " ines ",
+        { position: "DEF", verification: "verified" },
+        false,
+      ),
+    ).toEqual([players[0]]);
+    expect(
+      filterSquad(
+        players,
+        "",
+        { position: "FWD", verification: "pending" },
+        false,
+      ),
+    ).toEqual([players[1]]);
+    expect(
+      filterSquad(
+        players,
+        "",
+        { position: "OTHER", verification: "pending" },
+        true,
+      ),
+    ).toEqual([players[2]]);
+    expect(filterSquad(players, "12", noFilters, false)).toEqual([players[0]]);
+  });
+  it("does not let readers search for contact data", () => {
+    expect(filterSquad(players, "private", noFilters, false)).toEqual([]);
+    expect(filterSquad(players, "private", noFilters, true)).toEqual([
+      players[1],
+    ]);
   });
 });

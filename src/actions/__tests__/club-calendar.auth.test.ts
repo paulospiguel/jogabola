@@ -77,6 +77,34 @@ const validCalls = [
 ] as const;
 
 describe("club calendar Server Actions", () => {
+  it("rejects stale club confirmations after switching accounts", async () => {
+    signIn("next-account");
+    const guard = { teamId: 7, expectedAccountId: "original-account" };
+    const error = { success: false, error: { code: "UNAUTHORIZED" } };
+    expect(
+      await clubs.createClubWithTeam({ ...guard, name: "Quintas" }),
+    ).toEqual(error);
+    expect(await clubs.attachTeamToClub({ ...guard, clubId: 12 })).toEqual(
+      error,
+    );
+    expect(mocks.calendar.createClubWithTeam).not.toHaveBeenCalled();
+    expect(mocks.calendar.attachTeamToClub).not.toHaveBeenCalled();
+  });
+
+  it("never forwards the account guard as domain data", async () => {
+    signIn();
+    await clubs.createClubWithTeam({
+      expectedAccountId: "session-user",
+      teamId: 7,
+      name: "Quintas",
+    });
+    expect(mocks.calendar.createClubWithTeam).toHaveBeenCalledWith(
+      { marker: "db" },
+      "session-user",
+      { teamId: 7, name: "Quintas" },
+    );
+  });
+
   it.each(
     validCalls.map(([action, input]) => [action.name, action, input] as const),
   )("%s rejects calls without a session", async (_name, action, input) => {

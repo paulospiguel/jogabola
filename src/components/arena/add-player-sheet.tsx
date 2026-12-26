@@ -1,246 +1,198 @@
 "use client";
-import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { addPlayerToRoster } from "@/actions/teams.actions";
-import { Loader } from "@/components/ui/loader";
-import { addPlayerErrorKey } from "@/lib/staff-ui";
-import { cn } from "@/lib/utils";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
+import { useQueryClient } from "@tanstack/react-query";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-import { JbAvatar } from "./avatar";
+  ArrowLeft,
+  Check,
+  Info,
+  Mail,
+  UserPlus,
+  UserRound,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useRef, useState } from "react";
+import { addPlayerToRoster } from "@/actions/teams.actions";
+import { useRosterLimits } from "@/hooks/use-roster-limits";
+import { useTeams } from "@/hooks/use-teams";
+import { POSITIONS } from "@/lib/self-assessment";
+import { addPlayerErrorKey, invalidateRosterQueries } from "@/lib/staff-ui";
 import { BottomSheet } from "./bottom-sheet";
+import "./roster-sheet.css";
 
-const POSITIONS = ["GK", "CB", "MID", "FW"];
-
-interface AddPlayerSheetProps {
+interface Props {
+  teamId: number;
   onClose: () => void;
-  managerId?: string | null;
-  teamId?: number | null;
+  onAdded?: () => void;
 }
 
-interface FormState {
-  name: string;
-  position: string;
-  email: string;
-  phone: string;
-}
-
-// Arena-flavoured overrides applied on top of the UI base components
-const inputClass =
-  "h-11 rounded-xl border border-arena-border bg-arena-surface text-sm text-arena-text placeholder:text-arena-text-muted/65 focus-visible:ring-arena-primary/30 focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-offset-0";
-const labelClass = "mb-1.5 block text-xs font-semibold text-arena-text-sec";
-
-export function AddPlayerSheet({
-  onClose,
-  managerId,
-  teamId,
-}: AddPlayerSheetProps) {
-  const t = useTranslations("arenaAddPlayer");
-  const commonTranslations = useTranslations("common");
-  const [form, setForm] = useState<FormState>({
-    name: "",
-    position: "MID",
-    email: "",
-    phone: "",
-  });
+export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
+  const t = useTranslations("arenaAddPlayer"),
+    s = useTranslations("plantel"),
+    c = useTranslations("common");
+  const { activeTeam, activeTeamCan } = useTeams();
+  const query = useQueryClient();
+  const email = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const set = (k: keyof FormState, v: string) =>
-    setForm(f => ({ ...f, [k]: v }));
-
-  const handleSave = async () => {
-    if (!form.name.trim() || !form.email.trim()) return;
-    setSaving(true);
-    setError(null);
-
-    const result = await addPlayerToRoster({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      position: form.position,
-      experience: "beginner",
-      managerId,
-      teamId,
-      phone: form.phone.trim(),
-    });
-
-    setSaving(false);
-
-    if (result.success) {
-      setDone(true);
-      setTimeout(onClose, 2000);
-    } else {
-      setError(t(addPlayerErrorKey(result.error.code)));
+  const [added, setAdded] = useState("");
+  const limit = error === "PLAYER_LIMIT_REACHED";
+  const { data: limits } = useRosterLimits(teamId, limit);
+  const duplicate =
+    error === "PLAYER_ALREADY_IN_TEAM" ||
+    error === "PLAYER_ALREADY_INVITED_TO_TEAM";
+  if (activeTeam?.id !== teamId || !activeTeamCan("roster.manage")) return null;
+  async function save(form: FormData) {
+    if (saving || limit) return;
+    const name = String(form.get("name")).trim();
+    if (name.length < 2) {
+      setError("VALIDATION_ERROR");
+      return;
     }
-  };
-
-  /* ── Success state ─────────────────────────────────────────── */
-  if (done) {
-    return (
-      <BottomSheet onClose={onClose}>
-        <div className="flex flex-col items-center gap-3.5 overflow-auto px-5 pt-8 pb-12 text-center text-arena-text">
-          <JbAvatar id={form.name} name={form.name} size={64} />
-          <p className="text-lg font-bold text-arena-text">
-            {t("success", { name: form.name })}
-          </p>
-          <p className="text-sm text-arena-text-sec">{t("successSubtitle")}</p>
-        </div>
-      </BottomSheet>
-    );
+    setSaving(true);
+    setError("");
+    try {
+      const result = await addPlayerToRoster({
+        teamId,
+        name,
+        email: String(form.get("email")).trim(),
+        position: form.get("position"),
+      });
+      if (!result.success) {
+        setError(result.error.code);
+        return;
+      }
+      setAdded(result.data.name || name);
+      onAdded?.();
+      await invalidateRosterQueries(query);
+    } catch {
+      setError("UNKNOWN_ERROR");
+    } finally {
+      setSaving(false);
+    }
   }
-
-  const canSave = !!form.name.trim() && !!form.email.trim();
-
   return (
-    <BottomSheet onClose={onClose} noPad>
-      {/* ── Custom Header ────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-5 pt-6 pb-4">
-        <span className="font-sora text-lg font-extrabold text-arena-text">
-          {t("title")}
-        </span>
-        <button
-          className="press flex size-[30px] items-center justify-center rounded-full border border-arena-border bg-arena-surface text-arena-text-sec transition-colors hover:bg-arena-surface-el"
-          onClick={onClose}
-          type="button"
-          aria-label={commonTranslations("close")}
-        >
-          <X size={14} strokeWidth={2.5} />
-        </button>
-      </div>
-
-      {/* ── Player dynamic preview ─────────────────────────────── */}
-      <div className="mb-6 flex items-center gap-4 border-b border-arena-border px-5 pb-6">
-        <div className="relative flex size-14 shrink-0 items-center justify-center rounded-full border arena-light:bg-arena-surface-el arena-light:bg-none arena-light:border-transparent arena-light:shadow-none border-indigo-500/20 bg-gradient-to-br from-[#1E1B4B]/80 to-[#311E63]/80 shadow-[inset_0_2px_8px_rgba(124,58,237,0.2)]">
-          <span className="font-sora text-[22px] font-extrabold text-[#C084FC] arena-light:text-arena-primary arena-light:drop-shadow-none drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]">
-            ?
-          </span>
-        </div>
-        <div className="flex flex-col min-w-0">
-          <p className="font-sora text-[15px] font-bold text-arena-text truncate">
-            {form.name || t("placeholderName")}
+    <BottomSheet
+      title={s("add")}
+      onClose={() => {
+        if (!saving) onClose();
+      }}
+      noPad
+    >
+      {added ? (
+        <div className="sq-sheet">
+          <p aria-live="polite" className="sq-note">
+            <Check />
+            {s("added", { name: added })}
           </p>
-          <div className="mt-1 flex">
-            <span className="rounded-[4px] border border-arena-border bg-arena-surface px-2 py-0.5 text-2xs font-extrabold tracking-wider text-arena-text-muted uppercase">
-              {commonTranslations(`positions.${form.position}`)}
-            </span>
-          </div>
+          <button className="press sq-main" type="button" onClick={onClose}>
+            {c("close")}
+          </button>
         </div>
-      </div>
-
-      {/* ── Form Inputs ───────────────────────────────────────── */}
-      <div className="min-h-0 flex-1 overflow-auto px-5 pb-8">
-        {/* Full name */}
-        <div className="mb-4">
-          <Label className={labelClass} htmlFor="player-name">
-            {t("labels.fullName")}
-          </Label>
-          <Input
-            className={inputClass}
-            id="player-name"
-            onChange={e => set("name", e.target.value)}
-            placeholder={t("placeholders.name")}
-            value={form.name}
-          />
-        </div>
-
-        {/* Position — Select component */}
-        <div className="mb-4">
-          <Label className={labelClass} htmlFor="player-position">
-            {t("labels.position")}
-          </Label>
-          <Select
-            onValueChange={value => set("position", value)}
-            value={form.position}
-          >
-            <SelectTrigger
-              className="h-11 w-full rounded-xl border border-arena-border bg-arena-surface px-3 text-sm text-arena-text focus-visible:ring-arena-primary/30 focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-offset-0"
-              id="player-position"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="z-[10000] border-arena-border bg-arena-bg-sec text-arena-text">
-              {POSITIONS.map(p => (
-                <SelectItem key={p} value={p}>
-                  <div className="flex items-center gap-2">
-                    <span className="w-8 font-bold text-arena-primary">
-                      {p}
-                    </span>
-                    <span className="text-arena-text">
-                      {commonTranslations(`positions.${p}`)}
-                    </span>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Email */}
-        <div className="mb-4">
-          <Label className={labelClass} htmlFor="player-email">
-            {t("labels.email")}
-          </Label>
-          <Input
-            className={inputClass}
-            id="player-email"
-            onChange={e => set("email", e.target.value)}
-            placeholder={t("placeholders.email")}
-            type="email"
-            value={form.email}
-          />
-        </div>
-
-        {/* Phone */}
-        <div className="mb-4">
-          <Label className={labelClass} htmlFor="player-phone">
-            {t("labels.phone")}
-          </Label>
-          <Input
-            className={inputClass}
-            id="player-phone"
-            onChange={e => set("phone", e.target.value)}
-            placeholder={t("placeholders.phone")}
-            type="tel"
-            value={form.phone}
-          />
-        </div>
-
-        {/* Error message */}
-        {error && (
-          <div className="mb-3 rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-[13px] text-arena-danger">
-            {error}
-          </div>
-        )}
-      </div>
-
-      {/* ── Footer Action ────────────────────────────────────── */}
-      <div className="border-t border-arena-border bg-arena-bg-sec/40 px-5 pt-4 pb-6">
-        <Button
-          aria-busy={saving}
-          className={cn(
-            "h-[50px] w-full rounded-[14px] text-[15px] font-bold transition-all",
-            canSave
-              ? "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95 press"
-              : "cursor-not-allowed border border-arena-border bg-arena-surface-el text-arena-text-muted shadow-none opacity-100",
-          )}
-          disabled={!canSave || saving}
-          onClick={handleSave}
-          type="button"
+      ) : (
+        <form
+          className="sq-sheet"
+          onSubmit={e => {
+            e.preventDefault();
+            void save(new FormData(e.currentTarget));
+          }}
+          onChange={() => {
+            if (!limit) setError("");
+          }}
         >
-          {saving && <Loader className="size-[18px]" />}
-          <span className="text-[15px]">{t("actions.add")}</span>
-        </Button>
-      </div>
+          <div className="sq-recipient">
+            <strong>{activeTeam.name}</strong>
+            <small>{s("required")}</small>
+          </div>
+          <label>
+            {t("labels.fullName")}
+            <input
+              name="name"
+              autoComplete="off"
+              minLength={2}
+              placeholder={t("placeholders.name")}
+              required
+              disabled={saving || limit}
+            />
+            <UserRound size={19} />
+          </label>
+          <label>
+            {t("labels.email")}
+            <input
+              ref={email}
+              name="email"
+              type="email"
+              autoComplete="off"
+              placeholder={t("placeholders.email")}
+              required
+              aria-invalid={duplicate}
+              disabled={saving || limit}
+            />
+            <Mail size={19} />
+          </label>
+          <label>
+            {t("labels.position")}
+            <select name="position" defaultValue="" disabled={saving || limit}>
+              <option value="">{s("noPosition")}</option>
+              {POSITIONS.map(p => (
+                <option key={p} value={p}>
+                  {c(`positions.${p}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {error ? (
+            <div className="sq-note" role="alert">
+              {limit && limits
+                ? s("limit", { count: limits.maxPlayersPerTeam })
+                : t(addPlayerErrorKey(error))}
+            </div>
+          ) : (
+            <div className="sq-note">
+              <Info size={19} />
+              <span>
+                {s("access")}
+                <span className="block mt-2">{s("noSend")}</span>
+              </span>
+            </div>
+          )}
+          {limit ? (
+            <button className="press sq-main" type="button" onClick={onClose}>
+              <ArrowLeft size={18} />
+              {onAdded ? s("back") : c("close")}
+            </button>
+          ) : duplicate ? (
+            <button
+              className="press sq-main"
+              type="button"
+              onClick={() => {
+                setError("");
+                email.current?.select();
+              }}
+            >
+              {s("correct")}
+            </button>
+          ) : (
+            <button
+              className="press sq-main"
+              disabled={saving}
+              aria-busy={saving}
+              type="submit"
+            >
+              {saving ? s("adding") : s("join")}
+              <UserPlus size={19} />
+            </button>
+          )}
+          {!limit && (
+            <button
+              type="button"
+              className="press sq-link"
+              disabled={saving}
+              onClick={onClose}
+            >
+              {c("cancel")}
+            </button>
+          )}
+        </form>
+      )}
     </BottomSheet>
   );
 }

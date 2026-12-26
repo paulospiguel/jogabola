@@ -31,6 +31,11 @@ export function createConsentGatedLogger(
 ): AnalyticsLogEvent {
   return (eventName, value, metadata) => {
     if (!consentRef.current) return;
-    clientRef.current?.logEvent(eventName, value, metadata);
+    try {
+      const result = clientRef.current?.logEvent(eventName, value, metadata);
+      if (result instanceof Promise) void result.catch(() => {});
+    } catch {
+      // Analytics is best-effort and must never fail a user action.
+    }
   };
 }

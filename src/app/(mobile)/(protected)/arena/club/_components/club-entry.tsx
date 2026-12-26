@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, ArrowLeftRight, Check, Users, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/actions/club-transfer.actions";
 import { listMyClubs } from "@/actions/clubs.actions";
 import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
+import { CreateTeamSheet } from "@/components/arena/create-team-sheet";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { Loader } from "@/components/ui/loader";
@@ -32,7 +33,7 @@ import {
   ClubSkeletonRows,
 } from "./club-ui";
 import { CreateClubSheet } from "./create-club-sheet";
-import { JoinClubOptions, MyClubLinks } from "./join-club-options";
+import { MyClubLinks } from "./join-club-options";
 
 /**
  * "Clube" entry point. Opens the club of the active team, offers the team
@@ -40,6 +41,9 @@ import { JoinClubOptions, MyClubLinks } from "./join-club-options";
  */
 export function ClubEntry() {
   const t = useTranslations("arenaClubCalendar.entry");
+  const choose = useSearchParams().get("choose") === "1";
+  const state = useTranslations("arenaClubCalendar.states");
+  const start = useTranslations("managementStart");
   const tLifecycle = useTranslations("clubLifecycle");
   const format = useFormatter();
   const router = useRouter();
@@ -51,6 +55,12 @@ export function ClubEntry() {
     activeTeamId,
     myTeams,
     isLoading: teamsLoading,
+    teamsError,
+    refetch,
+    canCreateTeam,
+    isPlanLoading,
+    planError,
+    refetchPlan,
   } = useTeams();
   const clubsQuery = useQuery({
     queryKey: [...clubCalendarKeys.myClubs(), "with-archived"],
@@ -66,11 +76,13 @@ export function ClubEntry() {
     queryKey: ["club-lifecycle", "incoming-transfers"],
     queryFn: async () => {
       const res = await listMyIncomingClubTransfers();
-      return res.success ? res.data : [];
+      return unwrapClubResult(res);
     },
     staleTime: 30_000,
   });
   const [creating, setCreating] = useState(false);
+  const [newTeam, setNewTeam] = useState(false);
+  const accountId = sessionData?.user?.id;
   const [isResponding, startResponding] = useTransition();
   const [respondingTo, setRespondingTo] = useState<string>();
   const isBusy = (key: string) => isResponding && respondingTo === key;
@@ -80,7 +92,7 @@ export function ClubEntry() {
   const isLoading = clubsQuery.isLoading || waitingForTeam || isSessionPending;
 
   const decision =
-    isLoading || !clubsQuery.data
+    isLoading || teamsError || clubsQuery.error || !clubsQuery.data
       ? null
       : decideClubEntry({
           clubs: activeClubs,
@@ -90,68 +102,96 @@ export function ClubEntry() {
                 id: activeTeam.id,
                 name: activeTeam.name,
                 ownerId: activeTeam.ownerId,
+                clubId: activeTeam.clubId,
               }
             : null,
           userId: sessionData?.user?.id ?? null,
         });
 
-  const canOfferJoin =
-    decision?.kind === "create" && decision.joinableClubs.length > 0;
-  // The server confirms the team is still free before offering to join.
-  const attachableQuery = useAttachableTeams(canOfferJoin);
-  const joinableClubs =
+  const canCreate = decision?.kind === "create" && !!accountId;
+  const attachableQuery = useAttachableTeams(canCreate);
+  const eligible =
     decision?.kind === "create" &&
-    attachableQuery.data?.some(team => team.id === decision.teamId)
-      ? decision.joinableClubs
-      : [];
-
-  const targetClubId = decision?.kind === "club" ? decision.clubId : null;
+    attachableQuery.data?.some(team => team.id === decision.teamId);
+  const targetClubId =
+    !choose && decision?.kind === "club" ? decision.clubId : null;
   useEffect(() => {
     if (targetClubId) router.replace(`/arena/club/${targetClubId}`);
   }, [targetClubId, router]);
 
   let body: React.ReactNode;
-  if (clubsQuery.error) {
+  const listOnly =
+    decision?.kind === "club" ||
+    (decision?.kind === "none" &&
+      decision.reason === "noTeam" &&
+      activeClubs.length > 0);
+  const failedQuery = clubsQuery.error
+    ? clubsQuery
+    : canCreate && attachableQuery.error
+      ? attachableQuery
+      : null;
+  if (
+    teamsError ||
+    (!isSessionPending && !accountId) ||
+    (canCreate && attachableQuery.isSuccess && !eligible)
+  ) {
     body = (
       <ClubQueryProblem
-        code={clubErrorCode(clubsQuery.error)}
-        onRetry={() => void clubsQuery.refetch()}
-        isRetrying={clubsQuery.isFetching}
+        code={null}
+        onRetry={() => {
+          if (!accountId) window.location.reload();
+          else {
+            void refetch();
+            void clubsQuery.refetch();
+            void attachableQuery.refetch();
+          }
+        }}
+        isRetrying={clubsQuery.isFetching || attachableQuery.isFetching}
+      />
+    );
+  } else if (failedQuery) {
+    body = (
+      <ClubQueryProblem
+        code={clubErrorCode(failedQuery.error)}
+        onRetry={() => void failedQuery.refetch()}
+        isRetrying={failedQuery.isFetching}
       />
     );
   } else if (
     !decision ||
-    decision.kind === "club" ||
-    (canOfferJoin && attachableQuery.isLoading)
+    targetClubId ||
+    (canCreate && attachableQuery.isLoading)
   ) {
     body = <ClubSkeletonRows rows={3} />;
-  } else if (decision.kind === "create" && joinableClubs.length > 0) {
-    body = (
-      <JoinClubOptions
-        teamId={decision.teamId}
-        teamName={decision.teamName}
-        joinableClubs={joinableClubs}
-        myClubs={decision.myClubs}
-        onCreate={() => setCreating(true)}
-      />
-    );
+  } else if (listOnly) {
+    body = null;
   } else if (decision.kind === "create") {
     body = (
       <ArenaEmptyState
         icon={ClubCrestIcon}
-        title={t("createTitle")}
-        description={t("createDescription", { team: decision.teamName })}
+        title={
+          decision.joinableClubs.length
+            ? t("joinTitle", { team: decision.teamName })
+            : t("createTitle")
+        }
+        description={
+          decision.joinableClubs.length
+            ? t("joinDescription")
+            : t("createDescription", { team: decision.teamName })
+        }
         className="py-10"
         action={
           <div className="flex flex-col items-center gap-4">
             <Cta
               size="md"
-              className="btn-press"
+              className="btn-press min-h-11 h-auto max-w-full whitespace-normal text-balance py-3"
               onClick={() => setCreating(true)}
             >
-              {t("createCta")}
+              {decision.joinableClubs.length
+                ? start("linkOrCreate")
+                : t("createCta")}
             </Cta>
-            <MyClubLinks clubs={decision.myClubs} />
+            {!choose && <MyClubLinks clubs={decision.myClubs} />}
           </div>
         }
       />
@@ -160,25 +200,43 @@ export function ClubEntry() {
     body = (
       <ArenaEmptyState
         icon={Users}
-        title={t(
-          decision.reason === "noTeam" ? "noTeamTitle" : "notOwnerTitle",
-        )}
-        description={t(
-          decision.reason === "noTeam"
-            ? "noTeamDescription"
-            : "notOwnerDescription",
-        )}
+        title={t(`${decision.reason}Title`)}
+        description={t(`${decision.reason}Description`)}
         className="py-10"
         action={
-          <Link
-            href="/arena"
-            className={cn(
-              CLUB_LINK_BUTTON_CLASS,
-              "h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 md:h-9 text-xs text-arena-text-sec hover:bg-arena-surface-el",
-            )}
-          >
-            {t("backToDashboard")}
-          </Link>
+          <div className="flex flex-col items-center gap-4">
+            {decision.reason === "noTeam" &&
+              !isPlanLoading &&
+              (planError ? (
+                <button
+                  className="press min-h-11 font-bold"
+                  type="button"
+                  onClick={() => void refetchPlan()}
+                >
+                  {start("loadError")} {state("retry")}
+                </button>
+              ) : canCreateTeam ? (
+                <Cta
+                  size="md"
+                  className="btn-press min-h-11"
+                  onClick={() => setNewTeam(true)}
+                >
+                  {start("first")}
+                </Cta>
+              ) : (
+                <p>{start("limit")}</p>
+              ))}
+            <Link
+              href="/arena"
+              className={cn(
+                CLUB_LINK_BUTTON_CLASS,
+                "min-h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
+              )}
+            >
+              {t("backToDashboard")}
+            </Link>
+            {!choose && <MyClubLinks clubs={activeClubs} />}
+          </div>
         }
       />
     );
@@ -188,116 +246,136 @@ export function ClubEntry() {
     <div className="jb-page">
       <div className="jb-page-inner mx-auto max-w-xl">
         <header className="jb-topbar">
-          <div>
-            <div className="jb-kicker">{t("kicker")}</div>
+          <div className="min-w-0">
+            {activeTeam && (
+              <p className="jb-kicker wrap-anywhere">{activeTeam.name}</p>
+            )}
             <h1 className="jb-title">{t("title")}</h1>
           </div>
         </header>
-        <div aria-live="polite">{body}</div>
+        <div aria-live="polite">
+          {decision &&
+            !targetClubId &&
+            activeClubs.length > 0 &&
+            (choose || listOnly) && (
+              <div className="flex justify-center py-4">
+                <MyClubLinks clubs={activeClubs} />
+              </div>
+            )}
+          {body}
+        </div>
 
-        {(incomingTransfersQuery.data?.length ?? 0) > 0 && (
-          <section className="mt-6 rounded-2xl border border-arena-primary/30 bg-arena-surface p-4">
-            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-arena-primary">
-              <ArrowLeftRight size={14} aria-hidden="true" />
-              {tLifecycle("incoming.title")}
-            </div>
-            <div className="flex flex-col gap-3">
-              {incomingTransfersQuery.data?.map(req => (
-                <div
-                  key={req.transferId}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-arena-border bg-arena-bg/60 p-3 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <p className="text-sm font-bold text-arena-text">
-                      {req.clubName}
-                    </p>
-                    <p className="text-xs text-arena-text-sec">
-                      {tLifecycle("incoming.subtitle", {
-                        from: req.fromName,
-                        date: format.dateTime(new Date(req.expiresAt), {
-                          dateStyle: "medium",
-                        }),
-                      })}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    <button
-                      type="button"
-                      disabled={isResponding}
-                      aria-busy={isBusy(`decline:${req.transferId}`)}
-                      onClick={() => {
-                        setRespondingTo(`decline:${req.transferId}`);
-                        startResponding(async () => {
-                          const res = await declineClubOwnershipTransferById({
-                            transferId: req.transferId,
-                          });
-                          if (res.success) {
-                            toast.success(tLifecycle("incoming.declined"));
-                            await queryClient.invalidateQueries({
-                              queryKey: [
-                                "club-lifecycle",
-                                "incoming-transfers",
-                              ],
+        {incomingTransfersQuery.error ? (
+          <ClubQueryProblem
+            code={clubErrorCode(incomingTransfersQuery.error)}
+            onRetry={() => void incomingTransfersQuery.refetch()}
+            isRetrying={incomingTransfersQuery.isFetching}
+          />
+        ) : (
+          (incomingTransfersQuery.data?.length ?? 0) > 0 && (
+            <section className="mt-6 rounded-2xl border border-arena-primary/30 bg-arena-surface p-4">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-arena-primary">
+                <ArrowLeftRight size={14} aria-hidden="true" />
+                {tLifecycle("incoming.title")}
+              </div>
+              <div className="flex flex-col gap-3">
+                {incomingTransfersQuery.data?.map(req => (
+                  <div
+                    key={req.transferId}
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-arena-border bg-arena-bg/60 p-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 wrap-anywhere">
+                      <p className="text-sm font-bold text-arena-text">
+                        {req.clubName}
+                      </p>
+                      <p className="text-xs text-arena-text-sec">
+                        {tLifecycle("incoming.subtitle", {
+                          from: req.fromName,
+                          date: format.dateTime(new Date(req.expiresAt), {
+                            dateStyle: "medium",
+                          }),
+                        })}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        disabled={isResponding}
+                        aria-busy={isBusy(`decline:${req.transferId}`)}
+                        onClick={() => {
+                          setRespondingTo(`decline:${req.transferId}`);
+                          startResponding(async () => {
+                            const res = await declineClubOwnershipTransferById({
+                              transferId: req.transferId,
                             });
-                          } else {
-                            toast.error(tLifecycle("errors.UNKNOWN"));
-                          }
-                        });
-                      }}
-                      className="press inline-flex h-9 items-center gap-1 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-semibold text-arena-text-sec hover:text-arena-text"
-                    >
-                      {isBusy(`decline:${req.transferId}`) ? (
-                        <Loader className="size-3.25" />
-                      ) : (
-                        <X size={13} aria-hidden="true" />
-                      )}
-                      {tLifecycle("incoming.decline")}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isResponding}
-                      aria-busy={isBusy(`accept:${req.transferId}`)}
-                      onClick={() => {
-                        setRespondingTo(`accept:${req.transferId}`);
-                        startResponding(async () => {
-                          const res = await acceptClubOwnershipTransferById({
-                            transferId: req.transferId,
-                          });
-                          if (res.success) {
-                            toast.success(tLifecycle("incoming.accepted"));
-                            await Promise.all([
-                              queryClient.invalidateQueries({
-                                queryKey: clubCalendarKeys.myClubs(),
-                              }),
-                              queryClient.invalidateQueries({
+                            if (res.success) {
+                              toast.success(tLifecycle("incoming.declined"));
+                              await queryClient.invalidateQueries({
                                 queryKey: [
                                   "club-lifecycle",
                                   "incoming-transfers",
                                 ],
-                              }),
-                            ]);
-                            router.push(
-                              `/arena/club/${res.data.clubId}/settings`,
-                            );
-                          } else {
-                            toast.error(tLifecycle("errors.UNKNOWN"));
-                          }
-                        });
-                      }}
-                      className="press inline-flex h-9 items-center gap-1 rounded-xl bg-arena-primary px-3 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
-                    >
-                      {isBusy(`accept:${req.transferId}`) ? (
-                        <Loader className="size-3.25" />
-                      ) : (
-                        <Check size={13} aria-hidden="true" />
-                      )}
-                      {tLifecycle("incoming.accept")}
-                    </button>
+                              });
+                            } else {
+                              toast.error(tLifecycle("errors.UNKNOWN"));
+                            }
+                          });
+                        }}
+                        className="press inline-flex min-h-11 items-center gap-1 rounded-xl border border-arena-border bg-arena-surface px-3 text-xs font-semibold text-arena-text-sec hover:text-arena-text"
+                      >
+                        {isBusy(`decline:${req.transferId}`) ? (
+                          <Loader className="size-3.25" />
+                        ) : (
+                          <X size={13} aria-hidden="true" />
+                        )}
+                        {tLifecycle("incoming.decline")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isResponding}
+                        aria-busy={isBusy(`accept:${req.transferId}`)}
+                        onClick={() => {
+                          setRespondingTo(`accept:${req.transferId}`);
+                          startResponding(async () => {
+                            const res = await acceptClubOwnershipTransferById({
+                              transferId: req.transferId,
+                            });
+                            if (res.success) {
+                              toast.success(tLifecycle("incoming.accepted"));
+                              await Promise.all([
+                                queryClient.invalidateQueries({
+                                  queryKey: clubCalendarKeys.myClubs(),
+                                }),
+                                queryClient.invalidateQueries({
+                                  queryKey: [
+                                    "club-lifecycle",
+                                    "incoming-transfers",
+                                  ],
+                                }),
+                              ]);
+                              router.push(
+                                `/arena/club/${res.data.clubId}/settings`,
+                              );
+                            } else {
+                              toast.error(tLifecycle("errors.UNKNOWN"));
+                            }
+                          });
+                        }}
+                        className="press inline-flex min-h-11 items-center gap-1 rounded-xl bg-arena-primary px-3 text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
+                      >
+                        {isBusy(`accept:${req.transferId}`) ? (
+                          <Loader className="size-3.25" />
+                        ) : (
+                          <Check size={13} aria-hidden="true" />
+                        )}
+                        {tLifecycle("incoming.accept")}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </section>
+                ))}
+              </div>
+            </section>
+          )
         )}
 
         {archivedClubs.length > 0 && (
@@ -314,7 +392,7 @@ export function ClubEntry() {
                   className="press flex items-center justify-between gap-3 rounded-xl border border-arena-border/80 bg-arena-bg/60 px-3.5 py-2.5 text-sm font-semibold text-arena-text hover:border-arena-primary/40"
                 >
                   <div className="min-w-0">
-                    <p className="truncate">{club.name}</p>
+                    <p className="wrap-anywhere">{club.name}</p>
                     {club.archivedAt && (
                       <p className="text-[11px] font-normal text-arena-text-muted">
                         {format.dateTime(new Date(club.archivedAt), {
@@ -334,8 +412,20 @@ export function ClubEntry() {
           </section>
         )}
       </div>
-      {creating && decision?.kind === "create" && (
+      {newTeam && accountId && (
+        <CreateTeamSheet
+          expectedAccountId={accountId}
+          onClose={() => setNewTeam(false)}
+          onCreated={() => {
+            setNewTeam(false);
+            setCreating(true);
+          }}
+        />
+      )}
+      {creating && decision?.kind === "create" && eligible && accountId && (
         <CreateClubSheet
+          key={decision.teamId}
+          setup={{ accountId, destinations: decision.joinableClubs }}
           teamId={decision.teamId}
           teamName={decision.teamName}
           onClose={() => setCreating(false)}

@@ -25,17 +25,19 @@ import { SeasonFormSheet } from "./season-form-sheet";
 
 const SECONDARY_LINK = cn(
   CLUB_LINK_BUTTON_CLASS,
-  "h-11 rounded-[10px] border border-arena-border md:h-9 bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
+  "h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
 );
 
 /** "Novo jogo": checks presentation-level prerequisites, then shows the form. */
 export function FixtureCreate() {
   const t = useTranslations("arenaClubCalendar.create");
+  const archived = useTranslations("clubLifecycle.closure");
+  const errors = useTranslations("arenaClubCalendar.errors");
   const { club, isAdmin, canCreateFixtures } = useClub();
   const seasonsQuery = useClubSeasons(club.id);
   const opponentsQuery = useClubOpponents(club.id);
   const fixturesQuery = useClubFixtures(club.id);
-  const calendarHref = `/arena/club/${club.id}`;
+  const calendarHref = `/arena/club/${club.id}/calendar`;
   const [creatingSeason, setCreatingSeason] = useState(false);
   const hasSeasons = Boolean(seasonsQuery.data?.length);
   const hasOpponents = Boolean(opponentsQuery.data?.length);
@@ -45,8 +47,12 @@ export function FixtureCreate() {
     body = (
       <ArenaEmptyState
         icon={Lock}
-        title={t("forbiddenTitle")}
-        description={t("forbiddenDescription")}
+        title={
+          club.archivedAt ? archived("archivedTitle") : t("forbiddenTitle")
+        }
+        description={
+          club.archivedAt ? errors("CLUB_ARCHIVED") : t("forbiddenDescription")
+        }
         action={
           <Link href={calendarHref} className={SECONDARY_LINK}>
             {t("backToCalendar")}
@@ -122,7 +128,7 @@ export function FixtureCreate() {
           aria-label={t("backToCalendar")}
           className={cn(
             CLUB_LINK_BUTTON_CLASS,
-            "size-11 shrink-0 rounded-[10px] border md:size-9 border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el",
+            "size-11 shrink-0 rounded-[10px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el",
           )}
         >
           <ArrowLeft size={16} aria-hidden="true" />

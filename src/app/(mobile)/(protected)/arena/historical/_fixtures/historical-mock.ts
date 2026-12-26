@@ -44,15 +44,15 @@ export const SEASONS = [
 ] as const;
 
 export const RECENT_RESULTS = [
-  { opp: "Sporting C", home: true, r: "E", score: "1-1", date: "12 Abr" },
-  { opp: "Benfica B", home: false, r: "V", score: "3-1", date: "5 Abr" },
-  { opp: "Porto B", home: true, r: "D", score: "0-2", date: "27 Mar" },
-  { opp: "Académica", home: false, r: "V", score: "2-0", date: "15 Mar" },
-  { opp: "Belenenses", home: true, r: "V", score: "4-1", date: "1 Mar" },
+  { opp: "Sporting C", home: true, r: "E", score: "1-1", date: "2025-04-12" },
+  { opp: "Benfica B", home: false, r: "V", score: "3-1", date: "2025-04-05" },
+  { opp: "Porto B", home: true, r: "D", score: "0-2", date: "2025-03-27" },
+  { opp: "Académica", home: false, r: "V", score: "2-0", date: "2025-03-15" },
+  { opp: "Belenenses", home: true, r: "V", score: "4-1", date: "2025-03-01" },
 ] as const;
 
 export const RESULT_STYLE: Record<string, { text: string; bg: string }> = {
-  V: { text: "text-arena-success", bg: "bg-arena-success/20" },
-  E: { text: "text-arena-warning", bg: "bg-arena-warning/20" },
-  D: { text: "text-arena-danger", bg: "bg-arena-danger/20" },
+  V: { text: "text-arena-success", bg: "bg-arena-success/10" },
+  E: { text: "text-arena-warning", bg: "bg-arena-warning/10" },
+  D: { text: "text-arena-danger", bg: "bg-arena-danger/10" },
 };

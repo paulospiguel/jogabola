@@ -98,6 +98,27 @@ afterEach(() => {
 });
 
 describe("guest OTP crypto & attempts preservation (QA-002c)", () => {
+  it.each([
+    null,
+    new Date(now.getTime() - 1000),
+  ])("refuses an expired invitation before sending or reading a code (end %s)", async endsAt => {
+    mocks.matchSessionFindFirst.mockResolvedValue({
+      ...event,
+      startsAt: new Date(now.getTime() - 3600000),
+      endsAt,
+    });
+    const rejected = { success: false, error: "EVENT_ENDED" };
+    expect(await requestGuestOTP(4, "Guest", "guest@example.com")).toEqual(
+      rejected,
+    );
+    expect(
+      await verifyGuestOTP(4, "guest@example.com", "123456", "Guest"),
+    ).toEqual(rejected);
+    expect(mocks.guestOtpFindFirst).not.toHaveBeenCalled();
+    expect(mocks.sendGuestRsvpOtp).not.toHaveBeenCalled();
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
   it("generates a 6-digit OTP using node:crypto instead of Math.random", async () => {
     const mathRandomSpy = vi.spyOn(Math, "random");
     mocks.guestOtpFindFirst.mockResolvedValue(undefined);

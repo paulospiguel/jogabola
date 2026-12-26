@@ -2,9 +2,13 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { db } from "@/db/client";
+import { grantFixtureClubMembership } from "@/db/queries/club-calendar";
+import { lockTeamForWrite } from "@/db/queries/team-authz";
 import { teamMembers, teamStaff, teams, user as userTable } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
+import { hasRosterCapacity } from "@/lib/plan-usage";
 import { type DbExecutor, recordStaffEvent } from "@/lib/staff-audit";
 import {
   isStaffPermission,
@@ -56,9 +60,8 @@ function refreshArena() {
 }
 
 /**
- * Re-reads `teams.owner_id` inside the mutation's transaction with a share
- * lock, so an ownership transfer or archive that commits after the pre-check
- * cannot let the former owner finish an in-flight staff change.
+ * Serialize staff changes for the team before reading current permissions.
+ * Transfers, archives and another promotion cannot interleave with a grant.
  */
 async function checkActiveOwner(
   tx: DbExecutor,
@@ -69,7 +72,7 @@ async function checkActiveOwner(
     .select({ ownerId: teams.ownerId, archivedAt: teams.archivedAt })
     .from(teams)
     .where(eq(teams.id, teamId))
-    .for("share");
+    .for("no key update");
   if (team?.ownerId !== userId) return fail("FORBIDDEN");
   if (team.archivedAt != null) return fail("TEAM_ARCHIVED");
   return null;
@@ -80,15 +83,27 @@ const sameList = (a: readonly string[], b: readonly string[]) =>
 
 /** Owner or staff joins/leaves the roster (Plantel) themselves. */
 export const setMyAthleteStatus = withAuthAction(
-  setMyAthleteStatusSchema,
-  async (user, data): Promise<ActionResult<{ isAthlete: boolean }>> => {
-    const access = await getTeamAccess(user.id, data.teamId);
-    if (!access.teamExists) return fail("TEAM_NOT_FOUND");
-    if (!access.isOwner && access.staff === null) return fail("FORBIDDEN");
-    if (await isTeamArchived(data.teamId)) return fail("TEAM_ARCHIVED");
+  setMyAthleteStatusSchema.extend({
+    expectedAccountId: z.string().min(1).optional(),
+  }),
+  async (
+    user,
+    { expectedAccountId, ...data },
+  ): Promise<ActionResult<{ isAthlete: boolean }>> => {
+    if (expectedAccountId && user.id !== expectedAccountId)
+      return fail("UNAUTHORIZED");
+    const denied = await db.transaction(async tx => {
+      await lockTeamForWrite(tx, data.teamId);
+      const access = await getTeamAccess(user.id, data.teamId, tx);
+      if (!access.teamExists) return fail("TEAM_NOT_FOUND");
+      if (!access.isOwner && access.staff === null) return fail("FORBIDDEN");
+      if (await isTeamArchived(data.teamId, tx)) return fail("TEAM_ARCHIVED");
 
-    await db.transaction(async tx => {
       if (data.isAthlete) {
+        if (access.isAthlete) return;
+        if (!(await hasRosterCapacity(data.teamId, tx))) {
+          return fail("PLAYER_LIMIT_REACHED");
+        }
         const inserted = await tx
           .insert(teamMembers)
           .values({
@@ -132,6 +147,7 @@ export const setMyAthleteStatus = withAuthAction(
       }
     });
 
+    if (denied) return denied;
     refreshArena();
     return { success: true, data: { isAthlete: data.isAthlete } };
   },
@@ -151,6 +167,22 @@ export const promoteToStaff = withAuthAction(
     const result = await db.transaction(async tx => {
       const inactive = await checkActiveOwner(tx, data.teamId, user.id);
       if (inactive) return inactive;
+      const current = await getTeamAccess(data.userId, data.teamId, tx);
+      if (current.isOwner) return fail("CANNOT_MODIFY_OWNER");
+      if (!current.isAthlete) return fail("NOT_AN_ATHLETE");
+      // Replaying a promotion must not grant membership or change permissions.
+      if (current.staff) return null;
+      // Checked before any write: returning a failure does not roll back.
+      let clubMembershipAdded = false;
+      if (data.permissions.includes("fixtures.manage")) {
+        const grant = await grantFixtureClubMembership(tx, {
+          actorId: user.id,
+          targetId: data.userId,
+          teamId: data.teamId,
+        });
+        if (!grant.ok) return fail(grant.code);
+        clubMembershipAdded = grant.added;
+      }
       const inserted = await tx
         .insert(teamStaff)
         .values({
@@ -168,7 +200,11 @@ export const promoteToStaff = withAuthAction(
           actorUserId: user.id,
           subjectUserId: data.userId,
           type: "promoted",
-          payload: { title: data.title, permissions: data.permissions },
+          payload: {
+            title: data.title,
+            permissions: data.permissions,
+            ...(clubMembershipAdded && { clubMembershipAdded }),
+          },
         });
       }
       return null;
@@ -214,6 +250,20 @@ export const updateStaffMember = withAuthAction(
       );
       if (!titleChanged && !permissionsChanged) return null;
 
+      let clubMembershipAdded = false;
+      if (
+        nextPermissions.includes("fixtures.manage") &&
+        !current.permissions.includes("fixtures.manage")
+      ) {
+        const grant = await grantFixtureClubMembership(tx, {
+          actorId: user.id,
+          targetId: data.userId,
+          teamId: data.teamId,
+        });
+        if (!grant.ok) return fail(grant.code);
+        clubMembershipAdded = grant.added;
+      }
+
       await tx
         .update(teamStaff)
         .set({
@@ -244,7 +294,11 @@ export const updateStaffMember = withAuthAction(
         await recordStaffEvent(tx, {
           ...event,
           type: "permissions_changed",
-          payload: { before: current.permissions, after: nextPermissions },
+          payload: {
+            before: current.permissions,
+            after: nextPermissions,
+            ...(clubMembershipAdded && { clubMembershipAdded }),
+          },
         });
       }
       return null;

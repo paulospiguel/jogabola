@@ -28,7 +28,7 @@ export function PitchMarker({
       style={{ width: size, height: size }}
     >
       <span
-        className="overflow-hidden rounded-full ring-1 ring-[#04114a]"
+        className="overflow-hidden rounded-full ring-1 ring-arena-night"
         style={{
           width: portraitSize,
           height: portraitSize,
@@ -48,7 +48,7 @@ export function PitchMarker({
       </span>
       {hasNumber && (
         <span
-          className="absolute bottom-0 flex h-[36%] min-w-[42%] items-center justify-center rounded-full bg-white px-0.5 font-display font-bold leading-none text-[#04114a] ring-1 ring-[#04114a]"
+          className="absolute bottom-0 flex h-[36%] min-w-[42%] items-center justify-center rounded-full bg-white px-0.5 font-display font-bold leading-none text-arena-night ring-1 ring-arena-night"
           style={{ fontSize: Math.max(10, Math.round(size * 0.3)) }}
         >
           {number}

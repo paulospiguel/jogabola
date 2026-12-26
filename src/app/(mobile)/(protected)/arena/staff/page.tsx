@@ -13,9 +13,10 @@ export default async function ArenaStaffPage() {
   if (!user) notFound();
 
   // Same resolution as the client's `useTeams`: active session team, else first active team.
-  const teamId =
-    user.teamId ?? (await listMyTeamSummaries(user.id))[0]?.id ?? null;
-  if (!teamId) notFound();
+  const teams = await listMyTeamSummaries(user.id);
+  const team = teams.find(item => item.id === user.teamId) ?? teams[0];
+  if (!team) notFound();
+  const teamId = team.id;
 
   const result = await getTeamStaff({ teamId });
   if (!result.success) notFound();
@@ -26,6 +27,9 @@ export default async function ArenaStaffPage() {
 
   return (
     <StaffList
+      key={teamId}
+      teamName={team.name}
+      inClub={team.clubId !== null}
       initialStaff={result.data}
       teamId={teamId}
       viewerId={user.id}

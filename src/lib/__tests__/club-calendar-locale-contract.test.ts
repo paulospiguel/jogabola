@@ -23,6 +23,9 @@ function readLocale(locale: string) {
   return JSON.parse(
     readFileSync(resolve(projectRoot, `src/locales/${locale}.json`), "utf8"),
   ) as {
+    clubWorkspace: Record<string, string>;
+    entry: Record<string, string>;
+    managementStart: Record<string, string>;
     validation: Record<string, string>;
     arenaClubCalendar: {
       errors: Record<string, string>;
@@ -64,6 +67,7 @@ describe("club calendar locale contract", () => {
     expect(Object.keys(messages.arenaClubCalendar.roles).sort()).toEqual([
       "admin",
       "member",
+      "owner",
     ]);
     for (const code of VALIDATION_CODES) {
       expect(messages.validation[code], `${locale}.validation.${code}`).toEqual(
@@ -88,6 +92,26 @@ describe("club calendar locale contract", () => {
     expect(other.arenaNav.club).toEqual(expect.any(String));
     expect(other.arenaDashboard.sections.club).toEqual(expect.any(String));
     expect(other.arenaDashboard.sections.clubSub).toEqual(expect.any(String));
+  });
+
+  it.each(LOCALES)("matches onboarding keys and parameters in %s", locale => {
+    const pt = readLocale("pt");
+    const messages = readLocale(locale);
+    for (const group of [
+      "entry",
+      "managementStart",
+      "clubWorkspace",
+    ] as const) {
+      const paths = leafPaths(pt[group]).sort();
+      expect(leafPaths(messages[group]).sort()).toEqual(paths);
+      for (const path of paths) {
+        const copy = leafAt(messages[group], path);
+        expect(copy.trim(), `${locale}.${group}.${path}`).not.toBe("");
+        expect(placeholders(copy)).toEqual(
+          placeholders(leafAt(pt[group], path)),
+        );
+      }
+    }
   });
 
   it("keeps PT-PT wording", () => {

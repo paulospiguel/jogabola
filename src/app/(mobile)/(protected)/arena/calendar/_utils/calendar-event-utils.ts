@@ -36,15 +36,23 @@ export const TYPE_CONFIG: Record<
   },
 };
 
-export function inferType(title: string): EventType {
+export function inferType(
+  title: string,
+  declared?: import("@/lib/event-type").CallupType | null,
+): EventType {
+  if (declared) return declared === "challenge" ? "event" : declared;
   const lower = title.toLowerCase();
   if (
-    /treino|training|treinar|pré-época|pre-season|tático|preparação/.test(lower)
+    /treino|entrenamiento|entraînement|training|treinar|pré-época|pre-season|tático|preparação/.test(
+      lower,
+    )
   ) {
     return "training";
   }
   if (
-    /jogo|game|partida|match|vs\.?|contra|cup|liga|torneio|amigável/.test(lower)
+    /\b(futebol|futsal|jogo|game|partida|partido|football|match|vs|contra|cup|liga|torneio|amigável)\b/.test(
+      lower,
+    )
   ) {
     return "game";
   }

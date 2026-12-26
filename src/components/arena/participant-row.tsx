@@ -9,7 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import {
   managerBlockParticipant,
@@ -53,6 +53,8 @@ interface ParticipantRowProps {
   currentUserId?: string;
   isManager?: boolean;
   eventId?: number;
+  full?: boolean;
+  fine?: { amountCents: number; currency: string };
 }
 
 function isPaymentStatus(
@@ -92,10 +94,14 @@ export function ParticipantRow({
   currentUserId,
   isManager = false,
   eventId,
+  full = false,
+  fine,
 }: ParticipantRowProps) {
   const t = useTranslations("arenaEventDetail");
   const tSquad = useTranslations("arenaSquad");
-  const tCommon = useTranslations("common");
+  const c = useTranslations("callups");
+  const format = useFormatter();
+  const [failure, setFailure] = useState<"changeFailed" | "noVacancy">();
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
@@ -103,82 +109,66 @@ export function ParticipantRow({
 
   const paymentStatus = isPaymentStatus(participant.paymentStatus)
     ? participant.paymentStatus
-    : showPayment
-      ? PAYMENT_STATUS.PENDING
-      : null;
+    : null;
   const shouldShowPayment = showPayment && paymentStatus;
 
-  const profileHref = String(participant.id).startsWith("guest-")
-    ? null
-    : athleteProfileHref(participant);
+  const profileHref =
+    String(participant.id).startsWith("guest-") ||
+    participant.verified === false
+      ? null
+      : athleteProfileHref(participant);
 
-  async function handleStatusChange(
-    newStatus:
-      | typeof ATTENDANCE_STATUS.CONFIRMED
-      | typeof ATTENDANCE_STATUS.RESERVE,
-  ) {
-    if (!eventId) return;
+  const canEdit =
+    isManager &&
+    !!eventId &&
+    (participant.status === ATTENDANCE_STATUS.CONFIRMED ||
+      participant.status === ATTENDANCE_STATUS.RESERVE);
+  const penalty =
+    canEdit &&
+    participant.status === ATTENDANCE_STATUS.CONFIRMED &&
+    participant.verified &&
+    profileHref
+      ? fine
+      : undefined;
+
+  async function change(action: "confirmed" | "reserve" | "remove" | "block") {
+    if (!eventId || !canEdit || loading) return;
+    const target = String(participant.id);
     setLoading(true);
+    setFailure(undefined);
     try {
-      const res = await managerUpdateParticipantStatus(
-        eventId,
-        String(participant.id),
-        newStatus,
-      );
-      if (res.success) {
-        queryClient.invalidateQueries({
-          queryKey: ["event", eventId, "attendance"],
-        });
-      }
+      const result =
+        action === "remove"
+          ? await managerRemoveParticipant(eventId, target, participant.status)
+          : action === "block"
+            ? await managerBlockParticipant(
+                eventId,
+                target,
+                penalty?.amountCents,
+              )
+            : await managerUpdateParticipantStatus(eventId, target, action);
+      if (!result.success)
+        setFailure(
+          result.error === "EVENT_FULL" ? "noVacancy" : "changeFailed",
+        );
+    } catch {
+      setFailure("changeFailed");
     } finally {
+      setIsBlockDialogOpen(false);
+      setIsRemoveDialogOpen(false);
       setLoading(false);
+      await queryClient.invalidateQueries({
+        queryKey: ["event", eventId, "attendance"],
+      });
     }
   }
 
-  async function handleRemove() {
-    if (!eventId) return;
-    setLoading(true);
-    try {
-      const res = await managerRemoveParticipant(
-        eventId,
-        String(participant.id),
-      );
-      if (res.success) {
-        queryClient.invalidateQueries({
-          queryKey: ["event", eventId, "attendance"],
-        });
-        setIsRemoveDialogOpen(false);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleBlock() {
-    if (!eventId) return;
-    setLoading(true);
-    try {
-      const res = await managerBlockParticipant(
-        eventId,
-        String(participant.id),
-      );
-      if (res.success) {
-        queryClient.invalidateQueries({
-          queryKey: ["event", eventId, "attendance"],
-        });
-        setIsBlockDialogOpen(false);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const managerActions = isManager ? (
+  const managerActions = canEdit ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={loading}>
         <button
           type="button"
-          aria-label={tCommon("actions")}
+          aria-label={c("playerActions", { name: participant.name })}
           aria-busy={loading}
           className="press -mr-1.5 flex shrink-0 h-11 w-11 items-center justify-center rounded-full text-arena-text-muted transition-colors hover:bg-arena-surface-el focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-arena-primary/50 active:scale-95"
         >
@@ -191,16 +181,19 @@ export function ParticipantRow({
       >
         {participant.status === ATTENDANCE_STATUS.RESERVE ? (
           <DropdownMenuItem
-            onClick={() => handleStatusChange(ATTENDANCE_STATUS.CONFIRMED)}
-            className="gap-2.5 px-3 py-2.5 text-[13px] font-medium text-arena-text focus:bg-arena-surface-el focus:text-arena-primary"
+            disabled={full}
+            onClick={() => change(ATTENDANCE_STATUS.CONFIRMED)}
+            className="press min-h-11 gap-2.5 px-3 py-2.5 text-sm font-medium text-arena-text focus:bg-arena-surface-el focus:text-arena-primary"
           >
             <ArrowUpCircle className="h-4 w-4 text-arena-success" />
-            <span>{t("management.moveToConfirmed")}</span>
+            <span>
+              {full ? c("noVacancy") : t("management.moveToConfirmed")}
+            </span>
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem
-            onClick={() => handleStatusChange(ATTENDANCE_STATUS.RESERVE)}
-            className="gap-2.5 px-3 py-2.5 text-[13px] font-medium text-arena-text focus:bg-arena-surface-el focus:text-arena-info"
+            onClick={() => change(ATTENDANCE_STATUS.RESERVE)}
+            className="press min-h-11 gap-2.5 px-3 py-2.5 text-sm font-medium text-arena-text focus:bg-arena-surface-el focus:text-arena-info"
           >
             <ArrowDownCircle className="h-4 w-4 text-arena-info" />
             <span>{t("management.moveToReserve")}</span>
@@ -211,19 +204,21 @@ export function ParticipantRow({
 
         <DropdownMenuItem
           onClick={() => setIsRemoveDialogOpen(true)}
-          className="gap-2.5 px-3 py-2.5 text-[13px] font-medium text-arena-text focus:bg-arena-surface-el focus:text-arena-warning"
+          className="press min-h-11 gap-2.5 px-3 py-2.5 text-sm font-medium text-arena-text focus:bg-arena-surface-el focus:text-arena-warning"
         >
           <Trash2 className="h-4 w-4 text-arena-warning" />
           <span>{t("management.revokePresence")}</span>
         </DropdownMenuItem>
 
-        <DropdownMenuItem
-          onClick={() => setIsBlockDialogOpen(true)}
-          className="gap-2.5 px-3 py-2.5 text-[13px] font-medium text-arena-danger focus:bg-arena-danger/10 focus:text-arena-danger"
-        >
-          <ShieldAlert className="h-4 w-4" />
-          <span>{t("management.blockParticipant")}</span>
-        </DropdownMenuItem>
+        {penalty && (
+          <DropdownMenuItem
+            onClick={() => setIsBlockDialogOpen(true)}
+            className="press min-h-11 gap-2.5 px-3 py-2.5 text-sm font-medium text-arena-danger focus:bg-arena-danger/10 focus:text-arena-danger"
+          >
+            <ShieldAlert className="h-4 w-4" />
+            <span>{t("management.blockParticipant")}</span>
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   ) : null;
@@ -277,6 +272,11 @@ export function ParticipantRow({
         {managerActions}
       </div>
 
+      {failure && (
+        <p role="alert" className="p-2 text-sm text-arena-text">
+          {c(failure)}
+        </p>
+      )}
       {/* Revoke Presence Dialog */}
       <AlertDialog
         open={isRemoveDialogOpen}
@@ -296,16 +296,16 @@ export function ParticipantRow({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel
-              className="border-arena-border bg-arena-surface-el text-arena-text-sec hover:bg-arena-surface hover:text-arena-text"
+              className="press border-arena-border bg-arena-surface-el text-arena-text-sec hover:bg-arena-surface hover:text-arena-text"
               disabled={loading}
             >
               {t("management.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
-              className="bg-arena-warning text-arena-bg hover:bg-arena-warning/90"
+              className="press bg-arena-warning text-arena-bg hover:bg-arena-warning/90"
               disabled={loading}
               aria-busy={loading}
-              onClick={handleRemove}
+              onClick={() => void change("remove")}
             >
               <Trash2 className="mr-2 h-4 w-4" />
               {t("management.revokeConfirm")}
@@ -315,38 +315,49 @@ export function ParticipantRow({
       </AlertDialog>
 
       {/* Block Participant Dialog */}
-      <AlertDialog open={isBlockDialogOpen} onOpenChange={setIsBlockDialogOpen}>
-        <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
-          <AlertDialogHeader>
-            <div className="mb-2 flex size-12 items-center justify-center rounded-2xl border border-arena-danger/25 bg-arena-danger/10 text-arena-danger">
-              <ShieldAlert size={24} strokeWidth={2} />
-            </div>
-            <AlertDialogTitle className="text-arena-text">
-              {t("management.blockTitle")}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-arena-text-sec">
-              {t("management.blockDescription", { name: participant.name })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              className="border-arena-border bg-arena-surface-el text-arena-text-sec hover:bg-arena-surface hover:text-arena-text"
-              disabled={loading}
-            >
-              {t("management.cancel")}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-arena-danger text-white hover:bg-arena-danger/90"
-              disabled={loading}
-              aria-busy={loading}
-              onClick={handleBlock}
-            >
-              <ShieldAlert className="mr-2 h-4 w-4" />
-              {t("management.blockConfirm")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {penalty && (
+        <AlertDialog
+          open={isBlockDialogOpen}
+          onOpenChange={setIsBlockDialogOpen}
+        >
+          <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
+            <AlertDialogHeader>
+              <div className="mb-2 flex size-12 items-center justify-center rounded-2xl border border-arena-danger/25 bg-arena-danger/10 text-arena-danger">
+                <ShieldAlert size={24} strokeWidth={2} />
+              </div>
+              <AlertDialogTitle className="text-arena-text">
+                {t("management.blockTitle")}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-arena-text-sec">
+                {t("management.blockDescription", {
+                  name: participant.name,
+                  amount: format.number(penalty.amountCents / 100, {
+                    style: "currency",
+                    currency: penalty.currency,
+                  }),
+                })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel
+                className="press border-arena-border bg-arena-surface-el text-arena-text-sec hover:bg-arena-surface hover:text-arena-text"
+                disabled={loading}
+              >
+                {t("management.cancel")}
+              </AlertDialogCancel>
+              <AlertDialogAction
+                className="press bg-arena-danger text-white hover:bg-arena-danger/90"
+                disabled={loading}
+                aria-busy={loading}
+                onClick={() => void change("block")}
+              >
+                <ShieldAlert className="mr-2 h-4 w-4" />
+                {t("management.blockConfirm")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </>
   );
 }

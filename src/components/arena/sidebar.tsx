@@ -17,7 +17,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
@@ -57,8 +56,8 @@ export function ArenaSidebar() {
         collapsing keeps it as large as the rail allows instead of shrinking
         it to an icon, and it can't push the menu wider.
       */}
-      <SidebarHeader className="flex min-w-0 flex-col items-center justify-center border-arena-border/80 border-b px-2 py-3 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:py-2.5">
-        <div className="relative flex h-24 w-full min-w-0 items-center justify-center group-data-[collapsible=icon]:h-14">
+      <SidebarHeader className="flex min-w-0 flex-col items-center justify-center border-arena-border/80 border-b px-2 py-3 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:py-2.5 [@media(max-height:450px)]:py-1!">
+        <div className="relative flex h-24 w-full min-w-0 items-center justify-center group-data-[collapsible=icon]:h-14 [@media(max-height:450px)]:h-12!">
           <Logo
             variant="white"
             size="small"
@@ -70,7 +69,7 @@ export function ArenaSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="gap-1.5 px-2 py-3 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3">
+      <SidebarContent className="scroll-py-1 gap-1.5 overscroll-contain group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto! px-2 py-3 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3">
         {groups.map((group, groupIndex) => (
           <Fragment key={group.id}>
             {groupIndex > 0 && (
@@ -118,9 +117,9 @@ export function ArenaSidebar() {
                               : isLocked
                                 ? "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-arena-text-sec"
                                 : isActive
-                                  ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-on-primary group-data-[collapsible=icon]:shadow-[0_0_20px_rgba(124,255,79,0.32)] arena-light:shadow-none group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-on-primary"
+                                  ? "bg-arena-primary/12 text-arena-primary hover:bg-arena-primary/18 hover:text-arena-primary group-data-[collapsible=icon]:bg-arena-primary group-data-[collapsible=icon]:text-arena-on-primary group-data-[collapsible=icon]:shadow-[0_0_20px_color-mix(in_srgb,var(--color-arena-primary)_32%,transparent)] arena-light:shadow-none group-data-[collapsible=icon]:hover:bg-arena-primary/95 group-data-[collapsible=icon]:hover:text-arena-on-primary"
                                   : "text-arena-text-sec hover:bg-arena-surface/80 hover:text-arena-text",
-                            "group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!",
+                            "group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!",
                           )}
                           onClick={isLocked ? () => requireTeam() : undefined}
                         >
@@ -173,14 +172,14 @@ export function ArenaSidebar() {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-arena-border/80 border-t px-2 py-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3">
+      <SidebarFooter className="[@media(max-height:450px)]:py-1! border-arena-border/80 border-t px-2 py-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3">
         <SidebarMenu>
           <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
             <SidebarMenuButton
               size="lg"
               tooltip={collapsed ? t("expand") : undefined}
               aria-label={collapsed ? t("expand") : t("collapse")}
-              className="h-11 rounded-[12px] px-2.5 text-arena-text-sec hover:bg-arena-surface/60 hover:text-arena-text group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!"
+              className="h-11 rounded-[12px] px-2.5 text-arena-text-sec hover:bg-arena-surface/60 hover:text-arena-text group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!"
               onClick={toggleSidebar}
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-surface-el text-arena-primary">
@@ -201,7 +200,6 @@ export function ArenaSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   );
 }

@@ -1,12 +1,20 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { PAYMENT_REVIEW_STATUS, PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
-import { matchReservations, matchSessions, payments, teams } from "@/db/schema";
+import { reviewGuard } from "@/db/queries/payment-review";
+import { lockTeamForWrite } from "@/db/queries/team-authz";
+import {
+  attendance,
+  matchReservations,
+  matchSessions,
+  payments,
+  teams,
+} from "@/db/schema";
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth";
@@ -14,10 +22,14 @@ import { isTerminalPaymentStatus } from "@/lib/payment-status";
 import { canActOnReservation } from "@/lib/reservation-access";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { can, isTeamArchived } from "@/lib/team-authz";
-import { createPaymentSchema } from "@/schemas/payments.schema";
+import {
+  createPaymentSchema,
+  paymentReviewSchema,
+} from "@/schemas/payments.schema";
 
-const updatePaymentStatusSchema = z.object({
-  paymentId: z.number().int().positive(),
+const updatePaymentStatusSchema = paymentReviewSchema.extend({
+  amountCents: z.number().int().nonnegative(),
+  currency: z.string().length(3),
   status: z.enum([
     PAYMENT_REVIEW_STATUS.APPROVED,
     PAYMENT_REVIEW_STATUS.REJECTED,
@@ -34,6 +46,7 @@ export const createPayment = withAction(createPaymentSchema, async data => {
   // the client: an athlete must not be able to register a lower price.
   const matchSessionRow = await db
     .select({
+      attendanceStatus: attendance.status,
       priceCents: matchSessions.priceCents,
       currency: matchSessions.currency,
       transferRequiresProof: matchSessions.transferRequiresProof,
@@ -45,12 +58,24 @@ export const createPayment = withAction(createPaymentSchema, async data => {
       eq(matchSessions.id, matchReservations.matchSessionId),
     )
     .innerJoin(teams, eq(teams.id, matchSessions.teamId))
+    .innerJoin(
+      attendance,
+      and(
+        eq(attendance.matchSessionId, matchReservations.matchSessionId),
+        eq(attendance.playerId, matchReservations.playerId),
+      ),
+    )
     .where(eq(matchReservations.id, matchReservationId))
     .limit(1)
     .then(rows => rows[0]);
 
   if (matchSessionRow?.archivedAt != null) {
     return { success: false, error: { code: "TEAM_ARCHIVED" } };
+  }
+
+  // A waiting-list reservation has an ID for promotion, but no payable place.
+  if (matchSessionRow?.attendanceStatus !== "confirmed") {
+    return { success: false, error: { code: "ATTENDANCE_NOT_CONFIRMED" } };
   }
 
   if (!matchSessionRow?.priceCents || matchSessionRow.priceCents <= 0) {
@@ -65,6 +90,7 @@ export const createPayment = withAction(createPaymentSchema, async data => {
       : PAYMENT_STATUS.PENDING;
 
   const existing = await db.query.payments.findFirst({
+    extras: { revision: sql<string>`xmin::text`.as("payment_revision") },
     where: eq(payments.matchReservationId, matchReservationId),
   });
 
@@ -83,11 +109,21 @@ export const createPayment = withAction(createPaymentSchema, async data => {
           amountCents: matchSessionRow.priceCents,
           currency: matchSessionRow.currency ?? "EUR",
           status: initialStatus,
+          proofRequestStatus: null,
+          proofRequestStartedAt: null,
           updatedAt: new Date(),
         })
-        .where(eq(payments.id, existing.id))
+        .where(
+          and(
+            eq(payments.id, existing.id),
+            eq(payments.status, existing.status),
+            sql`xmin::text = ${existing.revision}`,
+          ),
+        )
         .returning();
-      return { success: true, data: updated ?? existing };
+      if (!updated)
+        return { success: false, error: { code: "PAYMENT_CHANGED" } };
+      return { success: true, data: updated };
     }
     if (
       existing.status === PAYMENT_STATUS.PENDING &&
@@ -98,11 +134,21 @@ export const createPayment = withAction(createPaymentSchema, async data => {
         .set({
           method,
           status: initialStatus,
+          proofRequestStatus: null,
+          proofRequestStartedAt: null,
           updatedAt: new Date(),
         })
-        .where(eq(payments.id, existing.id))
+        .where(
+          and(
+            eq(payments.id, existing.id),
+            eq(payments.status, existing.status),
+            sql`xmin::text = ${existing.revision}`,
+          ),
+        )
         .returning();
-      return { success: true, data: updated ?? existing };
+      if (!updated)
+        return { success: false, error: { code: "PAYMENT_CHANGED" } };
+      return { success: true, data: updated };
     }
     return { success: true, data: existing };
   }
@@ -134,7 +180,12 @@ export const createPayment = withAction(createPaymentSchema, async data => {
 
 export const updatePaymentStatus = withAuthAction(
   updatePaymentStatusSchema,
-  async (currentUser, { paymentId, status }) => {
+  async (
+    currentUser,
+    { paymentId, status, version, reviewerId, amountCents, currency },
+  ) => {
+    if (currentUser.id !== reviewerId)
+      return { success: false, error: { code: "FORBIDDEN" } };
     const [paymentRow] = await db
       .select({
         id: payments.id,
@@ -169,16 +220,39 @@ export const updatePaymentStatus = withAuthAction(
       return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
-    await db
-      .update(payments)
-      .set({ status, updatedAt: new Date() })
-      .where(eq(payments.id, paymentId));
+    const [changed] = await db.transaction(async tx => {
+      await lockTeamForWrite(tx, paymentRow.teamId);
+      return tx
+        .update(payments)
+        .set({
+          status,
+          proofRequestStatus: null,
+          proofRequestStartedAt: null,
+          updatedAt: new Date(),
+          markedByUserId: currentUser.id,
+        })
+        .where(
+          and(
+            eq(payments.amountCents, amountCents),
+            eq(payments.currency, currency),
+            reviewGuard(
+              paymentId,
+              paymentRow.teamId,
+              currentUser.id,
+              version,
+              status === PAYMENT_REVIEW_STATUS.APPROVED,
+            ),
+          ),
+        )
+        .returning({ id: payments.id });
+    });
+    if (!changed) return { success: false, error: { code: "PAYMENT_CHANGED" } };
 
     if (status === PAYMENT_REVIEW_STATUS.APPROVED) {
       await trackServerEvent(currentUser.id, "payment_approved", {
         payment_id: paymentId,
         event_id: paymentRow.eventId,
-      });
+      }).catch(() => undefined);
     }
 
     revalidatePath("/arena/payments");
@@ -329,7 +403,13 @@ async function updatePaymentStatusByOwner(paymentId: number, status: string) {
 
   await db
     .update(payments)
-    .set({ status, updatedAt: new Date(), markedByUserId: userId })
+    .set({
+      status,
+      proofRequestStatus: null,
+      proofRequestStartedAt: null,
+      updatedAt: new Date(),
+      markedByUserId: userId,
+    })
     .where(eq(payments.id, paymentId));
 
   revalidatePath(`/arena/events/${row.eventId}`);

@@ -88,7 +88,9 @@ export function RadialProgressIcon({
             transform="rotate(-90 12 12)" // Iniciar do topo (12 horas)
             className={cn(
               "transition-all duration-300 ease-out",
-              isFull ? "drop-shadow-[0_0_3px_rgba(124,255,79,0.4)]" : "",
+              isFull
+                ? "drop-shadow-[0_0_3px_color-mix(in_srgb,var(--color-arena-primary)_40%,transparent)]"
+                : "",
             )}
           />
         )}

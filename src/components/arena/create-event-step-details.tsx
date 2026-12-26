@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronDown, Users } from "lucide-react";
-import type { useTranslations } from "next-intl";
+import { ChevronDown, Settings2, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -33,28 +33,35 @@ interface CreateEventStepDetailsProps {
     | "recurrenceEndDate"
   >;
   inputFee: string;
+  feeInvalid: boolean;
   set: SetFormField;
   onFeeChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFeeFocus: () => void;
   onFeeBlur: () => void;
   t: ReturnType<typeof useTranslations<"arenaCreateEvent">>;
+  single?: boolean;
 }
 
 export function CreateEventStepDetails({
   form,
   inputFee,
+  feeInvalid,
   set,
   onFeeChange,
   onFeeFocus,
   onFeeBlur,
   t,
+  single,
 }: CreateEventStepDetailsProps) {
-  const [showOptional, setShowOptional] = useState(false);
+  const c = useTranslations("callups");
+  const [showOptional, setShowOptional] = useState(
+    () => form.scheduleType !== "fixed" || feeInvalid,
+  );
   const optionalFields = (
     <>
       <div>
         <Label
-          className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
+          className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5"
           htmlFor="event-max-players"
         >
           {t("labels.maxPlayers")}
@@ -72,7 +79,7 @@ export function CreateEventStepDetails({
           </SelectTrigger>
           <SelectContent className="bg-arena-bg-sec border-arena-border">
             {["6", "8", "10", "11", "14", "16", "20", "22"].map(n => (
-              <SelectItem key={n} value={n} className="text-xs">
+              <SelectItem key={n} value={n} className="press min-h-11 text-sm">
                 {t("playersCount", { count: n })}
               </SelectItem>
             ))}
@@ -89,6 +96,9 @@ export function CreateEventStepDetails({
         </Label>
         <Input
           id="event-fee"
+          inputMode="decimal"
+          aria-invalid={feeInvalid}
+          aria-describedby={feeInvalid ? "callup-fee-error" : undefined}
           onChange={onFeeChange}
           onFocus={onFeeFocus}
           onBlur={onFeeBlur}
@@ -96,6 +106,15 @@ export function CreateEventStepDetails({
           value={inputFee}
           className="h-11 rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold focus-visible:ring-arena-primary/45"
         />
+        {feeInvalid && (
+          <p
+            id="callup-fee-error"
+            role="alert"
+            className="mt-1 text-sm font-bold text-arena-danger"
+          >
+            {c("checkFee")}
+          </p>
+        )}
       </div>
 
       <div className="flex items-center justify-between rounded-xl border border-arena-border bg-arena-bg/30 p-4 transition-all mt-1">
@@ -107,8 +126,8 @@ export function CreateEventStepDetails({
             <span className="block text-[13px] font-extrabold text-arena-text leading-none">
               {t("labels.private")}
             </span>
-            <span className="mt-1.5 block text-2xs text-arena-text-muted leading-tight">
-              {t("labels.privateSub")}
+            <span className="mt-1.5 block text-sm text-arena-text-sec leading-snug">
+              {c("rosterAccess")}
             </span>
           </div>
         </div>
@@ -142,15 +161,24 @@ export function CreateEventStepDetails({
         onClick={() => setShowOptional(v => !v)}
         className="press flex min-h-12 w-full items-center justify-between text-base font-bold text-arena-text"
       >
+        <Settings2 size={18} />
         {t("ticket.advanced")}
+        <span>
+          {c("capacity")} · {form.maxPlayers}
+        </span>
         <ChevronDown
           size={18}
           className={cn("transition-transform", showOptional && "rotate-180")}
         />
       </button>
+      {!showOptional && feeInvalid && (
+        <p role="alert" className="mb-3 text-sm text-arena-danger">
+          {c("checkFee")}
+        </p>
+      )}
       {showOptional && (
         <div className="flex flex-col gap-4 pb-5">
-          <ScheduleTypeFields form={form} set={set} t={t} />
+          <ScheduleTypeFields single={single} form={form} set={set} t={t} />
           {optionalFields}
         </div>
       )}

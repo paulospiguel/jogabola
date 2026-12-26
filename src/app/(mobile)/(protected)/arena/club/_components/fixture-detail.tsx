@@ -8,6 +8,7 @@ import {
   Link2,
   Link2Off,
   MapPin,
+  Plus,
   Shield,
   Trophy,
 } from "lucide-react";
@@ -15,7 +16,10 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { unlinkMatchSession } from "@/actions/fixtures.actions";
+import { CreateEventSheet } from "@/components/arena/create-event-sheet";
 import { Cta } from "@/components/arena/cta";
+import { useTeams } from "@/hooks/use-teams";
+import { canDo } from "@/lib/staff-ui";
 import { cn } from "@/lib/utils";
 import {
   clubCalendarKeys,
@@ -46,17 +50,17 @@ function DetailItem({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-3 px-3.5 py-3">
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-3.5 py-3 sm:grid-cols-[auto_6rem_minmax(0,1fr)]">
       <Icon
         size={16}
         strokeWidth={1.8}
         className="shrink-0 text-arena-text-muted"
         aria-hidden="true"
       />
-      <dt className="w-24 shrink-0 text-[11px] font-bold uppercase tracking-[0.5px] text-arena-text-muted">
+      <dt className="min-w-0 wrap-anywhere text-xs font-bold uppercase tracking-[0.5px] text-arena-text-muted">
         {label}
       </dt>
-      <dd className="min-w-0 flex-1 truncate text-sm font-semibold text-arena-text">
+      <dd className="col-start-2 min-w-0 wrap-anywhere text-sm sm:col-start-3 font-semibold text-arena-text">
         {value}
       </dd>
     </div>
@@ -70,6 +74,17 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateClub();
   const [linking, setLinking] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const { accountId } = useClub();
+  const { myTeams } = useTeams();
+  // A new callup also needs the team's events permission (ADR 0013).
+  const canCreateCallup =
+    fixture.canManage &&
+    new Date(fixture.startsAt) > new Date() &&
+    canDo(
+      myTeams.find(team => team.id === fixture.team.id),
+      "events.manage",
+    );
   const [unlinking, setUnlinking] = useState(false);
   const callupQuery = useCallup(fixture.linkedMatchSessionId);
   // After linking or unlinking, the button that opened the sheet is gone;
@@ -115,9 +130,25 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
           <p className="text-xs leading-5 text-arena-text-muted">
             {fixture.canManage ? t("notLinkedOwner") : t("notLinkedReadOnly")}
           </p>
+          {canCreateCallup && (
+            <Cta
+              size="md"
+              className="btn-press self-start"
+              onClick={() => setCreating(true)}
+            >
+              <Plus
+                size={15}
+                strokeWidth={2.2}
+                className="mr-2"
+                aria-hidden="true"
+              />
+              {t("createCallupCta")}
+            </Cta>
+          )}
           {fixture.canManage && (
             <Cta
               ref={linkButtonRef}
+              variant={canCreateCallup ? "secondary" : undefined}
               size="md"
               className="btn-press self-start"
               onClick={() => setLinking(true)}
@@ -167,7 +198,7 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
               href={`/arena/events/${linkedId}`}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "h-11 rounded-[12px] bg-arena-primary px-4 text-sm md:h-10 text-arena-bg hover:bg-arena-primary/90",
+                "h-11 rounded-[12px] bg-arena-primary px-4 text-sm text-arena-on-primary hover:bg-arena-primary/90",
               )}
             >
               <ExternalLink size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -177,7 +208,7 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
               <Cta
                 variant="secondary"
                 size="md"
-                className="btn-press md:h-10"
+                className="btn-press"
                 onClick={() => setUnlinking(true)}
               >
                 <Link2Off
@@ -193,6 +224,28 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
         </div>
       )}
 
+      {creating && (
+        <CreateEventSheet
+          fixture={{
+            id: fixture.id,
+            title: t("callupTitleFromFixture", {
+              opponent: fixture.opponent.name,
+            }),
+            startsAt: fixture.startsAt,
+          }}
+          teamId={fixture.team.id}
+          teamName={fixture.team.name}
+          userId={accountId}
+          onCreated={() => {
+            focusAfterChange.current = true;
+            void queryClient.invalidateQueries({
+              queryKey: clubCalendarKeys.fixture(fixture.id),
+            });
+            void invalidate(fixture.clubId);
+          }}
+          onClose={() => setCreating(false)}
+        />
+      )}
       {linking && (
         <LinkCallupSheet
           fixture={fixture}
@@ -229,7 +282,7 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
   const format = useFormatter();
   const { club } = useClub();
   const query = useFixture(fixtureId);
-  const calendarHref = `/arena/club/${club.id}`;
+  const calendarHref = `/arena/club/${club.id}/calendar`;
   // A fixture from another club is reported as not found, like the server does.
   const fixture = query.data?.clubId === club.id ? query.data : undefined;
 
@@ -256,18 +309,16 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
   } else {
     const startsAt = new Date(fixture.startsAt);
     body = (
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)] md:items-start">
-        <div className="flex flex-col gap-3">
+      <div className="grid min-w-0 grid-cols-1 gap-4 wrap-anywhere md:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)] md:items-start">
+        <div className="flex min-w-0 flex-col gap-3">
           <div className="jb-hero-card">
             <div className="jb-kicker flex items-center gap-1.5 text-arena-primary">
               <Trophy size={12} strokeWidth={2} aria-hidden="true" />
               {fixture.competitionName}
             </div>
-            <h2 className="mt-2 font-[family-name:var(--font-sora)] text-2xl font-extrabold leading-tight text-arena-text">
-              {fixture.team.name}
-              <span className="mx-2 text-base text-arena-text-muted">
-                {t("vs")}
-              </span>
+            <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-arena-text">
+              {fixture.team.name}{" "}
+              <span className="text-base text-arena-text-muted">{t("vs")}</span>{" "}
               {fixture.opponent.name}
             </h2>
             <p className="mt-3 text-sm font-semibold text-arena-text-sec">
@@ -279,7 +330,7 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
                 timeZone: CLUB_CALENDAR_TIME_ZONE,
               })}
               {" · "}
-              <span className="text-arena-text">
+              <span className="whitespace-nowrap text-arena-text">
                 {format.dateTime(startsAt, {
                   hour: "2-digit",
                   minute: "2-digit",
@@ -320,7 +371,7 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
         href={calendarHref}
         className={cn(
           CLUB_LINK_BUTTON_CLASS,
-          "h-11 self-start rounded-[10px] px-2 text-xs md:h-9 text-arena-text-sec hover:text-arena-text",
+          "h-11 self-start rounded-[10px] px-2 text-xs text-arena-text-sec hover:text-arena-text",
         )}
       >
         <ArrowLeft size={15} aria-hidden="true" />

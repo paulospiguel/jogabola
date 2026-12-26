@@ -1,485 +1,558 @@
 "use client";
-
 import {
   ArrowLeft,
+  CalendarDays,
   Camera,
-  CheckCircle2,
-  Save,
-  Sparkles,
-  Trash2,
+  Check,
+  ChevronRight,
+  Globe2,
+  History,
+  LockKeyhole,
+  ShieldCheck,
+  SlidersHorizontal,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useRef, useState, useTransition } from "react";
 import {
-  type ChangeEvent,
-  useId,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
-import { savePublicProfile } from "@/actions/player-profile.actions";
-import { JbAvatar } from "@/components/arena/avatar";
-import { NationalityFlag } from "@/components/arena/nationality-flag";
-import { Loader } from "@/components/ui/loader";
-import { LoadingAnnouncement } from "@/components/ui/page-loader";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  hidePublicProfile,
+  savePublicProfile,
+} from "@/actions/player-profile.actions";
+import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { useAvatarUpload } from "@/hooks/use-avatar-upload";
-import { useSession } from "@/lib/auth-client";
-import {
-  getRegionDisplayName,
-  PROFILE_COUNTRY_CODES,
-} from "@/lib/profile-details";
-import type { PublicProfileSettingsInput } from "@/schemas/player-profile.schema";
+import { useToast } from "@/hooks/use-toast-custom";
+import type { PublishBlocker } from "@/lib/player-profile";
+import { publicProfileSettingsSchema } from "@/schemas/player-profile.schema";
+import { DiscardChanges } from "../../_components/discard-changes";
+import { Portrait } from "../../_components/profile-header";
 import { PublicProfileShareCard } from "./public-profile-share-card";
-import { PublicProfileSocialsSection } from "./public-profile-socials-section";
+import {
+  PublicProfileSocialsSection,
+  type SocialFieldsState,
+} from "./public-profile-socials-section";
 
-const inputClass =
-  "h-11 w-full rounded-xl border border-arena-border bg-arena-bg px-3 text-[14px] text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary focus-visible:outline-none";
-
-const KNOWN_ERRORS = [
+interface Settings extends SocialFieldsState {
+  handle: string;
+  city: string;
+  openToTeams: boolean;
+  showVerifiedHistory: boolean;
+  isPublic: boolean;
+}
+interface Props {
+  initialHistory: boolean;
+  user: { id: string; name: string; image: string | null };
+  savedHandle: string | null;
+  initial: Settings;
+  blocker: PublishBlocker | null;
+  history: { teamId: number; teamName: string; matches: number }[];
+  children: ReactNode;
+}
+type Panel = "home" | "data" | "history" | "visibility";
+const editProfile = "/arena/profile?sheet=edit-profile";
+const messages = [
+  "INVALID_HANDLE",
+  "HANDLE_TAKEN",
+  "INVALID_INSTAGRAM",
+  "INVALID_SOCIAL",
   "BIRTH_DATE_REQUIRED",
   "UNDERAGE",
-  "HANDLE_TAKEN",
-  "INVALID_SOCIAL",
 ];
+export function PublicProfileForm({
+  initialHistory,
+  user,
+  savedHandle,
+  initial,
+  blocker,
+  history,
+  children,
+}: Props) {
+  const t = useTranslations("playerProfile"),
+    v = useTranslations("profileV5"),
+    common = useTranslations("common");
+  const router = useRouter(),
+    { toast } = useToast();
+  const [panel, setPanel] = useState<Panel>(
+    initialHistory ? "history" : "home",
+  );
+  const [saved, setSaved] = useState(initial);
+  const [handle, setHandle] = useState(savedHandle);
+  const [draft, setDraft] = useState(initial);
+  const [discard, setDiscard] = useState(false);
+  const changed = Object.keys(saved).some(
+    k => draft[k as keyof Settings] !== saved[k as keyof Settings],
+  );
+  const [review, setReview] = useState(false);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  const header = useRef<HTMLHeadingElement>(null);
+  const published = saved.isPublic && !blocker && Boolean(handle);
+  const hiding = panel === "home" && published;
+  const Status = published ? Globe2 : LockKeyhole;
+  const panels = [
+    ["data", Camera, v("pageData"), v("pageHint")],
+    ["history", History, t("history.title"), v("careerHint")],
+    ["visibility", SlidersHorizontal, v("visibility"), v("visibilityHint")],
+  ] as const;
+  function clearHistoryPanel() {
+    if (!new URLSearchParams(window.location.search).has("panel")) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("panel");
+    window.history.replaceState(window.history.state, "", url);
+  }
 
-interface FormValues extends PublicProfileSettingsInput {
-  tiktok: string;
-  youtube: string;
-  x: string;
-  website: string;
-  bio: string;
-  nationality: string;
-  birthYear: string;
-  image: string | null;
-}
-
-interface Props {
-  user: {
-    id: string;
-    name: string;
-    image: string | null;
-    emailVerified: boolean;
-  };
-  initial: FormValues;
-  savedHandle: string | null;
-}
-
-export function PublicProfileForm({ user, initial, savedHandle }: Props) {
-  const t = useTranslations("playerProfile");
-  const tProfile = useTranslations("profilePage");
-  const locale = useLocale();
-  const router = useRouter();
-  const { refetch: refetchSession } = useSession();
-  const id = useId();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const {
-    uploadAvatar,
-    isUploading,
-    error: uploadError,
-    clearError: clearUploadError,
-  } = useAvatarUpload();
-
-  const [values, setValues] = useState<FormValues>(initial);
-  const [savedHandleValue, setSavedHandleValue] = useState(savedHandle);
-  const [savedEnabled, setSavedEnabled] = useState(initial.isPublic);
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [isPending, startTransition] = useTransition();
-
-  const currentYear = new Date().getFullYear();
-  const minBirthYear = currentYear - 100;
-  const maxBirthYear = currentYear - 5;
-
-  const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
-    setSaved(false);
-    setValues(current => ({ ...current, [key]: value }));
-  };
-
-  const handlePhotoSelected = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    clearUploadError();
-    const uploadedUrl = await uploadAvatar(file);
-    if (uploadedUrl) {
-      set("image", uploadedUrl);
+  function navigate(next: Panel) {
+    if (next === "home") clearHistoryPanel();
+    setPanel(next);
+    setError("");
+    setReview(false);
+    setDraft(current =>
+      handle ? saved : { ...saved, handle: current.handle },
+    );
+    requestAnimationFrame(() => {
+      header.current?.focus({ preventScroll: true });
+      header.current?.scrollIntoView({ block: "start" });
+    });
+  }
+  function change(update: Partial<Settings>) {
+    setDraft(prev => ({ ...prev, ...update }));
+    setError("");
+  }
+  function errorText(key: string) {
+    if (key === "BIRTH_DATE_REQUIRED") return v("noDate");
+    return t(`errors.${messages.includes(key) ? key : "generic"}`);
+  }
+  function save(makePublic: boolean) {
+    if (pending || (makePublic && (!handle || blocker))) return;
+    const parsed = hiding
+      ? null
+      : publicProfileSettingsSchema.safeParse({
+          ...draft,
+          isPublic: makePublic,
+        });
+    if (parsed && !parsed.success) {
+      setError(errorText(parsed.error.issues[0]?.message));
+      return;
     }
-  };
-
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    setSaved(false);
-    startTransition(async () => {
-      const result = await savePublicProfile(values);
-      if (result.success) {
-        setSavedHandleValue(result.data.handle);
-        setSavedEnabled(values.isPublic);
-        setSaved(true);
-        router.refresh();
-        void refetchSession();
+    if ((makePublic || hiding) && !review) {
+      setReview(true);
+      setError("");
+      return;
+    }
+    setError("");
+    start(async () => {
+      const result = await (parsed
+        ? savePublicProfile(parsed.data)
+        : hidePublicProfile({})
+      ).catch(() => null);
+      if (!result?.success) {
+        setError(errorText(result?.error.code ?? "generic"));
         return;
       }
-      const { code, fieldErrors } = result.error;
-      if (fieldErrors?.handle) setError("INVALID_HANDLE");
-      else if (fieldErrors?.instagram) setError("INVALID_INSTAGRAM");
-      else if (
-        fieldErrors?.tiktok ||
-        fieldErrors?.youtube ||
-        fieldErrors?.x ||
-        fieldErrors?.website
-      ) {
-        setError("INVALID_SOCIAL");
-      } else if (fieldErrors?.birthYear) setError("BIRTH_DATE_REQUIRED");
-      else setError(KNOWN_ERRORS.includes(code) ? code : "generic");
+      const updated = {
+        ...(hiding ? saved : draft),
+        handle: result.data.handle,
+        isPublic: makePublic,
+      };
+      setHandle(updated.handle);
+      setSaved(updated);
+      setDraft(updated);
+      setReview(false);
+      clearHistoryPanel();
+      setPanel("home");
+      toast.success(t("settings.saved"));
+      router.refresh();
+      requestAnimationFrame(() => header.current?.focus());
     });
-  };
-
-  const toggles = [
-    ["isPublic", "publish"],
-    ["openToTeams", "openToTeams"],
-    ["showVerifiedHistory", "showHistory"],
-  ] as const;
-
-  return (
-    <>
-      <header className="flex flex-col gap-2">
-        <Link
-          href="/arena/profile"
-          className="press flex min-h-11 w-fit items-center gap-1.5 font-bold text-[13px] text-arena-text-sec"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          {t("settings.back")}
-        </Link>
-        <h1 className="jb-title">{t("settings.title")}</h1>
-        <p className="text-[14px] text-arena-text-sec">{t("settings.sub")}</p>
-      </header>
-
-      <PublicProfileShareCard
-        savedHandle={savedHandleValue}
-        draftHandle={values.handle}
-        isPublic={savedEnabled}
-        playerName={user.name}
-      />
-
-      <form onSubmit={submit} className="jb-card flex flex-col gap-5 p-5">
-        {/* Photo & Quick Identity */}
-        <div className="flex flex-col gap-4 border-b border-arena-border/60 pb-5">
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-arena-border/70 bg-arena-bg/50 px-4 py-4 sm:flex-row sm:items-center sm:gap-4">
-            <div className="relative inline-flex shrink-0 leading-none">
-              <JbAvatar
-                id={user.id}
-                name={user.name}
-                image={values.image}
-                size={76}
-                verified={user.emailVerified}
-                className="ring-2 ring-arena-border/80 ring-offset-2 ring-offset-arena-bg"
+  }
+  const linkField = (
+    <label>
+      {t("settings.handle")}
+      <span className="pf-address">
+        <span>/players/</span>
+        <input
+          aria-describedby="pf-handle-tip"
+          autoCapitalize="none"
+          spellCheck={false}
+          minLength={3}
+          maxLength={30}
+          value={draft.handle}
+          onChange={e => change({ handle: e.target.value.toLowerCase() })}
+        />
+      </span>
+      <small id="pf-handle-tip" className="pf-muted">
+        {t("settings.handleHint")}{" "}
+        {handle && draft.handle !== handle && v("updatedLink")}
+      </small>
+    </label>
+  );
+  const visibility = (
+    <div className="pf-stack">
+      {(["showVerifiedHistory", "openToTeams"] as const).map(key =>
+        key === "openToTeams" && panel === "history" ? null : (
+          <div key={key}>
+            <div className="pf-inline pf-toggle">
+              <b id={key}>
+                {key === "showVerifiedHistory"
+                  ? v("history")
+                  : t("settings.openToTeams")}
+              </b>
+              <Switch
+                className="press shrink-0"
+                aria-labelledby={key}
+                aria-describedby={`${key}-hint`}
+                checked={draft[key]}
+                onCheckedChange={value => change({ [key]: value })}
+                disabled={pending}
               />
-              {isUploading && (
-                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-arena-bg/75 backdrop-blur-xs">
-                  <Loader className="size-5 text-arena-primary" />
-                  <LoadingAnnouncement />
+            </div>
+            <p className="pf-muted" id={`${key}-hint`}>
+              {key === "showVerifiedHistory"
+                ? v("historyHint")
+                : v("inviteHint")}
+            </p>
+          </div>
+        ),
+      )}
+    </div>
+  );
+  const commit = (
+    <div className="pf-stack">
+      {error && !review && <p role="alert">{error}</p>}
+      <button
+        type="button"
+        className="press pf-button w-full"
+        disabled={pending}
+        onClick={() => save(published)}
+      >
+        {pending
+          ? t("settings.saving")
+          : published
+            ? v("reviewChange")
+            : !handle
+              ? v("savePrivate")
+              : panel === "data"
+                ? v("saveSettings")
+                : v("saveVisibility")}
+      </button>
+    </div>
+  );
+  const personal = (
+    <Link
+      href={editProfile}
+      className="press pf-row"
+      onClick={e => {
+        if (pending || changed) {
+          e.preventDefault();
+          setError(v("saveFirst"));
+        }
+      }}
+    >
+      <Camera className="pf-icon" />
+      <span>
+        <b>{v("personalData")}</b>
+        <small>{v("personalHint")}</small>
+      </span>
+      <ChevronRight size={17} />
+    </Link>
+  );
+  return (
+    <div className="pf-page pf-public">
+      <header className="pf-inline">
+        {panel === "home" ? (
+          <Link
+            className="pf-back press"
+            href="/arena/profile"
+            onClick={event => {
+              if (pending || changed) {
+                event.preventDefault();
+                if (!pending) setDiscard(true);
+              }
+            }}
+            aria-label={t("settings.back")}
+          >
+            <ArrowLeft />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            className="pf-back press"
+            aria-label={t("settings.back")}
+            disabled={pending}
+            onClick={() => (changed ? setDiscard(true) : navigate("home"))}
+          >
+            <ArrowLeft />
+          </button>
+        )}
+        <h1 ref={header} tabIndex={-1}>
+          {panels.find(([id]) => id === panel)?.[2] ?? v("athletePage")}
+        </h1>
+      </header>
+      <section className="pf-stack pf-enter" key={panel}>
+        {panel === "home" ? (
+          <>
+            <div className="pf-cover">
+              <div>
+                <p className="pf-inline">
+                  <Status size={18} />
+                  {published ? v("published") : t("settings.statusPrivate")}
+                </p>
+                <h2>{user.name}</h2>
+                <p>
+                  {published
+                    ? v("everyone")
+                    : handle
+                      ? v("onlyYou")
+                      : v("draft")}
+                </p>
+              </div>
+              {user.image && (
+                <div className="pf-cover-photo">
+                  <Portrait {...user} />
                 </div>
               )}
             </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="sr-only"
-              aria-label={tProfile("editProfileSheet.changePhoto")}
-              onChange={handlePhotoSelected}
-            />
-
-            <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center sm:items-start sm:text-left">
-              <div>
-                <p className="text-sm font-bold text-arena-text">
-                  {t("settings.photoTitle")}
-                </p>
-                <p className="text-xs text-arena-text-muted">
-                  {t("settings.photoHint")}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                <button
-                  aria-busy={isUploading}
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploading || isPending}
-                  className="press inline-flex h-9 items-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface-el px-3 text-xs font-bold text-arena-text transition-colors hover:border-arena-primary/45 hover:text-arena-primary disabled:opacity-50"
-                >
-                  {isUploading ? (
-                    <Loader className="size-3.5" />
-                  ) : (
-                    <Camera className="size-3.5" />
-                  )}
-                  {isUploading
-                    ? tProfile("editProfileSheet.uploadingPhoto")
-                    : tProfile("editProfileSheet.changePhoto")}
-                </button>
-                {values.image && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearUploadError();
-                      set("image", null);
-                    }}
-                    disabled={isUploading || isPending}
-                    className="press inline-flex h-9 items-center gap-1.5 rounded-xl border border-arena-border bg-transparent px-3 text-xs font-semibold text-arena-text-sec transition-colors hover:border-arena-danger/45 hover:text-arena-danger disabled:opacity-50"
-                  >
-                    <Trash2 className="size-3.5" />
-                    {tProfile("editProfileSheet.removePhoto")}
-                  </button>
+            {blocker && (
+              <div className="pf-stack">
+                <div>
+                  <div className="pf-inline">
+                    <LockKeyhole className="text-arena-primary" size={20} />
+                    <b>
+                      {v(blocker === "UNDERAGE" ? "ageTitle" : "missingBirth")}
+                    </b>
+                  </div>
+                  <p className="pf-muted">{v("ageRule")}</p>
+                </div>
+                {blocker === "BIRTH_DATE_REQUIRED" && (
+                  <Link className="pf-button press" href={editProfile}>
+                    <CalendarDays size={18} />
+                    {v("addBirth")}
+                  </Link>
                 )}
               </div>
-              {uploadError && (
-                <p className="text-xs font-medium text-arena-danger">
-                  {tProfile("editProfileSheet.photoError")}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor={`${id}-bio`} className="jb-kicker mb-0!">
-                {tProfile("editProfileSheet.bio")}
-              </label>
-              <span className="jb-mono text-2xs font-semibold text-arena-text-muted">
-                {values.bio.length}/200
-              </span>
-            </div>
-            <Textarea
-              id={`${id}-bio`}
-              rows={3}
-              maxLength={200}
-              placeholder={tProfile("editProfileSheet.bioPlaceholder")}
-              className="min-h-[80px] rounded-xl border-arena-border bg-arena-bg px-3 py-2.5 text-sm text-arena-text placeholder:text-arena-text-muted"
-              value={values.bio}
-              onChange={e => set("bio", e.target.value.slice(0, 200))}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${id}-nationality`} className="jb-kicker mb-0!">
-                {tProfile("editProfileSheet.nationality")}
-              </label>
-              <Select
-                value={values.nationality || "__none__"}
-                onValueChange={value =>
-                  set("nationality", value === "__none__" ? "" : value)
-                }
-              >
-                <SelectTrigger
-                  id={`${id}-nationality`}
-                  className="h-11 rounded-xl border-arena-border bg-arena-bg px-3 text-arena-text"
-                  style={{ borderRadius: "12px" }}
-                >
-                  <SelectValue>
-                    <span className="flex items-center gap-2">
-                      <NationalityFlag
-                        nationality={values.nationality || null}
-                        undefinedLabel={tProfile(
-                          "editProfileSheet.nationalityUndefined",
-                        )}
-                        size={16}
-                      />
-                      <span className="truncate">
-                        {values.nationality
-                          ? getRegionDisplayName(values.nationality, locale)
-                          : tProfile("editProfileSheet.nationalityUndefined")}
-                      </span>
-                    </span>
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent className="border-arena-border bg-arena-surface text-arena-text">
-                  <SelectItem value="__none__">
-                    <span className="flex items-center gap-2">
-                      <NationalityFlag
-                        nationality={null}
-                        undefinedLabel={tProfile(
-                          "editProfileSheet.nationalityUndefined",
-                        )}
-                        size={16}
-                      />
-                      <span className="text-arena-text-sec">
-                        {tProfile("editProfileSheet.nationalityUndefined")}
-                      </span>
-                    </span>
-                  </SelectItem>
-                  {PROFILE_COUNTRY_CODES.map(code => (
-                    <SelectItem key={code} value={code}>
-                      <span className="flex items-center gap-2">
-                        <NationalityFlag nationality={code} size={16} />
-                        <span>{getRegionDisplayName(code, locale)}</span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${id}-birthYear`} className="jb-kicker mb-0!">
-                {t("settings.birthYear")}
-              </label>
-              <input
-                id={`${id}-birthYear`}
-                type="number"
-                inputMode="numeric"
-                min={minBirthYear}
-                max={maxBirthYear}
-                placeholder={t("settings.birthYearPlaceholder")}
-                className={inputClass}
-                value={values.birthYear}
-                onChange={e =>
-                  set(
-                    "birthYear",
-                    e.target.value.replace(/\D/g, "").slice(0, 4),
-                  )
-                }
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${id}-city`} className="jb-kicker mb-0!">
-                {t("settings.city")}
-              </label>
-              <input
-                id={`${id}-city`}
-                className={inputClass}
-                value={values.city}
-                onChange={e => set("city", e.target.value)}
-                maxLength={60}
-              />
-            </div>
-          </div>
-          <p className="text-xs text-arena-text-muted">
-            {t("settings.birthYearHint")}
-          </p>
-        </div>
-
-        {/* Visibility & Link */}
-        <div className="flex flex-col gap-4">
-          {toggles.map(([key, label]) => (
-            <div key={key} className="flex items-center justify-between gap-4">
-              <label htmlFor={`${id}-${key}`} className="min-w-0">
-                <span className="block font-bold text-[14px] text-arena-text">
-                  {t(`settings.${label}`)}
-                </span>
-                {key === "isPublic" ? (
-                  <span className="text-[12px] text-arena-text-sec">
-                    {t("settings.publishSub")}
-                  </span>
-                ) : null}
-              </label>
-              <Switch
-                id={`${id}-${key}`}
-                checked={values[key]}
-                onCheckedChange={checked => set(key, checked)}
-              />
-            </div>
-          ))}
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-handle`} className="jb-kicker mb-0!">
-              {t("settings.handle")}
-            </label>
-            <span className="flex items-center gap-2">
-              <span className="text-[14px] font-semibold text-arena-text-muted">
-                /players/
-              </span>
-              <input
-                id={`${id}-handle`}
-                className={inputClass}
-                value={values.handle}
-                onChange={e => set("handle", e.target.value.toLowerCase())}
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={30}
-                required
-              />
-            </span>
-            <span className="text-[12px] text-arena-text-muted">
-              {t("settings.handleHint")}
-            </span>
-          </div>
-        </div>
-
-        {/* Social Links */}
-        <PublicProfileSocialsSection
-          idPrefix={id}
-          values={{
-            instagram: values.instagram,
-            tiktok: values.tiktok,
-            youtube: values.youtube,
-            x: values.x,
-            website: values.website,
-          }}
-          onChange={(key, value) => set(key, value)}
-        />
-
-        {error ? (
-          <p
-            role="alert"
-            className="rounded-xl border border-arena-danger/30 bg-arena-danger/10 px-3.5 py-2.5 text-[13px] font-medium text-arena-danger"
-          >
-            {t(`errors.${error}`)}
-          </p>
-        ) : null}
-
-        <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 -mx-5 -mb-5 mt-1 flex flex-wrap items-center gap-3 rounded-b-[inherit] border-t border-arena-border bg-arena-surface/95 px-5 py-3 backdrop-blur md:bottom-0">
-          <button
-            aria-busy={isPending}
-            type="submit"
-            disabled={isPending || isUploading}
-            className="press inline-flex h-11 items-center gap-2 rounded-xl bg-arena-primary px-6 font-black text-[13px] text-arena-on-primary transition-colors hover:bg-arena-primary/90 disabled:opacity-60"
-          >
-            {isPending ? (
-              <Loader />
-            ) : (
-              <Save className="size-4" aria-hidden="true" />
             )}
-            {isPending ? t("settings.saving") : t("settings.save")}
-          </button>
-          <span
-            aria-live="polite"
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-arena-primary"
-          >
-            {saved ? (
+            {handle ? (
+              <PublicProfileShareCard
+                key={handle + published}
+                savedHandle={handle}
+                isPublic={published}
+                playerName={user.name}
+              />
+            ) : (
+              linkField
+            )}
+            <div className="pf-sections">
+              {panels.map(([id, Icon, label, hint]) => (
+                <button
+                  type="button"
+                  key={id}
+                  className="pf-row press"
+                  onClick={() => navigate(id)}
+                  disabled={pending}
+                >
+                  <Icon className="pf-icon" />
+                  <span>
+                    <b>{label}</b>
+                    <small>{hint}</small>
+                  </span>
+                  <ChevronRight size={17} />
+                </button>
+              ))}
+            </div>
+            {!handle
+              ? commit
+              : !blocker && (
+                  <>
+                    {error && !review && <p role="alert">{error}</p>}
+                    <button
+                      type="button"
+                      className="press pf-soft pf-outline"
+                      disabled={pending}
+                      onClick={() => save(!published)}
+                    >
+                      {published ? (
+                        <LockKeyhole size={17} />
+                      ) : (
+                        <Globe2 size={17} />
+                      )}
+                      {pending
+                        ? t("settings.saving")
+                        : v(published ? "makePrivate" : "reviewPublish")}
+                    </button>
+                  </>
+                )}
+          </>
+        ) : (
+          <>
+            {published && <p className="pf-muted">{v("publicUpdate")}</p>}
+            {!handle && linkField}
+            {panel === "data" && (
               <>
-                <CheckCircle2 className="size-4" aria-hidden="true" />
-                {t("settings.saved")}
+                {handle && linkField}
+                <label>
+                  {t("settings.city")}
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={draft.city}
+                    autoComplete="address-level2"
+                    onChange={e => change({ city: e.target.value })}
+                  />
+                </label>
+                {personal}
+                <PublicProfileSocialsSection
+                  idPrefix="pf"
+                  values={draft}
+                  onChange={(k, value) => change({ [k]: value })}
+                />
               </>
-            ) : null}
-          </span>
-        </div>
-      </form>
-
-      <nav className="jb-card flex flex-col gap-2 p-5">
-        <span className="jb-kicker">{t("settings.completeTitle")}</span>
-        <Link
-          href="/arena/profile/self-assessment"
-          className="press flex min-h-11 items-center gap-2 font-bold text-[14px] text-arena-primary"
+            )}
+            {panel === "history" && (
+              <>
+                <h2 className="pf-kicker">{v("registered")}</h2>
+                <p className="pf-muted">{v("recordHint")}</p>
+                {history.length ? (
+                  <ul>
+                    {history.map(row => (
+                      <li className="pf-row" key={row.teamId}>
+                        <ShieldCheck className="pf-icon" />
+                        <span>
+                          <b>{row.teamName}</b>
+                          <small>
+                            {v("recordCount", { count: row.matches })}
+                          </small>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="pf-muted">{v("noHistory")}</p>
+                )}
+              </>
+            )}
+            {visibility}
+            {commit}
+            {panel === "history" && children}
+            {panel === "visibility" && (
+              <button
+                type="button"
+                disabled={pending}
+                className="press pf-row"
+                onClick={() => {
+                  if (
+                    draft.showVerifiedHistory !== saved.showVerifiedHistory ||
+                    draft.openToTeams !== saved.openToTeams
+                  ) {
+                    setError(v("saveFirst"));
+                    return;
+                  }
+                  navigate("history");
+                }}
+              >
+                <History className="pf-icon" />
+                <span>
+                  <b>{t("history.title")}</b>
+                  <small>{v("careerHint")}</small>
+                </span>
+                <ChevronRight size={17} />
+              </button>
+            )}
+          </>
+        )}
+      </section>
+      {discard && (
+        <DiscardChanges
+          onResume={() => setDiscard(false)}
+          onDiscard={() => {
+            setDiscard(false);
+            if (panel === "home") router.push("/arena/profile");
+            else {
+              navigate("home");
+              setDraft(saved);
+            }
+          }}
+        />
+      )}
+      {review && !blocker && (
+        <BottomSheet
+          title={v(
+            hiding
+              ? "confirmPrivate"
+              : published
+                ? "reviewChange"
+                : "confirmTitle",
+          )}
+          onClose={() => {
+            if (!pending) {
+              setReview(false);
+              setError("");
+            }
+          }}
+          closeOnOutsideClick={!pending}
         >
-          <Sparkles className="size-4" aria-hidden="true" />
-          {t("settings.completeRating")}
-        </Link>
-      </nav>
-    </>
+          <div className="pf-stack pf-confirm pf-scroll">
+            {hiding ? (
+              <>
+                <b>{v("privateResult")}</b>
+                <p className="pf-muted">{v("publishLater")}</p>
+              </>
+            ) : (
+              <>
+                <b>{v("publicPreview")}</b>
+                <p className="pf-muted break-all">/players/{draft.handle}</p>
+                {draft.handle !== handle && <p>{v("updatedLink")}</p>}
+                <h2 className="pf-kicker">{v("visible")}</h2>
+                <p>{v("publicList")}</p>
+                {draft.showVerifiedHistory && (
+                  <p className="pf-inline">
+                    <Check size={18} />
+                    {v("confirmations")}
+                  </p>
+                )}
+                {draft.openToTeams && (
+                  <p className="pf-inline">
+                    <Check size={18} />
+                    {t("settings.openToTeams")}
+                  </p>
+                )}
+                <p className="pf-muted pf-inline">
+                  <LockKeyhole className="shrink-0" size={20} />
+                  {v("privateFields")}
+                </p>
+              </>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <button
+              type="button"
+              className="press pf-button"
+              disabled={pending}
+              onClick={() => save(!hiding)}
+            >
+              {hiding ? <LockKeyhole size={18} /> : <Globe2 size={18} />}
+              {pending
+                ? t("settings.saving")
+                : v(
+                    hiding
+                      ? "makePrivate"
+                      : published
+                        ? "saveSettings"
+                        : "publish",
+                  )}
+            </button>
+            <button
+              type="button"
+              className="press pf-soft"
+              disabled={pending}
+              onClick={() => {
+                setReview(false);
+                setError("");
+              }}
+            >
+              {common("cancel")}
+            </button>
+          </div>
+        </BottomSheet>
+      )}
+    </div>
   );
 }

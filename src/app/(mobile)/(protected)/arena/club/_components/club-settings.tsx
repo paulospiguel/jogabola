@@ -82,7 +82,7 @@ export function ClubSettings() {
       )}
 
       <SegmentedControl
-        buttonClassName="h-11 md:h-9 shrink-0 whitespace-nowrap"
+        buttonClassName="h-auto min-h-11 min-w-0 flex-auto px-2 py-2 whitespace-normal wrap-anywhere"
         ariaLabel={t("tabsLabel")}
         value={tab}
         onChange={setTab}
@@ -90,7 +90,7 @@ export function ClubSettings() {
           { id: "seasons", label: t("seasonsTab"), icon: CalendarRange },
           { id: "opponents", label: t("opponentsTab"), icon: Swords },
         ]}
-        className="max-w-full self-start overflow-x-auto scrollbar-none md:hidden"
+        className="max-w-full flex-wrap self-start md:hidden"
       />
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 md:items-start">

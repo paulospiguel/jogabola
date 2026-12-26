@@ -5,19 +5,6 @@ import {
   type RawQuerySnapshot,
 } from "./use-squad-client-state";
 
-// `use-squad-client-state.ts` imports `sendRosterPlayerEmail` from
-// `@/actions/teams.actions` at module scope (used inside a transition, not
-// inside a queryFn). That module transitively imports `@/db/client`, which
-// throws at import time when DATABASE_URL isn't set — as it isn't in this
-// unit-test environment. Stub it so importing the module for its pure
-// `deriveSquadQueryState` helper doesn't require a live DB connection. The
-// hook itself (useSquadClientState) is not exercised here. vi.mock calls
-// are hoisted above imports by Vitest, so placement here is safe despite
-// appearing after the `./use-squad-client-state` import above.
-vi.mock("@/actions/teams.actions", () => ({
-  sendRosterPlayerEmail: vi.fn(),
-}));
-
 function makeSnapshot<T>(
   overrides: Partial<RawQuerySnapshot<T>> = {},
 ): RawQuerySnapshot<T> {

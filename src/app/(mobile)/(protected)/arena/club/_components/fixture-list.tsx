@@ -15,7 +15,7 @@ import { CLUB_STAGGER } from "./club-ui";
 export function LinkedCallupBadge() {
   const t = useTranslations("arenaClubCalendar.fixture");
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-arena-info/35 bg-arena-info/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-[0.5px] text-arena-info">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-arena-info/35 bg-arena-info/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.5px] text-arena-info">
       <Link2 size={10} strokeWidth={2.4} aria-hidden="true" />
       {t("linkedBadge")}
     </span>
@@ -56,23 +56,23 @@ function FixtureRow({
         linked: fixture.linkedMatchSessionId !== null ? "yes" : "no",
       })}
     >
-      <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-[10px] border border-arena-border bg-arena-surface-el py-2 font-[family-name:var(--font-sora)] text-[15px] font-extrabold text-arena-text">
+      <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-[10px] border border-arena-border bg-arena-surface-el py-2 font-display text-[15px] font-extrabold text-arena-text">
         {time}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <span className="min-w-0 break-words text-2xs font-bold uppercase tracking-[0.6px] text-arena-primary">
+          <span className="min-w-0 wrap-anywhere text-xs font-bold uppercase tracking-[0.6px] text-arena-primary">
             {fixture.competitionName}
           </span>
           {fixture.linkedMatchSessionId !== null && <LinkedCallupBadge />}
         </span>
-        <span className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-arena-text">
+        <span className="mt-0.5 block wrap-anywhere text-sm font-bold leading-snug text-arena-text">
           {t("versus", {
             team: fixture.team.name,
             opponent: fixture.opponent.name,
           })}
         </span>
-        <span className="mt-0.5 block truncate text-[11px] text-arena-text-muted">
+        <span className="mt-0.5 block wrap-anywhere text-xs text-arena-text-muted">
           {fixture.season.name}
         </span>
       </span>

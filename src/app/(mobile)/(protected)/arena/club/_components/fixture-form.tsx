@@ -67,8 +67,8 @@ export function FixtureForm({
   const [creatingOpponent, setCreatingOpponent] = useState(false);
 
   const defaultTeam =
-    club.ownedTeams.find(team => team.id === activeTeamId) ??
-    club.ownedTeams[0];
+    club.fixtureTeams.find(team => team.id === activeTeamId) ??
+    club.fixtureTeams[0];
   const [teamId, setTeamId] = useState(String(defaultTeam?.id ?? ""));
   const [seasonId, setSeasonId] = useState(String(seasons[0]?.id ?? ""));
   const [opponentId, setOpponentId] = useState("");
@@ -156,7 +156,7 @@ export function FixtureForm({
       ? t("opponentEmptyHint")
       : undefined;
 
-  const teamOptions = club.ownedTeams.map(team => ({
+  const teamOptions = club.fixtureTeams.map(team => ({
     value: team.id,
     label: team.name,
   }));
@@ -226,7 +226,7 @@ export function FixtureForm({
             <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:flex-row">
               <ArenaSelect
                 ref={opponentSelectRef}
-                className="min-w-0 sm:flex-1"
+                className="min-h-11 min-w-0 sm:flex-1"
                 value={opponentId}
                 disabled={opponents.length === 0}
                 placeholder={
@@ -340,7 +340,7 @@ export function FixtureForm({
           submitLabel={t("submit")}
           submittingLabel={t("submitting")}
           isSubmitting={mutation.isPending}
-          onCancel={() => router.push(`/arena/club/${club.id}`)}
+          onCancel={() => router.push(`/arena/club/${club.id}/calendar`)}
         />
       </form>
       {creatingOpponent && (

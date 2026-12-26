@@ -29,6 +29,7 @@ import { LoadingStatus, PageLoader } from "@/components/ui/page-loader";
 
 const colors = [
   "#04114A",
+  "#08120E",
   "#FFFFFF",
   "#16A34A",
   "#22C55E",
@@ -161,7 +162,7 @@ function Library() {
                 key={String(d)}
                 className={
                   "grid p-2 gap-2 rounded-lg " +
-                  (d ? "bg-[#04114a] text-white" : "")
+                  (d ? "bg-arena-night text-white" : "")
                 }
               >
                 {[Plus, Pencil, Save].map((Icon, i) => (
@@ -221,7 +222,7 @@ function Library() {
       </div>
       <Sample n={8} title={t("cards")}>
         <div className="grid sm:grid-cols-2 gap-2">
-          {["bg-white", "bg-[#04114a] text-white"].map(c => (
+          {["bg-white", "bg-arena-night text-white"].map(c => (
             <div
               key={c}
               className={`p-3 border rounded-lg flex gap-2 items-center ${c}`}
@@ -284,7 +285,7 @@ function Preview({
       data-arena-theme={dark ? "dark" : "light"}
       className={
         "flex min-w-0 flex-col rounded-[2rem] border-2 border-slate-400 px-4 py-6 sm:px-5 " +
-        (dark ? "dark bg-[#04114a] text-white" : "bg-white text-[#04114a]")
+        (dark ? "dark bg-arena-night text-white" : "bg-white text-[#04114a]")
       }
     >
       {open ? (

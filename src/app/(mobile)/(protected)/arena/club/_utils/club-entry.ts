@@ -13,6 +13,7 @@ export interface ClubEntryTeam {
   id: number;
   name: string;
   ownerId: string | null;
+  clubId: number | null;
 }
 
 export interface ClubLink {
@@ -31,7 +32,7 @@ export type ClubEntryDecision =
       /** Every club the caller belongs to, to open it instead. */
       myClubs: ClubLink[];
     }
-  | { kind: "none"; reason: "noTeam" | "notOwner" };
+  | { kind: "none"; reason: "noTeam" | "notOwner" | "noAccess" };
 
 export function decideClubEntry({
   clubs,
@@ -45,6 +46,15 @@ export function decideClubEntry({
   userId: string | null;
 }): ClubEntryDecision {
   if (activeTeam) {
+    // A transfer can leave the team owner without membership of its club.
+    // Only navigate to a matching membership returned by the server.
+    if (activeTeam.clubId !== null) {
+      const matches = (club: ClubEntryClub) => club.id === activeTeam.clubId;
+      const linked = clubs.find(matches) ?? archivedClubs?.find(matches);
+      return linked
+        ? { kind: "club", clubId: linked.id }
+        : { kind: "none", reason: "noAccess" };
+    }
     const clubOfTeam = clubs.find(club =>
       club.ownedTeams.some(team => team.id === activeTeam.id),
     );
@@ -67,6 +77,5 @@ export function decideClubEntry({
       };
     }
   }
-  if (clubs.length > 0) return { kind: "club", clubId: clubs[0].id };
   return { kind: "none", reason: activeTeam ? "notOwner" : "noTeam" };
 }

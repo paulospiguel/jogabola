@@ -44,7 +44,7 @@ export function SegmentedControl<T extends string>({
             className={cn(
               "inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border px-3 text-xs font-bold transition duration-100 active:scale-[0.97]",
               active
-                ? "border-arena-primary/60 bg-arena-primary/15 text-arena-primary"
+                ? "border-arena-primary/60 bg-arena-primary/10 text-arena-primary"
                 : "border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text",
               buttonClassName,
             )}

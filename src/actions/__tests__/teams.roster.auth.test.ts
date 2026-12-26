@@ -17,6 +17,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/db/client", () => ({
   db: {
+    transaction<T>(callback: (tx: unknown) => Promise<T>) {
+      return callback(this);
+    },
+    select: () => ({
+      from: () => ({ where: () => ({ for: async () => [{ id: 7 }] }) }),
+    }),
     insert: mocks.insert,
     delete: mocks.deleteFn,
     query: {
@@ -69,6 +75,24 @@ beforeEach(() => {
   mocks.memberFindFirst.mockResolvedValue({ id: 1 });
 });
 
+describe("management setup account", () => {
+  it("rejects a stale session before team creation or selection", async () => {
+    const expectedAccountId = "previous-user";
+    const denied = { success: false, error: { code: "UNAUTHORIZED" } };
+    await expect(
+      mod.createTeam({
+        name: "Equipa de teste",
+        slug: "equipa-teste",
+        expectedAccountId,
+      }),
+    ).resolves.toEqual(denied);
+    await expect(
+      mod.switchActiveTeam({ teamId: 7, expectedAccountId }),
+    ).resolves.toEqual(denied);
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+});
+
 describe("addPlayerToRoster authorization", () => {
   it("rejects an athlete without roster.manage", async () => {
     mocks.can.mockResolvedValue(false);
@@ -80,7 +104,12 @@ describe("addPlayerToRoster authorization", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(mocks.can).toHaveBeenCalledWith("actor", 7, "roster.manage");
+    expect(mocks.can).toHaveBeenCalledWith(
+      "actor",
+      7,
+      "roster.manage",
+      expect.anything(),
+    );
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 });
@@ -97,7 +126,12 @@ describe("removePlayerFromRoster authorization", () => {
     });
 
     expect(result).toEqual({ success: true, data: { removed: true } });
-    expect(mocks.can).toHaveBeenCalledWith("actor", 7, "roster.manage");
+    expect(mocks.can).toHaveBeenCalledWith(
+      "actor",
+      7,
+      "roster.manage",
+      expect.anything(),
+    );
     expect(mocks.deleteFn).toHaveBeenCalledWith(teamMembers);
   });
 

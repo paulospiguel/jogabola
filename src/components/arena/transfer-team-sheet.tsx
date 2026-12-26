@@ -100,7 +100,7 @@ export function TransferTeamSheet({
             />
             {pending ? t("pending.title") : t("sheet.title")}
           </SheetTitle>
-          <SheetDescription className="text-[12px] text-arena-text-muted">
+          <SheetDescription className="wrap-anywhere text-[12px] text-arena-text-muted">
             {t("sheet.description", { team: teamName })}
           </SheetDescription>
         </SheetHeader>
@@ -353,7 +353,7 @@ function RequestPanel({
       <div className="border-t border-arena-border px-5 pt-3 pb-5">
         <Button
           loading={submitting}
-          className="press btn-press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
+          className="press btn-press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-on-primary hover:bg-arena-primary/90"
           disabled={!canSubmit}
           onClick={handleSubmit}
           type="button"
@@ -385,7 +385,7 @@ function RecipientModeToggle({
             <button
               aria-pressed={mode === option}
               className={cn(
-                "press flex h-9 items-center justify-center gap-1.5 rounded-[9px] text-[12px] font-semibold transition-colors",
+                "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-[9px] text-[12px] font-semibold transition-colors",
                 mode === option
                   ? "bg-arena-primary/15 text-arena-primary"
                   : "text-arena-text-muted hover:text-arena-text",
@@ -427,7 +427,7 @@ function MemberPicker({
         description={t("sheet.noMembersSub")}
         action={
           <button
-            className="press btn-press inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-arena-primary px-4 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
+            className="press btn-press inline-flex min-h-11 py-1 wrap-anywhere items-center gap-1.5 rounded-[10px] bg-arena-primary px-4 text-xs font-bold text-arena-on-primary hover:bg-arena-primary/90"
             onClick={onUseEmail}
             type="button"
           >

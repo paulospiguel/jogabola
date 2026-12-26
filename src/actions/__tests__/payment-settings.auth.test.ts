@@ -12,6 +12,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/db/client", () => ({
   db: {
+    transaction<T>(callback: (tx: unknown) => Promise<T>) {
+      return callback(this);
+    },
+    select: () => ({
+      from: () => ({ where: () => ({ for: async () => [{ id: 7 }] }) }),
+    }),
     insert: mocks.insert,
     update: mocks.update,
     query: {
@@ -80,7 +86,12 @@ describe("team payment settings authorization", () => {
     const result = await upsertTeamPaymentSettings(input);
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(mocks.can).toHaveBeenCalledWith("user-1", 7, "payments.manage");
+    expect(mocks.can).toHaveBeenCalledWith(
+      "user-1",
+      7,
+      "payments.manage",
+      expect.anything(),
+    );
     expect(mocks.insert).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
   });
@@ -204,7 +215,11 @@ describe("payout reconfiguration after a transfer", () => {
         stripeAccountId: null,
       }),
     );
-    expect(mocks.isTeamOwner).toHaveBeenCalledWith("user-1", 7);
+    expect(mocks.isTeamOwner).toHaveBeenCalledWith(
+      "user-1",
+      7,
+      expect.anything(),
+    );
   });
 
   it("reads no stale IBAN or Stripe account after the owner's MB WAY save", async () => {

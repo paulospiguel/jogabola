@@ -1,172 +1,189 @@
-import { ChevronRight, Settings2 } from "lucide-react";
+"use client";
+import {
+  ArrowLeft,
+  ChevronRight,
+  CloudOff,
+  Eye,
+  EyeOff,
+  Info,
+  LockKeyhole,
+  Settings2,
+} from "lucide-react";
+import { useState } from "react";
 import { PaymentMethodIcon } from "@/components/arena/payment-method-icon";
-import type { useTeamPaymentSettings } from "@/hooks/use-team-payment-settings";
+import { LoadingStatus } from "@/components/ui/page-loader";
+import { useChargeFormat } from "../_hooks/use-charge-format";
+import {
+  enabled,
+  type Kind,
+  kinds,
+  SettingsForm,
+  type SettingsQuery,
+} from "./method-settings";
+import { Cover } from "./payment-summary-card";
 
-type TranslationFn = (key: string) => string;
-type TeamPaymentSettings = ReturnType<
-  typeof useTeamPaymentSettings
->["settings"];
-
-interface PaymentMethodsTabProps {
-  onConfigure: () => void;
-  settings: TeamPaymentSettings;
-  t: TranslationFn;
+interface Props {
+  teamId: number;
+  name: string;
+  manage: boolean;
+  owner: boolean;
+  query: SettingsQuery;
+  back: () => void;
 }
-
-function MethodStatusPill({
-  active,
-  t,
-}: {
-  active: boolean;
-  t: TranslationFn;
-}) {
-  return active ? (
-    <span className="rounded-full border border-arena-success/35 bg-arena-success/15 px-2 py-0.5 text-2xs font-bold text-arena-success">
-      {t("statusActive")}
-    </span>
-  ) : (
-    <span className="rounded-full border border-arena-border bg-arena-surface-el px-2 py-0.5 text-2xs font-bold text-arena-text-muted">
-      {t("statusInactive")}
-    </span>
-  );
-}
-
-export function PaymentMethodsTab({
-  onConfigure,
-  settings,
-  t,
-}: PaymentMethodsTabProps) {
+export function Methods({ teamId, name, manage, owner, query, back }: Props) {
+  const { t, c, p, method } = useChargeFormat();
+  const data = query.settings;
+  const [edit, setEdit] = useState<Kind | null>(null),
+    [view, setView] = useState<Kind | null>(null),
+    [saved, setSaved] = useState(false);
+  const active = kinds.filter(k => enabled(data, k)),
+    locked = data?.payoutReconfigureRequired;
+  const configure = manage;
+  const values = {
+    mbway: data?.mbwayPhone,
+    transfer: data?.transferIban,
+    cash: data?.cashInstructions || p("settings.cash.placeholder"),
+  };
   return (
     <>
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-arena-text-muted">
-          {t("methodsTitle")}
-        </span>
+      <header className="pay-head">
         <button
           type="button"
-          onClick={onConfigure}
-          className="press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-arena-border bg-arena-surface px-3 text-xs font-bold text-arena-text-sec transition-colors hover:border-arena-primary/40 hover:text-arena-primary"
+          className="press pay-icon"
+          aria-label={c("back")}
+          onClick={back}
         >
-          <Settings2 size={13} aria-hidden="true" />
-          <span>{t("configureBtn")}</span>
+          <ArrowLeft />
         </button>
-      </div>
-
-      <div className="grid gap-3">
-        <div className="flex items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface p-3.5">
-          <PaymentMethodIcon method="mbway" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-arena-text">
-                {t("methods.mbway")}
-              </span>
-              <MethodStatusPill
-                active={Boolean(settings?.mbwayEnabled)}
-                t={t}
-              />
-            </div>
-            <p className="mt-0.5 truncate text-xs text-arena-text-muted">
-              {settings?.mbwayEnabled
-                ? settings.mbwayPhone
-                : t("statusDisabled")}
-            </p>
-          </div>
-          <ChevronRight
-            size={15}
-            className="shrink-0 text-arena-text-muted"
-            aria-hidden="true"
-          />
+        <h1>{manage ? p("tabs.methods") : t("how")}</h1>
+        {configure && !query.error && !query.isLoading && (
+          <button
+            type="button"
+            className="press pay-secondary"
+            onClick={() => setEdit("mbway")}
+          >
+            <Settings2 size={18} />
+            {t("configure")}
+          </button>
+        )}
+      </header>
+      {query.isLoading ? (
+        <LoadingStatus />
+      ) : query.error ? (
+        <div className="pay-empty" role="alert">
+          <CloudOff />
+          <h2>{t("methodsError")}</h2>
+          <p>{t("methodsRetry")}</p>
+          <button
+            className="press pay-main"
+            type="button"
+            onClick={() => void query.refetch()}
+          >
+            {c("retry")}
+          </button>
+          <button type="button" className="press pay-link" onClick={back}>
+            {t("return")}
+          </button>
         </div>
-
-        <div className="flex items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface p-3.5">
-          <PaymentMethodIcon method="transfer" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-arena-text">
-                {t("methods.transfer")}
-              </span>
-              <MethodStatusPill
-                active={Boolean(settings?.transferEnabled)}
-                t={t}
-              />
-            </div>
-            <p className="mt-0.5 truncate font-mono text-xs text-arena-text-muted">
-              {settings?.transferEnabled
-                ? settings.transferIban
-                : t("statusDisabled")}
+      ) : (
+        <div className="pay-grid" data-wide="true">
+          <aside>
+            <section className="pay-hero">
+              <Cover ball />
+              <h2>{name}</h2>
+              <h3>{t("active", { count: active.length })}</h3>
+              <span>{t("teamIncome")}</span>
+            </section>
+          </aside>
+          <div className="pay-body">
+            {saved && <output className="pay-note">{t("saved")}</output>}
+            <p className={locked ? "pay-note warn" : "pay-note"}>
+              {locked ? <LockKeyhole /> : <Info />}
+              {locked ? t("locked") : manage ? t("manual") : t("outside")}
             </p>
+            {(manage ? kinds : active).map(k => {
+              const on = enabled(data, k),
+                hidden = locked && k !== "cash",
+                raw = values[k],
+                show = view === k;
+              const masked =
+                raw && k !== "cash" && !show
+                  ? `••• ${raw.slice(k === "mbway" ? -3 : -4)}`
+                  : raw;
+              const holder = k === "cash" ? null : data?.[`${k}Name`];
+              return (
+                <div key={k} className="pay-method">
+                  <PaymentMethodIcon method={k} size={24} />
+                  <button
+                    type="button"
+                    className="pay-id press"
+                    disabled={
+                      (!manage && (!on || k === "cash")) || (!!hidden && !owner)
+                    }
+                    onClick={() =>
+                      manage ? setEdit(k) : setView(show ? null : k)
+                    }
+                  >
+                    <strong>{method(k)}</strong>
+                    <span>
+                      {hidden
+                        ? t("hidden")
+                        : on
+                          ? masked || p("settings.notConfigured")
+                          : p("settings.inactive")}
+                    </span>
+                    {show && holder && <span>{holder}</span>}
+                  </button>
+                  {manage && (
+                    <span data-status={on ? "confirmed" : "inactive"}>
+                      {p(on ? "settings.active" : "settings.inactive")}
+                    </span>
+                  )}
+                  {on && k !== "cash" && (
+                    <button
+                      className="press pay-icon"
+                      type="button"
+                      aria-label={t(show ? "hide" : "reveal", {
+                        name: method(k),
+                      })}
+                      aria-expanded={show}
+                      onClick={() => setView(show ? null : k)}
+                    >
+                      {show ? <EyeOff size={19} /> : <Eye size={19} />}
+                    </button>
+                  )}
+                  {manage && (!hidden || owner) && (
+                    <button
+                      className="press pay-icon"
+                      type="button"
+                      aria-label={`${t("configure")} ${method(k)}`}
+                      onClick={() => setEdit(k)}
+                    >
+                      <ChevronRight size={19} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            {!manage && !active.length && (
+              <p className="pay-note">{t("none")}</p>
+            )}
           </div>
-          <ChevronRight
-            size={15}
-            className="shrink-0 text-arena-text-muted"
-            aria-hidden="true"
-          />
+          {edit && manage && (
+            <SettingsForm
+              key={String(locked)}
+              {...{ teamId, owner, data }}
+              initial={edit}
+              close={() => setEdit(null)}
+              success={() => {
+                setEdit(null);
+                setView(null);
+                setSaved(true);
+              }}
+            />
+          )}
         </div>
-
-        <div className="flex items-center gap-3 rounded-2xl border border-arena-border bg-arena-surface p-3.5">
-          <PaymentMethodIcon method="cash" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-arena-text">
-                {t("methods.cash")}
-              </span>
-              <span className="rounded-full border border-arena-success/35 bg-arena-success/15 px-2 py-0.5 text-2xs font-bold text-arena-success">
-                {t("statusActive")}
-              </span>
-            </div>
-            <p className="mt-0.5 truncate text-xs text-arena-text-muted">
-              {t("methods.cashSub")}
-            </p>
-          </div>
-          <ChevronRight
-            size={15}
-            className="shrink-0 text-arena-text-muted"
-            aria-hidden="true"
-          />
-        </div>
-
-        <div className="flex items-center gap-3 rounded-2xl border border-arena-border/60 bg-arena-surface/50 p-3.5 opacity-65">
-          <PaymentMethodIcon method="stripe" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-arena-text/80">
-                Stripe
-              </span>
-              <span className="rounded-full bg-arena-surface-el px-2 py-0.5 text-2xs font-bold text-arena-text-muted">
-                {t("statusSoon")}
-              </span>
-            </div>
-            <p className="mt-0.5 truncate text-xs text-arena-text-muted">
-              {t("stripeSoon")}
-            </p>
-          </div>
-          <ChevronRight
-            size={15}
-            className="shrink-0 text-arena-text-muted/50"
-            aria-hidden="true"
-          />
-        </div>
-
-        <div className="flex items-center gap-3 rounded-2xl border border-arena-border/60 bg-arena-surface/50 p-3.5 opacity-65">
-          <PaymentMethodIcon method="usdc" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-arena-text/80">USDC</span>
-              <span className="rounded-full bg-arena-surface-el px-2 py-0.5 text-2xs font-bold text-arena-text-muted">
-                {t("statusSoon")}
-              </span>
-            </div>
-            <p className="mt-0.5 truncate text-xs text-arena-text-muted">
-              {t("usdcSoon")}
-            </p>
-          </div>
-          <ChevronRight
-            size={15}
-            className="shrink-0 text-arena-text-muted/50"
-            aria-hidden="true"
-          />
-        </div>
-      </div>
+      )}
     </>
   );
 }

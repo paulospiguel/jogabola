@@ -53,7 +53,7 @@ export function EquipasResultPhase({
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <div className="font-sora text-[15px] font-bold tracking-tight text-arena-text">
+            <div className="font-display text-[15px] font-bold tracking-tight text-arena-text">
               {t("result.title")}
             </div>
             <div className="mt-0.5 text-[11px] text-arena-text-muted">
@@ -131,7 +131,7 @@ export function EquipasResultPhase({
             <div className="mb-2.5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div
-                  className="flex size-7 items-center justify-center rounded-[9px] font-sora text-[13px] font-extrabold"
+                  className="flex size-7 items-center justify-center rounded-[9px] font-display text-[13px] font-extrabold"
                   style={{
                     background: `${TEAM_COLORS[tIdx]}22`,
                     border: `1px solid ${TEAM_COLORS[tIdx]}55`,
@@ -154,7 +154,7 @@ export function EquipasResultPhase({
                   {t("result.avgRating")}
                 </div>
                 <div
-                  className="font-sora text-[16px] font-extrabold leading-none"
+                  className="font-display text-[16px] font-extrabold leading-none"
                   style={{ color: TEAM_COLORS[tIdx] }}
                 >
                   {team.avgRating.toFixed(1)}

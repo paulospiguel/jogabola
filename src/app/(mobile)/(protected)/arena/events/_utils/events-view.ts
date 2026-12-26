@@ -41,11 +41,16 @@ export interface PartitionedEvents<E> {
 export function partitionEventsByDate<E extends EventPartitionInput>(
   events: E[],
   now: Date,
+  selectedDay?: string | null,
 ): PartitionedEvents<E> {
   const nowMs = now.getTime();
+  // Select before collapsing recurring events, otherwise later dates appear empty.
+  const relevant = selectedDay
+    ? events.filter(e => toLocalDateKey(e.startDate) === selectedDay)
+    : events;
 
   const upcoming = collapseUpcomingSeries(
-    events
+    relevant
       .filter(
         event =>
           event.status !== "cancelled" && event.startDate.getTime() >= nowMs,
@@ -53,7 +58,7 @@ export function partitionEventsByDate<E extends EventPartitionInput>(
       .sort((a, b) => a.startDate.getTime() - b.startDate.getTime()),
   );
 
-  const past = events
+  const past = relevant
     .filter(event => event.startDate.getTime() < nowMs)
     .sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
 

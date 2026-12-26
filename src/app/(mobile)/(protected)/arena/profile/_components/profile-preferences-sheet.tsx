@@ -23,10 +23,7 @@ export function ProfilePreferencesSheet({
 
   return (
     <BottomSheet title={t("preferences.title")} onClose={onClose}>
-      <div className="space-y-6 pb-4">
-        <p className="text-xs text-arena-text-sec">
-          {t("preferences.subtitle")}
-        </p>
+      <div className="pf-prefs pf-scroll">
         <ArenaAppearance />
         <ProfileMenu
           onOpenSheet={sheet => {

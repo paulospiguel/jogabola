@@ -1,7 +1,15 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { attendance, matchSessions } from "@/db/schema";
-import { can } from "@/lib/team-authz";
+import { can, isTeamArchived } from "@/lib/team-authz";
+
+export async function isEventTeamArchived(eventId: number) {
+  const event = await db.query.matchSessions.findFirst({
+    columns: { teamId: true },
+    where: eq(matchSessions.id, eventId),
+  });
+  return !event || isTeamArchived(event.teamId);
+}
 
 /** Server-only chat access check (not a Server Action: it takes an arbitrary
  * `userId`, so callers must pass the authenticated user's id).

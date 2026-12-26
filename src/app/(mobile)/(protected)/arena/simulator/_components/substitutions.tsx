@@ -40,10 +40,10 @@ export function Substitutions({
   const second = minute * 60;
 
   return (
-    <section className="grid gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
+    <section className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
       <h2 className="font-semibold">{t("substitutions")}</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <label className="grid gap-1 text-sm text-arena-text-sec">
+        <label className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec">
           {t("out")}
           <select
             className={controlClass}
@@ -57,7 +57,7 @@ export function Substitutions({
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-sm text-arena-text-sec">
+        <label className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec">
           {t("in")}
           <select
             className={controlClass}
@@ -71,7 +71,7 @@ export function Substitutions({
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-sm text-arena-text-sec">
+        <label className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec">
           {t("minute")}
           <input
             className={controlClass}
@@ -83,7 +83,7 @@ export function Substitutions({
           />
         </label>
       </div>
-      <div className="flex gap-2">
+      <div className="flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
         <button
           type="button"
           className={controlClass}
@@ -109,7 +109,7 @@ export function Substitutions({
         </button>
       </div>
       {scheduled.length > 0 && (
-        <ul className="grid gap-1">
+        <ul className="grid min-w-0 grid-cols-1 gap-1">
           {scheduled.map(sub => (
             <li
               key={`${sub.second}-${sub.out}`}

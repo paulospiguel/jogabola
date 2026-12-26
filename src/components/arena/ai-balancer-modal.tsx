@@ -98,7 +98,7 @@ export function AiBalancerModal({
             </button>
 
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-[18px] border border-arena-primary/30 bg-arena-primary/10 shadow-[0_0_30px_rgba(124,255,79,0.3)] backdrop-blur-md">
+              <div className="flex h-16 w-16 items-center justify-center rounded-[18px] border border-arena-primary/30 bg-arena-primary/10 shadow-[0_0_30px_color-mix(in_srgb,var(--color-arena-primary)_30%,transparent)] backdrop-blur-md">
                 <Brain
                   size={32}
                   className="text-arena-primary"

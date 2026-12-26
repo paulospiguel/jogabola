@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Toast,
   ToastClose,
@@ -12,9 +13,11 @@ import { useToast } from "./use-toast";
 
 export function Toaster() {
   const { toasts } = useToast();
+  const t = useTranslations();
+  const label = t("arenaNav.notifications");
 
   return (
-    <ToastProvider>
+    <ToastProvider label={label}>
       {toasts.map(({ id, title, description, action, ...props }) => (
         <Toast key={id} {...props}>
           <div className="grid gap-1">
@@ -22,10 +25,10 @@ export function Toaster() {
             {description && <ToastDescription>{description}</ToastDescription>}
           </div>
           {action}
-          <ToastClose />
+          <ToastClose aria-label={t("common.close")} />
         </Toast>
       ))}
-      <ToastViewport />
+      <ToastViewport label={`${label} ({hotkey})`} />
     </ToastProvider>
   );
 }

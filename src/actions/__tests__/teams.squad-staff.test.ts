@@ -10,6 +10,7 @@ import {
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   canViewTeam: vi.fn(),
+  can: vi.fn(),
   select: vi.fn(),
   rowsByTable: new Map<unknown, unknown[]>(),
   fromCalls: [] as unknown[],
@@ -46,7 +47,7 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/team-authz", () => ({
-  can: vi.fn(),
+  can: mocks.can,
   getTeamAccess: vi.fn(),
   isTeamOwner: vi.fn(),
   canViewTeam: mocks.canViewTeam,
@@ -78,9 +79,28 @@ beforeEach(() => {
     user: { id: "actor", name: "Actor", email: "actor@example.com" },
   });
   mocks.canViewTeam.mockResolvedValue(true);
+  mocks.can.mockResolvedValue(false);
 });
 
 describe("getTeamSquad staff titles", () => {
+  it("separates membership from email verification and redacts contact data for readers", async () => {
+    mocks.rowsByTable.set(teamMembers, [
+      { ...member("registered"), isVerified: false },
+    ]);
+    mocks.rowsByTable.set(players, [{ ...member("guest"), isVerified: false }]);
+    const list = await getTeamSquad({ teamId: 7 });
+    expect(
+      list.success &&
+        list.data.map(p => [p.isRegistered, p.isVerified, p.email]),
+    ).toEqual([
+      [true, false, null],
+      [false, false, null],
+    ]);
+    mocks.can.mockResolvedValue(true);
+    const managed = await getTeamSquad({ teamId: 7 });
+    expect(managed.success && managed.data[1]?.email).toBe("guest@example.com");
+    expect(mocks.can).toHaveBeenCalledWith("actor", 7, "roster.manage");
+  });
   it("adds staffTitle for registered staff with a single team_staff query", async () => {
     mocks.rowsByTable.set(teamMembers, [member("coach"), member("athlete")]);
     mocks.rowsByTable.set(players, [{ ...member("guest"), isVerified: false }]);

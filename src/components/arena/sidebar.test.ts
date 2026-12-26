@@ -28,6 +28,19 @@ describe("getSidebarGroups", () => {
     ]);
   });
 
+  it("opens a club without requiring access to an active team", () => {
+    const [primary] = getSidebarGroups({
+      showStaff: false,
+      clubCalendarEnabled: true,
+    });
+    expect(
+      primary.items.find(item => item.href === "/arena/club")?.requiresTeam,
+    ).toBe(false);
+    expect(
+      primary.items.find(item => item.href === "/arena/squads")?.requiresTeam,
+    ).toBe(true);
+  });
+
   it("omits staff when user is not owner or staff", () => {
     const groups = getSidebarGroups({
       showStaff: false,

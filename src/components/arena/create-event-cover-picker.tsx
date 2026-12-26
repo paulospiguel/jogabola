@@ -18,7 +18,7 @@ interface CreateEventCoverPickerProps {
 }
 
 /**
- * Horizontal cover-image picker placed at the top of the create-event modal.
+ * Cover-image picker laid over the preview banner of the create-event modal.
  * Uploads directly to R2 via presigned URL and stores the public URL on form state.
  */
 export function CreateEventCoverPicker({
@@ -70,7 +70,7 @@ export function CreateEventCoverPicker({
   }
 
   return (
-    <div className="flex">
+    <div className="absolute top-2 right-2 flex gap-2">
       <input
         ref={inputRef}
         type="file"
@@ -85,7 +85,7 @@ export function CreateEventCoverPicker({
           disabled={uploading}
           onClick={handleRemove}
           aria-label={t("cover.remove")}
-          className="press grid size-11 place-items-center"
+          className="press grid size-11 place-items-center rounded-xl bg-black/55 text-white"
         >
           <Trash2 size={18} />
         </button>
@@ -95,16 +95,16 @@ export function CreateEventCoverPicker({
         type="button"
         disabled={uploading}
         onClick={() => inputRef.current?.click()}
-        aria-label={value ? t("cover.change") : t("cover.add")}
-        className="press grid size-11 place-items-center"
+        className="press flex min-h-11 items-center gap-2 rounded-xl bg-black/55 px-3 text-sm font-bold text-white"
       >
         {uploading ? (
           <Loader />
         ) : value ? (
-          <Pencil size={20} />
+          <Pencil size={16} aria-hidden />
         ) : (
-          <ImagePlus size={22} />
+          <ImagePlus size={18} aria-hidden />
         )}
+        {t("cover.changeImage")}
       </button>
       {uploadError && (
         <span role="alert" className="sr-only">

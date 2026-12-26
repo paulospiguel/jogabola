@@ -15,22 +15,34 @@ const mocks = vi.hoisted(() => ({
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
   },
   updateSet: vi.fn(),
+  metadata: vi.fn(),
+  visibility: vi.fn(),
+  previousDate: "1997-08-03" as string | null,
   revalidatePath: vi.fn(),
 }));
 
-vi.mock("@/db/client", () => ({
-  db: {
+vi.mock("@/db/client", () => {
+  const tx = {
     select: vi.fn(() => ({
       from: vi.fn(() => ({
         where: vi.fn(() => ({
-          limit: vi.fn(async () =>
-            mocks.currentUserFound ? [{ image: mocks.currentImage }] : [],
-          ),
+          limit: () =>
+            Object.assign(
+              [{ customFields: { birthDate: mocks.previousDate } }],
+              {
+                for: async () =>
+                  mocks.currentUserFound ? [{ image: mocks.currentImage }] : [],
+              },
+            ),
         })),
       })),
     })),
     update: vi.fn(() => ({
       set: vi.fn((patch: { image?: string | null; name: string }) => {
+        if ("isPublic" in patch) {
+          mocks.visibility(patch);
+          return { where: vi.fn().mockResolvedValue(undefined) };
+        }
         mocks.updateSet(patch);
         return {
           where: vi.fn(() => ({
@@ -47,12 +59,18 @@ vi.mock("@/db/client", () => ({
       }),
     })),
     insert: vi.fn(() => ({
-      values: vi.fn(() => ({
-        onConflictDoUpdate: vi.fn().mockResolvedValue(undefined),
-      })),
+      values: vi.fn(row => {
+        mocks.metadata(row.customFields);
+        return {
+          onConflictDoUpdate: vi.fn().mockResolvedValue(undefined),
+        };
+      }),
     })),
-  },
-}));
+  };
+  return {
+    db: { transaction: (fn: (client: typeof tx) => unknown) => fn(tx) },
+  };
+});
 vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));
@@ -71,6 +89,7 @@ const ORIGINAL_R2_PUBLIC_URL = process.env.R2_PUBLIC_URL;
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.currentUserFound = true;
+  mocks.previousDate = "1997-08-03";
   mocks.currentImage = null;
   mocks.getSession.mockResolvedValue({
     session: {},
@@ -242,5 +261,45 @@ describe("updateUserProfile server-side image validation (QA-036)", () => {
       success: false,
       error: { code: "VALIDATION_IMAGE_URL_INVALID" },
     });
+  });
+});
+
+describe("personal profile and public visibility", () => {
+  it("preserves a stored date when the caller edits another field", async () => {
+    const result = await updateUserProfile({
+      name: "Test Player",
+      birthDate: undefined,
+    });
+    expect(result.success).toBe(true);
+    expect(mocks.metadata.mock.calls[0][0]).not.toHaveProperty("birthDate");
+    expect(mocks.visibility).not.toHaveBeenCalled();
+  });
+  it.each([
+    "",
+    `${new Date().getFullYear() - 14}-01-01`,
+  ])("closes publication when eligibility is lost (%s)", async birthDate => {
+    const result = await updateUserProfile({ name: "Test Player", birthDate });
+    expect(result.success).toBe(true);
+    expect(mocks.visibility).toHaveBeenCalledWith(
+      expect.objectContaining({ isPublic: false }),
+    );
+    expect(mocks.metadata).toHaveBeenCalledWith(
+      expect.objectContaining({ birthDate: birthDate || null }),
+    );
+  });
+  it("does not restore old publication on completing an ambiguous date", async () => {
+    mocks.previousDate = "1997";
+    await updateUserProfile({ name: "Test Player", birthDate: "1997-04-04" });
+    expect(mocks.visibility).toHaveBeenCalledWith(
+      expect.objectContaining({ isPublic: false }),
+    );
+  });
+  it("rejects calendar dates that do not exist before writing anything", async () => {
+    const result = await updateUserProfile({
+      name: "Test Player",
+      birthDate: "1997-02-29",
+    });
+    expect(result.success).toBe(false);
+    expect(mocks.updateSet).not.toHaveBeenCalled();
   });
 });

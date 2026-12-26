@@ -3,7 +3,6 @@
 import { Shield } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { avatarColor } from "./tokens";
 
 interface TeamBadgeProps {
   teamId: number;
@@ -30,7 +29,6 @@ export function TeamBadge({
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const hasError = Boolean(logoUrl && failedUrl === logoUrl);
 
-  const color = avatarColor(teamId);
   const { box, icon } = SIZE_CLASSES[size];
   const validLogo =
     Boolean(logoUrl) &&
@@ -62,21 +60,12 @@ export function TeamBadge({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center",
+        "flex shrink-0 items-center justify-center border border-arena-border bg-arena-surface-el text-arena-text-sec",
         box,
         className,
       )}
-      style={{
-        backgroundColor: `${color}15`,
-        border: `1px solid ${color}35`,
-      }}
     >
-      <Shield
-        className={icon}
-        style={{ color }}
-        strokeWidth={1.8}
-        aria-hidden="true"
-      />
+      <Shield className={icon} strokeWidth={1.8} aria-hidden="true" />
     </div>
   );
 }

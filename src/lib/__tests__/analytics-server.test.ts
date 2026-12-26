@@ -68,6 +68,33 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it.each([
+  "pilot",
+  "off",
+  "prepare",
+  "invalid",
+])("does not export legacy account and payment identifiers in %s", async mode => {
+  vi.stubEnv("ARENA_THEME_MODE", mode);
+  vi.stubEnv("STATSIG_SERVER_SECRET_KEY", "test");
+  try {
+    mocks.cookieValue = JSON.stringify({
+      status: "accepted",
+      version: 2,
+      timestamp: new Date().toISOString(),
+      settings: { functional: true, analytics: true, marketing: false },
+    });
+    const { trackServerEvent } = await import("@/lib/analytics-server");
+    await trackServerEvent("account", "payment_received", {
+      payment_id: 30,
+      price_cents: 900,
+    });
+    expect(mocks.statsigConstructor).not.toHaveBeenCalled();
+    expect(mocks.logEvent).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
 describe("hasAnalyticsConsent", () => {
   const consentRecord = (analytics = true) =>
     JSON.stringify({

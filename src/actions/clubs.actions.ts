@@ -21,25 +21,52 @@ import {
 
 const noInput = z.object({}).optional();
 const listClubsInput = z
-  .object({ includeArchived: z.boolean().optional() })
+  .object({
+    includeArchived: z.boolean().optional(),
+    expectedAccountId: z.string().min(1).optional(),
+  })
   .optional();
 
 export const createClubWithTeam = withAuthAction(
-  createClubWithTeamSchema,
-  (user, input) => clubCalendar.createClubWithTeam(db, user.id, input),
+  createClubWithTeamSchema.extend({
+    expectedAccountId: z.string().min(1).optional(),
+  }),
+  async (user, { expectedAccountId, ...input }) => {
+    if (expectedAccountId && expectedAccountId !== user.id)
+      return { success: false, error: { code: "UNAUTHORIZED" } };
+    return clubCalendar.createClubWithTeam(db, user.id, input);
+  },
 );
 
 export const attachTeamToClub = withAuthAction(
-  attachTeamToClubSchema,
-  (user, input) => clubCalendar.attachTeamToClub(db, user.id, input),
+  attachTeamToClubSchema.extend({
+    expectedAccountId: z.string().min(1).optional(),
+  }),
+  async (user, { expectedAccountId, ...input }) => {
+    if (expectedAccountId && expectedAccountId !== user.id)
+      return { success: false, error: { code: "UNAUTHORIZED" } };
+    return clubCalendar.attachTeamToClub(db, user.id, input);
+  },
 );
 
-export const listMyClubs = withAuthAction(listClubsInput, (user, input) =>
-  clubCalendar.listMyClubs(db, user.id, input ?? {}),
+export const listMyClubs = withAuthAction(
+  listClubsInput,
+  async (user, input) => {
+    if (input?.expectedAccountId && input.expectedAccountId !== user.id)
+      return { success: false as const, error: { code: "UNAUTHORIZED" } };
+    return clubCalendar.listMyClubs(db, user.id, {
+      includeArchived: input?.includeArchived,
+    });
+  },
 );
 
 export const listAttachableTeams = withAuthAction(noInput, user =>
   clubCalendar.listAttachableTeams(db, user.id),
+);
+
+export const listVisibleClubTeams = withAuthAction(
+  clubScopeSchema,
+  (user, input) => clubCalendar.listVisibleClubTeams(db, user.id, input),
 );
 
 export const listClubSeasons = withAuthAction(clubScopeSchema, (user, input) =>

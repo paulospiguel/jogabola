@@ -1,7 +1,8 @@
 import { normalizePlayerSector } from "@/app/(mobile)/(protected)/arena/squads/_utils/squad-sectors";
 import { PAYMENT_OVERVIEW_STATUS } from "@/constants/payments";
 import type { SquadMember } from "@/hooks/use-dashboard";
-import type { Payment } from "@/hooks/use-payments";
+import type { Charge } from "@/hooks/use-payments";
+import { groupCharges, totals } from "../payments/ledger";
 
 export interface SquadPulseMetrics {
   total: number;
@@ -16,8 +17,9 @@ export interface SquadPulseMetrics {
 }
 
 export interface PaymentsPulseMetrics {
-  receivedAmount: number;
-  pendingAmount: number;
+  received: string;
+  pending: string;
+  validating: string;
   awaitingValidationCount: number;
   totalCount: number;
 }
@@ -49,55 +51,30 @@ export function computeSquadPulse(squad: SquadMember[]): SquadPulseMetrics {
   };
 }
 
-export function parsePaymentAmount(raw: string): number {
-  const normalized = raw.replace(/[^\d.,-]/g, "").replace(",", ".");
-  const parsed = Number.parseFloat(normalized);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 export function computePaymentsPulse(
-  payments: Payment[],
+  payments: Pick<Charge, "id" | "status" | "amountCents" | "currency">[],
+  money: (cents: number, currency: string) => string,
 ): PaymentsPulseMetrics {
-  let receivedAmount = 0;
-  let pendingAmount = 0;
-  let awaitingValidationCount = 0;
-
-  for (const payment of payments) {
-    const amount = parsePaymentAmount(payment.amount);
-    if (payment.status === PAYMENT_OVERVIEW_STATUS.CONFIRMED) {
-      receivedAmount += amount;
-    } else if (payment.status === PAYMENT_OVERVIEW_STATUS.VALIDATING) {
-      pendingAmount += amount;
-      awaitingValidationCount += 1;
-    } else if (payment.status === PAYMENT_OVERVIEW_STATUS.PENDING) {
-      pendingAmount += amount;
-    }
+  const unique = [...new Map(payments.map(row => [row.id, row])).values()];
+  const groups = groupCharges(unique, row => row.currency).map(rows => ({
+    currency: rows[0].currency,
+    ...totals(rows),
+  }));
+  function format(key: "confirmed" | "pending" | "validating") {
+    return groups
+      .filter(group => key === "confirmed" || group[key] > 0)
+      .map(group => money(group[key], group.currency))
+      .join(" · ");
   }
-
   return {
-    receivedAmount: Math.round(receivedAmount * 100) / 100,
-    pendingAmount: Math.round(pendingAmount * 100) / 100,
-    awaitingValidationCount,
-    totalCount: payments.length,
+    received: format("confirmed"),
+    pending: format("pending"),
+    validating: format("validating"),
+    awaitingValidationCount: unique.filter(
+      row => row.status === PAYMENT_OVERVIEW_STATUS.VALIDATING,
+    ).length,
+    totalCount: unique.length,
   };
-}
-
-export function formatCurrencyCompact(amount: number, locale: string): string {
-  const isWhole = Math.abs(amount - Math.round(amount)) < 0.005;
-  const resolvedLocale =
-    locale === "pt"
-      ? "pt-PT"
-      : locale === "es"
-        ? "es-ES"
-        : locale === "fr"
-          ? "fr-FR"
-          : locale;
-  return new Intl.NumberFormat(resolvedLocale, {
-    style: "currency",
-    currency: "EUR",
-    minimumFractionDigits: isWhole ? 0 : 2,
-    maximumFractionDigits: isWhole ? 0 : 2,
-  }).format(amount);
 }
 
 export function formatWeekEventDayTime(date: Date, locale: string): string {

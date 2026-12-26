@@ -19,17 +19,17 @@ export const LIGA_STANDINGS = [
 ] as const;
 
 export const TOP_SCORERS = [
-  { id: 1, name: "Carlos Mendes", role: "Avançado", goals: 12 },
-  { id: 2, name: "Rui Ferreira", role: "Médio", goals: 9 },
-  { id: 3, name: "Pedro Alves", role: "Avançado", goals: 7 },
-  { id: 4, name: "João Silva", role: "Médio", goals: 5 },
-  { id: 5, name: "Miguel Costa", role: "Defesa", goals: 3 },
+  { id: 1, name: "Carlos Mendes", role: "forward", goals: 12 },
+  { id: 2, name: "Rui Ferreira", role: "midfielder", goals: 9 },
+  { id: 3, name: "Pedro Alves", role: "forward", goals: 7 },
+  { id: 4, name: "João Silva", role: "midfielder", goals: 5 },
+  { id: 5, name: "Miguel Costa", role: "defender", goals: 3 },
 ] as const;
 
 export const TOP_ASSISTS = [
-  { id: 1, name: "Rui Ferreira", role: "Médio", assists: 10 },
-  { id: 2, name: "Carlos Mendes", role: "Avançado", assists: 7 },
-  { id: 3, name: "André Santos", role: "Médio", assists: 6 },
-  { id: 4, name: "Pedro Alves", role: "Avançado", assists: 4 },
-  { id: 5, name: "Luís Pereira", role: "Lateral", assists: 3 },
+  { id: 1, name: "Rui Ferreira", role: "midfielder", assists: 10 },
+  { id: 2, name: "Carlos Mendes", role: "forward", assists: 7 },
+  { id: 3, name: "André Santos", role: "midfielder", assists: 6 },
+  { id: 4, name: "Pedro Alves", role: "forward", assists: 4 },
+  { id: 5, name: "Luís Pereira", role: "fullBack", assists: 3 },
 ] as const;

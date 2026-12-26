@@ -1,14 +1,16 @@
 import { addDays, format, isSameMonth, isToday, startOfWeek } from "date-fns";
 import type { Locale } from "date-fns/locale";
-import { cn } from "@/lib/utils";
+import { ChevronRight, X } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { FixturePhoto } from "@/components/arena/fixture-photo";
 import type { SessionRow } from "../_types/calendar-events";
 import {
   getMonthGrid,
   inferType,
-  TYPE_CONFIG,
   toDate,
 } from "../_utils/calendar-event-utils";
-import { CalendarEventCard } from "./calendar-event-card";
 
 interface CalendarMonthViewProps {
   dfLocale: Locale;
@@ -23,120 +25,127 @@ interface CalendarMonthViewProps {
 
 export function CalendarMonthView({
   dfLocale,
-  eventCountLabel,
   events,
   eventsByDate,
   getStatusLabel,
   isPending,
   monthStart,
-  totalEvents,
 }: CalendarMonthViewProps) {
+  const c = useTranslations("callups"),
+    home = useTranslations("arenaHome"),
+    t = useTranslations("arenaCalendar");
+  const [day, setDay] = useState<string>();
+  const options = { locale: dfLocale };
+  const label = (d: Date, pattern: string) =>
+    format(d, pattern, options).replaceAll(".", "");
+  const next = events.find(
+    e => e.status !== "cancelled" && toDate(e.startsAt) >= new Date(),
+  );
+  const others = events.filter(e => e !== next);
+  const matches = day
+    ? (eventsByDate[day] ?? [])
+    : next
+      ? [next, ...others]
+      : others;
+  const week = startOfWeek(monthStart, { weekStartsOn: 1 });
   return (
-    <div
-      className={cn(
-        "transition-opacity duration-200",
-        "lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8",
-        isPending && "opacity-40",
-      )}
-    >
+    <div className="fixture-calendar" aria-busy={isPending}>
       <div>
-        <div className="grid grid-cols-7 gap-1 mb-1">
-          {Array.from({ length: 7 }, (_, index) => {
-            const day = addDays(
-              startOfWeek(new Date(), { weekStartsOn: 1 }),
-              index,
+        <div className="fixture-grid">
+          {Array.from({ length: 7 }, (_, i) => (
+            <span key={format(addDays(week, i), "E")}>
+              {label(addDays(week, i), "EEE")}
+            </span>
+          ))}
+          {getMonthGrid(monthStart).map(d => {
+            const key = format(d, "yyyy-MM-dd"),
+              list = eventsByDate[key] ?? [],
+              cancelled = list.some(e => e.status === "cancelled"),
+              active = list.some(e => e.status !== "cancelled");
+            const content = (
+              <>
+                {d.getDate()}
+                <span>
+                  {active && <i className="fixture-dot" />}
+                  {cancelled && <X aria-hidden size={12} />}
+                </span>
+              </>
             );
-
-            return (
-              <div
-                key={format(day, "yyyy-MM-dd")}
-                className="text-center text-2xs font-bold uppercase tracking-wider text-arena-text-muted py-1.5"
+            return list.length ? (
+              <button
+                key={key}
+                type="button"
+                className="press"
+                aria-label={`${label(d, "PPPP")} · ${t("nav.eventCount", { count: list.length })}${cancelled ? ` · ${t("status.cancelled")}` : ""}`}
+                aria-pressed={day === key}
+                aria-current={isToday(d) ? "date" : undefined}
+                onClick={() => setDay(key === day ? undefined : key)}
               >
-                {format(day, "EEE", { locale: dfLocale })}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1">
-          {getMonthGrid(monthStart).map(day => {
-            const key = format(day, "yyyy-MM-dd");
-            const dayEvents = eventsByDate[key] ?? [];
-            const today = isToday(day);
-            const inMonth = isSameMonth(day, monthStart);
-            const dots = dayEvents.slice(0, 3);
-            const overflow = dayEvents.length - 3;
-            return (
+                {content}
+              </button>
+            ) : (
               <div
                 key={key}
-                className="flex flex-col items-center rounded-xl p-1.5 min-h-14 transition-colors"
-                style={{
-                  backgroundColor: today
-                    ? "color-mix(in srgb, var(--color-arena-primary) 10%, transparent)"
-                    : dayEvents.length > 0 && inMonth
-                      ? "var(--color-arena-surface)"
-                      : "transparent",
-                  border: today
-                    ? "1px solid color-mix(in srgb, var(--color-arena-primary) 30%, transparent)"
-                    : "1px solid transparent",
-                  opacity: inMonth ? 1 : 0.3,
-                }}
+                data-month={isSameMonth(d, monthStart)}
+                aria-current={isToday(d) ? "date" : undefined}
               >
-                <span
-                  className="text-[13px] font-bold mb-1"
-                  style={{
-                    color: today
-                      ? "var(--color-arena-primary)"
-                      : "var(--color-arena-text)",
-                  }}
-                >
-                  {format(day, "d")}
-                </span>
-                {dots.length > 0 && (
-                  <div className="flex gap-0.5 flex-wrap justify-center">
-                    {dots.map(event => {
-                      const cfg = TYPE_CONFIG[inferType(event.title)];
-                      return (
-                        <span
-                          key={event.id}
-                          className="w-1.5 h-1.5 rounded-full"
-                          style={{ backgroundColor: cfg.dot }}
-                        />
-                      );
-                    })}
-                    {overflow > 0 && (
-                      <span className="text-2xs font-bold text-arena-text-muted">
-                        +{overflow}
-                      </span>
-                    )}
-                  </div>
-                )}
+                {content}
               </div>
             );
           })}
         </div>
-      </div>
-
-      {totalEvents > 0 && (
-        <div className="mt-6 lg:mt-0">
-          <div className="jb-section-label mb-3">{eventCountLabel}</div>
-          <div className="flex flex-col gap-2">
-            {events
-              .sort(
-                (first, second) =>
-                  toDate(first.startsAt).getTime() -
-                  toDate(second.startsAt).getTime(),
-              )
-              .map(event => (
-                <CalendarEventCard
-                  key={event.id}
-                  session={event}
-                  statusLabel={getStatusLabel(event.status)}
-                />
-              ))}
-          </div>
+        <div className="fixture-legend">
+          <i className="fixture-dot" />
+          {c("withEvent")}
+          <X size={14} />
+          {t("status.cancelled")}
+          <strong>
+            {t("today")} · {label(new Date(), "d MMM")}
+          </strong>
         </div>
-      )}
+      </div>
+      <section>
+        {matches.map(e => (
+          <div key={e.id}>
+            {e === next && (
+              <h2 className="fixture-label">
+                {inferType(e.title, e.eventType) === "training"
+                  ? home("training")
+                  : inferType(e.title, e.eventType) === "game"
+                    ? home("game")
+                    : c("next")}
+              </h2>
+            )}
+            <Link
+              href={`/arena/events/${e.id}`}
+              className="press fixture-match"
+            >
+              {e === next && (
+                <div>
+                  <FixturePhoto cover={e.coverImageUrl} />
+                </div>
+              )}
+              <div>
+                <h3>{e.title}</h3>
+                <time>{label(toDate(e.startsAt), "EEE d MMM · HH:mm")}</time>
+                {e.location && <p>{e.location}</p>}
+                {getStatusLabel(e.status) && (
+                  <strong
+                    className={
+                      e.status === "cancelled"
+                        ? "text-arena-danger"
+                        : "text-arena-primary"
+                    }
+                  >
+                    {getStatusLabel(e.status)}
+                  </strong>
+                )}
+              </div>
+              <ChevronRight size={19} />
+            </Link>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

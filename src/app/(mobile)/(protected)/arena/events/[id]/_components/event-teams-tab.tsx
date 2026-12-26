@@ -98,7 +98,7 @@ export function EventTeamsTab({
             </div>
           </div>
           <div className="text-right shrink-0">
-            <span className="font-sora font-extrabold text-lg text-arena-text">
+            <span className="font-display font-extrabold text-lg text-arena-text">
               {totalFilled}
               <span className="text-xs font-semibold text-arena-text-muted">
                 /{totalSpots}
@@ -125,7 +125,7 @@ export function EventTeamsTab({
             </div>
           </div>
           <div className="text-right shrink-0">
-            <span className="font-sora font-extrabold text-lg text-arena-text">
+            <span className="font-display font-extrabold text-lg text-arena-text">
               {totalFilled}
               <span className="text-xs font-semibold text-arena-text-muted">
                 /{totalSpots}
@@ -259,7 +259,7 @@ export function EventTeamsTab({
                   </span>
                 </div>
               </div>
-              <span className="font-sora font-extrabold text-sm text-arena-primary shrink-0">
+              <span className="font-display font-extrabold text-sm text-arena-primary shrink-0">
                 {guest.rating.toFixed(1)}
               </span>
             </div>
@@ -299,7 +299,7 @@ export function EventTeamsTab({
         className="bg-arena-surface border border-arena-primary/30 rounded-[16px] p-4 flex flex-col gap-4 relative overflow-hidden"
         style={{
           background:
-            "linear-gradient(135deg, rgba(124, 255, 79, 0.08) 0%, var(--color-arena-surface) 60%)",
+            "linear-gradient(135deg, color-mix(in srgb,var(--color-arena-primary) 8%,transparent) 0%, var(--color-arena-surface) 60%)",
         }}
       >
         <div className="flex items-center gap-3">
@@ -328,7 +328,7 @@ export function EventTeamsTab({
           onClick={handleBalance}
           loading={balancing}
           disabled={roster.length === 0}
-          className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95 font-bold h-auto py-3 rounded-xl text-sm transition-all gap-1.5 shadow-[0_0_24px_rgba(124,255,79,0.22)] arena-light:shadow-none disabled:opacity-60 whitespace-normal text-center"
+          className="w-full bg-arena-primary text-arena-on-primary hover:bg-arena-primary/95 font-bold h-auto py-3 rounded-xl text-sm transition-all gap-1.5 shadow-[0_0_24px_color-mix(in_srgb,var(--color-arena-primary)_22%,transparent)] arena-light:shadow-none disabled:opacity-60 whitespace-normal text-center"
         >
           {!balancing && <Sparkles className="w-4 h-4 shrink-0 fill-current" />}
           {t("interactive.aiBalancerCta", {

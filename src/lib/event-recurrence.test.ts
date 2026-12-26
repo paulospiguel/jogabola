@@ -6,6 +6,22 @@ import {
 } from "./event-recurrence";
 
 describe("generateRecurringOccurrences", () => {
+  it.each([
+    ["2027-03-22T18:00:00Z", "2027-03-29T17:00:00Z"],
+    ["2027-10-25T17:00:00Z", "2027-11-01T18:00:00Z"],
+    ["2027-03-22T00:15:00Z", "2027-03-28T23:15:00Z"],
+  ])("keeps local time across the Lisbon clock change (%s)", (first, second) => {
+    const start = new Date(first);
+    const end = new Date(second);
+    const result = generateRecurringOccurrences({
+      start,
+      frequency: "weekly",
+      endDate: end,
+      timeZone: "Europe/Lisbon",
+    });
+    expect(result).toEqual({ success: true, occurrences: [start, end] });
+  });
+
   it("steps weekly, inclusive of the end date boundary", () => {
     const start = new Date(2026, 0, 5, 20, 0); // Mon Jan 5 2026, 20:00
     const endDate = new Date(2026, 0, 26); // Mon Jan 26 2026 (time ignored)
@@ -112,6 +128,14 @@ describe("generateRecurringOccurrences", () => {
 });
 
 describe("validateEventRange", () => {
+  it("rejects a zero-duration event", () => {
+    const date = new Date(2027, 2, 20, 11, 0);
+    expect(validateEventRange(date, date)).toEqual({
+      success: false,
+      error: "END_BEFORE_START",
+    });
+  });
+
   it("accepts an end date after the start date within the cap", () => {
     const start = new Date(2026, 0, 5, 20, 0);
     const end = new Date(2026, 0, 7, 22, 0);

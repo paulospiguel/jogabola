@@ -4,6 +4,7 @@ import { Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { eventAuthHref } from "../_utils/event-auth-href";
 
 interface RsvpSuccessStepProps {
   eventId: number;
@@ -42,31 +43,38 @@ export function RsvpSuccessStep({
         </p>
       </div>
 
-      <div className="w-full rounded-[16px] border border-arena-border bg-arena-surface p-4 text-left">
-        <div className="mb-2 flex items-center gap-2">
-          <Sparkles size={16} className="text-arena-primary" />
-          <span className="text-[13px] font-bold text-arena-text">
-            {t("createAthleteAccount")}
-          </span>
+      {guestEmail && (
+        <div className="w-full rounded-[16px] border border-arena-border bg-arena-surface p-4 text-left">
+          <div className="mb-2 flex items-center gap-2">
+            <Sparkles size={16} className="text-arena-primary" />
+            <span className="text-[13px] font-bold text-arena-text">
+              {t("createAthleteAccount")}
+            </span>
+          </div>
+          <p className="mb-3 text-[12px] text-arena-text-muted">
+            {t("createAccountFree")}
+          </p>
+          <Link
+            href={eventAuthHref({
+              eventId,
+              eventSlug,
+              mode: "register",
+              email: registerEmail,
+            })}
+            className={cn(
+              "press flex h-[44px] w-full items-center justify-center gap-2 rounded-[12px] bg-arena-primary text-[13px] font-bold text-arena-on-primary no-underline transition-all hover:bg-arena-primary/90",
+            )}
+          >
+            <Sparkles size={15} />
+            {t("createFreeAccount")}
+          </Link>
         </div>
-        <p className="mb-3 text-[12px] text-arena-text-muted">
-          {t("createAccountFree")}
-        </p>
-        <Link
-          href={`/auth?mode=register&email=${encodeURIComponent(registerEmail)}&callbackURL=/event/${eventSlug || eventId}`}
-          className={cn(
-            "flex h-[44px] w-full items-center justify-center gap-2 rounded-[12px] bg-arena-primary text-[13px] font-bold text-arena-bg no-underline transition-all hover:bg-arena-primary/90",
-          )}
-        >
-          <Sparkles size={15} />
-          {t("createFreeAccount")}
-        </Link>
-      </div>
+      )}
 
       <button
         type="button"
         onClick={onClose}
-        className="text-[12px] text-arena-text-muted transition-colors hover:text-arena-text"
+        className="press min-h-11 text-sm font-bold text-arena-text-sec transition-colors hover:text-arena-text"
       >
         {t("close")}
       </button>

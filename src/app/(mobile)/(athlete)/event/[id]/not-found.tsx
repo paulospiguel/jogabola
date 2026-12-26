@@ -8,7 +8,7 @@ export default async function AthleteEventNotFound() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-arena-bg px-4 text-center">
-      <Logo size="medium" variant="white" />
+      <Logo size="medium" variant="white" className="max-w-full" />
       <p className="text-sm text-arena-text-muted">{t("eventNotFound")}</p>
       <Link
         href="/"

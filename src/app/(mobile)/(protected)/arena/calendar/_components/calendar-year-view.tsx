@@ -43,7 +43,7 @@ export function CalendarYearView({
               key={format(monthStart, "yyyy-MM")}
               type="button"
               onClick={() => onSelectMonth(monthStart)}
-              className="flex flex-col gap-2 rounded-xl p-4 text-left transition-all hover:brightness-110 active:scale-[0.98]"
+              className="press flex flex-col gap-2 rounded-xl p-4 text-left transition-all hover:brightness-110 active:scale-[0.98]"
               style={{
                 backgroundColor: isCurrent
                   ? "color-mix(in srgb, var(--color-arena-primary) 8%, transparent)"
@@ -67,7 +67,8 @@ export function CalendarYearView({
                 <>
                   <div className="flex flex-wrap gap-0.5">
                     {monthEvents.slice(0, 8).map(event => {
-                      const cfg = TYPE_CONFIG[inferType(event.title)];
+                      const cfg =
+                        TYPE_CONFIG[inferType(event.title, event.eventType)];
                       return (
                         <span
                           key={event.id}
@@ -87,7 +88,7 @@ export function CalendarYearView({
                   </span>
                 </>
               ) : (
-                <span className="text-[11px] text-arena-text-muted/50">
+                <span className="text-[11px] text-arena-text-sec">
                   {noEventsLabel}
                 </span>
               )}

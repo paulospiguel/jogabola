@@ -67,7 +67,7 @@ export function JbAvatar({
         className={cn(
           "font-bold",
           fallbackStyle === "neutral"
-            ? "bg-[#151C26] text-[#F5F7FA]"
+            ? "bg-arena-night text-white"
             : "bg-arena-surface-el text-arena-text",
         )}
         style={{

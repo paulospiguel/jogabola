@@ -1,298 +1,221 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import {
+  CalendarDays,
+  ChartNoAxesColumn,
+  ChevronDown,
+  CircleHelp,
+  Mail,
+  MessagesSquare,
+  RefreshCw,
+  Shirt,
+  Trophy,
+  UserRoundPlus,
+  UsersRound,
+  Wallet,
+} from "lucide-react";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { UserRole } from "@/actions/onboarding.actions";
-import { Cta } from "@/components/arena/cta";
-import { NationalityFlag } from "@/components/arena/nationality-flag";
+import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
+import { FEATURES } from "@/lib/features";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  getRegionDisplayName,
-  PROFILE_COUNTRY_CODES,
-} from "@/lib/profile-details";
-import { cn } from "@/lib/utils";
+  goals,
+  type SurveyDraft,
+  situations,
+  type UserRole,
+} from "@/lib/onboarding";
+import { offeredOrientations } from "@/lib/onboarding-continuation";
+import { ChoiceMark } from "./choice-sheet";
 import { toggleSurveyChoice } from "./survey-choices";
+import { SurveySelect } from "./survey-select";
 
-const CAPTAIN_INTENTION_OPTIONS = [
-  "organize_games",
-  "payments",
-  "grow_team",
-  "stats",
-  "communication",
-  "competitions",
-] as const;
+const symbols = {
+  organize_games: CalendarDays,
+  payments: Wallet,
+  grow_team: UserRoundPlus,
+  stats: ChartNoAxesColumn,
+  communication: MessagesSquare,
+  competitions: Trophy,
+  team: UsersRound,
+  club: ClubCrestIcon,
+  undecided: CircleHelp,
+  casual: Shirt,
+  league: Trophy,
+  migrated: RefreshCw,
+};
 
-const ATHLETE_INTENTION_OPTIONS = [
-  "stats",
-  "competitions",
-  "payments",
-  "communication",
-] as const;
-
-const CAPTAIN_CONTEXT_OPTIONS = [
-  "new_team",
-  "casual",
-  "league",
-  "migrated",
-  "manual",
-] as const;
-
-const ATHLETE_CONTEXT_OPTIONS = ["casual", "league", "migrated"] as const;
-
-type IntentionSlug = (typeof CAPTAIN_INTENTION_OPTIONS)[number];
-type ContextSlug = (typeof CAPTAIN_CONTEXT_OPTIONS)[number];
-
-export interface SurveyDraft {
-  intentions: string[];
-  context: ContextSlug | null;
-  nationality?: string;
-}
-
-interface SurveyStepProps {
-  draft: SurveyDraft;
-  setDraft: (draft: SurveyDraft) => void;
-  question: "intentions" | "context" | "both";
-  onNext: () => void;
-  onBack: () => void;
-  role: UserRole;
-  onSubmit: (
-    intentions: string[],
-    context: string,
-    nationality?: string,
-  ) => Promise<void>;
-  onSkip: () => void;
-}
-
-interface TagChipProps {
-  label: string;
-  selected: boolean;
-  onClick: () => void;
-}
-
-function TagChip({ label, selected, onClick }: TagChipProps) {
+export function RoleCards({
+  selected,
+  choose,
+}: {
+  selected: UserRole | null;
+  choose: (value: UserRole) => void;
+}) {
+  const t = useTranslations("entry");
   return (
-    <motion.button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      whileTap={{ scale: 0.97 }}
-      transition={{ duration: 0.12, ease: [0.4, 0, 0.2, 1] }}
-      className={cn(
-        "min-h-11 cursor-pointer rounded-[10px] border px-3 py-2.5 text-left text-[12px] arena-pilot:text-base font-semibold leading-snug transition-all duration-200",
-        selected
-          ? "border-arena-primary bg-arena-primary/10 text-arena-primary shadow-[0_0_22px_rgba(124,255,79,.10)]"
-          : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/40 hover:bg-arena-surface-el",
-      )}
-    >
-      {label}
-    </motion.button>
+    <div className="journey-roles">
+      {(["captain", "athlete"] as const).map(role => (
+        <button
+          key={role}
+          type="button"
+          className="press journey-card"
+          aria-pressed={selected === role}
+          onClick={() => choose(role)}
+        >
+          <Image
+            src={
+              role === "captain"
+                ? "/images/website/capitao.webp"
+                : "/images/website/kick.webp"
+            }
+            sizes="(max-width: 640px) 100vw, 660px"
+            alt=""
+            priority
+            fill
+          />
+          <strong>
+            {t(
+              role === "captain"
+                ? FEATURES.clubCalendar
+                  ? "manageRole"
+                  : "team"
+                : "playRole",
+            )}
+          </strong>
+          <span>{t(`${role}Detail`)}</span>
+          <ChoiceMark checked={selected === role} />
+        </button>
+      ))}
+    </div>
   );
 }
 
-export function SurveyStep({
-  role,
-  onSubmit,
-  onSkip,
-  question,
-  onNext,
-  onBack,
-  draft,
-  setDraft,
-}: SurveyStepProps) {
-  const t = useTranslations("onboarding.survey");
-  const common = useTranslations("common");
-  const cta = useTranslations("onboarding.cta");
-  const locale = useLocale();
-  const { intentions, context, nationality = "" } = draft;
-  const [submitting, setSubmitting] = useState(false);
+interface SurveyProps {
+  role: UserRole;
+  draft: SurveyDraft;
+  update: (changes: Partial<SurveyDraft>) => void;
+  context: boolean;
+}
 
-  const intentionOptions =
-    role === "athlete" ? ATHLETE_INTENTION_OPTIONS : CAPTAIN_INTENTION_OPTIONS;
-  const contextOptions =
-    role === "athlete" ? ATHLETE_CONTEXT_OPTIONS : CAPTAIN_CONTEXT_OPTIONS;
-
-  function toggleIntention(slug: IntentionSlug) {
-    setDraft({ ...draft, intentions: toggleSurveyChoice(intentions, slug) });
-  }
-
-  async function handleSubmit() {
-    setSubmitting(true);
-    try {
-      await onSubmit(intentions, context ?? "", nationality || undefined);
-    } catch {
-      // Error copy is rendered by the parent onboarding shell.
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  return (
-    <div className="relative w-full max-w-[480px]" data-role={role}>
-      <div className="mb-8 flex items-center justify-between px-1">
-        <div>
-          <h1 className="font-sora text-[26px] font-extrabold leading-tight text-arena-text">
-            {t("header")}
-          </h1>
-          <p className="mt-1.5 text-[13px] arena-pilot:text-base leading-relaxed text-arena-text-sec">
-            {t("tagline")}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-1.5 w-1.5 rounded-full bg-arena-primary" />
-          <span className="h-1.5 w-5 rounded-full bg-arena-primary" />
-        </div>
-      </div>
-
-      <div className="space-y-6">
-        <section hidden={question === "context"}>
-          <div className="mb-3 flex items-end justify-between gap-3 arena-pilot:flex-wrap">
-            <h2 className="font-sora text-[15px] arena-pilot:text-base font-bold text-arena-text">
-              {t("q1Label")}
-            </h2>
-            <span className="shrink-0 text-2xs arena-pilot:text-sm font-bold tracking-[0.12em] text-arena-text-muted uppercase">
-              {t("q1Hint")}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {intentionOptions.map(slug => (
-              <TagChip
-                key={slug}
-                label={t(`intentions.${slug}`)}
-                selected={intentions.includes(slug)}
-                onClick={() => toggleIntention(slug)}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section hidden={question === "intentions"}>
-          <h2 className="mb-3 font-sora text-[15px] arena-pilot:text-base font-bold text-arena-text">
-            {t("q2Label")}
-          </h2>
-
-          <div className="grid grid-cols-1 gap-2.5">
-            {contextOptions.map(slug => (
-              <TagChip
-                key={slug}
-                label={t(`context.${slug}`)}
-                selected={context === slug}
-                onClick={() => setDraft({ ...draft, context: slug })}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section hidden={question === "intentions"}>
-          <div className="mb-2.5 flex items-end justify-between gap-3">
-            <h2 className="font-sora text-[15px] arena-pilot:text-base font-bold text-arena-text">
-              {t("nationalityLabel")}
-            </h2>
-            <span className="shrink-0 text-2xs arena-pilot:text-xs font-bold tracking-[0.12em] text-arena-text-muted uppercase">
-              {t("nationalityOptional")}
-            </span>
-          </div>
-          <Select
-            value={nationality || "__none__"}
-            onValueChange={value =>
-              setDraft({
-                ...draft,
-                nationality: value === "__none__" ? "" : value,
-              })
-            }
-          >
-            <SelectTrigger
-              aria-label={t("nationalityLabel")}
-              className="h-11 rounded-xl border-arena-border bg-arena-surface px-3.5 text-arena-text hover:border-arena-primary/40"
-              style={{ borderRadius: "12px" }}
+export function SurveyStep({ role, draft, update, context }: SurveyProps) {
+  const t = useTranslations("entry");
+  const count = draft.intentions.length;
+  const athlete = role === "athlete";
+  const [expanded, setExpanded] = useState(
+    !!(draft.nationality || (!athlete && draft.context)),
+  );
+  if (!context)
+    return (
+      <div className="journey-options" data-goals={role}>
+        {goals[role].map(goal => {
+          const Icon = symbols[goal];
+          const checked = draft.intentions.includes(goal);
+          return (
+            <button
+              type="button"
+              key={goal}
+              className="press journey-option"
+              aria-pressed={checked}
+              aria-disabled={!checked && count === 3}
+              onClick={() =>
+                update({
+                  intentions: toggleSurveyChoice(draft.intentions, goal),
+                })
+              }
             >
-              <SelectValue>
-                <span className="flex items-center gap-2.5">
-                  <NationalityFlag
-                    nationality={nationality || null}
-                    undefinedLabel={t("nationalityUndefined")}
-                    size={18}
-                  />
-                  <span className="truncate">
-                    {nationality
-                      ? getRegionDisplayName(nationality, locale)
-                      : t("nationalityUndefined")}
-                  </span>
-                </span>
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent className="border-arena-border bg-arena-surface text-arena-text">
-              <SelectItem value="__none__">
-                <span className="flex items-center gap-2.5">
-                  <NationalityFlag
-                    nationality={null}
-                    undefinedLabel={t("nationalityUndefined")}
-                    size={18}
-                  />
-                  <span className="text-arena-text-sec">
-                    {t("nationalityUndefined")}
-                  </span>
-                </span>
-              </SelectItem>
-              {PROFILE_COUNTRY_CODES.map(code => (
-                <SelectItem key={code} value={code}>
-                  <span className="flex items-center gap-2.5">
-                    <NationalityFlag nationality={code} size={18} />
-                    <span>{getRegionDisplayName(code, locale)}</span>
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </section>
+              <Icon size={22} aria-hidden />
+              <span>{t(goal)}</span>
+              <ChoiceMark checked={checked} />
+            </button>
+          );
+        })}
       </div>
-
-      {question !== "both" && (
-        <button
-          type="button"
-          className="press mt-3 min-h-11 px-3 text-base font-semibold text-arena-text"
-          disabled={submitting}
-          onClick={onBack}
-        >
-          {common("back")}
-        </button>
+    );
+  const intent = draft.managementIntent;
+  return (
+    <>
+      <div className="journey-options">
+        {athlete
+          ? situations.athlete.map(item => {
+              const Icon = symbols[item];
+              const checked = draft.context === item;
+              return (
+                <button
+                  type="button"
+                  className="press journey-option"
+                  key={item}
+                  aria-pressed={checked}
+                  onClick={() => update({ context: checked ? "" : item })}
+                >
+                  <Icon size={22} aria-hidden />
+                  <span>{t(item)}</span>
+                  <ChoiceMark checked={checked} />
+                </button>
+              );
+            })
+          : offeredOrientations().map(item => {
+              const Icon = symbols[item];
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  className="press journey-option"
+                  aria-pressed={item === intent}
+                  onClick={() =>
+                    update({
+                      managementIntent: item === intent ? undefined : item,
+                    })
+                  }
+                >
+                  <Icon size={22} aria-hidden />
+                  <span>
+                    {t(item)}
+                    {item !== "undecided" && (
+                      <small>{t(`${item}Detail`)}</small>
+                    )}
+                  </span>
+                  <ChoiceMark checked={item === intent} />
+                </button>
+              );
+            })}
+      </div>
+      {athlete ? (
+        <p className="journey-info">
+          <Mail size={21} aria-hidden />
+          {t("invitation")}
+        </p>
+      ) : (
+        intent && (
+          <p className="journey-tip" aria-live="polite">
+            {t(`${intent}Tip`)}
+          </p>
+        )
       )}
-      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
-        <Cta
-          type="button"
-          onClick={onSkip}
-          disabled={submitting}
-          variant="ghost"
-          size="lg"
-          className="sm:flex-1"
-        >
-          {t("skip")}
-        </Cta>
-
-        <Cta
-          type="button"
-          onClick={question === "intentions" ? onNext : handleSubmit}
-          loading={submitting}
-          size="lg"
-          className="gap-2 shadow-[0_0_20px_rgba(124,255,79,0.25)] sm:flex-1"
-        >
-          {question === "intentions"
-            ? cta("continue")
-            : submitting
-              ? t("submitting")
-              : t("submit")}
-          {!submitting && <ArrowRight size={16} strokeWidth={2.5} />}
-        </Cta>
-      </div>
-    </div>
+      <button
+        type="button"
+        className="press journey-details"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        {t(athlete ? "athleteExtras" : "captainExtras")}
+        <ChevronDown size={19} aria-hidden />
+      </button>
+      {expanded && (
+        <div className="journey-fields">
+          {!athlete && (
+            <SurveySelect
+              value={draft.context}
+              onSelect={context => update({ context })}
+            />
+          )}
+          <SurveySelect
+            country
+            value={draft.nationality ?? ""}
+            onSelect={nationality =>
+              update({ nationality: nationality || undefined })
+            }
+          />
+        </div>
+      )}
+    </>
   );
 }

@@ -299,7 +299,7 @@ export function EventDatePicker({
                 today:
                   "border border-arena-primary/40 text-arena-primary rounded-lg",
                 selected:
-                  "[&_button]:!bg-arena-primary [&_button]:!text-arena-bg [&_button]:font-black [&_button]:shadow-[0_0_10px_rgba(124,255,79,0.3)]",
+                  "[&_button]:!bg-arena-primary [&_button]:!text-arena-bg [&_button]:font-black [&_button]:shadow-[0_0_10px_color-mix(in_srgb,var(--color-arena-primary)_30%,transparent)]",
                 disabled: "opacity-25 cursor-not-allowed",
                 outside: "opacity-20",
               }}
@@ -349,7 +349,7 @@ export function EventDatePicker({
               <button
                 type="button"
                 onClick={handleConfirm}
-                className="press flex-[2] h-9 rounded-xl bg-arena-primary text-[12px] font-black text-arena-bg hover:bg-arena-primary/90 shadow-[0_0_16px_rgba(124,255,79,0.2)] transition-all"
+                className="press flex-[2] h-9 rounded-xl bg-arena-primary text-[12px] font-black text-arena-bg hover:bg-arena-primary/90 shadow-[0_0_16px_color-mix(in_srgb,var(--color-arena-primary)_20%,transparent)] transition-all"
               >
                 {tCommon("confirmAction")}
               </button>

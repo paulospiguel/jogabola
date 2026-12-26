@@ -3,6 +3,7 @@
 import { ArrowRight, LogIn, User } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { eventAuthHref } from "../_utils/event-auth-href";
 import { SubmitBtn } from "./athlete-rsvp-fields";
 
 interface GuestIdentity {
@@ -59,32 +60,37 @@ export function WelcomeBackStep({
 }
 
 interface ChooseStepProps {
+  eventId: number;
+  eventSlug?: string | null;
   onGuest: () => void;
   onLogin: () => void;
 }
 
-export function ChooseStep({ onGuest, onLogin }: ChooseStepProps) {
+export function ChooseStep({
+  eventId,
+  eventSlug,
+  onGuest,
+  onLogin,
+}: ChooseStepProps) {
   const t = useTranslations("athleteRsvp");
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="mb-2 text-[13px] text-arena-text-muted">
-        {t("choosePrompt")}
-      </p>
+      <p className="text-sm text-arena-text-sec">{t("choosePrompt")}</p>
 
       <button
         type="button"
         onClick={onLogin}
-        className="group flex items-center gap-4 rounded-[14px] border border-arena-border bg-arena-surface p-4 text-left transition-all hover:border-arena-primary/40 hover:bg-arena-primary/5"
+        className="group press flex items-center gap-3 wrap-anywhere rounded-[14px] border border-arena-border bg-arena-surface p-3 text-left transition-colors hover:border-arena-primary/40 hover:bg-arena-primary/5"
       >
         <div className="flex size-10 shrink-0 items-center justify-center rounded-[11px] border border-arena-primary/30 bg-arena-primary/10 text-arena-primary">
           <LogIn size={20} strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <div className="flex-1">
-          <p className="text-[14px] font-bold text-arena-text">
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-bold leading-tight text-arena-text">
             {t("hasAccountOption")}
           </p>
-          <p className="text-[12px] text-arena-text-muted">
+          <p className="mt-1 text-sm leading-snug text-arena-text-sec">
             {t("hasAccountHint")}
           </p>
         </div>
@@ -97,16 +103,16 @@ export function ChooseStep({ onGuest, onLogin }: ChooseStepProps) {
       <button
         type="button"
         onClick={onGuest}
-        className="group flex items-center gap-4 rounded-[14px] border border-arena-border bg-arena-surface p-4 text-left transition-all hover:border-arena-info/40 hover:bg-arena-info/5"
+        className="group press flex items-center gap-3 wrap-anywhere rounded-[14px] border border-arena-border bg-arena-surface p-3 text-left transition-colors hover:border-arena-info/40 hover:bg-arena-info/5"
       >
         <div className="flex size-10 shrink-0 items-center justify-center rounded-[11px] border border-arena-info/30 bg-arena-info/10 text-arena-info">
           <User size={20} strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <div className="flex-1">
-          <p className="text-[14px] font-bold text-arena-text">
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-bold leading-tight text-arena-text">
             {t("continueAsGuest")}
           </p>
-          <p className="text-[12px] text-arena-text-muted">
+          <p className="mt-1 text-sm leading-snug text-arena-text-sec">
             {t("guestEmailHint")}
           </p>
         </div>
@@ -116,11 +122,11 @@ export function ChooseStep({ onGuest, onLogin }: ChooseStepProps) {
         />
       </button>
 
-      <p className="mt-1 text-center text-[11px] text-arena-text-muted">
+      <p className="wrap-anywhere text-center text-sm text-arena-text-sec">
         {t("noAccountPrefix")}{" "}
         <Link
-          href="/auth"
-          className="font-semibold text-arena-primary hover:underline"
+          href={eventAuthHref({ eventId, eventSlug, mode: "register" })}
+          className="press inline-flex min-h-11 items-center font-semibold text-arena-primary underline underline-offset-2"
         >
           {t("createNow")}
         </Link>{" "}

@@ -90,7 +90,7 @@ export default function LanguageSelector() {
         <button
           type="button"
           disabled={isPending}
-          className="press inline-flex h-10 items-center gap-1.5 rounded-full border border-arena-border/80 bg-arena-surface/90 px-2.5 text-xs font-bold text-arena-text shadow-xs transition-colors hover:border-arena-primary/50 hover:bg-arena-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 disabled:cursor-not-allowed disabled:opacity-60"
+          className="press inline-flex h-11 items-center gap-1.5 rounded-full border border-arena-border/80 bg-arena-surface/90 px-2.5 text-xs font-bold text-arena-text shadow-xs transition-colors hover:border-arena-primary/50 hover:bg-arena-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary/70 disabled:cursor-not-allowed disabled:opacity-60"
           aria-label={t("locales.placeholder")}
         >
           <Languages
