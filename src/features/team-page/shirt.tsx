@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { defaultKit, ink, type PageData, type Palette } from "./model";
-import styles from "./site.module.css";
+import styles from "./shirt.module.css";
 
 export function Fabric({
   pattern,

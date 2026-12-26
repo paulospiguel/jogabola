@@ -1,0 +1,165 @@
+.scope {
+  container: club / inline-size;
+  background: var(--paper);
+  color: var(--onPaper);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  --rule: color-mix(in srgb, currentColor 22%, transparent);
+  scroll-margin-top: 5em;
+}
+.scope[data-preview="false"] {
+  min-height: 100dvh;
+}
+.scope :where(a, button) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+}
+.scope :where(ol, ul, dl) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.scope :where(h1, h2, h3, p, dd, figure) {
+  margin: 0;
+}
+.scope :where(h1, h2, h3) {
+  line-height: 1.05;
+}
+.scope h1:focus {
+  outline: none;
+}
+.scope :where(a, button):focus-visible,
+.scope input:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 2px;
+}
+.scope img {
+  max-width: 100%;
+}
+.scope progress {
+  width: 100%;
+  height: 0.8em;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  accent-color: var(--highlight);
+}
+.scope progress::-webkit-progress-bar {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.scope progress::-webkit-progress-value {
+  background: var(--highlight);
+}
+.scope progress::-moz-progress-bar {
+  background: var(--highlight);
+}
+.scope [data-part="search"] {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding-inline: 1em;
+  min-height: 48px;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+  max-width: 28em;
+}
+.scope [data-part="search"] input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: inherit;
+  color: inherit;
+}
+.scope [data-part="empty"] {
+  display: grid;
+  gap: 0.8em;
+  justify-items: center;
+  text-align: center;
+  padding: 3em 1em;
+  opacity: 0.85;
+}
+.scope [data-part="more"] {
+  gap: 0.35em;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.scope [data-part="place"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  opacity: 0.8;
+  font-size: 0.9em;
+}
+.scope [data-part="cta"] {
+  padding-inline: 1.4em;
+  border-radius: 999px;
+}
+.scope [data-block="gallery"] [data-part="photo"] {
+  position: relative;
+  padding: 0;
+  min-height: 0;
+  display: block;
+  overflow: hidden;
+  border: 0;
+  background: none;
+}
+.scope [data-block="gallery"] [data-part="photo"] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.scope [data-block="gallery"] [data-part="photo"] svg {
+  position: absolute;
+  right: 0.6em;
+  bottom: 0.6em;
+  padding: 0.35em;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.scope [data-block="gallery"] [data-part="photo"]:hover svg,
+.scope [data-block="gallery"] [data-part="photo"]:focus-visible svg {
+  opacity: 1;
+}
+.scope [data-block="partners"] img {
+  object-fit: contain;
+}
+.scope [data-block="partners"] a {
+  gap: 0.3em;
+  font-size: 0.9em;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scope * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

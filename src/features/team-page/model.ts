@@ -2,7 +2,11 @@ import { z } from "zod";
 
 export const teamPagePath = (slug: string) =>
   `/teams/${encodeURIComponent(slug)}`;
+export const viewPath = (slug: string, view: "home" | "roster" | "calendar") =>
+  view === "home" ? teamPagePath(slug) : `${teamPagePath(slug)}/${view}`;
 export const themes = ["commercial", "recreational", "community"] as const;
+export const views = ["home", "roster", "calendar"] as const;
+export type View = (typeof views)[number];
 export const sections = [
   "agenda",
   "roster",
@@ -132,13 +136,40 @@ export const pageSchema = z
   });
 export type PageData = z.infer<typeof pageSchema>;
 export type Palette = PageData["colors"]["commercial"];
+export interface Preset {
+  key: string;
+  colors: Palette;
+}
+export const presets: Record<(typeof themes)[number], Preset[]> = {
+  commercial: [
+    { key: "night", colors: ["#0b1d4d", "#eef1f8", "#ffc400"] },
+    { key: "grass", colors: ["#0d4a2f", "#f1f7f2", "#ffd23f"] },
+    { key: "crimson", colors: ["#7a0c1e", "#faf3f1", "#ffb703"] },
+    { key: "ocean", colors: ["#06304f", "#eef6fa", "#2ee6c5"] },
+    { key: "mono", colors: ["#111418", "#f3f4f6", "#ff4d2e"] },
+  ],
+  recreational: [
+    { key: "classic", colors: ["#1f2a24", "#f5efe0", "#b3402a"] },
+    { key: "navy", colors: ["#16213e", "#f7f3ea", "#c0392b"] },
+    { key: "forest", colors: ["#17402f", "#f6f1e3", "#d98c1f"] },
+    { key: "burgundy", colors: ["#4a1424", "#f8f1ea", "#2d6a6a"] },
+    { key: "slate", colors: ["#2b2f36", "#f4f1ec", "#3a7bd5"] },
+  ],
+  community: [
+    { key: "sunny", colors: ["#0f7a4a", "#fff6dc", "#ff5a36"] },
+    { key: "candy", colors: ["#6d28d9", "#fdf2f8", "#f59e0b"] },
+    { key: "sea", colors: ["#0e7490", "#ecfeff", "#ff7a59"] },
+    { key: "clay", colors: ["#b4482a", "#fff4e8", "#1f7a8c"] },
+    { key: "lime", colors: ["#1a1a2e", "#f4ffe0", "#7ed321"] },
+  ],
+};
 export function initialPage(bio: string): PageData {
   return {
     theme: "commercial",
     colors: {
-      commercial: ["#1036c7", "#faf8f3", "#ff6424"],
-      recreational: ["#103844", "#fcf6eb", "#ef662e"],
-      community: ["#12333e", "#f9f4e9", "#f76929"],
+      commercial: presets.commercial[0].colors,
+      recreational: presets.recreational[0].colors,
+      community: presets.community[0].colors,
     },
     bio: bio.slice(0, 450),
     logo: "",
