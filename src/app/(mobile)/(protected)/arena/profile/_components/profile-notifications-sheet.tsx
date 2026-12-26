@@ -1,13 +1,15 @@
 "use client";
-import { ArrowLeft, Bell } from "lucide-react";
+import { ArrowLeft, Bell, ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateUserSettings } from "@/actions/settings.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { NationalityFlag } from "@/components/arena/nationality-flag";
+import { LANGUAGE_FLAGS, LanguageDialog } from "@/components/language-selector";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast-custom";
-import { locales } from "@/i18n/configs";
+import type { Locale } from "@/i18n/configs";
 import { useSession } from "@/lib/auth-client";
 
 export function ProfileNotificationsSheet({
@@ -32,7 +34,13 @@ export function ProfileNotificationsSheet({
     overrides.notificationsEnabled ??
     (session?.user as { notificationsEnabled?: boolean } | undefined)
       ?.notificationsEnabled;
-  function save(change: Parameters<typeof updateUserSettings>[0]) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerError, setPickerError] = useState<string | null>(null);
+  const [pendingLocale, setPendingLocale] = useState<Locale | null>(null);
+  function save(
+    change: Parameters<typeof updateUserSettings>[0],
+    onDone?: (ok: boolean) => void,
+  ) {
     if (pending) return;
     const previous = overrides;
     setOverrides({ ...previous, ...change });
@@ -41,8 +49,10 @@ export function ProfileNotificationsSheet({
       if (!result?.success) {
         setOverrides(previous);
         toast.error(t("messages.error"));
+        onDone?.(false);
         return;
       }
+      onDone?.(true);
       void refetch();
       router.refresh();
       toast.success(t("messages.success"));
@@ -67,20 +77,57 @@ export function ProfileNotificationsSheet({
             onCheckedChange={value => save({ notificationsEnabled: value })}
           />
         </div>
-        <label>
-          {v("locale")}
-          <select
-            disabled={pending}
-            value={overrides.locale ?? current}
-            onChange={e => save({ locale: e.target.value })}
-          >
-            {locales.map(lang => (
-              <option key={lang} value={lang}>
-                {loc(lang)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="pf-field">
+          <span id="pf-locale" className="block text-[0.88rem] font-extrabold">
+            {v("locale")}
+          </span>
+          <LanguageDialog
+            open={pickerOpen}
+            onOpenChange={setPickerOpen}
+            value={(overrides.locale ?? current) as Locale}
+            pendingValue={pendingLocale}
+            pending={pending}
+            error={pickerError}
+            onSelect={lang => {
+              if (lang === (overrides.locale ?? current)) {
+                setPickerOpen(false);
+                return;
+              }
+              setPickerError(null);
+              setPendingLocale(lang);
+              save({ locale: lang }, ok => {
+                setPendingLocale(null);
+                if (ok) setPickerOpen(false);
+                else setPickerError(t("messages.error"));
+              });
+            }}
+            trigger={
+              <button
+                type="button"
+                aria-labelledby="pf-locale"
+                disabled={pending}
+                className="press mt-[7px] flex min-h-[46px] w-full items-center gap-3 rounded-[11px] border border-arena-text-sec/55 bg-arena-bg px-[11px] py-2.5 text-left text-base font-semibold text-arena-text disabled:opacity-60"
+              >
+                <NationalityFlag
+                  nationality={
+                    LANGUAGE_FLAGS[(overrides.locale ?? current) as Locale]
+                      ?.countryCode ?? "pt"
+                  }
+                  size={24}
+                  className="shrink-0"
+                />
+                <span className="min-w-0 flex-1 truncate">
+                  {loc(overrides.locale ?? current)}
+                </span>
+                <ChevronDown
+                  size={16}
+                  className="shrink-0 text-arena-text-muted"
+                  aria-hidden="true"
+                />
+              </button>
+            }
+          />
+        </div>
         <p className="pf-muted">{v("autoSave")}</p>
         <button type="button" className="press pf-soft mt-6" onClick={onBack}>
           <ArrowLeft size={17} />

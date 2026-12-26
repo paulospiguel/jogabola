@@ -1871,7 +1871,6 @@
     "notifications": "Notifications",
     "payments": "Paiements",
     "profile": "Profil",
-    "settings": "Paramètres",
     "timer": "Chronomètre",
     "signOut": "Déconnexion",
     "teamSwitcher": {
@@ -4549,32 +4548,9 @@
     "title": "Résultats de recherche"
   },
   "settingsPage": {
-    "fields": {
-      "pushNotifications": "Notifications Push",
-      "pushNotificationsHelp": "Recevoir des alertes sur les nouveaux matchs, les convocations et les paiements."
-    },
-    "header": {
-      "description": "Personnalisez votre expérience sur JogaBola Arena et gérez vos notifications.",
-      "eyebrow": "Paramètres",
-      "title": "Préférences"
-    },
     "messages": {
       "error": "Erreur lors de l'enregistrement des paramètres. Veuillez réessayer.",
       "success": "Paramètres enregistrés avec succès !"
-    },
-    "sections": {
-      "language": {
-        "description": "Choisissez la langue que vous préférez utiliser sur la plateforme.",
-        "title": "Langue de l'interface"
-      },
-      "notifications": {
-        "description": "Gerez comment et quand vous souhaitez recevoir les alertes de l'équipe.",
-        "title": "Notifications"
-      },
-      "teamSettings": {
-        "title": "Paramètres de l’équipe",
-        "description": "Logo, catégories et portée de {team} pour les matchs et nouveaux athlètes."
-      }
     }
   },
   "sidebar": {

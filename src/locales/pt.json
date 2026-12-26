@@ -1871,7 +1871,6 @@
     "notifications": "Notificações",
     "payments": "Cobranças",
     "profile": "Perfil",
-    "settings": "Definições",
     "timer": "Cronómetro",
     "signOut": "Sair",
     "teamSwitcher": {
@@ -4529,32 +4528,9 @@
     "title": "Resultados da pesquisa"
   },
   "settingsPage": {
-    "fields": {
-      "pushNotifications": "Notificações Push",
-      "pushNotificationsHelp": "Receber alertas sobre novos jogos, convocatórias e pagamentos."
-    },
-    "header": {
-      "description": "Personaliza a tua experiência no JogaBola Arena e gere as tuas notificações.",
-      "eyebrow": "Configurações",
-      "title": "Preferências"
-    },
     "messages": {
       "error": "Erro ao guardar configurações. Tenta novamente.",
       "success": "Configurações guardadas com sucesso!"
-    },
-    "sections": {
-      "language": {
-        "description": "Escolhe o idioma que preferes usar na plataforma.",
-        "title": "Idioma da Interface"
-      },
-      "notifications": {
-        "description": "Gere como e quando queres receber avisos da equipa.",
-        "title": "Notificações"
-      },
-      "teamSettings": {
-        "title": "Definições da equipa",
-        "description": "Logo, escalões e visibilidade de {team} para jogos e novos atletas."
-      }
     }
   },
   "sidebar": {

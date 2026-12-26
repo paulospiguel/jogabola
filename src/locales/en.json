@@ -1871,7 +1871,6 @@
     "notifications": "Notifications",
     "payments": "Payments",
     "profile": "Profile",
-    "settings": "Settings",
     "timer": "Timer",
     "signOut": "Sign Out",
     "teamSwitcher": {
@@ -4549,32 +4548,9 @@
     "title": "Search results"
   },
   "settingsPage": {
-    "fields": {
-      "pushNotifications": "Push Notifications",
-      "pushNotificationsHelp": "Receive alerts about new matches, squad calls, and payments."
-    },
-    "header": {
-      "description": "Personalize your experience on JogaBola Arena and manage your notifications.",
-      "eyebrow": "Settings",
-      "title": "Preferences"
-    },
     "messages": {
       "error": "Error saving settings. Please try again.",
       "success": "Settings saved successfully!"
-    },
-    "sections": {
-      "language": {
-        "description": "Choose the language you prefer to use on the platform.",
-        "title": "Interface Language"
-      },
-      "notifications": {
-        "description": "Manage how and when you want to receive team alerts.",
-        "title": "Notifications"
-      },
-      "teamSettings": {
-        "title": "Team settings",
-        "description": "Logo, categories, and discovery reach for {team}."
-      }
     }
   },
   "sidebar": {

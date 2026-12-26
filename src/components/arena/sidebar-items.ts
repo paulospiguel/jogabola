@@ -1,7 +1,6 @@
 import {
   type LucideIcon,
   ScanLine,
-  Settings,
   Shield,
   ShieldCheck,
   Timer,
@@ -65,12 +64,6 @@ export const SIDEBAR_PAYMENTS_ITEM: SidebarNavItem = {
 };
 
 export const SIDEBAR_SECONDARY_ITEMS: SidebarNavItem[] = [
-  {
-    href: "/arena/settings",
-    icon: Settings,
-    labelKey: "settings",
-    requiresTeam: false,
-  },
   {
     href: "/arena/simulator",
     icon: ScanLine,

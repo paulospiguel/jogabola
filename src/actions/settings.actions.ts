@@ -24,6 +24,6 @@ export async function updateUserSettings(data: {
 
   if (data.locale) await setLocale(data.locale);
 
-  revalidatePath("/arena/settings");
+  revalidatePath("/arena/profile");
   return { success: true as const };
 }

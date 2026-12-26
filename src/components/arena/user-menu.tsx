@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  LayoutDashboard,
-  LogOut,
-  Route,
-  Settings,
-  UserRound,
-} from "lucide-react";
+import { LayoutDashboard, LogOut, Route, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -178,16 +172,6 @@ export function UserMenu({
             </Link>
           </DropdownMenuItem>
         )}
-
-        <DropdownMenuItem asChild>
-          <Link
-            href="/arena/settings"
-            className="press flex min-h-11 items-center gap-2 cursor-pointer text-arena-text-sec hover:text-arena-text"
-          >
-            <Settings size={15} />
-            {t("settings")}
-          </Link>
-        </DropdownMenuItem>
 
         <DropdownMenuSeparator className="bg-arena-border" />
 

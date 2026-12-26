@@ -17,12 +17,10 @@ describe("getSidebarGroups", () => {
       "/arena/payments",
     ]);
     expect(groups[1].items.map(item => item.href)).toEqual([
-      "/arena/settings",
       "/arena/simulator",
       "/timer",
     ]);
     expect(groups[1].items.map(item => Boolean(item.disabled))).toEqual([
-      false,
       true,
       true,
     ]);
