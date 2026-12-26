@@ -115,6 +115,12 @@ export function NotificationsList({
   };
 
   const unreadCount = notifications.filter(n => !n.read).length;
+  const counts = Object.fromEntries(
+    NOTIFICATION_FILTER_KEYS.map(key => [
+      key,
+      notifications.filter(n => matchesFilter(n.type, n.read, key)).length,
+    ]),
+  ) as Record<NotificationFilterKey, number>;
   const filtered = notifications.filter(n =>
     matchesFilter(n.type, n.read, filter),
   );
@@ -146,7 +152,7 @@ export function NotificationsList({
           )}
         </header>
 
-        <section className="jb-esports-panel flex flex-1 flex-col">
+        <section className="jb-esports-panel flex flex-1 flex-col lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
           {loadError ? (
             <div className="space-y-3 p-6 text-center">
               <p role="alert" className="text-sm text-arena-danger">
@@ -166,12 +172,12 @@ export function NotificationsList({
               {failed && (
                 <p
                   role="alert"
-                  className="p-4 text-sm font-semibold text-arena-danger"
+                  className="p-4 text-sm font-semibold text-arena-danger lg:col-span-2"
                 >
                   {t("readError")}
                 </p>
               )}
-              <div className="grid grid-cols-2 gap-1 border-b border-dashed border-arena-border/80 p-2 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-1 border-b border-dashed border-arena-border/80 p-2 sm:grid-cols-4 lg:row-start-2 lg:flex lg:flex-col lg:self-start lg:border-r lg:border-b-0">
                 {NOTIFICATION_FILTER_KEYS.map(key => {
                   const active = filter === key;
                   return (
@@ -181,19 +187,30 @@ export function NotificationsList({
                       aria-pressed={active}
                       onClick={() => setFilter(key)}
                       className={cn(
-                        "press min-h-11 rounded-lg px-1 py-2 text-[13px] font-semibold wrap-anywhere",
+                        "press flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 py-2 text-[13px] font-semibold wrap-anywhere lg:justify-between lg:px-3",
                         active
                           ? "bg-arena-primary font-extrabold text-arena-on-primary"
                           : "text-arena-text-muted hover:text-arena-text-sec",
                       )}
                     >
-                      {t(`filters.${key}`)}
+                      <span>{t(`filters.${key}`)}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "grid min-w-5 place-items-center rounded-full px-1.5 text-2xs font-bold tabular-nums",
+                          active
+                            ? "bg-arena-on-primary/20"
+                            : "bg-arena-surface-el text-arena-text-sec",
+                        )}
+                      >
+                        {counts[key]}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="flex-1 p-3 sm:p-5">
+              <div className="flex-1 p-3 sm:p-5 lg:col-start-2 lg:row-start-2">
                 {filtered.length === 0 ? (
                   <EmptyState
                     clear={() => setFilter("all")}
