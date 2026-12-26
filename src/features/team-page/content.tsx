@@ -1,6 +1,7 @@
 "use client";
 import { ArrowDown, ArrowUp, CalendarDays, Handshake } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { OptionPicker } from "@/components/arena/option-picker";
 import { Media } from "./media";
 import { localDate, type PageData, placements, sections } from "./model";
 
@@ -125,11 +126,13 @@ export function Content({
                           {t("addGame")}
                         </button>
                         {!!events.length && (
-                          <select
+                          <OptionPicker
                             aria-label={t("import")}
+                            title={t("import")}
+                            placeholder={t("import")}
                             value=""
-                            onChange={e => {
-                              const event = events[Number(e.target.value)];
+                            onValueChange={next => {
+                              const event = events[Number(next)];
                               if (event)
                                 update({
                                   agenda: [
@@ -142,16 +145,11 @@ export function Content({
                                   ],
                                 });
                             }}
-                          >
-                            <option value="" disabled>
-                              {t("import")}
-                            </option>
-                            {events.map((event, j) => (
-                              <option value={j} key={event.title + event.date}>
-                                {event.title} · {localDate(event.date)}
-                              </option>
-                            ))}
-                          </select>
+                            options={events.map((event, j) => ({
+                              value: String(j),
+                              label: `${event.title} · ${localDate(event.date)}`,
+                            }))}
+                          />
                         )}
                       </>
                     )}
@@ -237,27 +235,23 @@ export function Sponsors({ p, update }: Props) {
                 />
               </label>
             ))}
-            <label>
+            <label htmlFor={`team-partner-position-${i}`}>
               {t("position")}
-              <select
+              <OptionPicker
+                id={`team-partner-position-${i}`}
                 value={s.position}
-                onChange={e =>
-                  change({ position: e.target.value as typeof s.position })
+                title={t("position")}
+                onValueChange={next =>
+                  change({ position: next as typeof s.position })
                 }
-              >
-                {placements.map(pos => (
-                  <option
-                    key={pos}
-                    value={pos}
-                    disabled={
-                      pos !== "partner" &&
-                      p.partners.some((o, j) => j !== i && o.position === pos)
-                    }
-                  >
-                    {t(pos)}
-                  </option>
-                ))}
-              </select>
+                options={placements.map(pos => ({
+                  value: pos,
+                  label: t(pos),
+                  disabled:
+                    pos !== "partner" &&
+                    p.partners.some((o, j) => j !== i && o.position === pos),
+                }))}
+              />
             </label>
             <Media
               label={t("logo")}

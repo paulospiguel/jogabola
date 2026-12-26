@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
+import { OptionPicker } from "@/components/arena/option-picker";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type Charge, usePayments } from "@/hooks/use-payments";
@@ -255,19 +256,15 @@ function Workspace({ id, name, manage, owner, archived, paymentId }: Scope) {
         {detailId && detailView}
         <div hidden={!!detailId}>
           {currencies.length > 1 && (
-            <select
-              className="pay-input"
+            <OptionPicker
               aria-label={t("currency")}
               value={chosen}
-              onChange={e => {
-                setCurrency(e.target.value);
+              onValueChange={next => {
+                setCurrency(next);
                 reset();
               }}
-            >
-              {currencies.map(code => (
-                <option key={code}>{code}</option>
-              ))}
-            </select>
+              options={currencies.map(code => ({ value: code, label: code }))}
+            />
           )}
           <div
             className="pay-grid"

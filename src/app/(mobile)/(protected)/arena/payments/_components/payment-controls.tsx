@@ -2,6 +2,7 @@
 import { CalendarDays, List, Search, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { OptionPicker } from "@/components/arena/option-picker";
 import type { Charge } from "@/hooks/use-payments";
 import { useChargeFormat } from "../_hooks/use-charge-format";
 import {
@@ -140,22 +141,23 @@ export function FilterSheet({
             ))}
           </div>
         </fieldset>
-        <label>
+        <label htmlFor="pay-event-filter">
           {t("callup")}
-          <select
-            className="pay-input"
-            value={draft.eventId}
-            onChange={e =>
-              setDraft({ ...draft, eventId: Number(e.target.value) })
+          <OptionPicker
+            id="pay-event-filter"
+            title={t("callup")}
+            value={String(draft.eventId)}
+            onValueChange={next =>
+              setDraft({ ...draft, eventId: Number(next) })
             }
-          >
-            <option value={0}>{t("allEvents")}</option>
-            {groupCharges(rows, p => p.event.id).map(([row]) => (
-              <option key={row.event.id} value={row.event.id}>
-                {event(row)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "0", label: t("allEvents") },
+              ...groupCharges(rows, p => p.event.id).map(([row]) => ({
+                value: String(row.event.id),
+                label: event(row),
+              })),
+            ]}
+          />
         </label>
         <p className="pay-pair" aria-live="polite">
           {t("count", { count: matches.length })}

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { OptionPicker } from "@/components/arena/option-picker";
 import type {
   Frame,
   MatchFormatSettings,
@@ -43,33 +44,37 @@ export function Substitutions({
     <section className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
       <h2 className="font-semibold">{t("substitutions")}</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <label className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec">
+        <label
+          className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec"
+          htmlFor="sim-sub-out"
+        >
           {t("out")}
-          <select
-            className={controlClass}
-            value={selectedOut}
-            onChange={event => setOut(Number(event.target.value))}
-          >
-            {onPitch.map(number => (
-              <option key={number} value={number}>
-                {t("player", { number })}
-              </option>
-            ))}
-          </select>
+          <OptionPicker
+            id="sim-sub-out"
+            title={t("out")}
+            value={String(selectedOut)}
+            onValueChange={next => setOut(Number(next))}
+            options={onPitch.map(number => ({
+              value: String(number),
+              label: t("player", { number }),
+            }))}
+          />
         </label>
-        <label className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec">
+        <label
+          className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec"
+          htmlFor="sim-sub-in"
+        >
           {t("in")}
-          <select
-            className={controlClass}
-            value={selectedIn}
-            onChange={event => setIncoming(Number(event.target.value))}
-          >
-            {bench.map(number => (
-              <option key={number} value={number}>
-                {t("player", { number })}
-              </option>
-            ))}
-          </select>
+          <OptionPicker
+            id="sim-sub-in"
+            title={t("in")}
+            value={String(selectedIn)}
+            onValueChange={next => setIncoming(Number(next))}
+            options={bench.map(number => ({
+              value: String(number),
+              label: t("player", { number }),
+            }))}
+          />
         </label>
         <label className="grid min-w-0 grid-cols-1 gap-1 text-sm text-arena-text-sec">
           {t("minute")}

@@ -1260,3 +1260,14 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
     transition: none;
   }
 }
+
+/* Option picker inside profile forms: same edge and surface as the inputs. */
+.pf-edit button.pf-picker,
+.pf-page button.pf-picker {
+  margin-top: 7px;
+  min-height: 46px;
+  border-radius: 11px;
+  border-color: color-mix(in srgb, var(--arena-text-sec) 54%, transparent);
+  background: var(--arena-bg);
+  font-size: 1rem;
+}

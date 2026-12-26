@@ -3,6 +3,7 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { OptionPicker } from "@/components/arena/option-picker";
 import {
   createScenario,
   type Frame,
@@ -19,7 +20,7 @@ import {
   simulateMatch,
 } from "../_simulation/match";
 import { PitchView } from "./pitch-view";
-import { controlClass, ScenarioControls } from "./scenario-controls";
+import { ScenarioControls } from "./scenario-controls";
 import { Substitutions } from "./substitutions";
 
 function sampleFrame(frames: Frame[], second: number, length: number) {
@@ -116,19 +117,17 @@ export function MatchSimulator() {
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <div className="grid w-full min-w-0 max-w-xs gap-1 text-sm font-medium text-arena-text-sec">
         <label htmlFor={formatId}>{t("format")}</label>
-        <select
-          className={controlClass}
+        <OptionPicker
           id={formatId}
           aria-describedby={`${formatId}-hint`}
-          value={format}
-          onChange={event => setFormat(event.target.value === "7" ? 7 : 11)}
-        >
-          {formatOptions.map(players => (
-            <option key={players} value={players}>
-              {t("formatOption", { players })}
-            </option>
-          ))}
-        </select>
+          title={t("format")}
+          value={String(format)}
+          onValueChange={next => setFormat(next === "7" ? 7 : 11)}
+          options={formatOptions.map(players => ({
+            value: String(players),
+            label: t("formatOption", { players }),
+          }))}
+        />
         <span id={`${formatId}-hint`} className="text-xs">
           {t("formatReset")}
         </span>
@@ -292,20 +291,21 @@ function MatchScenario({ format }: { format: MatchFormat }) {
               <RotateCcw size={16} aria-hidden="true" />
               {t("restart")}
             </button>
-            <label className="flex items-center gap-2 text-sm text-arena-text-sec">
-              {t("speed")}
-              <select
-                className="press min-h-11 rounded-lg border border-arena-border bg-arena-bg px-2"
-                value={speed}
-                onChange={event => setSpeed(Number(event.target.value))}
-              >
-                {[1, 2, 4].map(rate => (
-                  <option key={rate} value={rate}>
-                    {rate}×
-                  </option>
-                ))}
-              </select>
-            </label>
+            <fieldset className="m-0 flex min-w-0 items-center gap-2 border-0 p-0 text-sm text-arena-text-sec">
+              <legend className="sr-only">{t("speed")}</legend>
+              <span aria-hidden="true">{t("speed")}</span>
+              {[1, 2, 4].map(rate => (
+                <button
+                  key={rate}
+                  type="button"
+                  aria-pressed={speed === rate}
+                  onClick={() => setSpeed(rate)}
+                  className="press min-h-11 min-w-11 rounded-lg border border-arena-border bg-arena-bg px-2 font-semibold aria-pressed:border-arena-primary aria-pressed:bg-arena-primary/10 aria-pressed:text-arena-text"
+                >
+                  {rate}×
+                </button>
+              ))}
+            </fieldset>
           </div>
         </section>
         <Substitutions

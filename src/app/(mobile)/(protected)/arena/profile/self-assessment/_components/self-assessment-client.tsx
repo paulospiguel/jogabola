@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { saveSelfAssessment } from "@/actions/player-ratings.actions";
+import { OptionPicker } from "@/components/arena/option-picker";
 import { useToast } from "@/hooks/use-toast-custom";
 import {
   computeOverall,
@@ -162,23 +163,21 @@ export function SelfAssessmentClient({
                 </label>
               ))}
             </fieldset>
-            <label>
+            <label htmlFor="pf-secondary-position">
               {t("position.secondaryLabel")} · {t("position.optional")}
-              <select
+              <OptionPicker
+                id="pf-secondary-position"
                 value={secondary ?? ""}
-                onChange={event =>
-                  setSecondary(
-                    POSITIONS.find(p => p === event.target.value) ?? null,
-                  )
+                title={t("position.secondaryLabel")}
+                emptyOptionLabel={v("noSecondary")}
+                onValueChange={next =>
+                  setSecondary(POSITIONS.find(p => p === next) ?? null)
                 }
-              >
-                <option value="">{v("noSecondary")}</option>
-                {POSITIONS.filter(pos => pos !== primary).map(pos => (
-                  <option value={pos} key={pos}>
-                    {t(`positions.${pos}.label`)}
-                  </option>
-                ))}
-              </select>
+                options={POSITIONS.filter(pos => pos !== primary).map(pos => ({
+                  value: pos,
+                  label: t(`positions.${pos}.label`),
+                }))}
+              />
             </label>
           </>
         ) : review ? (

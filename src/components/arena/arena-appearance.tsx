@@ -3,6 +3,7 @@
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useSyncExternalStore } from "react";
+import { OptionPicker } from "@/components/arena/option-picker";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -98,20 +99,24 @@ export function ArenaAppearance({
 
   if (resolvedVariant === "compact") {
     return (
-      <label className="press flex min-h-11 flex-wrap items-center gap-2 text-sm text-arena-text">
-        {t("title")}
-        <select
-          className="min-h-11 rounded-lg border border-arena-border bg-arena-surface px-2 text-base"
+      <div className="flex min-h-11 flex-wrap items-center gap-2 text-sm text-arena-text">
+        <span id={`${name}-title`}>{t("title")}</span>
+        <OptionPicker
+          aria-labelledby={`${name}-title`}
+          title={t("title")}
+          className="w-auto min-w-36"
           value={ready ? preference : "system"}
-          onChange={event => choose(event.target.value as Appearance)}
-        >
-          {APPEARANCES.map(value => (
-            <option key={value} value={value}>
-              {t(value)}
-            </option>
-          ))}
-        </select>
-      </label>
+          onValueChange={next => choose(next as Appearance)}
+          options={APPEARANCES.map(value => {
+            const Icon = APPEARANCE_ICONS[value];
+            return {
+              value,
+              label: t(value),
+              icon: <Icon size={18} strokeWidth={2} aria-hidden="true" />,
+            };
+          })}
+        />
+      </div>
     );
   }
 

@@ -11,6 +11,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { addPlayerToRoster } from "@/actions/teams.actions";
+import { OptionPicker } from "@/components/arena/option-picker";
 import { useRosterLimits } from "@/hooks/use-roster-limits";
 import { useTeams } from "@/hooks/use-teams";
 import { POSITIONS } from "@/lib/self-assessment";
@@ -34,6 +35,7 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [added, setAdded] = useState("");
+  const [position, setPosition] = useState("");
   const limit = error === "PLAYER_LIMIT_REACHED";
   const { data: limits } = useRosterLimits(teamId, limit);
   const duplicate =
@@ -128,16 +130,21 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
             />
             <Mail size={19} />
           </label>
-          <label>
+          <label htmlFor="sq-add-position">
             {t("labels.position")}
-            <select name="position" defaultValue="" disabled={saving || limit}>
-              <option value="">{s("noPosition")}</option>
-              {POSITIONS.map(p => (
-                <option key={p} value={p}>
-                  {c(`positions.${p}`)}
-                </option>
-              ))}
-            </select>
+            <OptionPicker
+              id="sq-add-position"
+              name="position"
+              value={position}
+              onValueChange={setPosition}
+              title={t("labels.position")}
+              disabled={saving || limit}
+              emptyOptionLabel={s("noPosition")}
+              options={POSITIONS.map(p => ({
+                value: p,
+                label: c(`positions.${p}`),
+              }))}
+            />
           </label>
           {error ? (
             <div className="sq-note" role="alert">
