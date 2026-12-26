@@ -7149,5 +7149,10 @@
       "players": "Athletes",
       "events": "Games"
     }
+  },
+  "optionPicker": {
+    "choose": "Choose",
+    "search": "Search",
+    "noResults": "No results"
   }
 }

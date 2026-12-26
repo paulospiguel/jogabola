@@ -7149,5 +7149,10 @@
       "players": "Atletas",
       "events": "Jogos"
     }
+  },
+  "optionPicker": {
+    "choose": "Escolher",
+    "search": "Pesquisar",
+    "noResults": "Sem resultados"
   }
 }

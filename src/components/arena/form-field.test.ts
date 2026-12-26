@@ -1,3 +1,4 @@
+import { NextIntlClientProvider } from "next-intl";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -44,29 +45,32 @@ describe("Arena shadcn form primitives", () => {
     expect(html).toContain("Indica a competição");
   });
 
-  it("composes shadcn SelectTrigger with combobox semantics, placeholder, and hint", () => {
+  it("composes the option picker trigger with placeholder, hint and a hidden form value", () => {
+    const field = createElement(
+      ArenaField,
+      { id: "opponent", label: "Adversário", hint: "Escolhe o adversário" },
+      createElement(ArenaSelect, {
+        name: "opponentId",
+        value: "",
+        onValueChange: () => {},
+        placeholder: "Ainda sem adversários",
+        options: [{ value: 1, label: "FC Porto" }],
+      }),
+    );
     const html = renderToStaticMarkup(
-      createElement(
-        ArenaField,
-        {
-          id: "opponent",
-          label: "Adversário",
-          hint: "Escolhe o adversário",
-        },
-        createElement(ArenaSelect, {
-          value: "",
-          onValueChange: () => {},
-          placeholder: "Ainda sem adversários",
-          options: [{ value: 1, label: "FC Porto" }],
-        }),
-      ),
+      createElement(NextIntlClientProvider, {
+        locale: "pt",
+        messages: { optionPicker: { choose: "Escolher" } },
+        // biome-ignore lint/correctness/noChildrenProp: createElement overloads require children in props here.
+        children: field,
+      }),
     );
 
-    expect(html).toContain('data-slot="select-trigger"');
-    expect(html).toContain('role="combobox"');
+    expect(html).toContain('aria-haspopup="dialog"');
     expect(html).toContain('id="opponent"');
     expect(html).toContain('aria-describedby="opponent-hint"');
     expect(html).toContain("Ainda sem adversários");
+    expect(html).toContain('type="hidden" name="opponentId" value=""');
     expect(html).toContain("<svg");
   });
 

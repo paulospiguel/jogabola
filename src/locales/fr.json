@@ -7149,5 +7149,10 @@
       "players": "Joueurs",
       "events": "Matchs"
     }
+  },
+  "optionPicker": {
+    "choose": "Choisir",
+    "search": "Rechercher",
+    "noResults": "Aucun résultat"
   }
 }

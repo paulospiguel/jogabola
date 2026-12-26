@@ -3,6 +3,7 @@
 import { AlertCircle, type LucideIcon } from "lucide-react";
 import { createContext, forwardRef, useContext, useId } from "react";
 import { Cta } from "@/components/arena/cta";
+import { OptionPicker } from "@/components/arena/option-picker";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Field,
@@ -11,13 +12,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input, type InputProps } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea, type TextareaProps } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +21,6 @@ import { cn } from "@/lib/utils";
  */
 export const ARENA_CONTROL_CLASS =
   "h-11 w-full min-w-0 max-w-full rounded-[10px] border border-arena-border bg-arena-surface-el px-3.5 py-0 text-sm font-semibold leading-normal text-arena-text outline-none transition-colors placeholder:font-normal placeholder:text-arena-text-muted hover:border-arena-text-muted/60 focus-visible:border-arena-primary focus-visible:ring-2 focus-visible:ring-arena-primary/25 aria-[invalid=true]:border-arena-danger aria-[invalid=true]:focus-visible:ring-arena-danger/25 disabled:cursor-not-allowed disabled:opacity-55";
-
-const EMPTY_SELECT_SENTINEL = "__arena_empty__";
 
 interface ArenaFieldContextValue {
   id: string;
@@ -219,7 +211,6 @@ export interface ArenaSelectProps {
   disabled?: boolean;
   isInvalid?: boolean;
   className?: string;
-  contentClassName?: string;
   "aria-invalid"?: boolean | "true" | "false";
   "aria-describedby"?: string;
   "aria-label"?: string;
@@ -242,7 +233,6 @@ export const ArenaSelect = forwardRef<HTMLButtonElement, ArenaSelectProps>(
       disabled,
       isInvalid,
       className,
-      contentClassName,
       "aria-invalid": ariaInvalid,
       "aria-describedby": ariaDescribedBy,
       "aria-label": ariaLabel,
@@ -256,57 +246,26 @@ export const ArenaSelect = forwardRef<HTMLButtonElement, ArenaSelectProps>(
     );
     const resolvedDescribedBy = ariaDescribedBy ?? field?.describedBy;
 
-    const hasEmptyOption = emptyOptionLabel !== undefined;
-    const radixValue =
-      value === ""
-        ? hasEmptyOption
-          ? EMPTY_SELECT_SENTINEL
-          : undefined
-        : value;
-
-    const handleValueChange = (next: string) => {
-      onValueChange(next === EMPTY_SELECT_SENTINEL ? "" : next);
-    };
-
-    const isMutedEmpty = value === "";
-
     return (
-      <Select
+      <OptionPicker
+        ref={ref}
+        id={resolvedId}
         name={name}
-        value={radixValue}
-        onValueChange={handleValueChange}
+        value={value}
+        onValueChange={onValueChange}
+        options={options.map(option => ({
+          value: String(option.value),
+          label: option.label,
+          disabled: option.disabled,
+        }))}
+        placeholder={placeholder ?? emptyOptionLabel}
+        emptyOptionLabel={emptyOptionLabel}
         disabled={disabled}
-      >
-        <SelectTrigger
-          ref={ref}
-          id={resolvedId}
-          aria-label={ariaLabel}
-          aria-invalid={resolvedInvalid ? true : undefined}
-          aria-describedby={resolvedDescribedBy}
-          className={cn(
-            isMutedEmpty && "font-normal text-arena-text-muted",
-            className,
-          )}
-        >
-          <SelectValue placeholder={placeholder ?? emptyOptionLabel} />
-        </SelectTrigger>
-        <SelectContent className={contentClassName}>
-          {hasEmptyOption && (
-            <SelectItem value={EMPTY_SELECT_SENTINEL}>
-              {emptyOptionLabel}
-            </SelectItem>
-          )}
-          {options.map(option => (
-            <SelectItem
-              key={option.value}
-              value={String(option.value)}
-              disabled={option.disabled}
-            >
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        invalid={resolvedInvalid}
+        className={className}
+        aria-label={ariaLabel}
+        aria-describedby={resolvedDescribedBy}
+      />
     );
   },
 );
