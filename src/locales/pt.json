@@ -1745,7 +1745,8 @@
       "new": "Novos",
       "pending": "Pendentes",
       "reserves": "Reservas",
-      "clear": "Limpar filtros"
+      "clear": "Limpar filtros",
+      "chipLabel": "{position}: {count, plural, one {# jogador} other {# jogadores}}"
     },
     "subtitle": "Central de atletas recorrentes: gere verificados, adicionados manualmente, listas e comunicação direta.",
     "groups": {

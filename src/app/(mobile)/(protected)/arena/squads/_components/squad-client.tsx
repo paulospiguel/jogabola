@@ -109,6 +109,27 @@ export function SquadClient({ userId }: { userId: string }) {
     return filteredPlayers.filter(p => p.position === positionFilter);
   }, [filteredPlayers, positionFilter]);
 
+  const positionCounts = useMemo(() => {
+    const counts: Record<PositionFilter, number> = {
+      all: filteredPlayers.length,
+      GK: 0,
+      DEF: 0,
+      MID: 0,
+      FWD: 0,
+    };
+    for (const player of filteredPlayers) {
+      const position = player.position;
+      if (
+        position === "GK" ||
+        position === "DEF" ||
+        position === "MID" ||
+        position === "FWD"
+      )
+        counts[position] += 1;
+    }
+    return counts;
+  }, [filteredPlayers]);
+
   const summary = useMemo(() => summarizeSquadVerification(players), [players]);
 
   const sectorGroups = useMemo(
@@ -277,33 +298,53 @@ export function SquadClient({ userId }: { userId: string }) {
                   </div>
                 </section>
 
-                {/* Position filters + compact view switcher */}
-                <div className="flex items-center justify-between gap-2 lg:items-start">
+                {/* Position filters (one line, scrolls) + compact view switcher */}
+                <div className="flex items-center justify-between gap-2 lg:flex-col lg:items-stretch lg:gap-3">
                   <fieldset
                     aria-label={t("positions.all")}
-                    className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto border-0 p-0 scrollbar-none sm:gap-1.5 lg:flex-wrap lg:overflow-visible"
+                    className="-mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto border-0 px-1 py-0.5 scrollbar-none [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] lg:flex-none"
                   >
                     {POSITION_FILTERS.map(posKey => {
                       const active = positionFilter === posKey;
+                      const count = positionCounts[posKey];
                       const label =
                         posKey === "all"
                           ? t("filters.all")
                           : t(`positionShort.${posKey}`);
+                      const fullLabel =
+                        posKey === "all"
+                          ? t("positions.all")
+                          : t(`positions.${posKey}`);
 
                       return (
                         <button
                           key={posKey}
                           type="button"
                           aria-pressed={active}
+                          aria-label={t("filters.chipLabel", {
+                            position: fullLabel,
+                            count,
+                          })}
                           onClick={() => setPositionFilter(posKey)}
                           className={cn(
-                            "press inline-flex min-h-10 shrink-0 items-center rounded-full px-2.5 text-xs font-bold transition-colors sm:px-3.5",
+                            "press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full py-1 pr-1.5 pl-3 text-xs font-bold transition-colors",
                             active
                               ? "bg-arena-primary text-arena-on-primary"
                               : "bg-arena-surface-el text-arena-text-sec hover:text-arena-text",
                           )}
                         >
-                          {label}
+                          <span>{label}</span>
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "grid min-w-6 place-items-center rounded-full px-1.5 py-0.5 text-2xs font-bold tabular-nums",
+                              active
+                                ? "bg-arena-on-primary/20 text-arena-on-primary"
+                                : "bg-arena-bg text-arena-text-sec ring-1 ring-arena-border",
+                            )}
+                          >
+                            {count}
+                          </span>
                         </button>
                       );
                     })}
@@ -311,7 +352,7 @@ export function SquadClient({ userId }: { userId: string }) {
 
                   <fieldset
                     aria-label={t("view.label")}
-                    className="inline-flex shrink-0 items-center rounded-xl border border-arena-border bg-arena-surface p-0.5"
+                    className="inline-flex shrink-0 items-center self-end rounded-xl border border-arena-border bg-arena-surface p-0.5"
                   >
                     <button
                       type="button"
@@ -320,7 +361,7 @@ export function SquadClient({ userId }: { userId: string }) {
                       aria-label={t("view.list")}
                       title={t("view.list")}
                       className={cn(
-                        "press inline-flex size-9 items-center justify-center rounded-lg transition-colors",
+                        "press inline-flex size-11 items-center justify-center rounded-lg transition-colors",
                         viewMode === "list"
                           ? "bg-arena-surface-el text-arena-primary"
                           : "text-arena-text-muted hover:text-arena-text",
@@ -335,7 +376,7 @@ export function SquadClient({ userId }: { userId: string }) {
                       aria-label={t("view.cards")}
                       title={t("view.cards")}
                       className={cn(
-                        "press inline-flex size-9 items-center justify-center rounded-lg transition-colors",
+                        "press inline-flex size-11 items-center justify-center rounded-lg transition-colors",
                         viewMode === "cards"
                           ? "bg-arena-surface-el text-arena-primary"
                           : "text-arena-text-muted hover:text-arena-text",

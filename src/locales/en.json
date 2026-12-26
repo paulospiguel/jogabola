@@ -1745,7 +1745,8 @@
       "new": "New",
       "pending": "Pending",
       "reserves": "Reserves",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "chipLabel": "{position}: {count, plural, one {# player} other {# players}}"
     },
     "subtitle": "Recurring athlete hub: manage verified athletes, manual additions, lists and direct communication.",
     "groups": {
