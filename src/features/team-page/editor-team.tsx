@@ -41,16 +41,9 @@ export function TeamPanel({
             onClick={async () => {
               setTool(true);
               try {
-                update({
-                  logo: await resize(
-                    await (
-                      await fetch(logo, {
-                        credentials: "omit",
-                      })
-                    ).blob(),
-                    320,
-                  ),
-                });
+                const response = await fetch(logo, { credentials: "omit" });
+                if (!response.ok) throw new Error("logo unavailable");
+                update({ logo: await resize(await response.blob(), 320) });
               } catch {
                 notify(t("imageError"));
               } finally {
