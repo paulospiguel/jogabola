@@ -2,12 +2,14 @@ import "./home.css";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FEATURES } from "@/lib/features";
+import { ClubSection } from "./_components/club-section";
 import { FaqSection } from "./_components/faq-section";
 import { GameClosing } from "./_components/game-closing";
 import { HeroSection } from "./_components/hero-section";
 import { ImpactSection } from "./_components/impact-section";
 import { PlansTeaserSection } from "./_components/plans-teaser-section";
 import { ProductShowcaseSection } from "./_components/product-showcase-section";
+import { RoadmapSection } from "./_components/roadmap-section";
 import { SecretarySection } from "./_components/secretary-section";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
   );
   const images = [
     {
-      url: "/images/website/field.webp",
-      alt: t("insideGame.photo"),
+      url: "/images/website/jb-chegada.webp",
+      alt: t("home.hero.photo"),
     },
   ];
   return {
@@ -45,16 +47,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Home() {
   return (
-    <main className="game-home">
+    <main className="ui">
       <HeroSection />
       <ProductShowcaseSection />
-
       <ImpactSection />
+      {FEATURES.clubCalendar && <ClubSection />}
       <SecretarySection />
-      <div className="game-commercial">
-        <PlansTeaserSection />
-        <FaqSection />
-      </div>
+      <RoadmapSection />
+      <PlansTeaserSection />
+      <FaqSection />
       <GameClosing />
     </main>
   );

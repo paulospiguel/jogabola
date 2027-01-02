@@ -41,7 +41,8 @@
     "revokeFor": "Cancelar convite de {name}",
     "revokeHint": "A ligação enviada deixa de funcionar. Podes voltar a convidar este email.",
     "revokeError": "Não foi possível cancelar. O convite pode já ter sido aceite.",
-    "keep": "Manter convite"
+    "keep": "Manter convite",
+    "rosterLabel": "Plantel"
   },
   "athleteTeam": {
     "title": "A minha equipa",
@@ -7374,7 +7375,11 @@
       "terms": "Termos",
       "contact": "Contacto"
     },
-    "viewEvent": "Ver evento →",
+    "event": {
+      "when": "Quando",
+      "where": "Onde"
+    },
+    "viewEvent": "Ver evento",
     "authOtp": {
       "subject": "{otp} — Código de acesso JogaBola",
       "preview": "{otp} — o teu código de acesso JogaBola",
@@ -7382,7 +7387,7 @@
       "title": "Entrar no JogaBola",
       "body": "Usa este código para concluir o início de sessão.",
       "requestedFor": "Solicitado para <strong>{email}</strong>.",
-      "expiry": "⏱ Expira em <strong>5 minutos</strong>. Não partilhes este código com ninguém.",
+      "expiry": "Expira em <strong>5 minutos</strong>. Não partilhes este código com ninguém.",
       "notYou": "Não foste tu? Ignora este email — a tua conta está segura. Se receberes códigos sem teres solicitado, contacta-nos em <link>suporte</link>."
     },
     "guestOtp": {
@@ -7390,16 +7395,16 @@
       "preview": "{otp} — confirma a tua presença",
       "previewEvent": "{otp} — confirma a tua presença em {event}",
       "section": "Confirmação de presença",
-      "title": "Olá, {name}! 👋",
+      "title": "Olá, {name}!",
       "body": "Usa este PIN para confirmar a tua presença.",
       "bodyEvent": "Usa este PIN para confirmar a tua presença em<strong> \"{event}\"</strong>.",
-      "expiry": "⏱ Expira em <strong>10 minutos</strong>. Introduz este código no campo PIN do site.",
+      "expiry": "Expira em <strong>10 minutos</strong>. Introduz este código no campo PIN do site.",
       "accountTitle": "Quer uma conta JogaBola?",
       "accountBody": "Cria uma conta gratuita em <link>jogabola.app</link> para gerir presenças, pagamentos e estatísticas sem precisar de PIN em cada evento."
     },
     "attendance": {
-      "subject": "✅ Presença confirmada — {event}",
-      "preview": "✅ Presença confirmada em {event} — {date}",
+      "subject": "Presença confirmada — {event}",
+      "preview": "Presença confirmada em {event} — {date}",
       "section": "Presença confirmada",
       "title": "Estás dentro, {name}!",
       "body": "A tua presença foi confirmada. Guarda estes detalhes.",
@@ -7409,14 +7414,14 @@
       "cancelNote": "Precisas de cancelar? Acede ao evento e clica em \"Cancelar presença\" antes do início."
     },
     "reminder": {
-      "subjectTomorrow": "🏆 Lembrete: {event} amanhã",
-      "subjectDays": "🏆 Lembrete: {event} dentro de {days, plural, one {# dia} other {# dias}}",
+      "subjectTomorrow": "Lembrete: {event} amanhã",
+      "subjectDays": "Lembrete: {event} dentro de {days, plural, one {# dia} other {# dias}}",
       "today": "Hoje!",
       "tomorrow": "Amanhã!",
       "days": "Dentro de {days, plural, one {# dia} other {# dias}}",
-      "preview": "🏆 {when} {event} — {confirmed}/{total} confirmados",
-      "sectionUrgent": "🔔 Lembrete urgente",
-      "section": "📅 Lembrete de evento",
+      "preview": "{when} {event} — {confirmed}/{total} confirmados",
+      "sectionUrgent": "Lembrete urgente",
+      "section": "Lembrete de evento",
       "titleToday": "{name}, o jogo é hoje!",
       "titleTomorrow": "{name}, o jogo é amanhã!",
       "titleDays": "{name}, o jogo é dentro de {days, plural, one {# dia} other {# dias}}",
@@ -7439,14 +7444,14 @@
       "underHour": "Menos de 1 hora",
       "hoursLeft": "{hours}h restantes",
       "hoursToDeadline": "{hours}h para o prazo",
-      "preview": "⚠️ Pagamento pendente — {when} — {event}",
-      "section": "💳 Pagamento pendente",
+      "preview": "Pagamento pendente — {when} — {event}",
+      "section": "Pagamento pendente",
       "title": "{name}, confirma o pagamento!",
       "body": "A tua reserva em <strong>{event}</strong> está pendente de pagamento. Tens <urgent>{when}</urgent> para completar o pagamento.",
       "amount": "Valor: {amount}",
-      "expiring": "⚠️ O prazo está quase a expirar. A tua reserva pode ser cancelada automaticamente.",
-      "complete": "ℹ️ Completa o pagamento para garantires o teu lugar no jogo.",
-      "action": "Pagar agora →",
+      "expiring": "O prazo está quase a expirar. A tua reserva pode ser cancelada automaticamente.",
+      "complete": "Completa o pagamento para garantires o teu lugar no jogo.",
+      "action": "Pagar agora",
       "cancelNote": "Se não pretendes participar, acede ao evento e cancela a presença."
     },
     "teamTransfer": {
@@ -7468,7 +7473,7 @@
       "expiry": "O pedido expira a <strong>{date}</strong>. Até aceitares, a propriedade e as equipas do clube mantêm-se inalteradas."
     },
     "welcome": {
-      "subject": "Bem-vindo à Arena JogaBola! ⚽",
+      "subject": "Bem-vindo à Arena JogaBola!",
       "preview": "Bem-vindo, {name}! A tua conta JogaBola está pronta.",
       "section": "Conta criada",
       "title": "Bem-vindo à Arena, <name>{first}</name>!",
@@ -7477,13 +7482,355 @@
       "featureAttendance": "Confirma presença nos jogos em segundos",
       "featureHistory": "Histórico de presenças e estatísticas",
       "featurePayments": "Acompanha pagamentos da equipa",
-      "action": "Entrar na Arena →",
+      "action": "Entrar na Arena",
       "notYou": "Recebeste este email porque criaste uma conta JogaBola. Se não reconheces esta conta, <link>contacta o suporte</link>."
     },
     "rosterMessage": {
       "greeting": "Olá {name},",
       "athlete": "Atleta",
-      "footer": "Mensagem enviada através do JogaBola."
+      "footer": "Mensagem enviada através do JogaBola.",
+      "section": "Mensagem da equipa"
+    }
+  },
+  "home": {
+    "nav": {
+      "who": "Para quem",
+      "club": "Clubes",
+      "faq": "Dúvidas",
+      "main": "Principal",
+      "home": "JogaBola, início",
+      "menu": "Abrir ou fechar menu",
+      "dark": "Usar tema escuro",
+      "light": "Usar tema claro"
+    },
+    "hero": {
+      "lead": "Quinta há jogo.",
+      "accent": "Já sabes quem vem.",
+      "body": "O JogaBola organiza o futebol amador: convocatórias, presenças, contas do campo e a época do clube. Para o grupo de quinta e para quem gere várias equipas.",
+      "more": "Ver a semana de um jogo",
+      "limits": "Grátis até {teams} equipas, {players} atletas por equipa e {events} eventos por mês.",
+      "photo": "Quatro jogadores cumprimentam-se à entrada do campo, à noite.",
+      "confirmed": "{name} confirmou",
+      "game": "Jogo de quinta · 21h00",
+      "example": "Exemplo fictício",
+      "tally": "de {total} confirmados",
+      "rollLabel": "Exemplo de convocatória: {count} de {total} confirmados"
+    },
+    "week": {
+      "lead": "O jogo dura uma hora.",
+      "accent": "Organizá-lo leva a semana.",
+      "body": "Segue uma convocatória do primeiro aviso às contas feitas. É assim que o JogaBola funciona, dia a dia.",
+      "days": {
+        "call": {
+          "when": "Segunda",
+          "title": "Convocas o plantel",
+          "body": "Marcas o jogo com dia, hora, campo e custo. Partilhas a convocatória com o grupo onde já falam.",
+          "fact": "Quem vem de fora confirma pelo link, sem criar conta."
+        },
+        "replies": {
+          "when": "Terça",
+          "title": "As respostas chegam",
+          "body": "Vês quem confirmou, quem não pode e quem ainda não disse nada. A contagem está sempre certa, sem reler o chat.",
+          "fact": "Uma lista, em vez de quarenta mensagens."
+        },
+        "prepare": {
+          "when": "Quarta",
+          "title": "Preparas o jogo",
+          "body": "Olhas para os confirmados em campo, deixas avisos no mural e combinas o resto no chat do jogo.",
+          "fact": "O chat fica junto da convocatória."
+        },
+        "play": {
+          "when": "Quinta, 21h00",
+          "title": "Jogam",
+          "body": "O cronómetro conta o tempo e os golos ali mesmo, no telemóvel. No fim, guardas o resultado.",
+          "fact": "O cronómetro é grátis e funciona sem conta."
+        },
+        "settle": {
+          "when": "Sexta",
+          "title": "Acertas as contas",
+          "body": "O custo do campo divide-se pelos confirmados. Os atletas pagam à equipa, enviam o comprovativo e tu validas.",
+          "fact": "MB WAY, transferência ou dinheiro."
+        }
+      }
+    },
+    "phone": {
+      "team": "Amigos de Quinta",
+      "independent": "Equipa independente",
+      "newCallup": "Nova convocatória",
+      "game": "Jogo",
+      "training": "Treino",
+      "name": "Nome",
+      "match": "Jogo de quinta",
+      "day": "Dia",
+      "thursday": "Quinta-feira",
+      "time": "Hora",
+      "kickoff": "21:00",
+      "place": "Local",
+      "venue": "Campo do Bairro",
+      "spots": "Vagas",
+      "cost": "Custo do campo",
+      "who": "Quem pode confirmar",
+      "whoValue": "Plantel e convidados com link",
+      "send": "Convocar atletas",
+      "short": "QUI · 21:00",
+      "squad": "Plantel",
+      "sides": "Equipas",
+      "chat": "Chat",
+      "count": "{count}/{total} confirmados",
+      "confirmed": "Confirmados",
+      "silent": "Sem resposta",
+      "out": "Ausências",
+      "yes": "Confirmado",
+      "pitch": "Campo",
+      "list": "Lista",
+      "board": "Mural de avisos",
+      "notice": "Tragam camisola branca e escura.",
+      "chatFrom": "Chat do jogo · {name}",
+      "chatText": "Levo as bolas.",
+      "timer": "Cronómetro",
+      "half": "2.ª parte",
+      "light": "Brancos",
+      "dark": "Escuros",
+      "goal": "Golo · {minute}'",
+      "addGoal": "Registar golo",
+      "charges": "Cobranças",
+      "received": "Recebido de {total}",
+      "split": "{amount} por atleta · {count} confirmados",
+      "review": "Por validar",
+      "proof": "MB WAY · Rever comprovativo",
+      "status": "Pendentes e pagos",
+      "pending": "Pendente",
+      "paid": "Pago"
+    },
+    "seats": {
+      "lead": "O mesmo jogo, visto de",
+      "accent": "quatro lugares.",
+      "body": "Cada pessoa vê o que precisa para fazer a sua parte. Escolhe o teu lugar.",
+      "board": {
+        "role": "Direção do clube",
+        "title": "Dirijo o clube",
+        "body": "Tens a época à frente: equipas, adversários e competições no mesmo calendário.",
+        "firstLabel": "Vês",
+        "first": "Nome, escalão e estado de cada equipa",
+        "secondLabel": "Geres",
+        "second": "Épocas, adversários e associação de equipas",
+        "thirdLabel": "Não abres",
+        "third": "Plantéis e pagamentos sem permissão da equipa"
+      },
+      "coach": {
+        "role": "Treinador ou organizador",
+        "title": "Preparo o jogo",
+        "body": "Sabes com quem contas antes de chegares ao campo.",
+        "firstLabel": "Vês",
+        "first": "Confirmados, ausências e respostas em falta",
+        "secondLabel": "Fazes",
+        "second": "Convocas, avisas e registas o resultado",
+        "thirdLabel": "Partilhas",
+        "third": "Tarefas com o staff, com as permissões que o dono da equipa define"
+      },
+      "player": {
+        "role": "Atleta",
+        "title": "Só quero jogar",
+        "body": "Abres a convocatória, dizes se vais e segues com o teu dia.",
+        "firstLabel": "Vês",
+        "first": "Hora, campo e quem já confirmou",
+        "secondLabel": "Pagas",
+        "second": "A tua parte, com comprovativo",
+        "thirdLabel": "Custa",
+        "third": "Nada. Os atletas não compram um plano"
+      },
+      "guest": {
+        "role": "Convidado",
+        "title": "Vou desenrascar a equipa",
+        "body": "Faltava um e ligaram-te. O link chega para confirmares.",
+        "firstLabel": "Recebes",
+        "first": "O link da convocatória",
+        "secondLabel": "Confirmas",
+        "second": "Com o teu email, sem criar conta",
+        "thirdLabel": "Voltas",
+        "third": "À resposta com um código, se mudares de ideias"
+      }
+    },
+    "club": {
+      "lead": "Começa numa quinta.",
+      "accent": "Cresce até uma época.",
+      "body": "Quando o grupo passa a ter escalões, adversários e competições, crias um clube. As equipas mantêm o plantel, as convocatórias e o histórico que já tinham.",
+      "season": "Clube do Bairro · Época 2026/27",
+      "pick": "Destacar equipa",
+      "all": "Todas",
+      "map": "Calendário da época por equipa",
+      "fixture": "{team} contra {opponent}, {date}",
+      "played": "Realizado",
+      "scheduled": "Agendado",
+      "fiction": "Clube, equipas e jogos fictícios. Toca num jogo para ver os dados.",
+      "teams": {
+        "senior": "Seniores",
+        "youth": "Sub-17",
+        "women": "Feminina"
+      },
+      "cups": {
+        "regional": "Taça Regional",
+        "winter": "Liga de Inverno",
+        "autumn": "Torneio de Outono",
+        "junior": "Liga Jovem"
+      },
+      "opponents": {
+        "serra": "Unidos da Serra",
+        "vale": "Real do Vale",
+        "ponte": "Atlético da Ponte",
+        "rio": "Estrelas do Rio",
+        "monte": "Escola do Monte",
+        "vila": "Juventude da Vila",
+        "cais": "Leoas do Cais",
+        "novo": "Bairro Novo"
+      },
+      "rules": {
+        "own": {
+          "title": "Cada equipa continua a mandar em si",
+          "body": "Dirigir o clube mostra o nome, o escalão e o estado das equipas. Os plantéis e os pagamentos só abrem com permissão de cada equipa."
+        },
+        "one": {
+          "title": "Basta uma equipa",
+          "body": "Crias o clube com a primeira e associas outras quando existirem."
+        },
+        "coach": {
+          "title": "O treinador marca os jogos",
+          "body": "Se o dono da equipa lhe der essa permissão."
+        }
+      }
+    },
+    "secretary": {
+      "lead": "O Secretário lê as respostas.",
+      "accent": "Tu decides.",
+      "body": "Um membro da equipa técnica que é IA. Prepara os pedidos de disponibilidade, repara em quem ficou por confirmar e escreve o rascunho da mensagem.",
+      "try": "Experimenta: o que responde o {name}?",
+      "approve": "Aprovar rascunho",
+      "approved": "Aprovado por ti",
+      "simulation": "Simulação. Nada é enviado.",
+      "state": "Em desenvolvimento. Ainda não está disponível nas equipas."
+    },
+    "roadmap": {
+      "lead": "O que já joga e quem está",
+      "accent": "a aquecer",
+      "body": "O que está em campo já podes usar. O resto ainda não tem data marcada: entra quando estiver pronto.",
+      "pitch": "Em campo",
+      "warm": "A aquecer",
+      "bench": "No banco",
+      "all": "Ver o roadmap completo",
+      "today": "Já podes usar hoje",
+      "live": {
+        "squad": {
+          "name": "Plantel",
+          "body": "Atletas, posições e staff da equipa num só lugar."
+        },
+        "callups": {
+          "name": "Convocatórias",
+          "body": "Marcas o jogo ou o treino e partilhas o link com o grupo."
+        },
+        "costs": {
+          "name": "Contas do campo",
+          "body": "Divides o custo e validas os pagamentos por MB WAY, transferência ou dinheiro."
+        },
+        "attendance": {
+          "name": "Presenças",
+          "body": "Cada atleta responde pelo link. Quem é convidado não precisa de conta."
+        },
+        "chat": {
+          "name": "Conversa do jogo",
+          "body": "Cada evento tem a sua conversa, para ninguém perder o que ficou combinado."
+        },
+        "club": {
+          "name": "Clube",
+          "body": "Épocas, adversários e jogos competitivos, sem juntar os plantéis das equipas."
+        }
+      }
+    },
+    "plans": {
+      "title": "Quantas equipas tens?",
+      "body": "Arrasta a bola. Mostramos o plano mais pequeno onde cabem.",
+      "slider": "Número de equipas",
+      "one": "equipa",
+      "many": "equipas",
+      "over": "Mais de {count} equipas",
+      "period": "Período de pagamento",
+      "monthly": "Mensal",
+      "annual": "Anual",
+      "perMonth": "por mês",
+      "perMonthAnnual": "por mês, no plano anual",
+      "freeState": "Disponível. Podes começar sem clube.",
+      "earlyState": "Em acesso antecipado. A inscrição não ativa o plano.",
+      "customState": "Uma proposta para a dimensão das tuas equipas.",
+      "teams": "Equipas ativas",
+      "players": "Atletas por equipa",
+      "events": "Eventos por mês",
+      "capacity": "Equipas, atletas e eventos",
+      "compare": "Comparar todos os planos"
+    },
+    "faq": {
+      "title": "Antes de entrares em campo",
+      "cost": {
+        "question": "Quanto custa começar?",
+        "answer": "O plano Grátis dá para {teams} equipas, {players} atletas por equipa e {events} eventos por mês."
+      },
+      "club": {
+        "question": "Preciso de ter um clube?",
+        "short": "Não.",
+        "answer": "Crias uma equipa independente e fazes logo a primeira convocatória. O clube só faz sentido quando houver épocas e adversários para gerir."
+      },
+      "players": {
+        "question": "Os atletas têm de pagar?",
+        "short": "Não.",
+        "answer": "Os atletas usam a aplicação sem comprar um plano. Um convidado confirma pelo link, sem criar conta."
+      },
+      "later": {
+        "question": "Posso juntar a equipa a um clube mais tarde?",
+        "short": "Sim.",
+        "answer": "Se fores dono da equipa, crias um clube com ela ou associas a um que administras. O histórico vai contigo."
+      },
+      "privacy": {
+        "question": "O clube vê as contas da minha equipa?",
+        "short": "Só se deixares.",
+        "answer": "O dono do clube vê o nome, o escalão e o estado. O plantel e os pagamentos dependem das permissões da tua equipa."
+      },
+      "ai": {
+        "question": "A IA fala com os atletas por mim?",
+        "short": "Não.",
+        "answer": "O Secretário escreve rascunhos e tu revês cada mensagem antes do envio. Está em desenvolvimento."
+      },
+      "paid": {
+        "question": "Já posso comprar um plano pago?",
+        "short": "Ainda não.",
+        "answer": "Os planos pagos estão em acesso antecipado. Na lista de espera guardamos o plano que escolheste, sem o ativar."
+      }
+    },
+    "closing": {
+      "lead": "O próximo jogo",
+      "accent": "já tem data?",
+      "body": "Cria a equipa, marca o jogo e partilha a convocatória com o grupo.",
+      "who": "Quem joga na tua equipa?",
+      "mixed": "Mista",
+      "women": "Feminina",
+      "youth": "Crianças",
+      "men": "Masculina",
+      "mixedAlt": "Ilustração: homens e mulheres de várias idades a disputar um jogo entre amigos.",
+      "womenAlt": "Ilustração: seis jogadoras abraçadas a festejar um golo.",
+      "youthAlt": "Ilustração: uma treinadora explica um exercício a um grupo de meninas e meninos.",
+      "menAlt": "Ilustração: jogadores de várias gerações a prepararem-se para um jogo à noite.",
+      "pitch": "Já estás no campo?",
+      "timer": "Usa o cronómetro grátis, sem conta"
+    },
+    "footer": {
+      "tagline": "Do jogo entre amigos à época do clube.",
+      "label": "Rodapé",
+      "product": "Produto",
+      "club": "Clube e IA",
+      "help": "Ajuda",
+      "legal": "Legal",
+      "how": "Como funciona",
+      "timer": "Cronómetro grátis",
+      "clubs": "Para clubes",
+      "waitlist": "Lista de espera",
+      "top": "jogabola.app, voltar ao início"
     }
   }
 }

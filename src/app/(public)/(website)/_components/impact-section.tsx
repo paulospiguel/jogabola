@@ -1,87 +1,70 @@
 "use client";
 
-import { ArrowUpRight, Shirt } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
-import { FEATURES } from "@/lib/features";
-import { useAnalytics } from "@/providers/analytics";
-import { managementHref } from "./entry-destination";
-import { HomeAction } from "./home-action";
-import { useSiteEntry } from "./site-navigation";
+import { type CSSProperties, useState } from "react";
+import { cn } from "@/lib/utils";
 
-const paths = [
-  { intent: "team", title: "independent", Icon: Shirt },
-  { intent: "club", title: "clubName", Icon: ClubCrestIcon },
+const SEATS = [
+  { key: "board", photo: "website/huddle", focus: "50% 45%" },
+  {
+    key: "coach",
+    photo: "website/jb-hero-capitao-homem-4x5",
+    focus: "50% 30%",
+  },
+  { key: "player", photo: "tiago", focus: "50% 15%" },
+  { key: "guest", photo: "website/jb-chegada", focus: "86% 50%" },
 ] as const;
+const FACTS = ["first", "second", "third"] as const;
 
+/** The same game from four places: who sees and does what. */
 export function ImpactSection() {
-  const t = useTranslations("insideGame");
-  const { limited, destination } = useSiteEntry();
-  const { logEvent } = useAnalytics();
-  const clubs = FEATURES.clubCalendar;
+  const t = useTranslations("home.seats");
+  const [open, setOpen] = useState<(typeof SEATS)[number]["key"]>("coach");
   return (
-    <section id="impact" className="game-impact">
-      <div className="game-photo">
-        <Image
-          src="/images/website/huddle.webp"
-          fill
-          sizes="(min-width: 760px) 42vw, 100vw"
-          alt={useTranslations("homeAudience")("photoAlt")}
-        />
-        <svg aria-hidden="true" viewBox="0 0 390 390">
-          <path d="M75 310Q240 428 336 265" strokeDasharray="9 10" />
-          <path d="M328 255l17 16m-1-17-16 18" />
-        </svg>
-      </div>
-      <div className="game-roles">
-        <h2>
-          {clubs ? (
-            <>
-              {t("group")} <em>{t("club")}</em>
-            </>
-          ) : (
-            t("teamHeading")
-          )}
+    <section className="who" id="impact" aria-labelledby="seats-title">
+      <div className="wrap">
+        <h2 id="seats-title">
+          {t("lead")} <em>{t("accent")}</em>
         </h2>
-        <div className="game-paths">
-          {paths.map(({ intent, title, Icon }) => {
-            if (!clubs && intent === "club") return null;
-            const content = (
-              <>
-                <Icon aria-hidden size={32} strokeWidth={1.6} />
-                <h3 id={`path-${intent}`}>
-                  {t(title)}
-                  {!limited && <ArrowUpRight aria-hidden size={21} />}
-                </h3>
-                <p id={`path-${intent}-detail`}>{t(`${intent}Body`)}</p>
-              </>
-            );
-            return limited ? (
-              <article key={intent}>{content}</article>
-            ) : (
-              <Link
-                key={intent}
-                className="press"
-                href={managementHref(destination, intent)}
-                aria-labelledby={`path-${intent}`}
-                aria-describedby={`path-${intent}-detail`}
-                onClick={() =>
-                  logEvent("landing_cta_clicked", undefined, {
-                    location: "impact",
-                    destination,
-                    intent,
-                  })
-                }
-              >
-                {content}
-              </Link>
-            );
-          })}
-        </div>
-        {clubs && <p>{t("history")}</p>}
-        {limited && <HomeAction location="impact" />}
+        <p className="lead">{t("body")}</p>
+      </div>
+      <div className="panels">
+        {SEATS.map(({ key, photo, focus }) => (
+          <article
+            key={key}
+            className={cn("pan", key === open && "on")}
+            style={{ "--o": focus } as CSSProperties}
+          >
+            <Image
+              src={`/images/${photo}.webp`}
+              alt=""
+              width={1200}
+              height={1200}
+              sizes="(max-width: 1000px) 100vw, 60vw"
+            />
+            <button
+              type="button"
+              aria-expanded={key === open}
+              aria-controls={`seat-${key}`}
+              onClick={() => setOpen(key)}
+            >
+              <span>{t(`${key}.role`)}</span>
+            </button>
+            <div className="in" id={`seat-${key}`}>
+              <h3>{t(`${key}.title`)}</h3>
+              <p>{t(`${key}.body`)}</p>
+              <dl>
+                {FACTS.map(fact => (
+                  <div key={fact}>
+                    <dt>{t(`${key}.${fact}Label`)}</dt>
+                    <dd>{t(`${key}.${fact}`)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );

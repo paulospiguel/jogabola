@@ -145,6 +145,6 @@ export const authConfig = {
   },
   email: {
     enabled: Boolean(process.env.RESEND_API_KEY),
-    from: process.env.RESEND_EMAIL_FROM || "noreply@jogabola.com",
+    from: process.env.RESEND_EMAIL_FROM || "noreply@jogabola.app",
   },
 } as const;
