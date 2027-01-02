@@ -109,9 +109,9 @@ describe("language of each recipient", () => {
     }));
     await sendEventReminderCron(1);
     expect(mocks.sendMail.mock.calls.map(([mail]) => mail.subject)).toEqual([
-      "🏆 Lembrete: Treino dentro de 3 dias",
-      "🏆 Recordatorio: Treino dentro de 3 días",
-      "🏆 Rappel : Treino dans 3 jours",
+      "Lembrete: Treino dentro de 3 dias",
+      "Recordatorio: Treino dentro de 3 días",
+      "Rappel : Treino dans 3 jours",
     ]);
   });
 

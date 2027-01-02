@@ -34,6 +34,8 @@ function contentSecurityPolicy(nonce: string) {
     "https://*.statsigcdn.com",
     "https://featureassets.org",
     "https://prodregistryv2.org",
+    // Sentry: error reports, when a DSN is set.
+    "https://*.sentry.io",
     "https://nominatim.openstreetmap.org",
     // Sharing a player card reads its photo with fetch.
     "https://*.googleusercontent.com",

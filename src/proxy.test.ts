@@ -37,6 +37,7 @@ describe("content security policy", () => {
       "https://featureassets.org",
       "https://prodregistryv2.org",
       "https://statsigapi.net",
+      "https://*.sentry.io",
       "https://account.r2.example.test",
       "https://cdn.example.test",
     ]) {

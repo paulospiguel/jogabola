@@ -1,10 +1,10 @@
-import { Text } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
   CardBody,
   EmailLayout,
+  Paragraph,
   PrimaryButton,
-  SectionTitle,
+  SecondaryButton,
 } from "./base/email-layout";
 
 type Props = {
@@ -26,19 +26,23 @@ export function CallupEmail({
   eventLabel,
   responses,
 }: Props) {
+  const { locale: language, t } = emailMessages(locale);
   return (
-    <EmailLayout locale={emailMessages(locale).locale} preview={title}>
+    <EmailLayout
+      locale={language}
+      preview={title}
+      hero={{ kicker: t("callupNotice"), title, badge: "calendar" }}
+    >
       <CardBody>
-        <SectionTitle>{title}</SectionTitle>
-        <Text>{message}</Text>
-        {details && <Text>{details}</Text>}
+        <Paragraph>{message}</Paragraph>
+        {details && <Paragraph muted>{details}</Paragraph>}
         {eventUrl && responses ? (
           <>
             <PrimaryButton
               href={`${eventUrl}/respond?choice=yes`}
               label={responses.going}
             />
-            <PrimaryButton
+            <SecondaryButton
               href={`${eventUrl}/respond?choice=no`}
               label={responses.notGoing}
             />

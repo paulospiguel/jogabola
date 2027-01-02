@@ -14,6 +14,7 @@ import { EventReminderEmail } from "./event-reminder-email";
 import { GuestRsvpOtpEmail } from "./guest-rsvp-otp-email";
 import { PaymentProofRequestEmail } from "./payment-proof-request-email";
 import { PaymentReminderEmail } from "./payment-reminder-email";
+import { RosterMessageEmail } from "./roster-message-email";
 import { TeamTransferEmail } from "./team-transfer-email";
 import { WelcomeEmail } from "./welcome-email";
 
@@ -144,6 +145,20 @@ const cases: Case[] = [
     m => m.welcome.section,
   ],
   [
+    "roster message",
+    locale =>
+      createElement(RosterMessageEmail, {
+        locale,
+        name: "Ana",
+        teamName: "Galos",
+        senderName: "Rui",
+        subject: "S1",
+        message: "M1",
+      }),
+    ["Ana", "Galos", "Rui", "S1", "M1", "/arena"],
+    m => m.rosterMessage.footer,
+  ],
+  [
     "call-up",
     locale =>
       createElement(CallupEmail, {
@@ -153,7 +168,7 @@ const cases: Case[] = [
         details: "D1",
       }),
     ["T1", "M1", "D1"],
-    m => m.layout.rights,
+    m => m.layout.tagline,
   ],
 ];
 

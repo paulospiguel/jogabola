@@ -4508,7 +4508,9 @@
       "logoutTitle": "Log out?",
       "logoutDescription": "You'll be signed out of JogaBola. You can sign back in whenever you like.",
       "logoutAction": "Log out",
-      "logoutCancel": "Cancel"
+      "logoutCancel": "Cancel",
+      "billing": "Plan and subscription",
+      "billingSub": "View plan, pay and manage"
     },
     "notificationsSheet": {
       "title": "Notifications",
@@ -7371,12 +7373,12 @@
   },
   "emails": {
     "layout": {
-      "rights": "All rights reserved",
+      "tagline": "Amateur football team management",
       "privacy": "Privacy",
       "terms": "Terms",
       "contact": "Contact"
     },
-    "viewEvent": "View event →",
+    "viewEvent": "View event",
     "authOtp": {
       "subject": "{otp} — JogaBola sign-in code",
       "preview": "{otp} — your JogaBola sign-in code",
@@ -7384,41 +7386,42 @@
       "title": "Sign in to JogaBola",
       "body": "Use this code to finish signing in.",
       "requestedFor": "Requested for <strong>{email}</strong>.",
-      "expiry": "⏱ Expires in <strong>5 minutes</strong>. Do not share this code with anyone.",
-      "notYou": "Didn’t request this? Ignore this email — your account is safe. If you keep getting codes you didn’t request, contact <link>support</link>."
+      "expiry": "Do not share this code with anyone. The JogaBola team never asks for it.",
+      "notYou": "Didn’t request this? Ignore this email — your account is safe. If you keep getting codes you didn’t request, contact <link>support</link>.",
+      "expiryTitle": "Expires in 5 minutes"
     },
     "guestOtp": {
       "subject": "{otp} — PIN to confirm you’re coming",
       "preview": "{otp} — confirm you’re coming",
       "previewEvent": "{otp} — confirm you’re coming to {event}",
       "section": "Attendance confirmation",
-      "title": "Hi, {name}! 👋",
+      "title": "Hi, {name}!",
       "body": "Use this PIN to confirm you’re coming.",
       "bodyEvent": "Use this PIN to confirm you’re coming to<strong> \"{event}\"</strong>.",
-      "expiry": "⏱ Expires in <strong>10 minutes</strong>. Enter this code in the PIN field on the site.",
+      "expiry": "Enter this code in the PIN field on the event page.",
       "accountTitle": "Want a JogaBola account?",
-      "accountBody": "Create a free account at <link>jogabola.app</link> to manage attendance, payments and stats without a PIN for every event."
+      "accountBody": "Create a free account at <link>jogabola.app</link> to manage attendance, payments and stats without a PIN for every event.",
+      "expiryTitle": "Expires in 10 minutes"
     },
     "attendance": {
-      "subject": "✅ You’re confirmed — {event}",
-      "preview": "✅ You’re confirmed for {event} — {date}",
+      "subject": "You’re confirmed — {event}",
+      "preview": "You’re confirmed for {event} — {date}",
       "section": "Attendance confirmed",
       "title": "You’re in, {name}!",
       "body": "Your place is confirmed. Keep these details.",
-      "details": "Event details",
       "spotsLeft": "{count, plural, one {# place left} other {# places left}}",
       "guestNote": "You confirmed as a guest. Create a free account at <link>jogabola.app</link> to manage future call-ups faster.",
       "cancelNote": "Need to cancel? Open the event and cancel your attendance before it starts."
     },
     "reminder": {
-      "subjectTomorrow": "🏆 Reminder: {event} tomorrow",
-      "subjectDays": "🏆 Reminder: {event} in {days, plural, one {# day} other {# days}}",
+      "subjectTomorrow": "Reminder: {event} tomorrow",
+      "subjectDays": "Reminder: {event} in {days, plural, one {# day} other {# days}}",
       "today": "Today!",
       "tomorrow": "Tomorrow!",
       "days": "In {days, plural, one {# day} other {# days}}",
-      "preview": "🏆 {when} {event} — {confirmed}/{total} confirmed",
-      "sectionUrgent": "🔔 Urgent reminder",
-      "section": "📅 Event reminder",
+      "preview": "{when} {event} — {confirmed}/{total} confirmed",
+      "sectionUrgent": "Urgent reminder",
+      "section": "Event reminder",
       "titleToday": "{name}, the match is today!",
       "titleTomorrow": "{name}, the match is tomorrow!",
       "titleDays": "{name}, the match is in {days, plural, one {# day} other {# days}}",
@@ -7431,9 +7434,6 @@
       "section": "Payment proof missing",
       "title": "{name}, send your payment proof",
       "body": "The captain needs the proof to approve your payment for <strong>{event}</strong>.",
-      "date": "Date",
-      "time": "Time",
-      "amount": "Amount",
       "action": "Send payment proof",
       "alreadySent": "If you have already sent the proof, you can ignore this email."
     },
@@ -7441,15 +7441,16 @@
       "underHour": "Less than 1 hour",
       "hoursLeft": "{hours}h left",
       "hoursToDeadline": "{hours}h to the deadline",
-      "preview": "⚠️ Payment pending — {when} — {event}",
-      "section": "💳 Payment pending",
+      "preview": "Payment pending — {when} — {event}",
+      "section": "Payment pending",
       "title": "{name}, complete your payment!",
-      "body": "Your place at <strong>{event}</strong> is awaiting payment. Time to pay: <urgent>{when}</urgent>.",
-      "amount": "Amount: {amount}",
-      "expiring": "⚠️ The deadline is close. Your place may be cancelled automatically.",
-      "complete": "ℹ️ Complete the payment to keep your place in the match.",
-      "action": "Pay now →",
-      "cancelNote": "If you don’t plan to play, open the event and cancel your attendance."
+      "body": "Your place at <strong>{event}</strong> is awaiting payment.",
+      "expiring": "Your place may be cancelled automatically.",
+      "complete": "That keeps your place in the match.",
+      "action": "Pay now",
+      "cancelNote": "If you don’t plan to play, open the event and cancel your attendance.",
+      "expiringTitle": "The deadline is close",
+      "completeTitle": "Complete the payment"
     },
     "teamTransfer": {
       "subject": "Transfer of team {team}",
@@ -7457,7 +7458,7 @@
       "section": "Team transfer",
       "title": "Do you want to take over team {team}?",
       "body": "<name>{from}</name> wants to hand you the management of team <strong>{team}</strong> on JogaBola. If you accept, you become the team owner.",
-      "expiry": "The request expires on <strong>{date}</strong>. The team’s online payment methods stay disabled until you set them up."
+      "expiry": "The team’s online payment methods stay disabled until you set them up."
     },
     "transferAction": "View transfer request",
     "transferUnexpected": "Weren’t expecting this request? Ignore this email — nothing changes until you accept it.",
@@ -7467,25 +7468,98 @@
       "section": "Club transfer",
       "title": "Do you want to take ownership of {club}?",
       "body": "<name>{from}</name> wants to transfer ownership of club <strong>{club}</strong> to you on JogaBola. If you accept, you become the club’s owner and administrator.",
-      "expiry": "The request expires on <strong>{date}</strong>. Until you accept, the club’s ownership and teams stay the same."
+      "expiry": "Until you accept, the club’s ownership and teams stay the same."
     },
     "welcome": {
-      "subject": "Welcome to the JogaBola Arena! ⚽",
+      "subject": "Welcome to the JogaBola Arena!",
       "preview": "Welcome, {name}! Your JogaBola account is ready.",
       "section": "Account created",
-      "title": "Welcome to the Arena, <name>{first}</name>!",
+      "title": "Welcome to the Arena, {name}",
       "body": "Your JogaBola account has been created. You’re ready to play.",
       "bodyEmail": "Your JogaBola account has been created for {email}. You’re ready to play.",
       "featureAttendance": "Confirm you’re coming to matches in seconds",
       "featureHistory": "Attendance history and stats",
       "featurePayments": "Keep track of team payments",
-      "action": "Enter the Arena →",
-      "notYou": "You received this email because you created a JogaBola account. If you don’t recognise this account, <link>contact support</link>."
+      "action": "Enter the Arena",
+      "notYou": "You received this email because you created a JogaBola account. If you don’t recognise this account, <link>contact support</link>.",
+      "features": "What you can do",
+      "labelAttendance": "Call-ups",
+      "labelHistory": "Squad and stats",
+      "labelPayments": "Payments"
     },
     "rosterMessage": {
       "greeting": "Hi {name},",
       "athlete": "Player",
-      "footer": "Message sent through JogaBola."
+      "footer": "Message sent through JogaBola. To reply, contact the sender directly.",
+      "fromTeam": "Message from {team}",
+      "section": "Team message",
+      "sentBy": "Sent by {name}",
+      "action": "Open JogaBola"
+    },
+    "yourCode": "Your code",
+    "callupNotice": "Team notice",
+    "details": {
+      "date": "Date",
+      "time": "Time",
+      "when": "When",
+      "place": "Place",
+      "amount": "Amount"
+    },
+    "transferPending": "You have a transfer request waiting for your answer.",
+    "transferExpiry": "Valid until {date}"
+  },
+  "billingPage": {
+    "title": "Plan and subscription",
+    "subtitle": "The subscription belongs to your account and covers all your teams.",
+    "notConfigured": {
+      "title": "Payments not enabled yet",
+      "description": "Online subscription is not available yet. Please check back later."
+    },
+    "current": {
+      "label": "Current plan",
+      "pastDue": "The last payment failed. Update your card to keep your plan.",
+      "renewsOn": "Renews on {date}",
+      "endsOn": "Ends on {date}"
+    },
+    "interval": {
+      "month": "Monthly",
+      "year": "Annual"
+    },
+    "manage": "Manage subscription",
+    "manageHint": "Card, invoices, change plan or cancel.",
+    "perMonth": "/month",
+    "billedYearly": "{total} per year, you save {percent}%",
+    "limits": "{teams} teams, {players} athletes per team, {events} games per month",
+    "virtualStaff": "Virtual AI staff included",
+    "subscribe": "Subscribe",
+    "cardNote": "Card payment with automatic renewal. Cancel any time in the portal.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Payments are not enabled yet.",
+      "PRICE_NOT_CONFIGURED": "This plan is not available yet.",
+      "ALREADY_SUBSCRIBED": "You already have an active subscription. Change plan under Manage subscription.",
+      "NO_CUSTOMER": "You have no billing details yet.",
+      "UNAUTHORIZED": "Sign in to continue.",
+      "GENERIC": "Could not continue. Please try again."
+    },
+    "currentBadge": "Current plan",
+    "comingSoon": "Coming soon",
+    "redirecting": "Opening payment…",
+    "return": {
+      "success": {
+        "title": "Payment received",
+        "description": "Your plan updates in a moment, as soon as the payment is confirmed."
+      },
+      "cancelled": {
+        "title": "Payment cancelled",
+        "description": "You were not charged. Pick a plan whenever you like."
+      },
+      "refresh": "Refresh now",
+      "dismiss": "Dismiss notice"
+    },
+    "limitLabels": {
+      "teams": "Teams",
+      "players": "Athletes",
+      "events": "Games"
     }
   }
 }

@@ -32,8 +32,7 @@ import { withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { matchesAthleteParam } from "@/lib/athlete-slug";
 import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
-import { sendEmail } from "@/lib/email";
-import { emailMessages } from "@/lib/email-messages";
+import { sendRosterMessage } from "@/lib/email";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
 import { getTeamOwnerPlan } from "@/lib/plan-usage";
 import {
@@ -119,15 +118,6 @@ export interface AthleteProfile extends SquadMember {
   shirtNumber?: number | null;
   /** Self-assessed skills (1–10); null until the athlete rates themselves. */
   skills: AthleteSkills | null;
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
 }
 
 export const createTeam = withAuthAction(
@@ -814,23 +804,28 @@ export const sendRosterPlayerEmail = withAuthAction(
 
     if (!recipient.success) return recipient;
     const { to, name } = recipient;
-    const { locale, t } = emailMessages(
+    const locale =
       recipient.locale ??
-        (await recipientLocale(to)) ??
-        (await getUserLocale()),
-    );
+      (await recipientLocale(to)) ??
+      (await getUserLocale());
 
-    const result = await sendEmail({
+    const [team] = await db
+      .select({ name: teams.name })
+      .from(teams)
+      .where(eq(teams.id, teamId))
+      .limit(1);
+
+    const result = await sendRosterMessage(
       to,
-      subject,
-      html: `
-        <div lang="${locale}" style="font-family:Arial,sans-serif;line-height:1.55;color:#111827">
-          <p>${escapeHtml(t("rosterMessage.greeting", { name: name ?? t("rosterMessage.athlete") }))}</p>
-          <p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
-          <p style="margin-top:24px;color:#6b7280;font-size:12px">${escapeHtml(t("rosterMessage.footer"))}</p>
-        </div>
-      `,
-    });
+      {
+        name,
+        teamName: team?.name,
+        senderName: user.name ?? undefined,
+        subject,
+        message,
+      },
+      locale,
+    );
 
     if (!result.success) {
       return { success: false, error: { code: "EMAIL_SEND_FAILED" } };

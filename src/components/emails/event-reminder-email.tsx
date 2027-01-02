@@ -1,13 +1,15 @@
-import { Section, Text } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
   CardFooter,
-  colors,
+  DetailCard,
   EmailLayout,
+  firstNameOf,
+  Paragraph,
   PrimaryButton,
-  SectionTitle,
+  ProgressBar,
+  Strong,
 } from "./base/email-layout";
 
 interface EventReminderEmailProps {
@@ -40,16 +42,13 @@ export function EventReminderEmail({
   totalSpots,
 }: EventReminderEmailProps) {
   const { locale: language, t } = emailMessages(locale);
-  const firstName = name.split(" ")[0] ?? name;
   const eventPath = `/event/${eventRef}${isGuest && !rosterOnly ? "?manage=1" : ""}`;
   const eventUrl = rosterOnly
     ? `${APP_URL}/auth?next=${encodeURIComponent(eventPath)}`
     : `${APP_URL}${eventPath}`;
-  const fillPct = Math.round((confirmedCount / totalSpots) * 100);
-
+  const urgent = hoursUntil <= 24;
   const days = Math.round(hoursUntil / 24);
-  const moment =
-    hoursUntil <= 2 ? "today" : hoursUntil <= 24 ? "tomorrow" : "days";
+  const moment = hoursUntil <= 2 ? "today" : urgent ? "tomorrow" : "days";
   const title = {
     today: "titleToday",
     tomorrow: "titleTomorrow",
@@ -65,155 +64,34 @@ export function EventReminderEmail({
         confirmed: confirmedCount,
         total: totalSpots,
       })}
+      hero={{
+        kicker: t(urgent ? "reminder.sectionUrgent" : "reminder.section"),
+        title: t(`reminder.${title}`, { name: firstNameOf(name), days }),
+        badge: urgent ? "warning" : "calendar",
+      }}
     >
-      {/* Urgency stripe */}
-      <div
-        style={{
-          height: 4,
-          background:
-            hoursUntil <= 24
-              ? `linear-gradient(90deg, ${colors.danger} 0%, ${colors.primary} 100%)`
-              : `linear-gradient(90deg, ${colors.info} 0%, ${colors.primary} 100%)`,
-        }}
-      />
-
       <CardBody>
-        <SectionTitle>
-          {hoursUntil <= 24
-            ? t("reminder.sectionUrgent")
-            : t("reminder.section")}
-        </SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          {t(`reminder.${title}`, { name: firstName, days })}
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 20px",
-            lineHeight: 1.6,
-          }}
-        >
+        <Paragraph>
           {t.rich("reminder.body", {
             event: eventTitle,
-            strong: chunks => (
-              <strong style={{ color: colors.text }}>{chunks}</strong>
-            ),
+            strong: chunks => <Strong>{chunks}</Strong>,
           })}
-        </Text>
-
-        {/* Event card */}
-        <div
-          style={{
-            backgroundColor: "#0D1520",
-            border: `1px solid ${colors.border}`,
-            borderRadius: 14,
-            padding: "14px 16px",
-            marginBottom: 16,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 15,
-              fontWeight: 700,
-              color: colors.text,
-              margin: "0 0 10px",
-            }}
-          >
-            {eventTitle}
-          </Text>
-          {[
-            { icon: "📅", label: eventDate },
-            { icon: "🕐", label: eventTime },
-            { icon: "📍", label: eventLocation },
-          ].map(({ icon, label }) => (
-            <Text
-              key={label}
-              style={{ fontSize: 13, color: colors.textSec, margin: "0 0 4px" }}
-            >
-              {icon} {label}
-            </Text>
-          ))}
-        </div>
-
-        {/* Fill bar */}
-        <div
-          style={{
-            backgroundColor: "#0D1520",
-            border: `1px solid ${colors.border}`,
-            borderRadius: 10,
-            padding: "12px 14px",
-            marginBottom: 20,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginBottom: 6,
-            }}
-          >
-            <Text style={{ fontSize: 12, color: colors.textMuted, margin: 0 }}>
-              {t("reminder.confirmed")}
-            </Text>
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                color:
-                  confirmedCount >= totalSpots ? colors.danger : colors.success,
-                margin: 0,
-              }}
-            >
-              {confirmedCount}/{totalSpots}
-            </Text>
-          </div>
-          {/* Progress bar via nested divs */}
-          <div
-            style={{
-              height: 6,
-              backgroundColor: colors.border,
-              borderRadius: 99,
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                height: "100%",
-                width: `${Math.min(fillPct, 100)}%`,
-                backgroundColor:
-                  fillPct >= 100 ? colors.danger : colors.success,
-                borderRadius: 99,
-              }}
-            />
-          </div>
-        </div>
-
+        </Paragraph>
+        <DetailCard
+          rows={[
+            { icon: "calendar", label: t("details.date"), value: eventDate },
+            { icon: "clock", label: t("details.time"), value: eventTime },
+            { icon: "pin", label: t("details.place"), value: eventLocation },
+          ]}
+        />
+        <ProgressBar
+          value={confirmedCount}
+          total={totalSpots}
+          label={t("reminder.confirmed")}
+        />
         <PrimaryButton href={eventUrl} label={t("viewEvent")} />
       </CardBody>
-
-      <Section style={{ padding: "16px 28px 0" }} />
-
-      <CardFooter>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          {t("reminder.cancelNote")}
-        </Text>
-      </CardFooter>
+      <CardFooter>{t("reminder.cancelNote")}</CardFooter>
     </EmailLayout>
   );
 }
