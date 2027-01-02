@@ -1,0 +1,35 @@
+.viewer {
+  background: var(--paper);
+  color: var(--onPaper);
+  margin: auto;
+  border: 0;
+  border-radius: 1rem;
+  padding: 0.6rem;
+  max-width: 95vw;
+  max-height: 95dvh;
+}
+.viewer::backdrop {
+  background: rgb(0 0 0 / 0.78);
+}
+.viewer > img {
+  max-height: 72dvh;
+  max-width: 90vw;
+  object-fit: contain;
+  border-radius: 0.6rem;
+}
+.viewer > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.viewer button {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.viewer > button {
+  margin-left: auto;
+  display: flex;
+}

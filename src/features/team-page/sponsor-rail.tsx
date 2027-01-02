@@ -3,15 +3,10 @@ import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { PageData } from "./model";
+import { BlockLink } from "./nav";
 import s from "./sponsor-rail.module.css";
 
-export function SponsorRail({
-  sponsors,
-  onView,
-}: {
-  sponsors: PageData["partners"];
-  onView: () => void;
-}) {
+export function SponsorRail({ sponsors }: { sponsors: PageData["partners"] }) {
   const t = useTranslations("teamPage");
   const [paused, setPaused] = useState(false);
   const moving = sponsors.length > 1;
@@ -40,10 +35,10 @@ export function SponsorRail({
               {paused ? <Play size={17} /> : <Pause size={17} />}
             </button>
           )}
-          <button type="button" className="press" onClick={onView}>
+          <BlockLink to="partners" className="press">
             {t("all")}
             <ArrowUpRight size={17} />
-          </button>
+          </BlockLink>
         </div>
       </div>
       <div
