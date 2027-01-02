@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
+import { ArenaSelect } from "@/components/arena/form-field";
 import {
   SCREEN_HEADER_ACTION,
   SCREEN_HEADER_ICON_ACTION,
@@ -259,19 +260,16 @@ function Workspace({ id, name, manage, owner, archived, paymentId }: Scope) {
         {detailId && detailView}
         <div hidden={!!detailId}>
           {currencies.length > 1 && (
-            <select
-              className="pay-input"
+            <ArenaSelect
+              className="w-auto min-w-28 rounded-full px-4"
               aria-label={t("currency")}
               value={chosen}
-              onChange={e => {
-                setCurrency(e.target.value);
+              onValueChange={code => {
+                setCurrency(code);
                 reset();
               }}
-            >
-              {currencies.map(code => (
-                <option key={code}>{code}</option>
-              ))}
-            </select>
+              options={currencies.map(code => ({ value: code, label: code }))}
+            />
           )}
           <div
             className="pay-grid"

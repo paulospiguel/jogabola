@@ -123,7 +123,7 @@ html[data-arena-theme="dark"] :is(.squad-page, .sq-sheet) {
   top: 14px;
   color: var(--sq-action);
 }
-html[data-arena-theme] .sq-sheet :is(input, textarea, select) {
+html[data-arena-theme] .sq-sheet :is(input, textarea) {
   border: none;
   background-color: var(--arena-surface);
   font: 730 var(--text-arena-section) / 1.5 var(--font-manrope);
@@ -133,9 +133,17 @@ html[data-arena-theme] .sq-sheet :is(input, textarea, select) {
   outline: none;
   padding: 2px 0;
 }
-html[data-arena-theme] .sq-sheet select {
-  padding-inline-end: 28px;
-  background-position: right 0 center;
+/* The label draws the box, so its select trigger stays bare. */
+html[data-arena-theme] .sq-sheet [data-slot="select-trigger"] {
+  margin-bottom: -6px;
+  padding: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  font: 730 var(--text-arena-section) / 1.5 var(--font-manrope);
+}
+.sq-sheet label [data-slot="select-trigger"] svg {
+  position: static;
 }
 .sq-sheet textarea {
   resize: vertical;

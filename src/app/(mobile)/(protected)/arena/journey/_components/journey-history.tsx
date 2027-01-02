@@ -7,6 +7,7 @@ import {
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ArenaSelect } from "@/components/arena/form-field";
 import type { JourneyYear } from "@/features/journey/model";
 
 function RecordDetail({
@@ -89,19 +90,17 @@ export function JourneyHistory({
           {t("history")}
         </h2>
         {years.length > 1 && (
-          <select
-            className="press min-h-11 max-w-full cursor-pointer rounded-arena-control border border-arena-control bg-arena-surface px-2 text-arena-body font-bold text-arena-text"
+          <ArenaSelect
+            className="w-auto min-w-28 rounded-full px-4 font-bold"
             aria-label={t("yearFilter")}
             value={filter}
-            onChange={event => setPicked(event.target.value)}
-          >
-            <option value="">{t("allYears")}</option>
-            {years.map(entry => (
-              <option key={entry.year} value={entry.year}>
-                {entry.year}
-              </option>
-            ))}
-          </select>
+            onValueChange={setPicked}
+            emptyOptionLabel={t("allYears")}
+            options={years.map(entry => ({
+              value: entry.year,
+              label: String(entry.year),
+            }))}
+          />
         )}
       </div>
       {years.length > 0 ? (

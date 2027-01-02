@@ -14,6 +14,7 @@ import { type ChangeEvent, useRef, useState, useTransition } from "react";
 import { updateUserProfile } from "@/actions/profile.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { ArenaSelect } from "@/components/arena/form-field";
 import { useAvatarUpload } from "@/hooks/use-avatar-upload";
 import { useToast } from "@/hooks/use-toast-custom";
 import { useSession } from "@/lib/auth-client";
@@ -220,19 +221,17 @@ export function ProfileEditSheet({ user, published, onClose }: Props) {
               <div className="pf-pair">
                 <label>
                   {v("nationality")}
-                  <select
+                  <ArenaSelect
                     value={form.nationality}
-                    onChange={e => patch({ nationality: e.target.value })}
-                  >
-                    <option value="">
-                      {t("editProfileSheet.nationalityUndefined")}
-                    </option>
-                    {countries.map(code => (
-                      <option key={code} value={code}>
-                        {getRegionDisplayName(code, locale)}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={nationality => patch({ nationality })}
+                    emptyOptionLabel={t(
+                      "editProfileSheet.nationalityUndefined",
+                    )}
+                    options={countries.map(code => ({
+                      value: code,
+                      label: getRegionDisplayName(code, locale),
+                    }))}
+                  />
                 </label>
                 <label>
                   {v("birth")}

@@ -2,6 +2,7 @@
 import { CalendarDays, List, Search, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { ArenaSelect } from "@/components/arena/form-field";
 import type { Charge } from "@/hooks/use-payments";
 import { useChargeFormat } from "../_hooks/use-charge-format";
 import {
@@ -142,20 +143,19 @@ export function FilterSheet({
         </fieldset>
         <label>
           {t("callup")}
-          <select
-            className="pay-input"
-            value={draft.eventId}
-            onChange={e =>
-              setDraft({ ...draft, eventId: Number(e.target.value) })
+          <ArenaSelect
+            value={String(draft.eventId)}
+            onValueChange={eventId =>
+              setDraft({ ...draft, eventId: Number(eventId) })
             }
-          >
-            <option value={0}>{t("allEvents")}</option>
-            {groupCharges(rows, p => p.event.id).map(([row]) => (
-              <option key={row.event.id} value={row.event.id}>
-                {event(row)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: 0, label: t("allEvents") },
+              ...groupCharges(rows, p => p.event.id).map(([row]) => ({
+                value: row.event.id,
+                label: event(row),
+              })),
+            ]}
+          />
         </label>
         <p className="pay-pair" aria-live="polite">
           {t("count", { count: matches.length })}

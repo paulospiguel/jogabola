@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateUserSettings } from "@/actions/settings.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { ArenaSelect } from "@/components/arena/form-field";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast-custom";
 import { locales } from "@/i18n/configs";
@@ -69,17 +70,12 @@ export function ProfileNotificationsSheet({
         </div>
         <label>
           {v("locale")}
-          <select
+          <ArenaSelect
             disabled={pending}
             value={overrides.locale ?? current}
-            onChange={e => save({ locale: e.target.value })}
-          >
-            {locales.map(lang => (
-              <option key={lang} value={lang}>
-                {loc(lang)}
-              </option>
-            ))}
-          </select>
+            onValueChange={next => save({ locale: next })}
+            options={locales.map(lang => ({ value: lang, label: loc(lang) }))}
+          />
         </label>
         <p className="pf-muted">{v("autoSave")}</p>
         <button type="button" className="press pf-soft mt-6" onClick={onBack}>

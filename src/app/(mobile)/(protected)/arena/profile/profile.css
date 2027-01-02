@@ -622,11 +622,7 @@
   font-weight: 800;
 }
 :is(.pf-page, .pf-fields, .pf-edit)
-  :is(
-    input:not([type="file"], [type="radio"], [type="checkbox"]),
-    select,
-    textarea
-  ) {
+  :is(input:not([type="file"], [type="radio"], [type="checkbox"]), textarea) {
   display: block;
   min-width: 0;
   width: 100%;
@@ -640,6 +636,14 @@
   font-size: var(--text-arena-section);
   font-weight: 600;
   line-height: 1.35;
+}
+html[data-arena-theme]
+  :is(.pf-page, .pf-fields, .pf-edit)
+  [data-slot="select-trigger"] {
+  height: 46px;
+  margin-top: 7px;
+  padding: 10px 11px;
+  background: var(--arena-bg);
 }
 .pf-edit input[readonly] {
   background: var(--arena-surface-el);

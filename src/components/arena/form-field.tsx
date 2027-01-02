@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, type LucideIcon } from "lucide-react";
-import { createContext, forwardRef, useContext, useId } from "react";
+import { createContext, forwardRef, useContext, useId, useState } from "react";
 import { Cta } from "@/components/arena/cta";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -206,8 +206,10 @@ export interface ArenaSelectOption {
 export interface ArenaSelectProps {
   id?: string;
   name?: string;
-  value: string;
-  onValueChange: (value: string) => void;
+  value?: string;
+  /** Initial value when the select is uncontrolled, e.g. in a `FormData` form. */
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
   options: readonly ArenaSelectOption[];
   /** Shown when `value` is empty and no `emptyOptionLabel` is selectable. */
   placeholder?: string;
@@ -234,7 +236,8 @@ export const ArenaSelect = forwardRef<HTMLButtonElement, ArenaSelectProps>(
     {
       id,
       name,
-      value,
+      value: controlledValue,
+      defaultValue = "",
       onValueChange,
       options,
       placeholder,
@@ -256,23 +259,27 @@ export const ArenaSelect = forwardRef<HTMLButtonElement, ArenaSelectProps>(
     );
     const resolvedDescribedBy = ariaDescribedBy ?? field?.describedBy;
 
+    const [ownValue, setOwnValue] = useState(defaultValue);
+    const value = controlledValue ?? ownValue;
     const hasEmptyOption = emptyOptionLabel !== undefined;
+    // An empty string keeps Radix controlled and shows the placeholder.
     const radixValue =
+      value === "" && hasEmptyOption ? EMPTY_SELECT_SENTINEL : value;
+    const selectedLabel =
       value === ""
-        ? hasEmptyOption
-          ? EMPTY_SELECT_SENTINEL
-          : undefined
-        : value;
+        ? emptyOptionLabel
+        : options.find(option => String(option.value) === value)?.label;
 
     const handleValueChange = (next: string) => {
-      onValueChange(next === EMPTY_SELECT_SENTINEL ? "" : next);
+      const nextValue = next === EMPTY_SELECT_SENTINEL ? "" : next;
+      setOwnValue(nextValue);
+      onValueChange?.(nextValue);
     };
 
     const isMutedEmpty = value === "";
 
     return (
       <Select
-        name={name}
         value={radixValue}
         onValueChange={handleValueChange}
         disabled={disabled}
@@ -288,8 +295,14 @@ export const ArenaSelect = forwardRef<HTMLButtonElement, ArenaSelectProps>(
             className,
           )}
         >
-          <SelectValue placeholder={placeholder ?? emptyOptionLabel} />
+          <SelectValue placeholder={placeholder ?? emptyOptionLabel}>
+            {selectedLabel}
+          </SelectValue>
         </SelectTrigger>
+        {/* Submits the real value: the empty-option sentinel stays internal. */}
+        {name && (
+          <input type="hidden" name={name} value={value} disabled={disabled} />
+        )}
         <SelectContent className={contentClassName}>
           {hasEmptyOption && (
             <SelectItem value={EMPTY_SELECT_SENTINEL}>

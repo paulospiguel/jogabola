@@ -6,7 +6,11 @@ import { type FormEvent, useState } from "react";
 import { changeFixture } from "@/actions/fixtures.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Cta } from "@/components/arena/cta";
-import { ArenaField, ArenaInput } from "@/components/arena/form-field";
+import {
+  ArenaField,
+  ArenaInput,
+  ArenaSelect,
+} from "@/components/arena/form-field";
 import type { ChangeFixtureInput } from "@/schemas/club-calendar.schema";
 import {
   clubCalendarKeys,
@@ -162,23 +166,21 @@ function FixtureEditSheet({
   return (
     <BottomSheet title={t("edit")} onClose={onClose}>
       <form className="flex flex-col gap-3" onSubmit={submit}>
-        <label className="flex flex-col gap-1 font-semibold">
-          {t("opponent")}
-          <select
+        <ArenaField label={t("opponent")}>
+          <ArenaSelect
             name="opponent"
-            defaultValue={fixture.opponent.id}
-            className="min-h-11 rounded-arena-control border border-arena-border bg-arena-surface px-3 text-arena-text"
-          >
-            <option value={fixture.opponent.id}>{fixture.opponent.name}</option>
-            {(opponents.data ?? [])
-              .filter(opponent => opponent.id !== fixture.opponent.id)
-              .map(opponent => (
-                <option key={opponent.id} value={opponent.id}>
-                  {opponent.name}
-                </option>
-              ))}
-          </select>
-        </label>
+            defaultValue={String(fixture.opponent.id)}
+            options={[
+              { value: fixture.opponent.id, label: fixture.opponent.name },
+              ...(opponents.data ?? [])
+                .filter(opponent => opponent.id !== fixture.opponent.id)
+                .map(opponent => ({
+                  value: opponent.id,
+                  label: opponent.name,
+                })),
+            ]}
+          />
+        </ArenaField>
         <ArenaField label={t("competition")}>
           <ArenaInput
             name="competition"

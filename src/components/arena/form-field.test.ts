@@ -70,6 +70,23 @@ describe("Arena shadcn form primitives", () => {
     expect(html).toContain("<svg");
   });
 
+  it("submits the real value of an uncontrolled select, never the empty sentinel", () => {
+    const render = (defaultValue?: string) =>
+      renderToStaticMarkup(
+        createElement(ArenaSelect, {
+          name: "position",
+          defaultValue,
+          emptyOptionLabel: "Sem posição",
+          options: [{ value: "gk", label: "Guarda-redes" }],
+        }),
+      );
+
+    expect(render()).toContain('type="hidden" name="position" value=""');
+    expect(render()).toContain("Sem posição");
+    expect(render("gk")).toContain('type="hidden" name="position" value="gk"');
+    expect(render("gk")).toContain("Guarda-redes");
+  });
+
   it("renders a linked datalist when ArenaInput receives suggestions", () => {
     const html = renderToStaticMarkup(
       createElement(

@@ -105,7 +105,7 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 | **Convocatória (`C-v1`)** | `--arena-primary` (tabs ativas, toggle `Campo`/`Lista`, barra de vagas, CTA `Confirmar presença` / `Rever lembrete`), relvado `#5A9F58` com riscas sutis, filtro ativo e estado `Por confirmar` em lima suave `#F1F5BD` (texto `#3F4A0C`) | `/arena/events/[id]` (`CallupTicket`, `CallupRoster`, `AttendanceTicket`) |
 | **Selo Dono vs Staff** | Dono: dourado `#F59E0B` (`bg-[#F59E0B] text-arena-night`) com coroa; Staff técnico: azul-celeste `#0EA5E9` / verde `#16A34A`; Pendente: âmbar `bg-amber-100 text-amber-800` (claro) / `bg-amber-500/20 text-amber-300` (escuro) | `/arena/staff`, `/arena/squads`, `ClubCard` |
 | **Barra Setorial do Plantel** | `GR`: `#16A34A` · `DEF`: `#2563EB` · `MED`: `#F59E0B` · `AVA`: `#EF4444` | Bento `PLANTEL` em `/arena` |
-| **Website / Landing Pública** | Namespace `--color-neon-*` e fundo claro `#F5F8F5`, texto `#102E22`, verde `#087A48` | Apenas landing page, pricing, termos (nunca misturar com `arena-*`) |
+| **Website / Landing Pública** | Tokens de `(website)/site.css` sob `.site[data-site-theme]`: claro (`--bg: #fbfbf7`) por omissão e escuro (`--bg: #08120e`). O tema é escolhido no cabeçalho e guardado no cookie `jogabola.site.appearance`, independente do tema da Arena | Homepage, roadmap, planos, contactos, lista de espera, Secretário e páginas legais (nunca misturar com `arena-*`) |
 
 ### Semântica Obrigatória de Cor
 
@@ -201,6 +201,8 @@ Desktop (`1280×800+`) **não** é mobile esticado: usa grelhas assimétricas (e
 | **Credencial / ClubCard** | `club-card.tsx`, `player-card.tsx` | Proporção retangular (`min-h-[248px]`), cores dinâmicas da equipa (`kitColor`/`accentColor`), OVR + posição + `<NationalityFlag />`, ícone de cargo na borda do avatar, ação de email no canto superior direito |
 | **Avatares** | `avatar.tsx` (`JbAvatar`) | Fundo uniforme `bg-arena-surface-el text-arena-text border-arena-border` (ou `bg-arena-night` com anel branco dentro de heróis escuros). A foto de uma pessoa fica sempre dentro da moldura redonda (`object-cover`), também nos heróis; nunca como recorte retangular |
 | **Foto no hero do Perfil** | `profile-header.tsx` (`Portrait`) | `JbAvatar` redondo com anel lima, `116–176px`; `56px` com o perfil em edição; sem foto, iniciais na mesma moldura |
+| **Seletores** | `form-field.tsx` (`ArenaSelect`), `ui/select.tsx`, `language-selector.tsx` | Um só seletor em toda a app: menu próprio com a opção atual a negrito e visto à direita, seta que roda ao abrir e opções de 44px. Em formulários segue o raio dos inputs; isolado (filtro, idioma) é `rounded-full`. Não usar `<select>` nativo. |
+| **Emails** | `emails/base/email-layout.tsx` | Todos os emails usam `EmailLayout` (sempre claro, cabeçalho verde-noite com logótipo, cartão branco) com `Paragraph`, `Ticket`, `CodeBox` e `ActionButton`/`ActionPair`. Não enviar HTML solto nem usar `Text` sem cor. Sem emojis no assunto ou no corpo |
 | **Preferências e Gestão** | `bottom-sheet.tsx`, `profile-preferences-sheet.tsx`, `staff-member-sheet.tsx` | Ações secundárias e formulários de edição abrem em `<BottomSheet />` sem poluir a tela principal |
 
 ---

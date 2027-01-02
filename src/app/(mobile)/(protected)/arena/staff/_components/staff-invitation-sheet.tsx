@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { inviteTeamStaff } from "@/actions/team-membership.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { ArenaSelect } from "@/components/arena/form-field";
 import { openInvitationsKey } from "@/components/arena/pending-invitations";
 import { SCREEN_HEADER_PRIMARY_ACTION } from "@/components/arena/screen-header";
 import { TeamInvitationReceipt } from "@/components/arena/team-invitation-receipt";
@@ -96,13 +97,14 @@ export function StaffInvitationSheet({
           </label>
           <label className="grid gap-1 text-arena-body font-semibold">
             {t("roleLabel")}
-            <select name="title" defaultValue="coach" className={fieldClass}>
-              {STAFF_TITLES.map(title => (
-                <option key={title} value={title}>
-                  {staff(`titles.${title}`)}
-                </option>
-              ))}
-            </select>
+            <ArenaSelect
+              name="title"
+              defaultValue="coach"
+              options={STAFF_TITLES.map(title => ({
+                value: title,
+                label: staff(`titles.${title}`),
+              }))}
+            />
           </label>
           <fieldset className="space-y-1">
             <legend className="text-arena-body font-bold">

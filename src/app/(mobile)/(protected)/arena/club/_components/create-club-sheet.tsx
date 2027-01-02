@@ -7,9 +7,9 @@ import { useId, useRef, useState } from "react";
 import { createClubWithTeam } from "@/actions/clubs.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import {
-  ARENA_CONTROL_CLASS,
   ArenaFormActions,
   ArenaInput,
+  ArenaSelect,
 } from "@/components/arena/form-field";
 import { currentFootballSeason } from "@/lib/club-season";
 import { useInvalidateClub } from "../_hooks/use-club-calendar";
@@ -147,29 +147,32 @@ export function CreateClubSheet({
             className="grid min-w-0 grid-cols-1 gap-1.5 text-arena-body font-bold text-arena-text"
           >
             {start("destination")}
-            <select
+            <ArenaSelect
               id={targetId}
-              className={ARENA_CONTROL_CLASS}
               value={target}
               disabled={mutation.isPending || sessionChanged}
-              onChange={event => {
-                setTarget(event.target.value);
+              emptyOptionLabel={t("title")}
+              onValueChange={next => {
+                setTarget(next);
                 setLocalError(undefined);
                 mutation.reset();
               }}
-            >
-              <option value="">{t("title")}</option>
-              {target && !destination && (
-                <option value={target} disabled>
-                  {start("unavailable")}
-                </option>
-              )}
-              {setup.destinations.map(club => (
-                <option key={club.id} value={club.id}>
-                  {club.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                ...(target && !destination
+                  ? [
+                      {
+                        value: target,
+                        label: start("unavailable"),
+                        disabled: true,
+                      },
+                    ]
+                  : []),
+                ...setup.destinations.map(club => ({
+                  value: club.id,
+                  label: club.name,
+                })),
+              ]}
+            />
           </label>
         )}
         {target ? (

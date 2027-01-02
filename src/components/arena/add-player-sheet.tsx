@@ -4,6 +4,7 @@ import { ArrowLeft, Info, Mail, UserPlus, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { addPlayerToRoster } from "@/actions/teams.actions";
+import { ArenaSelect } from "@/components/arena/form-field";
 import { useRosterLimits } from "@/hooks/use-roster-limits";
 import { useTeams } from "@/hooks/use-teams";
 import { POSITIONS } from "@/lib/self-assessment";
@@ -125,14 +126,18 @@ export function AddPlayerSheet({ teamId, onClose, onAdded }: Props) {
           </label>
           <label>
             {t("labels.position")}
-            <select name="position" defaultValue="" disabled={saving || limit}>
-              <option value="">{s("noPosition")}</option>
-              {POSITIONS.map(p => (
-                <option key={p} value={p}>
-                  {c(`positions.${p}`)}
-                </option>
-              ))}
-            </select>
+            <ArenaSelect
+              name="position"
+              disabled={saving || limit}
+              emptyOptionLabel={s("noPosition")}
+              onValueChange={() => {
+                if (!limit) setError("");
+              }}
+              options={POSITIONS.map(p => ({
+                value: p,
+                label: c(`positions.${p}`),
+              }))}
+            />
           </label>
           {error ? (
             <div className="sq-note" role="alert">

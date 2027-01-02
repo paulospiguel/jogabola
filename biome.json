@@ -29,6 +29,10 @@
       "recommended": true,
       "a11y": {
         "useButtonType": "off",
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": { "inputComponents": ["ArenaSelect"] }
+        },
         "useKeyWithClickEvents": "warn",
         "noStaticElementInteractions": "warn"
       },

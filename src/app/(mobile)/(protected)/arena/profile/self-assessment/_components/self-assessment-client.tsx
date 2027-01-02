@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { saveSelfAssessment } from "@/actions/player-ratings.actions";
+import { ArenaSelect } from "@/components/arena/form-field";
 import { ScreenHeader } from "@/components/arena/screen-header";
 import { useToast } from "@/hooks/use-toast-custom";
 import {
@@ -153,21 +154,17 @@ export function SelfAssessmentClient({
             </fieldset>
             <label>
               {t("position.secondaryLabel")} · {t("position.optional")}
-              <select
+              <ArenaSelect
                 value={secondary ?? ""}
-                onChange={event =>
-                  setSecondary(
-                    POSITIONS.find(p => p === event.target.value) ?? null,
-                  )
+                onValueChange={next =>
+                  setSecondary(POSITIONS.find(p => p === next) ?? null)
                 }
-              >
-                <option value="">{v("noSecondary")}</option>
-                {POSITIONS.filter(pos => pos !== primary).map(pos => (
-                  <option value={pos} key={pos}>
-                    {t(`positions.${pos}.label`)}
-                  </option>
-                ))}
-              </select>
+                emptyOptionLabel={v("noSecondary")}
+                options={POSITIONS.filter(pos => pos !== primary).map(pos => ({
+                  value: pos,
+                  label: t(`positions.${pos}.label`),
+                }))}
+              />
             </label>
           </>
         ) : review ? (

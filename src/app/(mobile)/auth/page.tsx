@@ -318,7 +318,7 @@ function LoginPageContent() {
             {t("back")}
           </Link>
           <Logo href="/" className="h-[50px] w-[88px]" priority />
-          <LanguageSelector />
+          <LanguageSelector compact />
         </header>
         <AuthHero key={`photo-${step}`} code={code} register={isRegisterMode} />
         <section className="entry-pane" key={step}>
