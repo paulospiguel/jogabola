@@ -925,7 +925,7 @@
       "evolution": "Évolution de la Note par Match",
       "periods": {
         "last10": "10 derniers matchs",
-        "season": "Saison 2024"
+        "season": "Saison {season}"
       }
     },
     "roles": {
@@ -1399,7 +1399,8 @@
       "athlete": "Athlète"
     },
     "quickActions": {
-      "label": "Actions rapides"
+      "label": "Actions rapides",
+      "team": "Équipe"
     },
     "pending": {
       "title": "En attente",
@@ -1868,7 +1869,9 @@
     },
     "errors": {
       "TEAM_ARCHIVED": "Cette équipe est archivée et n'accepte pas de modifications."
-    }
+    },
+    "eventNotFoundDescription": "L’événement a été supprimé ou tu n’y as pas accès. Retourne à la liste pour en choisir un autre.",
+    "backToEvents": "Retour aux événements"
   },
   "matchSimulator": {
     "playerCard": {
@@ -1955,7 +1958,13 @@
     },
     "format": "Format",
     "formatOption": "Football à {players}",
-    "formatReset": "Changer de format lance un nouveau scénario."
+    "formatReset": "Changer de format lance un nouveau scénario.",
+    "zoom": {
+      "label": "Zoom du terrain",
+      "in": "Zoom avant",
+      "out": "Zoom arrière",
+      "reset": "Réinitialiser le zoom"
+    }
   },
   "arenaNav": {
     "simulator": "Simulateur",
@@ -1969,7 +1978,6 @@
     "notifications": "Notifications",
     "payments": "Paiements",
     "profile": "Profil",
-    "settings": "Paramètres",
     "timer": "Chronomètre",
     "signOut": "Déconnexion",
     "teamSwitcher": {
@@ -2555,7 +2563,8 @@
       "new": "Nouveaux",
       "pending": "En attente",
       "reserves": "Réserves",
-      "clear": "Effacer les filtres"
+      "clear": "Effacer les filtres",
+      "chipLabel": "{position} : {count, plural, one {# joueur} other {# joueurs}}"
     },
     "subtitle": "Centre des athlètes récurrents : gère les vérifiés, les ajouts manuels, les listes et la communication directe.",
     "groups": {
@@ -4013,7 +4022,7 @@
   "notFound": {
     "callVARButton": "APPEL VAR (ALLER À LA PAGE D'ACCUEIL)",
     "description": "Le schéma tactique a échoué. L'action a été interrompue par le juge de touche car la destination que tu recherches n'a pas été trouvée sur le terrain.",
-    "footer": "JOGABOLA @ 2024 • TACTIQUEMENT PERDU",
+    "footer": "JOGABOLA @ {year} • TACTIQUEMENT PERDU",
     "labelRefresh": "RAFRAÎCHIR",
     "labelVAR": "VAR",
     "mapButton": "CARTE (VOIR LE PLAN DU SITE)",
@@ -4027,7 +4036,8 @@
     },
     "subtitle": "Formation Incorrecte : Page Désalignée",
     "title": "404 - HORS-JEU !",
-    "warning": "ERREUR DE POSITIONNEMENT"
+    "warning": "ERREUR DE POSITIONNEMENT",
+    "backButton": "Retour"
   },
   "notificationsPage": {
     "readError": "Impossible de marquer comme lu. Réessaie.",
@@ -4038,7 +4048,8 @@
     "allRead": "Toutes les notifications lues",
     "empty": {
       "description": "Tu n'as aucune notification en attente pour le moment. Reviens plus tard pour des mises à jour.",
-      "title": "Tout est à jour"
+      "title": "Tout est à jour",
+      "cta": "Gérer les notifications"
     },
     "header": {
       "description": "Reste au courant de tout ce qui se passe dans ton équipe et tes matchs.",
@@ -4662,32 +4673,9 @@
     "title": "Résultats de recherche"
   },
   "settingsPage": {
-    "fields": {
-      "pushNotifications": "Notifications Push",
-      "pushNotificationsHelp": "Recevoir des alertes sur les nouveaux matchs, les convocations et les paiements."
-    },
-    "header": {
-      "description": "Personnalise ton expérience sur JogaBola Arena et gère tes notifications.",
-      "eyebrow": "Paramètres",
-      "title": "Préférences"
-    },
     "messages": {
       "error": "Erreur lors de l'enregistrement des paramètres. Réessaie.",
       "success": "Paramètres enregistrés avec succès !"
-    },
-    "sections": {
-      "language": {
-        "description": "Choisis la langue que tu préfères utiliser sur la plateforme.",
-        "title": "Langue de l'interface"
-      },
-      "notifications": {
-        "description": "Gère comment et quand tu souhaites recevoir les alertes de l'équipe.",
-        "title": "Notifications"
-      },
-      "teamSettings": {
-        "title": "Paramètres de l’équipe",
-        "description": "Logo, catégories et portée de {team} pour les matchs et nouveaux athlètes."
-      }
     }
   },
   "sidebar": {

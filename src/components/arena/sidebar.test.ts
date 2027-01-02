@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getSidebarGroups, isSidebarItemActive } from "./sidebar-items";
 
 describe("getSidebarGroups", () => {
-  it("orders primary and secondary sidebar groups as configured", () => {
+  it("orders the sidebar items as configured", () => {
     const groups = getSidebarGroups({
       showStaff: true,
       clubCalendarEnabled: true,
     });
 
-    expect(groups.map(group => group.id)).toEqual(["primary", "secondary"]);
+    expect(groups.map(group => group.id)).toEqual(["primary"]);
     expect(groups[0].items.map(item => item.href)).toEqual([
       "/arena/club",
       "/arena",
@@ -17,7 +17,6 @@ describe("getSidebarGroups", () => {
       "/arena/staff",
       "/arena/payments",
     ]);
-    expect(groups[1].items.map(item => item.href)).toEqual(["/arena/settings"]);
   });
 
   it("opens a club without requiring access to an active team", () => {

@@ -87,7 +87,7 @@ export function Scoreboard({
         <span className="text-base font-bold text-arena-text-sec">
           {t("vs")}
         </span>
-        <span className="mt-1 rounded-full bg-arena-surface-el px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena-text-sec">
+        <span className="mt-1 rounded-full bg-arena-surface-el px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-arena-text-sec">
           {periods > 1 ? t("period", { period, periods }) : t("single")}
         </span>
       </div>

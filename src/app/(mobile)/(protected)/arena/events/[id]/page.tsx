@@ -1,3 +1,5 @@
+import { CalendarX } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import {
@@ -5,6 +7,7 @@ import {
   getUserEventAttendanceStatus,
 } from "@/actions/attendance.actions";
 import { getEvent } from "@/actions/match-sessions.actions";
+import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { LockedTeamProvider } from "@/components/arena/locked-team-context";
 import { isChatRealtimeConfigured } from "@/lib/ably";
 import { getCachedSession } from "@/lib/get-session";
@@ -15,11 +18,32 @@ interface Params {
   params: Promise<{ id: string }>;
 }
 
+async function EventNotFound() {
+  const t = await getTranslations("arenaEvents");
+  return (
+    <div className="jb-page flex items-center justify-center">
+      <ArenaEmptyState
+        icon={CalendarX}
+        title={t("eventNotFound")}
+        description={t("eventNotFoundDescription")}
+        className="max-w-md"
+        action={
+          <Link
+            href="/arena/events"
+            className="press inline-flex min-h-11 items-center rounded-arena-control border border-arena-border bg-arena-surface px-4 text-arena-body font-bold text-arena-text transition-colors hover:border-arena-primary/50"
+          >
+            {t("backToEvents")}
+          </Link>
+        }
+      />
+    </div>
+  );
+}
+
 export default async function ArenaEventDetailPage({ params }: Params) {
   const { id } = await params;
   // id can be slug or numeric id
   const eventIdOrSlug = id;
-  const t = await getTranslations("arenaEvents");
 
   const session = await getCachedSession();
   const user = session?.user;
@@ -29,11 +53,7 @@ export default async function ArenaEventDetailPage({ params }: Params) {
   const event = result.success ? result.data : null;
 
   if (!event) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center text-arena-text-muted">
-        {t("eventNotFound")}
-      </div>
-    );
+    return <EventNotFound />;
   }
 
   const eventId = event.id;
@@ -45,11 +65,7 @@ export default async function ArenaEventDetailPage({ params }: Params) {
   const access = await getTeamAccess(user.id, event.teamId);
   const canAccessTeam = accessCanView(access);
   if (!canAccessTeam) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center text-arena-text-muted">
-        {t("eventNotFound")}
-      </div>
-    );
+    return <EventNotFound />;
   }
 
   const [rosterResult, initialMyStatus] = await Promise.all([

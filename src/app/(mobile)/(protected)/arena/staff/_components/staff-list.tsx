@@ -129,8 +129,9 @@ export function StaffList({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
     >
-      <div className="jb-page-inner mx-auto flex max-w-2xl flex-col space-y-4 pb-24 lg:max-w-5xl lg:space-y-5">
+      <div className="jb-page-inner mx-auto flex max-w-2xl flex-col space-y-4 pb-24 lg:grid lg:max-w-6xl lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0">
         <ScreenHeader
+          className="lg:col-span-2"
           title={t("page.title")}
           eyebrow={teamName}
           description={t("page.subtitle")}
@@ -162,7 +163,7 @@ export function StaffList({
         {/* 2. Featured Midnight Hero (KPIs + Owner Row) */}
         <section
           aria-label={t("page.summaryLabel")}
-          className="relative overflow-hidden rounded-arena-card border border-white/15 bg-arena-night p-4 text-white shadow-md"
+          className="relative overflow-hidden rounded-arena-card border border-white/15 bg-arena-night p-4 text-white shadow-md lg:sticky lg:top-6 lg:col-start-1 lg:row-start-2"
         >
           {/* Subtle geometric pitch watermark */}
           <svg
@@ -251,13 +252,16 @@ export function StaffList({
         </section>
 
         {/* 3. Technical Staff Section */}
-        <section aria-label={t("page.technicalStaff")} className="space-y-2.5">
+        <section
+          aria-label={t("page.technicalStaff")}
+          className="space-y-2.5 lg:col-start-2 lg:row-span-2 lg:row-start-2"
+        >
           <p className="text-arena-meta font-extrabold uppercase tracking-wider text-arena-text-muted">
             {t("page.technicalStaff")} · {staffRows.length}
           </p>
 
           {staffRows.length > 0 ? (
-            <ul className="motion-lineup grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+            <ul className="motion-lineup grid grid-cols-1 gap-2.5 2xl:grid-cols-2 lg:gap-3">
               {staffRows.map((row, index) => (
                 <motion.li
                   key={row.userId}

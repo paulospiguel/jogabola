@@ -85,7 +85,7 @@ export function TournamentCard({
           <span className="mt-1 flex flex-wrap items-center gap-1.5">
             <span
               className={cn(
-                "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                "rounded-full px-2 py-0.5 text-2xs font-bold uppercase tracking-wide",
                 STATUS_STYLES[tournament.status],
               )}
             >

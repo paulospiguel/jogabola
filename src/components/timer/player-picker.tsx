@@ -58,7 +58,7 @@ function PlayerPill({
       }}
     >
       <span
-        className="grid size-6 shrink-0 place-items-center rounded-md text-[10px] font-extrabold"
+        className="grid size-6 shrink-0 place-items-center rounded-md text-2xs font-extrabold"
         style={{ background: color, color: onColor(color) }}
       >
         {player.name.slice(0, 1).toUpperCase()}
@@ -111,7 +111,7 @@ export function PlayerPicker({
 
   return (
     <section className="flex flex-col gap-2">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-arena-text-sec">
+      <span className="text-2xs font-bold uppercase tracking-wide text-arena-text-sec">
         {resolvedLabel}
       </span>
 

@@ -84,7 +84,7 @@ export default async function PublicPlayerPage({ params }: Props) {
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
           <Link
             href="/"
-            className="press jb-font-esports flex w-fit items-center gap-2 text-[15px] font-black text-arena-text italic"
+            className="press jb-font-esports flex min-h-11 w-fit items-center gap-2 text-[15px] font-black text-arena-text italic"
           >
             <Shield aria-hidden="true" className="size-5 text-arena-primary" />
             {tCompany("name")}

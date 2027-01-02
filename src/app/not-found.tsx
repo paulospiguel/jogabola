@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { RefreshCw, Tv2Icon } from "lucide-react";
+import { ArrowLeft, Tv2Icon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/logo";
@@ -49,7 +49,7 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
       <text
         x="40"
         y="230"
-        className="fill-blue-500 text-[10px] font-black tracking-widest uppercase"
+        className="fill-arena-info text-2xs font-black tracking-widest uppercase"
       >
         {t("startRoute")}
       </text>
@@ -101,7 +101,7 @@ const TacticalDiagram = ({ t }: { t: (key: string) => string }) => (
           x="0"
           y="-50"
           textAnchor="middle"
-          className="fill-red-500 text-[10px] font-black tracking-widest uppercase"
+          className="fill-arena-danger text-2xs font-black tracking-widest uppercase"
         >
           {t("offside404")}
         </text>
@@ -116,7 +116,7 @@ const GridBackground = () => (
     <div
       className="absolute inset-0 opacity-[0.05]"
       style={{
-        backgroundImage: `linear-gradient(to right, #ffffff10 1px, transparent 1px), linear-gradient(to bottom, #ffffff10 1px, transparent 1px)`,
+        backgroundImage: `linear-gradient(to right, var(--arena-border) 1px, transparent 1px), linear-gradient(to bottom, var(--arena-border) 1px, transparent 1px)`,
         backgroundSize: "60px 60px",
       }}
     />
@@ -156,7 +156,7 @@ export default function NotFound() {
                 className="mb-8 inline-flex"
               >
                 <div className="rounded-full border border-red-500/20 bg-red-500/10 px-4 py-1">
-                  <span className="text-[10px] font-black tracking-[0.2em] text-arena-danger uppercase">
+                  <span className="text-2xs font-black tracking-[0.2em] text-arena-danger uppercase">
                     {t("warning")}
                   </span>
                 </div>
@@ -207,23 +207,14 @@ export default function NotFound() {
             className="flex flex-wrap gap-4"
           >
             <Button
-              onClick={() => window.location.reload()}
-              className="group h-16 rounded-2xl bg-arena-primary px-8 text-sm font-black tracking-widest text-arena-on-primary uppercase transition-all hover:bg-arena-primary/80 hover:shadow-[0_0_30px_rgba(37,99,235,0.4)]"
+              onClick={() => window.history.back()}
+              className="group h-16 rounded-2xl bg-arena-primary px-8 text-sm font-black tracking-widest text-arena-on-primary uppercase transition-all hover:bg-arena-primary/80"
             >
-              <RefreshCw
-                className="mr-3 transition-transform group-hover:rotate-180"
+              <ArrowLeft
+                className="mr-3 transition-transform group-hover:-translate-x-1"
                 size={18}
               />
-              <div className="flex flex-col items-start leading-none">
-                <span className="text-[10px] text-arena-on-primary opacity-70">
-                  {t("labelRefresh")}
-                </span>
-                <span className="text-arena-on-primary">
-                  {t("refreshButton").includes("(")
-                    ? t("refreshButton").split("(")[1].replace(")", "").trim()
-                    : t("refreshButton")}
-                </span>
-              </div>
+              {t("backButton")}
             </Button>
 
             <Button
@@ -234,9 +225,7 @@ export default function NotFound() {
               <Link href="/">
                 <Tv2Icon />
                 <div className="flex flex-col items-start leading-none">
-                  <span className="text-[10px] opacity-70">
-                    {t("labelVAR")}
-                  </span>
+                  <span className="text-2xs opacity-70">{t("labelVAR")}</span>
                   <span>
                     {t("callVARButton").includes("(")
                       ? t("callVARButton").split("(")[1].replace(")", "").trim()
@@ -247,6 +236,9 @@ export default function NotFound() {
             </Button>
           </motion.div>
         </motion.div>
+        <p className="mt-6 text-center text-xs font-semibold tracking-widest text-arena-text-muted">
+          {t("footer", { year: new Date().getFullYear() })}
+        </p>
       </div>
     </main>
   );

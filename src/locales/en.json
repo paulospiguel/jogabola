@@ -925,7 +925,7 @@
       "evolution": "Evolution of Rating per Match",
       "periods": {
         "last10": "Last 10 matches",
-        "season": "Season 2024"
+        "season": "Season {season}"
       }
     },
     "roles": {
@@ -1399,7 +1399,8 @@
       "athlete": "Athlete"
     },
     "quickActions": {
-      "label": "Quick actions"
+      "label": "Quick actions",
+      "team": "Team"
     },
     "pending": {
       "title": "Pending",
@@ -1868,7 +1869,9 @@
     },
     "errors": {
       "TEAM_ARCHIVED": "This team is archived and cannot be edited."
-    }
+    },
+    "eventNotFoundDescription": "This event was removed or you don't have access to it. Go back to the list to choose another.",
+    "backToEvents": "Back to events"
   },
   "matchSimulator": {
     "playerCard": {
@@ -1955,7 +1958,13 @@
     },
     "format": "Format",
     "formatOption": "{players}-a-side football",
-    "formatReset": "Changing format starts a new scenario."
+    "formatReset": "Changing format starts a new scenario.",
+    "zoom": {
+      "label": "Pitch zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "reset": "Reset zoom"
+    }
   },
   "arenaNav": {
     "simulator": "Simulator",
@@ -1969,7 +1978,6 @@
     "notifications": "Notifications",
     "payments": "Payments",
     "profile": "Profile",
-    "settings": "Settings",
     "timer": "Timer",
     "signOut": "Sign Out",
     "teamSwitcher": {
@@ -2555,7 +2563,8 @@
       "new": "New",
       "pending": "Pending",
       "reserves": "Reserves",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "chipLabel": "{position}: {count, plural, one {# player} other {# players}}"
     },
     "subtitle": "Recurring athlete hub: manage verified athletes, manual additions, lists and direct communication.",
     "groups": {
@@ -4013,7 +4022,7 @@
   "notFound": {
     "callVARButton": "CALL VAR (GO TO HOME)",
     "description": "The tactical scheme failed. The play was interrupted by the linesman because the destination you are looking for was not found on the field.",
-    "footer": "JOGABOLA @ 2024 • TACTIQUALLY LOST",
+    "footer": "JOGABOLA @ {year} • TACTIQUALLY LOST",
     "labelRefresh": "REFRESH",
     "labelVAR": "VAR",
     "mapButton": "MAP (VIEW SITE MAP)",
@@ -4027,7 +4036,8 @@
     },
     "subtitle": "Incorrect Formation: Misaligned Page",
     "title": "404 - OFFSIDE!",
-    "warning": "POSITIONING ERROR"
+    "warning": "POSITIONING ERROR",
+    "backButton": "Go back"
   },
   "notificationsPage": {
     "readError": "Could not mark as read. Try again.",
@@ -4038,7 +4048,8 @@
     "allRead": "All notifications read",
     "empty": {
       "description": "You have no pending notifications at the moment. Check back later for updates.",
-      "title": "All caught up"
+      "title": "All caught up",
+      "cta": "Manage notifications"
     },
     "header": {
       "description": "Keep track of everything happening in your team and your matches.",
@@ -4662,32 +4673,9 @@
     "title": "Search results"
   },
   "settingsPage": {
-    "fields": {
-      "pushNotifications": "Push Notifications",
-      "pushNotificationsHelp": "Receive alerts about new matches, squad calls, and payments."
-    },
-    "header": {
-      "description": "Personalize your experience on JogaBola Arena and manage your notifications.",
-      "eyebrow": "Settings",
-      "title": "Preferences"
-    },
     "messages": {
       "error": "Error saving settings. Please try again.",
       "success": "Settings saved successfully!"
-    },
-    "sections": {
-      "language": {
-        "description": "Choose the language you prefer to use on the platform.",
-        "title": "Interface Language"
-      },
-      "notifications": {
-        "description": "Manage how and when you want to receive team alerts.",
-        "title": "Notifications"
-      },
-      "teamSettings": {
-        "title": "Team settings",
-        "description": "Logo, categories, and discovery reach for {team}."
-      }
     }
   },
   "sidebar": {
