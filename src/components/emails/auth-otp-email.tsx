@@ -1,8 +1,12 @@
+import { Section } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
-  CodeBox,
+  CardBody,
+  CardFooter,
   EmailLayout,
+  Notice,
+  OtpBox,
   Paragraph,
   Strong,
   TextLink,
@@ -16,36 +20,41 @@ interface AuthOtpEmailProps {
 
 export function AuthOtpEmail({ locale, otp, email }: AuthOtpEmailProps) {
   const { locale: language, t } = emailMessages(locale);
+
   return (
     <EmailLayout
       locale={language}
       preview={t("authOtp.preview", { otp })}
-      label={t("authOtp.section")}
-      title={t("authOtp.title")}
-      note={t.rich("authOtp.notYou", {
-        link: chunks => (
-          <TextLink href={`${APP_URL}/contact`}>{chunks}</TextLink>
-        ),
-      })}
+      hero={{
+        kicker: t("authOtp.section"),
+        title: t("authOtp.title"),
+        subtitle: t("authOtp.body"),
+        badge: "lock",
+      }}
     >
-      <Paragraph>
-        {t("authOtp.body")}
-        {email && (
-          <>
-            {" "}
+      <CardBody>
+        {email ? (
+          <Paragraph muted>
             {t.rich("authOtp.requestedFor", {
               email,
               strong: chunks => <Strong>{chunks}</Strong>,
             })}
-          </>
-        )}
-      </Paragraph>
-      <CodeBox code={otp} />
-      <Paragraph style={{ margin: 0 }}>
-        {t.rich("authOtp.expiry", {
-          strong: chunks => <Strong>{chunks}</Strong>,
+          </Paragraph>
+        ) : null}
+      </CardBody>
+      <OtpBox code={otp} label={t("yourCode")} />
+      <Section style={{ padding: "16px 28px 0" }}>
+        <Notice tone="info" title={t("authOtp.expiryTitle")}>
+          {t("authOtp.expiry")}
+        </Notice>
+      </Section>
+      <CardFooter>
+        {t.rich("authOtp.notYou", {
+          link: chunks => (
+            <TextLink href={`${APP_URL}/contact`}>{chunks}</TextLink>
+          ),
         })}
-      </Paragraph>
+      </CardFooter>
     </EmailLayout>
   );
 }

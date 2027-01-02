@@ -6,10 +6,25 @@ import { Resend } from "resend";
 import { AttendanceConfirmedEmail } from "@/components/emails/attendance-confirmed-email";
 import { AuthOtpEmail } from "@/components/emails/auth-otp-email";
 import { ClubTransferEmail } from "@/components/emails/club-transfer-email";
+import { EventCancelledEmail } from "@/components/emails/event-cancelled-email";
 import { EventReminderEmail } from "@/components/emails/event-reminder-email";
+import {
+  type EventChange,
+  EventUpdatedEmail,
+} from "@/components/emails/event-updated-email";
 import { GuestRsvpOtpEmail } from "@/components/emails/guest-rsvp-otp-email";
+import { NewCallupEmail } from "@/components/emails/new-callup-email";
+import { PaymentConfirmedEmail } from "@/components/emails/payment-confirmed-email";
 import { PaymentProofRequestEmail } from "@/components/emails/payment-proof-request-email";
+import { PaymentRejectedEmail } from "@/components/emails/payment-rejected-email";
+import { PaymentReminderEmail } from "@/components/emails/payment-reminder-email";
+import { RosterMessageEmail } from "@/components/emails/roster-message-email";
 import { TeamTransferEmail } from "@/components/emails/team-transfer-email";
+import {
+  type TransferOutcome,
+  TransferResolvedEmail,
+} from "@/components/emails/transfer-resolved-email";
+import { WaitlistPromotedEmail } from "@/components/emails/waitlist-promoted-email";
 import { WelcomeEmail } from "@/components/emails/welcome-email";
 import { emailDate, emailMessages } from "./email-messages";
 import { getUserLocale } from "./utils";
@@ -326,6 +341,185 @@ export async function sendClubTransferEmail(
       expiresAt: emailDate(transfer.expiresAt, language, TRANSFER_DATE),
       token: transfer.token,
     }),
+  });
+}
+
+export async function sendPaymentReminder(
+  to: string,
+  payment: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    amountCents: number;
+    currency: string;
+    eventId: number;
+    deadlineHours: number;
+  },
+) {
+  return sendTransactionalEmail({
+    to,
+    subject: `Pagamento pendente — ${payment.eventTitle}`,
+    react: React.createElement(PaymentReminderEmail, payment),
+  });
+}
+
+export async function sendPaymentConfirmed(
+  to: string,
+  payment: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    amountCents: number;
+    currency: string;
+    eventId: number;
+    method?: string;
+  },
+) {
+  return sendTransactionalEmail({
+    to,
+    subject: `Pagamento confirmado — ${payment.eventTitle}`,
+    react: React.createElement(PaymentConfirmedEmail, payment),
+  });
+}
+
+export async function sendPaymentRejected(
+  to: string,
+  payment: {
+    name: string;
+    eventTitle: string;
+    amountCents: number;
+    currency: string;
+    eventId: number;
+    paymentId: number;
+    reason?: string;
+  },
+) {
+  return sendTransactionalEmail({
+    to,
+    subject: `Comprovativo recusado — ${payment.eventTitle}`,
+    react: React.createElement(PaymentRejectedEmail, payment),
+  });
+}
+
+export async function sendNewCallup(
+  to: string,
+  callup: {
+    name: string;
+    teamName: string;
+    organizerName: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    eventLocation: string;
+    eventId: number;
+    confirmedCount?: number;
+    totalSpots?: number;
+  },
+) {
+  return sendTransactionalEmail({
+    to,
+    subject: `Nova convocatória — ${callup.eventTitle}`,
+    react: React.createElement(NewCallupEmail, callup),
+  });
+}
+
+export async function sendEventCancelled(
+  to: string,
+  event: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    eventLocation: string;
+    reason?: string;
+  },
+) {
+  return sendTransactionalEmail({
+    to,
+    subject: `Jogo cancelado — ${event.eventTitle}`,
+    react: React.createElement(EventCancelledEmail, event),
+  });
+}
+
+export async function sendEventUpdated(
+  to: string,
+  event: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    eventLocation: string;
+    eventId: number;
+    changes: EventChange[];
+  },
+) {
+  return sendTransactionalEmail({
+    to,
+    subject: `Alteração ao jogo — ${event.eventTitle}`,
+    react: React.createElement(EventUpdatedEmail, event),
+  });
+}
+
+export async function sendWaitlistPromoted(
+  to: string,
+  event: {
+    name: string;
+    eventTitle: string;
+    eventDate: string;
+    eventTime: string;
+    eventLocation: string;
+    eventId: number;
+  },
+) {
+  return sendTransactionalEmail({
+    to,
+    subject: `Abriu uma vaga — ${event.eventTitle}`,
+    react: React.createElement(WaitlistPromotedEmail, event),
+  });
+}
+
+export async function sendRosterMessage(
+  to: string,
+  message: {
+    name?: string | null;
+    teamName?: string;
+    senderName?: string;
+    subject: string;
+    message: string;
+  },
+  locale?: string | null,
+) {
+  const { locale: language } = await recipientMessages(locale);
+  return sendTransactionalEmail({
+    to,
+    subject: message.subject,
+    react: React.createElement(RosterMessageEmail, {
+      ...message,
+      locale: language,
+    }),
+  });
+}
+
+export async function sendTransferResolved(
+  to: string,
+  transfer: {
+    kind: "team" | "club";
+    entityName: string;
+    recipientName: string;
+    outcome: TransferOutcome;
+  },
+) {
+  const label = {
+    accepted: "concluída",
+    declined: "recusada",
+    expired: "expirada",
+  }[transfer.outcome];
+  return sendTransactionalEmail({
+    to,
+    subject: `Transferência ${label} — ${transfer.entityName}`,
+    react: React.createElement(TransferResolvedEmail, transfer),
   });
 }
 

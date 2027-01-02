@@ -1,6 +1,6 @@
 {
-  "id": "1f30630e-1b70-4285-95aa-763907259b48",
-  "prevId": "87f74564-8535-4194-aa3c-0c9bed9ae14b",
+  "id": "87f74564-8535-4194-aa3c-0c9bed9ae14b",
+  "prevId": "39e28a3e-e709-43c0-8d8d-ac5830462fc7",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1608,192 +1608,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.match_report_participants": {
-      "name": "match_report_participants",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "match_session_id": {
-          "name": "match_session_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "attendance_id": {
-          "name": "attendance_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "player_id": {
-          "name": "player_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "roster_contact_id": {
-          "name": "roster_contact_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "physical_status": {
-          "name": "physical_status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "goals": {
-          "name": "goals",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        }
-      },
-      "indexes": {
-        "match_report_participants_event_idx": {
-          "name": "match_report_participants_event_idx",
-          "columns": [
-            {
-              "expression": "match_session_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "match_report_participants_match_session_id_match_reports_match_session_id_fk": {
-          "name": "match_report_participants_match_session_id_match_reports_match_session_id_fk",
-          "tableFrom": "match_report_participants",
-          "tableTo": "match_reports",
-          "columnsFrom": ["match_session_id"],
-          "columnsTo": ["match_session_id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "match_report_participants_attendance_id_attendance_id_fk": {
-          "name": "match_report_participants_attendance_id_attendance_id_fk",
-          "tableFrom": "match_report_participants",
-          "tableTo": "attendance",
-          "columnsFrom": ["attendance_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "match_report_participants_player_id_user_id_fk": {
-          "name": "match_report_participants_player_id_user_id_fk",
-          "tableFrom": "match_report_participants",
-          "tableTo": "user",
-          "columnsFrom": ["player_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "match_report_participants_roster_contact_id_players_id_fk": {
-          "name": "match_report_participants_roster_contact_id_players_id_fk",
-          "tableFrom": "match_report_participants",
-          "tableTo": "players",
-          "columnsFrom": ["roster_contact_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "match_report_participants_status_check": {
-          "name": "match_report_participants_status_check",
-          "value": "\"match_report_participants\".\"physical_status\" in ('present', 'absent', 'unknown')"
-        },
-        "match_report_participants_goals_check": {
-          "name": "match_report_participants_goals_check",
-          "value": "\n      \"match_report_participants\".\"goals\" between 0 and 999 and (\"match_report_participants\".\"goals\" = 0 or \"match_report_participants\".\"physical_status\" = 'present')\n    "
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.match_reports": {
-      "name": "match_reports",
-      "schema": "",
-      "columns": {
-        "match_session_id": {
-          "name": "match_session_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "goals_for": {
-          "name": "goals_for",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "goals_against": {
-          "name": "goals_against",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "closed_by": {
-          "name": "closed_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "closed_at": {
-          "name": "closed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "match_reports_match_session_id_match_sessions_id_fk": {
-          "name": "match_reports_match_session_id_match_sessions_id_fk",
-          "tableFrom": "match_reports",
-          "tableTo": "match_sessions",
-          "columnsFrom": ["match_session_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "match_reports_closed_by_user_id_fk": {
-          "name": "match_reports_closed_by_user_id_fk",
-          "tableFrom": "match_reports",
-          "tableTo": "user",
-          "columnsFrom": ["closed_by"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "match_reports_score_check": {
-          "name": "match_reports_score_check",
-          "value": "\n      (\"match_reports\".\"goals_for\" is null and \"match_reports\".\"goals_against\" is null) or\n      (\"match_reports\".\"goals_for\" between 0 and 999 and \"match_reports\".\"goals_against\" between 0 and 999\n        and \"match_reports\".\"goals_for\" is not null and \"match_reports\".\"goals_against\" is not null)\n    "
-        }
-      },
       "isRLSEnabled": false
     },
     "public.match_creation_requests": {
@@ -4896,207 +4710,191 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.team_membership_invitations": {
-      "name": "team_membership_invitations",
+    "public.billing_customers": {
+      "name": "billing_customers",
       "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "serial",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "team_id": {
-          "name": "team_id",
-          "type": "integer",
-          "primaryKey": false,
           "notNull": true
         },
-        "invited_by": {
-          "name": "invited_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "email": {
-          "name": "email",
+        "user_id": {
+          "name": "user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "name": {
-          "name": "name",
+        "stripe_customer_id": {
+          "name": "stripe_customer_id",
           "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "position": {
-          "name": "position",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "token_digest": {
-          "name": "token_digest",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "staff_title": {
-          "name": "staff_title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "join_roster": {
-          "name": "join_roster",
-          "type": "boolean",
           "primaryKey": false,
           "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "accepted_at": {
-          "name": "accepted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "accepted_by": {
-          "name": "accepted_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "revoked_at": {
-          "name": "revoked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
-      "indexes": {
-        "team_membership_invitations_token_idx": {
-          "name": "team_membership_invitations_token_idx",
-          "columns": [
-            {
-              "expression": "token_digest",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "team_membership_invitations_pending_idx": {
-          "name": "team_membership_invitations_pending_idx",
-          "columns": [
-            {
-              "expression": "team_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "email",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "kind",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"team_membership_invitations\".\"accepted_at\" IS NULL AND \"team_membership_invitations\".\"revoked_at\" IS NULL",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "team_membership_invitations_team_created_idx": {
-          "name": "team_membership_invitations_team_created_idx",
-          "columns": [
-            {
-              "expression": "team_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
-        "team_membership_invitations_team_id_teams_id_fk": {
-          "name": "team_membership_invitations_team_id_teams_id_fk",
-          "tableFrom": "team_membership_invitations",
-          "tableTo": "teams",
-          "columnsFrom": ["team_id"],
+        "billing_customers_user_id_user_id_fk": {
+          "name": "billing_customers_user_id_user_id_fk",
+          "tableFrom": "billing_customers",
+          "tableTo": "user",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "team_membership_invitations_invited_by_user_id_fk": {
-          "name": "team_membership_invitations_invited_by_user_id_fk",
-          "tableFrom": "team_membership_invitations",
-          "tableTo": "user",
-          "columnsFrom": ["invited_by"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "team_membership_invitations_accepted_by_user_id_fk": {
-          "name": "team_membership_invitations_accepted_by_user_id_fk",
-          "tableFrom": "team_membership_invitations",
-          "tableTo": "user",
-          "columnsFrom": ["accepted_by"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "team_membership_invitations_scope_check": {
-          "name": "team_membership_invitations_scope_check",
-          "value": "(\"team_membership_invitations\".\"kind\" = 'roster' AND \"team_membership_invitations\".\"join_roster\" AND \"team_membership_invitations\".\"staff_title\" IS NULL)\n          OR (\"team_membership_invitations\".\"kind\" = 'staff' AND \"team_membership_invitations\".\"staff_title\" IS NOT NULL)"
+      "uniqueConstraints": {
+        "billing_customers_user_id_unique": {
+          "name": "billing_customers_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["user_id"]
+        },
+        "billing_customers_stripe_customer_id_unique": {
+          "name": "billing_customers_stripe_customer_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["stripe_customer_id"]
         }
       },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.billing_subscriptions": {
+      "name": "billing_subscriptions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stripe_subscription_id": {
+          "name": "stripe_subscription_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stripe_price_id": {
+          "name": "stripe_price_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_tier": {
+          "name": "plan_tier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "interval": {
+          "name": "interval",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "current_period_end": {
+          "name": "current_period_end",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancel_at_period_end": {
+          "name": "cancel_at_period_end",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "billing_subscriptions_user_id_user_id_fk": {
+          "name": "billing_subscriptions_user_id_user_id_fk",
+          "tableFrom": "billing_subscriptions",
+          "tableTo": "user",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "billing_subscriptions_user_id_unique": {
+          "name": "billing_subscriptions_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["user_id"]
+        },
+        "billing_subscriptions_stripe_subscription_id_unique": {
+          "name": "billing_subscriptions_stripe_subscription_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["stripe_subscription_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.billing_webhook_events": {
+      "name": "billing_webhook_events",
+      "schema": "",
+      "columns": {
+        "stripe_event_id": {
+          "name": "stripe_event_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "processed_at": {
+          "name": "processed_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     }
   },

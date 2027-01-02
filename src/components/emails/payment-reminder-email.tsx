@@ -1,12 +1,17 @@
 import { emailAmount, emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
+  AmountBlock,
   APP_URL,
-  colors,
+  CardBody,
+  CardFooter,
+  DetailCard,
   EmailLayout,
+  firstNameOf,
+  formatMoney,
+  Notice,
   Paragraph,
+  PrimaryButton,
   Strong,
-  Ticket,
 } from "./base/email-layout";
 
 interface PaymentReminderEmailProps {
@@ -33,23 +38,23 @@ export function PaymentReminderEmail({
   deadlineHours,
 }: PaymentReminderEmailProps) {
   const { locale: language, t } = emailMessages(locale);
-  const firstName = name.split(" ")[0] ?? name;
   const paymentUrl = `${APP_URL}/event/${eventId}?openPayment=1`;
-  const formattedAmount = emailAmount(
+  const urgent = deadlineHours <= 2;
+  const amount = emailAmount(
     amountCents,
     currency,
     language,
-    `${currency === "EUR" ? "€" : currency}${(amountCents / 100).toFixed(2)}`,
+    formatMoney(amountCents, currency),
   );
-
   const urgencyLabel =
     deadlineHours <= 1
       ? t("paymentReminder.underHour")
-      : deadlineHours <= 3
-        ? t("paymentReminder.hoursLeft", { hours: deadlineHours })
-        : t("paymentReminder.hoursToDeadline", { hours: deadlineHours });
-
-  const expiring = deadlineHours <= 2;
+      : t(
+          deadlineHours <= 3
+            ? "paymentReminder.hoursLeft"
+            : "paymentReminder.hoursToDeadline",
+          { hours: deadlineHours },
+        );
 
   return (
     <EmailLayout
@@ -58,35 +63,40 @@ export function PaymentReminderEmail({
         when: urgencyLabel,
         event: eventTitle,
       })}
-      label={t("paymentReminder.section")}
-      title={t("paymentReminder.title", { name: firstName })}
-      note={t("paymentReminder.cancelNote")}
+      hero={{
+        kicker: t("paymentReminder.section"),
+        title: t("paymentReminder.title", { name: firstNameOf(name) }),
+        subtitle: urgencyLabel,
+        badge: "clock",
+      }}
     >
-      <Paragraph>
-        {t.rich("paymentReminder.body", {
-          event: eventTitle,
-          when: urgencyLabel,
-          strong: chunks => <Strong>{chunks}</Strong>,
-          urgent: chunks => (
-            <strong style={{ color: expiring ? colors.danger : colors.ink }}>
-              {chunks}
-            </strong>
-          ),
-        })}
-      </Paragraph>
-      <Ticket
-        title={eventTitle}
-        rows={[
-          { label: t("event.when"), value: `${eventDate} · ${eventTime}` },
-          { label: t("proofRequest.amount"), value: formattedAmount },
-        ]}
-      />
-      <Paragraph style={{ color: expiring ? colors.danger : colors.ink }}>
-        {expiring
-          ? t("paymentReminder.expiring")
-          : t("paymentReminder.complete")}
-      </Paragraph>
-      <ActionButton href={paymentUrl} label={t("paymentReminder.action")} />
+      <CardBody>
+        <Paragraph>
+          {t.rich("paymentReminder.body", {
+            event: eventTitle,
+            strong: chunks => <Strong>{chunks}</Strong>,
+          })}
+        </Paragraph>
+        <AmountBlock caption={t("details.amount")} amount={amount} />
+        <DetailCard
+          rows={[
+            { icon: "calendar", label: t("details.date"), value: eventDate },
+            { icon: "clock", label: t("details.time"), value: eventTime },
+          ]}
+        />
+        <Notice
+          tone={urgent ? "danger" : "warning"}
+          title={t(
+            urgent
+              ? "paymentReminder.expiringTitle"
+              : "paymentReminder.completeTitle",
+          )}
+        >
+          {t(urgent ? "paymentReminder.expiring" : "paymentReminder.complete")}
+        </Notice>
+        <PrimaryButton href={paymentUrl} label={t("paymentReminder.action")} />
+      </CardBody>
+      <CardFooter>{t("paymentReminder.cancelNote")}</CardFooter>
     </EmailLayout>
   );
 }

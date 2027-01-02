@@ -2,9 +2,7 @@
 
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { createElement } from "react";
 import { z } from "zod";
-import { RosterMessageEmail } from "@/components/emails/roster-message-email";
 import { PLAN_LIMITS } from "@/constants/plans";
 import { db } from "@/db/client";
 import { getCredentialAttendance } from "@/db/queries/athlete-credential";
@@ -34,8 +32,7 @@ import { withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { matchesAthleteParam } from "@/lib/athlete-slug";
 import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
-import { sendEmail } from "@/lib/email";
-import { emailMessages } from "@/lib/email-messages";
+import { sendRosterMessage } from "@/lib/email";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
 import { getTeamOwnerPlan } from "@/lib/plan-usage";
 import {
@@ -807,22 +804,28 @@ export const sendRosterPlayerEmail = withAuthAction(
 
     if (!recipient.success) return recipient;
     const { to, name } = recipient;
-    const { locale } = emailMessages(
+    const locale =
       recipient.locale ??
-        (await recipientLocale(to)) ??
-        (await getUserLocale()),
-    );
+      (await recipientLocale(to)) ??
+      (await getUserLocale());
 
-    const result = await sendEmail({
+    const [team] = await db
+      .select({ name: teams.name })
+      .from(teams)
+      .where(eq(teams.id, teamId))
+      .limit(1);
+
+    const result = await sendRosterMessage(
       to,
-      subject,
-      react: createElement(RosterMessageEmail, {
-        locale,
+      {
         name,
+        teamName: team?.name,
+        senderName: user.name ?? undefined,
         subject,
         message,
-      }),
-    });
+      },
+      locale,
+    );
 
     if (!result.success) {
       return { success: false, error: { code: "EMAIL_SEND_FAILED" } };

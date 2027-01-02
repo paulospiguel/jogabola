@@ -1,12 +1,18 @@
+import { Section } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
-  CodeBox,
+  CardBody,
+  CardFooter,
+  DetailCard,
+  type DetailRow,
   EmailLayout,
+  firstNameOf,
+  Notice,
+  OtpBox,
   Paragraph,
   Strong,
   TextLink,
-  Ticket,
 } from "./base/email-layout";
 
 interface GuestRsvpOtpEmailProps {
@@ -27,7 +33,15 @@ export function GuestRsvpOtpEmail({
   eventLocation,
 }: GuestRsvpOtpEmailProps) {
   const { locale: language, t } = emailMessages(locale);
-  const firstName = name.split(" ")[0] ?? name;
+  const rows: DetailRow[] = [];
+  if (eventDate)
+    rows.push({ icon: "calendar", label: t("details.when"), value: eventDate });
+  if (eventLocation)
+    rows.push({
+      icon: "pin",
+      label: t("details.place"),
+      value: eventLocation,
+    });
 
   return (
     <EmailLayout
@@ -37,43 +51,38 @@ export function GuestRsvpOtpEmail({
           ? t("guestOtp.previewEvent", { otp, event: eventTitle })
           : t("guestOtp.preview", { otp })
       }
-      label={t("guestOtp.section")}
-      title={t("guestOtp.title", { name: firstName })}
-      note={
-        <>
-          <Strong>{t("guestOtp.accountTitle")}</Strong>
-          <br />
-          {t.rich("guestOtp.accountBody", {
-            link: chunks => (
-              <TextLink href={`${APP_URL}/auth`}>{chunks}</TextLink>
-            ),
-          })}
-        </>
-      }
+      hero={{
+        kicker: t("guestOtp.section"),
+        title: t("guestOtp.title", { name: firstNameOf(name) }),
+        subtitle: eventTitle ? undefined : t("guestOtp.body"),
+        badge: "clipboard",
+      }}
     >
-      <Paragraph>
-        {eventTitle
-          ? t.rich("guestOtp.bodyEvent", {
+      <CardBody>
+        {eventTitle ? (
+          <Paragraph>
+            {t.rich("guestOtp.bodyEvent", {
               event: eventTitle,
               strong: chunks => <Strong>{chunks}</Strong>,
-            })
-          : t("guestOtp.body")}
-      </Paragraph>
-      <CodeBox code={otp} />
-      <Paragraph>
-        {t.rich("guestOtp.expiry", {
-          strong: chunks => <Strong>{chunks}</Strong>,
+            })}
+          </Paragraph>
+        ) : null}
+        {rows.length > 0 ? <DetailCard rows={rows} /> : null}
+      </CardBody>
+      <OtpBox code={otp} label={t("yourCode")} />
+      <Section style={{ padding: "16px 28px 0" }}>
+        <Notice tone="info" title={t("guestOtp.expiryTitle")}>
+          {t("guestOtp.expiry")}
+        </Notice>
+      </Section>
+      <CardFooter>
+        <Strong>{t("guestOtp.accountTitle")}</Strong>{" "}
+        {t.rich("guestOtp.accountBody", {
+          link: chunks => (
+            <TextLink href={`${APP_URL}/auth`}>{chunks}</TextLink>
+          ),
         })}
-      </Paragraph>
-      {(eventTitle || eventDate || eventLocation) && (
-        <Ticket
-          title={eventTitle}
-          rows={[
-            { label: t("event.when"), value: eventDate },
-            { label: t("event.where"), value: eventLocation },
-          ]}
-        />
-      )}
+      </CardFooter>
     </EmailLayout>
   );
 }

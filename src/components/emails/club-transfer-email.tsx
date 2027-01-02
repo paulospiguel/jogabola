@@ -1,9 +1,12 @@
 import { emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
   APP_URL,
+  CardBody,
+  CardFooter,
   EmailLayout,
+  Notice,
   Paragraph,
+  PrimaryButton,
   Strong,
 } from "./base/email-layout";
 
@@ -24,32 +27,36 @@ export function ClubTransferEmail({
   token,
 }: ClubTransferEmailProps) {
   const { locale: language, t } = emailMessages(locale);
+
   return (
     <EmailLayout
       locale={language}
       preview={t("clubTransfer.preview", { name: fromName, club: clubName })}
-      label={t("clubTransfer.section")}
-      title={t("clubTransfer.title", { club: clubName })}
-      note={t("transferUnexpected")}
+      hero={{
+        kicker: t("clubTransfer.section"),
+        title: t("clubTransfer.title", { club: clubName }),
+        subtitle: t("transferPending"),
+        badge: "shield",
+      }}
     >
-      <Paragraph>
-        {t.rich("clubTransfer.body", {
-          from: fromName,
-          club: clubName,
-          name: chunks => <Strong>{chunks}</Strong>,
-          strong: chunks => <Strong>{chunks}</Strong>,
-        })}
-      </Paragraph>
-      <Paragraph style={{ margin: "0 0 24px" }}>
-        {t.rich("clubTransfer.expiry", {
-          date: expiresAt,
-          strong: chunks => <Strong>{chunks}</Strong>,
-        })}
-      </Paragraph>
-      <ActionButton
-        href={`${APP_URL}/club-transfer/${token}`}
-        label={t("transferAction")}
-      />
+      <CardBody>
+        <Paragraph>
+          {t.rich("clubTransfer.body", {
+            from: fromName,
+            club: clubName,
+            name: chunks => <Strong>{chunks}</Strong>,
+            strong: chunks => <Strong>{chunks}</Strong>,
+          })}
+        </Paragraph>
+        <Notice tone="info" title={t("transferExpiry", { date: expiresAt })}>
+          {t("clubTransfer.expiry")}
+        </Notice>
+        <PrimaryButton
+          href={`${APP_URL}/club-transfer/${token}`}
+          label={t("transferAction")}
+        />
+      </CardBody>
+      <CardFooter>{t("transferUnexpected")}</CardFooter>
     </EmailLayout>
   );
 }

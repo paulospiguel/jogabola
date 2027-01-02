@@ -1,10 +1,13 @@
+import { Section } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
-  ActionPair,
+  CardBody,
+  DetailCard,
+  type DetailRow,
   EmailLayout,
   Paragraph,
-  Ticket,
+  PrimaryButton,
+  SecondaryButton,
 } from "./base/email-layout";
 
 type Props = {
@@ -29,33 +32,36 @@ export function CallupEmail({
   responses,
 }: Props) {
   const { locale: language, t } = emailMessages(locale);
+  const rows: DetailRow[] = [];
+  if (when)
+    rows.push({ icon: "calendar", label: t("details.when"), value: when });
+  if (place)
+    rows.push({ icon: "pin", label: t("details.place"), value: place });
   return (
-    <EmailLayout locale={language} preview={message} title={title}>
-      <Paragraph>{message}</Paragraph>
-      {(when || place) && (
-        <Ticket
-          rows={[
-            { label: t("event.when"), value: when },
-            { label: t("event.where"), value: place },
-          ]}
-        />
-      )}
-      {eventUrl && responses ? (
-        <ActionPair
-          actions={[
-            {
-              href: `${eventUrl}/respond?choice=yes`,
-              label: responses.going,
-            },
-            {
-              href: `${eventUrl}/respond?choice=no`,
-              label: responses.notGoing,
-            },
-          ]}
-        />
-      ) : eventUrl && eventLabel ? (
-        <ActionButton href={eventUrl} label={eventLabel} />
-      ) : null}
+    <EmailLayout
+      locale={language}
+      preview={title}
+      hero={{ kicker: t("callupNotice"), title, badge: "calendar" }}
+    >
+      <CardBody>
+        <Paragraph>{message}</Paragraph>
+        {rows.length > 0 && <DetailCard rows={rows} />}
+        {eventUrl && responses ? (
+          <>
+            <PrimaryButton
+              href={`${eventUrl}/respond?choice=yes`}
+              label={responses.going}
+            />
+            <SecondaryButton
+              href={`${eventUrl}/respond?choice=no`}
+              label={responses.notGoing}
+            />
+          </>
+        ) : eventUrl && eventLabel ? (
+          <PrimaryButton href={eventUrl} label={eventLabel} />
+        ) : null}
+      </CardBody>
+      <Section style={{ height: 20 }} />
     </EmailLayout>
   );
 }

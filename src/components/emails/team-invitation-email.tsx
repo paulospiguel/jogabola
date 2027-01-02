@@ -1,9 +1,12 @@
 import { emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
+  CardBody,
+  CardFooter,
+  DetailCard,
+  type DetailRow,
   EmailLayout,
   Paragraph,
-  Ticket,
+  PrimaryButton,
 } from "./base/email-layout";
 
 interface TeamInvitationEmailProps {
@@ -27,32 +30,29 @@ export function TeamInvitationEmail({
 }: TeamInvitationEmailProps) {
   const { locale: language, t } = emailMessages(locale, "teamInvitation");
   const body = t("emailBody", { team: teamName, role });
+  const rows: DetailRow[] = [
+    { icon: "shield", label: t("roleLabel"), value: role },
+  ];
+  if (joinsRoster !== undefined) {
+    rows.push({
+      icon: "users",
+      label: t("rosterLabel"),
+      value: t(joinsRoster ? "plays" : "staffOnly"),
+    });
+  }
   return (
     <EmailLayout
       locale={language}
       preview={body}
-      label={t("title")}
-      title={teamName}
-      image="team-mixed"
-      note={t("emailExpiry")}
+      hero={{ kicker: t("title"), title: teamName, badge: "users" }}
     >
-      <Paragraph>
-        {t("emailGreeting", { name })}
-        <br />
-        {body}
-      </Paragraph>
-      {joinsRoster !== undefined && (
-        <Ticket
-          rows={[
-            { label: t("roleLabel"), value: role },
-            {
-              label: t("rosterLabel"),
-              value: t(joinsRoster ? "plays" : "staffOnly"),
-            },
-          ]}
-        />
-      )}
-      <ActionButton href={url} label={t("open")} />
+      <CardBody>
+        <Paragraph>{t("emailGreeting", { name })}</Paragraph>
+        <Paragraph>{body}</Paragraph>
+        <DetailCard rows={rows} />
+        <PrimaryButton href={url} label={t("open")} />
+      </CardBody>
+      <CardFooter>{t("emailExpiry")}</CardFooter>
     </EmailLayout>
   );
 }

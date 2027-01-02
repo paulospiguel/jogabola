@@ -1,11 +1,16 @@
 import { emailAmount, emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
+  AmountBlock,
   APP_URL,
+  CardBody,
+  CardFooter,
+  DetailCard,
   EmailLayout,
+  firstNameOf,
+  formatMoney,
   Paragraph,
+  PrimaryButton,
   Strong,
-  Ticket,
 } from "./base/email-layout";
 
 interface PaymentProofRequestEmailProps {
@@ -36,45 +41,46 @@ export function PaymentProofRequestEmail({
   paymentId,
 }: PaymentProofRequestEmailProps) {
   const { locale: language, t } = emailMessages(locale);
-  const firstName = name.split(" ")[0] ?? name;
   const eventPath = `/event/${eventRef}`;
   const proofPath = `${eventPath}/payment/result/${paymentId}`;
   const proofUrl =
     isGuest && !rosterOnly
       ? `${APP_URL}${eventPath}?manage=1`
       : `${APP_URL}/auth?next=${encodeURIComponent(proofPath)}`;
-  const formattedAmount = emailAmount(
+  const amount = emailAmount(
     amountCents,
     currency,
     language,
-    `${currency === "EUR" ? "EUR " : `${currency} `}${(amountCents / 100)
-      .toFixed(2)
-      .replace(".", ",")}`,
+    formatMoney(amountCents, currency),
   );
 
   return (
     <EmailLayout
       locale={language}
       preview={t("proofRequest.subject", { event: eventTitle })}
-      label={t("proofRequest.section")}
-      title={t("proofRequest.title", { name: firstName })}
-      note={t("proofRequest.alreadySent")}
+      hero={{
+        kicker: t("proofRequest.section"),
+        title: t("proofRequest.title", { name: firstNameOf(name) }),
+        badge: "wallet",
+      }}
     >
-      <Paragraph>
-        {t.rich("proofRequest.body", {
-          event: eventTitle,
-          strong: chunks => <Strong>{chunks}</Strong>,
-        })}
-      </Paragraph>
-      <Ticket
-        title={eventTitle}
-        rows={[
-          { label: t("proofRequest.date"), value: eventDate },
-          { label: t("proofRequest.time"), value: eventTime },
-          { label: t("proofRequest.amount"), value: formattedAmount },
-        ]}
-      />
-      <ActionButton href={proofUrl} label={t("proofRequest.action")} />
+      <CardBody>
+        <Paragraph>
+          {t.rich("proofRequest.body", {
+            event: eventTitle,
+            strong: chunks => <Strong>{chunks}</Strong>,
+          })}
+        </Paragraph>
+        <AmountBlock caption={t("details.amount")} amount={amount} />
+        <DetailCard
+          rows={[
+            { icon: "calendar", label: t("details.date"), value: eventDate },
+            { icon: "clock", label: t("details.time"), value: eventTime },
+          ]}
+        />
+        <PrimaryButton href={proofUrl} label={t("proofRequest.action")} />
+      </CardBody>
+      <CardFooter>{t("proofRequest.alreadySent")}</CardFooter>
     </EmailLayout>
   );
 }

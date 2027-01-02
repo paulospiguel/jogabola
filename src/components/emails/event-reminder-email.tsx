@@ -1,16 +1,16 @@
-import { Column, Row, Section } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
   APP_URL,
-  colors,
+  CardBody,
+  CardFooter,
+  DetailCard,
   EmailLayout,
+  firstNameOf,
   Paragraph,
+  PrimaryButton,
+  ProgressBar,
   Strong,
-  Ticket,
 } from "./base/email-layout";
-
-const bar = { height: 6, fontSize: 1, lineHeight: "6px" };
 
 interface EventReminderEmailProps {
   locale?: string | null;
@@ -42,19 +42,13 @@ export function EventReminderEmail({
   totalSpots,
 }: EventReminderEmailProps) {
   const { locale: language, t } = emailMessages(locale);
-  const firstName = name.split(" ")[0] ?? name;
   const eventPath = `/event/${eventRef}${isGuest && !rosterOnly ? "?manage=1" : ""}`;
   const eventUrl = rosterOnly
     ? `${APP_URL}/auth?next=${encodeURIComponent(eventPath)}`
     : `${APP_URL}${eventPath}`;
-  const filled = Math.min(
-    Math.round((confirmedCount / Math.max(totalSpots, 1)) * 100),
-    100,
-  );
-
+  const urgent = hoursUntil <= 24;
   const days = Math.round(hoursUntil / 24);
-  const moment =
-    hoursUntil <= 2 ? "today" : hoursUntil <= 24 ? "tomorrow" : "days";
+  const moment = hoursUntil <= 2 ? "today" : urgent ? "tomorrow" : "days";
   const title = {
     today: "titleToday",
     tomorrow: "titleTomorrow",
@@ -70,51 +64,34 @@ export function EventReminderEmail({
         confirmed: confirmedCount,
         total: totalSpots,
       })}
-      label={
-        hoursUntil <= 24 ? t("reminder.sectionUrgent") : t("reminder.section")
-      }
-      title={t(`reminder.${title}`, { name: firstName, days })}
-      note={t("reminder.cancelNote")}
+      hero={{
+        kicker: t(urgent ? "reminder.sectionUrgent" : "reminder.section"),
+        title: t(`reminder.${title}`, { name: firstNameOf(name), days }),
+        badge: urgent ? "warning" : "calendar",
+      }}
     >
-      <Paragraph>
-        {t.rich("reminder.body", {
-          event: eventTitle,
-          strong: chunks => <Strong>{chunks}</Strong>,
-        })}
-      </Paragraph>
-      <Ticket
-        title={eventTitle}
-        rows={[
-          { label: t("event.when"), value: `${eventDate} · ${eventTime}` },
-          { label: t("event.where"), value: eventLocation },
-          {
-            label: t("reminder.confirmed"),
-            value: `${confirmedCount}/${totalSpots}`,
-          },
-        ]}
-      >
-        <Section style={{ marginTop: 10 }}>
-          <Row>
-            {filled > 0 && (
-              <Column
-                style={{
-                  ...bar,
-                  width: `${filled}%`,
-                  backgroundColor: colors.grass,
-                }}
-              >
-                &nbsp;
-              </Column>
-            )}
-            {filled < 100 && (
-              <Column style={{ ...bar, backgroundColor: colors.line }}>
-                &nbsp;
-              </Column>
-            )}
-          </Row>
-        </Section>
-      </Ticket>
-      <ActionButton href={eventUrl} label={t("viewEvent")} />
+      <CardBody>
+        <Paragraph>
+          {t.rich("reminder.body", {
+            event: eventTitle,
+            strong: chunks => <Strong>{chunks}</Strong>,
+          })}
+        </Paragraph>
+        <DetailCard
+          rows={[
+            { icon: "calendar", label: t("details.date"), value: eventDate },
+            { icon: "clock", label: t("details.time"), value: eventTime },
+            { icon: "pin", label: t("details.place"), value: eventLocation },
+          ]}
+        />
+        <ProgressBar
+          value={confirmedCount}
+          total={totalSpots}
+          label={t("reminder.confirmed")}
+        />
+        <PrimaryButton href={eventUrl} label={t("viewEvent")} />
+      </CardBody>
+      <CardFooter>{t("reminder.cancelNote")}</CardFooter>
     </EmailLayout>
   );
 }

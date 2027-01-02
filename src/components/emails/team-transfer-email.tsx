@@ -1,9 +1,12 @@
 import { emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
   APP_URL,
+  CardBody,
+  CardFooter,
   EmailLayout,
+  Notice,
   Paragraph,
+  PrimaryButton,
   Strong,
 } from "./base/email-layout";
 
@@ -24,32 +27,36 @@ export function TeamTransferEmail({
   token,
 }: TeamTransferEmailProps) {
   const { locale: language, t } = emailMessages(locale);
+
   return (
     <EmailLayout
       locale={language}
       preview={t("teamTransfer.preview", { name: fromName, team: teamName })}
-      label={t("teamTransfer.section")}
-      title={t("teamTransfer.title", { team: teamName })}
-      note={t("transferUnexpected")}
+      hero={{
+        kicker: t("teamTransfer.section"),
+        title: t("teamTransfer.title", { team: teamName }),
+        subtitle: t("transferPending"),
+        badge: "shield",
+      }}
     >
-      <Paragraph>
-        {t.rich("teamTransfer.body", {
-          from: fromName,
-          team: teamName,
-          name: chunks => <Strong>{chunks}</Strong>,
-          strong: chunks => <Strong>{chunks}</Strong>,
-        })}
-      </Paragraph>
-      <Paragraph style={{ margin: "0 0 24px" }}>
-        {t.rich("teamTransfer.expiry", {
-          date: expiresAt,
-          strong: chunks => <Strong>{chunks}</Strong>,
-        })}
-      </Paragraph>
-      <ActionButton
-        href={`${APP_URL}/transfer/${token}`}
-        label={t("transferAction")}
-      />
+      <CardBody>
+        <Paragraph>
+          {t.rich("teamTransfer.body", {
+            from: fromName,
+            team: teamName,
+            name: chunks => <Strong>{chunks}</Strong>,
+            strong: chunks => <Strong>{chunks}</Strong>,
+          })}
+        </Paragraph>
+        <Notice tone="info" title={t("transferExpiry", { date: expiresAt })}>
+          {t("teamTransfer.expiry")}
+        </Notice>
+        <PrimaryButton
+          href={`${APP_URL}/transfer/${token}`}
+          label={t("transferAction")}
+        />
+      </CardBody>
+      <CardFooter>{t("transferUnexpected")}</CardFooter>
     </EmailLayout>
   );
 }

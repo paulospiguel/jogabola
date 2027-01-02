@@ -1,12 +1,14 @@
 import { emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
   APP_URL,
-  colors,
+  CardBody,
+  CardFooter,
+  DetailCard,
   EmailLayout,
-  Paragraph,
+  firstNameOf,
+  Notice,
+  PrimaryButton,
   TextLink,
-  Ticket,
 } from "./base/email-layout";
 
 interface AttendanceConfirmedEmailProps {
@@ -37,47 +39,45 @@ export function AttendanceConfirmedEmail({
   spotsLeft,
 }: AttendanceConfirmedEmailProps) {
   const { locale: language, t } = emailMessages(locale);
-  const firstName = name.split(" ")[0] ?? name;
   const eventUrl = `${APP_URL}/event/${eventRef ?? eventId}${isGuest && eventRef ? "?manage=1" : ""}`;
 
   return (
     <EmailLayout
       locale={language}
       preview={t("attendance.preview", { event: eventTitle, date: eventDate })}
-      label={t("attendance.section")}
-      title={t("attendance.title", { name: firstName })}
-      note={
-        isGuest
+      hero={{
+        kicker: t("attendance.section"),
+        title: t("attendance.title", { name: firstNameOf(name) }),
+        subtitle: t("attendance.body"),
+        badge: "success",
+      }}
+    >
+      <CardBody>
+        <DetailCard
+          title={eventTitle}
+          rows={[
+            { icon: "calendar", label: t("details.date"), value: eventDate },
+            { icon: "clock", label: t("details.time"), value: eventTime },
+            { icon: "pin", label: t("details.place"), value: eventLocation },
+          ]}
+        />
+        {typeof spotsLeft === "number" && spotsLeft > 0 ? (
+          <Notice
+            tone={spotsLeft <= 3 ? "warning" : "success"}
+            title={t("attendance.spotsLeft", { count: spotsLeft })}
+          />
+        ) : null}
+        <PrimaryButton href={eventUrl} label={actionLabel ?? t("viewEvent")} />
+      </CardBody>
+      <CardFooter>
+        {isGuest
           ? t.rich("attendance.guestNote", {
               link: chunks => (
                 <TextLink href={`${APP_URL}/auth`}>{chunks}</TextLink>
               ),
             })
-          : t("attendance.cancelNote")
-      }
-    >
-      <Paragraph>{t("attendance.body")}</Paragraph>
-      <Ticket
-        title={eventTitle}
-        rows={[
-          { label: t("event.when"), value: `${eventDate} · ${eventTime}` },
-          { label: t("event.where"), value: eventLocation },
-        ]}
-      >
-        {typeof spotsLeft === "number" && spotsLeft > 0 && (
-          <Paragraph
-            style={{
-              color: colors.grass,
-              fontSize: 14,
-              fontWeight: 600,
-              margin: "8px 0 0",
-            }}
-          >
-            {t("attendance.spotsLeft", { count: spotsLeft })}
-          </Paragraph>
-        )}
-      </Ticket>
-      <ActionButton href={eventUrl} label={actionLabel ?? t("viewEvent")} />
+          : t("attendance.cancelNote")}
+      </CardFooter>
     </EmailLayout>
   );
 }

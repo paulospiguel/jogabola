@@ -1,10 +1,14 @@
 import { emailMessages } from "@/lib/email-messages";
 import {
-  ActionButton,
   APP_URL,
-  colors,
+  CardBody,
+  CardFooter,
+  DetailCard,
   EmailLayout,
+  firstNameOf,
   Paragraph,
+  PrimaryButton,
+  SectionTitle,
   TextLink,
 } from "./base/email-layout";
 
@@ -16,44 +20,51 @@ interface WelcomeEmailProps {
 
 export function WelcomeEmail({ locale, name, email }: WelcomeEmailProps) {
   const { locale: language, t } = emailMessages(locale);
-  const firstName = name.split(" ")[0] ?? name;
+  const firstName = firstNameOf(name);
 
   return (
     <EmailLayout
       locale={language}
       preview={t("welcome.preview", { name: firstName })}
-      label={t("welcome.section")}
-      title={t.rich("welcome.title", {
-        first: firstName,
-        name: chunks => <span style={{ color: colors.lime }}>{chunks}</span>,
-      })}
-      image="team-mixed"
-      note={t.rich("welcome.notYou", {
-        link: chunks => (
-          <TextLink href={`${APP_URL}/contact`}>{chunks}</TextLink>
-        ),
-      })}
+      hero={{
+        kicker: t("welcome.section"),
+        title: t("welcome.title", { name: firstName }),
+        badge: "lima",
+      }}
     >
-      <Paragraph>
-        {email ? t("welcome.bodyEmail", { email }) : t("welcome.body")}
-      </Paragraph>
-      {(
-        ["featureAttendance", "featureHistory", "featurePayments"] as const
-      ).map(feature => (
-        <Paragraph
-          key={feature}
-          style={{
-            borderTop: `1px solid ${colors.line}`,
-            fontWeight: 600,
-            margin: 0,
-            padding: "12px 0",
-          }}
-        >
-          {t(`welcome.${feature}`)}
+      <CardBody>
+        <Paragraph>
+          {email ? t("welcome.bodyEmail", { email }) : t("welcome.body")}
         </Paragraph>
-      ))}
-      <Paragraph style={{ lineHeight: "12px", margin: 0 }}>&nbsp;</Paragraph>
-      <ActionButton href={`${APP_URL}/arena`} label={t("welcome.action")} />
+        <SectionTitle>{t("welcome.features")}</SectionTitle>
+        <DetailCard
+          rows={[
+            {
+              icon: "calendar",
+              label: t("welcome.labelAttendance"),
+              value: t("welcome.featureAttendance"),
+            },
+            {
+              icon: "users",
+              label: t("welcome.labelHistory"),
+              value: t("welcome.featureHistory"),
+            },
+            {
+              icon: "wallet",
+              label: t("welcome.labelPayments"),
+              value: t("welcome.featurePayments"),
+            },
+          ]}
+        />
+        <PrimaryButton href={`${APP_URL}/arena`} label={t("welcome.action")} />
+      </CardBody>
+      <CardFooter>
+        {t.rich("welcome.notYou", {
+          link: chunks => (
+            <TextLink href={`${APP_URL}/contact`}>{chunks}</TextLink>
+          ),
+        })}
+      </CardFooter>
     </EmailLayout>
   );
 }

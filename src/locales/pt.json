@@ -4489,7 +4489,9 @@
       "logoutTitle": "Terminar sessão?",
       "logoutDescription": "Vais sair do JogaBola. Podes voltar a entrar quando quiseres.",
       "logoutAction": "Sair",
-      "logoutCancel": "Cancelar"
+      "logoutCancel": "Cancelar",
+      "billing": "Plano e subscrição",
+      "billingSub": "Ver plano, pagar e gerir"
     },
     "notificationsSheet": {
       "title": "Notificações",
@@ -5687,15 +5689,15 @@
   "passkeyPrompt": {
     "title": "Ativar Passkey",
     "description": "Entra de forma instantânea da próxima vez — sem esperar por códigos no email.",
+    "yes": "Ativar agora",
+    "no": "Não perguntar novamente",
+    "skip": "Agora não",
+    "error": "Não foi possível associar a passkey.",
     "feature1Title": "Entrada num toque",
     "feature1Sub": "FaceID, TouchID ou PIN",
     "feature2Title": "Mais seguro",
     "feature2Sub": "Sem palavras-passe nem códigos",
-    "yes": "Ativar agora",
-    "no": "Não perguntar novamente",
-    "skip": "Agora não",
-    "success": "Passkey ativada com sucesso!",
-    "error": "Não foi possível associar a passkey."
+    "success": "Passkey ativada com sucesso!"
   },
   "passkeyErrors": {
     "unsupported": "Este dispositivo ou navegador não suporta passkeys.",
@@ -7370,14 +7372,10 @@
   },
   "emails": {
     "layout": {
-      "rights": "Todos os direitos reservados",
       "privacy": "Privacidade",
       "terms": "Termos",
-      "contact": "Contacto"
-    },
-    "event": {
-      "when": "Quando",
-      "where": "Onde"
+      "contact": "Contacto",
+      "tagline": "Gestão de equipas de futebol amador"
     },
     "viewEvent": "Ver evento",
     "authOtp": {
@@ -7387,8 +7385,9 @@
       "title": "Entrar no JogaBola",
       "body": "Usa este código para concluir o início de sessão.",
       "requestedFor": "Solicitado para <strong>{email}</strong>.",
-      "expiry": "Expira em <strong>5 minutos</strong>. Não partilhes este código com ninguém.",
-      "notYou": "Não foste tu? Ignora este email — a tua conta está segura. Se receberes códigos sem teres solicitado, contacta-nos em <link>suporte</link>."
+      "expiry": "Não partilhes este código com ninguém. A equipa JogaBola nunca o pede.",
+      "notYou": "Não foste tu? Ignora este email — a tua conta está segura. Se receberes códigos sem teres solicitado, contacta-nos em <link>suporte</link>.",
+      "expiryTitle": "Expira em 5 minutos"
     },
     "guestOtp": {
       "subject": "{otp} — PIN de confirmação de presença",
@@ -7398,9 +7397,10 @@
       "title": "Olá, {name}!",
       "body": "Usa este PIN para confirmar a tua presença.",
       "bodyEvent": "Usa este PIN para confirmar a tua presença em<strong> \"{event}\"</strong>.",
-      "expiry": "Expira em <strong>10 minutos</strong>. Introduz este código no campo PIN do site.",
+      "expiry": "Introduz este código no campo PIN da página do evento.",
       "accountTitle": "Quer uma conta JogaBola?",
-      "accountBody": "Cria uma conta gratuita em <link>jogabola.app</link> para gerir presenças, pagamentos e estatísticas sem precisar de PIN em cada evento."
+      "accountBody": "Cria uma conta gratuita em <link>jogabola.app</link> para gerir presenças, pagamentos e estatísticas sem precisar de PIN em cada evento.",
+      "expiryTitle": "Expira em 10 minutos"
     },
     "attendance": {
       "subject": "Presença confirmada — {event}",
@@ -7408,7 +7408,6 @@
       "section": "Presença confirmada",
       "title": "Estás dentro, {name}!",
       "body": "A tua presença foi confirmada. Guarda estes detalhes.",
-      "details": "Detalhes do evento",
       "spotsLeft": "{count, plural, one {# vaga restante} other {# vagas restantes}}",
       "guestNote": "Confirmaste como convidado. Cria uma conta gratuita em <link>jogabola.app</link> para gerir futuras presenças mais rapidamente.",
       "cancelNote": "Precisas de cancelar? Acede ao evento e clica em \"Cancelar presença\" antes do início."
@@ -7434,9 +7433,6 @@
       "section": "Comprovativo em falta",
       "title": "{name}, envia o comprovativo",
       "body": "O capitão precisa do comprovativo para validar o teu pagamento em <strong>{event}</strong>.",
-      "date": "Data",
-      "time": "Hora",
-      "amount": "Valor",
       "action": "Enviar comprovativo",
       "alreadySent": "Se já enviaste o comprovativo, podes ignorar este email."
     },
@@ -7447,12 +7443,13 @@
       "preview": "Pagamento pendente — {when} — {event}",
       "section": "Pagamento pendente",
       "title": "{name}, confirma o pagamento!",
-      "body": "A tua reserva em <strong>{event}</strong> está pendente de pagamento. Tens <urgent>{when}</urgent> para completar o pagamento.",
-      "amount": "Valor: {amount}",
-      "expiring": "O prazo está quase a expirar. A tua reserva pode ser cancelada automaticamente.",
-      "complete": "Completa o pagamento para garantires o teu lugar no jogo.",
+      "body": "A tua reserva em <strong>{event}</strong> está pendente de pagamento.",
+      "expiring": "A tua reserva pode ser cancelada automaticamente.",
+      "complete": "Assim garantes o teu lugar no jogo.",
       "action": "Pagar agora",
-      "cancelNote": "Se não pretendes participar, acede ao evento e cancela a presença."
+      "cancelNote": "Se não pretendes participar, acede ao evento e cancela a presença.",
+      "expiringTitle": "O prazo está quase a acabar",
+      "completeTitle": "Completa o pagamento"
     },
     "teamTransfer": {
       "subject": "Transferência da equipa {team}",
@@ -7460,7 +7457,7 @@
       "section": "Transferência de equipa",
       "title": "Queres ficar com a equipa {team}?",
       "body": "<name>{from}</name> quer passar-te a gestão da equipa <strong>{team}</strong> no JogaBola. Ao aceitar, passas a ser o dono da equipa.",
-      "expiry": "O pedido expira a <strong>{date}</strong>. Os métodos de pagamento online da equipa ficam desativados até os configurares."
+      "expiry": "Os métodos de pagamento online da equipa ficam desativados até os configurares."
     },
     "transferAction": "Ver pedido de transferência",
     "transferUnexpected": "Não estavas à espera deste pedido? Ignora este email — nada muda até o aceitares.",
@@ -7470,27 +7467,45 @@
       "section": "Transferência de clube",
       "title": "Queres assumir a propriedade de {club}?",
       "body": "<name>{from}</name> quer transferir-te a propriedade do clube <strong>{club}</strong> no JogaBola. Ao aceitar, passas a ser o Dono e administrador do clube.",
-      "expiry": "O pedido expira a <strong>{date}</strong>. Até aceitares, a propriedade e as equipas do clube mantêm-se inalteradas."
+      "expiry": "Até aceitares, a propriedade e as equipas do clube mantêm-se inalteradas."
     },
     "welcome": {
       "subject": "Bem-vindo à Arena JogaBola!",
       "preview": "Bem-vindo, {name}! A tua conta JogaBola está pronta.",
       "section": "Conta criada",
-      "title": "Bem-vindo à Arena, <name>{first}</name>!",
+      "title": "Bem-vindo à Arena, {name}",
       "body": "A tua conta JogaBola foi criada com sucesso. Estás pronto para jogar.",
       "bodyEmail": "A tua conta JogaBola foi criada com sucesso para {email}. Estás pronto para jogar.",
       "featureAttendance": "Confirma presença nos jogos em segundos",
       "featureHistory": "Histórico de presenças e estatísticas",
       "featurePayments": "Acompanha pagamentos da equipa",
       "action": "Entrar na Arena",
-      "notYou": "Recebeste este email porque criaste uma conta JogaBola. Se não reconheces esta conta, <link>contacta o suporte</link>."
+      "notYou": "Recebeste este email porque criaste uma conta JogaBola. Se não reconheces esta conta, <link>contacta o suporte</link>.",
+      "features": "O que podes fazer",
+      "labelAttendance": "Convocatórias",
+      "labelHistory": "Plantel e estatísticas",
+      "labelPayments": "Cobranças"
     },
     "rosterMessage": {
       "greeting": "Olá {name},",
       "athlete": "Atleta",
-      "footer": "Mensagem enviada através do JogaBola.",
-      "section": "Mensagem da equipa"
-    }
+      "footer": "Mensagem enviada através do JogaBola. Para responder, contacta diretamente quem a enviou.",
+      "section": "Mensagem da equipa",
+      "fromTeam": "Mensagem de {team}",
+      "sentBy": "Enviada por {name}",
+      "action": "Abrir o JogaBola"
+    },
+    "yourCode": "O teu código",
+    "callupNotice": "Aviso da equipa",
+    "details": {
+      "date": "Data",
+      "time": "Hora",
+      "when": "Quando",
+      "place": "Local",
+      "amount": "Valor"
+    },
+    "transferPending": "Tens um pedido de transferência à espera de resposta.",
+    "transferExpiry": "Válido até {date}"
   },
   "home": {
     "nav": {
@@ -7831,6 +7846,60 @@
       "clubs": "Para clubes",
       "waitlist": "Lista de espera",
       "top": "jogabola.app, voltar ao início"
+    }
+  },
+  "billingPage": {
+    "title": "Plano e subscrição",
+    "subtitle": "A subscrição pertence à tua conta e cobre todas as tuas equipas.",
+    "notConfigured": {
+      "title": "Pagamentos ainda não ativados",
+      "description": "A subscrição online ainda não está disponível. Volta mais tarde."
+    },
+    "current": {
+      "label": "Plano atual",
+      "pastDue": "O último pagamento falhou. Atualiza o cartão para manteres o plano.",
+      "renewsOn": "Renova a {date}",
+      "endsOn": "Termina a {date}"
+    },
+    "interval": {
+      "month": "Mensal",
+      "year": "Anual"
+    },
+    "manage": "Gerir subscrição",
+    "manageHint": "Cartão, faturas, mudar de plano ou cancelar.",
+    "perMonth": "/mês",
+    "billedYearly": "{total} por ano, poupas {percent}%",
+    "limits": "{teams} equipas, {players} atletas por equipa, {events} jogos por mês",
+    "virtualStaff": "Staff virtual IA incluído",
+    "subscribe": "Subscrever",
+    "cardNote": "Pagamento por cartão, com renovação automática. Cancelas quando quiseres no portal.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Os pagamentos ainda não estão ativados.",
+      "PRICE_NOT_CONFIGURED": "Este plano ainda não está disponível.",
+      "ALREADY_SUBSCRIBED": "Já tens uma subscrição ativa. Muda de plano em Gerir subscrição.",
+      "NO_CUSTOMER": "Ainda não tens dados de faturação.",
+      "UNAUTHORIZED": "Inicia sessão para continuares.",
+      "GENERIC": "Não foi possível continuar. Tenta novamente."
+    },
+    "currentBadge": "Plano atual",
+    "comingSoon": "Em breve",
+    "redirecting": "A abrir pagamento…",
+    "return": {
+      "success": {
+        "title": "Pagamento recebido",
+        "description": "O plano atualiza em instantes, assim que o pagamento for confirmado."
+      },
+      "cancelled": {
+        "title": "Pagamento cancelado",
+        "description": "Não foi cobrado nada. Podes escolher um plano quando quiseres."
+      },
+      "refresh": "Atualizar agora",
+      "dismiss": "Fechar aviso"
+    },
+    "limitLabels": {
+      "teams": "Equipas",
+      "players": "Atletas",
+      "events": "Jogos"
     }
   }
 }

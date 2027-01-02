@@ -1,0 +1,98 @@
+name: DB backup
+
+# Cópia diária cifrada da base de produção para um bucket privado, e teste
+# semanal de restauro. Sem os segredos o job só avisa e termina sem falhar.
+# Configuração e procedimento de restauro: docs/development/backups.md
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+    - cron: "30 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: backup
+    if: github.event.schedule != '30 4 * * 0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: Production
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      BACKUP_R2_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+      BACKUP_R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+      BACKUP_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      BACKUP_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Verificar segredos
+        id: gate
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ] || [ -z "$BACKUP_R2_BUCKET" ]; then
+            echo "::warning::Segredos BACKUP_* em falta: nenhuma cópia foi feita."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: steps.gate.outputs.run == 'true'
+        with:
+          persist-credentials: false
+      - name: Instalar cliente PostgreSQL 17
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Cópia cifrada
+        if: steps.gate.outputs.run == 'true'
+        run: scripts/db-backup.sh
+
+  restore-check:
+    name: restore-check (semanal)
+    # Domingos às 04:30 UTC (depois da cópia diária) e a pedido.
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 4 * * 0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: Production
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: restore
+          POSTGRES_DB: restore
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      BACKUP_R2_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+      BACKUP_R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      RESTORE_DATABASE_URL: postgresql://postgres:restore@127.0.0.1:5432/restore
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Instalar cliente PostgreSQL 17
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Descarregar a cópia mais recente e restaurar
+        run: |
+          if [ -z "$BACKUP_R2_BUCKET" ]; then echo "::warning::Sem segredos BACKUP_*"; exit 0; fi
+          latest="$(aws s3 ls "s3://$BACKUP_R2_BUCKET/db/" --recursive --endpoint-url "$BACKUP_R2_ENDPOINT" | sort | tail -1 | awk '{print $4}')"
+          test -n "$latest"
+          aws s3 cp "s3://$BACKUP_R2_BUCKET/$latest" ./latest.dump.gpg --endpoint-url "$BACKUP_R2_ENDPOINT" --only-show-errors
+          scripts/db-restore-check.sh ./latest.dump.gpg
