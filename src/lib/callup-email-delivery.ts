@@ -169,6 +169,8 @@ export async function flushCallupEmails(eventIds?: number[]) {
     for (const row of rows) {
       if (Date.now() >= deadline) break;
       // One broken delivery must not hold back the people after it.
+      // The email provider limits requests per second.
+      // react-doctor-disable-next-line react-doctor/async-await-in-loop
       const outcome = await deliver(row).catch(() => "failed" as const);
       if (outcome === "sent") total.sent++;
       if (outcome === "failed") failures++;
@@ -209,6 +211,8 @@ export function scheduleDeletionEmails(
     for (const { email, locale } of recipients) {
       if (!email) continue;
       try {
+        // The email provider limits requests per second.
+        // react-doctor-disable-next-line react-doctor/async-await-in-loop
         const { title, message, when } = await callupText(
           locale,
           "cancelled",
