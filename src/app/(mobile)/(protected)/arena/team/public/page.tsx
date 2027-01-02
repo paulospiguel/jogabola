@@ -5,6 +5,8 @@ import { clubs, matchSessions, teamPages, teams } from "@/db/schema";
 import { active } from "@/features/team-page/data";
 import { Editor } from "@/features/team-page/editor";
 import { initialPage, pageSchema } from "@/features/team-page/model";
+import { siteMessages } from "@/features/team-page/site-messages";
+import { locales } from "@/i18n/configs";
 import { getAuthUser } from "@/lib/action-helpers";
 
 export default async function Page({
@@ -39,11 +41,17 @@ export default async function Page({
     )
     .orderBy(asc(matchSessions.startsAt))
     .limit(20);
+  const messages = Object.fromEntries(
+    await Promise.all(
+      locales.map(async locale => [locale, await siteMessages(locale)]),
+    ),
+  );
   return (
     <Editor
       key={id}
       team={{ id, name: team.name, slug: team.slug, logo: team.logoUrl }}
       events={events}
+      messages={messages}
       initial={
         settings
           ? pageSchema.parse(settings.draft)

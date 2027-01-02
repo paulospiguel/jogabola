@@ -730,7 +730,10 @@
     "days": "days",
     "hours": "hours",
     "minutes": "min",
-    "preparing": "The team is still preparing this page. Check back soon."
+    "preparing": "The team is still preparing this page. Check back soon.",
+    "language": "Page language",
+    "languageAuto": "Visitor's language",
+    "languageHint": "Changes menus, buttons and dates. The text you write, such as the bio and the squad, stays as you wrote it. If the visitor has not set a language, the page shows in Portuguese."
   },
   "ArenaAppearance": {
     "title": "Appearance",

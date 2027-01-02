@@ -1,19 +1,10 @@
-import { notFound } from "next/navigation";
-import { publishedTeam } from "@/features/team-page/data";
-import { TeamSite } from "@/features/team-page/site";
+import { PublicTeamPage } from "@/features/team-page/public-page";
 
 export const dynamic = "force-dynamic";
-export default async function TeamPage({
+export default function TeamPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const team = await publishedTeam(slug);
-  if (!team || !team.page.sections.includes("roster")) notFound();
-  return (
-    <main>
-      <TeamSite now={Date.now()} {...team} slug={slug} view="roster" />
-    </main>
-  );
+  return <PublicTeamPage params={params} view="roster" />;
 }

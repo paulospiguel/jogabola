@@ -20,6 +20,13 @@ describe("Team pages", () => {
     expect(p.colors.commercial[1]).not.toBe("#111111");
     expect(ink("#111111")).toBe("#ffffff");
   });
+  it("accepts pages saved before the language setting and rejects unknown ones", () => {
+    const p = initialPage("");
+    expect(pageSchema.safeParse(p).success).toBe(true);
+    expect(pageSchema.parse({ ...p, language: "fr" }).language).toBe("fr");
+    expect(publicData({ ...p, language: "es" }).language).toBe("es");
+    expect(pageSchema.safeParse({ ...p, language: "de" }).success).toBe(false);
+  });
   it("does not include hidden fields in the public payload", () => {
     const p = initialPage("");
     p.sections = ["history"];

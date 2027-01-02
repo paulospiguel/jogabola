@@ -7,6 +7,8 @@ export const viewPath = (slug: string, view: "home" | "roster" | "calendar") =>
 export const themes = ["commercial", "recreational", "community"] as const;
 export const views = ["home", "roster", "calendar"] as const;
 export type View = (typeof views)[number];
+/** "auto" follows the language the visitor uses in the app. */
+export const languages = ["auto", "pt", "en", "es", "fr"] as const;
 export const sections = [
   "agenda",
   "roster",
@@ -76,6 +78,8 @@ export const pageSchema = z
       recreational: palette,
       community: palette,
     }),
+    // Pages saved before this setting have no value, which means "auto".
+    language: z.enum(languages).optional(),
     bio: z.string().max(450),
     logo: image,
     photo: image,

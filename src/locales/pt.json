@@ -730,7 +730,10 @@
     "days": "dias",
     "hours": "horas",
     "minutes": "min",
-    "preparing": "A equipa ainda está a preparar esta página. Volta em breve."
+    "preparing": "A equipa ainda está a preparar esta página. Volta em breve.",
+    "language": "Idioma da página",
+    "languageAuto": "Idioma de quem visita",
+    "languageHint": "Muda os menus, botões e datas. Os textos que escreves, como a bio e o plantel, ficam como os escreveste. Sem idioma definido por quem visita, a página aparece em português."
   },
   "ArenaAppearance": {
     "title": "Aparência",

@@ -12,8 +12,14 @@ import {
   Smartphone,
 } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import {
+  type AbstractIntlMessages,
+  NextIntlClientProvider,
+  useLocale,
+  useTranslations,
+} from "next-intl";
 import { useRef, useState } from "react";
+import { ArenaSelect } from "@/components/arena/form-field";
 import { Loader } from "@/components/ui/loader";
 import { saveTeamPage } from "./actions";
 import { type EventOption, SectionsPanel, SupportPanel } from "./content";
@@ -22,6 +28,7 @@ import { KitEditor } from "./kit-editor";
 import { Media, resize, suggest } from "./media";
 import {
   complete,
+  languages,
   type PageData,
   pageSchema,
   presets,
@@ -39,12 +46,23 @@ interface Props {
   revision: number;
   published: boolean;
   events: EventOption[];
+  /** Public page texts by language, for the preview. */
+  messages: Record<string, AbstractIntlMessages>;
 }
 const tabs = ["look", "team", "content", "support"] as const;
 type Tab = (typeof tabs)[number];
 
-export function Editor({ team, initial, revision, published, events }: Props) {
+export function Editor({
+  team,
+  initial,
+  revision,
+  published,
+  events,
+  messages,
+}: Props) {
   const t = useTranslations("teamPage");
+  const localeName = useTranslations("locales");
+  const userLocale = useLocale();
   const [p, set] = useState(initial);
   const [rev, setRev] = useState(revision);
   const [live, setLive] = useState(published);
@@ -67,6 +85,8 @@ export function Editor({ team, initial, revision, published, events }: Props) {
     setDirty(true);
     notify("");
   };
+  const language = p.language ?? "auto";
+  const pageLocale = language === "auto" ? userLocale : language;
   const palette = p.colors[p.theme];
   const same = (a: readonly string[], b: readonly string[]) =>
     a.every((c, i) => c.toLowerCase() === b[i].toLowerCase());
@@ -386,6 +406,26 @@ export function Editor({ team, initial, revision, published, events }: Props) {
                   </section>
                   <section className={styles.group}>
                     <label>
+                      {t("language")}
+                      <ArenaSelect
+                        aria-label={t("language")}
+                        value={language}
+                        onValueChange={next =>
+                          update({ language: next as PageData["language"] })
+                        }
+                        options={languages.map(value => ({
+                          value,
+                          label:
+                            value === "auto"
+                              ? t("languageAuto")
+                              : localeName(value),
+                        }))}
+                      />
+                    </label>
+                    <p className={styles.hint}>{t("languageHint")}</p>
+                  </section>
+                  <section className={styles.group}>
+                    <label>
                       {t("bio")}
                       <textarea
                         rows={4}
@@ -473,14 +513,21 @@ export function Editor({ team, initial, revision, published, events }: Props) {
               className={`mx-auto max-h-[78dvh] overflow-auto rounded-2xl border border-arena-border ${phone ? "max-w-[390px]" : ""}`}
             >
               <div className={phone === false ? "min-w-[860px]" : ""}>
-                <TeamSite
-                  name={team.name}
-                  page={p}
-                  preview
-                  slug={team.slug}
-                  previewView={view}
-                  onPreviewView={setView}
-                />
+                <NextIntlClientProvider
+                  locale={pageLocale}
+                  messages={messages[pageLocale]}
+                >
+                  <div lang={pageLocale}>
+                    <TeamSite
+                      name={team.name}
+                      page={p}
+                      preview
+                      slug={team.slug}
+                      previewView={view}
+                      onPreviewView={setView}
+                    />
+                  </div>
+                </NextIntlClientProvider>
               </div>
             </div>
           </div>

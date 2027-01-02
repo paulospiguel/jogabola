@@ -730,7 +730,10 @@
     "days": "días",
     "hours": "horas",
     "minutes": "min",
-    "preparing": "El equipo todavía está preparando esta página. Vuelve pronto."
+    "preparing": "El equipo todavía está preparando esta página. Vuelve pronto.",
+    "language": "Idioma de la página",
+    "languageAuto": "Idioma de quien visita",
+    "languageHint": "Cambia los menús, botones y fechas. Los textos que escribes, como la bio y la plantilla, se quedan como los escribiste. Si quien visita no ha definido un idioma, la página aparece en portugués."
   },
   "ArenaAppearance": {
     "title": "Apariencia",
