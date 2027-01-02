@@ -45,7 +45,7 @@ export function AttributeList({
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-arena-surface-el">
                 <div
-                  className="h-full rounded-full motion-safe:animate-[jb-bar-grow_600ms_cubic-bezier(.16,1,.3,1)_both]"
+                  className="h-full rounded-full motion-safe:animate-[jb-bar-grow_600ms_var(--ease-field)_both]"
                   style={{
                     width: `${pct}%`,
                     background: tone,

@@ -22,6 +22,8 @@ import {
   accountTransferRequests,
   attendance,
   attendanceResponses,
+  billingCustomers,
+  billingSubscriptions,
   clubMembers,
   clubOwnershipTransfers,
   eventMessages,
@@ -137,6 +139,21 @@ export async function releaseUpcomingPlaces(
     if (removed.status === "confirmed") await promoteEventWaitlist(tx, event);
   }
   return upcoming.map(event => event.id);
+}
+
+/** Removes the billing link. Returns the Stripe customer still to be closed. */
+export async function eraseBillingLink(
+  tx: TeamWriteTransaction,
+  userId: string,
+): Promise<string | null> {
+  const [customer] = await tx
+    .delete(billingCustomers)
+    .where(eq(billingCustomers.userId, userId))
+    .returning({ stripeCustomerId: billingCustomers.stripeCustomerId });
+  await tx
+    .delete(billingSubscriptions)
+    .where(eq(billingSubscriptions.userId, userId));
+  return customer?.stripeCustomerId ?? null;
 }
 
 /** Keep the linked financial and participation records without personal account details. */

@@ -255,13 +255,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .fixture-field [data-self],
   .fixture-answer output {
-    animation: fixture-slot 0.4s cubic-bezier(0.22, 1.45, 0.38, 1) backwards;
+    animation: fixture-slot 0.4s var(--ease-land) backwards;
   }
   .fixture-tabs [role="tabpanel"][data-state="active"],
   .fixture-notices[open] section,
   .fixture-reply,
   .fixture-filters ~ div {
-    animation: fixture-arrive 0.3s ease-out backwards;
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
   }
 }
 

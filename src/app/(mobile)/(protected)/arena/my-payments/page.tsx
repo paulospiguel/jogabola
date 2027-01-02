@@ -57,7 +57,7 @@ export default async function PersonalPaymentsPage() {
         </section>
       )}
       {payments.length ? (
-        <ul className="grid gap-2">
+        <ul className="motion-lineup grid gap-2">
           {payments.map(payment => {
             const due = paymentNeedsAction(payment.status, payment.eventStatus);
             const cancelled =

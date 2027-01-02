@@ -207,7 +207,7 @@ export function NotificationsList({
                     hasFilter={filter !== "all"}
                   />
                 ) : (
-                  <ul className="space-y-2.5">
+                  <ul key={filter} className="motion-lineup space-y-2.5">
                     {filtered.map(notification => (
                       <NotificationRow
                         key={notification.id}
@@ -313,11 +313,11 @@ function NotificationRow({
           </span>
         </span>
 
-        {!notification.read && (
-          <span className="mt-2 shrink-0 pl-2">
-            <span className="size-2 rounded-full bg-arena-primary shadow-[0_0_8px_color-mix(in_srgb,var(--color-arena-primary)_70%,transparent)] motion-safe:animate-pulse block" />
-          </span>
-        )}
+        <span
+          aria-hidden="true"
+          data-read={notification.read}
+          className="unread-dot mt-2 ml-2 block size-2 shrink-0 rounded-full bg-arena-primary"
+        />
         {!notification.read && (
           <span className="sr-only">{t("actions.markRead")}</span>
         )}

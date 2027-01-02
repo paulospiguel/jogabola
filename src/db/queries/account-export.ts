@@ -3,6 +3,7 @@ import { db } from "@/db/client";
 import {
   attendance,
   attendanceResponses,
+  billingSubscriptions,
   clubMembers,
   clubs,
   eventMessages,
@@ -73,6 +74,7 @@ export function exportPersonalData(userId: string) {
         alerts,
         sessions,
         passkeys,
+        subscriptions,
       ] = await Promise.all([
         tx
           .select({
@@ -288,6 +290,16 @@ export function exportPersonalData(userId: string) {
           .select({ name: passkey.name, createdAt: passkey.createdAt })
           .from(passkey)
           .where(eq(passkey.userId, userId)),
+        tx
+          .select({
+            plan: billingSubscriptions.planTier,
+            interval: billingSubscriptions.interval,
+            status: billingSubscriptions.status,
+            currentPeriodEnd: billingSubscriptions.currentPeriodEnd,
+            cancelAtPeriodEnd: billingSubscriptions.cancelAtPeriodEnd,
+          })
+          .from(billingSubscriptions)
+          .where(eq(billingSubscriptions.userId, userId)),
       ]);
 
       return {
@@ -317,6 +329,7 @@ export function exportPersonalData(userId: string) {
         notifications: alerts,
         sessions,
         passkeys,
+        subscription: subscriptions[0] ?? null,
       };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },

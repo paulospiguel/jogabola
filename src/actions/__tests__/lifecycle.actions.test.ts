@@ -50,7 +50,12 @@ const txMock = {
   }),
   delete: (table: unknown) => {
     mocks.deletedTables.push(table);
-    return { where: () => Promise.resolve([]) };
+    return {
+      where: () =>
+        Object.assign(Promise.resolve([]), {
+          returning: () => Promise.resolve([]),
+        }),
+    };
   },
   insert: (table: unknown) => ({
     values: (values: unknown) => {

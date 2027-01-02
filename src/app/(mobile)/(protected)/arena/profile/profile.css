@@ -80,17 +80,11 @@
   z-index: -1;
   background:
     linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--arena-night) 80%, transparent),
-      transparent 58%,
-      color-mix(in srgb, var(--arena-night) 85%, transparent)
-    ),
-    linear-gradient(
       90deg,
-      color-mix(in srgb, var(--arena-night) 85%, transparent),
-      color-mix(in srgb, var(--arena-night) 28%, transparent)
+      color-mix(in srgb, var(--arena-night) 55%, transparent),
+      transparent 70%
     ),
-    url("/images/website/field.webp") center 48% / cover;
+    url("/images/arena/perfil.webp") 82% 50% / cover;
 }
 .pf-bio {
   position: relative;
@@ -141,6 +135,11 @@
   align-items: flex-end;
   justify-content: center;
   z-index: 1;
+  /* The box reaches under the header buttons on desktop. */
+  pointer-events: none;
+}
+.pf-visual :is(a, button) {
+  pointer-events: auto;
 }
 .pf-visual > span {
   position: absolute;
@@ -183,14 +182,19 @@
   background: #c6ff00;
   color: var(--arena-night);
 }
-.pf-play {
-  pointer-events: none;
+/* Floodlight behind the person. */
+.pf-visual::before {
+  content: "";
   position: absolute;
-  top: 7%;
-  left: 44%;
-  width: 14%;
-  max-width: 65px;
-  color: #c6ff00;
+  z-index: -1;
+  inset: -12% -8% 0;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(237 239 234 / 34%),
+    rgb(237 239 234 / 10%) 58%,
+    transparent
+  );
 }
 .pf-content {
   position: relative;
@@ -295,15 +299,17 @@
 .pf-band::before {
   content: "";
   position: absolute;
-  inset: -60% -4% -60% 41%;
+  inset: 0;
+  /* Whole heads at the right; the photo ends under solid night, so no edge. */
   background:
     linear-gradient(
-      90deg,
-      var(--arena-night) 0%,
-      color-mix(in srgb, var(--arena-night) 73%, transparent) 27%,
-      transparent 68%
+      270deg,
+      transparent 110px,
+      color-mix(in srgb, var(--arena-night) 80%, transparent) 190px,
+      var(--arena-night) 270px
     ),
-    url("/images/website/huddle.webp") center / cover;
+    url("/images/arena/plantel-faixa.webp") right -120px top / 500px no-repeat
+    var(--arena-night);
   z-index: -1;
 }
 .pf-band span {
@@ -406,7 +412,8 @@
   padding-bottom: 18px;
 }
 .pf-home[data-open="true"] .pf-header::before,
-.pf-home[data-open="true"] :is(.pf-play, .pf-visual > span, .pf-country) {
+.pf-home[data-open="true"] .pf-visual::before,
+.pf-home[data-open="true"] :is(.pf-visual > span, .pf-country) {
   display: none;
 }
 .pf-home[data-open="true"] .pf-bio {
@@ -556,7 +563,7 @@
   .pf-detail,
   .pf-enter,
   .pf-team {
-    animation: pf-rise 0.24s ease-out both;
+    animation: field-enter var(--motion-enter) var(--ease-field) both;
   }
   .pf-team:nth-child(3) {
     animation-delay: 40ms;
@@ -564,12 +571,8 @@
   .pf-team:nth-child(4) {
     animation-delay: 80ms;
   }
-  .pf-play path {
-    stroke-dasharray: 6 4;
-    animation: pf-trace 3s linear infinite;
-  }
-  .pf-play path:last-child {
-    stroke-dasharray: none;
+  .pf-visual::before {
+    animation: pf-light 600ms ease-out backwards;
   }
   .pf-row > svg,
   .pf-row b {
@@ -585,20 +588,14 @@
     }
   }
 }
-@keyframes pf-rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
 @keyframes pf-depth {
   to {
     transform: translateY(9%);
   }
 }
-@keyframes pf-trace {
-  to {
-    stroke-dashoffset: -50;
+@keyframes pf-light {
+  from {
+    opacity: 0;
   }
 }
 
@@ -884,7 +881,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
     transition: width 0.34s ease-out;
   }
   .pf-number strong {
-    animation: pf-rise 0.17s ease-out;
+    animation: field-enter var(--motion-enter) var(--ease-field);
   }
 }
 

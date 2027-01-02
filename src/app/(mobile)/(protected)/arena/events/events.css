@@ -245,7 +245,7 @@ html[data-arena-theme="dark"] .callups,
   border-radius: inherit;
   background: var(--accent);
   transform-origin: left;
-  transition: width 0.5s ease;
+  transition: transform var(--motion-sheet) var(--ease-field);
 }
 .fixture-upcoming {
   margin-top: 13px;
@@ -453,12 +453,6 @@ html[data-arena-theme="dark"] .callups,
     font-size: var(--text-arena-meta);
   }
 }
-@keyframes fixture-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(9px);
-  }
-}
 @keyframes fixture-fill {
   from {
     transform: scaleX(0);
@@ -470,10 +464,10 @@ html[data-arena-theme="dark"] .callups,
   .fixture-empty,
   .callup-week,
   .fixture-face {
-    animation: fixture-arrive 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
   }
   .fixture-progress > div {
-    animation: fixture-fill 0.72s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: fixture-fill var(--motion-goal) var(--ease-field) backwards;
   }
   @media (hover: hover) {
     .fixture-feature:hover .fixture-primary,
@@ -609,11 +603,6 @@ html[data-arena-theme="dark"] .callups,
   align-self: stretch;
   min-height: 96px;
 }
-.fixture-match .fixture-photo[data-scene] img {
-  width: 100% !important;
-  left: 0 !important;
-  object-position: 52% 50%;
-}
 .fixture-match .fixture-photo:after,
 .fixture-match .fixture-photo svg {
   display: none;
@@ -661,7 +650,7 @@ html[data-arena-theme="dark"] .callups,
 @media (prefers-reduced-motion: no-preference) {
   .fixture-match,
   .fixture-grid {
-    animation: fixture-arrive 0.32s ease-out backwards;
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
   }
 }
 

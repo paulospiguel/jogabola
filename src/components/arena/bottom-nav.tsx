@@ -93,6 +93,7 @@ function BottomNavLinkContent({
 
   return (
     <span
+      data-pass-mark=""
       className={cn(
         "flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-arena-control text-arena-text transition-colors",
         isActive && "bg-arena-primary/12 text-arena-primary",

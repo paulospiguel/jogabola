@@ -257,7 +257,7 @@ export function StaffList({
           </p>
 
           {staffRows.length > 0 ? (
-            <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+            <ul className="motion-lineup grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
               {staffRows.map((row, index) => (
                 <motion.li
                   key={row.userId}

@@ -1,0 +1,261 @@
+/* Shared football motion. State always changes first; motion only decorates it.
+   Every rule below that moves something is inside a no-preference query. */
+:root {
+  --motion-touch: 120ms;
+  --motion-pass: 260ms;
+  --motion-enter: 220ms;
+  --motion-sheet: 320ms;
+  --motion-exit: 200ms;
+  --motion-goal: 760ms;
+  --ease-field: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-land: cubic-bezier(0.22, 1.45, 0.38, 1);
+}
+
+@keyframes field-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes field-miss {
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes field-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@keyframes field-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-4deg);
+  }
+}
+@keyframes field-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+@keyframes field-whistle {
+  20% {
+    transform: rotate(14deg);
+  }
+  45% {
+    transform: rotate(-11deg);
+  }
+  70% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes score-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes score-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+/* Score: only the digits that changed roll. */
+.score-digit {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.score-digit > span {
+  grid-area: 1 / 1;
+}
+.score-digit > span:first-child {
+  visibility: hidden;
+}
+
+/* The missed field stays marked after the shake, in both themes. */
+html[data-arena-theme] body
+  :is(input, textarea, [data-slot="select-trigger"])[aria-invalid="true"] {
+  border-color: var(--color-arena-danger);
+}
+
+/* Unread mark: shrinks instead of vanishing. */
+.unread-dot {
+  transition:
+    transform var(--motion-pass) var(--ease-field),
+    opacity var(--motion-pass) ease;
+}
+.unread-dot[data-read="true"] {
+  transform: scale(0);
+  opacity: 0;
+}
+
+/* Layered, so a utility class can resize it. */
+@layer components {
+  .goal-net {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    margin-inline: auto;
+    color: var(--color-arena-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Touchline: the outline runs around the field from two corners. The list
+     covers the shared controls and the bordered wrappers of plain inputs. */
+  :is(
+      [data-slot="input"],
+      [data-slot="textarea"],
+      [data-slot="select-trigger"],
+      :is(input, textarea):is(.rounded-arena-control, .pay-input),
+      .pf-scroll :is(input:not([type="file"], [type="checkbox"]), textarea),
+      .entry input[type="email"],
+      .pay-search,
+      .sq-search,
+      .sq-sheet label:has(input:not([type="radio"], [type="checkbox"])),
+      [class*="focus-within:ring-"]
+    ) {
+    --line: linear-gradient(
+      var(--color-arena-primary),
+      var(--color-arena-primary)
+    );
+    background-image: var(--line), var(--line), var(--line), var(--line);
+    background-repeat: no-repeat;
+    background-position:
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%;
+    background-size:
+      0 1px,
+      1px 0,
+      0 1px,
+      1px 0;
+    transition:
+      background-size var(--motion-enter) var(--ease-field),
+      transform var(--motion-touch) ease,
+      border-color var(--motion-touch) ease,
+      box-shadow var(--motion-touch) ease;
+  }
+  :is(
+      [data-slot="input"],
+      [data-slot="textarea"],
+      [data-slot="select-trigger"],
+      :is(input, textarea):is(.rounded-arena-control, .pay-input),
+      .pf-scroll :is(input:not([type="file"], [type="checkbox"]), textarea),
+      .entry input[type="email"],
+      .pay-search,
+      .sq-search,
+      .sq-sheet label:has(input:not([type="radio"], [type="checkbox"])),
+      [class*="focus-within:ring-"]
+    ):is(:focus-visible, :has(input:focus-visible), [data-state="open"]) {
+    background-size:
+      100% 1px,
+      1px 100%,
+      100% 1px,
+      1px 100%;
+  }
+  :is(input, textarea, [data-slot="select-trigger"])[aria-invalid="true"] {
+    --line: linear-gradient(
+      var(--color-arena-danger),
+      var(--color-arena-danger)
+    );
+    animation: field-miss 240ms ease-out;
+  }
+  [data-slot="field-error"] {
+    animation: field-enter var(--motion-enter) var(--ease-field);
+  }
+
+  [data-slot="checkbox-mark"] path {
+    stroke-dasharray: 24;
+    animation: field-draw var(--motion-pass) var(--ease-field);
+  }
+  [data-slot="switch"]:active:not(:disabled) [data-slot="switch-thumb"] {
+    width: 20px;
+  }
+  [data-slot="switch"][data-state="checked"]:active:not(:disabled)
+    [data-slot="switch-thumb"] {
+    margin-left: -4px;
+  }
+
+  .score-digit > span:first-child {
+    visibility: visible;
+    animation: score-out 340ms var(--ease-field) forwards;
+  }
+  .score-digit > span:last-child {
+    animation: score-in 340ms var(--ease-field);
+  }
+
+  .motion-stamp {
+    animation: field-stamp var(--motion-pass) var(--ease-land) backwards;
+  }
+  .motion-pop {
+    animation: field-pop var(--motion-pass) var(--ease-land);
+  }
+  .motion-whistle {
+    transform-origin: 50% 10%;
+    animation: field-whistle 520ms ease-out;
+  }
+  .motion-enter {
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
+  }
+
+  /* Players take the field: eight at most, so long lists never wait. */
+  .motion-lineup > * {
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
+  }
+  .motion-lineup > :nth-child(2) {
+    animation-delay: 28ms;
+  }
+  .motion-lineup > :nth-child(3) {
+    animation-delay: 56ms;
+  }
+  .motion-lineup > :nth-child(4) {
+    animation-delay: 84ms;
+  }
+  .motion-lineup > :nth-child(5) {
+    animation-delay: 112ms;
+  }
+  .motion-lineup > :nth-child(6) {
+    animation-delay: 140ms;
+  }
+  .motion-lineup > :nth-child(7) {
+    animation-delay: 168ms;
+  }
+  .motion-lineup > :nth-child(8) {
+    animation-delay: 196ms;
+  }
+  .motion-lineup > :nth-child(n + 9) {
+    animation: none;
+  }
+}
+
+/* Cards that lead somewhere lift with the pointer and push their arrow. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:is(.jb-card, .jb-tier-card, .jb-list-row),
+  button:is(.jb-card, .jb-tier-card, .jb-list-row) {
+    transition:
+      transform var(--motion-pass) var(--ease-field),
+      background-color var(--motion-touch) ease,
+      border-color var(--motion-touch) ease,
+      box-shadow var(--motion-pass) ease;
+  }
+  a:is(.jb-card, .jb-tier-card):hover:not(:active),
+  button:is(.jb-card, .jb-tier-card):hover:not(:active, :disabled) {
+    transform: translateY(-2px);
+  }
+  :is(a, button) > :is(.lucide-chevron-right, .lucide-arrow-right) {
+    transition: translate var(--motion-pass) var(--ease-field);
+  }
+  :is(a, button):hover:not(:disabled)
+    > :is(.lucide-chevron-right, .lucide-arrow-right):last-child {
+    translate: 3px 0;
+  }
+}

@@ -5009,6 +5009,10 @@
         "clubs": "Clubs actifs",
         "manageTeams": "Ouvrir le profil d'équipe",
         "manageClubs": "Ouvrir les clubs"
+      },
+      "subscription": {
+        "notice": "Ton abonnement prend fin maintenant et tu ne seras plus débité. Tu perds le temps restant de la période payée.",
+        "failed": "Nous n'avons pas pu annuler l'abonnement, donc le compte n'a pas été supprimé. Réessaie dans un instant."
       }
     },
     "transfer": {
@@ -5741,17 +5745,18 @@
     "loading": "Chargement..."
   },
   "passkeyPrompt": {
-    "title": "Activer la Passkey",
-    "description": "Connecte-toi instantanément la prochaine fois — sans attendre de codes par e-mail.",
-    "yes": "Activer maintenant",
-    "no": "Ne plus me demander",
+    "title": "Connecte-toi sans attendre le code",
+    "description": "La prochaine fois, utilise ton visage, ton empreinte ou le code PIN de cet appareil.",
+    "privacy": "Tes données biométriques ne quittent jamais l’appareil.",
+    "yes": "Activer la clé d’accès",
+    "waiting": "En attente de ta confirmation",
     "skip": "Pas maintenant",
-    "error": "Impossible d'associer la passkey.",
-    "feature1Title": "Connexion en un clic",
-    "feature1Sub": "FaceID, TouchID ou PIN",
-    "feature2Title": "Plus sécurisé",
-    "feature2Sub": "Sans mots de passe ni codes",
-    "success": "Passkey associée avec succès !"
+    "no": "Ne plus me demander",
+    "successTitle": "C’est fait. Un geste suffit",
+    "successDescription": "Tu peux voir ta clé d’accès dans Profil, Sécurité.",
+    "done": "Continuer",
+    "cancelled": "Elle n’a pas été activée. Réessaie ou remets à plus tard.",
+    "error": "Activation impossible pour le moment. Tu peux toujours te connecter avec le code reçu par email."
   },
   "passkeyErrors": {
     "unsupported": "Cet appareil ou navigateur ne prend pas en charge les passkeys.",
@@ -6332,6 +6337,7 @@
       "openClub": "Ouvrir {club}"
     },
     "createClub": {
+      "created": "Club {name} créé",
       "title": "Créer le club",
       "description": "L’équipe {team} rejoint le nouveau club et tu en deviens l’administrateur.",
       "nameLabel": "Nom du club",

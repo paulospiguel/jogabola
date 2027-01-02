@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
+import { kickBall } from "@/components/arena/motion/field-motion";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -105,6 +107,19 @@ export function AttendanceTicket({
   const confirmed = response === "presenceConfirmed";
   const waiting = response === "personal.waiting";
   const absent = response === "personal.absent";
+  const answer = useRef<HTMLOutputElement>(null);
+  const kick = useRef<DOMRect | null>(null);
+  // The answer is already on screen when the ball leaves the button.
+  useEffect(() => {
+    const from = kick.current;
+    if (!confirmed || !from) return;
+    kick.current = null;
+    kickBall(from, [
+      document.querySelector('.fixture-field [data-self="true"]'),
+      document.querySelector(".fixture-field .fixture-vacancy"),
+      answer.current,
+    ]);
+  }, [confirmed]);
   const Icon = cancelled || absent ? CircleX : confirmed ? CircleCheck : Clock;
   const state = cancelled
     ? detail("actions.cancelled")
@@ -135,7 +150,9 @@ export function AttendanceTicket({
       {compact ? (
         <div className="fixture-answer">
           <output
+            ref={answer}
             key={state}
+            className={confirmed ? "motion-stamp" : undefined}
             data-state={confirmed ? "confirmed" : absent ? "absent" : "pending"}
           >
             <Icon size={17} aria-hidden />
@@ -185,6 +202,7 @@ export function AttendanceTicket({
             </div>
           </div>
           <output
+            ref={answer}
             className={cn(
               "mx-auto flex min-h-[5.5rem] items-center justify-center gap-3 border-t-4 border-dotted border-[#00632d] px-5 py-3 text-center font-display text-arena-heading font-extrabold uppercase leading-tight",
               cancelled || absent
@@ -251,7 +269,10 @@ export function AttendanceTicket({
                     : "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90",
                 )}
                 disabled={loading}
-                onClick={onConfirm}
+                onClick={event => {
+                  kick.current = event.currentTarget.getBoundingClientRect();
+                  onConfirm();
+                }}
               >
                 {full ? athlete("joinWaitlist") : t("confirm")}
               </button>

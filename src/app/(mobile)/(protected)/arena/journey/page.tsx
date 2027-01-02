@@ -32,31 +32,32 @@ export default async function PersonalJourneyPage() {
           className="journey-field pointer-events-none absolute inset-y-0 right-0 -z-10 w-[78%] md:w-[64%]"
           aria-hidden
         >
-          <Image
-            src="/images/website/field.webp"
-            fill
-            sizes="(min-width: 1000px) 660px, 80vw"
-            className="object-cover object-center"
-            alt=""
-            priority
-          />
-          <svg
-            className="absolute right-0 top-0 h-full w-auto"
-            viewBox="0 0 220 160"
-            fill="none"
-            stroke="currentColor"
-          >
-            <title>{t("personalJourney.title")}</title>
-            <path
-              d="M22 172 Q70 87 129 111 T183 35"
-              strokeWidth="2"
-              strokeDasharray="5 6"
-              strokeLinecap="round"
+          <div className="journey-shot">
+            <Image
+              src="/images/arena/campo.webp"
+              fill
+              sizes="(min-width: 1000px) 660px, 80vw"
+              className="object-cover"
+              alt=""
+              priority
             />
-            <circle cx="129" cy="111" r="5" fill="currentColor" />
-            <circle cx="183" cy="35" r="4" fill="currentColor" />
-            <circle cx="183" cy="35" r="10" strokeWidth="1.5" />
-          </svg>
+            <svg
+              viewBox="0 0 390 219"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M297 147 C317 137 331 110 329 74"
+                strokeWidth="2"
+                strokeDasharray="5 6"
+                strokeLinecap="round"
+              />
+              <circle cx="297" cy="147" r="3" fill="currentColor" />
+              <circle cx="329" cy="74" r="3" fill="currentColor" />
+              <circle cx="329" cy="74" r="7" strokeWidth="1.5" />
+            </svg>
+          </div>
         </div>
         <div className="relative flex min-h-36 flex-col justify-center gap-4 py-6 pl-5 pr-[25%] sm:min-h-44 sm:pl-8">
           <h1 className="font-display wrap-anywhere text-arena-display font-bold uppercase leading-none">
