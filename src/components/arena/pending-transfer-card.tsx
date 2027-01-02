@@ -112,27 +112,27 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
   return (
     <motion.section
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-[16px] border border-arena-highlight/30 bg-arena-highlight/5 p-4"
+      className="rounded-arena-card border border-arena-highlight/30 bg-arena-highlight/5 p-4"
       exit={{ opacity: 0, y: -6 }}
       initial={{ opacity: 0, y: 6 }}
       layout
       transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
     >
       <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-arena-highlight/30 bg-arena-highlight/10 text-arena-highlight">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-arena-control border border-arena-highlight/30 bg-arena-highlight/10 text-arena-highlight">
           <ArrowLeftRight size={18} strokeWidth={2.2} aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1 text-left">
-          <p className="text-[10px] font-black uppercase tracking-[0.08em] text-arena-highlight">
+          <p className="text-arena-label font-black uppercase tracking-[0.08em] text-arena-highlight">
             {t("card.kicker")}
           </p>
-          <h2 className="mt-0.5 text-[14px] font-bold leading-5 text-arena-text">
+          <h2 className="mt-0.5 wrap-anywhere text-arena-body font-bold leading-5 text-arena-text">
             {t("card.title", {
               from: transfer.fromName,
               team: transfer.teamName,
             })}
           </h2>
-          <p className="mt-1 flex items-center gap-1 text-[11px] text-arena-text-muted">
+          <p className="mt-1 flex items-center gap-1 text-arena-label text-arena-text-muted">
             <Clock size={11} strokeWidth={2} aria-hidden="true" />
             {t("card.expires", {
               date: format.dateTime(new Date(transfer.expiresAt), {
@@ -145,13 +145,13 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
 
       {errorCode && (
         <div
-          className="mt-3 rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-left text-[12px] text-arena-danger"
+          className="mt-3 rounded-arena-control border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-left text-arena-meta text-arena-danger"
           role="alert"
         >
           {t(transferErrorKey(errorCode))}
           {errorCode === "TEAM_LIMIT_REACHED" && (
             <Link
-              className="press ml-1 font-bold underline underline-offset-2"
+              className="press inline-flex min-h-11 items-center font-bold underline underline-offset-2"
               href="/pricing"
             >
               {tCreate("upgradeCta")}
@@ -163,7 +163,7 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           aria-busy={busy === "decline"}
-          className="press btn-press inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-arena-border bg-arena-surface text-[13px] font-semibold text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-text disabled:opacity-60"
+          className="press btn-press inline-flex min-h-11 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface text-arena-body font-semibold text-arena-text-sec transition-colors hover:bg-arena-surface-el hover:text-arena-text disabled:opacity-60"
           disabled={busy !== null}
           onClick={handleDecline}
           type="button"
@@ -177,7 +177,7 @@ function PendingTransferCard({ transfer }: { transfer: IncomingTransfer }) {
         </button>
         <button
           aria-busy={busy === "accept"}
-          className="press btn-press inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-arena-primary text-[13px] font-bold text-arena-bg transition-colors hover:bg-arena-primary/90 disabled:opacity-60"
+          className="press btn-press inline-flex min-h-11 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control bg-arena-primary text-arena-body font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/90 disabled:opacity-60"
           disabled={busy !== null}
           onClick={handleAccept}
           type="button"

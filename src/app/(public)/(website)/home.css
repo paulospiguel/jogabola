@@ -20,6 +20,10 @@
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
+.game-home ::selection {
+  color: var(--ink);
+  background: var(--lime);
+}
 .game-home h2 {
   font-size: clamp(1.75rem, 8vw, 2.4rem);
 }
@@ -111,8 +115,8 @@
   z-index: -1;
   background: linear-gradient(
     90deg,
-    rgba(0, 20, 7, 0.55),
-    rgba(4, 21, 6, 0.29) 55%,
+    rgba(0, 20, 7, 0.69),
+    rgba(4, 21, 6, 0.46) 55%,
     transparent 84%
   );
 }
@@ -121,18 +125,24 @@
   color: #fff;
 }
 .game-heading h1 {
-  font-size: clamp(2.4rem, 13.8vw, 5.25rem);
+  font-size: min(9.4vw, 3.65rem);
   letter-spacing: -0.04em;
-  line-height: 1.01;
-  text-wrap: initial;
+  line-height: 1.04;
+  max-width: min(65vw, 11ch);
 }
+.game-heading h1 span,
 .game-heading h1 em {
   display: block;
+  text-wrap: balance;
 }
 .game-heading p {
-  margin-top: 1.2rem;
+  margin-top: 1rem;
+  max-width: min(83%, 38ch);
   font-family: var(--font-inter);
-  font-size: clamp(0.93rem, 3.8vw, 1.3rem);
+  font-size: clamp(0.95rem, 4vw, 1.125rem);
+  line-height: 1.35;
+  font-weight: 500;
+  text-wrap: pretty;
   text-shadow: 0 2px 6px #041707;
 }
 .game-intro {
@@ -179,7 +189,7 @@
   text-wrap: balance;
 }
 .game-product {
-  padding: 4rem max(6.3vw, var(--edge)) 3rem;
+  padding: 3rem max(6.3vw, var(--edge)) 2.5rem;
   background: #f7f9f6;
   text-align: center;
 }
@@ -348,7 +358,7 @@
 }
 .game-photo {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 1.18;
   overflow: hidden;
 }
 .game-photo img {
@@ -358,146 +368,61 @@
   opacity: 0.79;
 }
 .game-roles {
-  padding: 1.5rem 6% 2rem;
+  padding: 2rem var(--edge) 2.5rem;
 }
 .game-roles h2 {
   margin-bottom: 1.5rem;
-  text-wrap: initial;
+  max-width: 15ch;
 }
-.game-roles article {
+.game-paths {
+  display: grid;
+  border-bottom: 1px solid #ffffff42;
+}
+.game-paths > * {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.85rem;
+  border-top: 1px solid #ffffff42;
+  padding: 0.85rem 0 1.35rem;
+}
+.game-paths h3 {
+  font-size: 1.15rem;
   display: flex;
-  gap: 0.95rem;
-  padding: 1.05rem 0;
-  border-top: 1px solid #ffffff27;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-height: 44px;
+}
+.game-paths a:is(:hover, :focus-visible) h3 {
+  color: var(--lime);
+}
+.game-paths p {
+  grid-column: 2;
+  color: #e4efe9;
+  line-height: 1.48;
+  text-wrap: pretty;
 }
 .game-roles svg {
   color: var(--lime);
 }
-.game-roles p {
-  font-size: 0.9rem;
-  line-height: 1.4;
-  margin-top: 0.4rem;
-}
 .game-roles > p {
-  color: #d5e0dc;
-  font-size: 0.875rem;
-  margin: 0 0 1.4rem;
+  color: #d5e6db;
+  font-size: 0.9375rem;
+  margin-top: 1.5rem;
+  text-wrap: pretty;
 }
-.game-roles .game-action,
-.game-roles .game-action svg {
+.game-roles .game-action {
+  margin-top: 1.5rem;
   color: var(--ink);
   background: white;
 }
-.game-roles .game-action:hover,
-.game-roles .game-action:hover svg {
+.game-roles .game-action svg {
+  color: inherit;
+}
+.game-roles .game-action:hover {
   background: var(--lime);
 }
-.game-pilot {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 3rem 0 2.2rem;
-  background: #f4f8f4;
-  gap: 1.4rem;
-}
-.game-copy,
-.game-wait {
-  width: min(89%, 460px);
-  margin: auto;
-}
-.game-copy > strong {
-  font-size: 0.78rem;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-}
-.game-copy h2 {
-  margin: 1.25rem 0;
-  font-size: clamp(1.7rem, 7.4vw, 2.1rem);
-}
-.game-board {
-  position: relative;
-  width: min(100%, 490px);
-  min-height: 420px;
-  aspect-ratio: auto;
-  margin: auto;
-  display: flex;
-  align-items: stretch;
-  padding: clamp(78px, 21vw, 104px) 15% clamp(62px, 17vw, 80px);
-  isolation: isolate;
-}
-.game-board img {
-  z-index: -1;
-  min-width: 128%;
-  margin-left: -11.6%;
-  mix-blend-mode: multiply;
-}
-.game-paper {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  font-size: 0.875rem;
-  line-height: 1.28;
-  gap: 0.55rem;
-  width: 100%;
-  background: white;
-  color: #101f1a;
-  padding: 0.7rem 0.8rem 0;
-}
-.game-paper small,
-.game-paper b {
-  font-size: 0.79rem;
-  align-self: start;
-  padding: 0.1rem 0.34rem;
-  border-radius: 4px;
-  background: #e4eee6;
-}
-.game-paper small {
-  align-self: end;
-  background: transparent;
-  border: 1px solid #52675c;
-}
-.game-paper > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.3rem;
-}
-.game-paper strong {
-  font-size: 1.08rem;
-}
-.game-paper span,
-.game-paper footer {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.81rem;
-}
-.game-paper p:nth-of-type(2) {
-  background: #edf1eb;
-  border-radius: 6px;
-  padding: 0.55rem;
-  margin-bottom: 0.6rem;
-}
-.game-paper blockquote {
-  font-size: 1.22rem;
-  font-style: italic;
-  font-weight: 550;
-  letter-spacing: -0.025em;
-}
-.game-paper footer {
-  background: #e0f0e5;
-  padding: 0.52rem;
-  font-weight: 600;
-  margin-top: 0.55rem;
-}
-.game-wait {
-  text-align: center;
-  color: #075b38;
-}
-.game-wait .game-action {
-  margin-bottom: 0.4rem;
-}
-
 .game-plans,
 .game-faq {
   padding: 2.5rem var(--edge);
@@ -510,7 +435,13 @@
 }
 .game-plans h2 {
   font-size: clamp(2rem, 10vw, 3rem);
-  max-width: 9ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.game-quota {
+  max-width: 45ch;
+  margin-bottom: 0.75rem;
+  text-wrap: pretty;
 }
 .game-ball {
   width: 35%;
@@ -567,7 +498,7 @@
 }
 .game-plans b {
   font: 800 3rem / 1.3 var(--font-sora);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
 }
 .game-plans a {
   display: inline-flex;
@@ -623,7 +554,7 @@
   font-size: 0.9rem;
 }
 .game-closing .game-photo img {
-  scale: 1.28;
+  scale: 1.1;
   object-position: 48% 50%;
 }
 .game-closing .game-photo svg {
@@ -635,18 +566,18 @@
   padding: 2.65rem 5.3%;
   text-align: center;
 }
+.game-closing h2 em {
+  color: var(--grass);
+  display: block;
+}
 .game-closing p {
-  max-width: 26ch;
+  max-width: 34ch;
   margin: 1rem auto 1.6rem;
   text-wrap: balance;
 }
 
 @media (min-width: 520px) {
-  .game-board {
-    padding-inline: 74px;
-  }
   .game-intro,
-  .game-wait,
   .game-closing .game-action,
   .game-roles .game-action {
     max-width: 400px;
@@ -655,7 +586,12 @@
 }
 @media (min-width: 760px) {
   .game-heading h1 {
-    font-size: clamp(4.5rem, 8.2vw, 7.3rem);
+    font-size: clamp(3.2rem, 5.7vw, 6rem);
+    max-width: min(51vw, 11ch);
+  }
+  .game-heading p {
+    font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+    max-width: min(49vw, 41ch);
   }
   .game-field {
     min-height: clamp(470px, 57vw, 740px);
@@ -706,7 +642,6 @@
   }
   .game-product,
   .game-impact,
-  .game-pilot,
   .game-closing,
   .game-commercial {
     display: grid;
@@ -730,12 +665,10 @@
   }
   .game-picker h2,
   .game-roles h2,
-  .game-copy h2,
   .game-closing h2 {
     font-size: clamp(2.1rem, 4vw, 4rem);
   }
   .game-picker p,
-  .game-copy p,
   .game-closing p {
     font-size: 1.13rem;
   }
@@ -758,36 +691,14 @@
   .game-closing > div:last-child {
     padding: 3.5rem var(--edge) 3.5rem 5vw;
   }
+  .game-impact {
+    grid-template-columns: 42% 58%;
+  }
   .game-roles .game-action {
-    margin: 0;
-  }
-  .game-roles article {
-    padding: 1.5rem 0;
-  }
-  .game-roles p {
-    font-size: 1rem;
+    margin-inline: 0;
   }
   .game-roles h3 {
     font-size: 1.18rem;
-  }
-  .game-pilot {
-    grid-template-rows: auto auto;
-    align-content: center;
-    gap: 1.5rem 0;
-    padding: 4.5rem var(--edge);
-  }
-  .game-copy,
-  .game-wait {
-    margin: 0;
-    align-self: end;
-  }
-  .game-wait {
-    align-self: start;
-  }
-  .game-board {
-    padding-inline: 15%;
-    grid-column: 2;
-    grid-row: 1 / 3;
   }
   .game-commercial {
     align-items: stretch;
@@ -796,14 +707,14 @@
     padding: 4rem 4vw 4rem var(--edge);
   }
   .game-faq {
-    padding: 6rem var(--edge) 4rem 4vw;
+    padding: 4rem var(--edge) 4rem 4vw;
   }
   .game-faq h2 {
     font-size: 2rem;
   }
   .game-faq summary {
-    font-size: 1.06rem;
-    padding: 1.25rem 0;
+    font-size: 1rem;
+    padding: 0.95rem 0;
   }
   .game-closing .game-photo {
     min-height: 39vw;
@@ -817,6 +728,20 @@
   }
 }
 @media (min-width: 1024px) {
+  .game-paths:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+  .game-paths > * {
+    display: block;
+    padding: 1.5rem 0;
+  }
+  .game-paths h3 {
+    margin: 0.6rem 0;
+  }
+  .game-paths p {
+    font-size: 1rem;
+  }
   .game-hero {
     position: relative;
   }
@@ -824,7 +749,7 @@
     min-height: clamp(580px, 47vw, 780px);
   }
   .game-heading {
-    padding-bottom: 10rem;
+    padding-block: 3rem 10rem;
   }
   .game-intro {
     margin: 0;
@@ -856,12 +781,6 @@
   .game-plans h2 {
     font-size: 3.5rem;
   }
-  .game-board {
-    padding-inline: 74px;
-  }
-  .game-pilot {
-    gap: 2rem 5vw;
-  }
   .game-ticket li,
   .game-plans article > p,
   .game-faq p {
@@ -877,7 +796,13 @@
     min-height: clamp(235px, 39svh, 380px);
   }
   body:has([data-cookie-banner]) .game-heading {
-    padding-block: 1.5rem 3.75rem;
+    padding-block: 1.2rem 3.5rem;
+  }
+  body:has([data-cookie-banner]) .game-heading h1 {
+    font-size: min(9.4vw, 4.65svh);
+  }
+  body:has([data-cookie-banner]) .game-heading p {
+    margin-top: 0.75rem;
   }
   body:has([data-cookie-banner]) .game-first {
     margin-top: 1rem;
@@ -887,6 +812,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .game-paths h3 svg {
+    transition: translate 0.2s ease-out;
+  }
+  .game-paths a:is(:hover, :focus-visible) h3 svg {
+    translate: 3px -3px;
+  }
   .game-heading h1,
   .game-heading p,
   .game-ticket,
@@ -929,8 +860,6 @@
     .game-photo img,
     .game-photo svg,
     .game-stadium svg,
-    .game-paper blockquote,
-    .game-board,
     .game-progress {
       animation: game-in linear both;
       animation-timeline: view();
@@ -948,8 +877,7 @@
       animation-name: fill-game;
       transform-origin: left;
     }
-    .game-stadium svg,
-    .game-paper blockquote {
+    .game-stadium svg {
       animation-name: draw-pass;
     }
   }
@@ -1018,12 +946,6 @@
 .game-play span {
   min-width: 0;
 }
-.game-pilot .game-paper footer {
-  margin-inline: -0.75rem;
-}
-.game-heading p {
-  font-weight: 450;
-}
 @media (min-width: 760px) {
   .game-camera .game-wide-pass {
     display: block;
@@ -1035,12 +957,6 @@
 @media (max-width: 759px) {
   .game-camera img {
     filter: brightness(1.28);
-  }
-  .game-heading h1 {
-    font-size: min(13.8vw, 4.6rem);
-  }
-  .game-heading p {
-    font-size: clamp(0.89rem, 4vw, 1.3rem);
   }
   body:has([data-cookie-banner]) .game-camera {
     width: max(100%, 39svh);
@@ -1059,11 +975,11 @@
     padding-block: 0.8rem 2.85rem;
   }
   body:has([data-cookie-banner]) .game-heading h1 {
-    font-size: clamp(2rem, 5.75svh, 2.7rem);
+    font-size: max(1.5rem, min(8.9vw, 4.3svh));
   }
   body:has([data-cookie-banner]) .game-heading p {
     margin-top: 0.55rem;
-    font-size: 0.86rem;
+    font-size: 0.875rem;
   }
   body:has([data-cookie-banner]) .game-play {
     min-height: 56px;
@@ -1088,9 +1004,6 @@
   }
 }
 @media (max-width: 370px) {
-  .game-paper {
-    padding-inline: 0.6rem;
-  }
   .game-ticket li {
     font-size: 0.85rem;
     gap: 0.28rem;
@@ -1098,8 +1011,21 @@
   .game-ticket li > span:last-child {
     font-size: 0.76rem;
   }
-  .game-paper > div {
-    row-gap: 0.3rem;
+}
+@media (max-width: 759px) and (max-height: 690px) {
+  body:has([data-cookie-banner]) .game-hero {
+    .game-first {
+      margin-top: 0.5rem;
+    }
+    .game-first .game-action {
+      margin-block: 0.45rem 0.3rem;
+      min-height: 44px;
+      padding-block: 0.5rem;
+    }
+    .game-first p {
+      max-width: none;
+      line-height: 1.3;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1146,7 +1072,7 @@
     padding-block: 2rem 3rem;
   }
   body:has([data-cookie-banner]) .game-heading h1 {
-    font-size: clamp(3rem, 7.5svh, 4.4rem);
+    font-size: clamp(2.5rem, 6svh, 3.4rem);
   }
   body:has([data-cookie-banner]) .game-intro {
     padding-block: 1rem;
@@ -1167,7 +1093,7 @@
         clamp(6.75rem, 20svh - 2.25rem, 9rem);
     }
     .game-heading h1 {
-      font-size: clamp(3rem, min(8vw, 8.5svh), 7.3rem);
+      font-size: clamp(2.75rem, min(5.7vw, 6.8svh), 6rem);
     }
     .game-play {
       bottom: calc(100% + clamp(1rem, 10svh - 3.5rem, 2rem));
@@ -1184,7 +1110,7 @@
 @media (min-width: 1024px) and (max-height: 780px) {
   body:has([data-cookie-banner]) .game-hero {
     .game-heading h1 {
-      font-size: 7.6svh;
+      font-size: max(2.4rem, 5.9svh);
     }
     .game-heading p {
       margin-top: 0.6rem;

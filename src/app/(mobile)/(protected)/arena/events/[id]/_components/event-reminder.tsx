@@ -1,105 +1,75 @@
 "use client";
 
-import { Check, Copy, RefreshCw, Users } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Bell, Copy, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import {
+  reviewCallupReminder,
+  sendCallupReminder,
+} from "@/actions/event-callups.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
-import type { useEventAttendance } from "@/hooks/use-event-attendance";
-import { filterUnanswered } from "@/lib/arena-personal-response";
 
-type Refetch = ReturnType<typeof useEventAttendance>["refetch"];
-type Snapshot = {
-  title: string;
+interface Props {
+  eventId: number;
   slug: string | null;
-  players: { id: string; name: string }[];
-};
-
-async function reviewList(refetch: Refetch): Promise<Snapshot | null> {
-  const { data } = await refetch({ throwOnError: true });
-  const message = data?.management?.reminder;
-  if (!data || !message || data.isRosterHidden) return null;
-  return {
-    ...message,
-    players: filterUnanswered(data.pending).map(({ id, name }) => ({
-      id,
-      name,
-    })),
-  };
+  onClose: () => void;
 }
 
-export function EventReminder({
-  eventId,
-  refetch,
-  onClose,
-}: {
-  eventId: number;
-  refetch: Refetch;
-  onClose: () => void;
-}) {
-  const t = useTranslations("arenaEventDetail.callup");
-  const list = useTranslations("arenaEventDetail.lists");
+export function EventReminder({ eventId, slug, onClose }: Props) {
+  const t = useTranslations("callupWorkflow");
+  const list = useTranslations("arenaEventDetail.callup");
   const c = useTranslations("callups");
   const common = useTranslations("common");
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [state, setState] = useState<
-    | "loading"
-    | "ready"
-    | "changed"
-    | "checking"
-    | "copied"
-    | "copyError"
-    | "failed"
-    | "closed"
-  >("loading");
-  const active = useRef(false);
-  const scroller = useRef<HTMLDivElement>(null);
-  const busy = state === "checking" || state === "loading";
-  const players = snapshot?.players ?? [];
-  const invitation = snapshot ? t("reminder", { title: snapshot.title }) : "";
-  const url = snapshot
-    ? new URL(`/event/${snapshot.slug || eventId}`, window.location.origin).href
-    : "";
+    "ready" | "sending" | "changed" | "failed" | "copied" | "copyError"
+  >("ready");
+  const [sent, setSent] = useState<number>();
+  const { data, isPending, isFetching, isError, refetch } = useQuery({
+    queryKey: ["event", eventId, "reminder-review"],
+    queryFn: async () => {
+      const result = await reviewCallupReminder({ eventId });
+      if (!result.success) throw new Error(result.error.code);
+      return result.data;
+    },
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+  const busy = state === "sending" || isFetching;
+  const players = data?.recipients ?? [];
+  const preview = data ? t("reminderBody", { title: data.title }) : "";
 
-  useEffect(() => {
-    let cancelled = false;
-    active.current = true;
-    reviewList(refetch)
-      .then(data => {
-        if (cancelled) return;
-        setSnapshot(data);
-        setState(data ? "ready" : "closed");
-      })
-      .catch(() => {
-        if (!cancelled) setState("failed");
-      });
-    return () => {
-      active.current = false;
-      cancelled = true;
-    };
-  }, [refetch]);
-
-  async function checkAndCopy() {
-    if (busy) return;
-    setState("checking");
+  async function send() {
+    if (!data || busy) return;
+    setState("sending");
     try {
-      const latest = await reviewList(refetch);
-      if (!active.current) return;
-      if (!latest || JSON.stringify(latest) !== JSON.stringify(snapshot)) {
-        setSnapshot(latest);
-        setState(!latest ? "closed" : snapshot ? "changed" : "ready");
-        scroller.current?.scrollTo(0, 0);
-        return;
-      }
-    } catch {
-      if (active.current) {
-        setSnapshot(null);
+      const result = await sendCallupReminder({
+        eventId,
+        reviewedIds: data.recipients.map(player => player.id),
+        reviewedTitle: data.title,
+      });
+      if (result.success) {
+        setSent(result.data.count);
+        setState("ready");
+      } else if (result.error.code === "REVIEW_CHANGED") {
+        await refetch();
+        setState("changed");
+      } else {
         setState("failed");
       }
-      return;
+    } catch {
+      setState("failed");
     }
+  }
+
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(`${invitation}\n${url}`);
+      const url = new URL(`/event/${slug || eventId}`, window.location.origin)
+        .href;
+      await navigator.clipboard.writeText(`${preview}\n${url}`);
       setState("copied");
     } catch {
       setState("copyError");
@@ -107,85 +77,87 @@ export function EventReminder({
   }
 
   return (
-    <BottomSheet title={t("review")} onClose={onClose}>
+    <BottomSheet title={t("remind")} onClose={onClose}>
       <div
-        ref={scroller}
-        className="fixture-reminder min-h-0 overflow-y-auto overscroll-contain wrap-anywhere text-sm text-arena-text-sec"
+        className="fixture-reminder min-h-0 overflow-y-auto overscroll-contain wrap-anywhere text-arena-body text-arena-text-sec"
         aria-busy={busy}
       >
-        {state === "loading" && (
-          <output className="flex items-center gap-2">
-            <Loader />
-            {list("loading")}
-          </output>
-        )}
-        {state === "failed" && <p role="alert">{c("reviewFailed")}</p>}
-        {state === "closed" && <p role="alert">{c("reviewClosed")}</p>}
-        {snapshot && !players.length && (
-          <output className="flex items-center gap-2">
-            <Users aria-hidden size={18} />
-            {list("noUnanswered")}
-          </output>
-        )}
-        {snapshot && players.length > 0 && (
+        {isPending && <Loader />}
+        {isError && (
           <>
-            {state === "changed" && (
-              <p
-                role="alert"
-                className="mb-3 rounded-xl border border-arena-border bg-arena-surface-el p-3 text-arena-text"
-              >
-                {c("reviewChanged")}
-              </p>
-            )}
-            <p className="mb-2 flex items-center gap-2 font-bold text-arena-text">
-              <Users aria-hidden size={17} />
-              {t("unanswered", { count: players.length })}
-            </p>
-            <ul className="mb-4 flex flex-wrap gap-1.5">
-              {players.map(player => (
-                <li
-                  className="rounded-lg bg-arena-surface-el px-2.5 py-1"
-                  key={player.id}
-                >
-                  {player.name}
-                </li>
-              ))}
-            </ul>
-            <div className="select-text whitespace-pre-wrap rounded-xl border border-arena-border bg-arena-surface p-4 text-base text-arena-text">
-              <strong>{invitation}</strong>
-              {"\n"}
-              <span className="text-sm text-arena-text-sec">{url}</span>
-            </div>
-            <p className="mt-3">{c("copy")}</p>
+            <p role="alert">{c("reviewFailed")}</p>
+            <Button
+              className="press mt-3"
+              type="button"
+              onClick={() => void refetch()}
+            >
+              {common("retry")}
+            </Button>
           </>
         )}
-        {(players.length > 0 || state === "failed" || state === "checking") && (
-          <button
-            type="button"
-            className="press mt-4 flex items-center justify-center gap-2 min-h-12 w-full rounded-xl bg-arena-primary px-2 font-bold text-arena-on-primary"
-            disabled={busy}
-            aria-busy={busy}
-            onClick={checkAndCopy}
-          >
-            {busy ? (
-              <Loader />
-            ) : state === "failed" ? (
-              <RefreshCw size={18} aria-hidden />
-            ) : state === "copied" ? (
-              <Check size={18} aria-hidden />
-            ) : (
-              <Copy size={18} aria-hidden />
-            )}
-            {state === "failed"
-              ? common("retry")
-              : busy
-                ? c("reviewChecking")
-                : t("copy")}
-          </button>
+        {sent !== undefined ? (
+          <output>{t("reminderSent", { count: sent })}</output>
+        ) : (
+          data &&
+          !isError &&
+          (players.length ? (
+            <>
+              {state === "changed" && (
+                <p role="alert" className="mb-3">
+                  {c("reviewChanged")}
+                </p>
+              )}
+              {state === "failed" && (
+                <p role="alert" className="mb-3 text-arena-danger">
+                  {c("reviewFailed")}
+                </p>
+              )}
+              <p>{t("reminderIntro")}</p>
+              <p className="my-3 flex items-center gap-2 font-bold text-arena-text">
+                <Users aria-hidden size={17} />
+                {list("unanswered", { count: players.length })}
+              </p>
+              <ul className="mb-4 flex flex-wrap gap-1.5">
+                {players.map(player => (
+                  <li
+                    className="rounded-arena-control bg-arena-surface-el px-2.5 py-1"
+                    key={player.id}
+                  >
+                    {player.name || t("participant")}
+                  </li>
+                ))}
+              </ul>
+              <p className="rounded-arena-control border border-arena-border bg-arena-surface p-4 text-arena-section text-arena-text">
+                {preview}
+              </p>
+              <Button
+                type="button"
+                className="press mt-4 w-full"
+                disabled={busy}
+                loading={state === "sending"}
+                onClick={() => void send()}
+              >
+                <Bell size={17} aria-hidden />
+                {t("remind")}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                className="press mt-2 w-full"
+                disabled={busy}
+                onClick={() => void copy()}
+              >
+                <Copy size={17} aria-hidden />
+                {list("copy")}
+              </Button>
+              {(state === "copyError" || state === "copied") && (
+                <output className="block text-center">{list(state)}</output>
+              )}
+            </>
+          ) : (
+            <output>{t("noneToRemind")}</output>
+          ))
         )}
-        <output className="block text-center text-arena-text empty:hidden pt-2">
-          {(state === "copied" || state === "copyError") && t(state)}
-        </output>
       </div>
     </BottomSheet>
   );

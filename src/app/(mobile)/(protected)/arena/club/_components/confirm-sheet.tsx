@@ -31,7 +31,9 @@ export function ConfirmSheet({
   return (
     <BottomSheet onClose={onClose} title={title}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm leading-6 text-arena-text-sec">{description}</p>
+        <p className="text-arena-body leading-6 text-arena-text-sec">
+          {description}
+        </p>
         <ClubFormAlert message={errorMessage ?? ""} />
         <div className="flex gap-2">
           <Cta

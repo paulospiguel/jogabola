@@ -6,7 +6,7 @@ export default async function Loading() {
     <div className="pf-page" aria-busy="true">
       <h1>{t("header.eyebrow")}</h1>
       <div className="pf-stack" aria-hidden="true">
-        <Skeleton className="rounded-3xl h-52 bg-arena-surface-el my-5" />
+        <Skeleton className="rounded-arena-card h-52 bg-arena-surface-el my-5" />
         {["visibility", "rating", "team", "role"].map(id => (
           <div key={id} className="pf-inline py-3">
             <Skeleton className="rounded-full size-12 bg-arena-surface-el" />

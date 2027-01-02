@@ -1,4 +1,5 @@
 import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { Suspense } from "react";
 import { db } from "@/db/client";
 import { profile, teams } from "@/db/schema";
 import { FEATURES } from "@/lib/features";
@@ -6,6 +7,7 @@ import { getCachedSession } from "@/lib/get-session";
 import { savedManagementIntent } from "@/lib/onboarding-continuation";
 import { ArenaDashboard } from "./_components/arena-dashboard";
 import { ManagementStart } from "./_components/management-start";
+import { PersonalCallupLinks } from "./_components/personal-callup-links";
 
 export default async function ArenaPage({
   searchParams,
@@ -44,5 +46,16 @@ export default async function ArenaPage({
     }
   }
 
-  return <ArenaDashboard userId={user?.id ?? ""} />;
+  return (
+    <ArenaDashboard
+      userId={user?.id ?? ""}
+      personal={
+        user && (
+          <Suspense>
+            <PersonalCallupLinks userId={user.id} />
+          </Suspense>
+        )
+      }
+    />
+  );
 }

@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { joinWaitlist } from "@/actions/waitlist.actions";
 import { Loader } from "@/components/ui/loader";
+import type { WaitlistPlan } from "@/constants/plans";
 import { signOut } from "@/lib/auth-client";
+import { FEATURES } from "@/lib/features";
 import { useAnalytics, useAnalyticsConsent } from "@/providers/analytics";
 import { SiteLink } from "../_components/site-links";
 import { useSiteEntry } from "../_components/site-navigation";
@@ -13,12 +15,54 @@ import { SiteShot } from "../_components/site-shot";
 
 interface WaitlistProps {
   initialEmail: string;
+  plan?: WaitlistPlan;
 }
-export function WaitlistForm({ initialEmail }: WaitlistProps) {
+function WaitlistAccess({
+  busy,
+  logout,
+}: {
+  busy: "submit" | "logout" | null;
+  logout: () => void;
+}) {
+  const { session, isPending, limited, ready } = useSiteEntry();
   const t = useTranslations("touchline");
   const w = useTranslations("waitlist");
   const site = useTranslations();
-  const { session, isPending, limited, ready } = useSiteEntry();
+  if (isPending) return null;
+  return session ? (
+    <div className="site-session">
+      <p>{w.rich("sessionActive", { email: () => session.user.email })}</p>
+      <button
+        type="button"
+        className="press site-link"
+        disabled={!ready || !!busy}
+        onClick={logout}
+      >
+        {busy === "logout" && <Loader />}
+        {w("logout")}
+      </button>
+      {limited ? (
+        <b>{t("inactive")}</b>
+      ) : (
+        <SiteLink href="/arena">{site("homePlans.arena")}</SiteLink>
+      )}
+    </div>
+  ) : (
+    <div className="site-login">
+      <span>{w("alreadyHaveAccess")}</span>
+      <Link className="press site-link" href="/auth">
+        {w("signIn")}
+        <ArrowUpRight size={18} aria-hidden />
+      </Link>
+    </div>
+  );
+}
+
+export function WaitlistForm({ initialEmail, plan }: WaitlistProps) {
+  const t = useTranslations("touchline");
+  const w = useTranslations("waitlist");
+  const site = useTranslations();
+  const { ready } = useSiteEntry();
   const analyticsAllowed = useAnalyticsConsent();
   const { logEvent } = useAnalytics();
   const [busy, setBusy] = useState<"submit" | "logout" | null>(null);
@@ -51,6 +95,7 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
       const result = await joinWaitlist({
         name: name.value.trim(),
         email: email.value.trim(),
+        plan,
       });
       if (!result.success) {
         if (typeof result.error === "object" && result.error.email) {
@@ -66,7 +111,8 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
     } finally {
       setBusy(null);
     }
-    if (analyticsAllowed) logEvent("waitlist_joined");
+    if (analyticsAllowed)
+      logEvent("waitlist_joined", undefined, plan ? { plan } : undefined);
   }
   async function logout() {
     setBusy("logout");
@@ -105,7 +151,14 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
         </section>
       ) : (
         <div className="site-register">
-          <p>{t("waitIntro")}</p>
+          <p>{t(FEATURES.clubCalendar ? "waitIntro" : "teamWaitIntro")}</p>
+          {plan && (
+            <p>
+              {w("interestedPlan", {
+                plan: site(`pricingPage.plans.${plan}.name`),
+              })}
+            </p>
+          )}
           <form method="post" onSubmit={submit} noValidate>
             {(["name", "email"] as const).map(field => (
               <div key={field}>
@@ -160,36 +213,7 @@ export function WaitlistForm({ initialEmail }: WaitlistProps) {
               ),
             })}
           </p>
-          {!isPending &&
-            (session ? (
-              <div className="site-session">
-                <p>
-                  {w.rich("sessionActive", { email: () => session.user.email })}
-                </p>
-                <button
-                  type="button"
-                  className="press site-link"
-                  disabled={!ready || !!busy}
-                  onClick={logout}
-                >
-                  {busy === "logout" && <Loader />}
-                  {w("logout")}
-                </button>
-                {limited ? (
-                  <b>{t("inactive")}</b>
-                ) : (
-                  <SiteLink href="/arena">{site("homePlans.arena")}</SiteLink>
-                )}
-              </div>
-            ) : (
-              <div className="site-login">
-                <span>{w("alreadyHaveAccess")}</span>
-                <Link className="press site-link" href="/auth">
-                  {w("signIn")}
-                  <ArrowUpRight size={18} aria-hidden />
-                </Link>
-              </div>
-            ))}
+          <WaitlistAccess busy={busy} logout={logout} />
         </div>
       )}
     </main>

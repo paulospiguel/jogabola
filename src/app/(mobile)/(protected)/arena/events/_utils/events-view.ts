@@ -3,7 +3,9 @@
  * No React/DB/hooks imports here — keep this deterministic and unit-testable.
  */
 
-export type EventPartitionStatus = "scheduled" | "confirmed" | "cancelled";
+import type { EventStatus } from "@/types/events";
+
+export type EventPartitionStatus = EventStatus;
 
 export interface EventPartitionInput {
   id: number;
@@ -53,13 +55,18 @@ export function partitionEventsByDate<E extends EventPartitionInput>(
     relevant
       .filter(
         event =>
-          event.status !== "cancelled" && event.startDate.getTime() >= nowMs,
+          event.status !== "cancelled" &&
+          event.status !== "completed" &&
+          event.startDate.getTime() >= nowMs,
       )
       .sort((a, b) => a.startDate.getTime() - b.startDate.getTime()),
   );
 
   const past = relevant
-    .filter(event => event.startDate.getTime() < nowMs)
+    .filter(
+      event =>
+        event.status === "completed" || event.startDate.getTime() < nowMs,
+    )
     .sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
 
   return { upcoming, past };

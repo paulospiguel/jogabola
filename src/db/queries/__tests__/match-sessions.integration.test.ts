@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { sql as drizzleSql, eq } from "drizzle-orm";
+import { and, sql as drizzleSql, eq } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -8,11 +8,17 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
 import { hasEventCapacity } from "@/lib/plan-usage";
 import {
+  correctMatchReport,
+  readMatchReport,
+  recordMatchReport,
+} from "../match-reports";
+import {
   createMatchSessionsWithPayout,
   type MatchSessionDb,
   updateMatchSessionWithPayout,
 } from "../match-sessions";
 import { latestProofId, reviewGuard, reviewVersion } from "../payment-review";
+import { weeklyTeamActivation } from "../weekly-team-activation";
 
 // All capacity checks must use the transaction, never the application pool.
 vi.mock("@/db/client", () => ({ db: null }));
@@ -26,7 +32,7 @@ const adminUrl = process.env.JOGABOLA_TEST_DATABASE_URL;
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]", "postgres"]);
 const enabled = Boolean(adminUrl && localHosts.has(new URL(adminUrl).hostname));
 
-const startDate = new Date("2026-12-01T20:00:00Z");
+const startDate = new Date(Date.now() + 2 * 24 * 3_600_000);
 
 const U = {
   owner: "it-ms-owner",
@@ -290,6 +296,29 @@ describe.skipIf(!enabled)("match-sessions + payout (PostgreSQL)", () => {
         { playerId: null, guestEmail: "pending@example.test" },
       ]),
     );
+    const queued = await db
+      .select({
+        kind: schema.eventCallupDeliveries.kind,
+        sender: schema.eventCallupDeliveries.requestedBy,
+      })
+      .from(schema.eventCallupDeliveries)
+      .innerJoin(
+        schema.attendance,
+        eq(schema.attendance.id, schema.eventCallupDeliveries.attendanceId),
+      )
+      .where(eq(schema.attendance.matchSessionId, result.data.event.id));
+    expect(queued).toEqual([
+      { kind: "invitation", sender: U.coach },
+      { kind: "invitation", sender: U.coach },
+    ]);
+    expect(
+      await db.query.notifications.findMany({
+        where: and(
+          eq(schema.notifications.userId, athleteId),
+          eq(schema.notifications.type, "callup_invitation"),
+        ),
+      }),
+    ).toHaveLength(1);
     const other = await invite([U.owner, athleteId]);
     expect(other).toEqual({
       success: false,
@@ -516,5 +545,306 @@ describe.skipIf(!enabled)("match-sessions + payout (PostgreSQL)", () => {
     expect(
       await write(U.owner, (await read())[0].version, "approved"),
     ).toHaveLength(0);
+  });
+
+  it("promotes the earliest eligible waiting player when capacity grows, preserving the original fee", async () => {
+    const [event] = await db
+      .insert(schema.matchSessions)
+      .values({
+        teamId: ownerTeamId,
+        title: "Treino com espera",
+        location: "Campo",
+        startsAt: startDate,
+        createdBy: U.owner,
+        capacity: 1,
+        priceCents: 500,
+      })
+      .returning();
+    await db.insert(schema.attendance).values([
+      { matchSessionId: event.id, playerId: U.owner, status: "confirmed" },
+      {
+        matchSessionId: event.id,
+        playerId: U.athlete,
+        status: "reserve",
+        waitlistedAt: new Date("2026-07-14T12:00:00Z"),
+      },
+      {
+        matchSessionId: event.id,
+        playerId: U.loner,
+        status: "reserve",
+        waitlistedAt: new Date("2026-07-14T11:00:00Z"),
+      },
+    ]);
+    const update = (
+      input: Parameters<typeof updateMatchSessionWithPayout>[1]["input"],
+    ) =>
+      updateMatchSessionWithPayout(db, {
+        eventId: event.id,
+        userId: U.owner,
+        input,
+      });
+    const result = await update({
+      title: "Treino confirmado",
+      location: "Campo 2",
+      maxParticipants: "2",
+    });
+    expect(result).toMatchObject({
+      success: true,
+      data: { title: "Treino confirmado", location: "Campo 2", capacity: 2 },
+    });
+    const rows = await db.query.attendance.findMany({
+      where: eq(schema.attendance.matchSessionId, event.id),
+    });
+    expect(
+      rows
+        .filter(row => row.status === "confirmed")
+        .map(row => row.playerId)
+        .sort(),
+    ).toEqual([U.loner, U.owner].sort());
+    const reservation = await db.query.matchReservations.findFirst({
+      where: and(
+        eq(schema.matchReservations.matchSessionId, event.id),
+        eq(schema.matchReservations.playerId, U.loner),
+      ),
+    });
+    expect(reservation).toBeDefined();
+    if (!reservation) return;
+    expect(
+      await db.query.payments.findFirst({
+        where: eq(schema.payments.matchReservationId, reservation.id),
+      }),
+    ).toMatchObject({
+      status: "pending",
+      amountCents: 500,
+      method: "unselected",
+    });
+    expect(
+      await db.query.notifications.findMany({
+        where: and(
+          eq(schema.notifications.userId, U.loner),
+          eq(schema.notifications.type, "attendance_reserve_promoted"),
+        ),
+      }),
+    ).toHaveLength(1);
+    await expect(update({ maxParticipants: "1" })).resolves.toEqual({
+      success: false,
+      error: { code: "CAPACITY_BELOW_CONFIRMED" },
+    });
+    await expect(update({ priceCents: 700 })).resolves.toEqual({
+      success: false,
+      error: { code: "EVENT_PRICE_LOCKED" },
+    });
+  });
+
+  it("counts independent teams by Lisbon week and ignores staff-recorded confirmations", async () => {
+    const createdAt = new Date("2026-07-12T23:10:00Z");
+    const [personal, managed, noOrganizer] = await db
+      .insert(schema.matchSessions)
+      .values([
+        {
+          teamId: ownerTeamId,
+          title: "Other player",
+          location: "Campo",
+          startsAt: startDate,
+          createdAt,
+          createdBy: U.owner,
+        },
+        {
+          teamId: rosterOnlyTeamId,
+          title: "Manager recorded",
+          location: "Campo",
+          startsAt: startDate,
+          createdAt,
+          createdBy: U.athlete,
+        },
+        {
+          teamId: ownerTeamId,
+          title: "Legacy date",
+          location: "Campo",
+          startsAt: startDate,
+          createdAt,
+        },
+      ])
+      .returning();
+    const recordedAt = new Date("2026-07-14T12:00:00Z");
+    await db.insert(schema.attendanceResponses).values([
+      {
+        matchSessionId: personal.id,
+        actorId: U.coach,
+        playerId: U.coach,
+        status: "confirmed",
+        source: "self",
+        recordedAt,
+      },
+      {
+        matchSessionId: personal.id,
+        actorId: U.athlete,
+        playerId: U.athlete,
+        status: "confirmed",
+        source: "self",
+        recordedAt,
+      },
+      {
+        matchSessionId: managed.id,
+        actorId: U.athlete,
+        playerId: U.owner,
+        status: "confirmed",
+        source: "staff",
+        recordedAt,
+      },
+      {
+        matchSessionId: noOrganizer.id,
+        actorId: U.athlete,
+        playerId: U.athlete,
+        status: "confirmed",
+        source: "self",
+        recordedAt,
+      },
+    ]);
+    await expect(weeklyTeamActivation(db, "2026-07-13")).resolves.toEqual({
+      weekStart: "2026-07-13",
+      activeTeams: 1,
+      events: 3,
+      eventsWithKnownOrganizer: 2,
+    });
+    await expect(
+      weeklyTeamActivation(db, "2026-07-13", [ownerTeamId]),
+    ).resolves.toMatchObject({ activeTeams: 0 });
+  });
+
+  it("closes a past match once and keeps real attendance distinct from a reply", async () => {
+    const [event] = await db
+      .insert(schema.matchSessions)
+      .values({
+        teamId: ownerTeamId,
+        title: "Amigável",
+        location: "Campo",
+        eventType: "game",
+        startsAt: new Date(Date.now() - 3 * 3_600_000),
+      })
+      .returning();
+    const [participant] = await db
+      .insert(schema.attendance)
+      .values({
+        matchSessionId: event.id,
+        playerId: U.athlete,
+        status: "pending",
+      })
+      .returning();
+    const input = {
+      actorId: U.owner,
+      eventId: event.id,
+      score: { goalsFor: 2, goalsAgainst: 1 },
+      participants: [
+        {
+          key: `attendance:${participant.id}`,
+          status: "present" as const,
+          goals: 1,
+        },
+      ],
+    };
+    await expect(
+      recordMatchReport(db, { ...input, actorId: U.loner }),
+    ).resolves.toEqual({
+      success: false,
+      error: { code: "FORBIDDEN" },
+    });
+    // Nothing can be closed before it is over: neither a future kick-off nor
+    // a match that is still being played.
+    const played = { startsAt: event.startsAt, endsAt: event.endsAt };
+    for (const schedule of [
+      { startsAt: new Date(Date.now() + 3_600_000), endsAt: null },
+      {
+        startsAt: new Date(Date.now() - 3_600_000),
+        endsAt: new Date(Date.now() + 3_600_000),
+      },
+    ]) {
+      await db
+        .update(schema.matchSessions)
+        .set(schedule)
+        .where(eq(schema.matchSessions.id, event.id));
+      await expect(recordMatchReport(db, input)).resolves.toEqual({
+        success: false,
+        error: { code: "REPORT_UNAVAILABLE" },
+      });
+      expect(await readMatchReport(db, event.id)).toBeFalsy();
+    }
+    await db
+      .update(schema.matchSessions)
+      .set(played)
+      .where(eq(schema.matchSessions.id, event.id));
+    const concurrent = await Promise.all([
+      recordMatchReport(db, input),
+      recordMatchReport(db, input),
+    ]);
+    expect(concurrent.filter(row => row.success)).toHaveLength(1);
+    expect(concurrent.filter(row => !row.success)).toEqual([
+      { success: false, error: { code: "REPORT_ALREADY_CLOSED" } },
+    ]);
+    const report = await readMatchReport(db, event.id);
+    expect(report).toMatchObject({
+      goalsFor: 2,
+      goalsAgainst: 1,
+      closedByName: U.owner,
+      participants: expect.arrayContaining([
+        expect.objectContaining({
+          name: U.athlete,
+          status: "present",
+          goals: 1,
+        }),
+      ]),
+    });
+    expect(
+      await db.query.attendance.findFirst({
+        where: eq(schema.attendance.id, participant.id),
+      }),
+    ).toMatchObject({ status: "pending" });
+    expect(
+      await db.query.matchSessions.findFirst({
+        where: eq(schema.matchSessions.id, event.id),
+      }),
+    ).toMatchObject({ status: "completed" });
+
+    if (!report) throw new Error("Missing report");
+    const correction = {
+      actorId: U.owner,
+      eventId: event.id,
+      version: report.closedAt,
+      score: { goalsFor: 0, goalsAgainst: 0 },
+      participants: report.participants.map(({ id }) => ({
+        key: `participant:${id}`,
+        status: "absent" as const,
+        goals: 0,
+      })),
+    };
+    await expect(
+      correctMatchReport(db, { ...correction, actorId: U.loner }),
+    ).resolves.toEqual({ success: false, error: { code: "FORBIDDEN" } });
+    await expect(
+      correctMatchReport(db, {
+        ...correction,
+        participants: correction.participants.map(row => ({
+          ...row,
+          goals: 1,
+        })),
+      }),
+    ).resolves.toEqual({ success: false, error: { code: "INVALID_SCORERS" } });
+    const attempts = await Promise.all([
+      correctMatchReport(db, correction),
+      correctMatchReport(db, correction),
+    ]);
+    expect(attempts.filter(row => row.success)).toHaveLength(1);
+    expect(attempts.filter(row => !row.success)).toEqual([
+      { success: false, error: { code: "REPORT_CHANGED" } },
+    ]);
+    expect(await readMatchReport(db, event.id)).toMatchObject({
+      goalsFor: 0,
+      goalsAgainst: 0,
+      participants: report.participants.map(({ id }) => ({
+        id,
+        status: "absent",
+        goals: 0,
+      })),
+    });
   });
 });

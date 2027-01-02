@@ -72,13 +72,13 @@ export function PromoteStaffSheet({
   return (
     <BottomSheet onClose={onClose} noPad title={t("promoteSheet.title")}>
       <div className="min-h-0 flex-1 overflow-auto px-5 pb-6 pt-4">
-        <div className="mb-5 flex items-center gap-3 rounded-[14px] border border-arena-info/20 bg-arena-info/10 px-4 py-3">
+        <div className="mb-5 flex items-center gap-3 rounded-arena-card border border-arena-info/20 bg-arena-info/10 px-4 py-3">
           <ShieldCheck
             className="shrink-0 text-arena-info"
             size={18}
             strokeWidth={2}
           />
-          <p className="text-[13px] font-semibold text-arena-text">
+          <p className="text-arena-body font-semibold text-arena-text">
             {t("promoteSheet.sub", { name })}
           </p>
         </div>
@@ -100,7 +100,7 @@ export function PromoteStaffSheet({
 
         {error && (
           <div
-            className="mt-4 rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-[13px] text-arena-danger"
+            className="mt-4 rounded-arena-control border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-arena-body text-arena-danger"
             role="alert"
           >
             {error}
@@ -111,7 +111,7 @@ export function PromoteStaffSheet({
       <div className="px-5 pb-5 pt-3">
         <Button
           aria-busy={saving}
-          className="press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
+          className="press h-[50px] w-full rounded-arena-card bg-arena-primary text-arena-section font-bold text-arena-bg hover:bg-arena-primary/90"
           disabled={saving}
           onClick={handlePromote}
           type="button"

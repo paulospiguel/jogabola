@@ -4,12 +4,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronDown,
   ChevronsUpDown,
+  ListChecks,
   ListTree,
   Lock,
   Plus,
+  RefreshCw,
   Settings2,
   Shield,
-  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -35,6 +36,7 @@ import { useTeams } from "@/hooks/use-teams";
 import { useToast } from "@/hooks/use-toast-custom";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { ClubContextSwitcher } from "./club-context-switcher";
 import { useLockedTeam } from "./locked-team-context";
 import { TeamBadge } from "./team-badge";
 import { useTeamGate } from "./team-gate-context";
@@ -52,7 +54,10 @@ interface TeamSwitcherProps {
 }
 
 export function TeamSwitcher({ variant = "sidebar" }: TeamSwitcherProps) {
+  const pathname = usePathname();
   if (variant === "header") {
+    const clubRoute = /^\/arena\/club(?:\/([^/]+))?(?:\/|$)/.exec(pathname);
+    if (clubRoute) return <ClubContextSwitcher routeClubId={clubRoute[1]} />;
     return <HeaderTeamSwitcher />;
   }
   return <SidebarTeamSwitcher />;
@@ -81,25 +86,81 @@ function TeamGlyph({
   return <Shield className={iconClassName} strokeWidth={2} />;
 }
 
+function TeamCapacityAction({
+  plan,
+  onCreate,
+}: {
+  plan: Pick<
+    ReturnType<typeof useTeams>,
+    | "planError"
+    | "checkingPlan"
+    | "refetchPlan"
+    | "isPlanLoading"
+    | "canCreateTeam"
+  >;
+  onCreate: () => void;
+}) {
+  const t = useTranslations();
+  const style =
+    "press flex min-h-11 cursor-pointer items-center gap-2.5 rounded-arena-control px-2.5 py-2 text-arena-body font-semibold text-arena-text transition-colors focus:bg-arena-surface-el focus:text-arena-text";
+  if (plan.planError) {
+    return (
+      <DropdownMenuItem
+        className={style}
+        disabled={plan.checkingPlan}
+        onSelect={event => {
+          event.preventDefault();
+          void plan.refetchPlan();
+        }}
+      >
+        <RefreshCw className="size-4 shrink-0" aria-hidden />
+        <span>
+          <span
+            className="block text-arena-meta font-normal text-arena-text-sec"
+            role="alert"
+          >
+            {t("arenaCreateTeam.planError")}
+          </span>
+          {t("common.retry")}
+        </span>
+      </DropdownMenuItem>
+    );
+  }
+  if (plan.isPlanLoading) return null;
+  if (plan.canCreateTeam) {
+    return (
+      <DropdownMenuItem onSelect={onCreate} className={style}>
+        <Plus className="size-4" aria-hidden />
+        {t("arenaNav.teamSwitcher.createNewTeam")}
+      </DropdownMenuItem>
+    );
+  }
+  return (
+    <DropdownMenuItem asChild>
+      <Link href="/pricing" className={style}>
+        <ListChecks className="size-4" aria-hidden />
+        {t("arenaNav.teamSwitcher.upgradePlan")}
+      </Link>
+    </DropdownMenuItem>
+  );
+}
+
 function HeaderTeamMenuItems({
   myTeams,
   activeTeamId,
   canOpenTeamSettings,
-  isPlanLoading,
-  canCreateTeam,
+  teamProfileLabel,
   onSelectTeam,
-  onOpenCreate,
   t,
 }: {
   myTeams: Team[];
   activeTeamId: number | null | undefined;
   canOpenTeamSettings: boolean;
-  isPlanLoading: boolean;
-  canCreateTeam: boolean;
+  teamProfileLabel: string;
   onSelectTeam: (id: number) => void;
-  onOpenCreate: () => void;
   t: ReturnType<typeof useTranslations<"arenaNav.teamSwitcher">>;
 }) {
+  const ProfileIcon = canOpenTeamSettings ? Settings2 : Shield;
   return (
     <>
       {myTeams.map(team => (
@@ -108,7 +169,7 @@ function HeaderTeamMenuItems({
           aria-current={team.id === activeTeamId ? "true" : undefined}
           onClick={() => onSelectTeam(team.id)}
           className={cn(
-            "press flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-xs transition-colors focus:bg-arena-surface-el focus:text-arena-text",
+            "press flex min-h-11 cursor-pointer items-center gap-2.5 rounded-arena-control px-2 py-2 text-arena-meta transition-colors focus:bg-arena-surface-el focus:text-arena-text",
             team.id === activeTeamId
               ? "bg-arena-primary/10 text-arena-primary"
               : "text-arena-text-sec hover:text-arena-text",
@@ -116,7 +177,7 @@ function HeaderTeamMenuItems({
         >
           <TeamGlyph
             team={team}
-            badgeClassName="size-5 rounded"
+            badgeClassName="size-5 rounded-arena-badge"
             iconClassName={cn(
               "size-3.5",
               team.id === activeTeamId
@@ -134,49 +195,21 @@ function HeaderTeamMenuItems({
         </DropdownMenuItem>
       ))}
       <DropdownMenuSeparator className="bg-arena-border" />
-      {canOpenTeamSettings && (
+      {myTeams.some(team => team.id === activeTeamId) && (
         <DropdownMenuItem asChild>
           <Link
             href="/arena/team"
-            className="press flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-arena-text transition-colors focus:bg-arena-surface-el focus:text-arena-text"
+            className="press flex min-h-11 cursor-pointer items-center gap-2 rounded-arena-control px-2.5 py-1.5 text-arena-meta text-arena-text transition-colors focus:bg-arena-surface-el focus:text-arena-text"
           >
-            <div className="flex size-5 shrink-0 items-center justify-center rounded bg-arena-surface-el text-arena-text-muted">
-              <Settings2 className="size-3" strokeWidth={2.2} />
+            <div className="flex size-5 shrink-0 items-center justify-center rounded-arena-badge bg-arena-surface-el text-arena-text-muted">
+              <ProfileIcon className="size-3" strokeWidth={2.2} aria-hidden />
             </div>
-            <span className="ml-1 text-xs font-semibold">
-              {t("teamSettings")}
+            <span className="ml-1 text-arena-meta font-semibold">
+              {canOpenTeamSettings ? t("teamSettings") : teamProfileLabel}
             </span>
           </Link>
         </DropdownMenuItem>
       )}
-      {!isPlanLoading &&
-        (canCreateTeam ? (
-          <DropdownMenuItem
-            onClick={onOpenCreate}
-            className="press flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-arena-text transition-colors focus:bg-arena-surface-el focus:text-arena-text"
-          >
-            <div className="flex size-5 shrink-0 items-center justify-center rounded bg-arena-surface-el text-arena-text-muted">
-              <Plus className="size-3" strokeWidth={2.5} />
-            </div>
-            <span className="ml-1 text-xs font-semibold">
-              {t("createNewTeam")}
-            </span>
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem asChild>
-            <Link
-              href="/arena/profile"
-              className="press flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors focus:bg-arena-surface-el focus:text-arena-text"
-            >
-              <div className="flex size-5 shrink-0 items-center justify-center rounded bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                <Zap className="size-3" />
-              </div>
-              <span className="ml-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
-                {t("upgradePlan")}
-              </span>
-            </Link>
-          </DropdownMenuItem>
-        ))}
     </>
   );
 }
@@ -190,7 +223,7 @@ function TeamScope({ team, menu = false }: { team: Team; menu?: boolean }) {
   return (
     <small
       className={cn(
-        "mt-0.5 block text-[11px] font-medium leading-tight text-arena-text-sec",
+        "mt-0.5 block text-arena-label font-medium leading-tight text-arena-text-sec",
         menu ? "whitespace-normal wrap-anywhere" : "truncate",
       )}
     >
@@ -242,17 +275,17 @@ function useTeamSelection() {
   };
 }
 function HeaderTeamSwitcher() {
+  const selection = useTeamSelection();
   const {
     activeTeamId,
     activeTeam: activeTeamSummary,
     setActiveTeamId,
     myTeams,
     isLoading,
-    canCreateTeam,
-    isPlanLoading,
-  } = useTeamSelection();
+  } = selection;
   const { lockedTeamId, lockedTeamName } = useLockedTeam();
   const t = useTranslations("arenaNav.teamSwitcher");
+  const nav = useTranslations("arenaNav");
   const { openTeamCreation } = useTeamGate();
 
   const activeTeam = myTeams?.find((tm: Team) => tm.id === activeTeamId);
@@ -266,7 +299,7 @@ function HeaderTeamSwitcher() {
     return (
       <>
         <LoadingAnnouncement />
-        <Skeleton className="flex h-8 items-center gap-1.5 rounded-lg border border-arena-border/30 bg-arena-surface-el/20 px-2.5 py-1.5 w-[110px]" />
+        <Skeleton className="flex h-8 items-center gap-1.5 rounded-arena-control border border-arena-border/30 bg-arena-surface-el/20 px-2.5 py-1.5 w-[110px]" />
       </>
     );
   }
@@ -282,7 +315,7 @@ function HeaderTeamSwitcher() {
       >
         <TeamGlyph
           team={lockedTeam}
-          badgeClassName="size-7 rounded"
+          badgeClassName="size-7 rounded-arena-badge"
           iconClassName="size-6 shrink-0 text-arena-primary"
         />
         <span className="min-w-0 truncate">
@@ -300,7 +333,7 @@ function HeaderTeamSwitcher() {
       <button
         type="button"
         onClick={openTeamCreation}
-        className="arena-team-pick press flex min-h-11 w-full items-center rounded-xl text-arena-primary transition-colors"
+        className="arena-team-pick press flex min-h-11 w-full items-center rounded-arena-control text-arena-primary transition-colors"
       >
         <Shield className="size-3.5" />
         <span className="truncate">{t("noTeam")}</span>
@@ -313,11 +346,11 @@ function HeaderTeamSwitcher() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="arena-team-pick press flex h-11 min-w-0 w-full items-center rounded-xl text-arena-text transition-colors hover:text-arena-primary"
+          className="arena-team-pick press flex h-11 min-w-0 w-full items-center rounded-arena-control text-arena-text transition-colors hover:text-arena-primary"
         >
           <TeamGlyph
             team={activeTeam}
-            badgeClassName="size-6 rounded"
+            badgeClassName="size-6 rounded-arena-badge"
             iconClassName="size-6 shrink-0 text-arena-primary fill-arena-primary/12"
           />
           <span className="min-w-0 flex-1 truncate text-left">
@@ -328,11 +361,11 @@ function HeaderTeamSwitcher() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-[min(18.5rem,calc(100vw-2rem))] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-xl border border-arena-border bg-arena-surface p-1 shadow-xl"
+        className="w-[min(18.5rem,calc(100vw-2rem))] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-arena-control border border-arena-border bg-arena-surface p-1 shadow-xl"
         align="start"
         sideOffset={6}
       >
-        <DropdownMenuLabel className="px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
+        <DropdownMenuLabel className="px-2 py-1 text-arena-label font-bold uppercase tracking-widest text-arena-text-muted">
           {t("teamsLabel")}
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-arena-border" />
@@ -340,12 +373,11 @@ function HeaderTeamSwitcher() {
           myTeams={myTeams}
           activeTeamId={activeTeamId}
           canOpenTeamSettings={canOpenTeamSettings}
-          isPlanLoading={isPlanLoading}
-          canCreateTeam={canCreateTeam}
+          teamProfileLabel={nav("team")}
           onSelectTeam={setActiveTeamId}
-          onOpenCreate={openTeamCreation}
           t={t}
         />
+        <TeamCapacityAction plan={selection} onCreate={openTeamCreation} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -353,15 +385,14 @@ function HeaderTeamSwitcher() {
 
 // ── Sub-component for Desktop Sidebar ─────────────────────────────────────────────
 function SidebarTeamSwitcher() {
+  const selection = useTeamSelection();
   const {
     activeTeamId,
     activeTeam: activeTeamSummary,
     setActiveTeamId,
     myTeams,
     isLoading,
-    canCreateTeam,
-    isPlanLoading,
-  } = useTeamSelection();
+  } = selection;
   const { lockedTeamId, lockedTeamName } = useLockedTeam();
   const { state } = useSidebar();
   const t = useTranslations("arenaNav.teamSwitcher");
@@ -382,12 +413,14 @@ function SidebarTeamSwitcher() {
           <LoadingAnnouncement />
           <div
             className={cn(
-              "flex h-12 items-center gap-3 rounded-xl px-3",
+              "flex h-12 items-center gap-3 rounded-arena-control px-3",
               collapsed && "size-10 justify-center px-0",
             )}
           >
-            <Skeleton className="size-8 shrink-0 rounded-lg" />
-            {!collapsed && <Skeleton className="h-3 flex-1 rounded" />}
+            <Skeleton className="size-8 shrink-0 rounded-arena-control" />
+            {!collapsed && (
+              <Skeleton className="h-3 flex-1 rounded-arena-badge" />
+            )}
           </div>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -403,23 +436,23 @@ function SidebarTeamSwitcher() {
         <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
           <div
             className={cn(
-              "flex h-12 w-full cursor-default items-center gap-3 rounded-xl border border-arena-border/30 bg-arena-surface-el/30 px-3 opacity-60 select-none",
+              "flex h-12 w-full cursor-default items-center gap-3 rounded-arena-control border border-arena-border/30 bg-arena-surface-el/30 px-3 opacity-60 select-none",
               collapsed &&
                 "size-10 justify-center gap-0 border-none bg-transparent p-0",
             )}
             title={t("lockedToTeam")}
             aria-disabled="true"
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-text-muted/10 text-arena-text-muted">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-arena-control bg-arena-text-muted/10 text-arena-text-muted">
               <ListTree className="size-4" />
             </div>
             {!collapsed && (
               <>
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-bold text-arena-text-muted">
+                  <span className="block truncate text-arena-meta font-bold text-arena-text-muted">
                     {displayName}
                   </span>
-                  <span className="block truncate text-[10px] text-arena-text-muted/60">
+                  <span className="block truncate text-arena-label text-arena-text-muted/60">
                     {t("lockedToTeam")}
                   </span>
                 </div>
@@ -445,19 +478,19 @@ function SidebarTeamSwitcher() {
             onClick={openTeamCreation}
             tooltip={t("noTeam")}
             className={cn(
-              "h-12 rounded-xl border border-arena-primary/30 bg-arena-primary/5 transition-all hover:bg-arena-primary/10",
+              "h-12 rounded-arena-control border border-arena-primary/30 bg-arena-primary/5 transition-all hover:bg-arena-primary/10",
               collapsed && "size-10! justify-center gap-0 border-none p-0!",
             )}
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-primary/15 text-arena-primary">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-arena-control bg-arena-primary/15 text-arena-primary">
               <ListTree className="size-4" />
             </div>
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-arena-primary">
+                <p className="truncate text-arena-meta font-semibold text-arena-primary">
                   {t("noTeam")}
                 </p>
-                <p className="truncate text-[10px] text-arena-primary/70">
+                <p className="truncate text-arena-label text-arena-primary/70">
                   {t("createTeam")}
                 </p>
               </div>
@@ -476,7 +509,7 @@ function SidebarTeamSwitcher() {
             <SidebarMenuButton
               size="lg"
               className={cn(
-                "h-12 rounded-xl border border-arena-border/50 bg-arena-surface-el/60 transition-all",
+                "h-12 rounded-arena-control border border-arena-border/50 bg-arena-surface-el/60 transition-all",
                 "hover:bg-arena-surface-el hover:border-arena-border",
                 "data-[state=open]:bg-arena-surface-el data-[state=open]:border-arena-primary/30",
                 collapsed &&
@@ -490,17 +523,17 @@ function SidebarTeamSwitcher() {
                   name={activeTeam.name}
                   logoUrl={activeTeam.logoUrl}
                   size="sm"
-                  className="size-8 rounded-lg"
+                  className="size-8 rounded-arena-control"
                 />
               ) : (
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-primary/15 text-arena-primary">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-arena-control bg-arena-primary/15 text-arena-primary">
                   <ListTree className="size-4" />
                 </div>
               )}
 
               {!collapsed && (
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-bold text-arena-text">
+                  <span className="block truncate text-arena-meta font-bold text-arena-text">
                     {activeTeam?.name ?? t("select")}
                   </span>
                   {activeTeam && <TeamScope team={activeTeam} />}
@@ -514,14 +547,14 @@ function SidebarTeamSwitcher() {
           </DropdownMenuTrigger>
 
           <DropdownMenuContent
-            className="w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-xl border border-arena-border bg-arena-surface p-1 shadow-xl"
+            className="w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-arena-control border border-arena-border bg-arena-surface p-1 shadow-xl"
             align="start"
             side="right"
             sideOffset={8}
           >
             {myTeams.length > 1 && (
               <>
-                <DropdownMenuLabel className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
+                <DropdownMenuLabel className="px-2 py-1.5 text-arena-label font-bold uppercase tracking-widest text-arena-text-muted">
                   {t("teamsLabel")}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-arena-border" />
@@ -531,7 +564,7 @@ function SidebarTeamSwitcher() {
                     aria-current={team.id === activeTeamId ? "true" : undefined}
                     onClick={() => setActiveTeamId(team.id)}
                     className={cn(
-                      "press flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-sm transition-colors",
+                      "press flex min-h-11 cursor-pointer items-center gap-3 rounded-arena-control px-2 py-2.5 text-arena-body transition-colors",
                       "hover:bg-arena-surface-el focus:bg-arena-surface-el",
                       team.id === activeTeamId
                         ? "bg-arena-primary/10 text-arena-primary"
@@ -544,12 +577,12 @@ function SidebarTeamSwitcher() {
                         name={team.name}
                         logoUrl={team.logoUrl}
                         size="xs"
-                        className="size-7 rounded-md"
+                        className="size-7 rounded-arena-badge"
                       />
                     ) : (
                       <div
                         className={cn(
-                          "flex size-7 shrink-0 items-center justify-center rounded-md",
+                          "flex size-7 shrink-0 items-center justify-center rounded-arena-badge",
                           team.id === activeTeamId
                             ? "bg-arena-primary/20 text-arena-primary"
                             : "bg-arena-surface-el text-arena-text-muted",
@@ -577,9 +610,9 @@ function SidebarTeamSwitcher() {
               <DropdownMenuItem asChild>
                 <Link
                   href="/arena/team"
-                  className="press flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-sm text-arena-text transition-colors hover:bg-arena-surface-el focus:bg-arena-surface-el"
+                  className="press flex min-h-11 cursor-pointer items-center gap-3 rounded-arena-control px-2 py-2.5 text-arena-body text-arena-text transition-colors hover:bg-arena-surface-el focus:bg-arena-surface-el"
                 >
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-arena-surface-el text-arena-text-muted">
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-arena-badge bg-arena-surface-el text-arena-text-muted">
                     <Settings2 className="size-3.5" />
                   </div>
                   <span className="font-medium">{t("teamSettings")}</span>
@@ -587,32 +620,7 @@ function SidebarTeamSwitcher() {
               </DropdownMenuItem>
             )}
 
-            {!isPlanLoading &&
-              (canCreateTeam ? (
-                <DropdownMenuItem
-                  onClick={openTeamCreation}
-                  className="press flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-sm text-arena-text transition-colors hover:bg-arena-surface-el focus:bg-arena-surface-el"
-                >
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-arena-surface-el text-arena-text-muted">
-                    <Plus className="size-3.5" />
-                  </div>
-                  <span className="font-medium">{t("createNewTeam")}</span>
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/arena/profile"
-                    className="press flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-sm transition-colors hover:bg-arena-surface-el focus:bg-arena-surface-el"
-                  >
-                    <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                      <Zap className="size-3.5" />
-                    </div>
-                    <span className="font-medium text-amber-800 dark:text-amber-300">
-                      {t("upgradePlan")}
-                    </span>
-                  </Link>
-                </DropdownMenuItem>
-              ))}
+            <TeamCapacityAction plan={selection} onCreate={openTeamCreation} />
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

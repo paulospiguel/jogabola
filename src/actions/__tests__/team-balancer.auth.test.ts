@@ -20,7 +20,7 @@ vi.mock("@/lib/team-authz", () => ({ can: mocks.can }));
 vi.mock("@/actions/attendance.actions", () => ({
   getEventAttendanceWithUsers: mocks.getEventAttendanceWithUsers,
 }));
-vi.mock("@/actions/player-ratings.actions", () => ({
+vi.mock("@/db/queries/player-ratings", () => ({
   getRatingsForUsers: mocks.getRatingsForUsers,
 }));
 

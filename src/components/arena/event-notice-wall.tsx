@@ -42,6 +42,7 @@ interface Notice {
 
 interface EventNoticeWallProps {
   eventId: number;
+  shareToken?: string;
   isManager?: boolean;
   collapsible?: boolean;
 }
@@ -55,6 +56,7 @@ const LOCALE_MAP = {
 
 export function EventNoticeWall({
   eventId,
+  shareToken,
   isManager,
   collapsible,
 }: EventNoticeWallProps) {
@@ -74,7 +76,7 @@ export function EventNoticeWall({
     setLoading(true);
     setLoadError(false);
     try {
-      const res = await getEventNotices(eventId);
+      const res = await getEventNotices(eventId, shareToken);
       if (res.success) {
         setNotices(res.data as unknown as Notice[]);
       } else {
@@ -85,7 +87,7 @@ export function EventNoticeWall({
     } finally {
       setLoading(false);
     }
-  }, [eventId]);
+  }, [eventId, shareToken]);
 
   useEffect(() => {
     void loadNotices();
@@ -133,7 +135,7 @@ export function EventNoticeWall({
   }
 
   const wall = (
-    <section className="mb-6 flex flex-col gap-3 rounded-[14px] border border-arena-border/80 bg-arena-surface/40 p-3.5 sm:p-4">
+    <section className="mb-6 flex flex-col gap-3 rounded-arena-card border border-arena-border/80 bg-arena-surface/40 p-3.5 sm:p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Megaphone
@@ -141,7 +143,7 @@ export function EventNoticeWall({
             size={16}
             className="shrink-0 text-arena-primary"
           />
-          <h3 className="truncate text-xs font-bold uppercase tracking-wider text-arena-text">
+          <h3 className="truncate text-arena-meta font-bold uppercase tracking-wider text-arena-text">
             {t("title")}
           </h3>
         </div>
@@ -154,7 +156,7 @@ export function EventNoticeWall({
               setActionError(null);
               setShowInput(true);
             }}
-            className="press h-8 shrink-0 rounded-lg px-2.5 text-xs font-bold text-arena-primary hover:bg-arena-primary/10 hover:text-arena-primary"
+            className="press h-8 shrink-0 rounded-arena-control px-2.5 text-arena-meta font-bold text-arena-primary hover:bg-arena-primary/10 hover:text-arena-primary"
           >
             + {t("send")}
           </Button>
@@ -164,20 +166,20 @@ export function EventNoticeWall({
       {actionError && (
         <div
           role="alert"
-          className="rounded-xl border border-arena-danger/35 bg-arena-danger/10 px-3 py-2 text-xs font-semibold text-arena-danger"
+          className="rounded-arena-control border border-arena-danger/35 bg-arena-danger/10 px-3 py-2 text-arena-meta font-semibold text-arena-danger"
         >
           {actionError}
         </div>
       )}
 
       {showInput && (
-        <div className="flex flex-col gap-2.5 rounded-xl border border-arena-primary/35 bg-arena-primary/5 p-3">
+        <div className="flex flex-col gap-2.5 rounded-arena-control border border-arena-primary/35 bg-arena-primary/5 p-3">
           <Textarea
             value={message}
             onChange={e => setMessage(e.target.value)}
             placeholder={t("placeholder")}
             disabled={sending}
-            className="min-h-[80px] border-arena-border bg-arena-bg text-sm text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary"
+            className="min-h-[80px] border-arena-border bg-arena-bg text-arena-body text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary"
           />
           <div className="flex justify-end gap-2">
             <Button
@@ -189,7 +191,7 @@ export function EventNoticeWall({
                 setShowInput(false);
                 setActionError(null);
               }}
-              className="h-9 text-xs text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
+              className="h-9 text-arena-meta text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
             >
               {tCommon("cancel")}
             </Button>
@@ -199,7 +201,7 @@ export function EventNoticeWall({
               size="sm"
               disabled={sending || !message.trim()}
               onClick={handleSend}
-              className="press h-9 bg-arena-primary text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
+              className="press h-9 bg-arena-primary text-arena-meta font-bold text-arena-bg hover:bg-arena-primary/90"
             >
               {t("send")}
               {!sending && <Send size={13} className="ml-1.5" />}
@@ -211,12 +213,12 @@ export function EventNoticeWall({
       {loading && notices.length === 0 ? (
         <>
           <LoadingAnnouncement />
-          <Skeleton className="h-14 rounded-xl border border-arena-border/60 bg-arena-surface/70" />
+          <Skeleton className="h-14 rounded-arena-control border border-arena-border/60 bg-arena-surface/70" />
         </>
       ) : loadError ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-arena-danger/35 bg-arena-danger/10 px-3.5 py-2.5 text-xs text-arena-danger"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-arena-control border border-arena-danger/35 bg-arena-danger/10 px-3.5 py-2.5 text-arena-meta text-arena-danger"
         >
           <span className="font-semibold">{tCommon("loadError")}</span>
           <Button
@@ -224,7 +226,7 @@ export function EventNoticeWall({
             variant="ghost"
             size="sm"
             onClick={() => void loadNotices()}
-            className="h-8 px-2.5 text-xs font-bold text-arena-danger hover:bg-arena-danger/15 hover:text-arena-danger"
+            className="h-8 px-2.5 text-arena-meta font-bold text-arena-danger hover:bg-arena-danger/15 hover:text-arena-danger"
           >
             {tCommon("retry")}
           </Button>
@@ -232,7 +234,7 @@ export function EventNoticeWall({
       ) : (
         <div className="flex flex-col gap-2.5">
           {notices.length === 0 && !showInput && (
-            <p className="rounded-xl border border-dashed border-arena-border py-4 text-center text-xs text-arena-text-muted">
+            <p className="rounded-arena-control border border-dashed border-arena-border py-4 text-center text-arena-meta text-arena-text-muted">
               {t("empty")}
             </p>
           )}
@@ -240,7 +242,7 @@ export function EventNoticeWall({
             <div
               key={notice.id}
               className={cn(
-                "group relative flex flex-col gap-2 rounded-xl border p-3.5 transition-colors",
+                "group relative flex flex-col gap-2 rounded-arena-control border p-3.5 transition-colors",
                 "border-arena-border bg-arena-surface",
                 notice.type === "urgent" &&
                   "border-arena-danger/35 bg-arena-danger/10",
@@ -251,7 +253,7 @@ export function EventNoticeWall({
               )}
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-arena-text">
+                <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-arena-body leading-relaxed text-arena-text">
                   {notice.message}
                 </p>
                 {isManager && (
@@ -262,7 +264,7 @@ export function EventNoticeWall({
                         type="button"
                         disabled={deletingId === notice.id}
                         aria-label={t("delete")}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-arena-text-muted opacity-100 transition-all hover:bg-arena-danger/15 hover:text-arena-danger focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100 md:aria-busy:opacity-100"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-arena-control text-arena-text-muted opacity-100 transition-all hover:bg-arena-danger/15 hover:text-arena-danger focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100 md:aria-busy:opacity-100"
                       >
                         {deletingId === notice.id ? (
                           <Loader className="size-3.5" />
@@ -304,12 +306,12 @@ export function EventNoticeWall({
                     image={notice.author?.image}
                     size={20}
                   />
-                  <span className="truncate text-[11px] font-medium text-arena-text-sec">
+                  <span className="truncate text-arena-label font-medium text-arena-text-sec">
                     {notice.author?.name || t("unknownAuthor")}
                   </span>
                 </div>
                 {notice.createdAt && (
-                  <span className="shrink-0 text-[10px] text-arena-text-muted">
+                  <span className="shrink-0 text-arena-label text-arena-text-muted">
                     {formatDistanceToNow(new Date(notice.createdAt), {
                       addSuffix: true,
                       locale: LOCALE_MAP[locale] || pt,

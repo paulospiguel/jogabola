@@ -95,7 +95,7 @@ export function TeamCategoryMultiSelect({
             disabled={disabled}
             aria-expanded={open}
             className={cn(
-              "press flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-arena-border bg-arena-surface-el/50 px-3.5 py-2 text-left text-sm transition-colors",
+              "press flex h-11 w-full items-center justify-between gap-2 rounded-arena-control border border-arena-border bg-arena-surface-el/50 px-3.5 py-2 text-left text-arena-body transition-colors",
               disabled
                 ? "cursor-not-allowed opacity-60"
                 : "hover:border-arena-primary/40 hover:bg-arena-surface-el",
@@ -134,11 +134,11 @@ export function TeamCategoryMultiSelect({
         <PopoverContent
           align="start"
           sideOffset={6}
-          className="z-[10010] w-[var(--radix-popover-trigger-width)] min-w-[260px] rounded-xl border border-arena-border bg-arena-surface p-2 text-arena-text shadow-2xl"
+          className="z-[10010] w-[var(--radix-popover-trigger-width)] min-w-[260px] rounded-arena-control border border-arena-border bg-arena-surface p-2 text-arena-text shadow-2xl"
         >
           <div className="max-h-52 space-y-1 overflow-y-auto pr-0.5">
             {categories.length === 0 ? (
-              <p className="px-2.5 py-3 text-center text-xs text-arena-text-muted">
+              <p className="px-2.5 py-3 text-center text-arena-meta text-arena-text-muted">
                 {t("empty")}
               </p>
             ) : (
@@ -150,7 +150,7 @@ export function TeamCategoryMultiSelect({
                     type="button"
                     onClick={() => handleToggle(category.id)}
                     className={cn(
-                      "press flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition-colors",
+                      "press flex min-h-11 w-full items-center justify-between gap-2 rounded-arena-control px-2.5 py-2 text-left text-arena-meta font-semibold transition-colors",
                       checked
                         ? "bg-arena-primary/12 text-arena-primary"
                         : "text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text",
@@ -159,7 +159,7 @@ export function TeamCategoryMultiSelect({
                     <span className="truncate">{formatLabel(category)}</span>
                     <span
                       className={cn(
-                        "flex size-4 shrink-0 items-center justify-center rounded border",
+                        "flex size-4 shrink-0 items-center justify-center rounded-arena-badge border",
                         checked
                           ? "border-arena-primary bg-arena-primary text-arena-bg"
                           : "border-arena-border bg-arena-bg-sec",
@@ -190,7 +190,7 @@ export function TeamCategoryMultiSelect({
                   }}
                   placeholder={t("addPlaceholder")}
                   maxLength={40}
-                  className="h-9 rounded-lg border-arena-border bg-arena-bg-sec text-xs text-arena-text placeholder:text-arena-text-muted"
+                  className="h-9 rounded-arena-control border-arena-border bg-arena-bg-sec text-arena-meta text-arena-text placeholder:text-arena-text-muted"
                 />
                 <button
                   aria-busy={creating}
@@ -199,7 +199,7 @@ export function TeamCategoryMultiSelect({
                   disabled={creating || newName.trim().length < 2}
                   aria-label={t("addAction")}
                   className={cn(
-                    "press inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-bold transition-colors",
+                    "press inline-flex h-11 shrink-0 items-center gap-1 rounded-arena-control px-2.5 text-arena-meta font-bold transition-colors",
                     newName.trim().length >= 2 && !creating
                       ? "bg-arena-primary text-arena-bg hover:bg-arena-primary/90"
                       : "cursor-not-allowed bg-arena-surface-el text-arena-text-muted",
@@ -214,7 +214,7 @@ export function TeamCategoryMultiSelect({
                 </button>
               </div>
               {createError && (
-                <p className="mt-1 px-1 text-[11px] text-arena-danger">
+                <p className="mt-1 px-1 text-arena-label text-arena-danger">
                   {createError}
                 </p>
               )}
@@ -228,7 +228,7 @@ export function TeamCategoryMultiSelect({
           {selectedCategories.map(category => (
             <span
               key={category.id}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-arena-primary/25 bg-arena-primary/10 px-2.5 py-1 text-xs font-semibold text-arena-primary"
+              className="inline-flex items-center gap-1.5 rounded-arena-control border border-arena-primary/25 bg-arena-primary/10 px-2.5 py-1 text-arena-meta font-semibold text-arena-primary"
             >
               <span>{formatLabel(category)}</span>
               {!disabled && (
@@ -236,7 +236,7 @@ export function TeamCategoryMultiSelect({
                   type="button"
                   onClick={() => handleRemove(category.id)}
                   aria-label={t("removeAria", { name: formatLabel(category) })}
-                  className="rounded p-0.5 text-arena-primary/80 transition-colors hover:bg-arena-primary/20 hover:text-arena-primary"
+                  className="rounded-arena-badge p-0.5 text-arena-primary/80 transition-colors hover:bg-arena-primary/20 hover:text-arena-primary"
                 >
                   <X size={12} strokeWidth={2} />
                 </button>

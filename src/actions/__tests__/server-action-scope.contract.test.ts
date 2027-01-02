@@ -27,28 +27,28 @@ const PUBLIC_OR_EXEMPT_ACTIONS: Record<string, string> = {
     "Public guest RSVP PIN verification (capacity check in Onda 1.5, QA-034).",
   "waitlist.actions.ts#joinWaitlist": "Public marketing waitlist signup.",
   "locale.actions.ts#setLocale": "Public UI locale cookie preference.",
-  "team-payment-settings.actions.ts#getPublicTeamPaymentSettings":
-    "Public masked payout instructions for an event's payment flow.",
+  "notices.actions.ts#getEventNotices":
+    "Requires a shared event key or an existing authorized relationship to the event.",
+  "match-sessions.actions.ts#getEvent":
+    "Requires a shared event key or an existing authorized relationship to the event.",
+  "attendance.actions.ts#getMyEventWaitlistPosition":
+    "Returns only the position of the authenticated caller or verified guest for that event.",
+  "guest-rsvp.actions.ts#cancelGuestAttendance":
+    "Requires the event-specific guest reservation cookie.",
+  "team-payment-settings.actions.ts#getEventPaymentSettings":
+    "Requires the payer or verified guest cookie for a confirmed paid reservation.",
+  "payments/payment-queries.actions.ts#getMyPaymentForEvent":
+    "Queries only the authenticated caller or the holder of this event's guest cookie.",
   "attendance.actions.ts#getPublicEventAvailability":
     "Public aggregate event counts and capacity (no PII); roster-only events require team/roster membership.",
 
   // Guest-token + authenticated reservation payment actions (authorized via canActOnReservation):
   "payments/payment-queries.actions.ts#getPaymentById":
-    "Authorized for authenticated payer/payments.manage or guestAccessToken via canActOnReservation.",
+    "Authorized for authenticated payer/payments.manage or an event-scoped guest cookie checked by canActOnReservation.",
   "payments/payment-lifecycle.actions.ts#createPayment":
-    "Authorized via canActOnReservation(matchReservationId, guestAccessToken).",
+    "Authorized via canActOnReservation(matchReservationId).",
   "payments/payment-proofs.actions.ts#submitPaymentProof":
-    "Authorized via canActOnReservation(matchReservationId, guestAccessToken).",
-  "payments/payment-proofs.actions.ts#requestPresignedUrl":
-    "Authorized via canActOnReservation(matchReservationId, guestAccessToken).",
-  "payments/payment-verification.actions.ts#verifyPaymentProof":
-    "Authorized via canActOnReservation(matchReservationId, guestAccessToken).",
-
-  // Internal server-only helpers exported from `"use server"` modules (marked react-doctor ignore):
-  "team-payment-settings.actions.ts#resolveTeamPaymentConfig":
-    "Internal server helper (should be moved out of 'use server' module in Onda 1/1.5).",
-  "player-ratings.actions.ts#getRatingsForUsers":
-    "Internal server helper called by balanceTeamsWithAI.",
+    "Authorized via canActOnReservation(matchReservationId) and the request session.",
 };
 
 interface ExportedAction {
@@ -228,6 +228,13 @@ function hasScopeVerification(action: ExportedAction): boolean {
     /\bclubCalendar\.\w+\s*\(/,
     /\bclubLifecycle\.\w+\s*\(/,
     /\bteamLifecycle\.\w+\s*\(/,
+    /\bexportPersonalData\s*\(\s*authUser\.id\s*\)/,
+    /\bclaimRosterEmail\s*\(/,
+    /\brecordMatchReport\s*\(/,
+    /\bsendTeamInvitation\s*\(/,
+    /\bacceptMembershipInvitation\s*\(\s*token,\s*user\.id\s*\)/,
+    /\blistOpenInvitations\s*\(\s*user\.id,/,
+    /\brevokeMembershipInvitation\s*\(\s*user\.id,/,
     /\bcreateMatchSessionsWithPayout\s*\(/,
     /\bupdateMatchSessionWithPayout\s*\(/,
     /\bupsertTeamPaymentSettingsForUser\s*\(/,

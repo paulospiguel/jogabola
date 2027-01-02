@@ -33,8 +33,10 @@ function TeamRow({
     <>
       <TeamBadge teamId={team.id} logoUrl={team.logoUrl} name={team.name} />
       <div className="min-w-0 flex-1 wrap-anywhere">
-        <p className="text-sm font-extrabold leading-tight">{team.name}</p>
-        <p className="mt-1 text-xs font-medium text-arena-text-sec">
+        <p className="text-arena-body font-extrabold leading-tight">
+          {team.name}
+        </p>
+        <p className="mt-1 text-arena-meta font-medium text-arena-text-sec">
           {team.access ? t(owner ? "manage" : "view") : t("noAccess")}
         </p>
       </div>
@@ -63,8 +65,8 @@ function TeamRow({
             <li
               className={
                 team.archived
-                  ? "rounded-md border border-arena-border px-2 py-1 text-xs font-bold text-arena-text-sec"
-                  : "rounded-md bg-arena-primary/10 px-2 py-1 text-xs font-bold text-arena-primary"
+                  ? "rounded-arena-badge border border-arena-border px-2 py-1 text-arena-meta font-bold text-arena-text-sec"
+                  : "rounded-arena-badge bg-arena-primary/10 px-2 py-1 text-arena-meta font-bold text-arena-primary"
               }
             >
               {t(team.archived ? "archived" : "active")}
@@ -72,7 +74,7 @@ function TeamRow({
             {team.tags.map(tag => (
               <li
                 key={tag}
-                className="rounded-md bg-arena-surface-el px-2 py-1 text-xs font-semibold wrap-anywhere"
+                className="rounded-arena-badge bg-arena-surface-el px-2 py-1 text-arena-meta font-semibold wrap-anywhere"
               >
                 {tag}
               </li>
@@ -81,7 +83,7 @@ function TeamRow({
           {team.access && !team.archived && (
             <button
               type="button"
-              className="press inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-arena-text-sec hover:text-arena-primary disabled:opacity-70"
+              className="press inline-flex min-h-11 items-center gap-1.5 text-arena-meta font-bold text-arena-text-sec hover:text-arena-primary disabled:opacity-70"
               aria-label={t("teamEvents", { team: team.name })}
               onClick={onEvents}
               disabled={pending}
@@ -146,7 +148,7 @@ export function VisibleTeams({ compact = false }: { compact?: boolean }) {
         description={t("access")}
         action={
           <Link
-            className="press inline-flex min-h-11 items-center gap-1 text-sm font-bold text-arena-primary"
+            className="press inline-flex min-h-11 items-center gap-1 text-arena-body font-bold text-arena-primary"
             href={
               compact ? `/arena/club/${club.id}/teams` : "/arena/club?choose=1"
             }
@@ -165,14 +167,14 @@ export function VisibleTeams({ compact = false }: { compact?: boolean }) {
   return (
     <section className="jb-card min-w-0 px-4 py-4 sm:px-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-xl font-bold leading-tight text-arena-text">
+        <h2 className="font-display text-arena-section font-bold leading-tight text-arena-text">
           {selected
             ? t("filtered", { shown: shown.length, count: query.data.length })
             : t("visible", { count: query.data.length })}
         </h2>
         {compact && (
           <Link
-            className="press inline-flex min-h-11 items-center gap-1 text-xs font-bold text-arena-primary"
+            className="press inline-flex min-h-11 items-center gap-1 text-arena-meta font-bold text-arena-primary"
             href={`/arena/club/${club.id}/teams`}
           >
             {t("allTeams")}
@@ -191,7 +193,7 @@ export function VisibleTeams({ compact = false }: { compact?: boolean }) {
               key={tag}
               aria-pressed={selected === tag}
               onClick={() => setFilter(tag)}
-              className="press min-h-11 min-w-11 rounded-xl border border-arena-border px-3 text-xs font-bold wrap-anywhere aria-pressed:border-arena-primary aria-pressed:bg-arena-primary/10 aria-pressed:text-arena-primary"
+              className="press min-h-11 min-w-11 rounded-arena-control border border-arena-border px-3 text-arena-meta font-bold wrap-anywhere aria-pressed:border-arena-primary aria-pressed:bg-arena-primary/10 aria-pressed:text-arena-primary"
             >
               {tag || t("all")}
             </button>
@@ -199,11 +201,11 @@ export function VisibleTeams({ compact = false }: { compact?: boolean }) {
         </fieldset>
       )}
       {error && (
-        <p role="alert" className="text-sm text-arena-danger">
+        <p role="alert" className="text-arena-body text-arena-danger">
           {start("switchError")}
         </p>
       )}
-      <ul className="divide-y divide-arena-border">
+      <ul className="motion-lineup divide-y divide-arena-border">
         {shown.map(team => (
           <TeamRow
             key={team.id}
@@ -216,7 +218,7 @@ export function VisibleTeams({ compact = false }: { compact?: boolean }) {
         ))}
       </ul>
       {!compact && (
-        <p className="border-t border-arena-border pt-3 text-xs leading-relaxed text-arena-text-sec">
+        <p className="border-t border-arena-border pt-3 text-arena-meta leading-relaxed text-arena-text-sec">
           {t(club.isOwner ? "scopeOwner" : "scope")}
         </p>
       )}

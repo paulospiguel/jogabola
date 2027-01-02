@@ -1,7 +1,8 @@
 "use server";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { db } from "@/db/client";
 import {
@@ -20,10 +21,17 @@ import {
 } from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
 import { auth } from "@/lib/auth";
-import { paymentProofUrl } from "@/lib/payment-proof-url";
+import { paymentProofPath } from "@/lib/payment-proof-url";
 import { reviewDestination, supportsProof } from "@/lib/payment-review";
-import { toUiPaymentStatus } from "@/lib/payment-status";
-import { canActOnReservation } from "@/lib/reservation-access";
+import {
+  isReviewPaymentStatus,
+  isTerminalPaymentStatus,
+  toUiPaymentStatus,
+} from "@/lib/payment-status";
+import {
+  canActOnReservation,
+  findGuestReservation,
+} from "@/lib/reservation-access";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { can, canViewTeam } from "@/lib/team-authz";
 
@@ -67,6 +75,8 @@ export const getTeamPayments = withAuthAction(
         status: payments.status,
         createdAt: payments.createdAt,
         proofUrl: paymentProofs.fileUrl,
+        proofId: paymentProofs.id,
+        proofCreatedAt: paymentProofs.createdAt,
         playerId: user.id,
         playerName: user.name,
         playerImage: user.image,
@@ -92,61 +102,74 @@ export const getTeamPayments = withAuthAction(
         eq(teamPaymentSettings.teamId, matchSessions.teamId),
       )
       .where(
-        canManage
-          ? eq(matchSessions.teamId, teamId)
-          : and(
-              eq(matchSessions.teamId, teamId),
-              eq(matchReservations.playerId, currentUser.id),
-            ),
+        and(
+          eq(matchSessions.teamId, teamId),
+          ne(matchReservations.status, "cancelled"),
+          canManage
+            ? undefined
+            : eq(matchReservations.playerId, currentUser.id),
+        ),
       )
       .orderBy(desc(payments.createdAt), desc(payments.id));
 
-    const formattedPayments = rawPayments.map(p => ({
-      id: `PAY-${p.id}`,
-      version: p.version,
-      ...(canManage
-        ? {
-            reviewerId: currentUser.id,
-            destination: reviewDestination(p.method, p.settings ?? null),
-            proofRequestStatus: p.proofRequestStatus,
-          }
-        : {}),
-      canSubmitProof:
-        p.playerId === currentUser.id && supportsProof(p.method, p.status),
-      currency: p.currency,
-      amountCents: p.amountCents,
-      transferRequiresProof: p.transferRequiresProof,
-      amount: `€${(p.amountCents / 100).toFixed(2).replace(".", ",")}`,
-      method: p.method,
-      status: toUiPaymentStatus(p.status),
-      date: p.createdAt?.toISOString() ?? "",
-      proofUrl: paymentProofUrl(p.proofUrl, p.id),
-      unavailableProof: !!p.proofUrl && !paymentProofUrl(p.proofUrl, p.id),
-      player: {
-        id: p.playerId,
-        name: p.playerName,
-        image: p.playerImage,
-        isVerified: p.playerVerified ?? false,
-        createdAt: p.playerCreatedAt
-          ? p.playerCreatedAt.toISOString()
-          : new Date().toISOString(),
-      },
-      event: {
-        id: p.matchId,
-        startsAt: p.startsAt.toISOString(),
-        title: p.matchTitle,
-        status: p.matchStatus,
-      },
-    }));
+    const visiblePayments = rawPayments.filter(
+      payment =>
+        !["cancelled", "canceled"].includes(payment.matchStatus) ||
+        isTerminalPaymentStatus(payment.status) ||
+        isReviewPaymentStatus(payment.status),
+    );
+    const t = await getTranslations("callupWorkflow");
+    const formattedPayments = visiblePayments.map(p => {
+      const proofUrl = paymentProofPath(
+        p.proofId,
+        p.proofCreatedAt,
+        p.proofUrl,
+        p.id,
+      );
+      return {
+        id: `PAY-${p.id}`,
+        version: p.version,
+        ...(canManage
+          ? {
+              reviewerId: currentUser.id,
+              destination: reviewDestination(p.method, p.settings ?? null),
+              proofRequestStatus: p.proofRequestStatus,
+            }
+          : {}),
+        canSubmitProof:
+          p.playerId === currentUser.id && supportsProof(p.method, p.status),
+        currency: p.currency,
+        amountCents: p.amountCents,
+        transferRequiresProof: p.transferRequiresProof,
+        amount: `€${(p.amountCents / 100).toFixed(2).replace(".", ",")}`,
+        method: p.method,
+        status: toUiPaymentStatus(p.status),
+        date: p.createdAt?.toISOString() ?? "",
+        proofUrl,
+        unavailableProof: Boolean(p.proofUrl && !proofUrl),
+        player: {
+          id: p.playerId,
+          name: p.playerName || t("unnamedAthlete"),
+          image: p.playerImage,
+          isVerified: p.playerVerified ?? false,
+          createdAt: p.playerCreatedAt
+            ? p.playerCreatedAt.toISOString()
+            : new Date().toISOString(),
+        },
+        event: {
+          id: p.matchId,
+          startsAt: p.startsAt.toISOString(),
+          title: p.matchTitle,
+          status: p.matchStatus,
+        },
+      };
+    });
 
     return { success: true, data: formattedPayments };
   },
 );
 
-export async function getPaymentById(
-  paymentId: number,
-  guestAccessToken?: string,
-): Promise<
+export async function getPaymentById(paymentId: number): Promise<
   | {
       success: true;
       data: {
@@ -169,10 +192,6 @@ export async function getPaymentById(
   try {
     const session = await auth.api.getSession({ headers: await headers() });
 
-    if (!session?.user?.id && !guestAccessToken) {
-      return { success: false, error: "UNAUTHORIZED" };
-    }
-
     const [row] = await db
       .select({
         id: payments.id,
@@ -188,7 +207,7 @@ export async function getPaymentById(
         archivedAt: teams.archivedAt,
         eventTitle: matchSessions.title,
         eventId: matchSessions.id,
-        eventSlug: matchSessions.slug,
+        eventSlug: matchSessions.shareToken,
         transferRequiresProof: matchSessions.transferRequiresProof,
       })
       .from(payments)
@@ -206,19 +225,25 @@ export async function getPaymentById(
       .limit(1);
 
     if (!row) {
-      return { success: false, error: "PAYMENT_NOT_FOUND" };
+      return {
+        success: false,
+        error: session?.user?.id ? "PAYMENT_NOT_FOUND" : "UNAUTHORIZED",
+      };
     }
 
     const isPayer =
       session?.user?.id === row.payerId ||
-      (!!guestAccessToken &&
-        (await canActOnReservation(row.matchReservationId, guestAccessToken)));
+      (!session?.user?.id &&
+        (await canActOnReservation(row.matchReservationId)));
     if (
       !isPayer &&
       (!session?.user?.id ||
         !(await can(session.user.id, row.teamId, "payments.manage")))
     ) {
-      return { success: false, error: "FORBIDDEN" };
+      return {
+        success: false,
+        error: session?.user?.id ? "FORBIDDEN" : "UNAUTHORIZED",
+      };
     }
 
     return {
@@ -263,11 +288,11 @@ export async function getMyPaymentForEvent(eventId: number): Promise<
 > {
   try {
     const session = await auth.api.getSession({ headers: await headers() });
-    if (!session?.user?.id) {
-      return { success: false, error: "UNAUTHORIZED" };
-    }
-
-    const userId = session.user.id;
+    const guest = !session?.user?.id
+      ? await findGuestReservation(eventId)
+      : null;
+    const userId = session?.user?.id ?? guest?.playerId;
+    if (!userId) return { success: false, error: "UNAUTHORIZED" };
 
     const [row] = await db
       .select({
@@ -279,6 +304,8 @@ export async function getMyPaymentForEvent(eventId: number): Promise<
         createdAt: payments.createdAt,
         updatedAt: payments.updatedAt,
         proofUrl: paymentProofs.fileUrl,
+        proofId: paymentProofs.id,
+        proofCreatedAt: paymentProofs.createdAt,
       })
       .from(payments)
       .innerJoin(
@@ -290,19 +317,27 @@ export async function getMyPaymentForEvent(eventId: number): Promise<
         and(
           eq(matchReservations.matchSessionId, eventId),
           eq(matchReservations.playerId, userId),
+          ne(matchReservations.status, "cancelled"),
         ),
       )
       .orderBy(desc(paymentProofs.createdAt), desc(paymentProofs.id))
       .limit(1);
 
+    if (!row) return { success: true, data: null };
+    const { proofId, proofCreatedAt, proofUrl, ...payment } = row;
     return {
       success: true,
-      data: row
-        ? { ...row, proofUrl: paymentProofUrl(row.proofUrl, row.id) ?? null }
-        : null,
+      data: {
+        ...payment,
+        proofUrl:
+          paymentProofPath(proofId, proofCreatedAt, proofUrl, row.id) ?? null,
+      },
     };
   } catch (error) {
-    console.error("[getMyPaymentForEvent]", error);
+    console.error(
+      "payments:getMyPaymentForEvent failed",
+      classifyErrorSafely(error),
+    );
     return { success: false, error: "PAYMENT_LOAD_FAILED" };
   }
 }

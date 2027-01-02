@@ -5,7 +5,6 @@ export const APP = {
   COMPANY: {
     NAME: "company.name",
     SLOGAN: "company.slogan",
-    LEGAL_NAME: "company.legalName",
     DESCRIPTION: "company.description",
   },
   META: {

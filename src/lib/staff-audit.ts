@@ -13,6 +13,7 @@ export const STAFF_EVENT_TYPES = [
   "ownership_transfer_expired",
   "athlete_opt_in",
   "athlete_opt_out",
+  "membership_invitation_accepted",
 ] as const;
 
 export type StaffEventType = (typeof STAFF_EVENT_TYPES)[number];

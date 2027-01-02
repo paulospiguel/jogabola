@@ -64,6 +64,7 @@ export default async function ArenaEventDetailPage({ params }: Params) {
         userId={user.id}
         canEdit={accessCan(access, "events.manage")}
         canManageAttendance={accessCan(access, "attendance.manage")}
+        canCloseMatch={accessCan(access, "match.manage")}
         isAthlete={access.isAthlete}
         canManageNotices={accessCan(access, "communication.manage")}
         mainRoster={rosterResult.success ? rosterResult.data.main : []}

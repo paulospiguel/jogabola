@@ -29,6 +29,8 @@ A entrada de Clube deve evoluir para Visão geral/Equipas, com associação expr
 
 Ver [especificação de jornada](../../docs/superpowers/specs/2026-12-20-jornada-futebol.md), [plano](../../docs/superpowers/plans/2026-12-20-jornada-futebol.md) e [ADR 0012 proposto](../../docs/adr/0012-journey-and-club-structure.md). O plano de clareza Clube/Equipa permanece válido; apenas ampliar o onboarding e website conforme as fases e evidência.
 
+A próxima entrega fecha o ciclo de convocar, confirmar, jogar e cobrar. Pausar novos trabalhos de simulador 3D, avatar 3D e expansão do Clube até à primeira medição semanal com equipas reais. A manutenção dos percursos existentes continua. O Secretário de IA está em desenvolvimento. A equipa pode começar pelo lembrete revisto pela pessoa responsável e medir as respostas antes de ativar automação com IA. A lista de espera regista a preferência de plano para informar as decisões comerciais. Ver [ADR 0014](../../docs/adr/0014-callup-audit-remediation.md).
+
 ## Modelo de produto — Clube e Equipa
 
 **Equipa é a unidade do jogo. Clube é a unidade da organização desportiva.** Uma equipa pode existir por si só, ou estar associada a um clube. Um clube organiza uma ou mais equipas/escalões, mesmo que comece apenas com uma. Pode ficar sem equipas no ciclo de vida permitido. A conta pode gerir várias equipas independentes, vários clubes ou ambos; não existe uma organização-mãe obrigatória.

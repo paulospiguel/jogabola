@@ -19,6 +19,10 @@ import { CalendarEvents } from "@/app/(mobile)/(protected)/arena/calendar/_compo
 import { CreateEventSheet } from "@/components/arena/create-event-sheet";
 import { FixturePhoto } from "@/components/arena/fixture-photo";
 import { ArenaQueryError } from "@/components/arena/query-state";
+import {
+  SCREEN_HEADER_PRIMARY_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { useTeamGate } from "@/components/arena/team-gate-context";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,14 +50,14 @@ function EventsListSkeleton() {
           {[0, 1, 2, 3, 4, 5, 6].map(i => (
             <Skeleton
               key={`day-skeleton-${i}`}
-              className="h-[68px] rounded-xl"
+              className="h-[68px] rounded-arena-control"
             />
           ))}
         </div>
         <div className="space-y-4 pl-6">
-          <Skeleton className="h-52 rounded-2xl" />
-          <Skeleton className="h-20 rounded-2xl" />
-          <Skeleton className="h-20 rounded-2xl" />
+          <Skeleton className="h-52 rounded-arena-card" />
+          <Skeleton className="h-20 rounded-arena-card" />
+          <Skeleton className="h-20 rounded-arena-card" />
         </div>
       </div>
     </>
@@ -69,7 +73,8 @@ export function EventsList(props: Props) {
     useTeams();
   const athlete = useTeamGate().role === "athlete";
   const t = useTranslations("arenaHome"),
-    e = useTranslations("arenaEvents");
+    e = useTranslations("arenaEvents"),
+    personal = useTranslations("personalCallups");
   return (
     <div className="callups">
       {teamsError ? (
@@ -96,13 +101,13 @@ export function EventsList(props: Props) {
       ) : (
         <div className="fixture-empty">
           <CalendarPlus />
-          <h1>{t(athlete ? "playerTitle" : "noTeam")}</h1>
+          <h1>{athlete ? personal("games") : t("noTeam")}</h1>
           <p>{t(athlete ? "invitation" : "teamIntro")}</p>
           <Link
             className="press fixture-primary"
-            href={athlete ? "/arena/profile/public" : "/arena"}
+            href={athlete ? "/arena/my-games" : "/arena"}
           >
-            {t(athlete ? "playerLink" : "nameTeam")}
+            {athlete ? personal("games") : t("nameTeam")}
           </Link>
         </div>
       )}
@@ -199,19 +204,24 @@ function TeamAgenda({
           }}
         />
       )}
-      <header className="fixture-head">
-        <h1>{c("title")}</h1>
-        {create &&
-          (view === "calendar" || events.length > 0 || query.isError) && (
-            <button
-              type="button"
-              className="press fixture-primary"
-              onClick={() => setSheet(true)}
-            >
-              <Plus size={20} />
-              {resume ? c("resumeShort") : t("actions.create")}
-            </button>
-          )}
+      <div className="fixture-head">
+        <ScreenHeader
+          title={c("title")}
+          className="w-full min-[1050px]:flex-1"
+          actions={
+            create &&
+            (view === "calendar" || events.length > 0 || query.isError) && (
+              <button
+                type="button"
+                className={SCREEN_HEADER_PRIMARY_ACTION}
+                onClick={() => setSheet(true)}
+              >
+                <Plus size={18} aria-hidden />
+                {resume ? c("resumeShort") : t("actions.create")}
+              </button>
+            )
+          }
+        />
         <fieldset aria-label={squad("view.label")} className="fixture-switch">
           <button
             type="button"
@@ -232,8 +242,8 @@ function TeamAgenda({
             {t("actions.viewCalendar")}
           </button>
         </fieldset>
-      </header>
-      <p className="mb-3 text-xs leading-relaxed text-arena-text-sec wrap-anywhere">
+      </div>
+      <p className="mb-3 text-arena-meta leading-relaxed text-arena-text-sec wrap-anywhere">
         <strong className="text-arena-text">{name}</strong> · {scope("callups")}
       </p>
       {view === "calendar" ? (

@@ -1,16 +1,21 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { players, teamMembers, user as userTable } from "@/db/schema";
+import type { CapacityExecutor } from "@/lib/event-capacity";
 
 export function normalizeRosterEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
-export async function emailBelongsToTeamRoster(teamId: number, email: string) {
+export async function emailBelongsToTeamRoster(
+  teamId: number,
+  email: string,
+  tx: CapacityExecutor = db,
+) {
   const normalizedEmail = normalizeRosterEmail(email);
   if (!normalizedEmail) return false;
 
-  const manualPlayer = await db.query.players.findFirst({
+  const manualPlayer = await tx.query.players.findFirst({
     columns: { id: true },
     where: and(
       eq(players.teamId, teamId),
@@ -19,13 +24,13 @@ export async function emailBelongsToTeamRoster(teamId: number, email: string) {
   });
   if (manualPlayer) return true;
 
-  const registeredUser = await db.query.user.findFirst({
+  const registeredUser = await tx.query.user.findFirst({
     columns: { id: true },
     where: sql`lower(${userTable.email}) = ${normalizedEmail}`,
   });
   if (!registeredUser) return false;
 
-  const member = await db.query.teamMembers.findFirst({
+  const member = await tx.query.teamMembers.findFirst({
     columns: { id: true },
     where: and(
       eq(teamMembers.teamId, teamId),
@@ -36,8 +41,12 @@ export async function emailBelongsToTeamRoster(teamId: number, email: string) {
   return !!member;
 }
 
-export async function userBelongsToTeamRoster(teamId: number, userId: string) {
-  const member = await db.query.teamMembers.findFirst({
+export async function userBelongsToTeamRoster(
+  teamId: number,
+  userId: string,
+  tx: CapacityExecutor = db,
+) {
+  const member = await tx.query.teamMembers.findFirst({
     columns: { id: true },
     where: and(
       eq(teamMembers.teamId, teamId),
@@ -46,11 +55,11 @@ export async function userBelongsToTeamRoster(teamId: number, userId: string) {
   });
   if (member) return true;
 
-  const account = await db.query.user.findFirst({
-    columns: { email: true },
+  const account = await tx.query.user.findFirst({
+    columns: { email: true, emailVerified: true },
     where: eq(userTable.id, userId),
   });
-  if (!account?.email) return false;
+  if (!account?.emailVerified) return false;
 
-  return emailBelongsToTeamRoster(teamId, account.email);
+  return emailBelongsToTeamRoster(teamId, account.email, tx);
 }

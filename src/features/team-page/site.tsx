@@ -1,7 +1,9 @@
 "use client";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
+import Link from "next/link";
 import { useLocale, useNow, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
+import { useAnalytics } from "@/providers/analytics";
 import { ink, localDate, type PageData, publicData, readable } from "./model";
 import { Crest, Navigation, useSection } from "./navigation";
 import { dateParts, entries } from "./presentation";
@@ -20,6 +22,8 @@ export function TeamSite({
   preview?: boolean;
 }) {
   const t = useTranslations("teamPage");
+  const growth = useTranslations("growth");
+  const { logEvent } = useAnalytics();
   const locale = useLocale();
   const p = publicData(page);
   const { root, current, open } = useSection(p.sections, preview);
@@ -40,8 +44,15 @@ export function TeamSite({
       <a
         className={`btn-press ${styles.action}`}
         href={`mailto:${p.email}?subject=${encodeURIComponent(`${t(action)} · ${name}${action === "propose" ? ` · ${p.campaign}` : ""}`)}`}
+        onClick={() => {
+          if (!preview && action === "join")
+            logEvent("growth_cta_clicked", undefined, {
+              origin: "team_page",
+              action: "ask_to_play",
+            });
+        }}
       >
-        {t(action)}
+        {action === "join" ? growth("askToPlay") : t(action)}
       </a>
     );
   const game =
@@ -215,6 +226,23 @@ export function TeamSite({
           </>
         )}
       </div>
+      {!preview && (
+        <div className={styles.band}>
+          <Link
+            className={`press ${styles.action}`}
+            href="/auth?next=%2Fonboarding%3Fintent%3Dteam"
+            onClick={() =>
+              logEvent("growth_cta_clicked", undefined, {
+                origin: "team_page",
+                action: "create_team",
+              })
+            }
+          >
+            {growth("createTeam")}
+            <ArrowUpRight size={16} aria-hidden />
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

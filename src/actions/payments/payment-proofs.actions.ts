@@ -1,8 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, notInArray, sql } from "drizzle-orm";
-import { headers } from "next/headers";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { db } from "@/db/client";
@@ -23,95 +22,157 @@ import {
 } from "@/db/schema";
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
-import { auth } from "@/lib/auth";
 import { sendPaymentProofRequest } from "@/lib/email";
+import { emailDate, emailMessages } from "@/lib/email-messages";
 import { notifyPaymentValidationRequired } from "@/lib/notifications";
-import { paymentProofUrl } from "@/lib/payment-proof-url";
-import { supportsProof } from "@/lib/payment-review";
 import {
-  isTerminalPaymentStatus,
-  TERMINAL_PAYMENT_STATUSES,
-} from "@/lib/payment-status";
+  acceptsProofMimeType,
+  detectProofExtension,
+  MAX_PAYMENT_PROOF_BYTES,
+} from "@/lib/payment-proof-file";
+import { PROOF_PAYMENT_STATUSES, supportsProof } from "@/lib/payment-review";
+import { isTerminalPaymentStatus } from "@/lib/payment-status";
 import { canActOnReservation } from "@/lib/reservation-access";
-import { getPresignedUploadUrl, getR2PublicUrl } from "@/lib/s3";
+import { deletePrivateProof, uploadPrivateProof } from "@/lib/s3";
 import { classifyErrorSafely } from "@/lib/safe-error";
 import { can } from "@/lib/team-authz";
 import {
   paymentReviewSchema,
-  requestPresignedUrlSchema,
   submitPaymentProofSchema,
 } from "@/schemas/payments.schema";
 
-async function isReservationTeamArchived(
-  matchReservationId: number,
-): Promise<boolean> {
+async function loadReservationTeam(matchReservationId: number) {
   const [row] = await db
-    .select({ archivedAt: teams.archivedAt })
+    .select({ id: teams.id, archivedAt: teams.archivedAt })
     .from(matchReservations)
     .innerJoin(
       matchSessions,
       eq(matchSessions.id, matchReservations.matchSessionId),
     )
     .innerJoin(teams, eq(teams.id, matchSessions.teamId))
-    .where(eq(matchReservations.id, matchReservationId))
+    .where(
+      and(
+        eq(matchReservations.id, matchReservationId),
+        ne(matchReservations.status, "cancelled"),
+      ),
+    )
     .limit(1);
-  return row?.archivedAt != null;
+  return row;
 }
 
 export const submitPaymentProof = withAction(
   submitPaymentProofSchema,
-  async data => {
+  async ({ file, paymentId, notes }) => {
     const payment = await db.query.payments.findFirst({
-      columns: { matchReservationId: true, status: true },
-      where: eq(payments.id, data.paymentId),
+      columns: { matchReservationId: true, method: true, status: true },
+      where: eq(payments.id, paymentId),
     });
     if (!payment) {
       return { success: false, error: { code: "PAYMENT_NOT_FOUND" } };
     }
-    if (
-      !(await canActOnReservation(
-        payment.matchReservationId,
-        data.guestAccessToken,
-      ))
-    ) {
+    if (!(await canActOnReservation(payment.matchReservationId))) {
       return { success: false, error: { code: "FORBIDDEN" } };
     }
     if (isTerminalPaymentStatus(payment.status)) {
       return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
     }
-    if (await isReservationTeamArchived(payment.matchReservationId)) {
+    if (!supportsProof(payment.method, payment.status)) {
+      return { success: false, error: { code: "PAYMENT_PROOF_NOT_ALLOWED" } };
+    }
+
+    const team = await loadReservationTeam(payment.matchReservationId);
+    if (!team) return { success: false, error: { code: "FORBIDDEN" } };
+    if (team.archivedAt) {
       return { success: false, error: { code: "TEAM_ARCHIVED" } };
     }
 
-    if (!paymentProofUrl(data.fileUrl, data.paymentId))
-      return { success: false, error: { code: "INVALID_PROOF_URL" } };
-    const { guestAccessToken: _, ...proofData } = data;
-    const proof = await db.transaction(async tx => {
-      const updatedPayment = await tx
-        .update(payments)
-        .set({
-          status: PAYMENT_STATUS.PAID_UNVERIFIED,
-          proofRequestStatus: null,
-          proofRequestStartedAt: null,
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(payments.id, data.paymentId),
-            notInArray(payments.status, [...TERMINAL_PAYMENT_STATUSES]),
-          ),
-        )
-        .returning({ id: payments.id });
+    if (file.size === 0) {
+      return { success: false, error: { code: "INVALID_FILE_TYPE" } };
+    }
+    if (file.size > MAX_PAYMENT_PROOF_BYTES) {
+      return { success: false, error: { code: "FILE_TOO_LARGE" } };
+    }
 
-      if (!updatedPayment.length) return null;
-      const [saved] = await tx
-        .insert(paymentProofs)
-        .values(proofData)
-        .returning();
-      return saved;
-    });
-    if (!proof)
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const extension = detectProofExtension(bytes);
+    if (!extension || !acceptsProofMimeType(file.type, extension)) {
+      return { success: false, error: { code: "INVALID_FILE_TYPE" } };
+    }
+
+    const key = `payment-proofs/${paymentId}/${randomUUID()}.${extension}`;
+    try {
+      await uploadPrivateProof(key, extension, bytes);
+    } catch (error) {
+      console.error("payments:proof upload failed", classifyErrorSafely(error));
+      return { success: false, error: { code: "PROOF_UPLOAD_FAILED" } };
+    }
+
+    const proof = await db
+      .transaction(async tx => {
+        await lockTeamForWrite(tx, team.id);
+        const [eligible] = await tx
+          .select({ id: matchReservations.id })
+          .from(matchReservations)
+          .innerJoin(
+            matchSessions,
+            eq(matchSessions.id, matchReservations.matchSessionId),
+          )
+          .innerJoin(teams, eq(teams.id, matchSessions.teamId))
+          .where(
+            and(
+              eq(matchReservations.id, payment.matchReservationId),
+              ne(matchReservations.status, "cancelled"),
+              isNull(teams.archivedAt),
+            ),
+          )
+          .for("no key update", { of: matchReservations });
+
+        if (!eligible) return null;
+        const updatedPayment = await tx
+          .update(payments)
+          .set({
+            status: PAYMENT_STATUS.PAID_UNVERIFIED,
+            proofRequestStatus: null,
+            proofRequestStartedAt: null,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(payments.id, paymentId),
+              eq(payments.method, payment.method),
+              inArray(payments.status, PROOF_PAYMENT_STATUSES),
+            ),
+          )
+          .returning({ id: payments.id });
+
+        if (!updatedPayment.length) return null;
+        const [saved] = await tx
+          .insert(paymentProofs)
+          .values({ paymentId, fileUrl: key, notes })
+          .returning({ id: paymentProofs.id });
+        return saved;
+      })
+      .catch(error => {
+        console.error(
+          "payments:proof persistence failed",
+          classifyErrorSafely(error),
+        );
+        return undefined;
+      });
+    if (proof === undefined) {
+      return { success: false, error: { code: "PROOF_UPLOAD_FAILED" } };
+    }
+    if (!proof) {
+      try {
+        await deletePrivateProof(key);
+      } catch (error) {
+        console.error(
+          "payments:proof cleanup failed",
+          classifyErrorSafely(error),
+        );
+      }
       return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
+    }
 
     // Notify team manager that proof needs validation
     try {
@@ -136,7 +197,7 @@ export const submitPaymentProof = withAction(
         )
         .innerJoin(teams, eq(teams.id, matchSessions.teamId))
         .innerJoin(user, eq(user.id, matchReservations.playerId))
-        .where(eq(payments.id, data.paymentId))
+        .where(eq(payments.id, paymentId))
         .limit(1);
 
       if (paymentRow) {
@@ -160,13 +221,13 @@ export const submitPaymentProof = withAction(
               managerId,
               athleteName: paymentRow.athleteName ?? "Atleta",
               eventTitle: paymentRow.eventTitle,
-              paymentId: data.paymentId,
+              paymentId: paymentId,
               eventId: paymentRow.eventId,
             }),
           ),
         );
         await trackServerEvent(paymentRow.athleteId, "payment_submitted", {
-          payment_id: data.paymentId,
+          payment_id: paymentId,
           event_id: paymentRow.eventId,
         });
       }
@@ -179,121 +240,6 @@ export const submitPaymentProof = withAction(
     }
 
     return { success: true, data: proof };
-  },
-);
-
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/heic",
-  "image/heif",
-  "application/pdf",
-]);
-
-const MAX_SIZE_BYTES = 2 * 1024 * 1024;
-
-const EXTENSION_BY_CONTENT_TYPE: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/heic": "heic",
-  "image/heif": "heif",
-  "application/pdf": "pdf",
-};
-
-function normalizeContentType(contentType: string) {
-  const normalized = contentType.trim().toLowerCase();
-  return normalized === "image/jpg" ? "image/jpeg" : normalized;
-}
-
-export const requestPresignedUrl = withAction(
-  requestPresignedUrlSchema,
-  async data => {
-    const { guestAccessToken, paymentId, sizeBytes } = data;
-    const contentType = normalizeContentType(data.contentType);
-
-    if (!ALLOWED_TYPES.has(contentType)) {
-      return {
-        success: false,
-        error: {
-          code: "INVALID_FILE_TYPE",
-          message:
-            "Tipo de ficheiro não permitido. Usa JPEG, PNG, WebP, HEIC ou HEIF.",
-        },
-      };
-    }
-
-    if (sizeBytes > MAX_SIZE_BYTES) {
-      return {
-        success: false,
-        error: {
-          code: "FILE_TOO_LARGE",
-          message: "Ficheiro demasiado grande. Máximo 2 MB.",
-        },
-      };
-    }
-
-    const paymentRow = await db.query.payments.findFirst({
-      columns: { id: true, matchReservationId: true, status: true },
-      where: eq(payments.id, paymentId),
-    });
-
-    if (!paymentRow) {
-      return {
-        success: false,
-        error: {
-          code: "PAYMENT_NOT_FOUND",
-          message: "Pagamento não encontrado.",
-        },
-      };
-    }
-
-    if (
-      !(await canActOnReservation(
-        paymentRow.matchReservationId,
-        guestAccessToken,
-      ))
-    ) {
-      return { success: false, error: { code: "FORBIDDEN" } };
-    }
-    if (isTerminalPaymentStatus(paymentRow.status)) {
-      return { success: false, error: { code: "PAYMENT_ALREADY_FINALIZED" } };
-    }
-    if (await isReservationTeamArchived(paymentRow.matchReservationId)) {
-      return { success: false, error: { code: "TEAM_ARCHIVED" } };
-    }
-
-    // Auth check: guests are allowed
-    const session = await auth.api.getSession({ headers: await headers() });
-    const uploaderLabel = session?.user?.id ? "user" : "guest";
-
-    const ext = EXTENSION_BY_CONTENT_TYPE[contentType] ?? "jpg";
-    const key = `payment-proofs/${paymentId}/${uploaderLabel}-${randomUUID()}.${ext}`;
-
-    try {
-      const uploadUrl = await getPresignedUploadUrl(key, contentType);
-      const publicUrl = getR2PublicUrl(key);
-
-      return {
-        success: true,
-        data: {
-          uploadUrl,
-          publicUrl,
-          key,
-          headers: { "Content-Type": contentType },
-        },
-      };
-    } catch (err) {
-      console.error("[requestPresignedUrl]", err);
-      return {
-        success: false,
-        error: {
-          code: "PRESIGNED_URL_ERROR",
-          message: "Erro ao gerar URL de upload.",
-        },
-      };
-    }
   },
 );
 
@@ -310,10 +256,15 @@ export const requestPaymentProof = withAuthAction(
         teamId: matchSessions.teamId,
         archivedAt: teams.archivedAt,
         eventId: matchSessions.id,
+        eventRef: matchSessions.shareToken,
+        rosterOnly: matchSessions.rosterOnly,
         eventTitle: matchSessions.title,
         eventStartsAt: matchSessions.startsAt,
         playerName: user.name,
         playerEmail: user.email,
+        playerLocale: user.locale,
+        playerEmailVerified: user.emailVerified,
+        guestSessionExpiresAt: matchReservations.guestAccessExpiresAt,
         requestStatus: proofRequestState,
         version: reviewVersion,
         status: payments.status,
@@ -381,23 +332,32 @@ export const requestPaymentProof = withAuthAction(
     });
     if (!claimed) return { success: false, error: { code: "PAYMENT_CHANGED" } };
 
-    const emailResult = await sendPaymentProofRequest(paymentRow.playerEmail, {
-      name: paymentRow.playerName,
-      eventTitle: paymentRow.eventTitle,
-      eventDate: paymentRow.eventStartsAt.toLocaleDateString("pt-PT", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      }),
-      eventTime: paymentRow.eventStartsAt.toLocaleTimeString("pt-PT", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      amountCents: paymentRow.amountCents,
-      currency: paymentRow.currency,
-      eventId: paymentRow.eventId,
-      paymentId: paymentRow.id,
-    }).catch(() => ({ success: false }));
+    const { locale } = emailMessages(paymentRow.playerLocale);
+    const emailResult = await sendPaymentProofRequest(
+      paymentRow.playerEmail,
+      {
+        name: paymentRow.playerName,
+        eventTitle: paymentRow.eventTitle,
+        eventDate: emailDate(paymentRow.eventStartsAt, locale, {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        }),
+        eventTime: emailDate(paymentRow.eventStartsAt, locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        amountCents: paymentRow.amountCents,
+        currency: paymentRow.currency,
+        eventRef: paymentRow.eventRef,
+        isGuest: Boolean(
+          paymentRow.guestSessionExpiresAt || !paymentRow.playerEmailVerified,
+        ),
+        rosterOnly: paymentRow.rosterOnly,
+        paymentId: paymentRow.id,
+      },
+      locale,
+    ).catch(() => ({ success: false }));
 
     // A replacement proof or decision supersedes this attempt.
     const [closed] = await db

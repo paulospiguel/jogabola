@@ -12,13 +12,14 @@ import { ArenaThemeProvider } from "./arena-theme";
 type ProviderProps = {
   children: ReactNode;
   themeMode: ArenaThemeMode;
+  nonce?: string;
 };
 
-export function Providers({ children, themeMode }: ProviderProps) {
+export function Providers({ children, themeMode, nonce }: ProviderProps) {
   return (
     <MotionConfig reducedMotion="user">
       <QueryClientProvider>
-        <ArenaThemeProvider mode={themeMode}>
+        <ArenaThemeProvider mode={themeMode} nonce={nonce}>
           <AnalyticsProvider themeMode={themeMode}>
             {children}
             <CookieConsent />

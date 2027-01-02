@@ -10,10 +10,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
-import { submitPaymentProof } from "@/actions/payments/payments.actions";
+import { useEffect, useState } from "react";
 import { Loader } from "@/components/ui/loader";
 import { PageLoader } from "@/components/ui/page-loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
@@ -43,69 +41,44 @@ interface PaymentResultClientProps {
 
 interface ProofUploadProps {
   paymentId: number;
-  guestAccessToken?: string;
   onUploaded: () => void;
 }
 
-function ProofUpload({
-  paymentId,
-  guestAccessToken,
-  onUploaded,
-}: ProofUploadProps) {
+function ProofUpload({ paymentId, onUploaded }: ProofUploadProps) {
   const t = useTranslations("paymentResult");
   const [preview, setPreview] = useState<string | null>(null);
   const [isPdf, setIsPdf] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [done, setDone] = useState(false);
 
-  const { state, upload, reset } = useProofUpload({
+  const { state, upload } = useProofUpload({
     paymentId,
-    guestAccessToken,
-    onSuccess: async publicUrl => {
-      // After R2 upload succeeds, record the proof URL in our DB
-      setSubmitting(true);
-      try {
-        const res = await submitPaymentProof({
-          paymentId,
-          fileUrl: publicUrl,
-          guestAccessToken,
-        });
-        if (res.success) {
-          setDone(true);
-          setTimeout(() => onUploaded(), 1200);
-        } else {
-          setSubmitError(t("proof.submitError"));
-        }
-      } catch {
-        setSubmitError(t("proof.submitError"));
-      } finally {
-        setSubmitting(false);
-      }
-    },
+    onSuccess: onUploaded,
   });
-  const isUploading = state.status === "uploading" || submitting;
+  const isUploading = state.status === "uploading";
 
-  const handleFile = useCallback(
-    (file: File) => {
-      const fileIsPdf = file.type === "application/pdf";
-      const fileIsImage = file.type.startsWith("image/");
-      if (!fileIsImage && !fileIsPdf) {
-        setSubmitError(t("proof.invalidType"));
-        return;
-      }
-      if (file.size > 2 * 1024 * 1024) {
-        setSubmitError(t("proof.tooLarge"));
-        return;
-      }
-      setIsPdf(fileIsPdf);
-      setPreview(URL.createObjectURL(file));
-      setSubmitError("");
-      reset();
-      void upload(file);
-    },
-    [upload, reset, t],
-  );
+  useEffect(() => {
+    if (preview) return () => URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  function handleFile(file: File) {
+    const fileIsPdf =
+      file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+    const fileIsImage =
+      file.type.startsWith("image/") ||
+      /\.(?:png|jpe?g|webp|heic|heif)$/i.test(file.name);
+    if (!fileIsPdf && !fileIsImage) {
+      setSubmitError(t("proof.invalidType"));
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setSubmitError(t("proof.tooLarge"));
+      return;
+    }
+    setIsPdf(fileIsPdf);
+    setPreview(URL.createObjectURL(file));
+    setSubmitError("");
+    void upload(file);
+  }
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -121,10 +94,19 @@ function ProofUpload({
     if (file) handleFile(file);
   }
 
-  const uploadError =
-    state.status === "error" ? t("proof.submitError") : submitError || "";
+  const errorMessage =
+    state.status === "error"
+      ? t(
+          state.code === "INVALID_FILE_TYPE"
+            ? "proof.invalidType"
+            : state.code === "FILE_TOO_LARGE"
+              ? "proof.tooLarge"
+              : "proof.submitError",
+        )
+      : "";
+  const uploadError = submitError || errorMessage;
 
-  if (done) {
+  if (state.status === "success") {
     return (
       <div className="flex flex-col items-center gap-2 rounded-[14px] border border-arena-success/30 bg-arena-success/8 px-4 py-5 text-center">
         <div className="flex size-10 items-center justify-center rounded-full bg-arena-success/20 text-arena-success">
@@ -184,9 +166,7 @@ function ProofUpload({
                 <output className="flex flex-col items-center gap-2">
                   <Loader className="size-7 text-arena-primary" />
                   <p className="text-[12px] font-semibold text-arena-primary">
-                    {state.status === "uploading"
-                      ? t("proof.uploading")
-                      : t("proof.registering")}
+                    {t("proof.uploading")}
                   </p>
                 </output>
               ) : (
@@ -216,16 +196,6 @@ function ProofUpload({
         )}
       </div>
 
-      {/* Progress bar */}
-      {state.status === "uploading" && (
-        <div className="h-1 w-full overflow-hidden rounded-full bg-arena-border">
-          <div
-            className="h-full rounded-full bg-arena-primary transition-all duration-500"
-            style={{ width: `${state.progress}%` }}
-          />
-        </div>
-      )}
-
       {/* Error */}
       {uploadError && (
         <p
@@ -248,13 +218,8 @@ export function PaymentResultClient({
   const locale = useLocale();
   const intlLocale = resolvePaymentIntlLocale(locale);
   const t = useTranslations("paymentResult");
-  const guestAccessToken =
-    useSearchParams().get("guestAccessToken") ?? undefined;
   const tRsvp = useTranslations("athleteRsvp.paymentMethodCard");
-  const { payment, isLoading, error, refetch } = usePayment(
-    paymentId,
-    guestAccessToken,
-  );
+  const { payment, isLoading, error, refetch } = usePayment(paymentId);
   const eventPath = `/event/${encodeURIComponent(eventRef)}`;
   const matchesEvent =
     payment &&
@@ -318,7 +283,11 @@ export function PaymentResultClient({
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-arena-bg">
-      <PaymentStatusChangeAnimation paymentId={payment.id} status={status} />
+      <PaymentStatusChangeAnimation
+        key={`${payment.id}-${status}`}
+        paymentId={payment.id}
+        status={status}
+      />
       {/* Back header */}
       <div className="px-5 pb-2 pt-6">
         <Link
@@ -363,7 +332,6 @@ export function PaymentResultClient({
           <div className="w-full">
             <ProofUpload
               paymentId={paymentId}
-              guestAccessToken={guestAccessToken}
               onUploaded={() => {
                 setProofUploaded(true);
                 void refetch();

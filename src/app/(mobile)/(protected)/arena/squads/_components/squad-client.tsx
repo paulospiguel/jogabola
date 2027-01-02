@@ -1,7 +1,6 @@
 "use client";
 import {
   ArrowRight,
-  ChevronRight,
   Plus,
   SearchX,
   ShieldCheck,
@@ -11,10 +10,16 @@ import {
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AddPlayerSheet } from "@/components/arena/add-player-sheet";
+import { PendingInvitations } from "@/components/arena/pending-invitations";
 import {
   ArenaQueryError,
   deriveQueryViewState,
 } from "@/components/arena/query-state";
+import {
+  SCREEN_HEADER_ACTION,
+  SCREEN_HEADER_PRIMARY_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type TeamSummary, useTeams } from "@/hooks/use-teams";
@@ -28,10 +33,10 @@ function Loading() {
   return (
     <>
       <LoadingStatus />
-      <Skeleton className="h-32 rounded-2xl" />
-      <Skeleton className="mt-4 h-12 rounded-xl" />
+      <Skeleton className="h-32 rounded-arena-card" />
+      <Skeleton className="mt-4 h-12 rounded-arena-control" />
       {[1, 2, 3, 4, 5].map(n => (
-        <Skeleton key={n} className="mt-4 h-14 rounded-lg" />
+        <Skeleton key={n} className="mt-4 h-14 rounded-arena-control" />
       ))}
     </>
   );
@@ -108,22 +113,30 @@ function TeamRoster({
   const close = () => setPanel(null);
   return (
     <>
-      <header className="squad-head">
-        <h1>{t("title")}</h1>
-        {(team.isOwner || team.staffTitle) && (
-          <Link href="/arena/staff" className="press sq-link">
-            <ShieldCheck size={18} />
-            {nav("staff")}
-            <ChevronRight size={16} />
-          </Link>
-        )}
-        {manage && view.status === "success" && (
-          <button type="button" className="press sq-main" onClick={add}>
-            <Plus size={20} />
-            {t("actions.add")}
-          </button>
-        )}
-      </header>
+      <ScreenHeader
+        className="mb-3 md:mb-5"
+        title={t("title")}
+        actions={
+          <>
+            {(team.isOwner || team.staffTitle) && (
+              <Link href="/arena/staff" className={SCREEN_HEADER_ACTION}>
+                <ShieldCheck size={18} aria-hidden />
+                {nav("staff")}
+              </Link>
+            )}
+            {manage && view.status === "success" && (
+              <button
+                type="button"
+                className={SCREEN_HEADER_PRIMARY_ACTION}
+                onClick={add}
+              >
+                <Plus size={18} aria-hidden />
+                {t("actions.add")}
+              </button>
+            )}
+          </>
+        }
+      />
       {view.status === "loading" && <Loading />}
       {(view.status === "error" ||
         (view.status === "success" && view.hasBackgroundError)) && (
@@ -155,6 +168,9 @@ function TeamRoster({
           )}
         </div>
       )}
+      {manage && view.status === "empty" && (
+        <PendingInvitations teamId={team.id} kind="roster" />
+      )}
       {view.status === "success" && (
         <>
           {view.isRefreshing && <LoadingStatus label={common("updating")} />}
@@ -170,6 +186,7 @@ function TeamRoster({
                 }}
               />
               <SquadControls state={state} />
+              {manage && <PendingInvitations teamId={team.id} kind="roster" />}
             </aside>
             <div className="squad-results">
               <span aria-live="polite" className="sr-only">

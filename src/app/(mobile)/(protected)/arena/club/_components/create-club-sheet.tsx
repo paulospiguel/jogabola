@@ -11,6 +11,7 @@ import {
   ArenaFormActions,
   ArenaInput,
 } from "@/components/arena/form-field";
+import { useToast } from "@/hooks/use-toast-custom";
 import { currentFootballSeason } from "@/lib/club-season";
 import { useInvalidateClub } from "../_hooks/use-club-calendar";
 import { useClubMessages } from "../_hooks/use-club-messages";
@@ -53,6 +54,7 @@ export function CreateClubSheet({
   );
   const messages = useClubMessages();
   const router = useRouter();
+  const { toast } = useToast();
   const invalidate = useInvalidateClub();
   const nameId = useId();
   const [name, setName] = useState(teamName);
@@ -77,7 +79,8 @@ export function CreateClubSheet({
     onError: () => {
       lock.current = false;
     },
-    onSuccess: async clubId => {
+    onSuccess: async (clubId, clubName) => {
+      if (!destination) toast.goal(t("created", { name: clubName }));
       await Promise.allSettled([
         invalidate(),
         cache.invalidateQueries({ queryKey: ["dashboard", "teams"] }),
@@ -144,7 +147,7 @@ export function CreateClubSheet({
         {(setup.destinations.length > 0 || target) && (
           <label
             htmlFor={targetId}
-            className="grid min-w-0 grid-cols-1 gap-1.5 text-sm font-bold text-arena-text"
+            className="grid min-w-0 grid-cols-1 gap-1.5 text-arena-body font-bold text-arena-text"
           >
             {start("destination")}
             <select
@@ -174,7 +177,7 @@ export function CreateClubSheet({
         )}
         {target ? (
           <p
-            className="text-sm leading-5 text-arena-text [overflow-wrap:anywhere]"
+            className="text-arena-body leading-5 text-arena-text [overflow-wrap:anywhere]"
             aria-live="polite"
           >
             {destination
@@ -186,10 +189,10 @@ export function CreateClubSheet({
           </p>
         ) : (
           <>
-            <p className="text-sm leading-5 text-arena-text-sec [overflow-wrap:anywhere]">
+            <p className="text-arena-body leading-5 text-arena-text-sec [overflow-wrap:anywhere]">
               {t("description", { team: teamName })}
             </p>
-            <p className="rounded-[10px] border border-arena-border bg-arena-surface px-3 py-2 text-xs leading-5 text-arena-text-sec">
+            <p className="rounded-arena-control border border-arena-border bg-arena-surface px-3 py-2 text-arena-meta leading-5 text-arena-text-sec">
               {t("seasonNote", { season: currentFootballSeason().name })}
             </p>
             <ClubField
@@ -212,7 +215,9 @@ export function CreateClubSheet({
             </ClubField>
           </>
         )}
-        <p className="text-xs leading-5 text-arena-text-sec">{start("keep")}</p>
+        <p className="text-arena-meta leading-5 text-arena-text-sec">
+          {start("keep")}
+        </p>
         <ClubFormAlert message={formError} />
         <fieldset
           disabled={mutation.isPending}

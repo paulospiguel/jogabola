@@ -13,19 +13,24 @@ describe("getSidebarGroups", () => {
       "/arena/club",
       "/arena",
       "/arena/squads",
+      "/arena/events",
       "/arena/staff",
       "/arena/payments",
     ]);
-    expect(groups[1].items.map(item => item.href)).toEqual([
-      "/arena/settings",
-      "/arena/simulator",
-      "/timer",
-    ]);
-    expect(groups[1].items.map(item => Boolean(item.disabled))).toEqual([
-      false,
-      true,
-      true,
-    ]);
+    expect(groups[1].items.map(item => item.href)).toEqual(["/arena/settings"]);
+  });
+
+  it("opens a club without requiring access to an active team", () => {
+    const [primary] = getSidebarGroups({
+      showStaff: false,
+      clubCalendarEnabled: true,
+    });
+    expect(
+      primary.items.find(item => item.href === "/arena/club")?.requiresTeam,
+    ).toBe(false);
+    expect(
+      primary.items.find(item => item.href === "/arena/squads")?.requiresTeam,
+    ).toBe(true);
   });
 
   it("omits staff when user is not owner or staff", () => {
@@ -38,6 +43,7 @@ describe("getSidebarGroups", () => {
       "/arena/club",
       "/arena",
       "/arena/squads",
+      "/arena/events",
       "/arena/payments",
     ]);
   });
@@ -51,6 +57,7 @@ describe("getSidebarGroups", () => {
     expect(groups[0].items.map(item => item.href)).toEqual([
       "/arena",
       "/arena/squads",
+      "/arena/events",
       "/arena/payments",
     ]);
   });
@@ -65,5 +72,6 @@ describe("isSidebarItemActive", () => {
   it("matches subroutes for non-dashboard destinations", () => {
     expect(isSidebarItemActive("/arena/club", "/arena/club")).toBe(true);
     expect(isSidebarItemActive("/arena/club", "/arena/club/12")).toBe(true);
+    expect(isSidebarItemActive("/arena/club", "/arena/clubs")).toBe(false);
   });
 });

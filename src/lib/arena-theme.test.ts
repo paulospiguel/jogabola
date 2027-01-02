@@ -39,6 +39,7 @@ describe("Arena appearance", () => {
     "/auth",
     "/pricing",
     "/ai",
+    "/ai-secretary",
     "/timer/tournament",
     "/players/player",
     "/privacy",

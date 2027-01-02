@@ -6,10 +6,11 @@ import { emailOTP } from "better-auth/plugins";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
-import { logAuthErrorSafely } from "@/lib/auth-error-logger";
+import { logAuthLibraryMessage } from "@/lib/auth-error-logger";
 import { checkAndRecordOtpRateLimit } from "@/lib/auth-otp-rate-limit";
 import { isAllowedServerProfileImage } from "@/lib/profile-image";
 import { authConfig } from "./auth/config";
+import { getUserLocale } from "./utils";
 
 const env = authConfig.getEnv();
 const trustedOrigins = authConfig.getTrustedOrigins();
@@ -46,12 +47,17 @@ const socialProviders = {
     }),
 };
 
+function getAccountDeletionState(id: string) {
+  return db.query.user.findFirst({
+    columns: { anonymizedAt: true },
+    where: eq(schema.user.id, id),
+  });
+}
+
 export const auth = betterAuth({
-  onAPIError: {
-    onError: error => {
-      logAuthErrorSafely(error);
-    },
-  },
+  // The route handler answers and logs unexpected errors without their values.
+  onAPIError: { throw: true },
+  logger: { log: logAuthLibraryMessage },
   baseURL: env.baseURL,
   trustedOrigins,
   database: drizzleAdapter(db, {
@@ -87,14 +93,6 @@ export const auth = betterAuth({
             message: rateLimitResult.errorCode,
           });
         }
-        if (
-          !process.env.RESEND_API_KEY &&
-          !process.env.SMTP_HOST &&
-          process.env.NODE_ENV !== "production"
-        ) {
-          console.info(`[auth:email-otp] ${email} -> ${otp}`);
-          return;
-        }
         const { sendAuthOtp } = await import("@/lib/email");
         const result = await sendAuthOtp(email, otp);
         if (!result.success) {
@@ -108,8 +106,10 @@ export const auth = betterAuth({
     updateAge: authConfig.session.updateAge,
     freshAge: 0,
     additionalFields: {
+      // Set only by the server, after it checks the team access.
       teamId: {
         type: "number",
+        input: false,
       },
     },
   },
@@ -118,6 +118,9 @@ export const auth = betterAuth({
     session: {
       create: {
         before: async session => {
+          const account = await getAccountDeletionState(session.userId);
+          if (!account || account.anonymizedAt) return false;
+
           const userTeams = await db
             .select({ id: schema.teams.id })
             .from(schema.teams)
@@ -139,6 +142,14 @@ export const auth = betterAuth({
           }
           return { data: session };
         },
+        after: async session => {
+          const account = await getAccountDeletionState(session.userId);
+          if (account?.anonymizedAt) {
+            await db
+              .delete(schema.session)
+              .where(eq(schema.session.id, session.id));
+          }
+        },
       },
     },
     user: {
@@ -147,6 +158,7 @@ export const auth = betterAuth({
           data: {
             ...user,
             image: normalizeImage(user.image),
+            locale: await getUserLocale(),
           },
         }),
         after: async user => {

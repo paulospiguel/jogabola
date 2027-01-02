@@ -57,7 +57,7 @@ export function ArenaAppearance({
             type="button"
             aria-label={t("title")}
             title={t("title")}
-            className="press flex size-11 items-center justify-center rounded-xl border border-arena-border/60 bg-arena-surface/70 text-arena-text-sec transition-colors hover:border-arena-border hover:bg-arena-surface-el hover:text-arena-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary"
+            className="press flex size-11 items-center justify-center rounded-arena-control border border-arena-border/60 bg-arena-surface/70 text-arena-text-sec transition-colors hover:border-arena-border hover:bg-arena-surface-el hover:text-arena-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arena-primary"
           >
             <ActiveIcon size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -75,7 +75,7 @@ export function ArenaAppearance({
                 key={value}
                 onClick={() => choose(value)}
                 className={cn(
-                  "press flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm",
+                  "press flex min-h-11 cursor-pointer items-center justify-between gap-2 text-arena-body",
                   isSelected
                     ? "font-semibold text-arena-primary"
                     : "text-arena-text-sec hover:text-arena-text",
@@ -98,10 +98,10 @@ export function ArenaAppearance({
 
   if (resolvedVariant === "compact") {
     return (
-      <label className="press flex min-h-11 flex-wrap items-center gap-2 text-sm text-arena-text">
+      <label className="press flex min-h-11 flex-wrap items-center gap-2 text-arena-body text-arena-text">
         {t("title")}
         <select
-          className="min-h-11 rounded-lg border border-arena-border bg-arena-surface px-2 text-base"
+          className="min-h-11 rounded-arena-control border border-arena-border bg-arena-surface px-2 text-arena-section"
           value={ready ? preference : "system"}
           onChange={event => choose(event.target.value as Appearance)}
         >
@@ -116,7 +116,7 @@ export function ArenaAppearance({
   }
 
   return (
-    <fieldset className="min-w-0 rounded-2xl border border-arena-border bg-arena-surface p-4 text-base text-arena-text">
+    <fieldset className="min-w-0 rounded-arena-card border border-arena-border bg-arena-surface p-4 text-arena-section text-arena-text">
       <legend className="px-1 font-semibold">
         {t("title")}{" "}
         {ready && <span className="font-normal">({t(preference)})</span>}
@@ -125,7 +125,7 @@ export function ArenaAppearance({
         {APPEARANCES.map(value => (
           <label
             key={value}
-            className="press flex min-h-11 flex-auto cursor-pointer items-center justify-center gap-2 rounded-xl border border-arena-border px-3 has-checked:border-arena-primary has-checked:bg-arena-primary/10 has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-arena-primary"
+            className="press flex min-h-11 flex-auto cursor-pointer items-center justify-center gap-2 rounded-arena-control border border-arena-border px-3 has-checked:border-arena-primary has-checked:bg-arena-primary/10 has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-arena-primary"
           >
             <input
               type="radio"

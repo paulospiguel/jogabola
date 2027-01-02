@@ -244,7 +244,7 @@ export function ManagementStart({
                       type="button"
                       className={
                         hasChoices
-                          ? "press mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] border border-arena-border bg-arena-surface px-3 py-2 font-bold text-arena-primary"
+                          ? "press mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-arena-card border border-arena-border bg-arena-surface px-3 py-2 font-bold text-arena-primary"
                           : "press pitch-cta"
                       }
                       disabled={switching}

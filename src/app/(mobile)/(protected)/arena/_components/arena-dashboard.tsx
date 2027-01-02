@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Calendar, CalendarPlus, Shield, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { getEvents } from "@/actions/match-sessions.actions";
 import { AddPlayerSheet } from "@/components/arena/add-player-sheet";
 import { CreateEventSheet } from "@/components/arena/create-event-sheet";
@@ -60,7 +60,13 @@ function useHomeFeed(userId: string, eventId?: number) {
   return { notice, notifications: feed.data ?? [] };
 }
 
-export function ArenaDashboard({ userId }: { userId: string }) {
+export function ArenaDashboard({
+  userId,
+  personal,
+}: {
+  userId: string;
+  personal?: ReactNode;
+}) {
   const dash = useTranslations("arenaDashboard");
   const t = useTranslations("arenaHome");
   const nav = useTranslations("arenaNav");
@@ -185,6 +191,7 @@ export function ArenaDashboard({ userId }: { userId: string }) {
         {createTeamSheet}
         <FirstVisit
           athlete={role === "athlete"}
+          personal={personal}
           create={() => open("create-team")}
         />
       </>
@@ -260,6 +267,7 @@ export function ArenaDashboard({ userId }: { userId: string }) {
           />
         )}
         <div className="pitch-info">
+          {personal}
           <PendingTransferCards className="pitch-transfer" />
           {(event || !!eventsState.error) && hasTools && (
             <section

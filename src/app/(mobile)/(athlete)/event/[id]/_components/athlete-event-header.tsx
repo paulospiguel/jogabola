@@ -1,7 +1,7 @@
 "use client";
 
 import { Banknote, Check, Share as ShareIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { AttendanceChange } from "@/components/arena/attendance-ticket";
 import { CallupTicket } from "@/components/arena/callup-ticket";
@@ -16,9 +16,11 @@ import { personalResponseLabel } from "@/lib/arena-personal-response";
 import {
   isReviewPaymentStatus,
   isSettledPaymentStatus,
+  resolvePaymentIntlLocale,
 } from "@/lib/payment-status";
 import { cn } from "@/lib/utils";
 import { useArenaTheme } from "@/providers/arena-theme";
+import { formatCurrency } from "../_utils/event-payment-display";
 import { AthleteEventOrganizer } from "./athlete-event-organizer";
 import { CountdownTimer } from "./countdown-timer";
 
@@ -110,15 +112,20 @@ function StatusBadge({ status, t }: { status: string; t: T }) {
 
 export function EventShareButton({
   eventTitle,
+  eventRef,
   t,
 }: {
   eventTitle: string;
+  eventRef: string;
   t: T;
 }) {
   const [copied, setCopied] = useState(false);
 
   function handleShare() {
-    const url = window.location.href;
+    const url = new URL(
+      `/event/${encodeURIComponent(eventRef)}`,
+      window.location.origin,
+    ).href;
     if (navigator.share) {
       navigator.share({ title: eventTitle, url });
     } else {
@@ -153,6 +160,7 @@ export function EventShareButton({
 interface AthleteEventHeaderProps {
   event: {
     id: number;
+    slug: string;
     title: string;
     type: string;
     location: string;
@@ -177,7 +185,7 @@ export function AthleteEventHeader({
 }: Pick<AthleteEventHeaderProps, "event" | "t">) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-end px-4">
-      <EventShareButton eventTitle={event.title} t={t} />
+      <EventShareButton eventTitle={event.title} eventRef={event.slug} t={t} />
     </header>
   );
 }
@@ -188,6 +196,7 @@ interface AthleteEventHeroProps {
   organizer?: EventOrganizerInfo | null;
   event: {
     id: number;
+    slug: string;
     title: string;
     type: string;
     location: string;
@@ -195,6 +204,7 @@ interface AthleteEventHeroProps {
     status: string;
     priceCents: number;
     currency: string;
+    cancellationFineCents?: number;
     coverImageUrl?: string | null;
     rosterOnly?: boolean | null;
     maxParticipants?: string | null;
@@ -226,6 +236,8 @@ export function AthleteEventHero({
   const { enabled } = useArenaTheme();
   const ticket = useTranslations("ticket");
   const badge = useTranslations("arenaBadges");
+  const callups = useTranslations("callups");
+  const locale = useLocale();
 
   const isGame =
     event.type === "match" ||
@@ -236,6 +248,8 @@ export function AthleteEventHero({
   const isRosterOnly = event.rosterOnly ?? false;
   const total = Number(event.maxParticipants) || 14;
   const hasPrice = event.priceCents > 0;
+  const money = (cents: number) =>
+    formatCurrency(cents, event.currency, resolvePaymentIntlLocale(locale));
 
   return (
     <div className="border-b border-arena-border/60 pb-5">
@@ -245,7 +259,11 @@ export function AthleteEventHero({
           <h1 className="font-display text-2xl font-bold text-arena-text">
             {ticket("title")}
           </h1>
-          <EventShareButton eventTitle={event.title} t={t} />
+          <EventShareButton
+            eventTitle={event.title}
+            eventRef={event.slug}
+            t={t}
+          />
         </div>
         <div className="callups p-0!">
           <CallupTicket event={event} />
@@ -313,8 +331,15 @@ export function AthleteEventHero({
                 {t("labels.price")}
               </p>
               <p className="text-sm arena-pilot:text-base font-extrabold tabular-nums text-arena-warning">
-                {`${(event.priceCents / 100).toFixed(2).replace(".", ",")} ${event.currency}`}
+                {money(event.priceCents)}
               </p>
+              {!!event.cancellationFineCents && (
+                <p className="mt-1 text-arena-meta text-arena-text-sec">
+                  {callups("fineRule", {
+                    amount: money(event.cancellationFineCents),
+                  })}
+                </p>
+              )}
             </div>
           </div>
         )}

@@ -55,3 +55,18 @@ Building around "fully automatic" would mean faking it or violating the spec.
 - The upsell attempt counter is new state (`localStorage`, keyed per user);
   needs to survive the boolean → counter migration cleanly for existing users
   who already have a "skipped" session flag.
+
+## Update (2027-01-02)
+
+The upsell keeps its cap of three attempts and its permanent dismissal, with a
+narrower trigger and a shorter flow:
+
+- It appears only on the Arena home, for people who already have a team, and
+  never on top of another dialog. Team setup and callup replies are not
+  interrupted.
+- It appears only when the device reports a platform authenticator. A device
+  that cannot finish the registration is neither asked nor counted.
+- "Don't ask again" appears from the second attempt on. The first one offers
+  only "Not now".
+- Cancelling the system prompt is not an error: the sheet stays open with a
+  neutral note. Configuration details are never shown in this prompt.

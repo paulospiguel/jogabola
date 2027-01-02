@@ -2,6 +2,7 @@ import { ArrowUpRight, Instagram, Mail } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { XTwitter } from "@/components/icons";
 import { APP } from "@/constants/app";
+import { FEATURES } from "@/lib/features";
 import { pageMetadata } from "../_components/site-metadata";
 import { SiteShot } from "../_components/site-shot";
 export default function ContactPage() {
@@ -33,7 +34,7 @@ export default function ContactPage() {
         </h1>
       </SiteShot>
       <section aria-label={t("title")}>
-        <p>{s("contact")}</p>
+        <p>{s(FEATURES.clubCalendar ? "contact" : "teamContact")}</p>
         <a className="site-email press" href={email}>
           <Mail aria-hidden />
           <span>

@@ -6,7 +6,16 @@ import { z } from "zod";
 import { PLAN_LIMITS } from "@/constants/plans";
 import { db } from "@/db/client";
 import { getCredentialAttendance } from "@/db/queries/athlete-credential";
-import { lockTeamForWrite } from "@/db/queries/team-authz";
+import { withdrawPendingCallups } from "@/db/queries/event-invitations";
+import {
+  claimRosterEmail,
+  getRosterEmailUsage,
+} from "@/db/queries/roster-email-usage";
+import {
+  canWithDb,
+  isTeamArchivedWithDb,
+  lockTeamForWrite,
+} from "@/db/queries/team-authz";
 import {
   playerRatings,
   players,
@@ -23,11 +32,15 @@ import { withAuthAction } from "@/lib/action-helpers";
 import { trackServerEvent } from "@/lib/analytics-server";
 import { matchesAthleteParam } from "@/lib/athlete-slug";
 import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
-import { sendEmail } from "@/lib/email";
+import { sendRosterMessage } from "@/lib/email";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
-import { getTeamOwnerPlan, hasRosterCapacity } from "@/lib/plan-usage";
-import { extractAthleteProfileDetails } from "@/lib/profile-details";
-import { insertRosterMember } from "@/lib/roster";
+import { getTeamOwnerPlan } from "@/lib/plan-usage";
+import {
+  calculateAgeFromBirthDate,
+  extractAthleteProfileDetails,
+} from "@/lib/profile-details";
+import { recipientLocale } from "@/lib/recipient-locale";
+import { sendTeamInvitation } from "@/lib/send-team-invitation";
 import { isStaffTitle, type StaffTitle } from "@/lib/staff-permissions";
 import {
   can,
@@ -37,6 +50,7 @@ import {
   isTeamOwner,
 } from "@/lib/team-authz";
 import { listMyTeamSummaries } from "@/lib/team-summaries";
+import { getUserLocale } from "@/lib/utils";
 import type { PreferredFoot } from "@/schemas/profile.schema";
 import {
   addPlayerToRosterSchema,
@@ -99,20 +113,11 @@ export interface AthleteProfile extends SquadMember {
   isTeamOwner: boolean;
   staffTitle: StaffTitle | null;
   bio?: string | null;
-  birthDate?: string | null;
+  age?: number | null;
   preferredFoot?: PreferredFoot | null;
   shirtNumber?: number | null;
   /** Self-assessed skills (1–10); null until the athlete rates themselves. */
   skills: AthleteSkills | null;
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
 }
 
 export const createTeam = withAuthAction(
@@ -228,84 +233,22 @@ export const createTeam = withAuthAction(
 
 export const addPlayerToRoster = withAuthAction(
   addPlayerToRosterSchema,
-  async (user, data) => {
-    const email = data.email.toLowerCase().trim();
-    const teamId = data.teamId;
-
-    if (!teamId) {
-      return { success: false, error: { code: "TEAM_REQUIRED" } };
+  async (user, { email, teamId, name, position }) => {
+    if (!teamId) return { success: false, error: { code: "TEAM_REQUIRED" } };
+    const result = await sendTeamInvitation(user.id, {
+      kind: "roster",
+      teamId,
+      email,
+      name: name.trim(),
+      position: position || null,
+    });
+    if (result.success) {
+      await trackServerEvent(user.id, "player_invited", {
+        team_id: teamId,
+        player_position: position ?? null,
+      });
     }
-
-    const result = await db.transaction(async tx => {
-      await lockTeamForWrite(tx, teamId);
-      if (!(await can(user.id, teamId, "roster.manage", tx))) {
-        return { success: false, error: { code: "FORBIDDEN" } } as const;
-      }
-      if (await isTeamArchived(teamId, tx)) {
-        return { success: false, error: { code: "TEAM_ARCHIVED" } } as const;
-      }
-      if (!(await hasRosterCapacity(teamId, tx))) {
-        return {
-          success: false,
-          error: { code: "PLAYER_LIMIT_REACHED" },
-        } as const;
-      }
-
-      const account = await tx.query.user.findFirst({
-        where: eq(userTable.email, email),
-        columns: { id: true, name: true },
-      });
-      if (account) {
-        const member = await tx.query.teamMembers.findFirst({
-          where: and(
-            eq(teamMembers.teamId, teamId),
-            eq(teamMembers.playerId, account.id),
-          ),
-          columns: { id: true },
-        });
-        if (member) {
-          return {
-            success: false,
-            error: { code: "PLAYER_ALREADY_IN_TEAM" },
-          } as const;
-        }
-        await insertRosterMember(tx, teamId, account.id, data.position);
-        return { success: true, data: account, existing: true } as const;
-      }
-
-      const invite = await tx.query.players.findFirst({
-        where: eq(players.email, email),
-        columns: { teamId: true },
-      });
-      if (invite) {
-        const code =
-          invite.teamId === teamId
-            ? "PLAYER_ALREADY_INVITED_TO_TEAM"
-            : "PLAYER_ALREADY_INVITED_ELSEWHERE";
-        return { success: false, error: { code } } as const;
-      }
-      const [created] = await tx
-        .insert(players)
-        .values({
-          id: crypto.randomUUID(),
-          displayName: data.name.trim(),
-          email,
-          position: data.position || null,
-          experience: data.experience,
-          invitedByManagerId: user.id,
-          teamId,
-        })
-        .returning({ id: players.id, name: players.displayName });
-      return { success: true, data: created, existing: false } as const;
-    });
-
-    if (!result.success) return result;
-    await trackServerEvent(user.id, "player_invited", {
-      team_id: teamId,
-      is_existing_user: result.existing,
-      player_position: data.position ?? null,
-    });
-    return { success: true, data: result.data };
+    return result;
   },
 );
 
@@ -386,6 +329,7 @@ export const removePlayerFromRoster = withAuthAction(
               eq(teamMembers.playerId, playerId),
             ),
           );
+        await withdrawPendingCallups(tx, teamId, { playerId });
 
         return { success: true as const, data: { removed: true } };
       }
@@ -408,6 +352,10 @@ export const removePlayerFromRoster = withAuthAction(
               isNull(players.userId),
             ),
           );
+        if (invitedPlayer.email)
+          await withdrawPendingCallups(tx, teamId, {
+            email: invitedPlayer.email,
+          });
 
         return { success: true as const, data: { removed: true } };
       }
@@ -428,8 +376,8 @@ export const getRosterLimits = withAuthAction(
       success: true,
       data: {
         maxPlayersPerTeam,
-        maxEmailsPerMonth:
-          plan.planTier === "champion" ? null : maxEmailsPerMonth,
+        maxEmailsPerMonth,
+        emailsAttemptedThisMonth: await getRosterEmailUsage(plan.ownerId),
       },
     };
   },
@@ -665,7 +613,7 @@ export const getAthleteProfile = withAuthAction(
           ...athlete,
           nationality: details.nationality ?? athlete.nationality ?? null,
           bio: details.bio ?? null,
-          birthDate: details.birthDate ?? null,
+          age: calculateAgeFromBirthDate(details.birthDate),
           preferredFoot: details.preferredFoot ?? null,
           shirtNumber: details.shirtNumber ?? null,
           isTeamOwner: targetAccess.isOwner,
@@ -780,60 +728,104 @@ export const getUserPlanTier = withAuthAction(z.any(), async user => {
 
 export const sendRosterPlayerEmail = withAuthAction(
   z.object({
-    teamId: z.number(),
-    playerId: z.string(),
-    subject: z.string().min(3).max(120),
-    message: z.string().min(5).max(2000),
+    teamId: z.number().int().positive(),
+    playerId: z.string().min(1),
+    subject: z
+      .string()
+      .trim()
+      .min(3)
+      .max(120)
+      .regex(/^[^\r\n]+$/),
+    message: z.string().trim().min(5).max(2000),
   }),
   async (user, { teamId, playerId, subject, message }) => {
-    if (!(await can(user.id, teamId, "roster.manage"))) {
-      return { success: false, error: { code: "FORBIDDEN" } };
-    }
+    const recipient = await db.transaction(async tx => {
+      await lockTeamForWrite(tx, teamId);
+      if (!(await canWithDb(tx, user.id, teamId, "roster.manage"))) {
+        return { success: false as const, error: { code: "FORBIDDEN" } };
+      }
 
-    if (await isTeamArchived(teamId)) {
-      return { success: false, error: { code: "TEAM_ARCHIVED" } };
-    }
+      if (await isTeamArchivedWithDb(tx, teamId)) {
+        return { success: false as const, error: { code: "TEAM_ARCHIVED" } };
+      }
 
-    const [registered] = await db
-      .select({
-        email: userTable.email,
-        name: userTable.name,
-      })
-      .from(teamMembers)
-      .innerJoin(userTable, eq(teamMembers.playerId, userTable.id))
-      .where(
-        and(eq(teamMembers.teamId, teamId), eq(teamMembers.playerId, playerId)),
-      )
+      const plan = await getTeamOwnerPlan(teamId, tx);
+      if (!plan) {
+        return { success: false as const, error: { code: "TEAM_NOT_FOUND" } };
+      }
+
+      const [registered] = await tx
+        .select({
+          email: userTable.email,
+          name: userTable.name,
+          locale: userTable.locale,
+        })
+        .from(teamMembers)
+        .innerJoin(userTable, eq(teamMembers.playerId, userTable.id))
+        .where(
+          and(
+            eq(teamMembers.teamId, teamId),
+            eq(teamMembers.playerId, playerId),
+          ),
+        )
+        .limit(1);
+
+      const invited = registered
+        ? null
+        : await tx.query.players.findFirst({
+            where: and(
+              eq(players.teamId, teamId),
+              eq(players.id, playerId),
+              isNull(players.userId),
+            ),
+          });
+
+      const to = registered?.email ?? invited?.email;
+      const name = registered?.name ?? invited?.displayName;
+
+      if (!to) {
+        return {
+          success: false as const,
+          error: { code: "EMAIL_NOT_AVAILABLE" },
+        };
+      }
+
+      const quota = await claimRosterEmail(
+        tx,
+        plan.ownerId,
+        PLAN_LIMITS[plan.planTier].maxEmailsPerMonth,
+      );
+      if (quota !== "allowed") {
+        return { success: false as const, error: { code: quota } };
+      }
+
+      return { success: true as const, to, name, locale: registered?.locale };
+    });
+
+    if (!recipient.success) return recipient;
+    const { to, name } = recipient;
+    const locale =
+      recipient.locale ??
+      (await recipientLocale(to)) ??
+      (await getUserLocale());
+
+    const [team] = await db
+      .select({ name: teams.name })
+      .from(teams)
+      .where(eq(teams.id, teamId))
       .limit(1);
 
-    const invited = registered
-      ? null
-      : await db.query.players.findFirst({
-          where: and(
-            eq(players.teamId, teamId),
-            eq(players.id, playerId),
-            isNull(players.userId),
-          ),
-        });
-
-    const to = registered?.email ?? invited?.email ?? null;
-    const name = registered?.name ?? invited?.displayName ?? "Atleta";
-
-    if (!to) {
-      return { success: false, error: { code: "EMAIL_NOT_AVAILABLE" } };
-    }
-
-    const result = await sendEmail({
+    const result = await sendRosterMessage(
       to,
-      subject,
-      html: `
-        <div style="font-family:Arial,sans-serif;line-height:1.55;color:#111827">
-          <p>Olá ${escapeHtml(name)},</p>
-          <p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
-          <p style="margin-top:24px;color:#6b7280;font-size:12px">Mensagem enviada através do JogaBola.</p>
-        </div>
-      `,
-    });
+      {
+        name,
+        teamName: team?.name,
+        senderName: user.name ?? undefined,
+        subject,
+        message,
+      },
+      locale,
+    );
 
     if (!result.success) {
       return { success: false, error: { code: "EMAIL_SEND_FAILED" } };

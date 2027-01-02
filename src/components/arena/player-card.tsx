@@ -161,7 +161,7 @@ export function ArenaPlayerCard<
       <Link
         href={athleteProfileHref(player)}
         aria-label={`${tSquad("card.viewProfile")}: ${player.name}`}
-        className="press absolute inset-0 z-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
+        className="press absolute inset-0 z-0 rounded-arena-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary"
       />
       <ClubCard
         player={clubCardData}

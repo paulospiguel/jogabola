@@ -1,6 +1,7 @@
 "use server";
 
 import { and, desc, eq, isNull } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import { db } from "@/db/client";
 import { eventMessages, matchSessions, user } from "@/db/schema";
 import {
@@ -88,10 +89,11 @@ export async function getEventMessages(eventId: number) {
     .orderBy(desc(eventMessages.createdAt), desc(eventMessages.id))
     .limit(100);
 
+  const t = await getTranslations("callupWorkflow");
   const data: ChatMessage[] = rows.reverse().map(r => ({
     id: r.id,
     authorId: r.authorId,
-    authorName: r.authorName || "Desconhecido",
+    authorName: r.authorName || t("unnamedAthlete"),
     text: r.censoredAt ? "" : r.text,
     createdAt: (r.createdAt ?? new Date()).toISOString(),
     deletedAt: r.deletedAt?.toISOString() ?? null,
@@ -132,10 +134,11 @@ export async function sendEventMessage(eventId: number, text: string) {
     })
     .returning();
 
+  const t = await getTranslations("callupWorkflow");
   const message: ChatMessage = {
     id: row.id,
     authorId: row.authorId,
-    authorName: authUser.name || "Desconhecido",
+    authorName: authUser.name || t("unnamedAthlete"),
     text: row.text,
     createdAt: (row.createdAt ?? new Date()).toISOString(),
     deletedAt: null,

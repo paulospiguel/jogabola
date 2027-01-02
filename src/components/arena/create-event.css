@@ -7,7 +7,7 @@
   --on: #fff;
   --edge: 1px solid var(--arena-border);
   font:
-    630 1rem / 1.35 var(--font-manrope),
+    630 var(--text-arena-section) / 1.35 var(--font-manrope),
     sans-serif;
   letter-spacing: -0.016em;
   overflow-wrap: anywhere;
@@ -21,7 +21,7 @@ html[data-arena-theme="dark"]
   border-bottom: var(--edge);
 }
 .callup-create-head h2 {
-  font: 700 clamp(1.47rem, 7.2vw, 1.9rem) / 1.1 var(--font-barlow-condensed);
+  font: 700 var(--text-arena-heading) / 1.1 var(--font-barlow-condensed);
 }
 .callup-create-head button,
 .callup-create button,
@@ -36,7 +36,7 @@ html[data-arena-theme="dark"]
   position: relative;
   isolation: isolate;
   overflow: clip;
-  border-radius: 16px;
+  border-radius: var(--radius-arena-card);
   min-height: clamp(128px, 38vw, 164px);
   padding: 16px;
   display: flex;
@@ -51,21 +51,21 @@ html[data-arena-theme="dark"]
   padding-top: 64px;
 }
 .callup-banner > span {
-  font-size: 0.77rem;
+  font-size: var(--text-arena-meta);
   font-weight: 840;
   text-transform: uppercase;
   color: #d5ff41;
 }
 .callup-banner h3 {
   max-width: 85%;
-  font: 700 2.4rem / 1.02 var(--font-barlow-condensed);
+  font: 700 var(--text-arena-display) / 1.02 var(--font-barlow-condensed);
   text-shadow: 0 1px 5px var(--arena-night);
 }
 .callup-banner > div:last-child {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.95rem;
+  font-size: var(--text-arena-section);
   font-weight: 800;
   gap: 9px;
 }
@@ -73,8 +73,8 @@ html[data-arena-theme="dark"]
   padding: 8px 14px;
   white-space: nowrap;
   background: color-mix(in srgb, var(--arena-night) 90%, transparent);
-  border-radius: 10px;
-  font-size: 0.87rem;
+  border-radius: var(--radius-arena-control);
+  font-size: var(--text-arena-body);
 }
 .callup-types {
   border: 0;
@@ -83,7 +83,7 @@ html[data-arena-theme="dark"]
 }
 .callup-types button {
   color: var(--arena-text-sec);
-  font-size: 0.92rem;
+  font-size: var(--text-arena-body);
   min-height: 44px;
 }
 .callup-types button[aria-pressed="true"] {
@@ -102,19 +102,19 @@ html[data-arena-theme="dark"]
   position: relative;
   min-width: 0;
   border: var(--edge);
-  border-radius: 14px;
+  border-radius: var(--radius-arena-card);
   padding: 8px 36px 8px 13px;
-  font-size: 0.86rem;
+  font-size: var(--text-arena-body);
   min-height: 70px;
   gap: 5px;
 }
 .callup-inputs label input:not([type]),
 .callup-inputs label span {
-  font: 790 1.03rem / 1.3 var(--font-manrope);
+  font: 790 var(--text-arena-section) / 1.3 var(--font-manrope);
   letter-spacing: -0.02em;
 }
 .callup-inputs label input::placeholder {
-  font-size: 0.92rem;
+  font-size: var(--text-arena-body);
   font-weight: 620;
 }
 .callup-create :is(.callup-fields, section > button, .callup-line) svg {
@@ -152,18 +152,18 @@ html[data-arena-theme="dark"]
   gap: 10px;
   justify-content: flex-start;
   min-height: 58px;
-  font-size: 0.96rem;
+  font-size: var(--text-arena-section);
 }
 .callup-create section > button span {
   margin-left: auto;
   color: var(--accent);
-  font-size: 0.88rem;
+  font-size: var(--text-arena-body);
 }
 .callup-hint {
   margin: 23px 0 2px;
   color: var(--arena-text-sec);
   text-align: center;
-  font-size: 0.86rem;
+  font-size: var(--text-arena-body);
 }
 .callup-create-foot {
   padding-inline: 16px;
@@ -181,13 +181,13 @@ html[data-arena-theme="dark"]
   gap: 14px;
   border-bottom: var(--edge);
   padding: 12px 6px;
-  font-size: 0.85rem;
+  font-size: var(--text-arena-body);
   color: var(--arena-text-sec);
 }
 .callup-line strong {
   display: block;
   color: var(--arena-text);
-  font-size: 1.04rem;
+  font-size: var(--text-arena-section);
   font-weight: 810;
   margin-top: 5px;
 }
@@ -204,7 +204,7 @@ html[data-arena-theme="dark"]
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.85rem;
+  font-size: var(--text-arena-body);
   font-weight: 750;
 }
 @media (max-width: 370px) {
@@ -215,14 +215,14 @@ html[data-arena-theme="dark"]
     display: none;
   }
   .callup-create section > button {
-    font-size: 0.82rem;
+    font-size: var(--text-arena-body);
     gap: 6px;
   }
   .callup-create section > button span {
-    font-size: 0.76rem;
+    font-size: var(--text-arena-meta);
   }
   .callup-types button {
-    font-size: 0.8rem;
+    font-size: var(--text-arena-body);
   }
 }
 @media (min-width: 1050px) {
@@ -296,15 +296,15 @@ html[data-arena-theme="dark"]
 .callup-over {
   margin: 8px 0;
   color: var(--arena-text-sec);
-  font-size: 0.84rem;
+  font-size: var(--text-arena-body);
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-arena-control);
   background: var(--arena-surface-el);
 }
 @media (min-width: 640px) {
   [role="dialog"]:has(.callup-create) > div:has(.callup-create) {
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: var(--radius-arena-card);
   }
 }
 
@@ -318,7 +318,7 @@ html[data-arena-theme="dark"]
   font-weight: 600;
   color: var(--arena-text);
   border: 1px solid var(--arena-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-arena-control);
   background: var(--arena-surface);
 }
 .callup-draft {
@@ -368,7 +368,7 @@ html[data-arena-theme="dark"]
   grid-template-columns: 44px minmax(0, 1fr) 88px;
 }
 .callup-create-head h2 {
-  font-size: min(clamp(1.47rem, 7.2vw, 1.9rem), 8.5vw);
+  font-size: var(--text-arena-heading);
 }
 .callup-create-foot {
   flex-wrap: wrap;
@@ -386,7 +386,7 @@ html[data-arena-theme="dark"]
 @container (width < 16rem) {
   .callup-banner h3 {
     max-width: 100%;
-    font-size: 1.55rem;
+    font-size: var(--text-arena-heading);
   }
   .callup-banner > div:last-child,
   .callup-line {
@@ -413,7 +413,7 @@ html[data-arena-theme="dark"]
 }
 @media (max-height: 440px) {
   .callup-create-head h2 {
-    font-size: min(1.47rem, 5vw);
+    font-size: var(--text-arena-section);
   }
   .callup-create-foot {
     max-height: 36dvh;

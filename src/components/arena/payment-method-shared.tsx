@@ -84,7 +84,7 @@ export function StatusPill({ status }: { status: PaymentMethodStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-arena-label font-bold uppercase tracking-wider",
         s.cls,
       )}
     >
@@ -107,7 +107,7 @@ export function CopyButton({ value }: { value: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}
-      className="flex h-8 items-center gap-1.5 rounded-[8px] border border-arena-border bg-arena-surface-el px-3 text-[11px] font-semibold text-arena-text-sec transition-colors hover:border-arena-primary/30 hover:text-arena-primary"
+      className="flex h-8 items-center gap-1.5 rounded-arena-badge border border-arena-border bg-arena-surface-el px-3 text-arena-label font-semibold text-arena-text-sec transition-colors hover:border-arena-primary/30 hover:text-arena-primary"
       aria-label={t("copy")}
     >
       {copied ? (

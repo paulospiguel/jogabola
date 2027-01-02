@@ -1,6 +1,6 @@
 .pf {
   color: var(--arena-text);
-  font: 650 1rem / 1.42 var(--font-manrope);
+  font: 650 var(--text-arena-section) / 1.42 var(--font-manrope);
   letter-spacing: -0.012em;
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -8,10 +8,10 @@
   max-width: 1120px;
   margin: auto;
 }
-.pf h1,
+.pf h1:not(.jb-title),
 .pf h2,
 .pf-display {
-  font: 700 2rem / 1.05 var(--font-barlow-condensed);
+  font: 700 var(--text-arena-display) / 1.05 var(--font-barlow-condensed);
   letter-spacing: -0.018em;
 }
 .pf :is(h1, h2, p) {
@@ -25,7 +25,6 @@
 .pf-button:disabled {
   opacity: 0.55;
 }
-.pf-head,
 .pf-bio,
 .pf-row,
 .pf-country,
@@ -42,13 +41,13 @@
 }
 .pf-button,
 .pf-soft {
-  font-size: 0.92rem;
+  font-size: var(--text-arena-body);
   font-weight: 800;
   justify-content: center;
   min-height: 46px;
   padding: 8px 14px;
   line-height: 1.28;
-  border-radius: 13px;
+  border-radius: var(--radius-arena-control);
   text-align: center;
   text-decoration: none;
 }
@@ -81,34 +80,11 @@
   z-index: -1;
   background:
     linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--arena-night) 80%, transparent),
-      transparent 58%,
-      color-mix(in srgb, var(--arena-night) 85%, transparent)
-    ),
-    linear-gradient(
       90deg,
-      color-mix(in srgb, var(--arena-night) 85%, transparent),
-      color-mix(in srgb, var(--arena-night) 28%, transparent)
+      color-mix(in srgb, var(--arena-night) 55%, transparent),
+      transparent 70%
     ),
-    url("/images/website/field.webp") center 48% / cover;
-}
-.pf-head {
-  gap: 8px;
-}
-.pf-head h1 {
-  margin-right: auto;
-  min-width: 0;
-}
-.pf-head .pf-soft {
-  padding: 8px 12px;
-  gap: 6px;
-  min-width: 44px;
-}
-.pf-home[data-open="false"] .pf-head .pf-soft {
-  background: color-mix(in srgb, var(--arena-night) 79%, transparent);
-  color: white;
-  border: 1px solid #ffffff85;
+    url("/images/arena/perfil.webp") 82% 50% / cover;
 }
 .pf-bio {
   position: relative;
@@ -124,7 +100,7 @@
 }
 .pf-identity h2 {
   text-transform: uppercase;
-  font-size: clamp(2.6rem, 12.7vw, 4.45rem);
+  font-size: var(--text-arena-display);
   font-weight: 760;
   line-height: 0.96;
   letter-spacing: -0.02em;
@@ -132,12 +108,12 @@
   text-wrap: balance;
 }
 .pf-identity h2[data-long="true"] {
-  font-size: clamp(1.95rem, 8vw, 3rem);
+  font-size: var(--text-arena-display);
   max-width: 100%;
 }
 .pf-eyebrow,
 .pf-kicker {
-  font-size: 0.86rem;
+  font-size: var(--text-arena-body);
   font-weight: 850;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -148,7 +124,7 @@
 }
 .pf-country {
   gap: 8px;
-  font-size: 0.95rem;
+  font-size: var(--text-arena-section);
   font-weight: 770;
   margin: 13px 0 2px;
 }
@@ -159,19 +135,24 @@
   align-items: flex-end;
   justify-content: center;
   z-index: 1;
+  /* The box reaches under the header buttons on desktop. */
+  pointer-events: none;
+}
+.pf-visual :is(a, button) {
+  pointer-events: auto;
 }
 .pf-visual > span {
   position: absolute;
   right: 3%;
   top: -10px;
   color: #ffffff29;
-  font: 800 clamp(9rem, 40vw, 14rem) / 1 var(--font-barlow-condensed);
+  font: 800 var(--text-arena-display) / 1 var(--font-barlow-condensed);
 }
 .pf-monogram {
   position: absolute;
   right: 9%;
   bottom: 24%;
-  border-radius: 100%;
+  border-radius: var(--radius-arena-pill);
   box-shadow:
     0 0 0 2px #c6ff00,
     0 0 0 9px color-mix(in srgb, var(--arena-night) 40%, transparent);
@@ -179,16 +160,21 @@
 .pf-monogram > * {
   width: clamp(116px, 33vw, 176px) !important;
   height: clamp(116px, 33vw, 176px) !important;
-  font-size: 2rem;
+  font-size: var(--text-arena-display);
 }
-.pf-play {
-  pointer-events: none;
+/* Floodlight behind the person. */
+.pf-visual::before {
+  content: "";
   position: absolute;
-  top: 7%;
-  left: 44%;
-  width: 14%;
-  max-width: 65px;
-  color: #c6ff00;
+  z-index: -1;
+  inset: -12% -8% 0;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(237 239 234 / 34%),
+    rgb(237 239 234 / 10%) 58%,
+    transparent
+  );
 }
 .pf-content {
   position: relative;
@@ -196,14 +182,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   margin-top: -22px;
-  border-radius: 24px 24px 0 0;
+  border-radius: var(--radius-arena-card) var(--radius-arena-card) 0 0;
   background: var(--arena-surface);
   padding: 0 17px 20px;
 }
 .pf-verified {
   min-height: 62px;
   justify-content: space-between;
-  font-size: 0.91rem;
+  font-size: var(--text-arena-body);
   font-weight: 780;
 }
 .pf-verified svg,
@@ -213,7 +199,7 @@
   color: var(--arena-primary);
 }
 .pf-verified .pf-soft {
-  font-size: 0.82rem;
+  font-size: var(--text-arena-body);
   padding-inline: 10px;
 }
 .pf-row {
@@ -240,7 +226,7 @@
 .pf-detail p,
 .pf-muted {
   display: block;
-  font-size: 0.86rem;
+  font-size: var(--text-arena-body);
   font-weight: 610;
   line-height: 1.45;
   color: var(--arena-text-sec);
@@ -254,14 +240,14 @@
 .pf-visibility {
   padding-inline: 13px;
   border: 1px solid var(--arena-border);
-  border-radius: 16px;
+  border-radius: var(--radius-arena-card);
 }
 .pf-icon {
   background: color-mix(in srgb, var(--arena-primary) 12%, transparent);
   color: var(--arena-primary);
   width: 43px;
   height: 43px;
-  border-radius: 13px;
+  border-radius: var(--radius-arena-control);
   padding: 10px;
 }
 .pf-rating {
@@ -273,12 +259,12 @@
   height: 48px;
 }
 .pf-score {
-  font: 750 1.8rem / 1 var(--font-barlow-condensed);
+  font: 750 var(--text-arena-heading) / 1 var(--font-barlow-condensed);
   white-space: nowrap;
 }
 .pf-score small {
   display: inline;
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
 }
 .pf-band {
   isolation: isolate;
@@ -288,24 +274,26 @@
   color: white;
   height: 62px;
   padding: 0 16px;
-  border-radius: 15px;
+  border-radius: var(--radius-arena-card);
   margin-bottom: 4px;
 }
 .pf h2.pf-band {
-  font-size: clamp(1.45rem, 6.35vw, 1.9rem);
+  font-size: var(--text-arena-heading);
 }
 .pf-band::before {
   content: "";
   position: absolute;
-  inset: -60% -4% -60% 41%;
+  inset: 0;
+  /* Whole heads at the right; the photo ends under solid night, so no edge. */
   background:
     linear-gradient(
-      90deg,
-      var(--arena-night) 0%,
-      color-mix(in srgb, var(--arena-night) 73%, transparent) 27%,
-      transparent 68%
+      270deg,
+      transparent 110px,
+      color-mix(in srgb, var(--arena-night) 80%, transparent) 190px,
+      var(--arena-night) 270px
     ),
-    url("/images/website/huddle.webp") center / cover;
+    url("/images/arena/plantel-faixa.webp") right -120px top / 500px no-repeat
+    var(--arena-night);
   z-index: -1;
 }
 .pf-band span {
@@ -313,11 +301,11 @@
   place-items: center;
   min-width: 30px;
   height: 30px;
-  border-radius: 24px;
+  border-radius: var(--radius-arena-card);
   padding: 0 7px;
   background: #c6ff00;
   color: var(--arena-night);
-  font: bold 1rem var(--font-manrope);
+  font: bold var(--text-arena-section) var(--font-manrope);
 }
 .pf-team + .pf-team {
   border-top: 1px solid var(--arena-border);
@@ -325,7 +313,7 @@
 .pf-team[data-expanded="true"] {
   border: 1px solid var(--arena-border);
   padding: 0 13px 14px;
-  border-radius: 17px;
+  border-radius: var(--radius-arena-card);
   margin-block: 9px;
 }
 .pf-team[data-expanded="true"] > .pf-row > svg:last-child {
@@ -408,7 +396,8 @@
   padding-bottom: 18px;
 }
 .pf-home[data-open="true"] .pf-header::before,
-.pf-home[data-open="true"] :is(.pf-play, .pf-visual > span, .pf-country) {
+.pf-home[data-open="true"] .pf-visual::before,
+.pf-home[data-open="true"] :is(.pf-visual > span, .pf-country) {
   display: none;
 }
 .pf-home[data-open="true"] .pf-bio {
@@ -425,13 +414,13 @@
   text-shadow: none;
 }
 .pf-home[data-open="true"] .pf-identity h2 {
-  font: 800 1.13rem / 1.2 var(--font-manrope);
+  font: 800 var(--text-arena-section) / 1.2 var(--font-manrope);
   max-width: none;
   text-transform: none;
 }
 .pf-home[data-open="true"] .pf-eyebrow {
   color: var(--arena-text-sec);
-  font-size: 0.82rem;
+  font-size: var(--text-arena-body);
   text-transform: none;
   margin: 4px 0 0;
 }
@@ -441,7 +430,7 @@
   flex: none;
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--radius-arena-pill);
   overflow: hidden;
   background: var(--arena-surface-el);
 }
@@ -452,7 +441,7 @@
 .pf-home[data-open="true"] .pf-monogram > * {
   width: 56px !important;
   height: 56px !important;
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
 }
 .pf-home[data-open="true"] .pf-band {
   color: var(--arena-text);
@@ -487,7 +476,7 @@
     padding: 20px 24px 46px;
   }
   .pf-header {
-    border-radius: 24px;
+    border-radius: var(--radius-arena-card);
     min-height: 315px;
   }
   .pf-bio {
@@ -511,7 +500,7 @@
   .pf-actions {
     background: var(--arena-surface);
     padding: 16px;
-    border-radius: 20px;
+    border-radius: var(--radius-arena-card);
     border: 1px solid var(--arena-border);
   }
   .pf-home[data-open="true"] .pf-actions {
@@ -532,23 +521,16 @@
   }
 }
 @media (max-width: 365px) {
-  .pf-head .pf-soft {
-    font-size: 0.8rem;
-    padding: 8px;
-  }
   .pf-country,
   .pf-verified,
   .pf-verified .pf-soft {
-    font-size: 0.8rem;
+    font-size: var(--text-arena-body);
   }
   .pf-verified {
     gap: 5px;
   }
   .pf-row {
     gap: 9px;
-  }
-  .pf-head button:first-of-type svg {
-    display: none;
   }
   .pf-rating .pf-radar {
     width: 36px;
@@ -561,7 +543,7 @@
   .pf-detail,
   .pf-enter,
   .pf-team {
-    animation: pf-rise 0.24s ease-out both;
+    animation: field-enter var(--motion-enter) var(--ease-field) both;
   }
   .pf-team:nth-child(3) {
     animation-delay: 40ms;
@@ -569,12 +551,8 @@
   .pf-team:nth-child(4) {
     animation-delay: 80ms;
   }
-  .pf-play path {
-    stroke-dasharray: 6 4;
-    animation: pf-trace 3s linear infinite;
-  }
-  .pf-play path:last-child {
-    stroke-dasharray: none;
+  .pf-visual::before {
+    animation: pf-light 600ms ease-out backwards;
   }
   .pf-row > svg,
   .pf-row b {
@@ -590,20 +568,14 @@
     }
   }
 }
-@keyframes pf-rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
 @keyframes pf-depth {
   to {
     transform: translateY(9%);
   }
 }
-@keyframes pf-trace {
-  to {
-    stroke-dashoffset: -50;
+@keyframes pf-light {
+  from {
+    opacity: 0;
   }
 }
 
@@ -619,7 +591,7 @@
 .pf-confirm {
   color: var(--arena-text);
   font-family: var(--font-manrope);
-  font-size: 0.96rem;
+  font-size: var(--text-arena-section);
   font-weight: 650;
 }
 .pf-edit {
@@ -642,7 +614,7 @@
 :is(.pf-page, .pf-fields, .pf-edit) label,
 :is(.pf-edit, .pf-page) legend {
   display: block;
-  font-size: 0.88rem;
+  font-size: var(--text-arena-body);
   min-width: 0;
   font-weight: 800;
 }
@@ -659,10 +631,10 @@
   min-height: 46px;
   padding: 10px 11px;
   border: 1px solid color-mix(in srgb, var(--arena-text-sec) 54%, transparent);
-  border-radius: 11px;
+  border-radius: var(--radius-arena-control);
   background: var(--arena-bg);
   color: var(--arena-text);
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
   font-weight: 600;
   line-height: 1.35;
 }
@@ -681,7 +653,7 @@
   padding: 3px 0;
 }
 .pf-photo .pf-soft {
-  font-size: 0.85rem;
+  font-size: var(--text-arena-body);
   padding: 8px 10px;
   gap: 6px;
   flex: auto;
@@ -692,14 +664,14 @@
   padding: 4px;
   flex-shrink: 0;
   background: var(--arena-surface-el);
-  border-radius: 13px;
+  border-radius: var(--radius-arena-control);
 }
 .pf-tabs button {
   flex: 1;
-  font-size: 0.87rem;
+  font-size: var(--text-arena-body);
   font-weight: 800;
   min-height: 44px;
-  border-radius: 10px;
+  border-radius: var(--radius-arena-control);
   padding: 3px 6px;
 }
 .pf-tabs button[aria-pressed="true"] {
@@ -712,17 +684,17 @@
 }
 :is(.pf-page, .pf-edit, .pf-prefs, .pf-confirm) [role="alert"] {
   color: var(--arena-danger);
-  font-size: 0.9rem;
+  font-size: var(--text-arena-body);
   font-weight: 750;
   margin: 5px 0 10px;
   overflow-wrap: anywhere;
 }
 .pf-prefs .pf-row {
   min-height: 68px;
-  font-size: 0.93rem;
+  font-size: var(--text-arena-section);
 }
 .pf-prefs .pf-row small {
-  font-size: 0.81rem;
+  font-size: var(--text-arena-body);
 }
 .pf-prefs .pf-danger b,
 .pf-prefs .pf-danger .pf-icon {
@@ -759,16 +731,16 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   margin: auto;
   min-width: 0;
 }
-.pf-page h1 {
-  font-size: clamp(1.65rem, 6.6vw, 2rem);
+.pf-page h1:not(.jb-title) {
+  font-size: var(--text-arena-heading);
   scroll-margin-top: 94px;
 }
 .pf-page h2 {
-  font-size: clamp(1.85rem, 7.9vw, 2.4rem);
+  font-size: var(--text-arena-display);
 }
 .pf-page .pf-kicker {
   font-weight: 850;
-  font-size: 0.81rem;
+  font-size: var(--text-arena-body);
   letter-spacing: 0.07em;
   color: var(--arena-primary);
   text-transform: uppercase;
@@ -794,9 +766,9 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   gap: 14px;
   cursor: pointer;
   border: 1px solid var(--arena-border);
-  border-radius: 16px;
+  border-radius: var(--radius-arena-card);
   padding: 11px 15px;
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
 }
 .pf-choice input {
   width: 21px;
@@ -815,7 +787,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   width: 100%;
   height: 6px;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius-arena-card);
   overflow: hidden;
   background: var(--arena-surface-el);
   color: var(--arena-primary);
@@ -826,11 +798,11 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 }
 .pf-progress::-webkit-progress-value {
   background: var(--arena-primary);
-  border-radius: 20px;
+  border-radius: var(--radius-arena-card);
 }
 .pf-progress::-moz-progress-bar {
   background: var(--arena-primary);
-  border-radius: 20px;
+  border-radius: var(--radius-arena-card);
 }
 .pf-scale {
   display: grid;
@@ -839,10 +811,10 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 }
 .pf-scale button {
   font-weight: 850;
-  font-size: 1.16rem;
+  font-size: var(--text-arena-section);
   min-height: 56px;
   border: 1px solid var(--arena-border);
-  border-radius: 13px;
+  border-radius: var(--radius-arena-control);
 }
 .pf-scale button[aria-pressed="true"] {
   background: var(--arena-primary);
@@ -851,17 +823,17 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 .pf-number {
   text-align: center;
   padding: clamp(10px, 4vh, 40px) 0;
-  font-size: 1.15rem;
+  font-size: var(--text-arena-section);
   font-weight: 800;
 }
 .pf-number strong,
 .pf-summary strong {
   display: block;
   color: var(--arena-primary);
-  font-size: 2.55rem;
+  font-size: var(--text-arena-display);
 }
 .pf-number strong {
-  font-size: 6.7rem;
+  font-size: var(--text-arena-display);
 }
 .pf-summary .pf-radar {
   width: min(38%, 162px);
@@ -875,7 +847,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   gap: 12px;
   width: 100%;
   min-height: 44px;
-  font-size: 0.92rem;
+  font-size: var(--text-arena-body);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -896,7 +868,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
     transition: width 0.34s ease-out;
   }
   .pf-number strong {
-    animation: pf-rise 0.17s ease-out;
+    animation: field-enter var(--motion-enter) var(--ease-field);
   }
 }
 
@@ -907,7 +879,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   align-items: center;
   overflow: hidden;
   min-height: 145px;
-  border-radius: 20px;
+  border-radius: var(--radius-arena-card);
   color: white;
   background: var(--arena-night);
   padding: 18px 16px;
@@ -919,17 +891,17 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 }
 .pf-cover h2 {
   margin-block: 10px;
-  font-size: clamp(1.7rem, 7.3vw, 2.4rem);
+  font-size: var(--text-arena-heading);
 }
 .pf-cover p {
-  font-size: 0.87rem;
+  font-size: var(--text-arena-body);
   font-weight: 710;
 }
 .pf-cover p:first-child {
   color: #e2ff41;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  font-size: 0.81rem;
+  font-size: var(--text-arena-body);
   font-weight: 850;
   gap: 6px;
 }
@@ -955,7 +927,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 }
 .pf-share .pf-inline :is(button, small) {
   flex: none;
-  font-size: 0.81rem;
+  font-size: var(--text-arena-body);
 }
 .pf-sections {
   border-top: 1px solid var(--arena-border);
@@ -969,7 +941,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   border: 1px solid var(--arena-border);
 }
 .pf-confirm .pf-kicker {
-  font-size: 0.82rem;
+  font-size: var(--text-arena-body);
   text-transform: uppercase;
   letter-spacing: 0.045em;
   font-weight: 800;
@@ -989,9 +961,9 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   min-height: 48px;
   gap: 1px;
   margin-top: 8px;
-  border-radius: 11px;
+  border-radius: var(--radius-arena-control);
   border: 1px solid color-mix(in srgb, var(--arena-text-sec) 54%, transparent);
-  font-size: 1rem;
+  font-size: var(--text-arena-section);
 }
 .pf-page
   .pf-address
@@ -1022,7 +994,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
     padding-inline: 27px;
   }
   .pf-cover h2 {
-    font-size: 2.7rem;
+    font-size: var(--text-arena-display);
   }
   .pf-cover-photo {
     max-width: 169px;
@@ -1048,7 +1020,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   > div
   > div
   > span[id]:first-child {
-  font: 700 1.64rem / 1.08 var(--font-barlow-condensed);
+  font: 700 var(--text-arena-heading) / 1.08 var(--font-barlow-condensed);
   letter-spacing: -0.016em;
 }
 .pf-prefs > fieldset {
@@ -1058,7 +1030,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 }
 .pf-prefs > fieldset legend {
   padding: 0 0 6px;
-  font-size: 0.8rem;
+  font-size: var(--text-arena-body);
   color: var(--arena-primary);
   font-weight: 780;
   text-transform: uppercase;
@@ -1069,14 +1041,14 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 }
 .pf-prefs > fieldset > div {
   background: var(--arena-surface-el);
-  border-radius: 14px;
+  border-radius: var(--radius-arena-card);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
 }
 .pf-prefs > fieldset label {
-  font-size: 0.85rem;
+  font-size: var(--text-arena-body);
   font-weight: 730;
   letter-spacing: 0;
   border-color: transparent;
@@ -1170,7 +1142,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
 }
 
 .pf-account-alert [data-slot="alert-dialog-title"] {
-  font: 700 1.65rem / 1.1 var(--font-barlow-condensed);
+  font: 700 var(--text-arena-heading) / 1.1 var(--font-barlow-condensed);
   letter-spacing: -0.02em;
 }
 .pf-account-alert [data-slot="alert-dialog-description"] {
@@ -1184,7 +1156,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
   padding: 10px 16px;
   white-space: normal;
   line-height: 1.3;
-  border-radius: 12px;
+  border-radius: var(--radius-arena-control);
   font-weight: 780;
 }
 @media (max-width: 639px) {
@@ -1195,7 +1167,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
     max-width: none;
     width: 100%;
     padding: 12px 20px max(24px, env(safe-area-inset-bottom));
-    border-radius: 23px 23px 0 0;
+    border-radius: var(--radius-arena-card) var(--radius-arena-card) 0 0;
     border: none;
     gap: 21px;
   }
@@ -1203,7 +1175,7 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
     content: "";
     width: 45px;
     height: 4px;
-    border-radius: 99px;
+    border-radius: var(--radius-arena-pill);
     background: var(--arena-border);
     margin-inline: auto;
   }
@@ -1259,4 +1231,8 @@ body:has(.pf-prefs) [data-slot="alert-dialog-content"] {
     animation: none;
     transition: none;
   }
+}
+
+.pf-head .jb-title {
+  color: white;
 }

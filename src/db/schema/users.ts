@@ -22,6 +22,7 @@ export const user = pgTable("user", {
   role: text("role"), // "captain" | "athlete"
   onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
   planTier: text("plan_tier").notNull().default("free"),
+  anonymizedAt: timestamp("anonymized_at", { withTimezone: true }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

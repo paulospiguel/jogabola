@@ -69,7 +69,7 @@ function LoadingStates() {
   const common = useTranslations("common");
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       {(["light", "dark"] as const).map(theme => (
         <div
           key={theme}
@@ -79,7 +79,7 @@ function LoadingStates() {
             (theme === "dark" ? " dark" : "")
           }
         >
-          <div className="flex items-end justify-around text-arena-primary">
+          <div className="flex flex-wrap items-end justify-around gap-2 text-arena-primary">
             <Loader />
             <Loader size="md" />
             <Loader size="lg" />
@@ -87,7 +87,7 @@ function LoadingStates() {
           <PageLoader className="py-4" />
           <LoadingStatus label={common("updating")} />
           {/* Auto-height wrapper: .jb-page stretches to a sized parent. */}
-          <div>
+          <div className="overflow-x-auto">
             <ArenaPageSkeleton variant="matches" />
           </div>
           <Button loading className="w-full">

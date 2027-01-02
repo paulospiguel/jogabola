@@ -41,13 +41,19 @@ export function MobileTopBar({ user }: Pick<UserMenuProps, "user">) {
               ? `${t("notifications")} (${unreadCount > 9 ? "9+" : unreadCount})`
               : t("notifications")
           }
-          className="press relative flex min-h-11 min-w-[44px] items-center justify-center rounded-xl text-arena-text transition-colors hover:bg-arena-surface-el"
+          className="press relative flex min-h-11 min-w-[44px] items-center justify-center rounded-arena-control text-arena-text transition-colors hover:bg-arena-surface-el"
         >
-          <Bell aria-hidden="true" size={24} strokeWidth={2} />
+          <Bell
+            key={unreadCount > 0 ? unreadCount : "quiet"}
+            className={unreadCount > 0 ? "motion-whistle" : undefined}
+            aria-hidden="true"
+            size={24}
+            strokeWidth={2}
+          />
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute top-2 right-2 size-2.5 rounded-full bg-arena-primary ring-2 ring-arena-bg"
+              className="motion-pop absolute top-2 right-2 size-2.5 rounded-full bg-arena-primary ring-2 ring-arena-bg"
             />
           )}
         </Link>

@@ -59,10 +59,10 @@ interface PanelProps {
 }
 
 const inputClass =
-  "h-11 rounded-xl border border-arena-border bg-arena-surface px-3 text-sm text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-arena-primary/30 focus-visible:ring-offset-0";
+  "h-11 rounded-arena-control border border-arena-border bg-arena-surface px-3 text-arena-body text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-arena-primary/30 focus-visible:ring-offset-0";
 
 const warningClass =
-  "flex gap-2.5 rounded-[12px] border border-arena-warning/25 bg-arena-warning/5 px-3 py-2.5 text-[12px] leading-5 text-arena-text-sec";
+  "flex gap-2.5 rounded-arena-control border border-arena-warning/25 bg-arena-warning/5 px-3 py-2.5 text-arena-meta leading-5 text-arena-text-sec";
 
 /**
  * Owner hands the team to a roster/staff member or an email. Presentation
@@ -91,7 +91,7 @@ export function TransferTeamSheet({
         side="right"
       >
         <SheetHeader className="border-b border-arena-border px-5 pt-5 pb-4 text-left">
-          <SheetTitle className="flex items-center gap-2 text-base font-bold text-arena-text">
+          <SheetTitle className="flex items-center gap-2 text-arena-section font-bold text-arena-text">
             <ArrowLeftRight
               aria-hidden="true"
               className="text-arena-primary"
@@ -100,7 +100,7 @@ export function TransferTeamSheet({
             />
             {pending ? t("pending.title") : t("sheet.title")}
           </SheetTitle>
-          <SheetDescription className="text-[12px] text-arena-text-muted">
+          <SheetDescription className="wrap-anywhere text-arena-meta text-arena-text-muted">
             {t("sheet.description", { team: teamName })}
           </SheetDescription>
         </SheetHeader>
@@ -131,7 +131,7 @@ function ErrorBox({ message }: { message: string | null }) {
   if (!message) return null;
   return (
     <div
-      className="rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-[13px] text-arena-danger"
+      className="rounded-arena-control border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-arena-body text-arena-danger"
       role="alert"
     >
       {message}
@@ -182,8 +182,8 @@ function PendingPanel({
   return (
     <>
       <div className="min-h-0 flex-1 space-y-4 overflow-auto px-5 py-5">
-        <div className="rounded-[14px] border border-arena-border bg-arena-surface p-4">
-          <p className="text-[10px] font-black uppercase tracking-[0.08em] text-arena-text-muted">
+        <div className="rounded-arena-card border border-arena-border bg-arena-surface p-4">
+          <p className="text-arena-label font-black uppercase tracking-[0.08em] text-arena-text-muted">
             {t("pending.recipient")}
           </p>
           <div className="mt-2 flex items-center gap-3">
@@ -200,10 +200,10 @@ function PendingPanel({
               </div>
             )}
             <div className="min-w-0">
-              <p className="truncate text-[14px] font-semibold text-arena-text">
+              <p className="truncate text-arena-body font-semibold text-arena-text">
                 {pending.toName ?? pending.toEmail}
               </p>
-              <p className="mt-0.5 flex items-center gap-1 text-[11px] text-arena-text-muted">
+              <p className="mt-0.5 flex items-center gap-1 text-arena-label text-arena-text-muted">
                 <Clock size={11} strokeWidth={2} aria-hidden="true" />
                 {t("pending.expires", {
                   date: format.dateTime(new Date(pending.expiresAt), {
@@ -214,7 +214,7 @@ function PendingPanel({
             </div>
           </div>
         </div>
-        <p className="text-[12px] leading-5 text-arena-text-sec">
+        <p className="text-arena-meta leading-5 text-arena-text-sec">
           {t("pending.note")}
         </p>
         <ErrorBox message={error} />
@@ -223,7 +223,7 @@ function PendingPanel({
       <div className="border-t border-arena-border px-5 pt-3 pb-5">
         <Button
           loading={cancelling}
-          className="press btn-press h-[50px] w-full rounded-[14px] border border-arena-danger/30 bg-transparent text-[15px] font-bold text-arena-danger hover:bg-arena-danger/10"
+          className="press btn-press h-[50px] w-full rounded-arena-card border border-arena-danger/30 bg-transparent text-arena-section font-bold text-arena-danger hover:bg-arena-danger/10"
           disabled={cancelling}
           onClick={handleCancel}
           type="button"
@@ -342,7 +342,7 @@ function RequestPanel({
             spellCheck={false}
             value={confirmName}
           />
-          <p className="mt-1.5 text-[11px] text-arena-text-muted">
+          <p className="mt-1.5 text-arena-label text-arena-text-muted">
             {t("sheet.confirmHint", { team: teamName })}
           </p>
         </div>
@@ -353,7 +353,7 @@ function RequestPanel({
       <div className="border-t border-arena-border px-5 pt-3 pb-5">
         <Button
           loading={submitting}
-          className="press btn-press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-bg hover:bg-arena-primary/90"
+          className="press btn-press h-[50px] w-full rounded-arena-card bg-arena-primary text-arena-section font-bold text-arena-on-primary hover:bg-arena-primary/90"
           disabled={!canSubmit}
           onClick={handleSubmit}
           type="button"
@@ -378,14 +378,14 @@ function RecipientModeToggle({
   return (
     <div>
       <p className={staffLabelClass}>{t("sheet.recipientLabel")}</p>
-      <div className="grid grid-cols-2 gap-1 rounded-xl border border-arena-border bg-arena-surface p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-arena-control border border-arena-border bg-arena-surface p-1">
         {(["member", "email"] as const).map(option => {
           const Icon = option === "member" ? Users2 : Mail;
           return (
             <button
               aria-pressed={mode === option}
               className={cn(
-                "press flex h-9 items-center justify-center gap-1.5 rounded-[9px] text-[12px] font-semibold transition-colors",
+                "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control text-arena-meta font-semibold transition-colors",
                 mode === option
                   ? "bg-arena-primary/15 text-arena-primary"
                   : "text-arena-text-muted hover:text-arena-text",
@@ -427,7 +427,7 @@ function MemberPicker({
         description={t("sheet.noMembersSub")}
         action={
           <button
-            className="press btn-press inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-arena-primary px-4 text-xs font-bold text-arena-bg hover:bg-arena-primary/90"
+            className="press btn-press inline-flex min-h-11 py-1 wrap-anywhere items-center gap-1.5 rounded-arena-control bg-arena-primary px-4 text-arena-meta font-bold text-arena-on-primary hover:bg-arena-primary/90"
             onClick={onUseEmail}
             type="button"
           >
@@ -441,7 +441,7 @@ function MemberPicker({
 
   return (
     <div>
-      <p className="mb-2 text-[11px] text-arena-text-muted">
+      <p className="mb-2 text-arena-label text-arena-text-muted">
         {t("sheet.memberHint")}
       </p>
       <ul
@@ -455,7 +455,7 @@ function MemberPicker({
               <button
                 aria-pressed={active}
                 className={cn(
-                  "press flex w-full items-center gap-3 rounded-[12px] border px-3 py-2.5 text-left transition-colors",
+                  "press flex w-full items-center gap-3 rounded-arena-control border px-3 py-2.5 text-left transition-colors",
                   active
                     ? "border-arena-primary/50 bg-arena-primary/10"
                     : "border-arena-border bg-arena-surface hover:border-arena-primary/30",
@@ -469,7 +469,7 @@ function MemberPicker({
                   name={candidate.name}
                   size={32}
                 />
-                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-arena-text">
+                <span className="min-w-0 flex-1 truncate text-arena-body font-semibold text-arena-text">
                   {candidate.name}
                 </span>
                 {active && (
@@ -514,7 +514,7 @@ function EmailField({
         type="email"
         value={value}
       />
-      <p className="mt-1.5 text-[11px] text-arena-text-muted">
+      <p className="mt-1.5 text-arena-label text-arena-text-muted">
         {t("sheet.emailHint")}
       </p>
     </div>

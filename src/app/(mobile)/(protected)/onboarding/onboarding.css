@@ -206,9 +206,7 @@ html.dark .journey-tools svg + svg {
   object-position: center 31%;
 }
 .journey-card:nth-child(2) img {
-  object-position: center 61%;
-  transform-origin: 14% 61%;
-  scale: 1.17;
+  object-position: 100% 62%;
 }
 .journey-card:before,
 .journey-card:after {
@@ -875,7 +873,7 @@ body:has([data-cookie-banner]) .journey {
 }
 @media (prefers-reduced-motion: no-preference) {
   .journey-progress i:before {
-    transition: scale 0.45s cubic-bezier(0.15, 0.83, 0.3, 1);
+    transition: scale 0.45s var(--ease-field);
   }
   .journey-stage {
     --direction: 1;
@@ -886,14 +884,12 @@ body:has([data-cookie-banner]) .journey {
   .journey-stage h1,
   .journey-heading p,
   .journey-body,
-  .journey-failure,
-  .journey-tip,
   .journey-exit svg {
     animation: journey-slide 0.36s ease-out backwards;
   }
   .journey-card,
   .journey-option {
-    animation: journey-rise 0.38s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
     transition:
       background 0.22s,
       border-color 0.2s,
@@ -901,34 +897,34 @@ body:has([data-cookie-banner]) .journey {
   }
   .journey-card:nth-child(2),
   .journey-option:nth-child(2) {
-    animation-delay: 0.045s;
+    animation-delay: 0.028s;
   }
   .journey-option:nth-child(3) {
-    animation-delay: 0.09s;
+    animation-delay: 0.056s;
   }
   .journey-option:nth-child(4) {
-    animation-delay: 0.135s;
+    animation-delay: 0.084s;
   }
   .journey-option:nth-child(5) {
-    animation-delay: 0.18s;
+    animation-delay: 0.112s;
   }
   .journey-option:nth-child(6) {
-    animation-delay: 0.225s;
+    animation-delay: 0.14s;
   }
   .journey-mark[data-checked="true"] {
-    animation: journey-check 0.32s cubic-bezier(0.22, 1.55, 0.5, 1);
+    animation: journey-check 0.32s var(--ease-field);
   }
   .journey-mural {
-    animation: journey-zoom 1.5s cubic-bezier(0.16, 0.76, 0.36, 1) backwards;
+    animation: journey-zoom 1.5s var(--ease-field) backwards;
   }
   .journey-details svg {
     transition: rotate 0.22s;
   }
   .journey-fields {
-    animation: journey-rise 0.24s ease-out backwards;
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
   }
   .journey-card img {
-    transition: transform 0.65s cubic-bezier(0.16, 0.76, 0.36, 1);
+    transition: transform 0.65s var(--ease-field);
   }
   .journey-card:is(:hover, [aria-pressed="true"]) img {
     transform: scale(1.035);
@@ -940,13 +936,7 @@ body:has([data-cookie-banner]) .journey {
 @keyframes journey-slide {
   from {
     opacity: 0;
-    translate: calc(var(--direction, 1) * 18px) 0;
-  }
-}
-@keyframes journey-rise {
-  from {
-    opacity: 0;
-    translate: 0 12px;
+    translate: calc(var(--direction, 1) * min(18px, var(--gap))) 0;
   }
 }
 @keyframes journey-check {

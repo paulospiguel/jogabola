@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { NationalityFlag } from "@/components/arena/nationality-flag";
+import { OwnerBadge } from "@/components/arena/owner-badge";
 import type { SquadPlayer } from "@/hooks/use-squad";
 import { athleteProfileHref } from "@/lib/athlete-slug";
 import { normalizePlayerSector } from "../_utils/squad-sectors";
@@ -63,17 +64,30 @@ export function SquadPlayerRow({
       style={{ animationDelay: `${Math.min(10, index) * 33}ms` }}
     >
       <Link href={athleteProfileHref(p)} className="press" prefetch={false}>
-        <span className="sq-number">{p.shirtNumber ?? "—"}</span>
+        {p.shirtNumber != null && (
+          <span className="sq-number">{p.shirtNumber}</span>
+        )}
         <span className="sq-face" aria-hidden="true">
-          <JbAvatar image={p.image} name={p.name} size={cards ? 146 : 42} />
-          <Mark size={20} />
+          <JbAvatar
+            image={p.image}
+            name={p.name}
+            size={cards ? 88 : 42}
+            className={cards ? "sq-card-avatar" : undefined}
+          />
+          <Mark className="sq-verification" size={20} />
         </span>
         {p.isVerified && (
           <span className="sr-only">{t("filters.verified")}</span>
         )}
         {identity}
         {flag}
-        {cards && role && <span className="sq-badge">{role}</span>}
+        {cards &&
+          role &&
+          (p.isTeamOwner ? (
+            <OwnerBadge label={role} />
+          ) : (
+            <span className="sq-badge">{role}</span>
+          ))}
         {cards ? (
           <span className="sq-value">
             {p.isVerified ? (

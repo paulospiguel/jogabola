@@ -9,12 +9,20 @@ import {
   Landmark,
   Smartphone,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader } from "@/components/ui/loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
+import { resolvePaymentIntlLocale } from "@/lib/payment-status";
 import type { TeamPaymentConfig } from "@/types/payments";
 import type { PaymentMethodStatus } from "./payment-method-shared";
 import { CopyButton } from "./payment-method-shared";
+
+function useAmount(amountCents: number, currency: string) {
+  return new Intl.NumberFormat(resolvePaymentIntlLocale(useLocale()), {
+    style: "currency",
+    currency: currency || "EUR",
+  }).format(amountCents / 100);
+}
 
 function formatIban(iban: string): string {
   const clean = iban.replace(/\s+/g, "").toUpperCase();
@@ -41,18 +49,18 @@ export function StripeMethodCard({
   locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
-  const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
+  const amount = useAmount(amountCents, currency);
   const isPaid = status === PAYMENT_STATUS.PAID;
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12px] text-arena-text-muted">
+      <p className="text-arena-meta text-arena-text-muted">
         {t("methods.stripe.info")}
       </p>
       {isPaid ? (
-        <div className="flex items-center gap-2 rounded-[10px] border border-arena-success/30 bg-arena-success/10 px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-arena-control border border-arena-success/30 bg-arena-success/10 px-3 py-2.5">
           <Check size={14} className="text-arena-success" strokeWidth={2.5} />
-          <span className="text-[12px] font-semibold text-arena-success">
+          <span className="text-arena-meta font-semibold text-arena-success">
             {t("methods.stripe.confirmMsg", { amount })}
           </span>
         </div>
@@ -62,7 +70,7 @@ export function StripeMethodCard({
           onClick={onPay}
           disabled={locked || status === PAYMENT_STATUS.PENDING}
           aria-busy={busy}
-          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] bg-arena-primary text-sm font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/95 disabled:opacity-60"
+          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-arena-control bg-arena-primary text-arena-body font-bold text-arena-on-primary transition-colors hover:bg-arena-primary/95 disabled:opacity-60"
         >
           {busy ? (
             <Loader />
@@ -99,33 +107,33 @@ export function MbwayMethodCard({
   locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
-  const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
+  const amount = useAmount(amountCents, currency);
 
   return (
     <div className="flex flex-col gap-3">
       {config.phone && (
-        <div className="rounded-[10px] border border-arena-border bg-arena-bg-sec/60 p-3">
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+        <div className="rounded-arena-control border border-arena-border bg-arena-bg-sec/60 p-3">
+          <p className="mb-1.5 text-arena-label font-bold uppercase tracking-wider text-arena-text-muted">
             {t("methods.mbway.sendTo")}
           </p>
           <div className="flex items-center justify-between gap-2">
             <div>
               {config.name && (
-                <p className="text-[12px] font-semibold text-arena-text">
+                <p className="text-arena-meta font-semibold text-arena-text">
                   {config.name}
                 </p>
               )}
-              <p className="font-mono text-[15px] font-bold text-arena-primary">
+              <p className="font-mono text-arena-section font-bold text-arena-primary">
                 {config.phone}
               </p>
             </div>
             <CopyButton value={config.phone} />
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-arena-border pt-2">
-            <span className="text-[11px] text-arena-text-muted">
+            <span className="text-arena-label text-arena-text-muted">
               {t("methods.mbway.amount")}
             </span>
-            <span className="text-[13px] font-bold text-arena-text">
+            <span className="text-arena-body font-bold text-arena-text">
               {amount}
             </span>
           </div>
@@ -133,9 +141,9 @@ export function MbwayMethodCard({
       )}
 
       {status === PAYMENT_STATUS.PAID ? (
-        <div className="flex items-center gap-2 rounded-[10px] border border-arena-success/30 bg-arena-success/10 px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-arena-control border border-arena-success/30 bg-arena-success/10 px-3 py-2.5">
           <Check size={14} className="text-arena-success" strokeWidth={2.5} />
-          <span className="text-[12px] font-semibold text-arena-success">
+          <span className="text-arena-meta font-semibold text-arena-success">
             {t("methods.mbway.proofMsg")}
           </span>
         </div>
@@ -145,7 +153,7 @@ export function MbwayMethodCard({
           onClick={onProofSubmit}
           disabled={locked || status === PAYMENT_STATUS.PENDING}
           aria-busy={busy}
-          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-danger/40 bg-arena-danger/10 text-[13px] font-bold text-arena-danger transition-all hover:bg-arena-danger/15 disabled:opacity-60"
+          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-arena-control border border-arena-danger/40 bg-arena-danger/10 text-arena-body font-bold text-arena-danger transition-all hover:bg-arena-danger/15 disabled:opacity-60"
         >
           {busy ? (
             <Loader />
@@ -159,7 +167,7 @@ export function MbwayMethodCard({
       )}
 
       {status === PAYMENT_STATUS.PENDING && (
-        <p className="text-center text-[11px] text-arena-text-muted">
+        <p className="text-center text-arena-label text-arena-text-muted">
           {t("methods.mbway.waitingMsg")}
         </p>
       )}
@@ -185,31 +193,31 @@ export function CashMethodCard({
   locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
-  const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
+  const amount = useAmount(amountCents, currency);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-[10px] border border-arena-border bg-arena-bg-sec/60 px-3 py-3">
-        <p className="text-[12px] text-arena-text-sec">
+      <div className="rounded-arena-control border border-arena-border bg-arena-bg-sec/60 px-3 py-3">
+        <p className="text-arena-meta text-arena-text-sec">
           {config.instructions ?? t("methods.cash.defaultInstructions")}
         </p>
-        <p className="mt-2 text-[11px] text-arena-text-muted">
+        <p className="mt-2 text-arena-label text-arena-text-muted">
           {t("methods.cash.amount")}:{" "}
           <strong className="text-arena-text">{amount}</strong>
         </p>
       </div>
 
       {status === PAYMENT_STATUS.PAID ? (
-        <div className="flex items-center gap-2 rounded-[10px] border border-arena-success/30 bg-arena-success/10 px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-arena-control border border-arena-success/30 bg-arena-success/10 px-3 py-2.5">
           <Check size={14} className="text-arena-success" strokeWidth={2.5} />
-          <span className="text-[12px] font-semibold text-arena-success">
+          <span className="text-arena-meta font-semibold text-arena-success">
             {t("methods.cash.paidMsg")}
           </span>
         </div>
       ) : status === PAYMENT_STATUS.PENDING ? (
-        <div className="flex items-center gap-2 rounded-[10px] border border-arena-info/30 bg-arena-info/10 px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-arena-control border border-arena-info/30 bg-arena-info/10 px-3 py-2.5">
           <Clock size={14} className="text-arena-info" />
-          <span className="text-[12px] font-semibold text-arena-info">
+          <span className="text-arena-meta font-semibold text-arena-info">
             {t("methods.mbway.waitingMsg")}
           </span>
         </div>
@@ -219,7 +227,7 @@ export function CashMethodCard({
           onClick={onConfirmIntent}
           disabled={locked}
           aria-busy={busy}
-          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-success/40 bg-arena-success/10 text-[13px] font-bold text-arena-success transition-all hover:bg-arena-success/15"
+          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-arena-control border border-arena-success/40 bg-arena-success/10 text-arena-body font-bold text-arena-success transition-all hover:bg-arena-success/15"
         >
           {busy ? <Loader /> : <Banknote size={15} />}
           {t("actions.willPayCash")}
@@ -247,19 +255,19 @@ export function TransferMethodCard({
   locked: boolean;
 }) {
   const t = useTranslations("athleteRsvp.paymentMethodCard");
-  const amount = `${(amountCents / 100).toFixed(2).replace(".", ",")} ${currency}`;
+  const amount = useAmount(amountCents, currency);
   const formattedIban = config.iban ? formatIban(config.iban) : "";
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-[10px] border border-arena-border bg-arena-bg-sec/60 p-3">
+      <div className="rounded-arena-control border border-arena-border bg-arena-bg-sec/60 p-3">
         {config.name && (
           <div className="mb-3">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+            <p className="mb-1 text-arena-label font-bold uppercase tracking-wider text-arena-text-muted">
               {t("methods.transfer.holder")}
             </p>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold text-arena-text">
+              <span className="text-arena-meta font-semibold text-arena-text">
                 {config.name}
               </span>
               <CopyButton value={config.name} />
@@ -269,11 +277,11 @@ export function TransferMethodCard({
 
         {config.iban && (
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-arena-text-muted">
+            <p className="mb-1 text-arena-label font-bold uppercase tracking-wider text-arena-text-muted">
               {t("methods.transfer.iban")}
             </p>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[13px] font-bold text-arena-primary break-all">
+              <span className="font-mono text-arena-body font-bold text-arena-primary break-all">
                 {formattedIban}
               </span>
               <CopyButton value={config.iban} />
@@ -282,19 +290,19 @@ export function TransferMethodCard({
         )}
 
         <div className="mt-3 flex items-center justify-between border-t border-arena-border pt-2">
-          <span className="text-[11px] text-arena-text-muted">
+          <span className="text-arena-label text-arena-text-muted">
             {t("methods.mbway.amount")}
           </span>
-          <span className="text-[13px] font-bold text-arena-text">
+          <span className="text-arena-body font-bold text-arena-text">
             {amount}
           </span>
         </div>
       </div>
 
       {status === PAYMENT_STATUS.PAID ? (
-        <div className="flex items-center gap-2 rounded-[10px] border border-arena-success/30 bg-arena-success/10 px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-arena-control border border-arena-success/30 bg-arena-success/10 px-3 py-2.5">
           <Check size={14} className="text-arena-success" strokeWidth={2.5} />
-          <span className="text-[12px] font-semibold text-arena-success">
+          <span className="text-arena-meta font-semibold text-arena-success">
             {t("methods.transfer.proofMsg")}
           </span>
         </div>
@@ -304,7 +312,7 @@ export function TransferMethodCard({
           onClick={onProofSubmit}
           disabled={locked || status === PAYMENT_STATUS.PENDING}
           aria-busy={busy}
-          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] border border-arena-primary/40 bg-arena-primary/10 text-[13px] font-bold text-arena-primary transition-all hover:bg-arena-primary/15 disabled:opacity-60"
+          className="press flex min-h-[46px] w-full items-center justify-center gap-2 rounded-arena-control border border-arena-primary/40 bg-arena-primary/10 text-arena-body font-bold text-arena-primary transition-all hover:bg-arena-primary/15 disabled:opacity-60"
         >
           {busy ? (
             <Loader />
@@ -318,7 +326,7 @@ export function TransferMethodCard({
       )}
 
       {status === PAYMENT_STATUS.PENDING && (
-        <p className="text-center text-[11px] text-arena-text-muted">
+        <p className="text-center text-arena-label text-arena-text-muted">
           {t("methods.transfer.waitingMsg")}
         </p>
       )}

@@ -62,7 +62,7 @@ export default function AthleteProfilePage() {
   if (!athlete || !activeTeam) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 px-6">
-        <span className="text-base font-bold text-arena-text">
+        <span className="text-arena-section font-bold text-arena-text">
           {tr("notFound")}
         </span>
         <Button

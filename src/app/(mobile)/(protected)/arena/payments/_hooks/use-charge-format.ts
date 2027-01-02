@@ -6,7 +6,8 @@ export function useChargeFormat() {
   const locale = resolvePaymentIntlLocale(useLocale()),
     t = useTranslations("charges"),
     p = useTranslations("arenaPayments"),
-    c = useTranslations("common");
+    c = useTranslations("common"),
+    result = useTranslations("paymentResult");
   const money = (cents: number, code: string) =>
     new Intl.NumberFormat(locale, {
       style: "currency",
@@ -21,6 +22,8 @@ export function useChargeFormat() {
       ? t("cash")
       : key === "mbway" || key === "transfer" || key === "stripe"
         ? p(`methods.${key}`)
-        : key;
+        : key === "unselected"
+          ? result("methods.unselected")
+          : key;
   return { locale, t, p, c, money, amount, event, method };
 }

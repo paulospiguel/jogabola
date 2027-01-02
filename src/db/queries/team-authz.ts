@@ -13,8 +13,8 @@ export type TeamWriteTransaction = Parameters<
   Parameters<PostgresJsDatabase<typeof schema>["transaction"]>[0]
 >[0];
 
-/** Hold before checking the actor, roster or payout state for a write. Staff
- * changes take a shared lock on this row and transfers update it. */
+/** Hold before checking the actor, roster or payout state for a write.
+ * Staff changes and transfers also lock this team before changing access. */
 export async function lockTeamForWrite(
   tx: TeamWriteTransaction,
   teamId: number,

@@ -10,17 +10,17 @@ const Switch = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root>
 >(({ className, ...props }, ref) => (
   <SwitchPrimitives.Root
+    data-slot="switch"
     className={cn(
-      "peer focus-visible:ring-neon-primary/40 data-[state=checked]:bg-neon-primary data-[state=checked]:border-neon-primary inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-white/20 bg-white/10 transition-all duration-300 focus-visible:ring-[3px] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=unchecked]:bg-white/10",
+      "peer relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-[var(--arena-control)] bg-arena-surface-el transition-colors duration-[var(--motion-pass)] after:absolute after:-inset-x-1 after:-inset-y-3 focus-visible:ring-[3px] focus-visible:ring-arena-primary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-arena-primary data-[state=checked]:bg-arena-primary",
       className,
     )}
     {...props}
     ref={ref}
   >
     <SwitchPrimitives.Thumb
-      className={cn(
-        "pointer-events-none block h-4 w-4 rounded-full bg-white shadow-lg transition-transform duration-300 data-[state=checked]:translate-x-[22px] data-[state=unchecked]:translate-x-[2px]",
-      )}
+      data-slot="switch-thumb"
+      className="pointer-events-none block h-4 w-4 rounded-full bg-arena-text-sec transition-[translate,width,margin,background-color] duration-[var(--motion-pass)] ease-[var(--ease-field)] data-[state=checked]:translate-x-[22px] data-[state=checked]:bg-arena-on-primary data-[state=unchecked]:translate-x-[2px]"
     />
   </SwitchPrimitives.Root>
 ));

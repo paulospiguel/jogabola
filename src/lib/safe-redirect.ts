@@ -24,11 +24,18 @@ export function getSafeRedirectPath(
   return value;
 }
 
-export type RedirectDestination = "arena" | "transfer" | "event";
+export type RedirectDestination = "arena" | "transfer" | "invitation" | "event";
 
 /** What the post-login toast should say the user is entering. */
 export function redirectDestination(path: string): RedirectDestination {
-  if (path === "/arena" || path.startsWith("/arena/")) return "arena";
+  const [pathname] = path.split(/[?#]/, 1);
+  if (
+    pathname === "/arena" ||
+    pathname.startsWith("/arena/") ||
+    pathname === "/onboarding"
+  )
+    return "arena";
   if (path.startsWith("/transfer/")) return "transfer";
+  if (pathname.startsWith("/team-invitations/")) return "invitation";
   return "event";
 }

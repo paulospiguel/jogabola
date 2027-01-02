@@ -52,7 +52,7 @@ export function ScheduleTypeFields({
   return (
     <>
       <div>
-        <Label className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5">
+        <Label className="mb-1.5 text-arena-body font-bold text-arena-text-sec block px-0.5">
           {t("labels.scheduleType")}
         </Label>
         <div
@@ -67,7 +67,7 @@ export function ScheduleTypeFields({
               aria-pressed={form.scheduleType === option}
               onClick={() => handleScheduleTypeChange(option)}
               className={cn(
-                "press min-h-11 rounded-xl border px-2 py-2.5 text-center text-[0.8125rem] font-bold transition-all",
+                "press min-h-11 rounded-arena-control border px-2 py-2.5 text-center text-arena-body font-bold transition-all",
                 form.scheduleType === option
                   ? "border-arena-primary bg-arena-primary/10 text-arena-primary"
                   : "border-arena-border bg-arena-bg/30 text-arena-text-sec hover:bg-arena-surface-el",
@@ -82,7 +82,7 @@ export function ScheduleTypeFields({
       {form.scheduleType === "range" && (
         <div>
           <Label
-            className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5"
+            className="mb-1.5 text-arena-body font-bold text-arena-text-sec block px-0.5"
             htmlFor="event-end-date-picker"
           >
             {t("labels.until")}
@@ -113,7 +113,7 @@ export function ScheduleTypeFields({
         <>
           <div>
             <Label
-              className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5"
+              className="mb-1.5 text-arena-body font-bold text-arena-text-sec block px-0.5"
               htmlFor="event-recurrence-frequency"
             >
               {t("labels.recurrence")}
@@ -126,15 +126,21 @@ export function ScheduleTypeFields({
             >
               <SelectTrigger
                 id="event-recurrence-frequency"
-                className="h-11 w-full rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold"
+                className="h-11 w-full rounded-arena-control border-arena-border bg-arena-bg/50 text-arena-body text-arena-text font-semibold"
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-arena-bg-sec border-arena-border">
-                <SelectItem value="weekly" className="press min-h-11 text-sm">
+                <SelectItem
+                  value="weekly"
+                  className="press min-h-11 text-arena-body"
+                >
                   {t("recurrence.weekly")}
                 </SelectItem>
-                <SelectItem value="monthly" className="press min-h-11 text-sm">
+                <SelectItem
+                  value="monthly"
+                  className="press min-h-11 text-arena-body"
+                >
                   {t("recurrence.monthly")}
                 </SelectItem>
               </SelectContent>
@@ -143,7 +149,7 @@ export function ScheduleTypeFields({
 
           <div>
             <Label
-              className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5"
+              className="mb-1.5 text-arena-body font-bold text-arena-text-sec block px-0.5"
               htmlFor="event-recurrence-end-date-picker"
             >
               {t("labels.repeatUntil")}

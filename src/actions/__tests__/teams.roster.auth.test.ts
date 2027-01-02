@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   memberFindFirst: vi.fn(),
   playerFindFirst: vi.fn(),
   userFindFirst: vi.fn(),
-  sendEmail: vi.fn(),
+  sendRosterMessage: vi.fn(),
 }));
 
 vi.mock("@/db/client", () => ({
@@ -32,6 +32,10 @@ vi.mock("@/db/client", () => ({
     },
   },
 }));
+vi.mock("@/db/queries/team-authz", async importOriginal => ({
+  ...(await importOriginal<typeof import("@/db/queries/team-authz")>()),
+  canWithDb: (_tx: unknown, ...args: unknown[]) => mocks.can(...args),
+}));
 vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));
@@ -45,7 +49,7 @@ vi.mock("@/lib/team-authz", () => ({
   canViewTeam: vi.fn(),
   getAccessibleTeamIds: vi.fn(),
 }));
-vi.mock("@/lib/email", () => ({ sendEmail: mocks.sendEmail }));
+vi.mock("@/lib/email", () => ({ sendRosterMessage: mocks.sendRosterMessage }));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
 
 const mod = await import("@/actions/teams.actions");
@@ -207,7 +211,7 @@ describe("sendRosterPlayerEmail authorization", () => {
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
     expect(mocks.can).toHaveBeenCalledWith("actor", 7, "roster.manage");
-    expect(mocks.sendEmail).not.toHaveBeenCalled();
+    expect(mocks.sendRosterMessage).not.toHaveBeenCalled();
   });
 });
 

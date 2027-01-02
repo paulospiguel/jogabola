@@ -53,10 +53,10 @@ export function EquipasResultPhase({
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <div className="font-display text-[15px] font-bold tracking-tight text-arena-text">
+            <div className="font-display text-arena-section font-bold tracking-tight text-arena-text">
               {t("result.title")}
             </div>
-            <div className="mt-0.5 text-[11px] text-arena-text-muted">
+            <div className="mt-0.5 text-arena-label text-arena-text-muted">
               {format.pPerTeam}vs{format.pPerTeam} ·{" "}
               {t("result.balanced", { count: filled })}
             </div>
@@ -65,22 +65,22 @@ export function EquipasResultPhase({
             type="button"
             aria-label={t("result.backToSetup")}
             onClick={onBack}
-            className="flex size-9 items-center justify-center rounded-[11px] border border-arena-border bg-arena-surface text-arena-text-sec active:scale-[0.97]"
+            className="flex size-9 items-center justify-center rounded-arena-control border border-arena-border bg-arena-surface text-arena-text-sec active:scale-[0.97]"
           >
             <ArrowLeft aria-hidden="true" size={15} strokeWidth={2} />
           </button>
         </div>
 
         {/* Balance indicator */}
-        <div className="flex items-center gap-2.5 rounded-[12px] border border-arena-border bg-arena-surface px-3 py-2.5">
+        <div className="flex items-center gap-2.5 rounded-arena-control border border-arena-border bg-arena-surface px-3 py-2.5">
           <Sparkles size={14} className="text-arena-primary" strokeWidth={2} />
-          <div className="flex-1 text-[11px] leading-snug text-arena-text-sec">
+          <div className="flex-1 text-arena-label leading-snug text-arena-text-sec">
             {t("result.diffLabel")}{" "}
             <strong className="text-arena-text">{diff.toFixed(2)}</strong>
           </div>
           <span
             className={cn(
-              "text-[10px] font-bold uppercase tracking-[0.4px]",
+              "text-arena-label font-bold uppercase tracking-[0.4px]",
               isBalanced ? "text-arena-primary" : "text-arena-warning",
             )}
           >
@@ -92,13 +92,13 @@ export function EquipasResultPhase({
 
         {/* Swap mode banner */}
         {swapMode && (
-          <div className="flex items-center gap-2 rounded-[11px] border border-arena-info/44 bg-arena-info/14 px-3 py-2.5">
+          <div className="flex items-center gap-2 rounded-arena-control border border-arena-info/44 bg-arena-info/14 px-3 py-2.5">
             <ArrowLeftRight
               size={14}
               className="text-arena-info"
               strokeWidth={2.2}
             />
-            <div className="flex-1 text-[11px] font-semibold text-arena-info">
+            <div className="flex-1 text-arena-label font-semibold text-arena-info">
               {swapPick
                 ? t("result.swapPick", {
                     name: swapPick.player.name.split(" ")[0],
@@ -125,13 +125,13 @@ export function EquipasResultPhase({
         {teams.map((team, tIdx) => (
           <div
             key={team.id}
-            className="rounded-[14px] border p-3"
+            className="rounded-arena-card border p-3"
             style={{ borderColor: `${TEAM_COLORS[tIdx]}44` }}
           >
             <div className="mb-2.5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div
-                  className="flex size-7 items-center justify-center rounded-[9px] font-display text-[13px] font-extrabold"
+                  className="flex size-7 items-center justify-center rounded-arena-control font-display text-arena-body font-extrabold"
                   style={{
                     background: `${TEAM_COLORS[tIdx]}22`,
                     border: `1px solid ${TEAM_COLORS[tIdx]}55`,
@@ -141,20 +141,20 @@ export function EquipasResultPhase({
                   {TEAM_NAMES[tIdx]}
                 </div>
                 <div>
-                  <div className="text-[13px] font-bold text-arena-text">
+                  <div className="text-arena-body font-bold text-arena-text">
                     {team.name}
                   </div>
-                  <div className="text-[10px] text-arena-text-muted">
+                  <div className="text-arena-label text-arena-text-muted">
                     {t("result.playerCount", { count: team.players.length })}
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-[0.6px] text-arena-text-muted">
+                <div className="text-arena-label font-bold uppercase tracking-[0.6px] text-arena-text-muted">
                   {t("result.avgRating")}
                 </div>
                 <div
-                  className="font-display text-[16px] font-extrabold leading-none"
+                  className="font-display text-arena-section font-extrabold leading-none"
                   style={{ color: TEAM_COLORS[tIdx] }}
                 >
                   {team.avgRating.toFixed(1)}
@@ -191,7 +191,7 @@ export function EquipasResultPhase({
         <button
           type="button"
           onClick={onRebalance}
-          className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[13px] border border-arena-border bg-arena-surface text-[13px] font-bold text-arena-text active:scale-[0.97]"
+          className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface text-arena-body font-bold text-arena-text active:scale-[0.97]"
         >
           <Shuffle size={14} strokeWidth={2} />
           {t("result.rebalance")}
@@ -200,7 +200,7 @@ export function EquipasResultPhase({
           type="button"
           onClick={onToggleSwapMode}
           className={cn(
-            "flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[13px] border text-[13px] font-bold transition-all duration-100 active:scale-[0.97]",
+            "flex h-11 flex-1 items-center justify-center gap-1.5 rounded-arena-control border text-arena-body font-bold transition-all duration-100 active:scale-[0.97]",
             swapMode
               ? "border-arena-info/55 bg-arena-info/22 text-arena-info"
               : "border-arena-border bg-arena-surface text-arena-text",

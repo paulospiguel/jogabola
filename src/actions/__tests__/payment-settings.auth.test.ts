@@ -36,12 +36,9 @@ vi.mock("@/lib/team-authz", () => ({
   isTeamOwner: mocks.isTeamOwner,
 }));
 
-const {
-  upsertTeamPaymentSettings,
-  getTeamPaymentSettings,
-  getPublicTeamPaymentSettings,
-  resolveTeamPaymentConfig,
-} = await import("@/actions/team-payment-settings.actions");
+const { upsertTeamPaymentSettings, getTeamPaymentSettings } = await import(
+  "@/actions/team-payment-settings.actions"
+);
 
 const flaggedRow = {
   id: 1,
@@ -126,14 +123,10 @@ describe("payout reconfiguration after a transfer", () => {
     mocks.canViewTeam.mockResolvedValue(true);
     mocks.settingsFindFirst.mockResolvedValue(flaggedRow);
 
-    const authed = await getTeamPaymentSettings({ teamId: 7 });
-    const pub = await getPublicTeamPaymentSettings({ teamId: 7 });
-    const config = await resolveTeamPaymentConfig(7);
-
-    for (const result of [authed, pub]) {
-      expect(result.success).toBe(true);
-      if (!result.success) continue;
-      expect(result.data).toMatchObject({
+    const result = await getTeamPaymentSettings({ teamId: 7 });
+    expect(result).toMatchObject({
+      success: true,
+      data: {
         payoutReconfigureRequired: true,
         mbwayPhone: null,
         mbwayName: null,
@@ -143,14 +136,11 @@ describe("payout reconfiguration after a transfer", () => {
         mbwayEnabled: false,
         transferEnabled: false,
         stripeEnabled: false,
-      });
-    }
-    expect(JSON.stringify([authed, pub, config])).not.toMatch(
+      },
+    });
+    expect(JSON.stringify(result)).not.toMatch(
       /912345678|PT50000201231234567890154|acct_old|Antigo Dono/,
     );
-    expect(config.mbway.enabled).toBe(false);
-    expect(config.transfer.enabled).toBe(false);
-    expect(config.stripe.enabled).toBe(false);
   });
 
   it("refuses staff re-enabling MB WAY while flagged", async () => {

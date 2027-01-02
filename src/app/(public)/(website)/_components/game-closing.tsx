@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { FEATURES } from "@/lib/features";
 import { HomeAction } from "./home-action";
 export function GameClosing() {
   const t = useTranslations("insideGame");
@@ -17,8 +18,10 @@ export function GameClosing() {
         </svg>
       </div>
       <div>
-        <h2>{t("closing")}</h2>
-        <p>{t("closingBody")}</p>
+        <h2>
+          {t("closing")} <em>{t("closingEnd")}</em>
+        </h2>
+        <p>{t(FEATURES.clubCalendar ? "closingBody" : "teamClosing")}</p>
         <HomeAction location="final_primary" />
       </div>
     </section>

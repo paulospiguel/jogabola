@@ -87,14 +87,14 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       {/* Language Section */}
       <section className="jb-tier-card jb-tier-primary overflow-hidden">
         <div className="flex items-center gap-3 border-b border-arena-border/70 bg-arena-surface-el/30 p-4">
-          <div className="flex size-10 items-center justify-center rounded-xl border border-arena-primary/35 bg-arena-primary/12 text-arena-primary">
+          <div className="flex size-10 items-center justify-center rounded-arena-control border border-arena-primary/35 bg-arena-primary/12 text-arena-primary">
             <Languages size={18} />
           </div>
           <div>
-            <h2 className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+            <h2 className="jb-font-esports text-arena-section font-extrabold italic text-arena-text">
               {t("sections.language.title")}
             </h2>
-            <p className="text-xs text-arena-text-muted">
+            <p className="text-arena-meta text-arena-text-muted">
               {t("sections.language.description")}
             </p>
           </div>
@@ -108,11 +108,11 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
           >
             <SelectTrigger
               aria-busy={isPending && pendingKey === "locale"}
-              className="h-12 w-full rounded-xl border-arena-border bg-arena-bg/75 px-4 text-arena-text hover:border-arena-primary/40 hover:bg-arena-surface-el"
+              className="h-12 w-full rounded-arena-control border-arena-border bg-arena-bg/75 px-4 text-arena-text hover:border-arena-primary/40 hover:bg-arena-surface-el"
             >
               <SelectValue>
                 <div className="flex items-center gap-3">
-                  <span className="text-lg">
+                  <span className="text-arena-section">
                     {LANGUAGES[settings.locale as keyof typeof LANGUAGES]?.icon}
                   </span>
                   <span className="font-semibold">
@@ -132,7 +132,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                   className="cursor-pointer text-arena-text-sec focus:bg-arena-surface-el focus:text-arena-text"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">
+                    <span className="text-arena-section">
                       {LANGUAGES[loc as keyof typeof LANGUAGES].icon}
                     </span>
                     <span>{tLoc(loc as Locale)}</span>
@@ -147,14 +147,14 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       {/* Notifications Section */}
       <section className="jb-tier-card jb-tier-info overflow-hidden">
         <div className="flex items-center gap-3 border-b border-arena-border/70 bg-arena-surface-el/30 p-4">
-          <div className="flex size-10 items-center justify-center rounded-xl border border-arena-info/35 bg-arena-info/12 text-arena-info">
+          <div className="flex size-10 items-center justify-center rounded-arena-control border border-arena-info/35 bg-arena-info/12 text-arena-info">
             <Bell size={18} />
           </div>
           <div>
-            <h2 className="jb-font-esports text-[15px] font-extrabold italic text-arena-text">
+            <h2 className="jb-font-esports text-arena-section font-extrabold italic text-arena-text">
               {t("sections.notifications.title")}
             </h2>
-            <p className="text-xs text-arena-text-muted">
+            <p className="text-arena-meta text-arena-text-muted">
               {t("sections.notifications.description")}
             </p>
           </div>
@@ -163,10 +163,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
         <div className="p-4">
           <div className="group flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <span className="text-sm font-semibold text-arena-text transition-colors group-hover:text-arena-primary">
+              <span className="text-arena-body font-semibold text-arena-text transition-colors group-hover:text-arena-primary">
                 {t("fields.pushNotifications")}
               </span>
-              <p className="text-xs text-arena-text-muted">
+              <p className="text-arena-meta text-arena-text-muted">
                 {t("fields.pushNotificationsHelp")}
               </p>
             </div>
@@ -193,7 +193,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       {message && (
         <div
           className={cn(
-            "fixed bottom-24 left-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-300 rounded-2xl border p-4 shadow-2xl md:left-auto md:w-80",
+            "fixed bottom-24 left-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-300 rounded-arena-card border p-4 shadow-2xl md:left-auto md:w-80",
             message.type === "success"
               ? "border-arena-success/50 bg-arena-surface text-arena-success"
               : "border-arena-danger/50 bg-arena-surface text-arena-danger",
@@ -201,7 +201,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
         >
           <div className="flex items-center gap-3">
             <Check size={18} />
-            <p className="text-sm font-medium">{message.text}</p>
+            <p className="text-arena-body font-medium">{message.text}</p>
           </div>
         </div>
       )}

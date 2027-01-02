@@ -1,6 +1,5 @@
 "use client";
 import {
-  ChevronLeft,
   ChevronRight,
   Clock3,
   Mail,
@@ -14,6 +13,11 @@ import { useEffect, useState } from "react";
 import type { AthleteProfile } from "@/actions/teams.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { NationalityFlag } from "@/components/arena/nationality-flag";
+import { OwnerBadge } from "@/components/arena/owner-badge";
+import {
+  SCREEN_HEADER_ICON_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import type { TeamSummary } from "@/hooks/use-teams";
 import { canDo, canRemoveFromRoster, getStaffAction } from "@/lib/staff-ui";
 import { SquadEmailSheet } from "../../../_components/squad-email-sheet";
@@ -87,26 +91,24 @@ export function AthleteProfileView({
   }, []);
   return (
     <div className="squad-page sq-profile">
-      <header className="squad-head">
-        <Link
-          className="press sq-back"
-          href="/arena/squads"
-          aria-label={t("actions.back")}
-        >
-          <ChevronLeft />
-        </Link>
-        <h1>{s("profile")}</h1>
-        {contact && a.isVerified && (
-          <button
-            type="button"
-            className="press sq-back"
-            aria-label={r("email.open")}
-            onClick={() => setEmail(true)}
-          >
-            <Mail size={21} />
-          </button>
-        )}
-      </header>
+      <ScreenHeader
+        className="mb-3 md:mb-5"
+        title={s("profile")}
+        back={{ href: "/arena/squads", label: t("actions.back") }}
+        actions={
+          contact &&
+          a.isVerified && (
+            <button
+              type="button"
+              className={SCREEN_HEADER_ICON_ACTION}
+              aria-label={r("email.open")}
+              onClick={() => setEmail(true)}
+            >
+              <Mail size={20} aria-hidden />
+            </button>
+          )
+        }
+      />
       <div className="sq-profile-grid">
         <div>
           <section className="sq-cover">
@@ -126,9 +128,11 @@ export function AthleteProfileView({
             </p>
             {(a.isTeamOwner || a.staffTitle) && (
               <p>
-                {a.isTeamOwner
-                  ? all("teamStaff.owner")
-                  : all(`teamStaff.titles.${a.staffTitle}`)}
+                {a.isTeamOwner ? (
+                  <OwnerBadge label={all("teamStaff.owner")} />
+                ) : (
+                  all(`teamStaff.titles.${a.staffTitle}`)
+                )}
               </p>
             )}
           </section>

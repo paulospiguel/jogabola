@@ -1,6 +1,7 @@
 import { getImageProps } from "next/image";
 import { useTranslations } from "next-intl";
 import { DemoModal } from "@/components/demo/demo-modal";
+import { FEATURES } from "@/lib/features";
 import { HomeAction, Limits } from "./home-action";
 import { TacticalPitchCanvas } from "./three/tactical-pitch-canvas";
 export function HeroSection() {
@@ -37,11 +38,10 @@ export function HeroSection() {
         </div>
         <div className="game-heading">
           <h1>
-            {t("start")}
-            <br />
-            {t("middle")} <em>{t("end")}</em>
+            <span>{t("start")}</span>{" "}
+            <em>{t(FEATURES.clubCalendar ? "end" : "teamEnd")}</em>
           </h1>
-          <p>{t("line")}</p>
+          <p>{t(FEATURES.clubCalendar ? "line" : "teamLine")}</p>
         </div>
       </div>
       <div className="game-intro">

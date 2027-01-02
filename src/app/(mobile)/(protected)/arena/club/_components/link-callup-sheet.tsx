@@ -2,12 +2,13 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarX2, Check } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { linkMatchSession } from "@/actions/fixtures.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Cta } from "@/components/arena/cta";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
+import { formatArenaDate } from "@/lib/arena-date";
 import { cn } from "@/lib/utils";
 import {
   clubCalendarKeys,
@@ -18,6 +19,7 @@ import {
 } from "../_hooks/use-club-calendar";
 import { useClubMessages } from "../_hooks/use-club-messages";
 import { clubErrorCode, unwrapClubResult } from "../_utils/club-action-error";
+import { CLUB_CALENDAR_TIME_ZONE } from "../_utils/club-calendar-time";
 import { ClubFormAlert, ClubQueryProblem, ClubSkeletonRows } from "./club-ui";
 
 interface LinkCallupSheetProps {
@@ -35,7 +37,7 @@ export function LinkCallupSheet({
 }: LinkCallupSheetProps) {
   const t = useTranslations("arenaClubCalendar.link");
   const messages = useClubMessages();
-  const format = useFormatter();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const invalidate = useInvalidateClub();
   const callupsQuery = useTeamCallups(fixture.team.id);
@@ -94,7 +96,7 @@ export function LinkCallupSheet({
             <label
               key={callup.id}
               className={cn(
-                "btn-press flex min-h-14 cursor-pointer items-center gap-3 rounded-[12px] border px-3 py-2.5 transition-[transform,border-color,background-color] duration-150 active:scale-[0.98] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-arena-primary",
+                "btn-press flex min-h-14 cursor-pointer items-center gap-3 rounded-arena-control border px-3 py-2.5 transition-[transform,border-color,background-color] duration-150 active:scale-[0.98] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-arena-primary",
                 active
                   ? "border-arena-primary/50 bg-arena-primary/10"
                   : "border-arena-border bg-arena-surface hover:bg-arena-surface-el",
@@ -120,16 +122,12 @@ export function LinkCallupSheet({
                 {active && <Check size={12} strokeWidth={2} />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block wrap-anywhere text-sm font-semibold text-arena-text">
+                <span className="block wrap-anywhere text-arena-body font-semibold text-arena-text">
                   {callup.title}
                 </span>
-                <span className="block wrap-anywhere text-xs text-arena-text-muted">
-                  {format.dateTime(new Date(callup.startDate), {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                    hour: "2-digit",
-                    minute: "2-digit",
+                <span className="block wrap-anywhere text-arena-meta text-arena-text-muted">
+                  {formatArenaDate(callup.startDate, locale, {
+                    timeZone: CLUB_CALENDAR_TIME_ZONE,
                   })}
                   {" · "}
                   {callup.location}
@@ -145,7 +143,7 @@ export function LinkCallupSheet({
   return (
     <BottomSheet onClose={onClose} title={t("title")}>
       <div className="flex min-h-0 flex-col gap-3">
-        <p className="text-xs leading-5 text-arena-text-muted">
+        <p className="text-arena-meta leading-5 text-arena-text-muted">
           {t("description", { team: fixture.team.name })}
         </p>
         <div className="min-h-0 overflow-y-auto">{body}</div>

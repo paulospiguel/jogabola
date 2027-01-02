@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/app/(public)/(website)/_components/hero-section.tsx"
+        ],
+        "createdAt": "2026-12-23T15:32:35.395Z",
+        "reason": "Revisão da etapa 3. O getImageProps de Next fornece src em mobile.props. As fotografias field e field-mobile foram vistas no Chromium."
+      }
+    ]
+  }
+}

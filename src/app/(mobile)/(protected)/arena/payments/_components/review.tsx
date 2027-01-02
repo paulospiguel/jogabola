@@ -2,6 +2,7 @@
 import { CircleAlert, ShieldCheck } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { GoalNet } from "@/components/arena/motion/goal-net";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import type { Charge, usePayments } from "@/hooks/use-payments";
 import { useChargeFormat } from "../_hooks/use-charge-format";
@@ -154,6 +155,7 @@ export function ReviewSheet({
           </>
         ) : complete ? (
           <>
+            {step === "approved" && <GoalNet />}
             <output className="pay-note">
               <ShieldCheck aria-hidden />
               {step === "sent"

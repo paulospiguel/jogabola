@@ -13,6 +13,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { FEATURES } from "@/lib/features";
 
 import LanguageSelector from "./language-selector";
 import { Logo } from "./logo";
@@ -31,14 +32,17 @@ export default function Header() {
   const links = home
     ? [
         ["/#product", t("homePage.nav.product")],
-        ["/#impact", t("homePage.nav.impact")],
+        [
+          "/#impact",
+          t(FEATURES.clubCalendar ? "homePage.nav.impact" : "entry.team"),
+        ],
         ["/#secretary", t("homePage.nav.evolution")],
         ["/#plans", t("homePage.nav.plans")],
       ]
     : [
         ["/", t("menu.home")],
         ["/pricing", t("footer.links.plans")],
-        ["/ai", t("homePage.nav.evolution")],
+        ["/ai-secretary", t("homePage.nav.evolution")],
         ["/roadmap", t("footer.links.roadmap")],
         ["/contact", t("footer.links.contact")],
       ];

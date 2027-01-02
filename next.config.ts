@@ -1,6 +1,10 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import {
+  buildImageRemotePatterns,
+  buildSecurityHeaders,
+} from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -11,14 +15,21 @@ const withBundleAnalyzer = bundleAnalyzer({
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  agentRules: false,
+  logging: {
+    serverFunctions: false,
+    incomingRequests: false,
+  },
   serverExternalPackages: ["postgres"],
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-    ],
+    // Only the public bucket folders and account avatars.
+    remotePatterns: buildImageRemotePatterns(process.env.R2_PUBLIC_URL),
+    maximumRedirects: 0,
+  },
+
+  experimental: {
+    agentUpgrade: false,
+    serverActions: { bodySizeLimit: "3mb" },
   },
 
   turbopack: {
@@ -38,7 +49,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Preserve shared links and QR codes, including the encoded result query.
     return [
-      { source: "/ia", destination: "/ai" },
+      { source: "/ia", destination: "/ai-secretary" },
+      { source: "/ai", destination: "/ai-secretary" },
       { source: "/j/:handle", destination: "/players/:handle" },
       { source: "/equipas/:slug", destination: "/teams/:slug" },
       // Resolve the legacy calendar URL before streaming the protected layout.
@@ -61,12 +73,9 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: [
-          {
-            key: "X-Frame-Options",
-            value: "DENY",
-          },
-        ],
+        headers: buildSecurityHeaders({
+          isDev: process.env.NODE_ENV !== "production",
+        }),
       },
     ];
   },

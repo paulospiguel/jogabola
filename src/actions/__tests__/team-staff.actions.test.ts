@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { teamMembers, teamStaff, teamStaffEvents, teams } from "@/db/schema";
+import {
+  session,
+  teamMembers,
+  teamStaff,
+  teamStaffEvents,
+  teams,
+} from "@/db/schema";
 
 type Call = { method: string; args: unknown[] };
 type Op = { kind: string; table: unknown; calls: Call[] };
@@ -82,6 +88,9 @@ vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("@/lib/team-authz", () => ({
   getTeamAccess: mocks.getTeamAccess,
@@ -449,10 +458,22 @@ describe("setMyAthleteStatus", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/arena", "layout");
   });
 
-  it("forbids a plain athlete", async () => {
+  it("allows an athlete to leave and clears the active session team", async () => {
     accessFor({ actor: athleteAccess });
+    queue(mocks.results.delete, teamMembers, [{ id: 1 }]);
 
     const result = await setMyAthleteStatus({ teamId: 7, isAthlete: false });
+
+    expect(result).toEqual({ success: true, data: { isAthlete: false } });
+    expect(opsOf("delete", teamMembers)).toHaveLength(1);
+    expect(opsOf("update", session)).toHaveLength(1);
+    expect(eventTypes()).toEqual(["athlete_opt_out"]);
+  });
+
+  it("forbids opting in without a staff or owner role", async () => {
+    accessFor({ actor: athleteAccess });
+
+    const result = await setMyAthleteStatus({ teamId: 7, isAthlete: true });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
     expect(mocks.ops.filter(op => op.kind !== "select")).toHaveLength(0);
@@ -587,7 +608,7 @@ describe("staff mutations after an ownership transfer", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("insert", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -603,7 +624,7 @@ describe("staff mutations after an ownership transfer", () => {
     });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("update", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
   });
@@ -614,7 +635,7 @@ describe("staff mutations after an ownership transfer", () => {
     const result = await demoteStaff({ teamId: 7, userId: "target" });
 
     expect(result).toEqual({ success: false, error: { code: "FORBIDDEN" } });
-    expect(ownerLock()).toBe("share");
+    expect(ownerLock()).toBe("no key update");
     expect(opsOf("delete", teamStaff)).toHaveLength(0);
     expect(eventTypes()).toEqual([]);
   });

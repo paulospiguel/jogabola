@@ -4,7 +4,8 @@ import nextConfig from "../../../next.config";
 
 describe("English public URLs", () => {
   it.each([
-    ["/ia", "/ai"],
+    ["/ia", "/ai-secretary"],
+    ["/ai", "/ai-secretary"],
     ["/j/tiago-rocha", "/players/tiago-rocha"],
     ["/equipas/os-lobos", "/teams/os-lobos"],
     ["/timer/jogo/42", "/timer/match/42"],

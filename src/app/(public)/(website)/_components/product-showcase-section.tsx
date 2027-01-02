@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { JbAvatar } from "@/components/arena/avatar";
+import { FEATURES } from "@/lib/features";
 
 const positions = [
   "GK",
@@ -37,7 +38,7 @@ export function ProductShowcaseSection() {
     <section id="product" className="game-product">
       <div className="game-picker">
         <h2>{t("who")}</h2>
-        <p>{t("intro")}</p>
+        <p>{t(FEATURES.clubCalendar ? "intro" : "teamIntro")}</p>
         <fieldset aria-label={product("tabsAriaLabel")}>
           {tasks.map(tab => (
             <button

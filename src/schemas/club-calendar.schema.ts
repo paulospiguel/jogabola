@@ -79,6 +79,27 @@ export const linkMatchSessionSchema = z.object({ fixtureId, matchSessionId });
 
 export const fixtureScopeSchema = z.object({ fixtureId });
 
+export const changeFixtureSchema = z.discriminatedUnion("action", [
+  fixtureScopeSchema
+    .merge(
+      createFixtureSchema.pick({
+        opponentId: true,
+        competitionName: true,
+        startsAt: true,
+      }),
+    )
+    .extend({
+      action: z.literal("edit"),
+      version: z.string().datetime(),
+    }),
+  fixtureScopeSchema.extend({
+    action: z.literal("cancel"),
+    version: z.string().datetime(),
+  }),
+]);
+
+export type ChangeFixtureInput = z.infer<typeof changeFixtureSchema>;
+
 export const listClubFixturesSchema = z
   .object({
     clubId,

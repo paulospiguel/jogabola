@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Shield, Shirt } from "lucide-react";
+import { Check, Shirt } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { setMyAthleteStatus } from "@/actions/team-staff.actions";
@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast-custom";
 import { invalidateRosterQueries, staffErrorKey } from "@/lib/staff-ui";
 import { Button } from "../ui/button";
 import { BottomSheet } from "./bottom-sheet";
+import { GoalNet } from "./motion/goal-net";
 
 interface AthletePromptStepProps {
   teamId: number;
@@ -72,7 +73,7 @@ export function AthletePromptStep({
     >
       {sessionChanged ? (
         <div className="flex flex-col gap-4 p-5 text-center">
-          <p role="alert" className="text-sm text-arena-text">
+          <p role="alert" className="text-arena-body text-arena-text">
             {entry("sessionChanged")}
           </p>
           <Button
@@ -84,22 +85,22 @@ export function AthletePromptStep({
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3.5 overflow-auto px-5 pt-8 pb-8 text-center">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-arena-primary/10 text-arena-primary">
-            <Shield size={32} />
-          </div>
-          <p className="text-sm text-arena-text-sec">{t("successSubtitle")}</p>
+        <div className="flex flex-col items-center gap-3.5 overflow-auto px-5 pt-5 pb-8 text-center">
+          <GoalNet className="shrink-0" />
+          <p className="text-arena-body text-arena-text-sec">
+            {t("successSubtitle")}
+          </p>
 
-          <div className="mt-3 w-full rounded-[16px] border border-arena-border bg-arena-surface p-4 text-left">
+          <div className="mt-3 w-full rounded-arena-card border border-arena-border bg-arena-surface p-4 text-left">
             <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-arena-primary/20 bg-arena-primary/10 text-arena-primary">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-arena-control border border-arena-primary/20 bg-arena-primary/10 text-arena-primary">
                 <Shirt size={16} strokeWidth={2} />
               </span>
               <div className="min-w-0">
-                <p className="text-[14px] font-bold text-arena-text">
+                <p className="text-arena-body font-bold text-arena-text">
                   {t("athletePrompt.title")}
                 </p>
-                <p className="mt-0.5 text-[12px] text-arena-text-muted">
+                <p className="mt-0.5 text-arena-meta text-arena-text-muted">
                   {t("athletePrompt.sub")}
                 </p>
               </div>
@@ -109,7 +110,7 @@ export function AthletePromptStep({
           <div className="mt-1 flex w-full flex-col gap-2.5 md:flex-row-reverse">
             <Button
               aria-busy={joining}
-              className="press h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-on-primary hover:bg-arena-primary/90 md:flex-1"
+              className="press h-[50px] w-full rounded-arena-card bg-arena-primary text-arena-section font-bold text-arena-on-primary hover:bg-arena-primary/90 md:flex-1"
               disabled={joining}
               onClick={handleJoinRoster}
               type="button"
@@ -118,7 +119,7 @@ export function AthletePromptStep({
               {t("athletePrompt.yes")}
             </Button>
             <Button
-              className="press h-[50px] w-full rounded-[14px] border border-arena-border bg-arena-surface text-[15px] font-bold text-arena-text-sec hover:bg-arena-surface-el md:flex-1"
+              className="press h-[50px] w-full rounded-arena-card border border-arena-border bg-arena-surface text-arena-section font-bold text-arena-text-sec hover:bg-arena-surface-el md:flex-1"
               disabled={joining}
               onClick={onClose}
               type="button"

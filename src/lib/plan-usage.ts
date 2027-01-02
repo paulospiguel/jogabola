@@ -1,15 +1,21 @@
 import {
   and,
   count,
+  countDistinct,
   eq,
+  gt,
   gte,
   inArray,
   isNull,
   lt,
+  ne,
+  notExists,
   notInArray,
+  sql,
 } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
+  teamMembershipInvitations as invitations,
   matchSessions,
   players,
   teamMembers,
@@ -42,15 +48,37 @@ export async function getTeamOwnerPlan(
   return { ownerId: row.ownerId, planTier: normalizePlanTier(row.planTier) };
 }
 
-/** Roster members plus pending invites not yet linked to an account. */
+/** Count roster members and places held by legacy records or active invitations. */
 export async function hasRosterCapacity(
   teamId: number,
   executor: Pick<typeof db, "select"> = db,
+  invitedEmail?: string,
 ): Promise<boolean> {
   const plan = await getTeamOwnerPlan(teamId, executor);
   if (!plan) return false;
 
-  const [[members], [pending]] = await Promise.all([
+  const memberWithEmail = executor
+    .select({ playerId: teamMembers.playerId })
+    .from(teamMembers)
+    .innerJoin(userTable, eq(userTable.id, teamMembers.playerId))
+    .where(
+      and(
+        eq(teamMembers.teamId, teamId),
+        sql`lower(${userTable.email}) = ${invitations.email}`,
+      ),
+    );
+  const legacyInviteWithEmail = executor
+    .select({ id: players.id })
+    .from(players)
+    .where(
+      and(
+        eq(players.teamId, teamId),
+        isNull(players.userId),
+        sql`lower(${players.email}) = ${invitations.email}`,
+      ),
+    );
+
+  const [[members], [legacy], [reserved]] = await Promise.all([
     executor
       .select({ value: count() })
       .from(teamMembers)
@@ -59,9 +87,30 @@ export async function hasRosterCapacity(
       .select({ value: count() })
       .from(players)
       .where(and(eq(players.teamId, teamId), isNull(players.userId))),
+    executor
+      .select({ value: countDistinct(invitations.email) })
+      .from(invitations)
+      .where(
+        and(
+          eq(invitations.teamId, teamId),
+          eq(invitations.joinRoster, true),
+          isNull(invitations.acceptedAt),
+          isNull(invitations.revokedAt),
+          gt(invitations.expiresAt, new Date()),
+          // A person accepting or already holding a place needs no extra slot.
+          invitedEmail
+            ? ne(invitations.email, invitedEmail.trim().toLowerCase())
+            : undefined,
+          notExists(memberWithEmail),
+          notExists(legacyInviteWithEmail),
+        ),
+      ),
   ]);
 
-  return canAddPlayerToTeam(plan.planTier, members.value + pending.value);
+  return canAddPlayerToTeam(
+    plan.planTier,
+    members.value + legacy.value + reserved.value,
+  );
 }
 
 /**

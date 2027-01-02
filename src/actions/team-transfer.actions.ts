@@ -17,6 +17,8 @@ import { withAuthAction, withAuthQuery } from "@/lib/action-helpers";
 import { sendTeamTransferEmail } from "@/lib/email";
 import { isPreLaunchEligible } from "@/lib/launch-gate";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
+import { recipientLocale } from "@/lib/recipient-locale";
+import { classifyErrorSafely } from "@/lib/safe-error";
 import { type DbExecutor, recordStaffEvent } from "@/lib/staff-audit";
 import { getTeamAccess } from "@/lib/team-authz";
 import {
@@ -541,15 +543,22 @@ export const requestOwnershipTransfer = withAuthAction(
     // lost, so the request is cancelled and the owner can send it again.
     let sent = false;
     try {
-      const delivery = await sendTeamTransferEmail(recipientEmail, {
-        teamName: team.name,
-        fromName: user.name,
-        expiresAt,
-        token,
-      });
+      const delivery = await sendTeamTransferEmail(
+        recipientEmail,
+        {
+          teamName: team.name,
+          fromName: user.name,
+          expiresAt,
+          token,
+        },
+        await recipientLocale(recipientEmail),
+      );
       sent = delivery.success;
     } catch (error) {
-      console.error("[team-transfer] email send failed:", error);
+      console.error(
+        "[team-transfer] email send failed",
+        classifyErrorSafely(error),
+      );
     }
     if (!sent) {
       await cancelAfterEmailFailure(

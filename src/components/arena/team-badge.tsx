@@ -13,14 +13,13 @@ interface TeamBadgeProps {
 }
 
 const SIZE_CLASSES = {
-  xs: { box: "size-6 rounded-md", icon: "size-3.5" },
-  sm: { box: "size-8 rounded-lg", icon: "size-4" },
-  md: { box: "size-10 rounded-xl", icon: "size-5" },
-  lg: { box: "size-16 rounded-2xl", icon: "size-7" },
+  xs: { box: "size-6 rounded-arena-badge", icon: "size-3.5" },
+  sm: { box: "size-8 rounded-arena-control", icon: "size-4" },
+  md: { box: "size-10 rounded-arena-control", icon: "size-5" },
+  lg: { box: "size-16 rounded-arena-card", icon: "size-7" },
 } as const;
 
 export function TeamBadge({
-  teamId,
   name,
   logoUrl,
   size = "md",

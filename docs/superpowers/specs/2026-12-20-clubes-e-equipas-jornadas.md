@@ -115,9 +115,9 @@ Se existirem variações de copy por flag, alinhar ambas. Os CTAs dos dois percu
 | --- | --- |
 | `/pricing` | Explicar que as linhas de capacidade de equipas contam equipas, não clubes; distinguir plano de tipo de entidade. Obter limites de `src/constants/plans.ts` e estado comercial da fonte atual; não inventar um preço de clube nem alterar quotas nesta fase. |
 | `/roadmap` | Separar operações de equipa, estrutura competitiva de clube e futuros desenvolvimentos; respeitar estados reais e distinguir disponível, piloto e planeado. |
-| `/ia` | Explicar âmbito equipa/clube dos agentes e controlo humano; não vender consolidação ou automação ainda não validada. |
+| `/ai-secretary` (ligações anteriores em `/ai` e `/ia`) | Explicar o âmbito de atuação dos agentes na equipa e no clube, o controlo humano e os limites do piloto. Evitar promessas de consolidação ou automação por validar. |
 | `/waitlist`, `/contact` e áreas de contacto dos planos | Alinhar termos dos públicos quando referidos; não criar serviços, ofertas ou fluxos comerciais novos. |
-| `/equipas/[slug]` | Preservar publicação voluntária e regras do ADR 0010. Se a pertença a clube for futuramente apresentada, só com autorização e dados públicos aprovados; não inferir que o clube é público nem expor épocas, jogos privados, pagamentos ou plantel privado. O arquivo da equipa ou do clube suspende o acesso público nos termos do ADR 0010, sem implicar o arquivo da atividade recreativa da equipa. Não introduzir página pública de clube nesta entrega. |
+| `/teams/[slug]` | Preservar publicação voluntária e regras do ADR 0010. Se a pertença a clube for futuramente apresentada, só com autorização e dados públicos aprovados. Não inferir que o clube é público nem expor épocas, jogos privados, pagamentos ou plantel privado. O arquivo da equipa ou do clube suspende o acesso público nos termos do ADR 0010, sem implicar o arquivo da atividade recreativa da equipa. Não introduzir página pública de clube nesta entrega. |
 | Metadados, navegação e rodapé | Alinhar descrições onde mencionam gestão; sem novas páginas públicas obrigatórias nem repetição de texto desnecessário. |
 
 ## 4. Arena — contexto explícito e navegação coerente

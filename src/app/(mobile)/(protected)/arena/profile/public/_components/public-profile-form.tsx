@@ -1,6 +1,5 @@
 "use client";
 import {
-  ArrowLeft,
   CalendarDays,
   Camera,
   Check,
@@ -20,6 +19,7 @@ import {
   savePublicProfile,
 } from "@/actions/player-profile.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
+import { ScreenHeader } from "@/components/arena/screen-header";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast-custom";
 import type { PublishBlocker } from "@/lib/player-profile";
@@ -40,6 +40,7 @@ interface Settings extends SocialFieldsState {
   isPublic: boolean;
 }
 interface Props {
+  initialHistory: boolean;
   user: { id: string; name: string; image: string | null };
   savedHandle: string | null;
   initial: Settings;
@@ -58,6 +59,7 @@ const messages = [
   "UNDERAGE",
 ];
 export function PublicProfileForm({
+  initialHistory,
   user,
   savedHandle,
   initial,
@@ -70,7 +72,9 @@ export function PublicProfileForm({
     common = useTranslations("common");
   const router = useRouter(),
     { toast } = useToast();
-  const [panel, setPanel] = useState<Panel>("home");
+  const [panel, setPanel] = useState<Panel>(
+    initialHistory ? "history" : "home",
+  );
   const [saved, setSaved] = useState(initial);
   const [handle, setHandle] = useState(savedHandle);
   const [draft, setDraft] = useState(initial);
@@ -90,7 +94,15 @@ export function PublicProfileForm({
     ["history", History, t("history.title"), v("careerHint")],
     ["visibility", SlidersHorizontal, v("visibility"), v("visibilityHint")],
   ] as const;
+  function clearHistoryPanel() {
+    if (!new URLSearchParams(window.location.search).has("panel")) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("panel");
+    window.history.replaceState(window.history.state, "", url);
+  }
+
   function navigate(next: Panel) {
+    if (next === "home") clearHistoryPanel();
     setPanel(next);
     setError("");
     setReview(false);
@@ -146,6 +158,7 @@ export function PublicProfileForm({
       setSaved(updated);
       setDraft(updated);
       setReview(false);
+      clearHistoryPanel();
       setPanel("home");
       toast.success(t("settings.saved"));
       router.refresh();
@@ -245,36 +258,28 @@ export function PublicProfileForm({
   );
   return (
     <div className="pf-page pf-public">
-      <header className="pf-inline">
-        {panel === "home" ? (
-          <Link
-            className="pf-back press"
-            href="/arena/profile"
-            onClick={event => {
-              if (pending || changed) {
-                event.preventDefault();
-                if (!pending) setDiscard(true);
+      <ScreenHeader
+        title={panels.find(([id]) => id === panel)?.[2] ?? v("athletePage")}
+        headingRef={header}
+        back={
+          panel === "home"
+            ? {
+                href: "/arena/profile",
+                label: t("settings.back"),
+                onNavigate: event => {
+                  if (pending || changed) {
+                    event.preventDefault();
+                    if (!pending) setDiscard(true);
+                  }
+                },
               }
-            }}
-            aria-label={t("settings.back")}
-          >
-            <ArrowLeft />
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className="pf-back press"
-            aria-label={t("settings.back")}
-            disabled={pending}
-            onClick={() => (changed ? setDiscard(true) : navigate("home"))}
-          >
-            <ArrowLeft />
-          </button>
-        )}
-        <h1 ref={header} tabIndex={-1}>
-          {panels.find(([id]) => id === panel)?.[2] ?? v("athletePage")}
-        </h1>
-      </header>
+            : {
+                label: t("settings.back"),
+                disabled: pending,
+                onClick: () => (changed ? setDiscard(true) : navigate("home")),
+              }
+        }
+      />
       <section className="pf-stack pf-enter" key={panel}>
         {panel === "home" ? (
           <>

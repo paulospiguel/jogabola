@@ -22,7 +22,7 @@
   width: 100%;
   grid-template-columns: 100%;
   border: 1cqw solid var(--lime);
-  border-radius: 6cqw;
+  border-radius: var(--radius-arena-card);
   overflow: hidden;
   background: var(--arena-night);
   text-align: center;
@@ -66,7 +66,7 @@
   width: 26%;
   padding: 1cqw 2cqw;
   border-right: 0.4cqw solid var(--lime);
-  font-size: 5.6cqw;
+  font-size: var(--text-arena-section);
   overflow-wrap: anywhere;
   z-index: 1;
 }
@@ -99,7 +99,7 @@
   position: absolute;
   top: -10%;
   left: 30%;
-  font-size: 79cqw;
+  font-size: var(--text-arena-display);
   color: var(--lime);
   letter-spacing: -0.045em;
   transform: skewX(-9deg);
@@ -123,13 +123,13 @@
   border: 1cqw solid #fff;
   right: 4%;
   bottom: 4%;
-  border-radius: 50%;
+  border-radius: var(--radius-arena-pill);
   background: var(--arena-night);
 }
 .initials {
   display: grid;
   place-items: center;
-  font-size: 25cqw;
+  font-size: var(--text-arena-display);
 }
 .topActions {
   position: absolute;
@@ -149,7 +149,7 @@
   place-items: center;
   width: 15cqw;
   height: 15cqw;
-  border-radius: 50%;
+  border-radius: var(--radius-arena-pill);
   border: 0.9cqw solid var(--arena-night);
   box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 45%);
 }
@@ -174,7 +174,7 @@
   place-items: center;
   width: 10.5cqw;
   height: 10.5cqw;
-  border-radius: 50%;
+  border-radius: var(--radius-arena-pill);
   border: 0.45cqw solid rgb(255 255 255 / 28%);
   background: color-mix(in srgb, var(--arena-night) 68%, transparent);
   color: #fff;
@@ -203,7 +203,7 @@
 .stub {
   border-top: 1.4cqw dotted var(--arena-night);
   text-transform: uppercase;
-  font-size: 5.4cqw;
+  font-size: var(--text-arena-body);
   padding-inline: 4cqw;
 }
 .stub > div,
@@ -221,11 +221,11 @@
   border-left: 0.45cqw solid currentColor;
 }
 .stub strong {
-  font-size: 15cqw;
+  font-size: var(--text-arena-display);
   letter-spacing: -0.02em;
 }
 .stub > div:first-child strong {
-  font-size: 20cqw;
+  font-size: var(--text-arena-display);
   line-height: 0.88;
 }
 .stub svg {
@@ -235,7 +235,7 @@
 }
 .brand {
   gap: 1cqw;
-  font-size: 6cqw;
+  font-size: var(--text-arena-section);
   padding-bottom: 1cqw;
 }
 .brand svg {
@@ -273,7 +273,7 @@
   border-bottom: 0.5cqw solid var(--lime);
 }
 .top .crest {
-  font-size: 5.6cqw;
+  font-size: var(--text-arena-section);
   overflow-wrap: anywhere;
   max-height: 100%;
   overflow: hidden;
@@ -283,20 +283,20 @@
   color: var(--arena-night);
   background: var(--lime);
   text-transform: uppercase;
-  font-size: 6.3cqw;
+  font-size: var(--text-arena-section);
   transform: skewX(-10deg);
   padding: 1cqw 3cqw;
-  border-radius: 1cqw;
+  border-radius: var(--radius-arena-badge);
   white-space: nowrap;
 }
 .metrics {
   text-transform: uppercase;
-  font-size: 4.7cqw;
+  font-size: var(--text-arena-body);
   padding-inline: 1cqw;
   gap: 0;
 }
 .metrics strong {
-  font-size: 11cqw;
+  font-size: var(--text-arena-heading);
 }
 .metrics svg {
   width: 7cqw;
@@ -314,7 +314,7 @@
 .empty {
   display: grid;
   place-items: center;
-  font-size: 7cqw;
+  font-size: var(--text-arena-section);
   color: var(--lime);
 }
 .ribbon {
@@ -324,10 +324,10 @@
   justify-content: center;
   border: 0.5cqw dashed white;
   margin: 3cqw 6cqw 5cqw;
-  border-radius: 2cqw;
+  border-radius: var(--radius-arena-badge);
   background: #00543c;
   text-transform: uppercase;
-  font-size: 6cqw;
+  font-size: var(--text-arena-section);
   font-style: italic;
   gap: 1cqw;
   overflow: hidden;
@@ -348,7 +348,7 @@
   right: 0;
   top: 0;
   color: var(--lime);
-  font-size: 26cqw;
+  font-size: var(--text-arena-display);
   transform: skewX(-9deg);
 }
 .crest > span {
@@ -358,7 +358,7 @@
   -webkit-line-clamp: 2;
 }
 .identity > span {
-  font-size: 4.7cqw;
+  font-size: var(--text-arena-body);
 }
 .identity > span:only-child {
   border-top: none;

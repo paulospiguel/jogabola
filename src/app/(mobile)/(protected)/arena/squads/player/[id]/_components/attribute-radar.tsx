@@ -70,7 +70,7 @@ export function AttributeRadar({
             className="size-2 rounded-full"
             style={{ backgroundColor: strokeColor }}
           />
-          <span className="jb-font-esports text-[12px] font-extrabold italic uppercase tracking-[0.12em] text-arena-text">
+          <span className="jb-font-esports text-arena-meta font-extrabold italic uppercase tracking-[0.12em] text-arena-text">
             {title}
           </span>
         </div>

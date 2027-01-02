@@ -1,95 +1,59 @@
-import { Section, Text } from "@react-email/components";
+import { Section } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
   CardFooter,
-  colors,
   EmailLayout,
+  Notice,
   OtpBox,
-  SectionTitle,
+  Paragraph,
+  Strong,
+  TextLink,
 } from "./base/email-layout";
 
 interface AuthOtpEmailProps {
+  locale?: string | null;
   otp: string;
   email?: string;
 }
 
-export function AuthOtpEmail({ otp, email }: AuthOtpEmailProps) {
+export function AuthOtpEmail({ locale, otp, email }: AuthOtpEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
+
   return (
-    <EmailLayout preview={`${otp} — o teu código de acesso JogaBola`}>
+    <EmailLayout
+      locale={language}
+      preview={t("authOtp.preview", { otp })}
+      hero={{
+        kicker: t("authOtp.section"),
+        title: t("authOtp.title"),
+        subtitle: t("authOtp.body"),
+        badge: "lock",
+      }}
+    >
       <CardBody>
-        <SectionTitle>Código de acesso</SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          Entrar no JogaBola
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 4px",
-            lineHeight: 1.6,
-          }}
-        >
-          Usa este código para concluir o início de sessão.
-          {email && (
-            <>
-              {" "}
-              Solicitado para{" "}
-              <span style={{ color: colors.textSec, fontWeight: 600 }}>
-                {email}
-              </span>
-              .
-            </>
-          )}
-        </Text>
+        {email ? (
+          <Paragraph muted>
+            {t.rich("authOtp.requestedFor", {
+              email,
+              strong: chunks => <Strong>{chunks}</Strong>,
+            })}
+          </Paragraph>
+        ) : null}
       </CardBody>
-
-      <OtpBox code={otp} />
-
-      <Section style={{ padding: "0 28px 24px" }}>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: "0 0 16px",
-            padding: "12px 16px",
-            backgroundColor: "#0B1622",
-            borderRadius: 10,
-            borderLeft: `3px solid ${colors.info}`,
-          }}
-        >
-          ⏱ Expira em <strong style={{ color: colors.text }}>5 minutos</strong>.
-          Não partilhes este código com ninguém.
-        </Text>
+      <OtpBox code={otp} label={t("yourCode")} />
+      <Section style={{ padding: "16px 28px 0" }}>
+        <Notice tone="info" title={t("authOtp.expiryTitle")}>
+          {t("authOtp.expiry")}
+        </Notice>
       </Section>
-
       <CardFooter>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          Não foste tu? Ignora este email — a tua conta está segura. Se
-          receberes códigos sem teres solicitado, contacta-nos em{" "}
-          <a
-            href={`${APP_URL}/contact`}
-            style={{ color: colors.textMuted, textDecoration: "underline" }}
-          >
-            suporte
-          </a>
-          .
-        </Text>
+        {t.rich("authOtp.notYou", {
+          link: chunks => (
+            <TextLink href={`${APP_URL}/contact`}>{chunks}</TextLink>
+          ),
+        })}
       </CardFooter>
     </EmailLayout>
   );

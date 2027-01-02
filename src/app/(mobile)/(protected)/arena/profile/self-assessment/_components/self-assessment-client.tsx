@@ -1,11 +1,11 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil } from "lucide-react";
-import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { saveSelfAssessment } from "@/actions/player-ratings.actions";
+import { ScreenHeader } from "@/components/arena/screen-header";
 import { useToast } from "@/hooks/use-toast-custom";
 import {
   computeOverall,
@@ -104,30 +104,19 @@ export function SelfAssessmentClient({
   }
   return (
     <div className="pf-page pf-assessment">
-      <header className="pf-inline">
-        {index === 0 ? (
-          <Link
-            className="press pf-back"
-            href="/arena/profile"
-            aria-label={t("actions.back")}
-          >
-            <ArrowLeft />
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className="press pf-back"
-            onClick={() => go(index - 1)}
-            aria-label={t("actions.back")}
-            disabled={saving}
-          >
-            <ArrowLeft />
-          </button>
-        )}
-        <h1 tabIndex={-1} ref={heading}>
-          {t("card.title")}
-        </h1>
-      </header>
+      <ScreenHeader
+        title={t("card.title")}
+        headingRef={heading}
+        back={
+          index === 0
+            ? { href: "/arena/profile", label: t("actions.back") }
+            : {
+                onClick: () => go(index - 1),
+                disabled: saving,
+                label: t("actions.back"),
+              }
+        }
+      />
       <progress
         className="pf-progress"
         aria-label={t("card.title")}

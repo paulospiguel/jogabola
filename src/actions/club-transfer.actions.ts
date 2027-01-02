@@ -15,6 +15,8 @@ import {
 import { withAuthAction, withAuthQuery } from "@/lib/action-helpers";
 import { sendClubTransferEmail } from "@/lib/email";
 import { isPreLaunchEligible } from "@/lib/launch-gate";
+import { recipientLocale } from "@/lib/recipient-locale";
+import { classifyErrorSafely } from "@/lib/safe-error";
 import {
   clubIdScopeSchema,
   clubTransferIdSchema,
@@ -488,15 +490,22 @@ export const requestClubOwnershipTransfer = withAuthAction(
 
     let sent = false;
     try {
-      const delivery = await sendClubTransferEmail(recipientEmail, {
-        clubName: club.name,
-        fromName: user.name,
-        expiresAt,
-        token,
-      });
+      const delivery = await sendClubTransferEmail(
+        recipientEmail,
+        {
+          clubName: club.name,
+          fromName: user.name,
+          expiresAt,
+          token,
+        },
+        await recipientLocale(recipientEmail),
+      );
       sent = delivery.success;
     } catch (error) {
-      console.error("[club-transfer] email send failed:", error);
+      console.error(
+        "[club-transfer] email send failed",
+        classifyErrorSafely(error),
+      );
     }
 
     if (!sent) {

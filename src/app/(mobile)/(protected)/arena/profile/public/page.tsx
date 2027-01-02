@@ -16,10 +16,15 @@ import { extractAthleteProfileDetails } from "@/lib/profile-details";
 import { CareerEditor } from "./_components/career-editor";
 import { PublicProfileForm } from "./_components/public-profile-form";
 
-export default async function PublicProfileSettingsPage() {
+export default async function PublicProfileSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ panel?: string | string[] }>;
+}) {
   const session = await getCachedSession();
   if (!session?.user) redirect("/auth");
 
+  const historyPanel = (await searchParams).panel === "history";
   const userId = session.user.id;
   const [settings, career, userRow, profileRow, history] = await Promise.all([
     db
@@ -53,6 +58,8 @@ export default async function PublicProfileSettingsPage() {
 
   return (
     <PublicProfileForm
+      key={historyPanel ? "history" : "home"}
+      initialHistory={historyPanel}
       blocker={blocker}
       history={history}
       user={{

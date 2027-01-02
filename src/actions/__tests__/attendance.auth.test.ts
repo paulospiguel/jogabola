@@ -3,27 +3,50 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   attendanceFindFirst: vi.fn(),
   can: vi.fn(),
+  canViewTeam: vi.fn(),
   getSession: vi.fn(),
   insert: vi.fn(),
   matchSessionFindFirst: vi.fn(),
   userBelongsToTeamRoster: vi.fn(),
 }));
 
-vi.mock("@/db/client", () => ({
-  db: {
+vi.mock("@/db/client", () => {
+  const executor = {
     insert: mocks.insert,
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          for: async () => [await mocks.matchSessionFindFirst()],
+        }),
+      }),
+    }),
+    update: () => ({ set: () => ({ where: async () => [] }) }),
     query: {
       attendance: { findFirst: mocks.attendanceFindFirst },
       matchSessions: { findFirst: mocks.matchSessionFindFirst },
     },
-  },
+  };
+  return {
+    db: {
+      ...executor,
+      transaction: (callback: (tx: typeof executor) => unknown) =>
+        callback(executor),
+    },
+  };
+});
+vi.mock("@/db/queries/attendance-responses", () => ({
+  recordAttendanceResponse: vi
+    .fn()
+    .mockResolvedValue({ id: 1, recorded: true }),
 }));
 vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/team-authz", () => ({
   can: mocks.can,
+  canViewTeam: mocks.canViewTeam,
   isTeamArchived: vi.fn().mockResolvedValue(false),
 }));
 vi.mock("@/lib/event-roster-access", () => ({
@@ -39,6 +62,7 @@ const { managerBlockParticipant, managerRemoveParticipant, upsertAttendance } =
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.attendanceFindFirst.mockResolvedValue(null);
+  mocks.canViewTeam.mockResolvedValue(true);
   mocks.userBelongsToTeamRoster.mockResolvedValue(true);
 });
 
@@ -98,7 +122,12 @@ describe("attendance authorization", () => {
       error: { code: "FORBIDDEN" },
     });
     expect(mocks.insert).not.toHaveBeenCalled();
-    expect(mocks.can).toHaveBeenCalledWith("user-1", 2, "attendance.manage");
+    expect(mocks.can).toHaveBeenCalledWith(
+      "user-1",
+      2,
+      "attendance.manage",
+      expect.any(Object),
+    );
   });
 
   it("rejects managerRemoveParticipant for a non-manager", async () => {

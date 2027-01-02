@@ -119,12 +119,9 @@ function shouldRetryPaymentQuery(
   return failureCount < 1;
 }
 
-export function usePayment(
-  paymentId: number | null,
-  guestAccessToken?: string,
-) {
+export function usePayment(paymentId: number | null) {
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["payment", paymentId, guestAccessToken ?? null],
+    queryKey: ["payment", paymentId],
     enabled: !!paymentId,
     refetchOnWindowFocus: true,
     retry: shouldRetryPaymentQuery,
@@ -133,12 +130,13 @@ export function usePayment(
       const { getPaymentById } = await import(
         "@/actions/payments/payments.actions"
       );
-      const res = await getPaymentById(paymentId, guestAccessToken);
+      const res = await getPaymentById(paymentId);
       if (!res.success) {
         throw new Error(res.error);
       }
       return res.data;
     },
+    gcTime: 0,
     staleTime: 0, // Always refetch — payment status changes when captain approves
   });
 

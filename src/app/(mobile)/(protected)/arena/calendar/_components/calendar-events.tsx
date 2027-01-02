@@ -1,10 +1,10 @@
 "use client";
 
-import { Calendar, ScanLine } from "lucide-react";
-import Link from "next/link";
+import { Calendar } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ArenaEmptyState } from "@/components/arena/empty-state";
 import { ArenaQueryError } from "@/components/arena/query-state";
+import { ScreenHeader } from "@/components/arena/screen-header";
 import { EVENT_STATUS } from "@/constants/event-status";
 import { useCalendarEventsState } from "../_hooks/use-calendar-events-state";
 import type {
@@ -36,7 +36,6 @@ export function CalendarEvents({
 }: CalendarEventsProps) {
   const t = useTranslations("arenaCalendar");
   const e = useTranslations("arenaEvents");
-  const tNav = useTranslations("arenaNav");
   const {
     failed,
     retry,
@@ -75,19 +74,11 @@ export function CalendarEvents({
       <div className={hideHeader ? "min-w-0" : "jb-page-inner"}>
         {/* Header */}
         {!hideHeader && (
-          <header className="jb-topbar">
-            <div>
-              <div className="jb-kicker">{t("hero.eyebrow")}</div>
-              <h1 className="jb-title">{t("hero.title")}</h1>
-            </div>
-            <Link
-              href="/arena/simulator"
-              className="press inline-flex min-h-11 items-center gap-2 rounded-lg border border-arena-border px-3 text-sm font-semibold"
-            >
-              <ScanLine size={16} aria-hidden="true" />
-              {tNav("simulator")}
-            </Link>
-          </header>
+          <ScreenHeader
+            className="mb-4"
+            title={t("hero.title")}
+            eyebrow={t("hero.eyebrow")}
+          />
         )}
 
         <CalendarControls
@@ -197,7 +188,7 @@ export function CalendarEvents({
                 ).map(([type, cfg]) => (
                   <div
                     key={type}
-                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold"
+                    className="flex items-center gap-1.5 rounded-arena-control px-3 py-1.5 text-arena-label font-semibold"
                     style={{
                       backgroundColor: cfg.bg,
                       border: `1px solid ${cfg.border}`,

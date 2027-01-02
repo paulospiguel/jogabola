@@ -39,7 +39,7 @@ export function EsportsBreadcrumb({
           <Link
             href={backHref}
             aria-label={tCommon("back")}
-            className="press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_color-mix(in_srgb,var(--color-arena-primary)_28%,transparent)] transition-colors hover:bg-arena-primary/90"
+            className="press flex size-8 shrink-0 items-center justify-center rounded-arena-badge bg-arena-primary text-arena-bg shadow-[0_0_16px_color-mix(in_srgb,var(--color-arena-primary)_28%,transparent)] transition-colors hover:bg-arena-primary/90"
           >
             <ChevronLeft size={16} strokeWidth={2.8} />
           </Link>
@@ -48,7 +48,7 @@ export function EsportsBreadcrumb({
             type="button"
             onClick={() => router.back()}
             aria-label={tCommon("back")}
-            className="press flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-arena-primary text-arena-bg shadow-[0_0_16px_color-mix(in_srgb,var(--color-arena-primary)_28%,transparent)] transition-colors hover:bg-arena-primary/90"
+            className="press flex size-8 shrink-0 items-center justify-center rounded-arena-badge bg-arena-primary text-arena-bg shadow-[0_0_16px_color-mix(in_srgb,var(--color-arena-primary)_28%,transparent)] transition-colors hover:bg-arena-primary/90"
           >
             <ChevronLeft size={16} strokeWidth={2.8} />
           </button>
@@ -58,7 +58,7 @@ export function EsportsBreadcrumb({
           {segments.map((seg, idx) => {
             const isLast = idx === segments.length - 1;
             const pillClass = cn(
-              "jb-crumb-clip jb-font-esports inline-flex h-8 max-w-[180px] items-center px-4 text-[12px] font-bold tracking-wide transition-colors",
+              "jb-crumb-clip jb-font-esports inline-flex h-8 max-w-[180px] items-center px-4 text-arena-meta font-bold tracking-wide transition-colors",
               isLast
                 ? "bg-arena-surface-el text-arena-text"
                 : "bg-arena-surface/75 text-arena-text-muted hover:bg-arena-surface-el/80 hover:text-arena-text-sec",

@@ -11,50 +11,44 @@ export const paymentReviewSchema = z.object({
     .regex(/^\d+:\d*:\d+:\d+:\d*$/),
 });
 
-export const createPaymentSchema = z.object({
-  matchReservationId: z
-    .number()
-    .int()
-    .positive({ message: "VALIDATION_RESERVATION_REQUIRED" }),
-  method: z.enum(PAYMENT_METHODS),
-  guestAccessToken: z.string().optional(),
-});
+export const createPaymentSchema = z
+  .object({
+    matchReservationId: z
+      .number()
+      .int()
+      .positive({ message: "VALIDATION_RESERVATION_REQUIRED" }),
+    method: z.enum(PAYMENT_METHODS),
+    declared: z.boolean().default(false),
+  })
+  .refine(
+    data =>
+      !data.declared || data.method === "mbway" || data.method === "transfer",
+    {
+      path: ["declared"],
+    },
+  );
 
-export const submitPaymentProofSchema = z.object({
-  paymentId: z
-    .number()
-    .int()
-    .positive({ message: "VALIDATION_PAYMENT_REQUIRED" }),
-  fileUrl: z.string().url({ message: "VALIDATION_PROOF_URL_INVALID" }),
-  notes: z
-    .string()
-    .max(500, { message: "VALIDATION_NOTES_TOO_LONG" })
-    .optional(),
-  guestAccessToken: z.string().optional(),
-});
-
-export const requestPresignedUrlSchema = z.object({
-  paymentId: z.number().int().positive(),
-  contentType: z.string(),
-  sizeBytes: z.number().int().positive(),
-  guestAccessToken: z.string().optional(),
-});
-
-export const verifyPaymentProofSchema = z.object({
-  paymentProofId: z
-    .number()
-    .int()
-    .positive({ message: "VALIDATION_PAYMENT_PROOF_REQUIRED" }),
-  guestAccessToken: z.string().optional(),
-  aiCheck: z.object({
-    decision: z.enum(["likely_valid", "needs_review", "likely_invalid"]),
-    confidence: z.number().min(0).max(1),
-    extractedAmount: z.number().optional(),
-    extractedDate: z.string().optional(),
-    extractedRecipient: z.string().optional(),
-    riskFlags: z.array(z.string()).default([]),
+export const submitPaymentProofSchema = z.preprocess(
+  input =>
+    input instanceof FormData
+      ? {
+          paymentId: Number(input.get("paymentId")),
+          file: input.get("file"),
+          notes: input.get("notes") ?? undefined,
+        }
+      : undefined,
+  z.object({
+    paymentId: z
+      .number()
+      .int()
+      .positive({ message: "VALIDATION_PAYMENT_REQUIRED" }),
+    file: z.instanceof(File),
+    notes: z
+      .string()
+      .max(500, { message: "VALIDATION_NOTES_TOO_LONG" })
+      .optional(),
   }),
-});
+);
 
 export const upsertTeamPaymentSettingsSchema = z.object({
   teamId: z.number().int().positive(),
@@ -83,7 +77,6 @@ export const upsertTeamPaymentSettingsSchema = z.object({
 
 export type CreatePaymentInput = z.infer<typeof createPaymentSchema>;
 export type SubmitPaymentProofInput = z.infer<typeof submitPaymentProofSchema>;
-export type VerifyPaymentProofInput = z.infer<typeof verifyPaymentProofSchema>;
 export type UpsertTeamPaymentSettingsInput = z.infer<
   typeof upsertTeamPaymentSettingsSchema
 >;

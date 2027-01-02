@@ -43,10 +43,10 @@ function ToggleRow({
   return (
     <div className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer space-y-0.5">
-        <span className="block text-sm font-semibold text-arena-text">
+        <span className="block text-arena-body font-semibold text-arena-text">
           {title}
         </span>
-        <span className="block text-xs leading-relaxed text-arena-text-muted">
+        <span className="block text-arena-meta leading-relaxed text-arena-text-muted">
           {description}
         </span>
       </label>
@@ -78,7 +78,7 @@ export function TeamDiscoverySection({
       {anyDiscoveryEnabled && !teamLocation.trim() && (
         <div
           role="note"
-          className="flex items-start gap-2.5 rounded-xl border border-arena-warning/30 bg-arena-warning/10 px-3.5 py-3 text-xs text-arena-warning"
+          className="flex items-start gap-2.5 rounded-arena-control border border-arena-warning/30 bg-arena-warning/10 px-3.5 py-3 text-arena-meta text-arena-warning"
         >
           <AlertCircle
             size={15}
@@ -92,14 +92,14 @@ export function TeamDiscoverySection({
       {/* Matches & Competitions Discovery */}
       <section className="jb-card overflow-hidden">
         <div className="flex items-center gap-3 border-b border-arena-border bg-arena-surface-el/30 p-4">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-primary/10 text-arena-primary">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-arena-control bg-arena-primary/10 text-arena-primary">
             <Swords size={18} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-arena-text">
+            <h2 className="text-arena-body font-bold text-arena-text">
               {t("matches.title")}
             </h2>
-            <p className="text-xs text-arena-text-muted">
+            <p className="text-arena-meta text-arena-text-muted">
               {t("matches.description")}
             </p>
           </div>
@@ -139,8 +139,8 @@ export function TeamDiscoverySection({
             onChange={matchSearchRadiusKm => onChange({ matchSearchRadiusKm })}
           />
 
-          <div className="rounded-xl border border-arena-border/80 bg-arena-bg-sec/40 p-3.5">
-            <div className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-arena-text-muted">
+          <div className="rounded-arena-control border border-arena-border/80 bg-arena-bg-sec/40 p-3.5">
+            <div className="mb-3 flex items-center gap-2 text-arena-label font-bold uppercase tracking-wider text-arena-text-muted">
               <Send size={12} aria-hidden="true" />
               <span>{t("matches.interactionsTitle")}</span>
             </div>
@@ -173,14 +173,14 @@ export function TeamDiscoverySection({
       {/* New Athletes Recruitment Discovery */}
       <section className="jb-card overflow-hidden">
         <div className="flex items-center gap-3 border-b border-arena-border bg-arena-surface-el/30 p-4">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-success/10 text-arena-success">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-arena-control bg-arena-success/10 text-arena-success">
             <UserPlus size={18} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-arena-text">
+            <h2 className="text-arena-body font-bold text-arena-text">
               {t("athletes.title")}
             </h2>
-            <p className="text-xs text-arena-text-muted">
+            <p className="text-arena-meta text-arena-text-muted">
               {t("athletes.description")}
             </p>
           </div>
@@ -225,18 +225,18 @@ export function TeamDiscoverySection({
       </section>
 
       {/* Compact status summary pill bar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-arena-border/70 bg-arena-surface/70 px-3.5 py-2.5 text-[11px] text-arena-text-sec">
+      <div className="flex flex-wrap items-center gap-2 rounded-arena-control border border-arena-border/70 bg-arena-surface/70 px-3.5 py-2.5 text-arena-label text-arena-text-sec">
         <Compass size={14} className="shrink-0 text-arena-primary" />
         <span className="font-semibold text-arena-text">
           {t("summary.label")}:
         </span>
-        <span className="inline-flex items-center gap-1 rounded-md border border-arena-border bg-arena-surface-el px-2 py-0.5 font-medium">
+        <span className="inline-flex items-center gap-1 rounded-arena-badge border border-arena-border bg-arena-surface-el px-2 py-0.5 font-medium">
           <Trophy size={11} className="text-arena-primary" aria-hidden="true" />
           {value.discoverableForMatches || value.discoverableForCompetitions
             ? t("summary.matchesActive", { km: value.matchSearchRadiusKm })
             : t("summary.matchesHidden")}
         </span>
-        <span className="inline-flex items-center gap-1 rounded-md border border-arena-border bg-arena-surface-el px-2 py-0.5 font-medium">
+        <span className="inline-flex items-center gap-1 rounded-arena-badge border border-arena-border bg-arena-surface-el px-2 py-0.5 font-medium">
           <UserPlus
             size={11}
             className="text-arena-success"

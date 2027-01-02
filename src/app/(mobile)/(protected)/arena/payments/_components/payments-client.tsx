@@ -1,7 +1,6 @@
 "use client";
 import {
   Archive,
-  ArrowLeft,
   CloudOff,
   History,
   LockKeyhole,
@@ -12,6 +11,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
+import {
+  SCREEN_HEADER_ACTION,
+  SCREEN_HEADER_ICON_ACTION,
+  ScreenHeader,
+} from "@/components/arena/screen-header";
 import { LoadingStatus } from "@/components/ui/page-loader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type Charge, usePayments } from "@/hooks/use-payments";
@@ -37,10 +41,10 @@ interface Scope {
 function Loading() {
   return (
     <div className="pay-loading">
-      <Skeleton className="h-40 rounded-2xl" />
+      <Skeleton className="h-40 rounded-arena-card" />
       <LoadingStatus />
       {[1, 2, 3, 4].map(n => (
-        <Skeleton key={n} className="h-16 rounded-xl" />
+        <Skeleton key={n} className="h-16 rounded-arena-control" />
       ))}
     </div>
   );
@@ -181,15 +185,15 @@ function Workspace({ id, name, manage, owner, archived, paymentId }: Scope) {
     reset();
   };
   const title = history ? t("records") : manage ? p("title") : t("mine");
-  const root = (
-    <Link
-      className="press pay-icon"
-      aria-label={c("back")}
-      href={archived ? `/arena/team?teamId=${id}` : "/arena/payments"}
-    >
-      <ArrowLeft />
-    </Link>
-  );
+  const back =
+    paymentId || (!detailId && archived)
+      ? {
+          href: archived ? `/arena/team?teamId=${id}` : "/arena/payments",
+          label: c("back"),
+        }
+      : detailId || history
+        ? { label: c("back"), onClick: detailId ? returnToList : goHistory }
+        : undefined;
   if (methods)
     return (
       <Methods
@@ -347,52 +351,45 @@ function Workspace({ id, name, manage, owner, archived, paymentId }: Scope) {
   }
   return (
     <>
-      <header className="pay-head">
-        {paymentId || (!detailId && archived)
-          ? root
-          : (detailId || history) && (
-              <button
-                type="button"
-                className="press pay-icon"
-                aria-label={c("back")}
-                onClick={() => (detailId ? returnToList() : goHistory())}
-              >
-                <ArrowLeft />
-              </button>
-            )}
-        <h1 ref={heading} tabIndex={-1}>
-          {detailId ? t("charge") : title}
-        </h1>
-        {detailId ? (
-          <span>{detail?.id}</span>
-        ) : (
-          !archived && (
-            <>
-              {!history && manage && !!all.length && (
+      <ScreenHeader
+        className="mb-3 md:mb-5"
+        title={detailId ? t("charge") : title}
+        headingRef={heading}
+        back={back}
+        actions={
+          detailId ? (
+            <span className="text-arena-meta text-arena-text-sec">
+              {detail?.id}
+            </span>
+          ) : (
+            !archived && (
+              <>
+                {!history && manage && !!all.length && (
+                  <button
+                    type="button"
+                    className={SCREEN_HEADER_ICON_ACTION}
+                    onClick={goHistory}
+                    title={t("records")}
+                    aria-label={t("records")}
+                  >
+                    <History size={20} aria-hidden />
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="press pay-icon"
-                  onClick={goHistory}
-                  title={t("records")}
-                  aria-label={t("records")}
+                  className={SCREEN_HEADER_ACTION}
+                  onClick={() => setMethods(true)}
                 >
-                  <History size={21} />
+                  <WalletCards size={18} aria-hidden />
+                  {p("tabs.methods")}
                 </button>
-              )}
-              <button
-                type="button"
-                className="press pay-secondary"
-                onClick={() => setMethods(true)}
-              >
-                <WalletCards size={19} />
-                {p("tabs.methods")}
-              </button>
-            </>
+              </>
+            )
           )
-        )}
-      </header>
+        }
+      />
       {!archived && (
-        <p className="mb-3 wrap-anywhere text-xs font-semibold text-arena-text-sec">
+        <p className="mb-3 wrap-anywhere text-arena-meta font-semibold text-arena-text-sec">
           {name}
         </p>
       )}

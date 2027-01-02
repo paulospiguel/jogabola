@@ -1,4 +1,5 @@
 import { Client, isFullPage } from "@notionhq/client";
+import type { WaitlistPlan } from "@/constants/plans";
 
 const TypeProperty = {
   Tester: "Tester",
@@ -97,6 +98,7 @@ export const isTesterEmail = createTesterChecker(fetchTesterEmails);
 export async function addToWaitlist(
   name: string,
   email: string,
+  plan?: WaitlistPlan,
 ): Promise<void> {
   const notion = getNotionClient();
   const dataSourceId = getWaitlistDataSourceId();
@@ -116,5 +118,17 @@ export async function addToWaitlist(
         select: { name: TypeProperty.Waitlist },
       },
     },
+    ...(plan && {
+      children: [
+        {
+          type: "paragraph",
+          paragraph: {
+            rich_text: [
+              { type: "text", text: { content: `Plano pretendido: ${plan}` } },
+            ],
+          },
+        },
+      ],
+    }),
   });
 }

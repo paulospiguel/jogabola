@@ -131,7 +131,7 @@ export function CreateEventSheet({
           {editing ? <X size={21} /> : <ChevronLeft size={23} />}
         </button>
         <h2
-          className="jb-font-esports text-center text-[1.375rem] leading-tight font-bold"
+          className="jb-font-esports text-center text-arena-heading leading-tight font-bold"
           aria-live="polite"
         >
           {title}
@@ -139,7 +139,7 @@ export function CreateEventSheet({
         <span />
       </header>
       {resumed && editing && (
-        <div className="callup-draft flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-arena-surface px-5 text-sm text-arena-text">
+        <div className="callup-draft flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-arena-surface px-5 text-arena-body text-arena-text">
           <output>{discard ? c("discardQuestion") : c("resumed")}</output>
           <div className="flex items-center gap-3">
             {discard && (
@@ -180,7 +180,7 @@ export function CreateEventSheet({
             {rosterChanged && (
               <p
                 role="alert"
-                className="mb-3 rounded-xl bg-arena-warning/10 px-4 py-3 text-sm font-bold text-arena-warning"
+                className="mb-3 rounded-arena-control bg-arena-warning/10 px-4 py-3 text-arena-body font-bold text-arena-warning"
               >
                 {t("errors.ROSTER_CHANGED")}
               </p>
@@ -227,7 +227,7 @@ export function CreateEventSheet({
               t={t}
             />
             {!scheduleValid && (
-              <p role="alert" className="text-sm text-arena-danger">
+              <p role="alert" className="text-arena-body text-arena-danger">
                 {form.startDate && form.startDate.getTime() <= Date.now()
                   ? c("future")
                   : form.scheduleType === "recurring" && !form.recurrenceEndDate
@@ -264,7 +264,7 @@ export function CreateEventSheet({
       {(error || needsReconciliation || (!editing && rosterError)) && (
         <div
           role="alert"
-          className="max-h-[28dvh] shrink-0 overflow-y-auto bg-arena-surface px-5 py-2 text-sm font-bold text-arena-text"
+          className="max-h-[28dvh] shrink-0 overflow-y-auto bg-arena-surface px-5 py-2 text-arena-body font-bold text-arena-text"
         >
           {error ||
             (rosterError ? t("ticket.retry") : t("errors.ROSTER_CHANGED"))}
@@ -300,7 +300,7 @@ export function CreateEventSheet({
           key={view}
           aria-busy={sending}
           type="button"
-          className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-arena-primary px-2 text-base font-bold text-arena-on-primary disabled:opacity-50"
+          className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-arena-control bg-arena-primary px-2 text-arena-section font-bold text-arena-on-primary disabled:opacity-50"
           disabled={sending || coverUploading || (!inviting && !canAdvance)}
           onClick={event => {
             if (event.detail > 1) return;

@@ -3,6 +3,7 @@ import {
   type PaymentOverviewStatus,
 } from "@/constants/payments";
 import type { Charge } from "@/hooks/use-payments";
+import { formatArenaDate } from "@/lib/arena-date";
 export const order: PaymentOverviewStatus[] = [
   "validating",
   "pending",
@@ -82,17 +83,10 @@ export function totalLabel(
     .join(" · ");
 }
 export function eventLabel(p: Charge, locale: string) {
-  const instant = new Date(p.event.startsAt);
-  const year =
-    instant.getFullYear() === new Date().getFullYear()
-      ? ""
-      : ` ${instant.getFullYear()}`;
-  const date =
-    locale === "pt-PT"
-      ? `${instant.getDate()} ${new Intl.DateTimeFormat(locale, { month: "short" }).format(instant).replace(".", "")}`
-      : new Intl.DateTimeFormat(locale, {
-          day: "numeric",
-          month: "short",
-        }).format(instant);
-  return `${p.event.title} · ${date}${year}`;
+  const startsAt = new Date(p.event.startsAt);
+  const date = formatArenaDate(startsAt, locale, {
+    showTime: false,
+    showYear: startsAt.getFullYear() !== new Date().getFullYear(),
+  });
+  return `${p.event.title} · ${date}`;
 }

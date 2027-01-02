@@ -13,12 +13,13 @@ import {
   Trophy,
 } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { unlinkMatchSession } from "@/actions/fixtures.actions";
 import { CreateEventSheet } from "@/components/arena/create-event-sheet";
 import { Cta } from "@/components/arena/cta";
 import { useTeams } from "@/hooks/use-teams";
+import { formatArenaDate, formatArenaTime } from "@/lib/arena-date";
 import { canDo } from "@/lib/staff-ui";
 import { cn } from "@/lib/utils";
 import {
@@ -38,6 +39,7 @@ import {
   ClubSkeletonRows,
 } from "./club-ui";
 import { ConfirmSheet } from "./confirm-sheet";
+import { FixtureChange } from "./fixture-change";
 import { LinkCallupSheet } from "./link-callup-sheet";
 
 function DetailItem({
@@ -57,10 +59,10 @@ function DetailItem({
         className="shrink-0 text-arena-text-muted"
         aria-hidden="true"
       />
-      <dt className="min-w-0 wrap-anywhere text-xs font-bold uppercase tracking-[0.5px] text-arena-text-muted">
+      <dt className="min-w-0 wrap-anywhere text-arena-meta font-bold uppercase tracking-[0.5px] text-arena-text-muted">
         {label}
       </dt>
-      <dd className="col-start-2 min-w-0 wrap-anywhere text-sm sm:col-start-3 font-semibold text-arena-text">
+      <dd className="col-start-2 min-w-0 wrap-anywhere text-arena-body sm:col-start-3 font-semibold text-arena-text">
         {value}
       </dd>
     </div>
@@ -70,7 +72,7 @@ function DetailItem({
 function CallupPanel({ fixture }: { fixture: FixtureDto }) {
   const t = useTranslations("arenaClubCalendar.detail");
   const messages = useClubMessages();
-  const format = useFormatter();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const invalidate = useInvalidateClub();
   const [linking, setLinking] = useState(false);
@@ -118,7 +120,7 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3
           id="fixture-callup-heading"
-          className="flex items-center gap-2 text-sm font-bold text-arena-text"
+          className="flex items-center gap-2 text-arena-body font-bold text-arena-text"
         >
           <Link2 size={15} strokeWidth={2} aria-hidden="true" />
           {t("callupTitle")}
@@ -127,7 +129,7 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
 
       {linkedId === null ? (
         <div className="flex flex-col gap-3">
-          <p className="text-xs leading-5 text-arena-text-muted">
+          <p className="text-arena-meta leading-5 text-arena-text-muted">
             {fixture.canManage ? t("notLinkedOwner") : t("notLinkedReadOnly")}
           </p>
           {canCreateCallup && (
@@ -168,20 +170,16 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
           {callupQuery.isLoading ? (
             <ClubSkeletonRows rows={1} />
           ) : (
-            <div className="rounded-[12px] border border-arena-border bg-arena-surface-el px-3.5 py-3">
-              <div className="truncate text-sm font-bold text-arena-text">
+            <div className="rounded-arena-control border border-arena-border bg-arena-surface-el px-3.5 py-3">
+              <div className="truncate text-arena-body font-bold text-arena-text">
                 {callup?.title ?? t("callupFallback", { id: linkedId })}
               </div>
               {callup && (
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-arena-text-muted">
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-arena-label text-arena-text-muted">
                   <span className="inline-flex items-center gap-1">
                     <CalendarDays size={12} aria-hidden="true" />
-                    {format.dateTime(new Date(callup.startDate), {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
+                    {formatArenaDate(callup.startDate, locale, {
+                      timeZone: CLUB_CALENDAR_TIME_ZONE,
                     })}
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -198,7 +196,7 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
               href={`/arena/events/${linkedId}`}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "h-11 rounded-[12px] bg-arena-primary px-4 text-sm text-arena-on-primary hover:bg-arena-primary/90",
+                "h-11 rounded-arena-control bg-arena-primary px-4 text-arena-body text-arena-on-primary hover:bg-arena-primary/90",
               )}
             >
               <ExternalLink size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -279,7 +277,7 @@ function CallupPanel({ fixture }: { fixture: FixtureDto }) {
 
 export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
   const t = useTranslations("arenaClubCalendar.detail");
-  const format = useFormatter();
+  const locale = useLocale();
   const { club } = useClub();
   const query = useFixture(fixtureId);
   const calendarHref = `/arena/club/${club.id}/calendar`;
@@ -316,26 +314,22 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
               <Trophy size={12} strokeWidth={2} aria-hidden="true" />
               {fixture.competitionName}
             </div>
-            <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-arena-text">
+            <h2 className="mt-2 font-display text-arena-heading font-extrabold leading-tight text-arena-text">
               {fixture.team.name}{" "}
-              <span className="text-base text-arena-text-muted">{t("vs")}</span>{" "}
+              <span className="text-arena-section text-arena-text-muted">
+                {t("vs")}
+              </span>{" "}
               {fixture.opponent.name}
             </h2>
-            <p className="mt-3 text-sm font-semibold text-arena-text-sec">
-              {format.dateTime(startsAt, {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
+            <p className="mt-3 text-arena-body font-semibold text-arena-text-sec">
+              {formatArenaDate(startsAt, locale, {
+                style: "long",
+                showTime: false,
                 timeZone: CLUB_CALENDAR_TIME_ZONE,
               })}
               {" · "}
               <span className="whitespace-nowrap text-arena-text">
-                {format.dateTime(startsAt, {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: CLUB_CALENDAR_TIME_ZONE,
-                })}
+                {formatArenaTime(startsAt, locale, CLUB_CALENDAR_TIME_ZONE)}
               </span>
             </p>
           </div>
@@ -356,11 +350,14 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
               value={fixture.competitionName}
             />
           </dl>
-          <p className="px-1 text-[11px] text-arena-text-muted">
+          <p className="px-1 text-arena-label text-arena-text-muted">
             {t("timeZoneNote", { zone: CLUB_CALENDAR_TIME_ZONE })}
           </p>
         </div>
-        <CallupPanel fixture={fixture} />
+        <div className="flex flex-col gap-4">
+          <FixtureChange fixture={fixture} />
+          <CallupPanel fixture={fixture} />
+        </div>
       </div>
     );
   }
@@ -371,7 +368,7 @@ export function FixtureDetail({ fixtureId }: { fixtureId: number | null }) {
         href={calendarHref}
         className={cn(
           CLUB_LINK_BUTTON_CLASS,
-          "h-11 self-start rounded-[10px] px-2 text-xs text-arena-text-sec hover:text-arena-text",
+          "h-11 self-start rounded-arena-control px-2 text-arena-meta text-arena-text-sec hover:text-arena-text",
         )}
       >
         <ArrowLeft size={15} aria-hidden="true" />

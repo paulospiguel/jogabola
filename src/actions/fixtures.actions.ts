@@ -1,9 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { db } from "@/db/client";
 import * as clubCalendar from "@/db/queries/club-calendar";
 import { withAuthAction } from "@/lib/action-helpers";
+import { scheduleCallupEmails } from "@/lib/callup-email-delivery";
 import {
+  changeFixtureSchema,
   createFixtureSchema,
   fixtureScopeSchema,
   linkMatchSessionSchema,
@@ -35,4 +39,23 @@ export const listClubFixtures = withAuthAction(
 
 export const getFixture = withAuthAction(fixtureScopeSchema, (user, input) =>
   clubCalendar.getFixture(db, user.id, input),
+);
+
+export const changeFixture = withAuthAction(
+  changeFixtureSchema,
+  async (user, input) => {
+    const result = await clubCalendar.changeFixture(db, user.id, input);
+    if (result.success) {
+      const { clubId, linkedMatchSessionId } = result.data;
+      revalidatePath(`/arena/club/${clubId}/calendar`);
+      revalidatePath(`/arena/club/${clubId}/fixtures/${input.fixtureId}`);
+      if (linkedMatchSessionId) {
+        revalidatePath("/arena/events");
+        revalidatePath(`/arena/events/${linkedMatchSessionId}`);
+        revalidatePath("/event/[id]", "page");
+        scheduleCallupEmails([linkedMatchSessionId]);
+      }
+    }
+    return result;
+  },
 );
