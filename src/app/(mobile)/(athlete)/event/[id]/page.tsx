@@ -15,6 +15,38 @@ interface Params {
   searchParams: Promise<{ manage?: string; openPayment?: string }>;
 }
 
+function findPaidReservation(
+  event: { id: number; priceCents: number },
+  userId: string,
+) {
+  if (!userId || event.priceCents <= 0) return null;
+  return db.query.matchReservations.findFirst({
+    columns: { id: true },
+    where: and(
+      eq(matchReservations.matchSessionId, event.id),
+      eq(matchReservations.playerId, userId),
+    ),
+  });
+}
+
+/** Works for signed-in athletes and for guests holding a reservation. */
+async function findPersonalStatus(
+  eventId: number,
+  userId: string,
+  guest: Awaited<ReturnType<typeof findGuestReservation>>,
+) {
+  if (userId) return getUserEventAttendanceStatus(eventId, userId);
+  if (!guest) return null;
+  const row = await db.query.attendance.findFirst({
+    columns: { status: true },
+    where: and(
+      eq(attendance.matchSessionId, eventId),
+      eq(attendance.playerId, guest.playerId),
+    ),
+  });
+  return row?.status ?? null;
+}
+
 export default async function AthleteEventPage({
   params,
   searchParams,
@@ -37,31 +69,12 @@ export default async function AthleteEventPage({
   }
 
   const guest = userId ? null : await findGuestReservation(event.id);
-  const [myStatus, organizer, reservation, guestStatus, query] =
-    await Promise.all([
-      userId ? getUserEventAttendanceStatus(event.id, userId) : null,
-      queryEventOrganizerByTeamId(event.teamId),
-      userId && event.priceCents > 0
-        ? db.query.matchReservations.findFirst({
-            columns: { id: true },
-            where: and(
-              eq(matchReservations.matchSessionId, event.id),
-              eq(matchReservations.playerId, userId),
-            ),
-          })
-        : null,
-      guest
-        ? db.query.attendance.findFirst({
-            columns: { status: true },
-            where: and(
-              eq(attendance.matchSessionId, event.id),
-              eq(attendance.playerId, guest.playerId),
-            ),
-          })
-        : null,
-      searchParams,
-    ]);
-  const personalStatus = myStatus ?? guestStatus?.status ?? null;
+  const [personalStatus, organizer, reservation, query] = await Promise.all([
+    findPersonalStatus(event.id, userId, guest),
+    queryEventOrganizerByTeamId(event.teamId),
+    findPaidReservation(event, userId),
+    searchParams,
+  ]);
 
   return (
     <AthleteEventDetail

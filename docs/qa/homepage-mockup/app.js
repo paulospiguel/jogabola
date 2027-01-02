@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],img=n=>`../../../public/images/${n}.webp`,ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
-const still=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+const still=typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 const names=['Rui Santos','Tiago Rocha','Ana Silva','Inês Lopes','Diogo Alves','Maria Reis','José Luz','Eva Pinto','David Vila','André Lima'];
 const ini=n=>n.split(' ').map(w=>w[0]).join(''),yes=i=>i!==1&&i!==9;
 
