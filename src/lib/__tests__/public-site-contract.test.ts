@@ -122,7 +122,7 @@ describe("public website production contract", () => {
     expect(hero).toContain("HomeAction");
     expect(hero).toContain("FREE_PLAN_LIMITS");
     expect(hero).toContain('t("example")');
-    expect(plans).toContain("PLAN_ORDER");
+    expect(plans).toContain("SELLABLE_PLAN_TIERS");
     expect(plans).toContain("/contact?plan=champion#champion");
     expect(contact).toContain("APP.CONTACT.SUPPORT_EMAIL");
     expect(contact).toContain('id="champion"');
