@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import s from "./gallery.module.css";
+import { keyed } from "./presentation";
 
 export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -14,12 +15,12 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   return (
     <>
       <div data-block="gallery" data-count={photos.length}>
-        {photos.map((src, i) => (
+        {keyed(photos, src => src.slice(-40)).map(({ id, item: src }, i) => (
           <button
             type="button"
             className="press"
             data-part="photo"
-            key={`${i}-${src.length}`}
+            key={id}
             onClick={() => {
               setIndex(i);
               dialog.current?.showModal();
@@ -30,6 +31,8 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
           </button>
         ))}
       </div>
+      {/* Shortcuts only: Escape and the buttons below do the same. */}
+      {/* react-doctor-disable-next-line react-doctor/no-noninteractive-element-interactions */}
       <dialog
         ref={dialog}
         className={s.viewer}

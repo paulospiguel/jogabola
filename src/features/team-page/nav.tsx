@@ -1,30 +1,10 @@
 "use client";
 import { Check, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import {
-  createContext,
-  type ReactNode,
-  type RefObject,
-  useContext,
-  useState,
-} from "react";
+import { type ReactNode, useState } from "react";
 import { type PageData, type View, viewPath } from "./model";
+import { useSiteNav } from "./nav-context";
 import { initials } from "./presentation";
-
-interface SiteNav {
-  preview: boolean;
-  slug: string;
-  view: View;
-  root: RefObject<HTMLDivElement | null>;
-  go: (view: View) => void;
-}
-const Ctx = createContext<SiteNav | null>(null);
-export const SiteNavProvider = Ctx.Provider;
-export function useSiteNav() {
-  const value = useContext(Ctx);
-  if (!value) throw new Error("SiteNavProvider is missing");
-  return value;
-}
 
 type Common = {
   className?: string;

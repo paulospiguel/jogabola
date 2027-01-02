@@ -22,13 +22,15 @@ export async function PublicTeamPage({
   if (!team || (section && !team.page.sections.includes(section))) notFound();
   const chosen = team.page.language ?? "auto";
   const locale = chosen === "auto" ? await getUserLocale() : chosen;
+  // Runs on the server only; the browser receives this same value.
+  const now = Date.now();
   return (
     <NextIntlClientProvider
       locale={locale}
       messages={await siteMessages(locale)}
     >
       <main lang={locale}>
-        <TeamSite {...team} slug={slug} view={view} now={Date.now()} />
+        <TeamSite {...team} slug={slug} view={view} now={now} />
       </main>
     </NextIntlClientProvider>
   );

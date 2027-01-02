@@ -5,6 +5,7 @@ import {
   entries,
   hasOwnPage,
   initials,
+  keyed,
   landingSections,
   leaderboard,
 } from "./presentation";
@@ -15,6 +16,11 @@ describe("Team page presentation", () => {
     expect(rows.map(r => r.label)).toEqual(["João", "Lúcia", "Lúcia"]);
     expect(new Set(rows.map(r => r.id)).size).toBe(3);
     expect(initials("Boleiros da Fiel")).toBe("BDF");
+  });
+  it("gives repeated items different keys that survive reordering", () => {
+    const ids = (items: string[]) => keyed(items, v => v).map(r => r.id);
+    expect(ids(["a", "b", "a"])).toEqual(["a:0", "b:0", "a:1"]);
+    expect(ids(["b", "a"])).toEqual(["b:0", "a:0"]);
   });
   it("orders numeric scores only", () => {
     expect(

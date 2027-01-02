@@ -23,22 +23,26 @@ export function landingSections(p: PageData): LandingKey[] {
   );
 }
 
-export function entries(text: string) {
+/** Stable list keys from the content; repeated items get a counter. */
+export function keyed<T>(items: readonly T[], key: (item: T) => string) {
   const counts = new Map<string, number>();
-  return text
+  return items.map(item => {
+    const base = key(item);
+    const count = counts.get(base) ?? 0;
+    counts.set(base, count + 1);
+    return { id: `${base}:${count}`, item };
+  });
+}
+
+export function entries(text: string) {
+  const lines = text
     .split(/\r?\n/)
     .map(line => line.trim())
-    .filter(Boolean)
-    .map(line => {
-      const [label, ...rest] = line.split("|");
-      const count = counts.get(line) ?? 0;
-      counts.set(line, count + 1);
-      return {
-        id: `${line}:${count}`,
-        label: label.trim(),
-        detail: rest.join("|").trim(),
-      };
-    });
+    .filter(Boolean);
+  return keyed(lines, line => line).map(({ id, item }) => {
+    const [label, ...rest] = item.split("|");
+    return { id, label: label.trim(), detail: rest.join("|").trim() };
+  });
 }
 export function leaderboard(text: string) {
   const scores = entries(text)

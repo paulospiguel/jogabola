@@ -26,6 +26,8 @@ export function useSiteData(name: string, page: PageData, serverNow?: number) {
   const upcoming = games.filter(g => g.date >= now);
   const past = games.filter(g => g.date < now).reverse();
   const next = upcoming[0];
+  const landing = landingSections(p);
+  const onLanding = new Set<string>(landing);
   return {
     name,
     p,
@@ -38,12 +40,12 @@ export function useSiteData(name: string, page: PageData, serverNow?: number) {
     hasAgenda: p.sections.includes("agenda"),
     hasRoster: p.sections.includes("roster"),
     players: p.sections.includes("roster") ? entries(p.roster) : [],
-    landing: landingSections(p),
+    landing,
     /** Every enabled block in the team's order; agenda and roster show as teasers. */
     blocks: p.sections.filter(k => {
       if (k === "agenda") return true;
       if (k === "roster") return entries(p.roster).length > 0;
-      return landingSections(p).includes(k);
+      return onLanding.has(k);
     }),
     sponsors: p.partners.filter(item => item.name),
     last: entries(p.history)[0],

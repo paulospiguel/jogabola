@@ -5,16 +5,16 @@ import {
   Appeal,
   BlockBody,
   Contact,
-  icons,
   NextGame,
   PageTabs,
   SubPage,
-  useBlockTitle,
 } from "../blocks";
+import { icons } from "../icons";
 import { Crest, PageLink, ShareButton } from "../nav";
 import { Shirt } from "../shirt";
 import type { Site } from "../site-data";
 import { SponsorRail } from "../sponsor-rail";
+import { useBlockTitle } from "../use-block-title";
 import m from "./matchday.module.css";
 
 export function Matchday({ site, view }: { site: Site; view: string }) {
@@ -130,7 +130,7 @@ export function Matchday({ site, view }: { site: Site; view: string }) {
             heading={(text, count) => (
               <h1 id="team-view-title" tabIndex={-1}>
                 {text}
-                {count && <small>{count}</small>}
+                {count ? <small>{count}</small> : null}
               </h1>
             )}
           />

@@ -9,7 +9,7 @@ import { Matchday } from "./layouts/matchday";
 import { Neighbourhood } from "./layouts/neighbourhood";
 import { Orbit } from "./layouts/orbit";
 import type { PageData, View } from "./model";
-import { SiteNavProvider } from "./nav";
+import { SiteNavProvider } from "./nav-context";
 import { themeVars, useSiteData } from "./site-data";
 
 const layouts = {

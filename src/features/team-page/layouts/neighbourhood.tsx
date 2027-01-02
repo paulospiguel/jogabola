@@ -1,18 +1,12 @@
 "use client";
 import { CalendarDays, House, Instagram, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import {
-  Appeal,
-  BlockBody,
-  Contact,
-  icons,
-  NextGame,
-  SubPage,
-  useBlockTitle,
-} from "../blocks";
+import { Appeal, BlockBody, Contact, NextGame, SubPage } from "../blocks";
+import { icons } from "../icons";
 import { Crest, PageLink, ShareButton } from "../nav";
 import { Shirt } from "../shirt";
 import type { Site } from "../site-data";
+import { useBlockTitle } from "../use-block-title";
 import n from "./neighbourhood.module.css";
 
 export function Neighbourhood({ site, view }: { site: Site; view: string }) {
@@ -139,7 +133,7 @@ export function Neighbourhood({ site, view }: { site: Site; view: string }) {
                   <h1 id="team-view-title" tabIndex={-1}>
                     {text}
                   </h1>
-                  {count && <span>{count}</span>}
+                  {count ? <span>{count}</span> : null}
                 </header>
               )}
             />

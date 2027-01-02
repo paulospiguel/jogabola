@@ -1,17 +1,11 @@
 "use client";
 import { Instagram } from "lucide-react";
 import { useTranslations } from "next-intl";
-import {
-  Appeal,
-  BlockBody,
-  Contact,
-  PageTabs,
-  SubPage,
-  useBlockTitle,
-} from "../blocks";
+import { Appeal, BlockBody, Contact, PageTabs, SubPage } from "../blocks";
 import { Crest, PageLink, ShareButton } from "../nav";
 import { Shirt } from "../shirt";
 import type { Site } from "../site-data";
+import { useBlockTitle } from "../use-block-title";
 import o from "./orbit.module.css";
 
 const utc = (v: string) =>
@@ -23,118 +17,142 @@ const utc = (v: string) =>
     +v.slice(14, 16),
   );
 
+function Countdown({ date, now }: { date: string; now: string }) {
+  const t = useTranslations("teamPage");
+  const left = Math.max(0, utc(date) - utc(now));
+  return (
+    <div className={o.count} role="timer" aria-label={t("next")}>
+      {(
+        [
+          ["days", Math.floor(left / 864e5)],
+          ["hours", Math.floor((left % 864e5) / 36e5)],
+          ["minutes", Math.floor((left % 36e5) / 6e4)],
+        ] as const
+      ).map(([unit, value]) => (
+        <div key={unit}>
+          <strong>{String(value).padStart(2, "0")}</strong>
+          <span>{t(unit)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Dock({ site, home }: { site: Site; home: boolean }) {
+  const t = useTranslations("teamPage");
+  const { p, name } = site;
+  return (
+    <header className={o.dock}>
+      <PageLink to="home" className={o.brand}>
+        <Crest p={p} name={name} className={o.crest} />
+        <b>{name}</b>
+      </PageLink>
+      <nav aria-label={t("sections")} className={o.nav}>
+        <PageLink to="home" aria-current={home ? "page" : undefined}>
+          {t("home")}
+        </PageLink>
+        <PageTabs site={site} />
+      </nav>
+      <div className={o.tools}>
+        {p.instagram && (
+          <a
+            className="press"
+            aria-label={t("instagram")}
+            href={p.instagram}
+            rel="noreferrer"
+            target="_blank"
+          >
+            <Instagram size={18} />
+          </a>
+        )}
+        <ShareButton className={o.share} />
+      </div>
+    </header>
+  );
+}
+
+function Hero({ site }: { site: Site }) {
+  const t = useTranslations("teamPage");
+  const { p, name, next, nextParts: d } = site;
+  return (
+    <section className={o.hero}>
+      {site.hasAgenda && (
+        <p className={o.chip}>
+          <i aria-hidden />
+          {next && d
+            ? `${t("next")} · ${d.day} ${d.month} · ${d.hour}`
+            : t("pending")}
+        </p>
+      )}
+      <h1 tabIndex={-1}>{name}</h1>
+      {p.bio && <p className={o.bio}>{p.bio}</p>}
+      <div className={o.actions}>
+        <Contact site={site} action="join" className={o.primary} />
+        {site.hasAgenda && (
+          <PageLink to="calendar" className={o.ghost}>
+            {t("calendar")}
+          </PageLink>
+        )}
+      </div>
+      <div className={o.stage} aria-hidden={false}>
+        <span className={o.ring} aria-hidden />
+        <span className={o.ring} aria-hidden />
+        <span className={o.ring} aria-hidden />
+        <Crest p={p} name={name} className={o.heroCrest} />
+      </div>
+    </section>
+  );
+}
+
+/** Next game with its countdown, next to the support campaign. */
+function Deck({ site }: { site: Site }) {
+  const t = useTranslations("teamPage");
+  const { p, next, nextParts: d } = site;
+  return (
+    <section className={o.deck} aria-label={t("next")}>
+      {site.hasAgenda && (
+        <div className={o.panel} data-wide>
+          <div data-block="next">
+            <h2>{t("next")}</h2>
+            {next && d ? (
+              <>
+                <time dateTime={next.date} title={d.full}>
+                  <strong>{d.day}</strong>
+                  <span>{d.month}</span>
+                  <em>{d.hour}</em>
+                </time>
+                <b>{next.title}</b>
+                {next.place && <span data-part="place">{next.place}</span>}
+                <Countdown date={next.date} now={site.now} />
+              </>
+            ) : (
+              <strong data-part="pending">{t("pending")}</strong>
+            )}
+          </div>
+        </div>
+      )}
+      {p.support && (
+        <div className={o.panel}>
+          <Appeal site={site} />
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function Orbit({ site, view }: { site: Site; view: string }) {
   const t = useTranslations("teamPage");
   const title = useBlockTitle();
-  const { p, name, next, nextParts: d } = site;
+  const { p, name } = site;
   const colors = p.colors[p.theme];
   const home = view === "home";
-  const left = next ? Math.max(0, utc(next.date) - utc(site.now)) : 0;
   return (
     <div className={o.root} data-theme="recreational">
-      <header className={o.dock}>
-        <PageLink to="home" className={o.brand}>
-          <Crest p={p} name={name} className={o.crest} />
-          <b>{name}</b>
-        </PageLink>
-        <nav aria-label={t("sections")} className={o.nav}>
-          <PageLink to="home" aria-current={home ? "page" : undefined}>
-            {t("home")}
-          </PageLink>
-          <PageTabs site={site} />
-        </nav>
-        <div className={o.tools}>
-          {p.instagram && (
-            <a
-              className="press"
-              aria-label={t("instagram")}
-              href={p.instagram}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <Instagram size={18} />
-            </a>
-          )}
-          <ShareButton className={o.share} />
-        </div>
-      </header>
+      <Dock site={site} home={home} />
       {home ? (
         <>
-          <section className={o.hero}>
-            {site.hasAgenda && (
-              <p className={o.chip}>
-                <i aria-hidden />
-                {next && d
-                  ? `${t("next")} · ${d.day} ${d.month} · ${d.hour}`
-                  : t("pending")}
-              </p>
-            )}
-            <h1 tabIndex={-1}>{name}</h1>
-            {p.bio && <p className={o.bio}>{p.bio}</p>}
-            <div className={o.actions}>
-              <Contact site={site} action="join" className={o.primary} />
-              {site.hasAgenda && (
-                <PageLink to="calendar" className={o.ghost}>
-                  {t("calendar")}
-                </PageLink>
-              )}
-            </div>
-            <div className={o.stage} aria-hidden={false}>
-              <span className={o.ring} aria-hidden />
-              <span className={o.ring} aria-hidden />
-              <span className={o.ring} aria-hidden />
-              <Crest p={p} name={name} className={o.heroCrest} />
-            </div>
-          </section>
-          {(site.hasAgenda || p.support) && (
-            <section className={o.deck} aria-label={t("next")}>
-              {site.hasAgenda && (
-                <div className={o.panel} data-wide>
-                  <div data-block="next">
-                    <h2>{t("next")}</h2>
-                    {next && d ? (
-                      <>
-                        <time dateTime={next.date} title={d.full}>
-                          <strong>{d.day}</strong>
-                          <span>{d.month}</span>
-                          <em>{d.hour}</em>
-                        </time>
-                        <b>{next.title}</b>
-                        {next.place && (
-                          <span data-part="place">{next.place}</span>
-                        )}
-                        <div
-                          className={o.count}
-                          role="timer"
-                          aria-label={t("next")}
-                        >
-                          {(
-                            [
-                              ["days", Math.floor(left / 864e5)],
-                              ["hours", Math.floor((left % 864e5) / 36e5)],
-                              ["minutes", Math.floor((left % 36e5) / 6e4)],
-                            ] as const
-                          ).map(([unit, value]) => (
-                            <div key={unit}>
-                              <strong>{String(value).padStart(2, "0")}</strong>
-                              <span>{t(unit)}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </>
-                    ) : (
-                      <strong data-part="pending">{t("pending")}</strong>
-                    )}
-                  </div>
-                </div>
-              )}
-              {p.support && (
-                <div className={o.panel}>
-                  <Appeal site={site} />
-                </div>
-              )}
-            </section>
-          )}
+          <Hero site={site} />
+          {(site.hasAgenda || p.support) && <Deck site={site} />}
           <div className={o.blocks}>
             {site.blocks.map(kind => (
               <section
@@ -173,7 +191,7 @@ export function Orbit({ site, view }: { site: Site; view: string }) {
                 <h1 id="team-view-title" tabIndex={-1}>
                   {text}
                 </h1>
-                {count && <span>{count}</span>}
+                {count ? <span>{count}</span> : null}
               </header>
             )}
           />

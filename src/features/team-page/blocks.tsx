@@ -2,11 +2,6 @@
 import {
   ArrowUpRight,
   CalendarDays,
-  ChartColumn,
-  Goal,
-  Handshake,
-  History,
-  Images,
   MapPin,
   Search,
   Trophy,
@@ -16,26 +11,18 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useAnalytics } from "@/providers/analytics";
 import { Gallery } from "./gallery";
-import { PageLink, useSiteNav } from "./nav";
+import { PageLink } from "./nav";
+import { useSiteNav } from "./nav-context";
 import {
   dateParts,
   entries,
   initials,
+  keyed,
   type LandingKey,
   leaderboard,
 } from "./presentation";
 import type { Site } from "./site-data";
-
-export const icons = {
-  agenda: CalendarDays,
-  roster: Users,
-  history: History,
-  stats: ChartColumn,
-  gallery: Images,
-  scorers: Goal,
-  trophies: Trophy,
-  partners: Handshake,
-} as const;
+import type { Kind } from "./use-block-title";
 
 export function Contact({
   site,
@@ -132,10 +119,10 @@ export function Fixtures({
 }) {
   return (
     <ol data-block="fixtures">
-      {games.map((g, i) => {
+      {keyed(games, g => `${g.date}:${g.title}`).map(({ id, item: g }) => {
         const d = dateParts(g.date, locale);
         return (
-          <li key={`${g.date}-${i}`}>
+          <li key={id}>
             <time dateTime={g.date} title={d.full}>
               <strong>{d.day}</strong>
               <span>{d.month}</span>
@@ -214,8 +201,8 @@ export function Block({ kind, site }: { kind: LandingKey; site: Site }) {
   if (kind === "partners")
     return (
       <ul data-block="partners">
-        {site.sponsors.map((item, i) => (
-          <li key={`${item.name}-${i}`}>
+        {keyed(site.sponsors, s => s.name).map(({ id, item }) => (
+          <li key={id}>
             {item.logo ? (
               <img loading="lazy" src={item.logo} alt="" />
             ) : (
@@ -354,11 +341,6 @@ export function SubPage({
   );
 }
 
-export type Kind = "agenda" | "roster" | LandingKey;
-export function useBlockTitle() {
-  const t = useTranslations("teamPage");
-  return (kind: Kind) => (kind === "agenda" ? t("calendar") : t(kind));
-}
 /** The content of one landing block; agenda and roster are teasers for their own page. */
 export function BlockBody({ kind, site }: { kind: Kind; site: Site }) {
   const t = useTranslations("teamPage");
