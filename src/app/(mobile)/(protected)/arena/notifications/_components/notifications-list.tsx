@@ -228,6 +228,26 @@ export function NotificationsList({
   );
 }
 
+function notificationLink({ type, metadata }: Notification) {
+  const data = metadata as {
+    eventSlug?: unknown;
+    audience?: unknown;
+    paymentId?: unknown;
+  } | null;
+  if (
+    type === "payment_validation_required" &&
+    Number.isSafeInteger(data?.paymentId)
+  )
+    return { href: `/arena/payments/PAY-${data?.paymentId}`, review: true };
+  if (
+    typeof data?.eventSlug !== "string" ||
+    !/^[\da-f-]{36}$/i.test(data.eventSlug)
+  )
+    return null;
+  const base = data.audience === "staff" ? "/arena/events" : "/event";
+  return { href: `${base}/${data.eventSlug}`, review: false };
+}
+
 function NotificationRow({
   notification,
   locale,
@@ -245,20 +265,7 @@ function NotificationRow({
   const charges = useTranslations("charges");
   const text = notificationText(notification, useTranslations(), locale);
   const timeAgo = formatRelativeTime(notification.createdAt, locale);
-  const metadata = notification.metadata as {
-    eventSlug?: unknown;
-    audience?: unknown;
-    paymentId?: unknown;
-  } | null;
-  const review =
-    notification.type === "payment_validation_required" &&
-    Number.isSafeInteger(metadata?.paymentId);
-  const href = review
-    ? `/arena/payments/PAY-${metadata?.paymentId}`
-    : typeof metadata?.eventSlug === "string" &&
-        /^[\da-f-]{36}$/i.test(metadata.eventSlug)
-      ? `${metadata.audience === "staff" ? "/arena/events" : "/event"}/${metadata.eventSlug}`
-      : null;
+  const link = notificationLink(notification);
 
   return (
     <li>
@@ -315,12 +322,12 @@ function NotificationRow({
           <span className="sr-only">{t("actions.markRead")}</span>
         )}
       </button>
-      {href && (
+      {link && (
         <Link
-          href={href}
+          href={link.href}
           className="press inline-flex min-h-11 items-center px-4 text-arena-body font-bold text-arena-primary"
         >
-          {review ? charges("reviewTitle") : callup("openEvent")}
+          {link.review ? charges("reviewTitle") : callup("openEvent")}
         </Link>
       )}
     </li>

@@ -5,10 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
 import { PAYMENT_STATUS } from "@/constants/payments";
 import { useMyPaymentForEvent } from "@/hooks/use-my-payment-for-event";
-import {
-  resolvePaymentIntlLocale,
-  toUiPaymentStatus,
-} from "@/lib/payment-status";
+import { formatMoney } from "@/lib/money";
+import { toUiPaymentStatus } from "@/lib/payment-status";
 
 const OWED: string[] = [
   PAYMENT_STATUS.PENDING,
@@ -41,11 +39,7 @@ export function AttendanceCost({
   );
   if (!event.priceCents) return null;
 
-  const money = (cents: number) =>
-    new Intl.NumberFormat(resolvePaymentIntlLocale(locale), {
-      style: "currency",
-      currency: event.currency || "EUR",
-    }).format(cents / 100);
+  const money = (cents: number) => formatMoney(cents, event.currency, locale);
   const owed = confirmed && payment && OWED.includes(payment.status);
 
   return (

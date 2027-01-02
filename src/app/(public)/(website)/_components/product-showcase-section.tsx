@@ -1,159 +1,109 @@
 "use client";
-import { ArrowRight, CircleCheck, Clock } from "lucide-react";
-import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
-import { JbAvatar } from "@/components/arena/avatar";
-import { FEATURES } from "@/lib/features";
 
-const positions = [
-  "GK",
-  "DEF",
-  "DEF",
-  "DEF",
-  "MID",
-  "MID",
-  "MID",
-  "FWD",
-  "FWD",
-  "FWD",
-] as const;
-const tasks = ["availability", "costs", "roster"] as const;
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+import { BallMark } from "./ball-mark";
+import { type MatchDay, MatchWeekScreen } from "./match-week-screens";
+import { useScrollFrame } from "./use-scroll-frame";
+
+const DAYS: readonly { key: MatchDay; photo: string }[] = [
+  { key: "call", photo: "kick" },
+  { key: "replies", photo: "field-mobile" },
+  { key: "prepare", photo: "stadium" },
+  { key: "play", photo: "field" },
+  { key: "settle", photo: "bola" },
+];
+const PLAYING = DAYS.findIndex(day => day.key === "play");
+const CLOCK_START = 32 * 60 + 14;
+
+/** The example clock runs only while the game is the day on screen. */
+function useMatchClock(running: boolean) {
+  const [seconds, setSeconds] = useState(CLOCK_START);
+  useEffect(() => {
+    if (!running) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setSeconds(value => value + 1), 1000);
+    return () => clearInterval(timer);
+  }, [running]);
+  return seconds;
+}
+
+/** One week of a game, told day by day beside the matching product screen. */
 export function ProductShowcaseSection() {
-  const t = useTranslations("insideGame");
-  const squad = useTranslations("arenaSquad");
-  const product = useTranslations("homeProduct");
-  const [task, setTask] = useState<(typeof tasks)[number]>("availability");
-  const [expanded, setExpanded] = useState(false);
-  const players = t.raw("players") as string[];
-  const locale = useLocale();
-  const currency = new Intl.NumberFormat(locale === "pt" ? "pt-PT" : locale, {
-    style: "currency",
-    currency: "EUR",
-    minimumFractionDigits: 0,
+  const t = useTranslations("home.week");
+  const [active, setActive] = useState(0);
+  const list = useRef<HTMLOListElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const seconds = useMatchClock(active === PLAYING);
+
+  useScrollFrame(() => {
+    if (!list.current || !rail.current) return;
+    const middle = innerHeight / 2;
+    const days = [...list.current.querySelectorAll("li")];
+    const passed = days.findLastIndex(
+      day => day.getBoundingClientRect().top < middle,
+    );
+    setActive(Math.max(0, passed));
+    const { top, height } = rail.current.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, (middle - top) / (height || 1)));
+    rail.current.style.setProperty("--p", progress.toFixed(4));
   });
-  const costs = task === "costs";
-  const roster = task === "roster";
+
   return (
-    <section id="product" className="game-product">
-      <div className="game-picker">
-        <h2>{t("who")}</h2>
-        <p>{t(FEATURES.clubCalendar ? "intro" : "teamIntro")}</p>
-        <fieldset aria-label={product("tabsAriaLabel")}>
-          {tasks.map(tab => (
-            <button
-              type="button"
-              className="press"
-              key={tab}
-              onClick={() => {
-                setTask(tab);
-                setExpanded(false);
-              }}
-              aria-pressed={tab === task}
-            >
-              {product(`tabs.${tab}`)}
-            </button>
-          ))}
-        </fieldset>
+    <section className="week" id="product" aria-labelledby="week-title">
+      <div className="wrap">
+        <h2 id="week-title">
+          {t("lead")} <em>{t("accent")}</em>
+        </h2>
+        <p className="lead">{t("body")}</p>
       </div>
-      <div className="game-preview">
-        <article key={task} className="game-ticket" aria-live="polite">
-          <header>
-            <h3>{roster ? squad("title") : t("ticket")}</h3>
-            {roster
-              ? squad("stats.playerCount", { count: players.length })
-              : t("venue")}
-          </header>
-          <div className="game-stadium">
-            <Image
-              src="/images/website/stadium.webp"
-              fill
-              sizes="(max-width: 520px) 90vw, 450px"
-              alt=""
-            />
-            <svg aria-hidden="true" viewBox="0 0 340 142">
-              <path strokeDasharray="7 6" d="M75 91C141 58 176 104 246 72" />
-              <path d="M242 65l11 12m0-14-12 15" />
-            </svg>
+      <div className="track">
+        <div className="days">
+          <div className="rail" ref={rail} aria-hidden="true">
+            <b />
+            <BallMark />
           </div>
-          {!roster && (
-            <>
-              <div className="game-stats">
-                {costs ? (
-                  <>
-                    <b>{currency.format(48)}</b>{" "}
-                    <span>{t("each", { amount: currency.format(6) })}</span>
-                  </>
-                ) : (
-                  <>
-                    <span>
-                      <b>8</b> {t("confirmed")}
-                    </span>
-                    <span>
-                      <b>2</b> {t("waiting")}
-                    </span>
-                  </>
-                )}
-              </div>
-              {costs ? (
-                <p className="px-5 text-center text-sm">{t("split")}</p>
-              ) : (
-                <div className="game-progress">
-                  <div />
-                </div>
-              )}
-            </>
-          )}
-          <ul>
-            {players.map((name, i) => {
-              const confirmed = i !== 1 && i !== 9;
-              if (
-                (costs && !confirmed) ||
-                (!costs && !roster && !expanded && i > 1)
-              )
-                return null;
-              return (
-                <li key={name}>
-                  <JbAvatar
-                    name={name}
-                    size={32}
-                    image={i === 1 ? "/images/tiago-avatar.webp" : undefined}
+          <ol ref={list}>
+            {DAYS.map(({ key, photo }) => (
+              <li key={key}>
+                <div className="inl on" aria-hidden="true">
+                  <Image
+                    src={`/images/website/${photo}.webp`}
+                    alt=""
+                    width={1376}
+                    height={768}
+                    sizes="(max-width: 1000px) 200vw, 1px"
                   />
-                  <strong>{name}</strong>
-                  <span>
-                    {roster ? (
-                      squad(`positions.${positions[i]}`)
-                    ) : costs ? (
-                      currency.format(6)
-                    ) : confirmed ? (
-                      <>
-                        <CircleCheck size={16} aria-hidden />
-                        {t("yes")}
-                      </>
-                    ) : (
-                      <>
-                        <Clock size={15} aria-hidden />
-                        {t("no")}
-                      </>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {task === "availability" && (
-            <button
-              type="button"
-              className="press"
-              aria-expanded={expanded}
-              onClick={() => setExpanded(!expanded)}
-            >
-              {expanded ? t("hide") : t("show")}{" "}
-              <ArrowRight size={16} aria-hidden />
-            </button>
-          )}
-        </article>
-        <p>{t("fiction")}</p>
+                  <MatchWeekScreen day={key} seconds={seconds} />
+                </div>
+                <p className="when">{t(`days.${key}.when`)}</p>
+                <h3>{t(`days.${key}.title`)}</h3>
+                <p>{t(`days.${key}.body`)}</p>
+                <p className="fact">{t(`days.${key}.fact`)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="stage" aria-hidden="true">
+          {DAYS.map(({ key, photo }, index) => (
+            <Image
+              key={key}
+              className={cn("bk", index === active && "on")}
+              src={`/images/website/${photo}.webp`}
+              alt=""
+              width={1376}
+              height={768}
+              sizes="(min-width: 1001px) 100vw, 1px"
+            />
+          ))}
+          {DAYS.map(({ key }, index) => (
+            <div key={key} className={cn("scr", index === active && "on")}>
+              <MatchWeekScreen day={key} seconds={seconds} />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

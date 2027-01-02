@@ -1,17 +1,15 @@
 "use client";
 
-import { Camera, ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { updateTeamLogo } from "@/actions/team-settings.actions";
+import { ImageField } from "@/components/arena/image-field";
 import { TeamBadge } from "@/components/arena/team-badge";
-import { Loader } from "@/components/ui/loader";
 import { useToast } from "@/hooks/use-toast-custom";
 import {
   uploadTeamLogoFile,
   validateTeamLogoFile,
 } from "@/lib/team-logo-upload";
-import { cn } from "@/lib/utils";
 
 interface TeamLogoSectionProps {
   teamId: number;
@@ -30,13 +28,10 @@ export function TeamLogoSection({
 }: TeamLogoSectionProps) {
   const t = useTranslations("teamSettings.logo");
   const { toast } = useToast();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file || !canEdit || busy) return;
+  const handleFile = async (file: File) => {
+    if (!canEdit || busy) return;
 
     const validation = validateTeamLogoFile(file);
     if (!validation.ok) {
@@ -72,92 +67,43 @@ export function TeamLogoSection({
       }
       onLogoChange(null);
       toast.success(t("messages.removed"));
+    } catch {
+      toast.error(t("errors.removeFailed"));
     } finally {
       setBusy(false);
     }
   };
 
-  return (
-    <section className="jb-card overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-arena-border bg-arena-surface-el/30 p-4">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-arena-control bg-arena-primary/10 text-arena-primary">
-          <Camera size={18} aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <h2 className="text-arena-body font-bold text-arena-text">
-            {t("title")}
-          </h2>
-          <p className="text-arena-meta text-arena-text-muted">
-            {t("description")}
-          </p>
-        </div>
-      </div>
+  const badge = (
+    <TeamBadge teamId={teamId} name={teamName} logoUrl={logoUrl} size="lg" />
+  );
 
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+  return (
+    <section className="jb-card p-4">
+      {canEdit ? (
+        <ImageField
+          preview={badge}
+          title={t("title")}
+          hint={t("formatsHint")}
+          uploadLabel={logoUrl ? t("changeCta") : t("uploadCta")}
+          removeLabel={t("removeAria")}
+          busy={busy}
+          onFile={file => void handleFile(file)}
+          onRemove={logoUrl ? () => void handleRemove() : undefined}
+        />
+      ) : (
         <div className="flex items-center gap-4">
-          <TeamBadge
-            teamId={teamId}
-            name={teamName}
-            logoUrl={logoUrl}
-            size="lg"
-          />
+          {badge}
           <div className="min-w-0">
-            <p className="truncate text-arena-body font-bold text-arena-text">
-              {teamName}
+            <p className="text-arena-body font-bold text-arena-text">
+              {t("title")}
             </p>
             <p className="mt-0.5 text-arena-meta text-arena-text-muted">
-              {t("formatsHint")}
+              {t("description")}
             </p>
           </div>
         </div>
-
-        {canEdit && (
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={inputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleFileChange}
-              className="sr-only"
-              aria-label={t("uploadAria")}
-              disabled={busy}
-            />
-            <button
-              aria-busy={busy}
-              type="button"
-              disabled={busy}
-              onClick={() => inputRef.current?.click()}
-              className={cn(
-                "press btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-arena-control border border-arena-primary/35 bg-arena-primary/10 px-4 text-arena-meta font-bold text-arena-primary transition-colors hover:bg-arena-primary/15",
-                busy && "cursor-not-allowed opacity-60",
-              )}
-            >
-              {busy ? (
-                <Loader className="size-3.75" />
-              ) : (
-                <ImagePlus size={15} strokeWidth={2.1} />
-              )}
-              {logoUrl ? t("changeCta") : t("uploadCta")}
-            </button>
-
-            {logoUrl && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleRemove()}
-                aria-label={t("removeAria")}
-                className={cn(
-                  "press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface-el px-3.5 text-arena-meta font-semibold text-arena-text-sec transition-colors hover:border-arena-danger/40 hover:bg-arena-danger/10 hover:text-arena-danger",
-                  busy && "cursor-not-allowed opacity-60",
-                )}
-              >
-                <Trash2 size={14} strokeWidth={2} />
-                {t("removeCta")}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+      )}
     </section>
   );
 }

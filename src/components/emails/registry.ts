@@ -12,6 +12,7 @@ import { PaymentProofRequestEmail } from "./payment-proof-request-email";
 import { PaymentRejectedEmail } from "./payment-rejected-email";
 import { PaymentReminderEmail } from "./payment-reminder-email";
 import { RosterMessageEmail } from "./roster-message-email";
+import { TeamInvitationEmail } from "./team-invitation-email";
 import { TeamTransferEmail } from "./team-transfer-email";
 import { TransferResolvedEmail } from "./transfer-resolved-email";
 import { WaitlistPromotedEmail } from "./waitlist-promoted-email";
@@ -36,6 +37,7 @@ export const EMAILS: Record<string, AnyEmail> = {
   "payment-confirmed": PaymentConfirmedEmail,
   "payment-rejected": PaymentRejectedEmail,
   "roster-message": RosterMessageEmail,
+  "team-invitation": TeamInvitationEmail,
   "team-transfer": TeamTransferEmail,
   "club-transfer": ClubTransferEmail,
   "transfer-resolved": TransferResolvedEmail,

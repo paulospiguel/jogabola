@@ -2,7 +2,13 @@ import { z } from "zod";
 
 export const teamPagePath = (slug: string) =>
   `/teams/${encodeURIComponent(slug)}`;
+export const viewPath = (slug: string, view: "home" | "roster" | "calendar") =>
+  view === "home" ? teamPagePath(slug) : `${teamPagePath(slug)}/${view}`;
 export const themes = ["commercial", "recreational", "community"] as const;
+export const views = ["home", "roster", "calendar"] as const;
+export type View = (typeof views)[number];
+/** "auto" follows the language the visitor uses in the app. */
+export const languages = ["auto", "pt", "en", "es", "fr"] as const;
 export const sections = [
   "agenda",
   "roster",
@@ -72,6 +78,8 @@ export const pageSchema = z
       recreational: palette,
       community: palette,
     }),
+    // Pages saved before this setting have no value, which means "auto".
+    language: z.enum(languages).optional(),
     bio: z.string().max(450),
     logo: image,
     photo: image,
@@ -132,13 +140,40 @@ export const pageSchema = z
   });
 export type PageData = z.infer<typeof pageSchema>;
 export type Palette = PageData["colors"]["commercial"];
+export interface Preset {
+  key: string;
+  colors: Palette;
+}
+export const presets: Record<(typeof themes)[number], Preset[]> = {
+  commercial: [
+    { key: "night", colors: ["#0b1d4d", "#eef1f8", "#ffc400"] },
+    { key: "grass", colors: ["#0d4a2f", "#f1f7f2", "#ffd23f"] },
+    { key: "crimson", colors: ["#7a0c1e", "#faf3f1", "#ffb703"] },
+    { key: "ocean", colors: ["#06304f", "#eef6fa", "#2ee6c5"] },
+    { key: "mono", colors: ["#111418", "#f3f4f6", "#ff4d2e"] },
+  ],
+  recreational: [
+    { key: "neon", colors: ["#6d4aff", "#070b16", "#00e5ff"] },
+    { key: "plasma", colors: ["#ff2d7a", "#0a0a12", "#ffd400"] },
+    { key: "aurora", colors: ["#00b894", "#06130f", "#7cffcb"] },
+    { key: "solar", colors: ["#ff6a00", "#0d0906", "#ffd166"] },
+    { key: "ice", colors: ["#3a7bff", "#050a14", "#9be7ff"] },
+  ],
+  community: [
+    { key: "sunny", colors: ["#0f7a4a", "#fff6dc", "#ff5a36"] },
+    { key: "candy", colors: ["#6d28d9", "#fdf2f8", "#f59e0b"] },
+    { key: "sea", colors: ["#0e7490", "#ecfeff", "#ff7a59"] },
+    { key: "clay", colors: ["#b4482a", "#fff4e8", "#1f7a8c"] },
+    { key: "lime", colors: ["#1a1a2e", "#f4ffe0", "#7ed321"] },
+  ],
+};
 export function initialPage(bio: string): PageData {
   return {
     theme: "commercial",
     colors: {
-      commercial: ["#1036c7", "#faf8f3", "#ff6424"],
-      recreational: ["#103844", "#fcf6eb", "#ef662e"],
-      community: ["#12333e", "#f9f4e9", "#f76929"],
+      commercial: presets.commercial[0].colors,
+      recreational: presets.recreational[0].colors,
+      community: presets.community[0].colors,
     },
     bio: bio.slice(0, 450),
     logo: "",

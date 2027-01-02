@@ -1,5 +1,5 @@
 "use client";
-import { Pencil, Settings } from "lucide-react";
+import { Camera, Pencil, Settings } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { JbAvatar } from "@/components/arena/avatar";
 import { NationalityFlag } from "@/components/arena/nationality-flag";
@@ -101,7 +101,19 @@ export function ProfileHeader({ user, rating, edit, preferences }: Props) {
         </div>
         <div className="pf-visual">
           <span aria-hidden="true">{user.shirtNumber}</span>
-          <Portrait image={user.image} name={name} id={user.id} />
+          <button
+            type="button"
+            className="press pf-photo"
+            aria-label={t(
+              user.image
+                ? "profilePage.editProfileSheet.changePhoto"
+                : "profileV5.photo",
+            )}
+            onClick={edit}
+          >
+            <Portrait image={user.image} name={name} id={user.id} />
+            <Camera size={18} aria-hidden />
+          </button>
         </div>
       </div>
     </div>

@@ -1,6 +1,9 @@
+import { Section } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
   CardBody,
+  DetailCard,
+  type DetailRow,
   EmailLayout,
   Paragraph,
   PrimaryButton,
@@ -11,7 +14,8 @@ type Props = {
   locale?: string | null;
   title: string;
   message: string;
-  details?: string;
+  when?: string;
+  place?: string;
   eventUrl?: string;
   eventLabel?: string;
   responses?: { going: string; notGoing: string };
@@ -21,12 +25,18 @@ export function CallupEmail({
   locale,
   title,
   message,
-  details,
+  when,
+  place,
   eventUrl,
   eventLabel,
   responses,
 }: Props) {
   const { locale: language, t } = emailMessages(locale);
+  const rows: DetailRow[] = [];
+  if (when)
+    rows.push({ icon: "calendar", label: t("details.when"), value: when });
+  if (place)
+    rows.push({ icon: "pin", label: t("details.place"), value: place });
   return (
     <EmailLayout
       locale={language}
@@ -35,7 +45,7 @@ export function CallupEmail({
     >
       <CardBody>
         <Paragraph>{message}</Paragraph>
-        {details && <Paragraph muted>{details}</Paragraph>}
+        {rows.length > 0 && <DetailCard rows={rows} />}
         {eventUrl && responses ? (
           <>
             <PrimaryButton
@@ -51,6 +61,7 @@ export function CallupEmail({
           <PrimaryButton href={eventUrl} label={eventLabel} />
         ) : null}
       </CardBody>
+      <Section style={{ height: 20 }} />
     </EmailLayout>
   );
 }

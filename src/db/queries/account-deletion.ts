@@ -106,6 +106,8 @@ export async function releaseUpcomingPlaces(
     .orderBy(asc(matchSessions.teamId), asc(matchSessions.id));
 
   for (const { id, teamId } of upcoming) {
+    // One transaction connection: teams are locked in a fixed order to avoid deadlocks.
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop
     await lockTeamForWrite(tx, teamId);
     const [event] = await tx
       .select()

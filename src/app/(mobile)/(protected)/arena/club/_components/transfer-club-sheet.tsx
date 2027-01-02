@@ -79,6 +79,198 @@ const inputClass =
 const warningClass =
   "flex gap-2.5 rounded-arena-control border border-arena-warning/25 bg-arena-warning/5 px-3 py-2.5 text-arena-meta leading-5 text-arena-text-sec";
 
+function PendingTransfer({
+  pending,
+  busy,
+  errorMsg,
+  onCancel,
+}: {
+  pending: PendingClubTransfer;
+  busy: boolean;
+  errorMsg: string | null;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("clubLifecycle.transfer");
+  const format = useFormatter();
+  return (
+    <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-5">
+      <div className="rounded-arena-card border border-arena-border bg-arena-surface p-4">
+        <div className="flex items-start gap-3">
+          <Clock
+            size={18}
+            className="mt-0.5 shrink-0 text-arena-highlight"
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <p className="text-arena-body font-bold text-arena-text">
+              {pending.toName ?? pending.toEmail}
+            </p>
+            {pending.toName && pending.toEmail && (
+              <p className="text-arena-meta text-arena-text-muted">
+                {pending.toEmail}
+              </p>
+            )}
+            <p className="mt-1 text-arena-meta text-arena-text-sec">
+              {t("pending.expiresAt", {
+                date: format.dateTime(new Date(pending.expiresAt), {
+                  dateStyle: "long",
+                }),
+              })}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {errorMsg && (
+        <p
+          role="alert"
+          className="text-arena-meta font-medium text-arena-danger"
+        >
+          {errorMsg}
+        </p>
+      )}
+
+      <Button
+        loading={busy}
+        type="button"
+        variant="outline"
+        disabled={busy}
+        onClick={onCancel}
+        className="press mt-auto h-11 gap-1.5 rounded-arena-control border-arena-danger/45 bg-arena-danger/10 text-arena-meta font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
+      >
+        {!busy && <X size={14} aria-hidden="true" />}
+        {t("pending.cancel")}
+      </Button>
+    </div>
+  );
+}
+
+function RecipientPicker({
+  candidates,
+  mode,
+  selectedId,
+  email,
+  onMode,
+  onSelect,
+  onEmail,
+}: {
+  candidates: ClubTransferCandidate[];
+  mode: RecipientMode;
+  selectedId: string | null;
+  email: string;
+  onMode: (mode: RecipientMode) => void;
+  onSelect: (userId: string) => void;
+  onEmail: (email: string) => void;
+}) {
+  const t = useTranslations("clubLifecycle.transfer");
+  const tRoles = useTranslations("arenaClubCalendar.roles");
+  const emailFieldId = useId();
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface p-1">
+        <button
+          type="button"
+          aria-pressed={mode === "member"}
+          onClick={() => onMode("member")}
+          className={cn(
+            "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control text-arena-meta font-bold transition-colors",
+            mode === "member"
+              ? "bg-arena-surface-el text-arena-primary"
+              : "text-arena-text-muted hover:text-arena-text",
+          )}
+        >
+          <Users2 size={14} aria-hidden="true" />
+          {t("modes.member")}
+        </button>
+        <button
+          type="button"
+          aria-pressed={mode === "email"}
+          onClick={() => onMode("email")}
+          className={cn(
+            "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control text-arena-meta font-bold transition-colors",
+            mode === "email"
+              ? "bg-arena-surface-el text-arena-primary"
+              : "text-arena-text-muted hover:text-arena-text",
+          )}
+        >
+          <Mail size={14} aria-hidden="true" />
+          {t("modes.email")}
+        </button>
+      </div>
+
+      {mode === "member" ? (
+        candidates.length === 0 ? (
+          <ArenaEmptyState
+            icon={Users2}
+            title={t("emptyCandidates.title")}
+            description={t("emptyCandidates.description")}
+          />
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {candidates.map(candidate => {
+              const selected = candidate.userId === selectedId;
+              return (
+                <li key={candidate.userId}>
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => onSelect(candidate.userId)}
+                    className={cn(
+                      "press flex w-full items-center gap-3 rounded-arena-control border px-3 py-2.5 text-left transition-colors",
+                      selected
+                        ? "border-arena-primary/50 bg-arena-primary/10"
+                        : "border-arena-border bg-arena-surface hover:bg-arena-surface-el/60",
+                    )}
+                  >
+                    <JbAvatar
+                      id={candidate.userId}
+                      name={candidate.name}
+                      image={candidate.image}
+                      size={36}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-arena-body font-bold text-arena-text">
+                        {candidate.name}
+                      </p>
+                      <p className="text-arena-label uppercase tracking-wide text-arena-text-muted">
+                        {candidate.role === "admin" ||
+                        candidate.role === "member"
+                          ? tRoles(candidate.role)
+                          : candidate.role}
+                      </p>
+                    </div>
+                    {selected && (
+                      <Check
+                        size={16}
+                        className="shrink-0 text-arena-primary"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      ) : (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={emailFieldId} className={staffLabelClass}>
+            {t("emailLabel")}
+          </Label>
+          <Input
+            id={emailFieldId}
+            type="email"
+            placeholder={t("emailPlaceholder")}
+            value={email}
+            onChange={e => onEmail(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
 export function TransferClubSheet({
   clubId,
   clubName,
@@ -88,8 +280,6 @@ export function TransferClubSheet({
   onChanged,
 }: TransferClubSheetProps) {
   const t = useTranslations("clubLifecycle.transfer");
-  const tRoles = useTranslations("arenaClubCalendar.roles");
-  const format = useFormatter();
   const { toast } = useToast();
 
   const [busy, setBusy] = useState(false);
@@ -102,7 +292,6 @@ export function TransferClubSheet({
   const [email, setEmail] = useState("");
   const [confirmName, setConfirmName] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const emailFieldId = useId();
   const confirmFieldId = useId();
 
   const selectedCandidate =
@@ -134,6 +323,8 @@ export function TransferClubSheet({
       toast.success(t("toast.requested", { recipient: recipient.label }));
       await onChanged();
       onClose();
+    } catch {
+      setErrorMsg(t(clubTransferErrorKey(undefined)));
     } finally {
       setBusy(false);
     }
@@ -151,6 +342,8 @@ export function TransferClubSheet({
       toast.success(t("toast.cancelled"));
       await onChanged();
       onClose();
+    } catch {
+      setErrorMsg(t(clubTransferErrorKey(undefined)));
     } finally {
       setBusy(false);
     }
@@ -183,157 +376,23 @@ export function TransferClubSheet({
         </SheetHeader>
 
         {pending ? (
-          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-5">
-            <div className="rounded-arena-card border border-arena-border bg-arena-surface p-4">
-              <div className="flex items-start gap-3">
-                <Clock
-                  size={18}
-                  className="mt-0.5 shrink-0 text-arena-highlight"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <p className="text-arena-body font-bold text-arena-text">
-                    {pending.toName ?? pending.toEmail}
-                  </p>
-                  {pending.toName && pending.toEmail && (
-                    <p className="text-arena-meta text-arena-text-muted">
-                      {pending.toEmail}
-                    </p>
-                  )}
-                  <p className="mt-1 text-arena-meta text-arena-text-sec">
-                    {t("pending.expiresAt", {
-                      date: format.dateTime(new Date(pending.expiresAt), {
-                        dateStyle: "long",
-                      }),
-                    })}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {errorMsg && (
-              <p
-                role="alert"
-                className="text-arena-meta font-medium text-arena-danger"
-              >
-                {errorMsg}
-              </p>
-            )}
-
-            <Button
-              loading={busy}
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={handleCancel}
-              className="press mt-auto h-11 gap-1.5 rounded-arena-control border-arena-danger/45 bg-arena-danger/10 text-arena-meta font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
-            >
-              {!busy && <X size={14} aria-hidden="true" />}
-              {t("pending.cancel")}
-            </Button>
-          </div>
+          <PendingTransfer
+            pending={pending}
+            busy={busy}
+            errorMsg={errorMsg}
+            onCancel={handleCancel}
+          />
         ) : (
           <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
-            <div className="grid grid-cols-2 gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface p-1">
-              <button
-                type="button"
-                aria-pressed={mode === "member"}
-                onClick={() => setMode("member")}
-                className={cn(
-                  "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control text-arena-meta font-bold transition-colors",
-                  mode === "member"
-                    ? "bg-arena-surface-el text-arena-primary"
-                    : "text-arena-text-muted hover:text-arena-text",
-                )}
-              >
-                <Users2 size={14} aria-hidden="true" />
-                {t("modes.member")}
-              </button>
-              <button
-                type="button"
-                aria-pressed={mode === "email"}
-                onClick={() => setMode("email")}
-                className={cn(
-                  "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control text-arena-meta font-bold transition-colors",
-                  mode === "email"
-                    ? "bg-arena-surface-el text-arena-primary"
-                    : "text-arena-text-muted hover:text-arena-text",
-                )}
-              >
-                <Mail size={14} aria-hidden="true" />
-                {t("modes.email")}
-              </button>
-            </div>
-
-            {mode === "member" ? (
-              candidates.length === 0 ? (
-                <ArenaEmptyState
-                  icon={Users2}
-                  title={t("emptyCandidates.title")}
-                  description={t("emptyCandidates.description")}
-                />
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {candidates.map(candidate => {
-                    const selected = candidate.userId === selectedId;
-                    return (
-                      <li key={candidate.userId}>
-                        <button
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => setSelectedId(candidate.userId)}
-                          className={cn(
-                            "press flex w-full items-center gap-3 rounded-arena-control border px-3 py-2.5 text-left transition-colors",
-                            selected
-                              ? "border-arena-primary/50 bg-arena-primary/10"
-                              : "border-arena-border bg-arena-surface hover:bg-arena-surface-el/60",
-                          )}
-                        >
-                          <JbAvatar
-                            id={candidate.userId}
-                            name={candidate.name}
-                            image={candidate.image}
-                            size={36}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-arena-body font-bold text-arena-text">
-                              {candidate.name}
-                            </p>
-                            <p className="text-arena-label uppercase tracking-wide text-arena-text-muted">
-                              {candidate.role === "admin" ||
-                              candidate.role === "member"
-                                ? tRoles(candidate.role)
-                                : candidate.role}
-                            </p>
-                          </div>
-                          {selected && (
-                            <Check
-                              size={16}
-                              className="shrink-0 text-arena-primary"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )
-            ) : (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor={emailFieldId} className={staffLabelClass}>
-                  {t("emailLabel")}
-                </Label>
-                <Input
-                  id={emailFieldId}
-                  type="email"
-                  placeholder={t("emailPlaceholder")}
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-            )}
+            <RecipientPicker
+              candidates={candidates}
+              mode={mode}
+              selectedId={selectedId}
+              email={email}
+              onMode={setMode}
+              onSelect={setSelectedId}
+              onEmail={setEmail}
+            />
 
             <div className={warningClass}>
               <AlertTriangle

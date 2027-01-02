@@ -162,6 +162,26 @@
   height: clamp(116px, 33vw, 176px) !important;
   font-size: var(--text-arena-display);
 }
+.pf-photo {
+  position: absolute;
+  right: 9%;
+  bottom: 24%;
+  border-radius: var(--radius-arena-pill);
+}
+.pf-photo .pf-monogram {
+  position: static;
+}
+.pf-photo > svg {
+  position: absolute;
+  right: 2%;
+  bottom: 2%;
+  box-sizing: content-box;
+  padding: 8px;
+  border: 2px solid var(--arena-night);
+  border-radius: var(--radius-arena-pill);
+  background: #c6ff00;
+  color: var(--arena-night);
+}
 /* Floodlight behind the person. */
 .pf-visual::before {
   content: "";
@@ -197,10 +217,6 @@
 .pf-radar,
 .pf-kicker {
   color: var(--arena-primary);
-}
-.pf-verified .pf-soft {
-  font-size: var(--text-arena-body);
-  padding-inline: 10px;
 }
 .pf-row {
   width: 100%;
@@ -434,8 +450,13 @@
   overflow: hidden;
   background: var(--arena-surface-el);
 }
-.pf-home[data-open="true"] .pf-monogram {
+.pf-home[data-open="true"] .pf-photo {
   inset: 0;
+}
+.pf-home[data-open="true"] .pf-photo > svg {
+  display: none;
+}
+.pf-home[data-open="true"] .pf-monogram {
   box-shadow: none;
 }
 .pf-home[data-open="true"] .pf-monogram > * {
@@ -522,8 +543,7 @@
 }
 @media (max-width: 365px) {
   .pf-country,
-  .pf-verified,
-  .pf-verified .pf-soft {
+  .pf-verified {
     font-size: var(--text-arena-body);
   }
   .pf-verified {
@@ -619,11 +639,7 @@
   font-weight: 800;
 }
 :is(.pf-page, .pf-fields, .pf-edit)
-  :is(
-    input:not([type="file"], [type="radio"], [type="checkbox"]),
-    select,
-    textarea
-  ) {
+  :is(input:not([type="file"], [type="radio"], [type="checkbox"]), textarea) {
   display: block;
   min-width: 0;
   width: 100%;
@@ -638,6 +654,14 @@
   font-weight: 600;
   line-height: 1.35;
 }
+html[data-arena-theme]
+  :is(.pf-page, .pf-fields, .pf-edit)
+  [data-slot="select-trigger"] {
+  height: 46px;
+  margin-top: 7px;
+  padding: 10px 11px;
+  background: var(--arena-bg);
+}
 .pf-edit input[readonly] {
   background: var(--arena-surface-el);
   color: var(--arena-text-sec);
@@ -646,17 +670,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-}
-.pf-photo {
-  flex-wrap: wrap;
-  gap: 7px;
-  padding: 3px 0;
-}
-.pf-photo .pf-soft {
-  font-size: var(--text-arena-body);
-  padding: 8px 10px;
-  gap: 6px;
-  flex: auto;
 }
 .pf-tabs {
   display: flex;

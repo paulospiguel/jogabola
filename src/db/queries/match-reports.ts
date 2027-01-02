@@ -313,6 +313,8 @@ export function correctMatchReport(
     for (const { id } of recorded) {
       const row = picked.get(reportParticipantKey(id));
       if (row)
+        // One transaction connection: its queries run one at a time anyway.
+        // react-doctor-disable-next-line react-doctor/async-await-in-loop
         await tx
           .update(matchReportParticipants)
           .set({ physicalStatus: row.status, goals: row.goals })

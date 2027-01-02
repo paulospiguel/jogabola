@@ -53,6 +53,38 @@ interface AthleteRsvpSheetProps {
   ) => void;
 }
 
+function PaymentStage({
+  event,
+  reservationId,
+  onIntent,
+  onPayLater,
+}: {
+  event: AthleteRsvpSheetProps["event"];
+  reservationId?: number;
+  onIntent: (method: PaymentMethod) => Promise<boolean>;
+  onPayLater: () => void;
+}) {
+  const t = useTranslations("athleteRsvp");
+  const { settings, isLoading } = useEventPaymentSettings(reservationId);
+  if (isLoading) return <LoadingStatus />;
+  if (!reservationId) return null;
+  return (
+    <RsvpPaymentStep
+      amountCents={event.priceCents}
+      currency={event.currency}
+      paymentConfig={buildRsvpPaymentConfig({
+        cashAllowed: !event.paymentRequired,
+        cashInstructions: t("cashInstructions"),
+        settings,
+      })}
+      onCashIntent={() => onIntent("cash")}
+      onMbwayProof={() => onIntent("mbway")}
+      onTransferProof={() => onIntent("transfer")}
+      onPayLater={onPayLater}
+    />
+  );
+}
+
 export function AthleteRsvpSheet({
   event,
   reservation,
@@ -78,9 +110,6 @@ export function AthleteRsvpSheet({
 
   const [loginEmail, setLoginEmail] = useState("");
   const [loginOtp, setLoginOtp] = useState("");
-
-  const { settings, isLoading: loadingPaymentSettings } =
-    useEventPaymentSettings(reservationId);
 
   function clearError() {
     setError("");
@@ -281,12 +310,6 @@ export function AthleteRsvpSheet({
     success: t("titles.success"),
   };
 
-  const paymentConfig = buildRsvpPaymentConfig({
-    cashAllowed: !event?.paymentRequired,
-    cashInstructions: t("cashInstructions"),
-    settings,
-  });
-
   return (
     <BottomSheet title={TITLES[step]} onClose={onClose}>
       <div className="flex flex-col p-5">
@@ -394,20 +417,12 @@ export function AthleteRsvpSheet({
           />
         )}
 
-        {step === "payment" && loadingPaymentSettings && <LoadingStatus />}
-        {step === "payment" && reservationId && !loadingPaymentSettings && (
-          <RsvpPaymentStep
-            amountCents={event.priceCents}
-            currency={event.currency}
-            paymentConfig={paymentConfig}
-            onCashIntent={async () =>
-              Boolean(await handlePaymentIntent("cash"))
-            }
-            onMbwayProof={async () =>
-              Boolean(await handlePaymentIntent("mbway"))
-            }
-            onTransferProof={async () =>
-              Boolean(await handlePaymentIntent("transfer"))
+        {step === "payment" && (
+          <PaymentStage
+            event={event}
+            reservationId={reservationId}
+            onIntent={async method =>
+              Boolean(await handlePaymentIntent(method))
             }
             onPayLater={() => setStep("success")}
           />

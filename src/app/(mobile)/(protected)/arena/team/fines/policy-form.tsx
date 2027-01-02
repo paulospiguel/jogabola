@@ -5,7 +5,7 @@ import { type FormEvent, useState, useTransition } from "react";
 import { setTeamFinePolicy, waiveTeamFine } from "@/actions/fines.actions";
 import { Cta } from "@/components/arena/cta";
 import { ArenaField, ArenaInput } from "@/components/arena/form-field";
-import { resolvePaymentIntlLocale } from "@/lib/payment-status";
+import { formatMoney } from "@/lib/money";
 
 interface FineRow {
   id: number;
@@ -89,10 +89,7 @@ export function FinePolicyForm({
                   <strong>{fine.name || workflow("unnamedAthlete")}</strong>
                   <p className="text-arena-text-sec">
                     {fine.event} ·{" "}
-                    {new Intl.NumberFormat(resolvePaymentIntlLocale(locale), {
-                      style: "currency",
-                      currency: fine.currency,
-                    }).format(fine.amount / 100)}
+                    {formatMoney(fine.amount, fine.currency, locale)}
                   </p>
                 </div>
                 <Cta

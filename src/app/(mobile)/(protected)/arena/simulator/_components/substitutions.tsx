@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ArenaSelect } from "@/components/arena/form-field";
 import type {
   Frame,
   MatchFormatSettings,
@@ -45,31 +46,27 @@ export function Substitutions({
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <label className="grid min-w-0 grid-cols-1 gap-1 text-arena-body text-arena-text-sec">
           {t("out")}
-          <select
-            className={controlClass}
-            value={selectedOut}
-            onChange={event => setOut(Number(event.target.value))}
-          >
-            {onPitch.map(number => (
-              <option key={number} value={number}>
-                {t("player", { number })}
-              </option>
-            ))}
-          </select>
+          <ArenaSelect
+            className="gap-1 px-2"
+            value={String(selectedOut)}
+            onValueChange={number => setOut(Number(number))}
+            options={onPitch.map(number => ({
+              value: number,
+              label: t("player", { number }),
+            }))}
+          />
         </label>
         <label className="grid min-w-0 grid-cols-1 gap-1 text-arena-body text-arena-text-sec">
           {t("in")}
-          <select
-            className={controlClass}
-            value={selectedIn}
-            onChange={event => setIncoming(Number(event.target.value))}
-          >
-            {bench.map(number => (
-              <option key={number} value={number}>
-                {t("player", { number })}
-              </option>
-            ))}
-          </select>
+          <ArenaSelect
+            className="gap-1 px-2"
+            value={String(selectedIn)}
+            onValueChange={number => setIncoming(Number(number))}
+            options={bench.map(number => ({
+              value: number,
+              label: t("player", { number }),
+            }))}
+          />
         </label>
         <label className="grid min-w-0 grid-cols-1 gap-1 text-arena-body text-arena-text-sec">
           {t("minute")}

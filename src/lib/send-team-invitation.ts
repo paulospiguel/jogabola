@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { TeamInvitationEmail } from "@/components/emails/team-invitation-email";
 import { createMembershipInvitation } from "@/db/queries/team-membership-invitations";
 import type { ActionResult } from "@/types/common";
 import { sendEmail } from "./email";
@@ -33,30 +34,17 @@ export async function sendTeamInvitation(
       input.kind === "staff"
         ? emailMessages(language, "teamStaff").t(`titles.${input.title}`)
         : t("rosterRole");
-    const detail =
-      input.kind === "staff"
-        ? t(joinRoster ? "staffAndRoster" : "staffRole")
-        : "";
     const delivery = await sendEmail({
       to: email,
       subject: t("emailSubject", { team: teamName }),
-      react: createElement(
-        "div",
-        { lang: locale },
-        createElement(
-          "p",
-          undefined,
-          t("emailGreeting", { name: displayName }),
-        ),
-        createElement("p", undefined, t("emailBody", { team: teamName, role })),
-        detail ? createElement("p", undefined, detail) : null,
-        createElement(
-          "a",
-          { href: new URL(path, getBaseURL()).toString() },
-          t("open"),
-        ),
-        createElement("p", undefined, t("emailExpiry")),
-      ),
+      react: createElement(TeamInvitationEmail, {
+        locale,
+        name: displayName,
+        teamName,
+        role,
+        joinsRoster: input.kind === "staff" ? Boolean(joinRoster) : undefined,
+        url: new URL(path, getBaseURL()).toString(),
+      }),
     });
     emailSent = delivery.success;
   } catch (error) {

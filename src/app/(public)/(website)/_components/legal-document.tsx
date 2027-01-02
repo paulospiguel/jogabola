@@ -13,13 +13,15 @@ interface LegalProps {
   kind: "privacy" | "terms" | "disclaimer";
 }
 export async function LegalDocument({ kind }: LegalProps) {
-  const t = await getTranslations("touchline");
-  const doc = await getTranslations(
-    kind === "disclaimer" ? "disclaimerPage" : (`legal.${kind}` as const),
-  );
-  const cookies = await getTranslations("legal.privacy.cookieSettings");
+  const [t, doc, cookies, controller] = await Promise.all([
+    getTranslations("touchline"),
+    getTranslations(
+      kind === "disclaimer" ? "disclaimerPage" : (`legal.${kind}` as const),
+    ),
+    getTranslations("legal.privacy.cookieSettings"),
+    getTranslations("legal.controller"),
+  ]);
   const identity = getLegalIdentity();
-  const controller = await getTranslations("legal.controller");
   const title = doc("title");
   const cut = kind === "disclaimer" ? -1 : title.lastIndexOf(" ");
   const sections = Object.values<LegalSection>(doc.raw("sections")).map(

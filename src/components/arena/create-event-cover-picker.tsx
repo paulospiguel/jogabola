@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, Pencil, Trash2 } from "lucide-react";
+import { Camera, Trash2 } from "lucide-react";
 import type { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Loader } from "@/components/ui/loader";
@@ -85,7 +85,7 @@ export function CreateEventCoverPicker({
           disabled={uploading}
           onClick={handleRemove}
           aria-label={t("cover.remove")}
-          className="press grid size-11 place-items-center rounded-arena-control bg-black/55 text-white"
+          className="press grid size-11 place-items-center rounded-full bg-black/55 text-white"
         >
           <Trash2 size={18} />
         </button>
@@ -95,16 +95,11 @@ export function CreateEventCoverPicker({
         type="button"
         disabled={uploading}
         onClick={() => inputRef.current?.click()}
-        className="press flex min-h-11 items-center gap-2 rounded-arena-control bg-black/55 px-3 text-arena-body font-bold text-white"
+        aria-label={t("cover.changeImage")}
+        title={t("cover.changeImage")}
+        className="press grid size-11 place-items-center rounded-full bg-arena-primary text-arena-on-primary"
       >
-        {uploading ? (
-          <Loader />
-        ) : value ? (
-          <Pencil size={16} aria-hidden />
-        ) : (
-          <ImagePlus size={18} aria-hidden />
-        )}
-        {t("cover.changeImage")}
+        {uploading ? <Loader /> : <Camera size={18} aria-hidden />}
       </button>
       {uploadError && (
         <span role="alert" className="sr-only">

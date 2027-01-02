@@ -41,7 +41,8 @@
     "revokeFor": "Cancelar invitación de {name}",
     "revokeHint": "El enlace enviado dejará de funcionar. Puedes volver a invitar a este correo.",
     "revokeError": "No se pudo cancelar. Es posible que ya se haya aceptado.",
-    "keep": "Mantener invitación"
+    "keep": "Mantener invitación",
+    "rosterLabel": "Plantilla"
   },
   "athleteTeam": {
     "title": "Mi equipo",
@@ -550,7 +551,6 @@
     "openMenu": "Abrir menú del equipo",
     "chooseImage": "Añadir imagen",
     "replaceImage": "Cambiar imagen",
-    "processing": "Procesando…",
     "imageFormats": "PNG, JPG o WebP · Hasta 10 MB",
     "bioHint": "Cuenta la historia de tu equipo…",
     "emailExample": "equipo@example.com",
@@ -596,9 +596,9 @@
     "title": "Personalizar página",
     "return": "Volver al equipo",
     "theme": "Tema",
-    "commercial": "Comercial",
-    "recreational": "Recreativo",
-    "community": "Comunidad",
+    "commercial": "Matchday",
+    "recreational": "Órbita",
+    "community": "Barrio",
     "colors": "Colores del tema",
     "primary": "Principal",
     "secondary": "Secundario",
@@ -625,7 +625,7 @@
     "privacy": "Publica solo datos e imágenes autorizados. Los partidos importados son copias. Revisa horarios y elimina partidos pasados.",
     "up": "Subir",
     "down": "Bajar",
-    "agenda": "Agenda",
+    "agenda": "Calendario",
     "roster": "Plantilla",
     "history": "Historial",
     "stats": "Estadísticas",
@@ -680,7 +680,60 @@
     "incomplete": "Completa nombres y fechas de partidos, socios y, para solicitar apoyo, campaña y correo.",
     "size": "Reduce el tamaño o número de imágenes.",
     "conflict": "La página o los permisos han cambiado. Recarga la página.",
-    "error": "No se pudo guardar. Inténtalo de nuevo."
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "home": "Inicio",
+    "calendar": "Calendario",
+    "seeRoster": "Ver plantilla completa",
+    "seeCalendar": "Ver calendario completo",
+    "playersCount": "{count, plural, one {# jugador} other {# jugadores}}",
+    "noUpcoming": "Aún no hay partidos programados.",
+    "commercialHint": "Oscuro y vibrante, como una retransmisión. Cabecera grande, marcador del próximo partido y cifras destacadas.",
+    "recreationalHint": "Futurista y tecnológico. Cristal y brillo, paneles con esquinas cortadas, la camiseta dentro de anillos en órbita y línea de tiempo en los partidos.",
+    "communityHint": "Cercano y moderno, como una app. Menú lateral, bloques redondeados y colores alegres.",
+    "tab_look": "Aspecto",
+    "tab_team": "Equipo",
+    "tab_content": "Contenido",
+    "tab_support": "Apoyos",
+    "settings": "Ajustes de la página",
+    "mode": "Modo",
+    "editMode": "Editar",
+    "previewMode": "Vista previa",
+    "statusLive": "Publicada",
+    "statusDraft": "Borrador",
+    "unsaved": "Cambios sin guardar",
+    "sectionsHint": "Activa lo que quieres mostrar y cambia el orden con las flechas. La plantilla y el calendario tienen página propia; el resto va en la página de inicio.",
+    "off": "Desactivado",
+    "countGames": "{count, plural, one {# partido} other {# partidos}}",
+    "countPhotos": "{count, plural, one {# foto} other {# fotos}}",
+    "countPartners": "{count, plural, one {# patrocinador} other {# patrocinadores}}",
+    "countLines": "{count, plural, one {# línea} other {# líneas}}",
+    "editInSupport": "Gestionar patrocinadores en la pestaña Apoyos",
+    "supportHint": "Los patrocinadores aparecen en la camiseta, en un carrusel y en una lista. La campaña pide apoyo por email.",
+    "supportCampaignHint": "Muestra una campaña con meta y botón de contacto",
+    "presets": {
+      "night": "Noche",
+      "grass": "Césped",
+      "crimson": "Carmesí",
+      "ocean": "Océano",
+      "mono": "Mono",
+      "sunny": "Solar",
+      "candy": "Dulce",
+      "sea": "Mar",
+      "clay": "Barro",
+      "lime": "Lima",
+      "neon": "Neón",
+      "plasma": "Plasma",
+      "aurora": "Aurora",
+      "solar": "Solar",
+      "ice": "Hielo"
+    },
+    "days": "días",
+    "hours": "horas",
+    "minutes": "min",
+    "preparing": "El equipo todavía está preparando esta página. Vuelve pronto.",
+    "language": "Idioma de la página",
+    "languageAuto": "Idioma de quien visita",
+    "languageHint": "Cambia los menús, botones y fechas. Los textos que escribes, como la bio y la plantilla, se quedan como los escribiste. Si quien visita no ha definido un idioma, la página aparece en portugués."
   },
   "ArenaAppearance": {
     "title": "Apariencia",
@@ -4535,6 +4588,8 @@
       "verified": "Validado",
       "verifiedAthlete": "Atleta verificado",
       "verifiedAthleteDesc": "Correo confirmado y aprobado por el gestor",
+      "photo": "Foto de perfil",
+      "photoHint": "PNG, JPG o WebP · Máximo 5 MB",
       "changePhoto": "Subir foto",
       "removePhoto": "Quitar",
       "uploadingPhoto": "Subiendo foto...",
@@ -6859,7 +6914,6 @@
       "formatsHint": "PNG, JPG o WebP · Máximo 2 MB",
       "uploadCta": "Añadir logo",
       "changeCta": "Cambiar logo",
-      "removeCta": "Eliminar",
       "uploadAria": "Subir logotipo del equipo",
       "removeAria": "Eliminar logotipo del equipo",
       "messages": {
@@ -7377,10 +7431,10 @@
   },
   "emails": {
     "layout": {
-      "tagline": "Gestión de equipos de fútbol amateur",
       "privacy": "Privacidad",
       "terms": "Términos",
-      "contact": "Contacto"
+      "contact": "Contacto",
+      "tagline": "Gestión de equipos de fútbol amateur"
     },
     "viewEvent": "Ver evento",
     "authOtp": {
@@ -7495,8 +7549,8 @@
       "greeting": "Hola, {name}:",
       "athlete": "Jugador",
       "footer": "Mensaje enviado a través de JogaBola. Para responder, contacta directamente con quien lo envió.",
-      "fromTeam": "Mensaje de {team}",
       "section": "Mensaje del equipo",
+      "fromTeam": "Mensaje de {team}",
       "sentBy": "Enviado por {name}",
       "action": "Abrir JogaBola"
     },
@@ -7511,6 +7565,347 @@
     },
     "transferPending": "Tienes una solicitud de transferencia pendiente de respuesta.",
     "transferExpiry": "Válida hasta el {date}"
+  },
+  "home": {
+    "nav": {
+      "who": "Para quién",
+      "club": "Clubes",
+      "faq": "Dudas",
+      "main": "Principal",
+      "home": "JogaBola, inicio",
+      "menu": "Abrir o cerrar menú",
+      "dark": "Usar tema oscuro",
+      "light": "Usar tema claro"
+    },
+    "hero": {
+      "lead": "El jueves hay partido.",
+      "accent": "Ya sabes quién viene.",
+      "body": "JogaBola organiza el fútbol amateur: convocatorias, asistencias, cuentas del campo y la temporada del club. Para el grupo de los jueves y para quien gestiona varios equipos.",
+      "more": "Ver la semana de un partido",
+      "limits": "Gratis hasta {teams} equipos, {players} jugadores por equipo y {events} eventos al mes.",
+      "photo": "Cuatro jugadores se saludan a la entrada del campo, de noche.",
+      "confirmed": "{name} confirmó",
+      "game": "Partido del jueves · 21:00",
+      "example": "Ejemplo ficticio",
+      "tally": "de {total} confirmados",
+      "rollLabel": "Ejemplo de convocatoria: {count} de {total} confirmados"
+    },
+    "week": {
+      "lead": "El partido dura una hora.",
+      "accent": "Organizarlo lleva toda la semana.",
+      "body": "Sigue una convocatoria desde el primer aviso hasta las cuentas hechas. Así funciona JogaBola, día a día.",
+      "days": {
+        "call": {
+          "when": "Lunes",
+          "title": "Convocas a la plantilla",
+          "body": "Fijas el día, la hora, el campo y el coste. Compartes la convocatoria en el grupo donde ya habláis.",
+          "fact": "Quien viene de fuera confirma con el enlace, sin crear cuenta."
+        },
+        "replies": {
+          "when": "Martes",
+          "title": "Llegan las respuestas",
+          "body": "Ves quién confirmó, quién no puede y quién aún no ha dicho nada. El recuento siempre cuadra, sin releer el chat.",
+          "fact": "Una lista, en vez de cuarenta mensajes."
+        },
+        "prepare": {
+          "when": "Miércoles",
+          "title": "Preparas el partido",
+          "body": "Miras a los confirmados en el campo, dejas avisos en el tablón y acuerdas el resto en el chat del partido.",
+          "fact": "El chat queda junto a la convocatoria."
+        },
+        "play": {
+          "when": "Jueves, 21:00",
+          "title": "Jugáis",
+          "body": "El cronómetro cuenta el tiempo y los goles allí mismo, en el móvil. Al final, guardas el resultado.",
+          "fact": "El cronómetro es gratis y funciona sin cuenta."
+        },
+        "settle": {
+          "when": "Viernes",
+          "title": "Haces cuentas",
+          "body": "El coste del campo se divide entre los confirmados. Los jugadores pagan al equipo, envían el comprobante y tú lo validas.",
+          "fact": "MB WAY, transferencia o efectivo."
+        }
+      }
+    },
+    "phone": {
+      "team": "Amigos del Jueves",
+      "independent": "Equipo independiente",
+      "newCallup": "Nueva convocatoria",
+      "game": "Partido",
+      "training": "Entrenamiento",
+      "name": "Nombre",
+      "match": "Partido del jueves",
+      "day": "Día",
+      "thursday": "Jueves",
+      "time": "Hora",
+      "kickoff": "21:00",
+      "place": "Lugar",
+      "venue": "Campo do Bairro",
+      "spots": "Plazas",
+      "cost": "Coste del campo",
+      "who": "Quién puede confirmar",
+      "whoValue": "Plantilla e invitados con enlace",
+      "send": "Convocar jugadores",
+      "short": "JUE · 21:00",
+      "squad": "Plantilla",
+      "sides": "Equipos",
+      "chat": "Chat",
+      "count": "{count}/{total} confirmados",
+      "confirmed": "Confirmados",
+      "silent": "Sin respuesta",
+      "out": "Ausencias",
+      "yes": "Confirmado",
+      "pitch": "Campo",
+      "list": "Lista",
+      "board": "Tablón de avisos",
+      "notice": "Traed camiseta blanca y oscura.",
+      "chatFrom": "Chat del partido · {name}",
+      "chatText": "Llevo los balones.",
+      "timer": "Cronómetro",
+      "half": "2.ª parte",
+      "light": "Blancos",
+      "dark": "Oscuros",
+      "goal": "Gol · {minute}'",
+      "addGoal": "Registrar gol",
+      "charges": "Cobros",
+      "received": "Recibido de {total}",
+      "split": "{amount} por jugador · {count} confirmados",
+      "review": "Por validar",
+      "proof": "MB WAY · Revisar comprobante",
+      "status": "Pendientes y pagados",
+      "pending": "Pendiente",
+      "paid": "Pagado"
+    },
+    "seats": {
+      "lead": "El mismo partido, visto desde",
+      "accent": "cuatro lugares.",
+      "body": "Cada persona ve lo que necesita para hacer su parte. Elige tu lugar.",
+      "board": {
+        "role": "Directiva del club",
+        "title": "Dirijo el club",
+        "body": "Tienes la temporada delante: equipos, rivales y competiciones en el mismo calendario.",
+        "firstLabel": "Ves",
+        "first": "Nombre, categoría y estado de cada equipo",
+        "secondLabel": "Gestionas",
+        "second": "Temporadas, rivales y asociación de equipos",
+        "thirdLabel": "No abres",
+        "third": "Plantillas y pagos sin permiso del equipo"
+      },
+      "coach": {
+        "role": "Entrenador u organizador",
+        "title": "Preparo el partido",
+        "body": "Sabes con quién cuentas antes de llegar al campo.",
+        "firstLabel": "Ves",
+        "first": "Confirmados, ausencias y respuestas pendientes",
+        "secondLabel": "Haces",
+        "second": "Convocas, avisas y registras el resultado",
+        "thirdLabel": "Compartes",
+        "third": "Tareas con el staff, con los permisos que define el dueño del equipo"
+      },
+      "player": {
+        "role": "Jugador",
+        "title": "Solo quiero jugar",
+        "body": "Abres la convocatoria, dices si vas y sigues con tu día.",
+        "firstLabel": "Ves",
+        "first": "Hora, campo y quién ya confirmó",
+        "secondLabel": "Pagas",
+        "second": "Tu parte, con comprobante",
+        "thirdLabel": "Cuesta",
+        "third": "Nada. Los jugadores no compran un plan"
+      },
+      "guest": {
+        "role": "Invitado",
+        "title": "Voy a echar una mano",
+        "body": "Faltaba uno y te llamaron. Con el enlace basta para confirmar.",
+        "firstLabel": "Recibes",
+        "first": "El enlace de la convocatoria",
+        "secondLabel": "Confirmas",
+        "second": "Con tu email, sin crear cuenta",
+        "thirdLabel": "Vuelves",
+        "third": "A tu respuesta con un código, si cambias de idea"
+      }
+    },
+    "club": {
+      "lead": "Empieza un jueves.",
+      "accent": "Crece hasta una temporada.",
+      "body": "Cuando el grupo pasa a tener categorías, rivales y competiciones, creas un club. Los equipos mantienen la plantilla, las convocatorias y el historial que ya tenían.",
+      "season": "Clube do Bairro · Temporada 2026/27",
+      "pick": "Destacar equipo",
+      "all": "Todos",
+      "map": "Calendario de la temporada por equipo",
+      "fixture": "{team} contra {opponent}, {date}",
+      "played": "Jugado",
+      "scheduled": "Programado",
+      "fiction": "Club, equipos y partidos ficticios. Toca un partido para ver los datos.",
+      "teams": {
+        "senior": "Séniors",
+        "youth": "Sub-17",
+        "women": "Femenino"
+      },
+      "cups": {
+        "regional": "Copa Regional",
+        "winter": "Liga de Invierno",
+        "autumn": "Torneo de Otoño",
+        "junior": "Liga Juvenil"
+      },
+      "opponents": {
+        "serra": "Unidos da Serra",
+        "vale": "Real do Vale",
+        "ponte": "Atlético da Ponte",
+        "rio": "Estrelas do Rio",
+        "monte": "Escola do Monte",
+        "vila": "Juventude da Vila",
+        "cais": "Leoas do Cais",
+        "novo": "Bairro Novo"
+      },
+      "rules": {
+        "own": {
+          "title": "Cada equipo sigue mandando en lo suyo",
+          "body": "Dirigir el club muestra el nombre, la categoría y el estado de los equipos. Las plantillas y los pagos solo se abren con permiso de cada equipo."
+        },
+        "one": {
+          "title": "Basta un equipo",
+          "body": "Creas el club con el primero y asocias otros cuando existan."
+        },
+        "coach": {
+          "title": "El entrenador programa los partidos",
+          "body": "Si el dueño del equipo le da ese permiso."
+        }
+      }
+    },
+    "secretary": {
+      "lead": "El Secretario lee las respuestas.",
+      "accent": "Tú decides.",
+      "body": "Un miembro del cuerpo técnico que es IA. Prepara las solicitudes de disponibilidad, detecta quién falta por confirmar y escribe el borrador del mensaje.",
+      "try": "Pruébalo: ¿qué responde {name}?",
+      "approve": "Aprobar borrador",
+      "approved": "Aprobado por ti",
+      "simulation": "Simulación. No se envía nada.",
+      "state": "En desarrollo. Aún no está disponible en los equipos."
+    },
+    "roadmap": {
+      "lead": "Lo que ya juega y quién está",
+      "accent": "calentando",
+      "body": "Lo que está en el campo ya lo puedes usar. El resto aún no tiene fecha: entra cuando esté listo.",
+      "pitch": "En el campo",
+      "warm": "Calentando",
+      "bench": "En el banquillo",
+      "all": "Ver el roadmap completo",
+      "today": "Ya lo puedes usar hoy",
+      "live": {
+        "squad": {
+          "name": "Plantilla",
+          "body": "Jugadores, posiciones y staff del equipo en un solo lugar."
+        },
+        "callups": {
+          "name": "Convocatorias",
+          "body": "Programas el partido o el entrenamiento y compartes el enlace con el grupo."
+        },
+        "costs": {
+          "name": "Cuentas del campo",
+          "body": "Divides el coste y validas los pagos por MB WAY, transferencia o efectivo."
+        },
+        "attendance": {
+          "name": "Asistencias",
+          "body": "Cada jugador responde con el enlace. Los invitados no necesitan cuenta."
+        },
+        "chat": {
+          "name": "Chat del partido",
+          "body": "Cada evento tiene su propio chat, para que nadie se pierda lo acordado."
+        },
+        "club": {
+          "name": "Club",
+          "body": "Temporadas, rivales y partidos competitivos, sin juntar las plantillas de los equipos."
+        }
+      }
+    },
+    "plans": {
+      "title": "¿Cuántos equipos tienes?",
+      "body": "Arrastra el balón. Te mostramos el plan más pequeño en el que caben.",
+      "slider": "Número de equipos",
+      "one": "equipo",
+      "many": "equipos",
+      "over": "Más de {count} equipos",
+      "period": "Periodo de pago",
+      "monthly": "Mensual",
+      "annual": "Anual",
+      "perMonth": "al mes",
+      "perMonthAnnual": "al mes, en el plan anual",
+      "freeState": "Disponible. Puedes empezar sin club.",
+      "earlyState": "En acceso anticipado. La inscripción no activa el plan.",
+      "customState": "Una propuesta a la medida de tus equipos.",
+      "teams": "Equipos activos",
+      "players": "Jugadores por equipo",
+      "events": "Eventos al mes",
+      "capacity": "Equipos, jugadores y eventos",
+      "compare": "Comparar todos los planes"
+    },
+    "faq": {
+      "title": "Antes de saltar al campo",
+      "cost": {
+        "question": "¿Cuánto cuesta empezar?",
+        "answer": "El plan Gratis da para {teams} equipos, {players} jugadores por equipo y {events} eventos al mes."
+      },
+      "club": {
+        "question": "¿Necesito tener un club?",
+        "short": "No.",
+        "answer": "Creas un equipo independiente y haces enseguida la primera convocatoria. El club solo tiene sentido cuando haya temporadas y rivales que gestionar."
+      },
+      "players": {
+        "question": "¿Los jugadores tienen que pagar?",
+        "short": "No.",
+        "answer": "Los jugadores usan la aplicación sin comprar un plan. Un invitado confirma con el enlace, sin crear cuenta."
+      },
+      "later": {
+        "question": "¿Puedo unir el equipo a un club más tarde?",
+        "short": "Sí.",
+        "answer": "Si eres dueño del equipo, creas un club con él o lo asocias a uno que administras. El historial va contigo."
+      },
+      "privacy": {
+        "question": "¿El club ve las cuentas de mi equipo?",
+        "short": "Solo si lo permites.",
+        "answer": "El dueño del club ve el nombre, la categoría y el estado. La plantilla y los pagos dependen de los permisos de tu equipo."
+      },
+      "ai": {
+        "question": "¿La IA habla con los jugadores por mí?",
+        "short": "No.",
+        "answer": "El Secretario escribe borradores y tú revisas cada mensaje antes del envío. Está en desarrollo."
+      },
+      "paid": {
+        "question": "¿Ya puedo comprar un plan de pago?",
+        "short": "Aún no.",
+        "answer": "Los planes de pago están en acceso anticipado. En la lista de espera guardamos el plan que elegiste, sin activarlo."
+      }
+    },
+    "closing": {
+      "lead": "El próximo partido",
+      "accent": "¿ya tiene fecha?",
+      "body": "Crea el equipo, programa el partido y comparte la convocatoria con el grupo.",
+      "who": "¿Quién juega en tu equipo?",
+      "mixed": "Mixto",
+      "women": "Femenino",
+      "youth": "Niños",
+      "men": "Masculino",
+      "mixedAlt": "Ilustración: hombres y mujeres de varias edades jugando un partido entre amigos.",
+      "womenAlt": "Ilustración: seis jugadoras abrazadas celebrando un gol.",
+      "youthAlt": "Ilustración: una entrenadora explica un ejercicio a un grupo de niñas y niños.",
+      "menAlt": "Ilustración: jugadores de varias generaciones preparándose para un partido nocturno.",
+      "pitch": "¿Ya estás en el campo?",
+      "timer": "Usa el cronómetro gratis, sin cuenta"
+    },
+    "footer": {
+      "tagline": "Del partido entre amigos a la temporada del club.",
+      "label": "Pie de página",
+      "product": "Producto",
+      "club": "Club e IA",
+      "help": "Ayuda",
+      "legal": "Legal",
+      "how": "Cómo funciona",
+      "timer": "Cronómetro gratis",
+      "clubs": "Para clubes",
+      "waitlist": "Lista de espera",
+      "top": "jogabola.app, volver al inicio"
+    }
   },
   "billingPage": {
     "title": "Plan y suscripción",

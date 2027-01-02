@@ -1,8 +1,8 @@
 "use client";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
-import { Loader } from "@/components/ui/loader";
+import { useState } from "react";
+import { ImageField } from "@/components/arena/image-field";
 import styles from "./editor.module.css";
 import type { Palette } from "./model";
 
@@ -64,71 +64,37 @@ export function Media({
   const t = useTranslations("teamPage");
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
+  async function pick(file: File) {
+    setBusy(true);
+    setError(false);
+    try {
+      onChange(await resize(file, width));
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <div className={styles.media}>
-      <div className={styles.asset}>
-        {value ? (
-          <img src={value} alt={label} />
-        ) : (
-          <ImagePlus size={22} aria-hidden />
-        )}
-        <div>
-          <b>{label}</b>
-          <p>{t("imageFormats")}</p>
-        </div>
-      </div>
-      <input
-        hidden
-        ref={fileInput}
-        aria-label={label}
-        disabled={busy}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        onChange={async e => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (!file) return;
-          setBusy(true);
-          setError(false);
-          try {
-            onChange(await resize(file, width));
-          } catch {
-            setError(true);
-          } finally {
-            setBusy(false);
-          }
-        }}
+      <ImageField
+        preview={
+          <span className="flex size-16 items-center justify-center overflow-hidden rounded-arena-card border border-arena-border bg-arena-surface-el text-arena-text-sec">
+            {value ? (
+              <img src={value} alt="" className="size-full object-contain" />
+            ) : (
+              <ImageIcon size={24} strokeWidth={1.8} aria-hidden />
+            )}
+          </span>
+        }
+        title={label}
+        hint={t("imageFormats")}
+        uploadLabel={`${value ? t("replaceImage") : t("chooseImage")} · ${label}`}
+        removeLabel={`${t("remove")} · ${label}`}
+        busy={busy}
+        onFile={file => void pick(file)}
+        onRemove={value ? () => onChange("") : undefined}
       />
-      <div className={styles.actions}>
-        <button
-          aria-busy={busy}
-          type="button"
-          className="press btn-press"
-          disabled={busy}
-          onClick={() => fileInput.current?.click()}
-          aria-label={`${value ? t("replaceImage") : t("chooseImage")} · ${label}`}
-        >
-          {busy ? <Loader /> : <ImagePlus size={16} />}
-          {busy
-            ? t("processing")
-            : value
-              ? t("replaceImage")
-              : t("chooseImage")}
-        </button>
-        {value && (
-          <button
-            type="button"
-            disabled={busy}
-            className="press"
-            aria-label={`${t("remove")} · ${label}`}
-            onClick={() => onChange("")}
-          >
-            <Trash2 size={15} />
-            {t("remove")}
-          </button>
-        )}
-      </div>
       {error && <p role="alert">{t("imageError")}</p>}
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ArenaSelect } from "@/components/arena/form-field";
 import {
   matchFormats,
   opponentParameters,
@@ -56,37 +57,30 @@ export function ScenarioControls({
         <h2 className="font-semibold">{t("opponent")}</h2>
         <label className={labelClass}>
           {t("profile")}
-          <select
-            className={controlClass}
+          <ArenaSelect
             value={profile}
-            onChange={event => {
-              const value = event.target.value as keyof typeof profiles;
+            onValueChange={next => {
+              const value = next as keyof typeof profiles;
               setProfile(value);
               onChange({ ...scenario, ...profiles[value] });
             }}
-          >
-            {Object.keys(profiles).map(key => (
-              <option key={key} value={key}>
-                {t(`profiles.${key}`)}
-              </option>
-            ))}
-          </select>
+            options={Object.keys(profiles).map(key => ({
+              value: key,
+              label: t(`profiles.${key}`),
+            }))}
+          />
         </label>
         <label className={labelClass}>
           {t("style")}
-          <select
-            className={controlClass}
+          <ArenaSelect
             value={scenario.style}
-            onChange={event =>
-              onChange({ ...scenario, style: event.target.value as Style })
+            onValueChange={style =>
+              onChange({ ...scenario, style: style as Style })
             }
-          >
-            {(["balanced", "highPress", "lowBlock"] as const).map(style => (
-              <option key={style} value={style}>
-                {t(`styles.${style}`)}
-              </option>
-            ))}
-          </select>
+            options={(["balanced", "highPress", "lowBlock"] as const).map(
+              style => ({ value: style, label: t(`styles.${style}`) }),
+            )}
+          />
         </label>
         <label className={labelClass}>
           {t("level", { level: scenario.level })}
@@ -110,49 +104,45 @@ export function ScenarioControls({
         <h2 className="font-semibold">{t("lineup")}</h2>
         <label className={labelClass}>
           {t("formation")}
-          <select
-            className={controlClass}
+          <ArenaSelect
             value={scenario.formation}
-            onChange={event =>
+            onValueChange={formation =>
               onChange({
                 ...scenario,
-                formation: event.target.value as Scenario["formation"],
+                formation: formation as Scenario["formation"],
               })
             }
-          >
-            {settings.formations.map(formation => (
-              <option key={formation}>{formation}</option>
-            ))}
-          </select>
+            options={settings.formations.map(formation => ({
+              value: formation,
+              label: formation,
+            }))}
+          />
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className={labelClass}>
             {t("position")}
-            <select
-              className={controlClass}
-              value={slot}
-              onChange={event => setSlot(Number(event.target.value))}
-            >
-              {scenario.lineup.map((number, index) => (
-                <option key={number} value={index}>
-                  {index === 0 ? t("keeper") : t("slot", { number: index + 1 })}
-                </option>
-              ))}
-            </select>
+            <ArenaSelect
+              className="gap-1 px-2"
+              value={String(slot)}
+              onValueChange={next => setSlot(Number(next))}
+              options={scenario.lineup.map((_, index) => ({
+                value: index,
+                label:
+                  index === 0 ? t("keeper") : t("slot", { number: index + 1 }),
+              }))}
+            />
           </label>
           <label className={labelClass}>
             {t("starter")}
-            <select
-              className={controlClass}
-              value={scenario.lineup[slot]}
-              onChange={event => selectPlayer(Number(event.target.value))}
-            >
-              {settings.squad.map(number => (
-                <option key={number} value={number}>
-                  {t("player", { number })}
-                </option>
-              ))}
-            </select>
+            <ArenaSelect
+              className="gap-1 px-2"
+              value={String(scenario.lineup[slot])}
+              onValueChange={number => selectPlayer(Number(number))}
+              options={settings.squad.map(number => ({
+                value: number,
+                label: t("player", { number }),
+              }))}
+            />
           </label>
           <label className={labelClass}>
             {t("depth")}

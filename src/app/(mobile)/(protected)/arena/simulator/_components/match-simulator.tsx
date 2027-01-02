@@ -3,6 +3,7 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ArenaSelect } from "@/components/arena/form-field";
 import {
   createScenario,
   type Frame,
@@ -19,7 +20,7 @@ import {
   simulateMatch,
 } from "../_simulation/match";
 import { PitchView } from "./pitch-view";
-import { controlClass, ScenarioControls } from "./scenario-controls";
+import { ScenarioControls } from "./scenario-controls";
 import { Substitutions } from "./substitutions";
 
 function sampleFrame(frames: Frame[], second: number, length: number) {
@@ -116,19 +117,16 @@ export function MatchSimulator() {
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <div className="grid w-full min-w-0 max-w-xs gap-1 text-arena-body font-medium text-arena-text-sec">
         <label htmlFor={formatId}>{t("format")}</label>
-        <select
-          className={controlClass}
+        <ArenaSelect
           id={formatId}
           aria-describedby={`${formatId}-hint`}
-          value={format}
-          onChange={event => setFormat(event.target.value === "7" ? 7 : 11)}
-        >
-          {formatOptions.map(players => (
-            <option key={players} value={players}>
-              {t("formatOption", { players })}
-            </option>
-          ))}
-        </select>
+          value={String(format)}
+          onValueChange={next => setFormat(next === "7" ? 7 : 11)}
+          options={formatOptions.map(players => ({
+            value: players,
+            label: t("formatOption", { players }),
+          }))}
+        />
         <span id={`${formatId}-hint`} className="text-arena-meta">
           {t("formatReset")}
         </span>
@@ -294,17 +292,15 @@ function MatchScenario({ format }: { format: MatchFormat }) {
             </button>
             <label className="flex items-center gap-2 text-arena-body text-arena-text-sec">
               {t("speed")}
-              <select
-                className="press min-h-11 rounded-arena-control border border-arena-border bg-arena-bg px-2"
-                value={speed}
-                onChange={event => setSpeed(Number(event.target.value))}
-              >
-                {[1, 2, 4].map(rate => (
-                  <option key={rate} value={rate}>
-                    {rate}×
-                  </option>
-                ))}
-              </select>
+              <ArenaSelect
+                className="w-auto min-w-24 rounded-full px-4"
+                value={String(speed)}
+                onValueChange={rate => setSpeed(Number(rate))}
+                options={[1, 2, 4].map(rate => ({
+                  value: rate,
+                  label: `${rate}×`,
+                }))}
+              />
             </label>
           </div>
         </section>

@@ -3,6 +3,7 @@
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useSyncExternalStore } from "react";
+import { ArenaSelect } from "@/components/arena/form-field";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,17 +101,12 @@ export function ArenaAppearance({
     return (
       <label className="press flex min-h-11 flex-wrap items-center gap-2 text-arena-body text-arena-text">
         {t("title")}
-        <select
-          className="min-h-11 rounded-arena-control border border-arena-border bg-arena-surface px-2 text-arena-section"
+        <ArenaSelect
+          className="w-auto min-w-32 rounded-full px-4"
           value={ready ? preference : "system"}
-          onChange={event => choose(event.target.value as Appearance)}
-        >
-          {APPEARANCES.map(value => (
-            <option key={value} value={value}>
-              {t(value)}
-            </option>
-          ))}
-        </select>
+          onValueChange={next => choose(next as Appearance)}
+          options={APPEARANCES.map(value => ({ value, label: t(value) }))}
+        />
       </label>
     );
   }

@@ -20,7 +20,7 @@ import { sendNotification } from "@/lib/notifications";
  */
 export async function sendEventReminderCron(
   eventId: number,
-): Promise<{ sent: number; skipped: number }> {
+): Promise<{ sent: number; skipped: number; failed: number }> {
   // Fetch event details
   const event = await db.query.matchSessions.findFirst({
     where: (ms, { eq }) => eq(ms.id, eventId),
@@ -38,7 +38,7 @@ export async function sendEventReminderCron(
 
   if (!event || !event.startsAt) {
     console.warn(`[cron:event-reminders] event ${eventId} not found`);
-    return { sent: 0, skipped: 0 };
+    return { sent: 0, skipped: 0, failed: 0 };
   }
 
   // Fetch confirmed attendance with player info
@@ -48,6 +48,7 @@ export async function sendEventReminderCron(
       playerName: user.name,
       playerEmail: user.email,
       locale: user.locale,
+      notificationsEnabled: user.notificationsEnabled,
       guestEmail: attendance.guestEmail,
     })
     .from(attendance)
@@ -70,12 +71,14 @@ export async function sendEventReminderCron(
 
   let sent = 0;
   let skipped = 0;
+  let failed = 0;
 
-  for (const attendee of confirmedAttendees) {
+  async function remind(attendee: (typeof confirmedAttendees)[number]) {
+    if (!event) return;
     const { playerId, playerEmail } = attendee;
-    if (!playerId || !playerEmail) {
+    if (!playerId || !playerEmail || attendee.notificationsEnabled === false) {
       skipped++;
-      continue;
+      return;
     }
 
     // Idempotency: look for a reminder of this exact event, since the player
@@ -92,12 +95,12 @@ export async function sendEventReminderCron(
 
     if (existingReminder) {
       skipped++;
-      continue;
+      return;
     }
 
     // Send email in the language saved by this player
     const { locale } = emailMessages(attendee.locale);
-    await sendEventReminder(
+    const email = await sendEventReminder(
       playerEmail,
       attendee.playerName,
       {
@@ -121,9 +124,10 @@ export async function sendEventReminderCron(
         totalSpots: event.capacity ?? 0,
       },
       locale,
+      `event-reminder/${event.id}/${playerId}`,
     );
 
-    // Send in-app notification
+    // The in-app reminder is created even when the email fails.
     await sendNotification({
       userId: playerId,
       type: "event_reminder_24h",
@@ -136,10 +140,18 @@ export async function sendEventReminderCron(
       },
     });
 
-    sent++;
+    if (email.success) sent++;
+    else failed++;
   }
 
-  return { sent, skipped };
+  for (const attendee of confirmedAttendees) {
+    // One broken reminder must not hold back the people after it.
+    await remind(attendee).catch(() => {
+      failed++;
+    });
+  }
+
+  return { sent, skipped, failed };
 }
 
 /**

@@ -320,6 +320,8 @@ export async function verifyGuestOTP(
         actor.id,
         current.capacity,
       );
+      // One transaction connection: capacity is resolved after the waitlist is promoted.
+      // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
       const previous = await tx.query.attendance.findFirst({
         where: and(
           eq(attendance.matchSessionId, eventId),
@@ -347,6 +349,8 @@ export async function verifyGuestOTP(
           set: { status, waitlistedAt, updatedAt: now },
         })
         .returning({ id: attendance.id });
+      // One transaction connection: the place is reserved after the answer is saved.
+      // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
       const reservation = await reserveEventPlace(
         tx,
         eventId,
@@ -441,6 +445,8 @@ export async function cancelGuestAttendance(eventId: number) {
     const team = await tx.query.teams.findFirst({
       where: eq(teams.id, event.teamId),
     });
+    // One transaction connection: the event is locked after the team, always in that order.
+    // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
     const [current] = await tx
       .select()
       .from(matchSessions)

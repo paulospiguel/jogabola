@@ -674,6 +674,8 @@ export async function confirmUserAttendance(
         source: "self",
         status,
       });
+      // One transaction connection: the place is reserved after the answer is recorded.
+      // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
       const reservation = await reserveEventPlace(
         tx,
         eventId,

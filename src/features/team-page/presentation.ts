@@ -3,37 +3,46 @@ import type { PageData } from "./model";
 export type Section = PageData["sections"][number];
 export type TextSection = Exclude<Section, "agenda" | "gallery" | "partners">;
 
-export function isMainSection(key: Section) {
-  return key === "agenda" || key === "roster" || key === "history";
+/** Sections that live on their own page; the others are blocks of the landing page. */
+export function hasOwnPage(key: Section): key is "agenda" | "roster" {
+  return key === "agenda" || key === "roster";
 }
 
-export function homeSections(p: PageData) {
+export type LandingKey = Exclude<Section, "agenda" | "roster">;
+
+/** Blocks of the landing page, in the order the team chose, without empty ones. */
+export function landingSections(p: PageData): LandingKey[] {
   return p.sections.filter(
-    (k): k is "stats" | "gallery" | "scorers" | "trophies" =>
-      !isMainSection(k) &&
-      k !== "partners" &&
+    (k): k is LandingKey =>
+      !hasOwnPage(k) &&
       (k === "gallery"
         ? p.gallery.length > 0
-        : typeof p[k] === "string" && !!p[k].trim()),
+        : k === "partners"
+          ? p.partners.some(item => item.name)
+          : !!p[k].trim()),
   );
 }
 
-export function entries(text: string) {
+/** Stable list keys from the content; repeated items get a counter. */
+export function keyed<T>(items: readonly T[], key: (item: T) => string) {
   const counts = new Map<string, number>();
-  return text
+  return items.map(item => {
+    const base = key(item);
+    const count = counts.get(base) ?? 0;
+    counts.set(base, count + 1);
+    return { id: `${base}:${count}`, item };
+  });
+}
+
+export function entries(text: string) {
+  const lines = text
     .split(/\r?\n/)
     .map(line => line.trim())
-    .filter(Boolean)
-    .map(line => {
-      const [label, ...rest] = line.split("|");
-      const count = counts.get(line) ?? 0;
-      counts.set(line, count + 1);
-      return {
-        id: `${line}:${count}`,
-        label: label.trim(),
-        detail: rest.join("|").trim(),
-      };
-    });
+    .filter(Boolean);
+  return keyed(lines, line => line).map(({ id, item }) => {
+    const [label, ...rest] = item.split("|");
+    return { id, label: label.trim(), detail: rest.join("|").trim() };
+  });
 }
 export function leaderboard(text: string) {
   const scores = entries(text)
@@ -56,9 +65,6 @@ export function initials(name: string) {
     .map(word => Array.from(word)[0])
     .join("")
     .toUpperCase();
-}
-export function sectionFromHash(hash: string, enabled: Section[]) {
-  return enabled.find(k => hash === `#team-${k}`) ?? "overview";
 }
 export function dateParts(value: string, locale: string) {
   const d = new Date(`${value}Z`);

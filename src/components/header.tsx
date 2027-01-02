@@ -1,43 +1,74 @@
 "use client";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { useEntryLabel } from "@/app/(public)/(website)/_components/home-action";
 import { useSiteEntry } from "@/app/(public)/(website)/_components/site-navigation";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetFooter,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { SiteThemeToggle } from "@/app/(public)/(website)/_components/site-theme";
+import logo from "@/assets/logos/jogabola-logo.svg";
+import logoWhite from "@/assets/logos/jogabola-white.svg";
 import { FEATURES } from "@/lib/features";
+import { cn } from "@/lib/utils";
 
 import LanguageSelector from "./language-selector";
-import { Logo } from "./logo";
+
+/** The home header floats over the hero photo until the page is scrolled. */
+function useScrolledPastHero(active: boolean) {
+  const [passed, setPassed] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const check = () => setPassed(scrollY > innerHeight * 0.6);
+    check();
+    addEventListener("scroll", check, { passive: true });
+    return () => removeEventListener("scroll", check);
+  }, [active]);
+  return passed;
+}
+
+/** Closes on Escape and returns focus to the button that opened the menu. */
+function useMobileMenu() {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    const wide = matchMedia("(min-width: 1181px)");
+    const collapse = () => setOpen(false);
+    document.body.style.overflow = "hidden";
+    addEventListener("keydown", close);
+    wide.addEventListener("change", collapse);
+    return () => {
+      document.body.style.overflow = "";
+      removeEventListener("keydown", close);
+      wide.removeEventListener("change", collapse);
+    };
+  }, [open]);
+  return { open, setOpen, trigger };
+}
 
 export default function Header() {
   const { session, isPending, href } = useSiteEntry();
+  const entryLabel = useEntryLabel();
   const t = useTranslations();
   const path = usePathname();
   const home = path === "/";
-  const label =
-    href === "/waitlist"
-      ? t("touchline.list")
-      : href === "/arena"
-        ? t("header.arena")
-        : t("header.launchJourney");
+  const scrolled = useScrolledPastHero(home);
+  const { open, setOpen, trigger } = useMobileMenu();
   const links = home
     ? [
         ["/#product", t("homePage.nav.product")],
-        [
-          "/#impact",
-          t(FEATURES.clubCalendar ? "homePage.nav.impact" : "entry.team"),
-        ],
+        ["/#impact", t("home.nav.who")],
+        ...(FEATURES.clubCalendar ? [["/#club", t("home.nav.club")]] : []),
         ["/#secretary", t("homePage.nav.evolution")],
         ["/#plans", t("homePage.nav.plans")],
+        ["/#faq", t("home.nav.faq")],
       ]
     : [
         ["/", t("menu.home")],
@@ -46,93 +77,76 @@ export default function Header() {
         ["/roadmap", t("footer.links.roadmap")],
         ["/contact", t("footer.links.contact")],
       ];
-  const action = (mobile = false) => (
-    <Link
-      className={
-        mobile
-          ? "press w-full rounded-full bg-[#087a48] py-3 text-center text-sm font-bold text-white"
-          : "press hidden min-h-12 items-center rounded-full bg-[#087a48] px-5 text-sm font-bold text-white lg:flex"
-      }
-      href={href}
-    >
-      {label}
-    </Link>
-  );
+  const close = () => setOpen(false);
+  const showSignIn = !isPending && !session;
   const showAction = !isPending && path !== href;
   return (
-    <header className="sticky top-0 z-40 bg-[#fbfbf7] px-[5.3%]">
-      <div className="mx-auto flex h-[82px] max-w-[1200px] items-center gap-5">
-        <Logo
-          size="small"
-          variant="default"
-          href="/"
-          priority
-          className="h-14 w-[86px]"
-        />
-        <nav className="hidden items-center text-sm font-medium xl:flex">
+    <header
+      className={cn(
+        "ui top",
+        home && "over",
+        (!home || scrolled) && "on",
+        open && "open",
+      )}
+    >
+      <div className="wrap">
+        <Link href="/" className="press" aria-label={t("home.nav.home")}>
+          <Image className="logo w" src={logoWhite} alt="" unoptimized />
+          <Image className="logo c" src={logo} alt="" unoptimized priority />
+        </Link>
+        <nav id="site-menu" aria-label={t("home.nav.main")}>
           {links.map(([url, text]) => (
             <Link
-              className="press inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-[#425e52] hover:bg-[#e9f3ec] aria-[current=page]:font-bold aria-[current=page]:text-[#087a48]"
+              className="press"
               key={url}
               href={url}
               aria-current={path === url ? "page" : undefined}
+              onClick={close}
             >
               {text}
             </Link>
           ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-3 lg:gap-4">
-          {!isPending && (!session || !home) && (
-            <Link
-              className="press inline-flex min-h-11 items-center px-2 text-sm font-semibold"
-              href={session ? "/" : "/auth"}
-            >
-              {session ? t("menu.home") : t("header.signIn")}
-            </Link>
-          )}
-          {showAction && action()}
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="press -mr-2 size-11 xl:hidden [&_svg]:size-6"
-                aria-label={t("arena.header.openMenu")}
-              >
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="flex h-dvh w-full max-w-sm flex-col overflow-y-auto bg-[#fbfbf7] p-5 text-[#102e22]"
-            >
-              <SheetTitle className="border-b pb-4 text-xl">
-                {t("common.menu")}
-              </SheetTitle>
-              <nav className="flex flex-col">
-                {links.map(([url, text]) => (
-                  <SheetClose key={url} asChild>
-                    <Link
-                      className="press flex min-h-12 items-center border-b border-[#e1e6e1] font-medium aria-[current=page]:text-[#087a48]"
-                      href={url}
-                      aria-current={path === url ? "page" : undefined}
-                    >
-                      {text}
-                    </Link>
-                  </SheetClose>
-                ))}
-              </nav>
-              <SheetFooter className="gap-4 p-0">
-                {showAction && <SheetClose asChild>{action(true)}</SheetClose>}
-                <div className="flex justify-center">
-                  <LanguageSelector />
-                </div>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
-          <div className="hidden lg:flex">
+          <div className="extra">
+            {showAction && (
+              <Link className="btn lime press" href={href} onClick={close}>
+                {entryLabel}
+              </Link>
+            )}
+            {showSignIn && (
+              <Link className="btn quiet press" href="/auth" onClick={close}>
+                {t("header.signIn")}
+              </Link>
+            )}
             <LanguageSelector />
           </div>
+        </nav>
+        <div className="end">
+          <SiteThemeToggle />
+          {showSignIn && (
+            <Link className="enter press" href="/auth">
+              {t("header.signIn")}
+            </Link>
+          )}
+          {showAction && (
+            <Link className="btn lime press" href={href}>
+              {entryLabel}
+            </Link>
+          )}
+          <button
+            ref={trigger}
+            type="button"
+            className="ico menu press"
+            aria-label={t("home.nav.menu")}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? (
+              <X className="i" aria-hidden />
+            ) : (
+              <Menu className="i" aria-hidden />
+            )}
+          </button>
         </div>
       </div>
     </header>

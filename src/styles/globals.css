@@ -247,20 +247,6 @@ html[data-arena-theme] [data-slot="sidebar-menu-button"][data-active="true"] {
   background: color-mix(in srgb, var(--arena-primary) 12%, transparent);
 }
 
-/* Native selects keep the system picker and take the Arena chevron. */
-html[data-arena-theme] select:not([aria-hidden="true"]) {
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2352617a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  appearance: none;
-  padding-inline-end: 2.25rem;
-  text-overflow: ellipsis;
-  background-image: var(--select-chevron);
-  background-position: right 0.75rem center;
-  background-size: 1rem;
-  background-repeat: no-repeat;
-}
-html[data-arena-theme="dark"] select:not([aria-hidden="true"]) {
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238fa499' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
 html[data-arena-theme="light"] .jb-tab-underline::after {
   box-shadow: none;
 }

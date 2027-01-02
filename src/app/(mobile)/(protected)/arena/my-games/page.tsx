@@ -19,6 +19,16 @@ const ROW =
 const holdsPlace = (game: Game) =>
   game.status === "confirmed" || game.status === "reserve";
 
+function gameLabel({ eventStatus, status, ended }: Game) {
+  if (eventStatus === "cancelled" || eventStatus === "canceled")
+    return "cancelled";
+  if (eventStatus === "completed") return "completed";
+  if (status === "confirmed") return "confirmed";
+  if (status === "unavailable") return "declined";
+  if (ended) return "noReply";
+  return status === "reserve" ? "waitlisted" : "invited";
+}
+
 function GameRow({ game }: { game: Game }) {
   const t = useTranslations("personalCallups");
   const locale = useLocale();
@@ -30,23 +40,7 @@ function GameRow({ game }: { game: Game }) {
           {game.team} · {formatArenaDate(game.start, locale)}
         </span>
       </span>
-      <span className="text-arena-text-sec">
-        {t(
-          game.eventStatus === "cancelled" || game.eventStatus === "canceled"
-            ? "cancelled"
-            : game.eventStatus === "completed"
-              ? "completed"
-              : game.status === "confirmed"
-                ? "confirmed"
-                : game.status === "unavailable"
-                  ? "declined"
-                  : game.ended
-                    ? "noReply"
-                    : game.status === "reserve"
-                      ? "waitlisted"
-                      : "invited",
-        )}
-      </span>
+      <span className="text-arena-text-sec">{t(gameLabel(game))}</span>
     </>
   );
 }

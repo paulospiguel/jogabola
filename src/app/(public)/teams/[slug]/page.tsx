@@ -1,17 +1,10 @@
-import { notFound } from "next/navigation";
-import { publishedTeam } from "@/features/team-page/data";
-import { TeamSite } from "@/features/team-page/site";
+import { PublicTeamPage } from "@/features/team-page/public-page";
+
 export const dynamic = "force-dynamic";
-export default async function TeamPage({
+export default function TeamPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const team = await publishedTeam((await params).slug);
-  if (!team) notFound();
-  return (
-    <main>
-      <TeamSite {...team} />
-    </main>
-  );
+  return <PublicTeamPage params={params} view="home" />;
 }

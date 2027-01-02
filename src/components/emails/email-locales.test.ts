@@ -15,6 +15,7 @@ import { GuestRsvpOtpEmail } from "./guest-rsvp-otp-email";
 import { PaymentProofRequestEmail } from "./payment-proof-request-email";
 import { PaymentReminderEmail } from "./payment-reminder-email";
 import { RosterMessageEmail } from "./roster-message-email";
+import { TeamInvitationEmail } from "./team-invitation-email";
 import { TeamTransferEmail } from "./team-transfer-email";
 import { WelcomeEmail } from "./welcome-email";
 
@@ -165,11 +166,30 @@ const cases: Case[] = [
         locale,
         title: "T1",
         message: "M1",
-        details: "D1",
+        when: "W1",
+        place: "P1",
+        eventUrl: "https://jogabola.test/event/e1",
+        responses: { going: "Yes1", notGoing: "No1" },
       }),
-    ["T1", "M1", "D1"],
+    ["T1", "M1", "W1", "P1", "Yes1", "No1", "choice=yes", "choice=no"],
     m => m.layout.tagline,
   ],
+  ...[undefined, false, true].map(
+    (joinsRoster): Case => [
+      `team invitation, roster ${joinsRoster}`,
+      locale =>
+        createElement(TeamInvitationEmail, {
+          locale,
+          name: "Ana",
+          teamName: "Galos",
+          role: "R1",
+          joinsRoster,
+          url: "https://jogabola.test/team-invitations/tok-1",
+        }),
+      ["Ana", "Galos", "R1", "/team-invitations/tok-1"],
+      m => m.layout.tagline,
+    ],
+  ),
 ];
 
 describe.each(locales)("emails in %s", locale => {
@@ -185,8 +205,6 @@ describe.each(locales)("emails in %s", locale => {
     for (const text of present) expect(html).toContain(text);
     // A missing key renders its path; an unfilled one leaves braces or tags.
     expect(html).not.toMatch(/emails\.[a-z]/i);
-    expect(html).not.toMatch(/\{[a-z]+[,}]/i);
-    for (const tag of ["<link>", "<name>", "<urgent>"])
-      expect(html).not.toContain(tag);
+    expect(html).not.toMatch(/\{[a-z]+[,}]|<(link|name|urgent)>/i);
   });
 });

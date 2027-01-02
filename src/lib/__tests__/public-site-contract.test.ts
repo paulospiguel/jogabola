@@ -30,6 +30,10 @@ describe("public website production contract", () => {
     "src/app/(public)/(website)/_components/faq-section.tsx",
     "src/app/(public)/(website)/_components/plans-teaser-section.tsx",
     "src/app/(public)/(website)/_components/impact-section.tsx",
+    "src/app/(public)/(website)/_components/club-section.tsx",
+    "src/app/(public)/(website)/_components/roadmap-section.tsx",
+    "src/app/(public)/(website)/_components/roadmap-board.tsx",
+    "src/app/(public)/(website)/_components/match-week-screens.tsx",
     "src/app/(public)/(website)/_components/product-showcase-section.tsx",
     "src/app/(public)/(website)/_components/evolution-section.tsx",
     "src/app/(public)/(website)/_components/club-evolution-map.tsx",
@@ -72,7 +76,9 @@ describe("public website production contract", () => {
     expect(source).toContain('useTranslations("contactPage")');
     expect(source).toContain("APP.SOCIAL.INSTAGRAM");
     expect(source).toContain("APP.SOCIAL.TWITTER");
-    expect(source).not.toMatch(/instagram\.com|twitter\.com|x\.com/);
+    for (const host of ["instagram.com", "twitter.com", "x.com"]) {
+      expect(source).not.toContain(host);
+    }
     expect(source).not.toMatch(/Discord|MessageSquare/);
   });
 
@@ -113,8 +119,9 @@ describe("public website production contract", () => {
     );
     const contact = readSource("src/app/(public)/(website)/contact/page.tsx");
 
-    expect(hero).toContain("TacticalPitchCanvas");
-    expect(hero).toContain("DemoModal");
+    expect(hero).toContain("HomeAction");
+    expect(hero).toContain("FREE_PLAN_LIMITS");
+    expect(hero).toContain('t("example")');
     expect(plans).toContain("PLAN_ORDER");
     expect(plans).toContain("/contact?plan=champion#champion");
     expect(contact).toContain("APP.CONTACT.SUPPORT_EMAIL");
@@ -141,7 +148,7 @@ describe("homepage conversion and translation contract", () => {
   const home = readSource(`${base}/page.tsx`);
   it("shows product and pilot before pricing and keeps the signup path private", () => {
     expect(home).toMatch(
-      /<HeroSection[\s\S]*<ProductShowcaseSection[\s\S]*<ImpactSection[\s\S]*<SecretarySection[\s\S]*<PlansTeaserSection[\s\S]*<FaqSection[\s\S]*<GameClosing/,
+      /<HeroSection[\s\S]*<ProductShowcaseSection[\s\S]*<ImpactSection[\s\S]*<ClubSection[\s\S]*<SecretarySection[\s\S]*<RoadmapSection[\s\S]*<PlansTeaserSection[\s\S]*<FaqSection[\s\S]*<GameClosing/,
     );
     expect(home).not.toMatch(/MarqueeTicker|scrollYProgress/);
     const closing = readSource(`${base}/_components/game-closing.tsx`);
@@ -151,22 +158,28 @@ describe("homepage conversion and translation contract", () => {
     );
   });
 
-  it("uses the light palette across the home page and its portals", () => {
+  it("keeps every state of the roadmap on the tactics board", () => {
+    const board = readSource(`${base}/_components/roadmap-board.tsx`);
+    for (const state of ["live", "development", "early", "planned", "study"])
+      expect(board).toContain(`state("${state}")`);
+  });
+
+  it("uses the public palettes across the home page and its portals", () => {
     const css = readSource("src/styles/globals.css");
     expect(css).toMatch(
       /html:not\(\.dark\),\s*html\[data-arena-theme="light"\]/,
     );
-    const landingCss = readSource(`${base}/home.css`);
-    expect(landingCss).toContain("--paper: #fbfbf7");
-    expect(landingCss).toMatch(
-      /\.game-action\s*\{[^}]*background: var\(--grass\);[^}]*color: white;/,
+    const siteCss = readSource(`${base}/site.css`);
+    expect(siteCss).toContain("--bg: #fbfbf7");
+    expect(siteCss).toMatch(
+      /\.site\[data-site-theme="dark"\]\s*\{[^}]*--bg: #08120e;/,
     );
     for (const component of ["hero", "secretary", "final-cta"]) {
       const section = readSource(
         `${base}/_components/${component}-section.tsx`,
       );
       expect(section).not.toMatch(/bg-\[#(?:06090d|103c2d)\]/i);
-      expect(section).toMatch(/game-action|HomeAction|text-arena-on-primary/);
+      expect(section).toMatch(/btn lime|HomeAction|text-arena-on-primary/);
     }
   });
 
@@ -201,6 +214,7 @@ describe("homepage conversion and translation contract", () => {
   }
 
   it.each([
+    "home",
     "touchline",
     "insideGame",
     "homeHero",

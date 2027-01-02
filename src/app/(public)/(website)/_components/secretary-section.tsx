@@ -1,134 +1,130 @@
 "use client";
 
-import { ArrowUpRight, LockKeyhole, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useAnalytics } from "@/providers/analytics";
-import { SecretaryDraft } from "./secretary-draft";
-import { SecretarySignal } from "./secretary-signal";
+import { CONFIRMED, useSampleSquad } from "./sample-squad";
+import { SecretaryLiveSignal } from "./secretary-live-signal";
 import "./secretary.css";
 
-const replies = ["yes", "maybe", "silent"] as const;
-const tallyMarks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
-type Reply = (typeof replies)[number];
+const REPLIES = ["yes", "maybe", "silent"] as const;
+type Reply = (typeof REPLIES)[number];
 
 function SecretaryDemo() {
-  const t = useTranslations("homeSecretary.demo");
-  const site = useTranslations("touchline");
+  const t = useTranslations("home.secretary");
+  const demo = useTranslations("homeSecretary.demo");
+  const draftLabel = useTranslations("touchline")("draft");
   const [reply, setReply] = useState<Reply>("maybe");
-  const [edits, setEdits] = useState<Partial<Record<Reply, string>>>({});
-  const count = reply === "yes" ? 9 : 8;
-  const draft = edits[reply] ?? t(`${reply}Draft`);
+  const [pulse, setPulse] = useState(0);
+  const [approved, setApproved] = useState(false);
+  const asked = useSampleSquad()[1];
+
+  function answer(next: Reply) {
+    setReply(next);
+    setApproved(false);
+    setPulse(value => value + 1);
+  }
 
   return (
-    <div className="pilot-demo">
-      <div className="pilot-pitch">
-        <Image
-          src="/images/website/stadium.webp"
-          fill
-          sizes="(min-width: 760px) 55vw, 100vw"
-          alt=""
-        />
-      </div>
-      <div className="pilot-interaction">
-        <p className="pilot-match">{site("sample")}</p>
-        <fieldset>
-          <legend>
-            <Image
-              src="/images/tiago-avatar.webp"
-              alt=""
-              width={36}
-              height={36}
-            />
-            {t("try")}
-          </legend>
-          <div className="pilot-replies">
-            {replies.map(option => (
-              <button
-                key={option}
-                className="press"
-                type="button"
-                aria-pressed={reply === option}
-                onClick={() => setReply(option)}
-              >
-                {t(option)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <SecretarySignal key={reply} />
-        <div className="pilot-result">
-          <div aria-live="polite" aria-atomic="true">
-            <div className="pilot-tally">
-              <Sparkles size={18} aria-hidden />
-              {t("tally", { count })}
-              <span aria-hidden="true">
-                {tallyMarks.map(mark => (
-                  <i key={mark} data-confirmed={mark <= count} />
-                ))}
-              </span>
-            </div>
-            <h3 key={reply}>{t(`${reply}Read`)}</h3>
-          </div>
-          <SecretaryDraft
-            key={reply}
-            draft={draft}
-            onDone={message => setEdits({ ...edits, [reply]: message })}
+    <>
+      <fieldset className="ask">
+        <legend>
+          <Image
+            src="/images/tiago-avatar.webp"
+            alt=""
+            width={40}
+            height={40}
           />
+          {t("try", { name: asked.firstName })}
+        </legend>
+        <div className="ops">
+          {REPLIES.map(option => (
+            <button
+              key={option}
+              className="press"
+              type="button"
+              aria-pressed={reply === option}
+              onClick={() => answer(option)}
+            >
+              {demo(option)}
+            </button>
+          ))}
         </div>
-        <small id="pilot-notice">
-          <LockKeyhole size={14} aria-hidden />
-          {t("preview")}
-        </small>
+      </fieldset>
+      <SecretaryLiveSignal pulse={pulse} />
+      <div className="out">
+        <div aria-live="polite" aria-atomic="true">
+          <small>
+            {demo("tally", {
+              count: reply === "yes" ? CONFIRMED + 1 : CONFIRMED,
+            })}
+          </small>
+          <h3>{demo(`${reply}Read`)}</h3>
+          <div className="dr">
+            <small>{draftLabel}</small>
+            <p>{demo(`${reply}Draft`)}</p>
+          </div>
+        </div>
+        <div className="r">
+          <small>{t("simulation")}</small>
+          <button
+            type="button"
+            className="btn press"
+            aria-pressed={approved}
+            onClick={() => setApproved(value => !value)}
+          >
+            {t(approved ? "approved" : "approve")}
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
 export function SecretarySection() {
-  const ui = useTranslations();
-  const t = useTranslations("homeSecretary");
-  const locale = useLocale();
+  const t = useTranslations("home.secretary");
+  const site = useTranslations("homeSecretary");
   const { logEvent } = useAnalytics();
 
   return (
-    <section
-      id="secretary"
-      aria-labelledby="pilot-title"
-      className="game-pilot"
-    >
-      <div className="pilot-copy">
-        <p className="pilot-label">
-          <Sparkles aria-hidden size={21} />
-          {ui("homePage.nav.evolution")}
-          <span>{ui("touchline.pilot")}</span>
-        </p>
-        <h2 id="pilot-title">
-          {t("demo.lead")} <em>{t("demo.payoff")}</em>
-        </h2>
-        <p>{t("demo.body")}</p>
-      </div>
-      <SecretaryDemo key={locale} />
-      <div className="pilot-links">
-        <Link
-          href="/waitlist"
-          className="press game-action"
-          onClick={() =>
-            logEvent("landing_cta_clicked", undefined, {
-              location: "secretary_pilot",
-              destination: "waitlist",
-            })
-          }
-        >
-          {t("cta")}
-          <ArrowUpRight aria-hidden size={19} />
-        </Link>
-        <Link className="press" href="/ai-secretary">
-          {t("learn")}
-        </Link>
-        <p>{ui("touchline.general")}</p>
+    <section id="secretary" aria-labelledby="secretary-title" className="sec">
+      <Image
+        src="/images/website/capitao.webp"
+        alt=""
+        width={1376}
+        height={768}
+        sizes="(max-width: 1000px) 710px, 100vw"
+      />
+      <div className="wrap desk">
+        <div>
+          <h2 id="secretary-title">
+            {t("lead")} <em>{t("accent")}</em>
+          </h2>
+          <p className="lead">{t("body")}</p>
+          <SecretaryDemo />
+          <div className="cta ends">
+            <Link
+              href="/waitlist"
+              className="btn lime press"
+              onClick={() =>
+                logEvent("landing_cta_clicked", undefined, {
+                  location: "secretary_pilot",
+                  destination: "waitlist",
+                })
+              }
+            >
+              {site("cta")}
+            </Link>
+            <Link className="lnk press" href="/ai-secretary">
+              {site("learn")}
+              <ArrowRight className="i" aria-hidden />
+            </Link>
+          </div>
+          <p className="st">{t("state")}</p>
+        </div>
       </div>
     </section>
   );
