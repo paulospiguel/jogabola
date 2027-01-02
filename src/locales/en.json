@@ -1037,7 +1037,7 @@
       "PLAYER_LIMIT_REACHED": "This team has reached the athlete limit on its current plan. Remove someone or request access to a higher plan.",
       "VALIDATION_ERROR": "Check the player's details and try again.",
       "UNKNOWN_ERROR": "Couldn't add the player. Try again.",
-      "TEAM_ARCHIVED": "This team is archived and cannot accept new players."
+      "TEAM_ARCHIVED": "This team is read-only: it is archived or your plan no longer includes it. Subscribe to a plan or apply a coupon in Billing to add players again."
     }
   },
   "arenaCalendar": {
@@ -1148,7 +1148,7 @@
       "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE": "An event can't be both recurring and a date range at the same time.",
       "PAYOUT_RECONFIGURE_REQUIRED": "First confirm the team's payment details in Payments. Until then, MB WAY can't be turned on.",
       "EVENT_LIMIT_REACHED": "The team owner's plan has reached its monthly event limit. Cancel an event or request access to a higher plan.",
-      "TEAM_ARCHIVED": "This team is archived and cannot create or edit events.",
+      "TEAM_ARCHIVED": "This team is read-only: it is archived or your plan no longer includes it. Subscribe to a plan or apply a coupon in Billing to create and edit events again.",
       "ROSTER_CHANGED": "The squad has changed. Check your selection before confirming the event.",
       "FIXTURE_ALREADY_LINKED": "This fixture already has a linked call-up.",
       "FIXTURE_NOT_FOUND": "This fixture is no longer available."
@@ -1868,7 +1868,7 @@
       "past": "Past"
     },
     "errors": {
-      "TEAM_ARCHIVED": "This team is archived and cannot be edited."
+      "TEAM_ARCHIVED": "This team is read-only: it is archived or your plan no longer includes it. Subscribe to a plan or apply a coupon in Billing to make changes again."
     },
     "eventNotFoundDescription": "This event was removed or you don't have access to it. Go back to the list to choose another.",
     "backToEvents": "Back to events"
@@ -6101,7 +6101,7 @@
       "NOT_STAFF": "This person is no longer part of the staff.",
       "VALIDATION_ERROR": "The submitted data is not valid.",
       "UNKNOWN_ERROR": "Something went wrong. Please try again.",
-      "TEAM_ARCHIVED": "This team is archived and staff changes are disabled.",
+      "TEAM_ARCHIVED": "This team is read-only: it is archived or your plan no longer includes it. Subscribe to a plan or apply a coupon in Billing to change staff again.",
       "STAFF_NOT_CLUB_MEMBER": "This person is not a club member yet. Only a club admin can add them.",
       "TEAM_NOT_IN_CLUB": "The team does not belong to a club."
     },

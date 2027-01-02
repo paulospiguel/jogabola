@@ -1037,7 +1037,7 @@
       "PLAYER_LIMIT_REACHED": "Chegaste ao limite de atletas desta equipa no plano atual. Remove alguém ou pede acesso a um plano superior.",
       "VALIDATION_ERROR": "Verifica os dados do jogador e tenta de novo.",
       "UNKNOWN_ERROR": "Não foi possível adicionar o jogador. Tenta de novo.",
-      "TEAM_ARCHIVED": "Esta equipa está arquivada e não aceita novos atletas."
+      "TEAM_ARCHIVED": "Esta equipa está só de leitura: está arquivada ou o teu plano já não a inclui. Subscreve um plano ou aplica um cupão em Faturação para voltar a adicionar atletas."
     }
   },
   "arenaCalendar": {
@@ -1148,7 +1148,7 @@
       "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE": "Um evento não pode ser recorrente e ter um intervalo de datas ao mesmo tempo.",
       "PAYOUT_RECONFIGURE_REQUIRED": "Confirma primeiro os dados de pagamento da equipa em Pagamentos. Até lá, o MB WAY não pode ser ativado.",
       "EVENT_LIMIT_REACHED": "Chegaste ao limite de jogos por mês do plano do dono da equipa. Cancela um jogo ou pede acesso a um plano superior.",
-      "TEAM_ARCHIVED": "Esta equipa está arquivada e não permite criar ou editar eventos.",
+      "TEAM_ARCHIVED": "Esta equipa está só de leitura: está arquivada ou o teu plano já não a inclui. Subscreve um plano ou aplica um cupão em Faturação para voltar a criar e editar eventos.",
       "ROSTER_CHANGED": "O plantel mudou. Revê a seleção de atletas antes de confirmar a convocatória.",
       "FIXTURE_ALREADY_LINKED": "Este jogo já tem uma convocatória associada.",
       "FIXTURE_NOT_FOUND": "Este jogo já não está disponível."
@@ -1868,7 +1868,7 @@
       "past": "Anteriores"
     },
     "errors": {
-      "TEAM_ARCHIVED": "Esta equipa está arquivada e não aceita alterações."
+      "TEAM_ARCHIVED": "Esta equipa está só de leitura: está arquivada ou o teu plano já não a inclui. Subscreve um plano ou aplica um cupão em Faturação para voltar a fazer alterações."
     },
     "eventNotFoundDescription": "O evento foi removido ou não tens acesso a ele. Volta à lista para escolher outro.",
     "backToEvents": "Voltar aos eventos"
@@ -6101,7 +6101,7 @@
       "NOT_STAFF": "Esta pessoa já não faz parte do staff.",
       "VALIDATION_ERROR": "Os dados enviados não são válidos.",
       "UNKNOWN_ERROR": "Algo correu mal. Tenta novamente.",
-      "TEAM_ARCHIVED": "Esta equipa está arquivada e não permite alterar o staff.",
+      "TEAM_ARCHIVED": "Esta equipa está só de leitura: está arquivada ou o teu plano já não a inclui. Subscreve um plano ou aplica um cupão em Faturação para voltar a alterar o staff.",
       "STAFF_NOT_CLUB_MEMBER": "Essa pessoa ainda não é membro do clube. Só um administrador do clube a pode adicionar.",
       "TEAM_NOT_IN_CLUB": "A equipa não pertence a um clube."
     },

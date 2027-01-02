@@ -1037,7 +1037,7 @@
       "PLAYER_LIMIT_REACHED": "Cette équipe a atteint la limite de joueurs de son forfait actuel. Retire quelqu’un ou demande l’accès à un forfait supérieur.",
       "VALIDATION_ERROR": "Vérifie les informations du joueur et réessaie.",
       "UNKNOWN_ERROR": "Impossible d'ajouter le joueur. Réessaie.",
-      "TEAM_ARCHIVED": "Cette équipe est archivée et n'accepte pas de nouveaux joueurs."
+      "TEAM_ARCHIVED": "Cette équipe est en lecture seule : elle est archivée ou ton plan ne l'inclut plus. Choisis un plan ou applique un coupon dans Facturation pour ajouter à nouveau des joueurs."
     }
   },
   "arenaCalendar": {
@@ -1148,7 +1148,7 @@
       "VALIDATION_RECURRENCE_AND_RANGE_EXCLUSIVE": "Un événement ne peut pas être à la fois récurrent et sur une plage de dates.",
       "PAYOUT_RECONFIGURE_REQUIRED": "Confirme d'abord les coordonnées de paiement de l'équipe dans Paiements. D'ici là, MB WAY ne peut pas être activé.",
       "EVENT_LIMIT_REACHED": "Le forfait du propriétaire de l’équipe a atteint sa limite mensuelle de matchs. Annule un match ou demande l’accès à un forfait supérieur.",
-      "TEAM_ARCHIVED": "Cette équipe est archivée et ne permet pas de créer ou modifier des événements.",
+      "TEAM_ARCHIVED": "Cette équipe est en lecture seule : elle est archivée ou ton plan ne l'inclut plus. Choisis un plan ou applique un coupon dans Facturation pour créer et modifier à nouveau des événements.",
       "ROSTER_CHANGED": "L’effectif a changé. Vérifie la sélection avant de confirmer la convocation.",
       "FIXTURE_ALREADY_LINKED": "Ce match a déjà une convocation associée.",
       "FIXTURE_NOT_FOUND": "Ce match n’est plus disponible."
@@ -1868,7 +1868,7 @@
       "past": "Passés"
     },
     "errors": {
-      "TEAM_ARCHIVED": "Cette équipe est archivée et n'accepte pas de modifications."
+      "TEAM_ARCHIVED": "Cette équipe est en lecture seule : elle est archivée ou ton plan ne l'inclut plus. Choisis un plan ou applique un coupon dans Facturation pour modifier à nouveau."
     },
     "eventNotFoundDescription": "L’événement a été supprimé ou tu n’y as pas accès. Retourne à la liste pour en choisir un autre.",
     "backToEvents": "Retour aux événements"
@@ -6101,7 +6101,7 @@
       "NOT_STAFF": "Cette personne ne fait plus partie du staff.",
       "VALIDATION_ERROR": "Les données envoyées ne sont pas valides.",
       "UNKNOWN_ERROR": "Une erreur est survenue. Réessaie.",
-      "TEAM_ARCHIVED": "Cette équipe est archivée et ne permet pas de modifier le staff.",
+      "TEAM_ARCHIVED": "Cette équipe est en lecture seule : elle est archivée ou ton plan ne l'inclut plus. Choisis un plan ou applique un coupon dans Facturation pour modifier à nouveau le staff.",
       "STAFF_NOT_CLUB_MEMBER": "Cette personne n’est pas encore membre du club. Seul un administrateur du club peut l’ajouter.",
       "TEAM_NOT_IN_CLUB": "L’équipe n’appartient pas à un club."
     },
