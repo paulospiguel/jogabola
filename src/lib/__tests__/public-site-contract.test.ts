@@ -76,7 +76,9 @@ describe("public website production contract", () => {
     expect(source).toContain('useTranslations("contactPage")');
     expect(source).toContain("APP.SOCIAL.INSTAGRAM");
     expect(source).toContain("APP.SOCIAL.TWITTER");
-    expect(source).not.toMatch(/instagram\.com|twitter\.com|x\.com/);
+    for (const host of ["instagram.com", "twitter.com", "x.com"]) {
+      expect(source).not.toContain(host);
+    }
     expect(source).not.toMatch(/Discord|MessageSquare/);
   });
 

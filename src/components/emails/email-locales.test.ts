@@ -195,7 +195,7 @@ const cases: Case[] = [
 describe.each(locales)("emails in %s", locale => {
   it.each(cases)("%s", async (_name, element, present, title) => {
     const html = (await render(element(locale)))
-      .replace(/<!--.*?-->/g, "")
+      .replaceAll("<!-- -->", "")
       .replaceAll("&#x27;", "'");
     const m = messages[locale].emails;
 
