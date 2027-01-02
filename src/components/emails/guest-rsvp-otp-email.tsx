@@ -1,13 +1,12 @@
-import { Section, Text } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
-  CardBody,
-  CardFooter,
-  colors,
+  CodeBox,
   EmailLayout,
-  OtpBox,
-  SectionTitle,
+  Paragraph,
+  Strong,
+  TextLink,
+  Ticket,
 } from "./base/email-layout";
 
 interface GuestRsvpOtpEmailProps {
@@ -38,142 +37,43 @@ export function GuestRsvpOtpEmail({
           ? t("guestOtp.previewEvent", { otp, event: eventTitle })
           : t("guestOtp.preview", { otp })
       }
-    >
-      <CardBody>
-        <SectionTitle>{t("guestOtp.section")}</SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          {t("guestOtp.title", { name: firstName })}
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 4px",
-            lineHeight: 1.6,
-          }}
-        >
-          {eventTitle
-            ? t.rich("guestOtp.bodyEvent", {
-                event: eventTitle,
-                strong: chunks => (
-                  <strong style={{ color: colors.text }}>{chunks}</strong>
-                ),
-              })
-            : t("guestOtp.body")}
-        </Text>
-      </CardBody>
-
-      {/* Event info card */}
-      {(eventTitle || eventDate || eventLocation) && (
-        <Section style={{ padding: "0 28px" }}>
-          <div
-            style={{
-              backgroundColor: "#0D1520",
-              border: `1px solid ${colors.border}`,
-              borderLeft: `3px solid ${colors.primary}`,
-              borderRadius: 10,
-              padding: "14px 16px",
-            }}
-          >
-            {eventTitle && (
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: colors.text,
-                  margin: "0 0 6px",
-                }}
-              >
-                {eventTitle}
-              </Text>
-            )}
-            {eventDate && (
-              <Text
-                style={{
-                  fontSize: 12,
-                  color: colors.textMuted,
-                  margin: "0 0 2px",
-                }}
-              >
-                📅 {eventDate}
-              </Text>
-            )}
-            {eventLocation && (
-              <Text
-                style={{ fontSize: 12, color: colors.textMuted, margin: 0 }}
-              >
-                📍 {eventLocation}
-              </Text>
-            )}
-          </div>
-        </Section>
-      )}
-
-      <OtpBox code={otp} />
-
-      <Section style={{ padding: "0 28px 24px" }}>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: 0,
-            padding: "12px 16px",
-            backgroundColor: "#0B1622",
-            borderRadius: 10,
-            borderLeft: `3px solid ${colors.info}`,
-          }}
-        >
-          {t.rich("guestOtp.expiry", {
-            strong: chunks => (
-              <strong style={{ color: colors.text }}>{chunks}</strong>
-            ),
-          })}
-        </Text>
-      </Section>
-
-      <CardFooter>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: "0 0 8px",
-            fontWeight: 600,
-          }}
-        >
-          {t("guestOtp.accountTitle")}
-        </Text>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
+      label={t("guestOtp.section")}
+      title={t("guestOtp.title", { name: firstName })}
+      note={
+        <>
+          <Strong>{t("guestOtp.accountTitle")}</Strong>
+          <br />
           {t.rich("guestOtp.accountBody", {
             link: chunks => (
-              <a
-                href={`${APP_URL}/auth`}
-                style={{
-                  color: colors.primary,
-                  textDecoration: "none",
-                  fontWeight: 600,
-                }}
-              >
-                {chunks}
-              </a>
+              <TextLink href={`${APP_URL}/auth`}>{chunks}</TextLink>
             ),
           })}
-        </Text>
-      </CardFooter>
+        </>
+      }
+    >
+      <Paragraph>
+        {eventTitle
+          ? t.rich("guestOtp.bodyEvent", {
+              event: eventTitle,
+              strong: chunks => <Strong>{chunks}</Strong>,
+            })
+          : t("guestOtp.body")}
+      </Paragraph>
+      <CodeBox code={otp} />
+      <Paragraph>
+        {t.rich("guestOtp.expiry", {
+          strong: chunks => <Strong>{chunks}</Strong>,
+        })}
+      </Paragraph>
+      {(eventTitle || eventDate || eventLocation) && (
+        <Ticket
+          title={eventTitle}
+          rows={[
+            { label: t("event.when"), value: eventDate },
+            { label: t("event.where"), value: eventLocation },
+          ]}
+        />
+      )}
     </EmailLayout>
   );
 }

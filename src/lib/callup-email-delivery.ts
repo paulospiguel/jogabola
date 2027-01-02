@@ -120,7 +120,7 @@ export async function flushCallupEmails(eventIds?: number[]) {
       .returning({ id: eventCallupDeliveries.id });
     if (!lease) continue;
 
-    const { t, title, message, details } = await callupText(
+    const { t, title, message, when } = await callupText(
       row.locale,
       delivery.kind,
       event,
@@ -134,7 +134,8 @@ export async function flushCallupEmails(eventIds?: number[]) {
         locale: row.locale,
         title,
         message,
-        details,
+        when,
+        place: event.location,
         eventUrl,
         eventLabel: t("openEvent"),
         responses:
@@ -191,7 +192,7 @@ export function scheduleDeletionEmails(
     for (const { email, locale } of recipients) {
       if (!email) continue;
       try {
-        const { title, message, details } = await callupText(
+        const { title, message, when } = await callupText(
           locale,
           "cancelled",
           event,
@@ -203,7 +204,8 @@ export function scheduleDeletionEmails(
             locale,
             title,
             message,
-            details,
+            when,
+            place: event.location,
           }),
         });
         if (!result.success) failed++;

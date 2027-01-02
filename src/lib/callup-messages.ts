@@ -16,17 +16,16 @@ export async function callupText(
 ) {
   const t = await callupMessages(language);
   const { title, location, startsAt } = event;
+  const when = formatArenaDate(
+    startsAt,
+    locales.find(item => item === language) ?? defaultLocale,
+    { style: "long", timeZone: "Europe/Lisbon" },
+  );
   return {
     t,
     title: t(`${kind}Title`, { title }),
     message: t(`${kind}Body`, { title }),
-    details: t("eventDetails", {
-      when: formatArenaDate(
-        startsAt,
-        locales.find(item => item === language) ?? defaultLocale,
-        { style: "long", timeZone: "Europe/Lisbon" },
-      ),
-      place: location,
-    }),
+    details: t("eventDetails", { when, place: location }),
+    when,
   };
 }

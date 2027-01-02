@@ -14,6 +14,8 @@ import { EventReminderEmail } from "./event-reminder-email";
 import { GuestRsvpOtpEmail } from "./guest-rsvp-otp-email";
 import { PaymentProofRequestEmail } from "./payment-proof-request-email";
 import { PaymentReminderEmail } from "./payment-reminder-email";
+import { RosterMessageEmail } from "./roster-message-email";
+import { TeamInvitationEmail } from "./team-invitation-email";
 import { TeamTransferEmail } from "./team-transfer-email";
 import { WelcomeEmail } from "./welcome-email";
 
@@ -150,10 +152,41 @@ const cases: Case[] = [
         locale,
         title: "T1",
         message: "M1",
-        details: "D1",
+        when: "W1",
+        place: "P1",
+        eventUrl: "https://jogabola.test/event/e1",
+        responses: { going: "Yes1", notGoing: "No1" },
       }),
-    ["T1", "M1", "D1"],
-    m => m.layout.rights,
+    ["T1", "M1", "W1", "P1", "Yes1", "No1", "choice=yes", "choice=no"],
+    m => m.event.where,
+  ],
+  ...[undefined, false, true].map(
+    (joinsRoster): Case => [
+      `team invitation, roster ${joinsRoster}`,
+      locale =>
+        createElement(TeamInvitationEmail, {
+          locale,
+          name: "Ana",
+          teamName: "Galos",
+          role: "R1",
+          joinsRoster,
+          url: "https://jogabola.test/team-invitations/tok-1",
+        }),
+      ["Ana", "Galos", "R1", "/team-invitations/tok-1"],
+      m => m.layout.rights,
+    ],
+  ),
+  [
+    "message from the team",
+    locale =>
+      createElement(RosterMessageEmail, {
+        locale,
+        name: "Ana",
+        subject: "S1",
+        message: "Line 1\n<b>Line 2</b>",
+      }),
+    ["Ana", "S1", "Line 1", "<br/>&lt;b&gt;Line 2"],
+    m => m.rosterMessage.footer,
   ],
 ];
 
@@ -168,6 +201,10 @@ describe.each(locales)("emails in %s", locale => {
     expect(html).toContain(title(m));
     expect(html).toContain(m.layout.privacy);
     for (const text of present) expect(html).toContain(text);
+    // Text without its own color follows the mail client and can vanish.
+    for (const [tag] of html.matchAll(/<(?:p|a)\s[^>]*>/g))
+      expect(tag).toMatch(/[";]color:#/);
+    expect(html).not.toMatch(/\p{Extended_Pictographic}(?<![©])/u);
     // A missing key renders its path; an unfilled one leaves braces or tags.
     expect(html).not.toMatch(/emails\.[a-z]/i);
     expect(html).not.toMatch(/\{[a-z]+[,}]|<(link|name|urgent)>/i);

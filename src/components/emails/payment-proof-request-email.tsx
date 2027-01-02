@@ -1,13 +1,11 @@
-import { Section, Text } from "@react-email/components";
 import { emailAmount, emailMessages } from "@/lib/email-messages";
 import {
+  ActionButton,
   APP_URL,
-  CardBody,
-  CardFooter,
-  colors,
   EmailLayout,
-  PrimaryButton,
-  SectionTitle,
+  Paragraph,
+  Strong,
+  Ticket,
 } from "./base/email-layout";
 
 interface PaymentProofRequestEmailProps {
@@ -58,77 +56,25 @@ export function PaymentProofRequestEmail({
     <EmailLayout
       locale={language}
       preview={t("proofRequest.subject", { event: eventTitle })}
+      label={t("proofRequest.section")}
+      title={t("proofRequest.title", { name: firstName })}
+      note={t("proofRequest.alreadySent")}
     >
-      <CardBody>
-        <SectionTitle>{t("proofRequest.section")}</SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          {t("proofRequest.title", { name: firstName })}
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 20px",
-            lineHeight: 1.6,
-          }}
-        >
-          {t.rich("proofRequest.body", {
-            event: eventTitle,
-            strong: chunks => (
-              <strong style={{ color: colors.text }}>{chunks}</strong>
-            ),
-          })}
-        </Text>
-
-        <div
-          style={{
-            backgroundColor: "#0D1520",
-            border: `1px solid ${colors.border}`,
-            borderRadius: 14,
-            padding: "14px 16px",
-            marginBottom: 20,
-          }}
-        >
-          {[
-            { label: t("proofRequest.date"), value: eventDate },
-            { label: t("proofRequest.time"), value: eventTime },
-            { label: t("proofRequest.amount"), value: formattedAmount },
-          ].map(item => (
-            <Text
-              key={item.label}
-              style={{ fontSize: 13, color: colors.textSec, margin: "0 0 6px" }}
-            >
-              <strong style={{ color: colors.text }}>{item.label}:</strong>{" "}
-              {item.value}
-            </Text>
-          ))}
-        </div>
-
-        <PrimaryButton href={proofUrl} label={t("proofRequest.action")} />
-      </CardBody>
-
-      <Section style={{ padding: "16px 28px 0" }} />
-
-      <CardFooter>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          {t("proofRequest.alreadySent")}
-        </Text>
-      </CardFooter>
+      <Paragraph>
+        {t.rich("proofRequest.body", {
+          event: eventTitle,
+          strong: chunks => <Strong>{chunks}</Strong>,
+        })}
+      </Paragraph>
+      <Ticket
+        title={eventTitle}
+        rows={[
+          { label: t("proofRequest.date"), value: eventDate },
+          { label: t("proofRequest.time"), value: eventTime },
+          { label: t("proofRequest.amount"), value: formattedAmount },
+        ]}
+      />
+      <ActionButton href={proofUrl} label={t("proofRequest.action")} />
     </EmailLayout>
   );
 }

@@ -2,7 +2,9 @@
 
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { createElement } from "react";
 import { z } from "zod";
+import { RosterMessageEmail } from "@/components/emails/roster-message-email";
 import { PLAN_LIMITS } from "@/constants/plans";
 import { db } from "@/db/client";
 import { getCredentialAttendance } from "@/db/queries/athlete-credential";
@@ -119,15 +121,6 @@ export interface AthleteProfile extends SquadMember {
   shirtNumber?: number | null;
   /** Self-assessed skills (1–10); null until the athlete rates themselves. */
   skills: AthleteSkills | null;
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
 }
 
 export const createTeam = withAuthAction(
@@ -814,7 +807,7 @@ export const sendRosterPlayerEmail = withAuthAction(
 
     if (!recipient.success) return recipient;
     const { to, name } = recipient;
-    const { locale, t } = emailMessages(
+    const { locale } = emailMessages(
       recipient.locale ??
         (await recipientLocale(to)) ??
         (await getUserLocale()),
@@ -823,13 +816,12 @@ export const sendRosterPlayerEmail = withAuthAction(
     const result = await sendEmail({
       to,
       subject,
-      html: `
-        <div lang="${locale}" style="font-family:Arial,sans-serif;line-height:1.55;color:#111827">
-          <p>${escapeHtml(t("rosterMessage.greeting", { name: name ?? t("rosterMessage.athlete") }))}</p>
-          <p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
-          <p style="margin-top:24px;color:#6b7280;font-size:12px">${escapeHtml(t("rosterMessage.footer"))}</p>
-        </div>
-      `,
+      react: createElement(RosterMessageEmail, {
+        locale,
+        name,
+        subject,
+        message,
+      }),
     });
 
     if (!result.success) {

@@ -1,13 +1,11 @@
-import { Section, Text } from "@react-email/components";
 import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
-  CardBody,
-  CardFooter,
-  colors,
+  CodeBox,
   EmailLayout,
-  OtpBox,
-  SectionTitle,
+  Paragraph,
+  Strong,
+  TextLink,
 } from "./base/email-layout";
 
 interface AuthOtpEmailProps {
@@ -19,88 +17,35 @@ interface AuthOtpEmailProps {
 export function AuthOtpEmail({ locale, otp, email }: AuthOtpEmailProps) {
   const { locale: language, t } = emailMessages(locale);
   return (
-    <EmailLayout locale={language} preview={t("authOtp.preview", { otp })}>
-      <CardBody>
-        <SectionTitle>{t("authOtp.section")}</SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          {t("authOtp.title")}
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 4px",
-            lineHeight: 1.6,
-          }}
-        >
-          {t("authOtp.body")}
-          {email && (
-            <>
-              {" "}
-              {t.rich("authOtp.requestedFor", {
-                email,
-                strong: chunks => (
-                  <span style={{ color: colors.textSec, fontWeight: 600 }}>
-                    {chunks}
-                  </span>
-                ),
-              })}
-            </>
-          )}
-        </Text>
-      </CardBody>
-
-      <OtpBox code={otp} />
-
-      <Section style={{ padding: "0 28px 24px" }}>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: "0 0 16px",
-            padding: "12px 16px",
-            backgroundColor: "#0B1622",
-            borderRadius: 10,
-            borderLeft: `3px solid ${colors.info}`,
-          }}
-        >
-          {t.rich("authOtp.expiry", {
-            strong: chunks => (
-              <strong style={{ color: colors.text }}>{chunks}</strong>
-            ),
-          })}
-        </Text>
-      </Section>
-
-      <CardFooter>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          {t.rich("authOtp.notYou", {
-            link: chunks => (
-              <a
-                href={`${APP_URL}/contact`}
-                style={{ color: colors.textMuted, textDecoration: "underline" }}
-              >
-                {chunks}
-              </a>
-            ),
-          })}
-        </Text>
-      </CardFooter>
+    <EmailLayout
+      locale={language}
+      preview={t("authOtp.preview", { otp })}
+      label={t("authOtp.section")}
+      title={t("authOtp.title")}
+      note={t.rich("authOtp.notYou", {
+        link: chunks => (
+          <TextLink href={`${APP_URL}/contact`}>{chunks}</TextLink>
+        ),
+      })}
+    >
+      <Paragraph>
+        {t("authOtp.body")}
+        {email && (
+          <>
+            {" "}
+            {t.rich("authOtp.requestedFor", {
+              email,
+              strong: chunks => <Strong>{chunks}</Strong>,
+            })}
+          </>
+        )}
+      </Paragraph>
+      <CodeBox code={otp} />
+      <Paragraph style={{ margin: 0 }}>
+        {t.rich("authOtp.expiry", {
+          strong: chunks => <Strong>{chunks}</Strong>,
+        })}
+      </Paragraph>
     </EmailLayout>
   );
 }
