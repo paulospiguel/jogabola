@@ -9,6 +9,7 @@ import {
   Text,
 } from "@react-email/components";
 import type * as React from "react";
+import { emailMessages } from "@/lib/email-messages";
 
 /**
  * Design tokens for transactional e-mails.
@@ -94,6 +95,8 @@ interface HeroProps {
 }
 
 interface EmailLayoutProps {
+  /** Language of the recipient. Portuguese when it is not known. */
+  locale?: string | null;
   preview: string;
   hero: HeroProps;
   children: React.ReactNode;
@@ -102,13 +105,15 @@ interface EmailLayoutProps {
 }
 
 export function EmailLayout({
+  locale,
   preview,
   hero,
   children,
   footnote,
 }: EmailLayoutProps) {
+  const { locale: language, t } = emailMessages(locale);
   return (
-    <Html lang="pt-PT" dir="ltr">
+    <Html lang={language} dir="ltr">
       <Head>
         <meta name="color-scheme" content="light" />
         <meta name="supported-color-schemes" content="light" />
@@ -154,7 +159,7 @@ export function EmailLayout({
             </tbody>
           </table>
 
-          <Footer footnote={footnote} />
+          <Footer footnote={footnote} t={t} />
         </Container>
       </Body>
     </Html>
@@ -250,7 +255,13 @@ function Hero({ kicker, title, subtitle, badge }: HeroProps) {
   );
 }
 
-function Footer({ footnote }: { footnote?: React.ReactNode }) {
+function Footer({
+  footnote,
+  t,
+}: {
+  footnote?: React.ReactNode;
+  t: ReturnType<typeof emailMessages>["t"];
+}) {
   const linkStyle = {
     color: colors.textMuted,
     textDecoration: "underline",
@@ -283,20 +294,19 @@ function Footer({ footnote }: { footnote?: React.ReactNode }) {
           margin: "0 0 4px",
         }}
       >
-        © {new Date().getFullYear()} JogaBola · Gestão de equipas de futebol
-        amador
+        © {new Date().getFullYear()} JogaBola · {t("layout.tagline")}
       </Text>
       <Text style={{ fontSize: 11, color: colors.textFaint, margin: 0 }}>
         <a href={`${APP_URL}/privacy`} style={linkStyle}>
-          Privacidade
+          {t("layout.privacy")}
         </a>
         {" · "}
         <a href={`${APP_URL}/terms`} style={linkStyle}>
-          Termos
+          {t("layout.terms")}
         </a>
         {" · "}
         <a href={`${APP_URL}/contact`} style={linkStyle}>
-          Contacto
+          {t("layout.contact")}
         </a>
       </Text>
     </Section>
@@ -333,6 +343,20 @@ export function Paragraph({
 export function Strong({ children }: { children: React.ReactNode }) {
   return (
     <strong style={{ color: colors.text, fontWeight: 700 }}>{children}</strong>
+  );
+}
+
+export function TextLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a href={href} style={{ color: colors.primary, fontWeight: 700 }}>
+      {children}
+    </a>
   );
 }
 
@@ -492,7 +516,7 @@ export function DetailCard({
   );
 }
 
-export function OtpBox({ code }: { code: string }) {
+export function OtpBox({ code, label }: { code: string; label: string }) {
   return (
     <Section style={{ padding: "0 28px 8px" }}>
       <table
@@ -520,7 +544,7 @@ export function OtpBox({ code }: { code: string }) {
                   marginBottom: 6,
                 }}
               >
-                O teu código
+                {label}
               </span>
               <span
                 style={{

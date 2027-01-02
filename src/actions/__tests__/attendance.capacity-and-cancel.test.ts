@@ -6,11 +6,14 @@ type Op = { kind: string; table: unknown; values?: unknown; set?: unknown };
 const mocks = vi.hoisted(() => {
   const ops: Op[] = [];
   const selectQueue: unknown[][] = [];
-  const deleteReturningQueue: unknown[][] = [];
+  const heldPlaces: unknown[] = [];
   const insertReturningQueue: unknown[][] = [];
 
-  function makeSelectChain() {
-    const rows = selectQueue.shift() ?? [];
+  const matchSessionFindFirst = vi.fn();
+  const attendanceFindFirst = vi.fn();
+  const teamFindFirst = vi.fn();
+
+  function makeSelectChain(selection?: unknown) {
     const chain: unknown = new Proxy(
       {},
       {
@@ -19,7 +22,18 @@ const mocks = vi.hoisted(() => {
             return (
               resolve: (v: unknown) => unknown,
               reject: (e: unknown) => unknown,
-            ) => Promise.resolve(rows).then(resolve, reject);
+            ) =>
+              Promise.resolve(selectQueue.shift() ?? []).then(resolve, reject);
+          }
+          if (prop === "for") {
+            return (mode: string) => {
+              if (mode === "no key update") return Promise.resolve([]);
+              if (selection === undefined)
+                return matchSessionFindFirst().then((event: unknown) =>
+                  event ? [event] : [],
+                );
+              return chain;
+            };
           }
           return () => chain;
         },
@@ -30,9 +44,11 @@ const mocks = vi.hoisted(() => {
 
   const tx = {
     query: {
-      matchSessions: { findFirst: vi.fn() },
+      matchSessions: { findFirst: matchSessionFindFirst },
+      teams: { findFirst: teamFindFirst },
+      attendance: { findFirst: attendanceFindFirst },
     },
-    select: vi.fn(() => makeSelectChain()),
+    select: vi.fn(makeSelectChain),
     insert: vi.fn((table: unknown) => ({
       values: vi.fn((val: unknown) => {
         ops.push({ kind: "insert", table, values: val });
@@ -48,15 +64,7 @@ const mocks = vi.hoisted(() => {
         };
       }),
     })),
-    delete: vi.fn((table: unknown) => ({
-      where: vi.fn(() => ({
-        returning: vi.fn(async () => {
-          const rows = deleteReturningQueue.shift() ?? [];
-          ops.push({ kind: "delete", table });
-          return rows;
-        }),
-      })),
-    })),
+    delete: vi.fn(() => ({ where: vi.fn(async () => undefined) })),
     update: vi.fn((table: unknown) => ({
       set: vi.fn((setVal: unknown) => ({
         where: vi.fn(async () => {
@@ -69,11 +77,16 @@ const mocks = vi.hoisted(() => {
   return {
     ops,
     selectQueue,
-    deleteReturningQueue,
+    heldPlaces,
     insertReturningQueue,
     tx,
     getSession: vi.fn(),
-    matchSessionFindFirst: vi.fn(),
+    matchSessionFindFirst,
+    attendanceFindFirst,
+    teamFindFirst,
+    canViewTeam: vi.fn(),
+    recordAttendanceResponse: vi.fn(),
+    promoteEventWaitlist: vi.fn(),
     isTeamArchived: vi.fn().mockResolvedValue(false),
     userBelongsToTeamRoster: vi.fn().mockResolvedValue(true),
     hasPendingFines: vi.fn().mockResolvedValue(false),
@@ -99,11 +112,19 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("@/lib/team-authz", () => ({
   can: vi.fn(),
-  canViewTeam: vi.fn(),
+  canViewTeam: mocks.canViewTeam,
   isTeamArchived: mocks.isTeamArchived,
 }));
 vi.mock("@/lib/event-roster-access", () => ({
   userBelongsToTeamRoster: mocks.userBelongsToTeamRoster,
+}));
+vi.mock("@/db/queries/attendance-responses", () => ({
+  giveUpEventPlace: vi.fn(async () => mocks.heldPlaces.shift() ?? null),
+  recordAttendanceResponse: mocks.recordAttendanceResponse,
+}));
+vi.mock("@/db/queries/event-waitlist", () => ({
+  promoteEventWaitlist: mocks.promoteEventWaitlist,
+  getWaitlistPosition: vi.fn().mockResolvedValue(1),
 }));
 vi.mock("@/lib/fines", () => ({ hasPendingFines: mocks.hasPendingFines }));
 vi.mock("@/lib/analytics-server", () => ({
@@ -122,10 +143,14 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.ops.length = 0;
   mocks.selectQueue.length = 0;
-  mocks.deleteReturningQueue.length = 0;
+  mocks.heldPlaces.length = 0;
   mocks.insertReturningQueue.length = 0;
   mocks.isTeamArchived.mockResolvedValue(false);
   mocks.hasPendingFines.mockResolvedValue(false);
+  mocks.attendanceFindFirst.mockResolvedValue(null);
+  mocks.teamFindFirst.mockResolvedValue({ cancellationFineCents: 0 });
+  mocks.canViewTeam.mockResolvedValue(true);
+  mocks.recordAttendanceResponse.mockResolvedValue({ id: 1, recorded: true });
   mocks.getSession.mockResolvedValue({
     session: {},
     user: { id: "player-1", name: "Jogador", email: "player@example.com" },
@@ -175,6 +200,7 @@ describe("confirmUserAttendance server-side capacity (QA-034)", () => {
       success: true,
       reservationId: 77,
       status: "reserve",
+      waitlistPosition: 1,
     });
     const attendanceUpsert = mocks.ops.find(
       op => op.kind === "upsert" && op.table === attendance,
@@ -206,6 +232,11 @@ describe("confirmUserAttendance server-side capacity (QA-034)", () => {
       [{ id: 99, capacity: 14 }],
       [{ status: "confirmed" }],
     );
+    mocks.attendanceFindFirst.mockResolvedValue({ status: "confirmed" });
+    mocks.recordAttendanceResponse.mockResolvedValueOnce({
+      id: 1,
+      recorded: false,
+    });
     mocks.insertReturningQueue.push([{ id: 10 }], [{ id: 77 }]);
 
     const res = await confirmUserAttendance(99);
@@ -214,7 +245,9 @@ describe("confirmUserAttendance server-side capacity (QA-034)", () => {
       success: true,
       reservationId: 77,
       status: "confirmed",
+      waitlistPosition: null,
     });
+    expect(mocks.trackServerEvent).not.toHaveBeenCalled();
   });
 
   it("falls back to DEFAULT_EVENT_CAPACITY (14) when capacity is null or 0", async () => {
@@ -235,6 +268,7 @@ describe("confirmUserAttendance server-side capacity (QA-034)", () => {
       success: true,
       reservationId: 77,
       status: "reserve",
+      waitlistPosition: 1,
     });
   });
 });
@@ -267,7 +301,8 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
 
     // First call: confirmed attendance exists, no prior fine, unpaid reservation
     mocks.tx.query.matchSessions.findFirst.mockResolvedValue(lateEvent);
-    mocks.deleteReturningQueue.push([{ id: 10, status: "confirmed" }]);
+    mocks.teamFindFirst.mockResolvedValue({ cancellationFineCents: 800 });
+    mocks.heldPlaces.push({ id: 10, status: "confirmed" });
     mocks.selectQueue.push(
       [], // existingFine
       [{ id: 77 }], // matchReservations
@@ -276,7 +311,7 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
 
     const first = await cancelUserAttendance(99);
     expect(mocks.isTeamArchived).toHaveBeenCalledWith(5, mocks.tx);
-    expect(first).toEqual({ success: true });
+    expect(first).toMatchObject({ success: true });
     expect(
       mocks.ops.filter(op => op.kind === "insert" && op.table === fines),
     ).toHaveLength(1);
@@ -289,6 +324,7 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
       amountCents: 800,
       currency: "EUR",
       reason: "late_cancellation",
+      teamPolicyApplied: true,
     });
     const reservationCancel = mocks.ops.find(
       op => op.kind === "update" && op.table === matchReservations,
@@ -298,16 +334,47 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
       guestAccessToken: null,
     });
 
-    // Second call (double click / retry): delete returns empty -> no second fine, no analytics
+    // Second call (double click / retry): no place is held -> no second fine, no analytics
     mocks.ops.length = 0;
-    mocks.deleteReturningQueue.push([]);
+    mocks.heldPlaces.length = 0;
 
     const second = await cancelUserAttendance(99);
-    expect(second).toEqual({ success: true });
+    expect(second).toMatchObject({ success: true });
     expect(
       mocks.ops.filter(op => op.kind === "insert" && op.table === fines),
     ).toHaveLength(0);
     expect(mocks.trackServerEvent).toHaveBeenCalledTimes(1);
+    expect(mocks.promoteEventWaitlist).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not create a fine on a free event even when the team opted in", async () => {
+    mocks.tx.query.matchSessions.findFirst.mockResolvedValue({
+      teamId: 5,
+      startsAt: new Date(now.getTime() + 5 * 60 * 60 * 1000),
+      priceCents: 0,
+      currency: "EUR",
+    });
+    mocks.teamFindFirst.mockResolvedValue({ cancellationFineCents: 500 });
+    mocks.heldPlaces.push({ status: "confirmed", guestEmail: null });
+    expect(await cancelUserAttendance(99)).toMatchObject({ success: true });
+    expect(
+      mocks.ops.filter(op => op.kind === "insert" && op.table === fines),
+    ).toHaveLength(0);
+  });
+
+  it("checks fines only in the team of the requested event", async () => {
+    mocks.tx.query.matchSessions.findFirst.mockResolvedValue({
+      teamId: 5,
+      startsAt: new Date(now.getTime() + 5 * 60 * 60 * 1000),
+      status: "scheduled",
+      priceCents: 500,
+    });
+    mocks.hasPendingFines.mockResolvedValueOnce(true);
+    expect(await confirmUserAttendance(99)).toEqual({
+      success: false,
+      error: "EVENT_HAS_FINES",
+    });
+    expect(mocks.hasPendingFines).toHaveBeenCalledWith("player-1", 5, mocks.tx);
   });
 
   it("does not create a fine when user never confirmed", async () => {
@@ -317,11 +384,11 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
       priceCents: 500,
       currency: "EUR",
     });
-    mocks.deleteReturningQueue.push([]);
+    mocks.heldPlaces.length = 0;
 
     const res = await cancelUserAttendance(99);
 
-    expect(res).toEqual({ success: true });
+    expect(res).toMatchObject({ success: true });
     expect(
       mocks.ops.filter(op => op.kind === "insert" && op.table === fines),
     ).toHaveLength(0);
@@ -334,12 +401,12 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
       priceCents: 500,
       currency: "EUR",
     });
-    mocks.deleteReturningQueue.push([{ id: 10, status: "reserve" }]);
+    mocks.heldPlaces.push({ id: 10, status: "reserve" });
     mocks.selectQueue.push([{ id: 77 }], []);
 
     const res = await cancelUserAttendance(99);
 
-    expect(res).toEqual({ success: true });
+    expect(res).toMatchObject({ success: true });
     expect(
       mocks.ops.filter(op => op.kind === "insert" && op.table === fines),
     ).toHaveLength(0);
@@ -357,12 +424,12 @@ describe("cancelUserAttendance idempotency and reservation release (QA-044)", ()
       priceCents: 500,
       currency: "EUR",
     });
-    mocks.deleteReturningQueue.push([{ id: 10, status: "confirmed" }]);
+    mocks.heldPlaces.push({ id: 10, status: "confirmed" });
     mocks.selectQueue.push([{ id: 77 }], [{ id: 90, status: "approved" }]);
 
     const res = await cancelUserAttendance(99);
 
-    expect(res).toEqual({ success: true });
+    expect(res).toMatchObject({ success: true });
     expect(
       mocks.ops.filter(
         op => op.kind === "update" && op.table === matchReservations,

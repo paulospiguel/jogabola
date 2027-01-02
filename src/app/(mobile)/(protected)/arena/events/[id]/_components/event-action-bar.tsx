@@ -1,23 +1,18 @@
 import { Share } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { SCREEN_HEADER_ICON_ACTION } from "@/components/arena/screen-header";
 
 export function EventActionBar({ onShare }: { onShare: () => void }) {
   const t = useTranslations("arenaEventDetail");
 
   return (
-    <Button
+    <button
       type="button"
       onClick={onShare}
-      variant="outline"
       aria-label={t("shareSheet.title")}
-      className="press flex size-11 shrink-0 items-center justify-center rounded-xl border border-arena-border bg-arena-surface hover:bg-arena-surface-el"
+      className={SCREEN_HEADER_ICON_ACTION}
     >
-      <Share
-        aria-hidden="true"
-        className="h-5 w-5 text-arena-text-sec"
-        strokeWidth={1.8}
-      />
-    </Button>
+      <Share aria-hidden="true" className="size-5" strokeWidth={1.8} />
+    </button>
   );
 }

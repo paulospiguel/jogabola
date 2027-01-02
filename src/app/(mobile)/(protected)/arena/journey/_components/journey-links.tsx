@@ -14,9 +14,9 @@ interface Props {
   assessment?: NonNullable<JourneyData["assessments"]>[number];
 }
 const rowClass =
-  "press flex min-h-16 items-center gap-3 rounded-xl px-1 py-3 hover:bg-arena-surface-el";
+  "press flex min-h-16 items-center gap-3 rounded-arena-control px-1 py-3 hover:bg-arena-surface-el";
 const iconClass =
-  "size-10 shrink-0 rounded-xl bg-arena-surface-el p-2.5 text-arena-text-sec";
+  "size-10 shrink-0 rounded-arena-control bg-arena-surface-el p-2.5 text-arena-text-sec";
 export function JourneyLinks({ teams, clubs, assessment }: Props) {
   const t = useTranslations("personalJourney");
   const staff = useTranslations("teamStaff");
@@ -24,10 +24,10 @@ export function JourneyLinks({ teams, clubs, assessment }: Props) {
   const format = useFormatter();
   return (
     <section className="min-w-0" aria-labelledby="journey-now">
-      <h2 id="journey-now" className="mb-3 text-base font-extrabold">
+      <h2 id="journey-now" className="mb-3 text-arena-section font-extrabold">
         {t("today")}
       </h2>
-      <div className="rounded-2xl border border-arena-border bg-arena-surface px-3 sm:px-4">
+      <div className="rounded-arena-card border border-arena-border bg-arena-surface px-3 sm:px-4">
         <ul className="divide-y divide-arena-border">
           {teams.map(team => (
             <li key={team.id}>
@@ -38,10 +38,10 @@ export function JourneyLinks({ teams, clubs, assessment }: Props) {
               >
                 <Shield className={iconClass} aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <strong className="block text-sm font-extrabold">
+                  <strong className="block text-arena-body font-extrabold">
                     {team.name}
                   </strong>
-                  <span className="mt-1 block text-[13px] font-semibold text-arena-text-sec">
+                  <span className="mt-1 block text-arena-meta font-semibold text-arena-text-sec">
                     {[
                       team.owner && t("owner"),
                       team.staff &&
@@ -71,10 +71,10 @@ export function JourneyLinks({ teams, clubs, assessment }: Props) {
               >
                 <ClubCrestIcon className={iconClass} />
                 <span className="min-w-0 flex-1">
-                  <strong className="block text-sm font-extrabold">
+                  <strong className="block text-arena-body font-extrabold">
                     {club.name}
                   </strong>
-                  <span className="mt-1 block text-[13px] font-semibold text-arena-text-sec">
+                  <span className="mt-1 block text-arena-meta font-semibold text-arena-text-sec">
                     {club.owner ? t("clubOwner") : t(club.role)}
                   </span>
                 </span>
@@ -91,19 +91,22 @@ export function JourneyLinks({ teams, clubs, assessment }: Props) {
               <Link className={rowClass} href="/arena/profile/self-assessment">
                 <Target className={iconClass} aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <strong className="block text-sm font-extrabold">
+                  <strong className="block text-arena-body font-extrabold">
                     {position("card.title")}
                   </strong>
-                  <span className="mt-1 block text-[13px] font-semibold text-arena-text-sec">
+                  <span className="mt-1 block text-arena-meta font-semibold text-arena-text-sec">
                     {position(`positions.${assessment.primaryPosition}.label`)}
                   </span>
                 </span>
-                <span className="shrink-0 font-display text-2xl font-bold text-arena-primary">
+                <span className="shrink-0 font-display text-arena-heading font-bold text-arena-primary">
                   {format.number(assessment.overall, {
                     minimumFractionDigits: 1,
                     maximumFractionDigits: 1,
                   })}
-                  <span className="text-sm text-arena-text-sec"> / 10</span>
+                  <span className="text-arena-body text-arena-text-sec">
+                    {" "}
+                    / 10
+                  </span>
                 </span>
                 <ChevronRight
                   size={18}

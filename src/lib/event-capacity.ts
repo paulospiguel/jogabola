@@ -1,6 +1,7 @@
 import { and, count, eq, isNull, ne, or } from "drizzle-orm";
+import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { ATTENDANCE_STATUS } from "@/constants/attendance";
-import type { db } from "@/db/client";
+import type * as schema from "@/db/schema";
 import { attendance, matchSessions } from "@/db/schema";
 
 export const DEFAULT_EVENT_CAPACITY = 14;
@@ -11,9 +12,16 @@ export function resolveEffectiveCapacity(
   return capacity != null && capacity > 0 ? capacity : DEFAULT_EVENT_CAPACITY;
 }
 
-export type CapacityExecutor =
-  | typeof db
-  | Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type CapacityExecutor = Pick<
+  PostgresJsDatabase<typeof schema>,
+  | "query"
+  | "select"
+  | "selectDistinct"
+  | "insert"
+  | "update"
+  | "delete"
+  | "execute"
+>;
 
 /**
  * Locks the `match_sessions` row FOR UPDATE inside the caller's transaction

@@ -98,8 +98,12 @@ As bases vazias arrancam com as migrações atuais através de `db:local-setup`.
 | `R2_ENDPOINT` | Endpoint S3 da conta Cloudflare R2. |
 | `R2_ACCESS_KEY_ID` | Identificador da chave de acesso ao R2. |
 | `R2_SECRET_ACCESS_KEY` | Segredo da chave de acesso ao R2. |
-| `R2_BUCKET_NAME` | Nome do bucket R2 que guarda os ficheiros. |
-| `R2_PUBLIC_URL` | URL pública base dos ficheiros guardados no R2. |
+| `R2_BUCKET_NAME` | Bucket R2 de avatares, logótipos e imagens de eventos. |
+| `R2_PRIVATE_PROOFS_BUCKET_NAME` | Bucket R2 privado dos comprovativos. Requer a [configuração de armazenamento e retenção](docs/development/payment-proofs.md). |
+| `R2_PUBLIC_URL` | URL pública base dos recursos visuais no R2. |
+| `JOGABOLA_CONTROLLER_NAME` | Nome do responsável publicado nas páginas legais. |
+| `JOGABOLA_CONTROLLER_EMAIL` | Contacto público para exercer direitos de privacidade. |
+| `JOGABOLA_CONTROLLER_TAX_NUMBER` e `JOGABOLA_CONTROLLER_ADDRESS` | NIF e morada quando aplicáveis. |
 | `ABLY_API_KEY` | Chave do Ably para emitir tokens e suportar chat em tempo real. |
 | `NEXT_PUBLIC_STATSIG_CLIENT_KEY` | Chave pública do SDK Statsig no cliente. |
 | `STATSIG_SERVER_SECRET_KEY` | Chave secreta do Statsig para eventos do servidor. |

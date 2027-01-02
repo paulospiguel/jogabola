@@ -11,8 +11,9 @@ import {
 } from "../_simulation/match";
 
 export const controlClass =
-  "press min-h-11 w-full min-w-0 rounded-lg border border-arena-border bg-arena-bg px-2 text-arena-text";
-const labelClass = "grid min-w-0 gap-1 text-sm font-medium text-arena-text-sec";
+  "press min-h-11 w-full min-w-0 rounded-arena-control border border-arena-border bg-arena-bg px-2 text-arena-text";
+const labelClass =
+  "grid min-w-0 gap-1 text-arena-body font-medium text-arena-text-sec";
 
 interface ScenarioControlsProps {
   scenario: Scenario;
@@ -51,7 +52,7 @@ export function ScenarioControls({
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4">
-      <section className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
+      <section className="grid min-w-0 grid-cols-1 gap-3 rounded-arena-control border border-arena-border bg-arena-surface p-4">
         <h2 className="font-semibold">{t("opponent")}</h2>
         <label className={labelClass}>
           {t("profile")}
@@ -100,10 +101,12 @@ export function ScenarioControls({
             }
           />
         </label>
-        <p className="text-sm text-arena-text-sec">{t("parameters", params)}</p>
+        <p className="text-arena-body text-arena-text-sec">
+          {t("parameters", params)}
+        </p>
       </section>
 
-      <section className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-arena-border bg-arena-surface p-4">
+      <section className="grid min-w-0 grid-cols-1 gap-3 rounded-arena-control border border-arena-border bg-arena-surface p-4">
         <h2 className="font-semibold">{t("lineup")}</h2>
         <label className={labelClass}>
           {t("formation")}

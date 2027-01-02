@@ -239,9 +239,13 @@ describe.skipIf(!enabled)("management start (PostgreSQL)", () => {
       callup: 1,
     });
 
+    const [{ share_token: shareToken }] =
+      await client`select share_token from match_sessions where id=${game.data.id}`;
     // The existing tracking name alone also covers reserve places.
     const respond = async () => {
-      const result = await confirmUserAttendance(game.data.id);
+      const result = await confirmUserAttendance(game.data.id, {
+        shareToken,
+      });
       if (!result.success) throw new Error(result.error);
       facts.push({
         ...tick(),

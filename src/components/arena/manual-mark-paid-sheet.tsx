@@ -53,24 +53,24 @@ export function ManualMarkPaidSheet({
     <BottomSheet title={t("title")} onClose={onClose}>
       <div className="flex flex-col gap-5 p-5 pb-8">
         {/* Athlete name */}
-        <div className="rounded-[10px] border border-arena-border bg-arena-surface px-4 py-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-arena-text-muted">
+        <div className="rounded-arena-control border border-arena-border bg-arena-surface px-4 py-3">
+          <p className="text-arena-label font-bold uppercase tracking-wider text-arena-text-muted">
             {t("athlete")}
           </p>
-          <p className="mt-0.5 text-[14px] font-bold text-arena-text">
+          <p className="mt-0.5 text-arena-body font-bold text-arena-text">
             {athleteName}
           </p>
         </div>
 
         {error && (
-          <div className="rounded-[10px] bg-arena-danger/10 p-3 text-[13px] text-arena-danger">
+          <div className="rounded-arena-control bg-arena-danger/10 p-3 text-arena-body text-arena-danger">
             {error}
           </div>
         )}
 
         {/* Method selector */}
         <div className="flex flex-col gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-arena-text-muted">
+          <p className="text-arena-label font-bold uppercase tracking-wider text-arena-text-muted">
             {t("method")}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -80,7 +80,7 @@ export function ManualMarkPaidSheet({
                 type="button"
                 onClick={() => setMethod(value)}
                 className={cn(
-                  "rounded-[10px] border px-3 py-2.5 text-left text-[13px] font-semibold transition-all",
+                  "rounded-arena-control border px-3 py-2.5 text-left text-arena-body font-semibold transition-all",
                   method === value
                     ? "border-arena-primary bg-arena-primary/10 text-arena-primary"
                     : "border-arena-border bg-arena-surface text-arena-text-sec hover:border-arena-primary/30",
@@ -94,7 +94,7 @@ export function ManualMarkPaidSheet({
 
         {/* Optional note */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-arena-text-muted">
+          <p className="text-arena-label font-bold uppercase tracking-wider text-arena-text-muted">
             {t("note")}
           </p>
           <textarea
@@ -103,7 +103,7 @@ export function ManualMarkPaidSheet({
             placeholder={t("notePlaceholder")}
             rows={2}
             maxLength={200}
-            className="w-full resize-none rounded-[10px] border border-arena-border bg-arena-bg-sec/50 px-3.5 py-3 text-[13px] text-arena-text placeholder:text-arena-text-muted outline-none transition-all focus:border-arena-primary focus:ring-2 focus:ring-arena-primary/10"
+            className="w-full resize-none rounded-arena-control border border-arena-border bg-arena-bg-sec/50 px-3.5 py-3 text-arena-body text-arena-text placeholder:text-arena-text-muted outline-none transition-all focus:border-arena-primary focus:ring-2 focus:ring-arena-primary/10"
           />
         </div>
 
@@ -112,7 +112,7 @@ export function ManualMarkPaidSheet({
           type="button"
           disabled={saving}
           onClick={handleSave}
-          className="flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-arena-success text-[14px] font-bold text-white transition-all hover:bg-arena-success/90 disabled:opacity-60"
+          className="flex h-[50px] w-full items-center justify-center gap-2 rounded-arena-card bg-arena-success text-arena-body font-bold text-white transition-all hover:bg-arena-success/90 disabled:opacity-60"
         >
           {saving && <Loader className="size-4.5" />}
           {t("confirm")}

@@ -115,10 +115,10 @@ export function JbBadge({ status, animate, size = "md" }: JbBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-lg border font-bold tracking-[0.2px]",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-arena-control border font-bold tracking-[0.2px]",
         size === "sm"
-          ? "px-1.5 py-[2px] text-[10px]"
-          : "px-2 py-[3px] text-[11px]",
+          ? "px-1.5 py-[2px] text-arena-label"
+          : "px-2 py-[3px] text-arena-label",
         animate && "animate-[badgePop_.4s_ease]",
         m.className,
       )}

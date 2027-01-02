@@ -95,10 +95,13 @@ function AttachSheet({ pick, onClose }: { pick: Pick; onClose: () => void }) {
           tabIndex={-1}
           aria-live="polite"
         >
-          <p className="wrap-anywhere text-sm font-bold">{club.name}</p>
+          <p className="wrap-anywhere text-arena-body font-bold">{club.name}</p>
           <ul className="space-y-3">
             {outcomes.map(team => (
-              <li key={team.id} className="flex items-start gap-3 text-sm">
+              <li
+                key={team.id}
+                className="flex items-start gap-3 text-arena-body"
+              >
                 {team.error ? (
                   <TriangleAlert
                     className="shrink-0 text-arena-warning"
@@ -122,7 +125,7 @@ function AttachSheet({ pick, onClose }: { pick: Pick; onClose: () => void }) {
             ))}
           </ul>
           {failed && (
-            <p className="text-sm text-arena-text-sec">{t("resume")}</p>
+            <p className="text-arena-body text-arena-text-sec">{t("resume")}</p>
           )}
           <Cta className="btn-press min-h-11 w-full" onClick={close}>
             {t("done")}
@@ -130,7 +133,7 @@ function AttachSheet({ pick, onClose }: { pick: Pick; onClose: () => void }) {
         </div>
       ) : (
         <div className="min-h-0 overflow-y-auto space-y-4 p-1 pb-3">
-          <p className="text-sm font-bold wrap-anywhere">
+          <p className="text-arena-body font-bold wrap-anywhere">
             {pick.created
               ? t("created", { team: pick.teams[0].name, club: club.name })
               : t("pick", { club: club.name })}
@@ -139,7 +142,7 @@ function AttachSheet({ pick, onClose }: { pick: Pick; onClose: () => void }) {
             <ul className="divide-y divide-arena-border">
               {pick.teams.map(team => (
                 <li key={team.id}>
-                  <label className="press flex min-h-14 cursor-pointer items-center gap-3 py-2 text-sm font-bold">
+                  <label className="press flex min-h-14 cursor-pointer items-center gap-3 py-2 text-arena-body font-bold">
                     <input
                       type="checkbox"
                       className="jb-check size-5 shrink-0 focus-visible:outline-2 focus-visible:outline-arena-primary"
@@ -159,7 +162,7 @@ function AttachSheet({ pick, onClose }: { pick: Pick; onClose: () => void }) {
               ))}
             </ul>
           )}
-          <p className="text-xs leading-relaxed text-arena-text-sec">
+          <p className="text-arena-meta leading-relaxed text-arena-text-sec">
             {t("keep")}
           </p>
           <Cta
@@ -279,13 +282,13 @@ export function ClubTeamActions({
             {t("attach")}
           </Cta>
         ) : (
-          <p className="text-sm text-arena-text-sec">{t("noFree")}</p>
+          <p className="text-arena-body text-arena-text-sec">{t("noFree")}</p>
         ))}
       {hydrated &&
         !isPlanLoading &&
         (planError ? (
           <button
-            className="press min-h-11 text-sm font-bold"
+            className="press min-h-11 text-arena-body font-bold"
             type="button"
             onClick={() => void refetchPlan()}
           >
@@ -301,12 +304,12 @@ export function ClubTeamActions({
               <Plus size={18} aria-hidden />
               {start("create")}
             </Cta>
-            <p className="text-xs leading-relaxed text-arena-text-sec wrap-anywhere">
+            <p className="text-arena-meta leading-relaxed text-arena-text-sec wrap-anywhere">
               {t("twoSteps", { club: club.name })}
             </p>
           </>
         ) : (
-          <p className="text-xs text-arena-text-sec">{t("quota")}</p>
+          <p className="text-arena-meta text-arena-text-sec">{t("quota")}</p>
         ))}
     </section>
   );

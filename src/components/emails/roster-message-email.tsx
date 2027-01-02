@@ -1,4 +1,5 @@
 import { Text } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,7 +11,8 @@ import {
 } from "./base/email-layout";
 
 interface RosterMessageEmailProps {
-  name: string;
+  locale?: string | null;
+  name?: string | null;
   /** Team the message was sent from. */
   teamName?: string;
   senderName?: string;
@@ -20,13 +22,15 @@ interface RosterMessageEmailProps {
 
 /** Free-text message from a team manager to a player. */
 export function RosterMessageEmail({
+  locale,
   name,
   teamName,
   senderName,
   subject,
   message,
 }: RosterMessageEmailProps) {
-  const firstName = firstNameOf(name);
+  const { locale: language, t } = emailMessages(locale);
+  const firstName = name ? firstNameOf(name) : t("rosterMessage.athlete");
   const paragraphs = message
     .split(/\n{2,}/)
     .map(block => block.split("\n"))
@@ -34,11 +38,16 @@ export function RosterMessageEmail({
 
   return (
     <EmailLayout
+      locale={language}
       preview={subject}
       hero={{
-        kicker: teamName ? `Mensagem de ${teamName}` : "Mensagem da equipa",
+        kicker: teamName
+          ? t("rosterMessage.fromTeam", { team: teamName })
+          : t("rosterMessage.section"),
         title: subject,
-        subtitle: senderName ? `Enviada por ${senderName}` : undefined,
+        subtitle: senderName
+          ? t("rosterMessage.sentBy", { name: senderName })
+          : undefined,
         badge: "mail",
       }}
     >
@@ -51,7 +60,7 @@ export function RosterMessageEmail({
             margin: "0 0 16px",
           }}
         >
-          Olá {firstName},
+          {t("rosterMessage.greeting", { name: firstName })}
         </Text>
         {paragraphs.map((lines, i) => (
           <Text
@@ -73,13 +82,12 @@ export function RosterMessageEmail({
             ))}
           </Text>
         ))}
-        <PrimaryButton href={`${APP_URL}/arena`} label="Abrir o JogaBola" />
+        <PrimaryButton
+          href={`${APP_URL}/arena`}
+          label={t("rosterMessage.action")}
+        />
       </CardBody>
-      <CardFooter>
-        Mensagem enviada através do JogaBola
-        {teamName ? ` em nome de ${teamName}` : ""}. Para responder, contacta
-        diretamente quem a enviou.
-      </CardFooter>
+      <CardFooter>{t("rosterMessage.footer")}</CardFooter>
     </EmailLayout>
   );
 }

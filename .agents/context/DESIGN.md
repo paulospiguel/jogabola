@@ -8,7 +8,7 @@
 ## 0. Contrato Rápido Anti-Deriva (para qualquer modelo de IA)
 
 Ao gerar ou editar qualquer interface do **JogaBola Arena**:
-1. **Idioma e formatação:** 100% **Português europeu (PT-PT)** na UI. Moeda com símbolo à direita (`185 €`, `0 €`), nunca `€ 185`. Datas curtas em maiúsculas nos headers (`DOM 20 DEZ · 18:00`).
+1. **Idioma e formatação:** 100% **Português europeu (PT-PT)** na UI. Moeda com símbolo à direita (`185 €`, `0 €`), nunca `€ 185`. Datas curtas em maiúsculas nos headers (`DOM 20 DEZ · 18:00`), sempre através de `formatArenaDate`; o ano só aparece quando não é o atual ou num intervalo de época (`SÁB 1 AGO 2026`).
 2. **Tipografia exclusiva da Arena:** **`Barlow Condensed Bold`** (`--font-barlow-condensed`, `.jb-font-esports`, `.jb-title`) para títulos desportivos e grandes números/KPIs; **`Manrope`** (`--font-manrope`) para todo o corpo, rótulos, controlos e tabelas. **Nunca** usar `Exo 2`, `Inter` ou `Sora` em novos ecrãs da Arena (reservados à landing pública).
 3. **Dois temas de igual prioridade:**
    - **Claro (`[data-arena-theme="light"]`) — referência dos mockups:** fundo limpo (`#FFFFFF` / canvas `#F5F7FA`), cartões brancos com borda subtil `#CBD4E3`, texto e títulos em **Midnight Navy `#04114A`**, heróis e fotografias sobre **Noite de Relvado `#08120E`** e um único verde de ação, **`#06783B`**, em todos os ecrãs.
@@ -96,6 +96,7 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 7. **Componentes partilhados não se redefinem por página** (`.arena-team-pick`, bottom nav, `.jb-card`, `.jb-check`). Se falta uma variante, acrescenta-se ao componente.
 8. **Sem cores aleatórias** em avatares e emblemas.
 9. **Verificar os dois temas** em telemóvel e desktop: texto ≥ 4,5:1, bordas de controlos e indicadores ≥ 3:1, texto sobre fotografia confirmado a olho.
+10. **Fotografia da Arena** (`public/images/arena/`): futebol amador português à noite, em campo sintético de bairro, com mulheres e homens de várias idades. Equipa da casa de branco e verde-escuro, adversário e coletes em laranja `#E8642A`, bola branca com pentágonos verdes. Assunto à direita e lado esquerdo escuro para o texto. Uma imagem por mensagem (jogo, treino, outro, plantel, cobranças, perfil), sem marcas, letras, bancadas cheias nem relva em xadrez. As fotos em `public/images/website/` também servem o site público: não as substituir.
 
 ### Superfícies Especiais Aprovadas nos Mockups
 
@@ -134,12 +135,14 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 
 | Nível | Família | Tamanho | Peso | Estilo / Notas |
 |---|---|---|---|---|
-| **Título de Ecrã / Hero** | Barlow Condensed | `24–30px` (`text-[26px]`–`30px`) | 700–800 | `uppercase leading-none tracking-tight` (em `Convocatória`, Title Case) |
-| **KPI / Número Destaque** | Barlow Condensed | `26–34px` | 800 | `leading-none tabular-nums` |
-| **Título de Cartão / Secção** | Manrope | `14–16px` | 700 | `leading-tight text-arena-text` |
-| **Corpo / Itens de Lista** | Manrope | `13–14px` | 500–600 | `leading-snug` |
-| **Subtítulos / Metadados** | Manrope | `11–12px` | 500–600 | `text-arena-text-sec` / `text-arena-text-muted` |
-| **Kickers / Etiquetas / Badges** | Manrope | `10–11px` | 700–800 | `uppercase tracking-wider` |
+| **Título de Ecrã** | Barlow Condensed | `28px` · `text-arena-heading` | 700 | Capitalização normal nos cabeçalhos, com `ScreenHeader` |
+| **Título de Hero / KPI** | Barlow Condensed | `34px` · `text-arena-display` | 700–800 | KPIs com números tabulares |
+| **Título de Cartão / Secção** | Manrope | `16px` · `text-arena-section` | 700 | Campos de formulário usam também este tamanho |
+| **Corpo / Itens de Lista** | Manrope | `14px` · `text-arena-body` | 500–600 | Texto operacional e ações |
+| **Subtítulos / Metadados** | Manrope | `12px` · `text-arena-meta` | 500–600 | `text-arena-text-sec` ou `text-arena-text-muted` |
+| **Kickers / Etiquetas / Badges** | Manrope | `11px` · `text-arena-label` | 700–800 | Etiquetas curtas |
+
+A escala vive em `src/styles/arena-scale.css`. O teste `src/lib/arena-scale.test.ts` verifica as classes e declarações de tamanho e raio na Arena.
 
 ---
 
@@ -147,18 +150,26 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 
 - **Grid base:** múltiplos de `4px` (`gap-2.5`, `gap-3`, `p-3`, `p-3.5`, `p-4`).
 - **Raios (border-radius):**
-  - Badges / chips de permissão: `rounded-md` (`6px`)
-  - Botões / ações rápidas / inputs: `rounded-xl` (`12px`)
-  - Cartões principais / Hero de noite / Bento: `rounded-2xl` (`16px`)
+  - Badges / chips de permissão: `rounded-arena-badge` (`6px`)
+  - Botões / ações rápidas / inputs: `rounded-arena-control` (`12px`)
+  - Cartões principais / Hero de noite / Bento: `rounded-arena-card` (`16px`)
   - Pills de filtro / contadores / avatares: `rounded-full`
 - **Sombras:** subtis e funcionais (`shadow-2xs` / `shadow-sm` em cartões brancos; `shadow-md` no Hero de noite; sem neon glow no tema claro).
 - **Alvos de toque e contraste:** mínimo `44×44px` em botões/links interativos móveis; contraste mínimo **WCAG AA** (`4,5:1` em texto, `3:1` em bordas e indicadores essenciais).
-- **Microinterações:**
-  - `.press` / `.btn-press` (`scale(0.97)`, `120ms`) em todo elemento clicável.
-  - Entrada de ecrã: fade + `y: 8–10px` em `220ms` (`cubic-bezier(0.4, 0, 0.2, 1)`).
-  - Listas: stagger subtil `25–30ms` por item.
-  - `<BottomSheet />`: abertura spring `320ms` (`cubic-bezier(0.16, 1, 0.3, 1)`).
-  - Respeitar sempre `prefers-reduced-motion`.
+- **Microinterações** (tokens em `src/styles/motion.css`, gestos em `src/components/arena/motion/`):
+  - O estado muda sempre primeiro; o movimento só o decora e nunca bloqueia uma ação. Com `prefers-reduced-motion` fica o estado e desaparece a deslocação.
+  - Usar os tokens `--motion-touch` (`120ms`), `--motion-pass` (`260ms`), `--motion-enter` (`220ms`), `--motion-sheet` (`320ms`), `--motion-exit` (`200ms`), `--motion-goal` (`760ms`) e as curvas `--ease-field` e `--ease-land`. Não criar curvas ou animações de entrada por ecrã.
+  - **Toque:** `.press` / `.btn-press` (`scale(0.97)`) em todo o elemento clicável. As ações primárias marcam o ponto tocado.
+  - **Passe:** a seleção viaja entre opções. É automático em grupos que usem `aria-pressed`, `aria-current` ou `aria-selected` (`<FieldGestures />`).
+  - **Linha de campo:** o contorno desenha-se ao focar; o erro abana uma vez (`Input`, `Textarea`, `SelectTrigger`).
+  - **Presença:** a bola segue do botão para o lugar no campo (`kickBall`) e a resposta entra como carimbo (`.motion-stamp`).
+  - **Marcador:** `<ScoreText>` roda só os algarismos que mudaram.
+  - **Entrada em campo:** `.motion-enter` num bloco e `.motion-lineup` numa lista (`28ms` por item, até oito).
+  - **Cartão:** sobe `2px` com o rato e a seta avança.
+  - **Folha:** `<BottomSheet />` entra em `320ms`, arrasta-se pela pega ou pelo título e sai em `200ms`.
+  - **Golo:** `<GoalNet />` ou `toast.goal`, só em conquistas (convocatória, equipa ou clube criados, pagamento validado).
+  - **Apito:** o sino abana com avisos por ler e o ponto de não lida encolhe.
+  - **Interruptor:** botão redondo e liso, sem aparência de bola; a caixa de seleção desenha o visto.
 
 ---
 
@@ -176,10 +187,11 @@ Exatamente **5 destinos operacionais**, com os ícones aprovados:
 - **Cronómetro** está temporariamente desativado em todos os pontos de entrada.
 
 ### Desktop — `<ArenaSidebar />` (`src/components/arena/sidebar-items.ts`)
-Sidebar colapsável em **2 grupos separados por linha horizontal visível** (expandida e recolhida):
-- **Grupo 1:** `Clube` (`<ClubCrestIcon />`) · `Equipa` (`Shield`) · `Plantel` (`Users`) · `Staff` (`ShieldCheck`, dono/staff) · `Cobranças` (`Wallet`)
+Sidebar expandida por omissão, com nomes visíveis e preferência de recolha guardada. Os dois grupos têm separação visível.
+
+- **Grupo 1:** `Clube` (`<ClubCrestIcon />`) · `Equipa` (`Shield`) · `Plantel` (`Users`) · `Eventos` (`CalendarDays`) · `Staff` (`ShieldCheck`, dono/staff) · `Cobranças` (`Wallet`)
 - **Linha separadora (`<SidebarSeparator />`)**
-- **Grupo 2:** `Definições` (`Settings`) · `Simulador` (`ScanLine`, *desativado · `Em breve`*) · `Cronómetro` (`Timer`, *desativado · `Em breve`*)
+- **Grupo 2:** `Definições` (`Settings`)
 
 ### Layout Desktop Dedicado
 Desktop (`1280×800+`) **não** é mobile esticado: usa grelhas assimétricas (ex.: 12 colunas em `/arena` com Hero + Avisos à esquerda e Bento 2×2 à direita; 2 colunas em `/arena/events/[id]` com Bilhete à esquerda e Tabs à direita; grelhas multi-coluna em `/arena/squads` e `/arena/staff`).

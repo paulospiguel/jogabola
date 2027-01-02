@@ -79,12 +79,12 @@ export function StaffAction({
       <button
         type="button"
         onClick={() => (isPromote ? setSheetOpen(true) : setConfirmOpen(true))}
-        className="press flex w-full items-center justify-between gap-3 rounded-[14px] border border-arena-border bg-arena-surface px-4 py-3.5 text-left transition-colors hover:bg-arena-surface-el"
+        className="press flex w-full items-center justify-between gap-3 rounded-arena-card border border-arena-border bg-arena-surface px-4 py-3.5 text-left transition-colors hover:bg-arena-surface-el"
       >
         <div className="flex min-w-0 items-center gap-3">
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-[10px] border",
+              "flex size-9 shrink-0 items-center justify-center rounded-arena-control border",
               isPromote
                 ? "border-arena-info/20 bg-arena-info/10 text-arena-info"
                 : "border-arena-danger/20 bg-arena-danger/10 text-arena-danger",
@@ -97,10 +97,10 @@ export function StaffAction({
             )}
           </span>
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-arena-text">
+            <p className="text-arena-body font-semibold text-arena-text">
               {isPromote ? t("actions.promote") : t("actions.demote")}
             </p>
-            <p className="text-[11px] text-arena-text-muted">
+            <p className="text-arena-label text-arena-text-muted">
               {isPromote ? t("actions.promoteDesc") : t("actions.demoteDesc")}
             </p>
           </div>
@@ -127,7 +127,7 @@ export function StaffAction({
       >
         <AlertDialogContent className="border-arena-border bg-arena-surface shadow-2xl">
           <AlertDialogHeader>
-            <div className="mb-2 flex size-12 items-center justify-center rounded-2xl border border-arena-danger/25 bg-arena-danger/10 text-arena-danger">
+            <div className="mb-2 flex size-12 items-center justify-center rounded-arena-card border border-arena-danger/25 bg-arena-danger/10 text-arena-danger">
               <ShieldMinus size={24} strokeWidth={2} />
             </div>
             <AlertDialogTitle className="text-arena-text">
@@ -140,7 +140,7 @@ export function StaffAction({
 
           {error && (
             <div
-              className="rounded-[12px] border border-arena-danger/25 bg-arena-danger/10 px-4 py-3 text-[13px] text-arena-danger"
+              className="rounded-arena-control border border-arena-danger/25 bg-arena-danger/10 px-4 py-3 text-arena-body text-arena-danger"
               role="alert"
             >
               {error}

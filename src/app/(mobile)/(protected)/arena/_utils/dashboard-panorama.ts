@@ -76,28 +76,3 @@ export function computePaymentsPulse(
     totalCount: unique.length,
   };
 }
-
-export function formatWeekEventDayTime(date: Date, locale: string): string {
-  const weekday = date
-    .toLocaleDateString(locale, { weekday: "short" })
-    .replace(/\.$/, "")
-    .toUpperCase();
-  const hh = String(date.getHours()).padStart(2, "0");
-  const mm = String(date.getMinutes()).padStart(2, "0");
-  return `${weekday} ${hh}:${mm}`;
-}
-
-export function formatHeroDateHeader(date: Date, locale: string): string {
-  const weekday = date
-    .toLocaleDateString(locale, { weekday: "short" })
-    .replace(/\.$/, "")
-    .toUpperCase();
-  const day = date.getDate();
-  const month = date
-    .toLocaleDateString(locale, { month: "short" })
-    .replace(/\.$/, "")
-    .toUpperCase();
-  const hh = String(date.getHours()).padStart(2, "0");
-  const mm = String(date.getMinutes()).padStart(2, "0");
-  return `${weekday} ${day} ${month} · ${hh}:${mm}`;
-}

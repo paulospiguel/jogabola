@@ -12,20 +12,24 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
 
-const securityOptions = {
-  isDev: process.env.NODE_ENV !== "production",
-  cspMode: process.env.CSP_MODE,
-  r2PublicUrl: process.env.R2_PUBLIC_URL,
-  r2Endpoint: process.env.R2_ENDPOINT,
-};
-
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  agentRules: false,
+  logging: {
+    serverFunctions: false,
+    incomingRequests: false,
+  },
   serverExternalPackages: ["postgres"],
   images: {
-    // Apenas o R2 configurado e os avatares do Google (antes: qualquer host).
-    remotePatterns: buildImageRemotePatterns(securityOptions),
+    // Only the public bucket folders and account avatars.
+    remotePatterns: buildImageRemotePatterns(process.env.R2_PUBLIC_URL),
+    maximumRedirects: 0,
+  },
+
+  experimental: {
+    agentUpgrade: false,
+    serverActions: { bodySizeLimit: "3mb" },
   },
 
   turbopack: {
@@ -69,7 +73,9 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: buildSecurityHeaders(securityOptions),
+        headers: buildSecurityHeaders({
+          isDev: process.env.NODE_ENV !== "production",
+        }),
       },
     ];
   },

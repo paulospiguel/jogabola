@@ -24,6 +24,9 @@ vi.mock("@/db/client", () => {
 vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/team-authz", () => ({
   can: mocks.can,
@@ -71,7 +74,7 @@ describe("getTeamPayments data minimisation", () => {
 
     expect(result.success).toBe(true);
     expect(mocks.can).toHaveBeenCalledWith("user-1", 7, "payments.manage");
-    expect(paramsOfLastWhere()).toEqual([7]);
+    expect(paramsOfLastWhere()).toEqual([7, "cancelled"]);
   });
 
   it("limits a plain athlete or other staff to their own payments", async () => {
@@ -81,6 +84,6 @@ describe("getTeamPayments data minimisation", () => {
     const result = await getTeamPayments({ teamId: 7 });
 
     expect(result.success).toBe(true);
-    expect(paramsOfLastWhere()).toEqual([7, "user-1"]);
+    expect(paramsOfLastWhere()).toEqual([7, "cancelled", "user-1"]);
   });
 });

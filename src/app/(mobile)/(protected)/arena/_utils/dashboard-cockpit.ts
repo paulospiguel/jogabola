@@ -4,8 +4,9 @@
  */
 
 import { canDo, type TeamCapabilities } from "@/lib/staff-ui";
+import type { EventStatus } from "@/types/events";
 
-export type DashboardEventStatus = "scheduled" | "confirmed" | "cancelled";
+export type DashboardEventStatus = EventStatus;
 
 export interface DashboardEvent {
   id: number;
@@ -47,7 +48,9 @@ export function selectActiveEvent<E extends DashboardEvent>(
 ): E | null {
   const upcoming = events.filter(
     event =>
-      event.status !== "cancelled" && event.startsAt.getTime() >= now.getTime(),
+      event.status !== "cancelled" &&
+      event.status !== "completed" &&
+      event.startsAt.getTime() >= now.getTime(),
   );
 
   if (upcoming.length === 0) return null;
@@ -77,6 +80,7 @@ export function selectSecondaryEvents<E extends DashboardEvent>(
     .filter(
       event =>
         event.status !== "cancelled" &&
+        event.status !== "completed" &&
         event.startsAt.getTime() >= now.getTime() &&
         event.id !== activeEvent?.id,
     )

@@ -93,10 +93,10 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               size={48}
             />
             <div>
-              <h2 className="text-base font-bold text-arena-text">
+              <h2 className="text-arena-section font-bold text-arena-text">
                 {t("form.title")}
               </h2>
-              <p className="text-sm text-arena-text-sec">
+              <p className="text-arena-body text-arena-text-sec">
                 {t("form.description")}
               </p>
             </div>
@@ -115,15 +115,15 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               value={form.name}
             />
             {fieldErrors.name?.map(error => (
-              <p className="text-xs text-red-400" key={error}>
+              <p className="text-arena-meta text-red-400" key={error}>
                 {t(`errors.${error}`)}
               </p>
             ))}
           </div>
 
-          <div className="rounded-lg border border-arena-border bg-arena-surface/70 p-3">
+          <div className="rounded-arena-control border border-arena-border bg-arena-surface/70 p-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-semibold uppercase tracking-wide text-arena-text-muted">
+              <div className="text-arena-meta font-semibold uppercase tracking-wide text-arena-text-muted">
                 {t("fields.email")}
               </div>
               <VerifiedBadge
@@ -132,23 +132,23 @@ export function ProfileForm({ profile }: ProfileFormProps) {
                 verified={profile.emailVerified}
               />
             </div>
-            <div className="mt-1 text-sm font-semibold text-arena-text">
+            <div className="mt-1 text-arena-body font-semibold text-arena-text">
               {profile.email}
             </div>
-            <div className="mt-1 text-xs text-arena-text-muted">
+            <div className="mt-1 text-arena-meta text-arena-text-muted">
               {t("fields.emailReadOnly")}
             </div>
           </div>
 
           {status === "saved" && (
-            <div className="flex items-center gap-2 rounded-lg border border-arena-success/40 bg-arena-success/20 px-3 py-2 text-sm text-arena-success">
+            <div className="flex items-center gap-2 rounded-arena-control border border-arena-success/40 bg-arena-success/20 px-3 py-2 text-arena-body text-arena-success">
               <CheckCircle2 size={16} />
               {t("feedback.updatedDescription")}
             </div>
           )}
 
           {status === "error" && (
-            <div className="flex items-center gap-2 rounded-lg border border-arena-danger/40 bg-arena-danger/20 px-3 py-2 text-sm text-arena-danger">
+            <div className="flex items-center gap-2 rounded-arena-control border border-arena-danger/40 bg-arena-danger/20 px-3 py-2 text-arena-body text-arena-danger">
               <AlertCircle className="shrink-0" size={16} />
               {errorCode ? t(`errors.${errorCode}`) : t("feedback.saveError")}
             </div>
@@ -156,7 +156,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           <Button
             loading={isPending}
-            className="press w-full rounded-xl bg-arena-primary font-bold text-arena-on-primary hover:bg-arena-primary/90"
+            className="press w-full rounded-arena-control bg-arena-primary font-bold text-arena-on-primary hover:bg-arena-primary/90"
             disabled={isPending}
             onClick={submit}
             type="button"
@@ -174,10 +174,10 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               <Fingerprint className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-arena-text">
+              <h2 className="text-arena-section font-bold text-arena-text">
                 {t("security.title")}
               </h2>
-              <p className="text-sm text-arena-text-sec">
+              <p className="text-arena-body text-arena-text-sec">
                 {t("security.passkeysDesc")}
               </p>
             </div>
@@ -186,20 +186,20 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
         <div className="space-y-5 p-4">
           {passkeyStatus === "added" && (
-            <div className="flex items-center gap-2 rounded-lg border border-arena-success/40 bg-arena-success/20 px-3 py-2 text-sm text-arena-success">
+            <div className="flex items-center gap-2 rounded-arena-control border border-arena-success/40 bg-arena-success/20 px-3 py-2 text-arena-body text-arena-success">
               <CheckCircle2 size={16} />
               {t("actions.passkeyAdded")}
             </div>
           )}
 
           {passkeyStatus === "error" && (
-            <div className="flex flex-col gap-1 rounded-lg border border-arena-danger/40 bg-arena-danger/20 px-3 py-2 text-sm text-arena-danger">
+            <div className="flex flex-col gap-1 rounded-arena-control border border-arena-danger/40 bg-arena-danger/20 px-3 py-2 text-arena-body text-arena-danger">
               <div className="flex items-center gap-2">
                 <AlertCircle className="shrink-0" size={16} />
                 <span>{t("actions.passkeyError")}</span>
               </div>
               {passkeyErrorMsg && (
-                <div className="ml-6 text-xs text-arena-danger/80 break-words font-mono">
+                <div className="ml-6 text-arena-meta text-arena-danger/80 break-words font-mono">
                   {passkeyErrorMsg}
                 </div>
               )}
@@ -208,7 +208,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           <Button
             loading={passkeyStatus === "adding"}
-            className="press w-full rounded-xl border-arena-border bg-arena-surface font-bold text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
+            className="press w-full rounded-arena-control border-arena-border bg-arena-surface font-bold text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text"
             disabled={passkeyStatus === "adding"}
             onClick={handleAddPasskey}
             type="button"

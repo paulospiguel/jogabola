@@ -25,6 +25,7 @@ vi.mock("@/db/client", () => {
       select: vi.fn(() => makeSelectChain()),
       query: {
         matchSessions: { findFirst: mocks.matchSessionFindFirst },
+        attendance: { findFirst: async () => undefined },
         eventNotices: { findFirst: vi.fn() },
       },
     },
@@ -39,6 +40,9 @@ vi.mock("@/lib/team-authz", () => ({
 vi.mock("@/lib/event-roster-access", () => ({
   userBelongsToTeamRoster: mocks.userBelongsToTeamRoster,
 }));
+vi.mock("@/lib/reservation-access", () => ({
+  findGuestReservation: async () => null,
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const { getEventNotices } = await import("@/actions/notices.actions");
@@ -52,10 +56,11 @@ beforeEach(() => {
 });
 
 describe("getEventNotices rosterOnly scope (QA-048)", () => {
-  it("allows anonymous access for open events", async () => {
+  it("requires the private link to read notices without a session", async () => {
     mocks.matchSessionFindFirst.mockResolvedValue({
       teamId: 5,
       rosterOnly: false,
+      shareToken: "1b41562d-5e31-4c12-8085-88685ea43503",
     });
     mocks.selectResults.push([
       {
@@ -67,7 +72,14 @@ describe("getEventNotices rosterOnly scope (QA-048)", () => {
       },
     ]);
 
-    const res = await getEventNotices(11);
+    await expect(getEventNotices(11)).resolves.toEqual({
+      success: false,
+      error: "EVENT_NOT_FOUND",
+    });
+    const res = await getEventNotices(
+      11,
+      "1b41562d-5e31-4c12-8085-88685ea43503",
+    );
 
     expect(res.success).toBe(true);
     if (res.success) {

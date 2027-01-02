@@ -1,9 +1,19 @@
 import { createHash } from "node:crypto";
 import { format } from "date-fns";
-import { and, count, eq, inArray, isNull } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import { z } from "zod";
+import type { z } from "zod";
+import {
+  insertCallupAttendance,
+  missingRosterInvitations,
+  rosterInviteTargets,
+} from "@/db/queries/callup-roster";
 import { linkNewCallupToFixture } from "@/db/queries/club-calendar";
+import {
+  queueCallupDeliveries,
+  queueEventChange,
+} from "@/db/queries/event-callup-deliveries";
+import { promoteEventWaitlist } from "@/db/queries/event-waitlist";
 import {
   canWithDb,
   getAccessibleTeamIdsWithDb,
@@ -16,19 +26,21 @@ import type * as schema from "@/db/schema";
 import {
   attendance,
   matchCreationRequests,
+  matchReservations,
   matchSessions,
-  players,
-  teamMembers,
+  payments,
   teamPaymentSettings,
   teams,
   user,
 } from "@/db/schema";
 import { toClubCalendarErrorCode } from "@/lib/club-calendar-errors";
+import { resolveEffectiveCapacity } from "@/lib/event-capacity";
 import {
   generateRecurringOccurrences,
   type RecurrenceFrequency,
   validateEventRange,
 } from "@/lib/event-recurrence";
+import { hasEventEnded } from "@/lib/event-time";
 import {
   decidePayoutUpdate,
   type MaskedPayoutSettings,
@@ -84,7 +96,7 @@ export type UpdateMatchSessionInput = {
   coverImageUrl?: string | null;
   status?: EventStatus;
   startDate?: Date;
-  endDate?: Date;
+  endDate?: Date | null;
   recurrence?: string;
   location?: string;
   maxParticipants?: string;
@@ -439,57 +451,16 @@ export async function createMatchSessionsWithPayout(
         }
       }
 
-      // Verification is not membership. Resolve both identities in this team's roster.
-      const requested = z
-        .array(z.object({ id: z.string().min(1) }))
-        .safeParse(input.invitedPlayers ?? []);
-      if (!requested.success)
+      const ids = [
+        ...new Set((input.invitedPlayers ?? []).map(player => player.id)),
+      ];
+      const targets = await rosterInviteTargets(tx, teamId, ids);
+      if (targets.length !== ids.length)
         throw new MatchSessionTransactionError("ROSTER_CHANGED");
-      const ids = [...new Set(requested.data.map(p => p.id))];
-      const targets: (
-        | { playerId: string }
-        | { guestName: string; guestEmail: string }
-      )[] = [];
-      if (ids.length) {
-        const registered = await tx
-          .select({ playerId: teamMembers.playerId })
-          .from(teamMembers)
-          .where(
-            and(
-              eq(teamMembers.teamId, teamId),
-              inArray(teamMembers.playerId, ids),
-            ),
-          );
-        const members = new Set(registered.map(row => row.playerId));
-        const pending = ids.filter(id => !members.has(id));
-        targets.push(...registered);
-        if (pending.length) {
-          const guests = await tx
-            .select({
-              guestName: players.displayName,
-              guestEmail: players.email,
-            })
-            .from(players)
-            .where(
-              and(
-                eq(players.teamId, teamId),
-                isNull(players.userId),
-                inArray(players.id, pending),
-              ),
-            );
-          for (const guest of guests)
-            if (guest.guestEmail)
-              targets.push({
-                guestName: guest.guestName,
-                guestEmail: guest.guestEmail,
-              });
-        }
-        if (targets.length !== ids.length)
-          throw new MatchSessionTransactionError("ROSTER_CHANGED");
-      }
       const baseValues = {
         teamId,
         title: input.title,
+        createdBy: userId,
         eventType: input.type,
         coverImageUrl: input.coverImageUrl ?? null,
         location: input.location,
@@ -535,13 +506,21 @@ export async function createMatchSessionsWithPayout(
 
       if (targets.length) {
         for (const event of events) {
-          await tx.insert(attendance).values(
-            targets.map(player => ({
-              ...player,
-              matchSessionId: event.id,
-              status: "pending",
-            })),
+          const uniqueTargets = await missingRosterInvitations(
+            tx,
+            event.id,
+            targets,
           );
+          const added = await insertCallupAttendance(
+            tx,
+            event.id,
+            uniqueTargets,
+          );
+          await queueCallupDeliveries(tx, event, {
+            attendanceIds: added.map(row => row.id),
+            requestedBy: userId,
+            kind: "invitation",
+          });
         }
       }
 
@@ -602,6 +581,14 @@ export async function updateMatchSessionWithPayout(
         throw new MatchSessionTransactionError("EVENT_NOT_FOUND");
       }
 
+      await lockTeamForWrite(tx, existingEvent.teamId);
+      const [current] = await tx
+        .select()
+        .from(matchSessions)
+        .where(eq(matchSessions.id, eventId))
+        .for("update");
+      if (!current) throw new MatchSessionTransactionError("EVENT_NOT_FOUND");
+
       const canAccessTeam = await canWithDb(
         tx,
         userId,
@@ -613,6 +600,66 @@ export async function updateMatchSessionWithPayout(
       }
       if (await isTeamArchivedWithDb(tx, existingEvent.teamId)) {
         throw new MatchSessionTransactionError("TEAM_ARCHIVED");
+      }
+      if (current.status === "completed" || hasEventEnded(current)) {
+        throw new MatchSessionTransactionError("EVENT_CLOSED");
+      }
+
+      const startsAt = input.startDate ?? current.startsAt;
+      const endsAt =
+        input.endDate === undefined ? current.endsAt : input.endDate;
+      if (endsAt && !validateEventRange(startsAt, endsAt).success) {
+        throw new MatchSessionTransactionError("INVALID_DATE_RANGE");
+      }
+      const moved = startsAt.getTime() !== current.startsAt.getTime();
+      // A past date would close the callup and leave no way to correct it.
+      if (moved && startsAt.getTime() <= Date.now()) {
+        throw new MatchSessionTransactionError("EVENT_DATE_PAST");
+      }
+      if (
+        input.priceCents !== undefined &&
+        input.priceCents !== (current.priceCents ?? 0)
+      ) {
+        const [confirmed, financial] = await Promise.all([
+          tx
+            .select({ id: attendance.id })
+            .from(attendance)
+            .where(
+              and(
+                eq(attendance.matchSessionId, eventId),
+                eq(attendance.status, "confirmed"),
+              ),
+            )
+            .limit(1),
+          tx
+            .select({ id: payments.id })
+            .from(payments)
+            .innerJoin(
+              matchReservations,
+              eq(matchReservations.id, payments.matchReservationId),
+            )
+            .where(eq(matchReservations.matchSessionId, eventId))
+            .limit(1),
+        ]);
+        if (confirmed.length || financial.length)
+          throw new MatchSessionTransactionError("EVENT_PRICE_LOCKED");
+      }
+      const capacity =
+        input.maxParticipants !== undefined
+          ? Number.parseInt(input.maxParticipants, 10)
+          : current.capacity;
+      if (input.maxParticipants !== undefined) {
+        const [confirmed] = await tx
+          .select({ value: count() })
+          .from(attendance)
+          .where(
+            and(
+              eq(attendance.matchSessionId, eventId),
+              eq(attendance.status, "confirmed"),
+            ),
+          );
+        if (confirmed.value > resolveEffectiveCapacity(capacity))
+          throw new MatchSessionTransactionError("CAPACITY_BELOW_CONFIRMED");
       }
 
       const writesPaymentSettings =
@@ -644,13 +691,11 @@ export async function updateMatchSessionWithPayout(
           }),
           ...(input.status && { status: input.status }),
           ...(input.startDate && { startsAt: input.startDate }),
-          ...(input.endDate && { endsAt: input.endDate }),
+          ...(input.endDate !== undefined && { endsAt: input.endDate }),
           ...(input.recurrence && { recurrence: input.recurrence }),
           ...(input.location && { location: input.location }),
           ...(input.maxParticipants !== undefined && {
-            capacity: input.maxParticipants
-              ? Number.parseInt(input.maxParticipants, 10)
-              : null,
+            capacity,
           }),
           ...(input.priceCents !== undefined && {
             priceCents: input.priceCents,
@@ -671,6 +716,22 @@ export async function updateMatchSessionWithPayout(
         })
         .where(eq(matchSessions.id, eventId))
         .returning();
+
+      if (
+        resolveEffectiveCapacity(event.capacity) >
+        resolveEffectiveCapacity(current.capacity)
+      )
+        await promoteEventWaitlist(tx, event);
+
+      const off = (status: string) =>
+        status === "cancelled" || status === "canceled";
+      if (off(event.status) !== off(current.status))
+        await queueEventChange(tx, event, {
+          kind: off(event.status) ? "cancelled" : "changed",
+          actorId: userId,
+        });
+      else if (moved || event.location !== current.location)
+        await queueEventChange(tx, event, { kind: "changed", actorId: userId });
 
       return event;
     });

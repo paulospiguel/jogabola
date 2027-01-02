@@ -30,7 +30,7 @@ function Retry({ data }: { data: JourneyData }) {
   return (
     <div
       role="alert"
-      className="mt-4 flex flex-wrap items-center gap-x-3 rounded-xl border border-arena-border bg-arena-surface px-4 py-2 text-sm font-semibold"
+      className="mt-4 flex flex-wrap items-center gap-x-3 rounded-arena-control border border-arena-border bg-arena-surface px-4 py-2 text-arena-body font-semibold"
     >
       <CloudOff size={19} className="text-arena-warning" aria-hidden />
       <p className="min-w-[10rem] flex-1">
@@ -77,7 +77,7 @@ export function JourneyView({ data }: { data: JourneyData }) {
               key={option}
               onClick={() => setSelection(option)}
               aria-pressed={option === selected}
-              className="press min-h-11 min-w-11 rounded-xl px-2.5 text-[13px] font-bold text-arena-text-sec hover:bg-arena-surface-el aria-pressed:bg-arena-primary/10 aria-pressed:text-arena-primary aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-arena-primary sm:px-4 sm:text-sm"
+              className="press min-h-11 min-w-11 rounded-arena-control px-2.5 text-arena-meta font-bold text-arena-text-sec hover:bg-arena-surface-el aria-pressed:bg-arena-primary/10 aria-pressed:text-arena-primary aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-arena-primary sm:px-4 sm:text-arena-body"
             >
               {t(option)}
             </button>
@@ -92,7 +92,7 @@ export function JourneyView({ data }: { data: JourneyData }) {
           description={empty ? t("emptyBody") : t("noTeamBody")}
           action={
             <Link
-              className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-arena-primary px-4 py-2 text-sm font-extrabold text-arena-on-primary"
+              className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-arena-control bg-arena-primary px-4 py-2 text-arena-body font-extrabold text-arena-on-primary"
               href="/arena"
             >
               {t("arena")} <ArrowRight size={17} aria-hidden />

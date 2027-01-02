@@ -64,13 +64,13 @@ export function EventChatTab({
   if (!canChat || denied) {
     return (
       <div className="m-auto flex min-h-64 max-w-sm flex-col items-center justify-center gap-3 p-6 text-center">
-        <div className="grid size-14 place-items-center rounded-2xl border border-arena-border bg-arena-surface text-arena-primary">
+        <div className="grid size-14 place-items-center rounded-arena-card border border-arena-border bg-arena-surface text-arena-primary">
           <Lock aria-hidden />
         </div>
-        <p className="text-lg font-extrabold text-arena-text">
+        <p className="text-arena-section font-extrabold text-arena-text">
           {denied ? t("chatDenied") : t("interactive.chatLockedTitle")}
         </p>
-        <p className="text-sm text-arena-text-sec">
+        <p className="text-arena-body text-arena-text-sec">
           {onRequestValidate && !denied
             ? t("interactive.chatLockedSub")
             : t("chatMembers")}
@@ -78,7 +78,7 @@ export function EventChatTab({
         {(denied || onRequestValidate) && (
           <button
             type="button"
-            className="press mt-1 min-h-12 rounded-xl bg-arena-primary px-5 text-base font-bold text-arena-on-primary"
+            className="press mt-1 min-h-12 rounded-arena-control bg-arena-primary px-5 text-arena-section font-bold text-arena-on-primary"
             onClick={denied ? refreshChat : onRequestValidate}
             disabled={refreshing}
           >
@@ -92,7 +92,7 @@ export function EventChatTab({
   const Signal = offline ? WifiOff : Radio;
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col text-arena-text">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-arena-border px-3 text-sm sm:px-5">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-arena-border px-3 text-arena-body sm:px-5">
         <div
           role={historyFailed ? "alert" : "status"}
           className={cn(
@@ -119,7 +119,7 @@ export function EventChatTab({
           type="button"
           disabled={refreshing}
           aria-busy={refreshing}
-          className="press flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-2 font-bold hover:bg-arena-surface-el"
+          className="press flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-arena-control px-2 font-bold hover:bg-arena-surface-el"
           onClick={refreshChat}
         >
           {refreshing ? <Loader /> : <RefreshCw size={16} aria-hidden />}
@@ -140,7 +140,7 @@ export function EventChatTab({
         {isLoadingHistory ? (
           <LoadingStatus className="m-auto" />
         ) : !chatMessages.length && !historyFailed ? (
-          <div className="m-auto flex max-w-xs flex-col items-center gap-3 text-center text-base font-medium text-arena-text-sec">
+          <div className="m-auto flex max-w-xs flex-col items-center gap-3 text-center text-arena-section font-medium text-arena-text-sec">
             <MessageSquare aria-hidden size={28} />
             {t("interactive.chatEmpty")}
           </div>
@@ -164,20 +164,20 @@ export function EventChatTab({
                 )}
                 <div
                   className={cn(
-                    "min-w-0 max-w-[78%] rounded-2xl border px-3.5 py-2.5 sm:max-w-[70%]",
+                    "min-w-0 max-w-[78%] rounded-arena-card border px-3.5 py-2.5 sm:max-w-[70%]",
                     msg.self
-                      ? "rounded-tr-sm border-arena-primary/20 bg-arena-primary/10"
-                      : "rounded-tl-sm border-arena-border bg-arena-surface",
+                      ? "rounded-tr-arena-badge border-arena-primary/20 bg-arena-primary/10"
+                      : "rounded-tl-arena-badge border-arena-border bg-arena-surface",
                   )}
                 >
                   {!msg.self && (
-                    <strong className="mb-1 block wrap-anywhere text-sm font-bold">
+                    <strong className="mb-1 block wrap-anywhere text-arena-body font-bold">
                       {msg.name}
                     </strong>
                   )}
-                  <p className="whitespace-pre-wrap wrap-anywhere text-[0.975rem] leading-snug sm:text-base">
+                  <p className="whitespace-pre-wrap wrap-anywhere text-arena-section leading-snug sm:text-arena-section">
                     {msg.censored ? (
-                      <span className="flex items-center gap-2 text-sm text-arena-text-sec">
+                      <span className="flex items-center gap-2 text-arena-body text-arena-text-sec">
                         <EyeOff size={16} aria-hidden />
                         {t("interactive.messageCensored")}
                       </span>
@@ -185,7 +185,7 @@ export function EventChatTab({
                       msg.text
                     )}
                   </p>
-                  <time className="mt-1 block text-right text-xs font-medium tabular-nums text-arena-text-sec">
+                  <time className="mt-1 block text-right text-arena-meta font-medium tabular-nums text-arena-text-sec">
                     {msg.time}
                   </time>
                 </div>
@@ -232,7 +232,7 @@ export function EventChatTab({
       {operationError && (
         <p
           role="alert"
-          className="px-4 py-2 text-sm font-semibold text-arena-danger"
+          className="px-4 py-2 text-arena-body font-semibold text-arena-danger"
         >
           {t(operationError)}
         </p>
@@ -250,11 +250,11 @@ export function EventChatTab({
           value={inputMessage}
           onChange={ev => setInputMessage(ev.target.value)}
           maxLength={2000}
-          className="h-12 min-w-0 flex-1 rounded-2xl border border-arena-border bg-arena-surface px-4 text-base placeholder:text-arena-text-sec focus-visible:outline-2 focus-visible:outline-arena-primary"
+          className="h-12 min-w-0 flex-1 rounded-arena-card border border-arena-border bg-arena-surface px-4 text-arena-section placeholder:text-arena-text-sec focus-visible:outline-2 focus-visible:outline-arena-primary"
         />
         <button
           type="submit"
-          className="press grid size-12 shrink-0 place-items-center rounded-2xl bg-arena-primary text-arena-on-primary disabled:bg-arena-surface-el disabled:text-arena-text-sec"
+          className="press grid size-12 shrink-0 place-items-center rounded-arena-card bg-arena-primary text-arena-on-primary disabled:bg-arena-surface-el disabled:text-arena-text-sec"
           disabled={sending || !inputMessage.trim()}
           aria-busy={sending}
           aria-label={t("interactive.sendMessage")}

@@ -80,12 +80,16 @@ export function TeamLogoSection({
   return (
     <section className="jb-card overflow-hidden">
       <div className="flex items-center gap-3 border-b border-arena-border bg-arena-surface-el/30 p-4">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena-primary/10 text-arena-primary">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-arena-control bg-arena-primary/10 text-arena-primary">
           <Camera size={18} aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-arena-text">{t("title")}</h2>
-          <p className="text-xs text-arena-text-muted">{t("description")}</p>
+          <h2 className="text-arena-body font-bold text-arena-text">
+            {t("title")}
+          </h2>
+          <p className="text-arena-meta text-arena-text-muted">
+            {t("description")}
+          </p>
         </div>
       </div>
 
@@ -98,10 +102,10 @@ export function TeamLogoSection({
             size="lg"
           />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-arena-text">
+            <p className="truncate text-arena-body font-bold text-arena-text">
               {teamName}
             </p>
-            <p className="mt-0.5 text-xs text-arena-text-muted">
+            <p className="mt-0.5 text-arena-meta text-arena-text-muted">
               {t("formatsHint")}
             </p>
           </div>
@@ -124,7 +128,7 @@ export function TeamLogoSection({
               disabled={busy}
               onClick={() => inputRef.current?.click()}
               className={cn(
-                "press btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-arena-primary/35 bg-arena-primary/10 px-4 text-xs font-bold text-arena-primary transition-colors hover:bg-arena-primary/15",
+                "press btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-arena-control border border-arena-primary/35 bg-arena-primary/10 px-4 text-arena-meta font-bold text-arena-primary transition-colors hover:bg-arena-primary/15",
                 busy && "cursor-not-allowed opacity-60",
               )}
             >
@@ -143,7 +147,7 @@ export function TeamLogoSection({
                 onClick={() => void handleRemove()}
                 aria-label={t("removeAria")}
                 className={cn(
-                  "press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-arena-border bg-arena-surface-el px-3.5 text-xs font-semibold text-arena-text-sec transition-colors hover:border-arena-danger/40 hover:bg-arena-danger/10 hover:text-arena-danger",
+                  "press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface-el px-3.5 text-arena-meta font-semibold text-arena-text-sec transition-colors hover:border-arena-danger/40 hover:bg-arena-danger/10 hover:text-arena-danger",
                   busy && "cursor-not-allowed opacity-60",
                 )}
               >

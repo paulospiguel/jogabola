@@ -19,16 +19,18 @@ export default function BillingError({
   return (
     <div className="jb-page flex items-center justify-center">
       <div className="jb-page-inner space-y-4 text-center">
-        <h2 className="text-lg font-bold text-arena-text">{t("loadError")}</h2>
+        <h2 className="text-arena-section font-bold text-arena-text">
+          {t("loadError")}
+        </h2>
         {error.digest && (
-          <p className="text-xs text-arena-text-muted">
+          <p className="text-arena-meta text-arena-text-muted">
             digest: {error.digest}
           </p>
         )}
         <button
           type="button"
           onClick={reset}
-          className="jb-action jb-action-primary press text-sm"
+          className="jb-action jb-action-primary press text-arena-body"
         >
           {t("retry")}
         </button>

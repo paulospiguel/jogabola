@@ -62,9 +62,11 @@ function ThemeSync() {
 export function ArenaThemeProvider({
   mode,
   children,
+  nonce,
 }: {
   mode: ArenaThemeMode;
   children: ReactNode;
+  nonce?: string;
 }) {
   const path = usePathname();
   const policy = appearancePolicy(path, mode);
@@ -72,6 +74,7 @@ export function ArenaThemeProvider({
   return (
     <ThemeProvider
       attribute="class"
+      nonce={nonce}
       storageKey={ARENA_THEME_KEY}
       defaultTheme={policy.defaultTheme}
       forcedTheme={policy.forcedTheme}
@@ -80,7 +83,7 @@ export function ArenaThemeProvider({
     >
       {script && (
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Only static scripts from themeBootstrap.
-        <script dangerouslySetInnerHTML={{ __html: script }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />
       )}
       <PilotContext.Provider value={policy}>
         <ThemeSync />

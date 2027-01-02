@@ -20,7 +20,7 @@ export default async function RoadmapPage() {
       : []),
     {
       key: "assistant",
-      state: "testing",
+      state: "development",
       action: (
         <SiteLink href="/ai-secretary">{site("homeSecretary.learn")}</SiteLink>
       ),

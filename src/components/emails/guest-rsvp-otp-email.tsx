@@ -1,4 +1,5 @@
 import { Section } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -11,9 +12,11 @@ import {
   OtpBox,
   Paragraph,
   Strong,
+  TextLink,
 } from "./base/email-layout";
 
 interface GuestRsvpOtpEmailProps {
+  locale?: string | null;
   name: string;
   otp: string;
   eventTitle?: string;
@@ -22,46 +25,63 @@ interface GuestRsvpOtpEmailProps {
 }
 
 export function GuestRsvpOtpEmail({
+  locale,
   name,
   otp,
   eventTitle,
   eventDate,
   eventLocation,
 }: GuestRsvpOtpEmailProps) {
-  const firstName = firstNameOf(name);
+  const { locale: language, t } = emailMessages(locale);
   const rows: DetailRow[] = [];
   if (eventDate)
-    rows.push({ icon: "calendar", label: "Quando", value: eventDate });
+    rows.push({ icon: "calendar", label: t("details.when"), value: eventDate });
   if (eventLocation)
-    rows.push({ icon: "pin", label: "Onde", value: eventLocation });
+    rows.push({
+      icon: "pin",
+      label: t("details.place"),
+      value: eventLocation,
+    });
 
   return (
     <EmailLayout
-      preview={`${otp} — confirma a tua presença${eventTitle ? ` em ${eventTitle}` : ""}`}
+      locale={language}
+      preview={
+        eventTitle
+          ? t("guestOtp.previewEvent", { otp, event: eventTitle })
+          : t("guestOtp.preview", { otp })
+      }
       hero={{
-        kicker: "Confirmação de presença",
-        title: `Olá, ${firstName}`,
-        subtitle: "Usa este PIN para confirmar a tua presença.",
+        kicker: t("guestOtp.section"),
+        title: t("guestOtp.title", { name: firstNameOf(name) }),
+        subtitle: eventTitle ? undefined : t("guestOtp.body"),
         badge: "clipboard",
       }}
     >
       <CardBody>
         {eventTitle ? (
           <Paragraph>
-            Vais confirmar presença em <Strong>{eventTitle}</Strong>.
+            {t.rich("guestOtp.bodyEvent", {
+              event: eventTitle,
+              strong: chunks => <Strong>{chunks}</Strong>,
+            })}
           </Paragraph>
         ) : null}
-        {rows.length > 0 ? <DetailCard title={eventTitle} rows={rows} /> : null}
+        {rows.length > 0 ? <DetailCard rows={rows} /> : null}
       </CardBody>
-      <OtpBox code={otp} />
+      <OtpBox code={otp} label={t("yourCode")} />
       <Section style={{ padding: "16px 28px 0" }}>
-        <Notice tone="info" title="Expira em 10 minutos">
-          Introduz este código no campo PIN da página do evento.
+        <Notice tone="info" title={t("guestOtp.expiryTitle")}>
+          {t("guestOtp.expiry")}
         </Notice>
       </Section>
       <CardFooter>
-        Queres uma conta JogaBola? Cria uma conta gratuita em {APP_URL}/auth
-        para gerir presenças, pagamentos e estatísticas sem PIN em cada evento.
+        <Strong>{t("guestOtp.accountTitle")}</Strong>{" "}
+        {t.rich("guestOtp.accountBody", {
+          link: chunks => (
+            <TextLink href={`${APP_URL}/auth`}>{chunks}</TextLink>
+          ),
+        })}
       </CardFooter>
     </EmailLayout>
   );

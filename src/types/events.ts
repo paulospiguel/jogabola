@@ -1,4 +1,4 @@
-export type EventStatus = "scheduled" | "confirmed" | "cancelled";
+export type EventStatus = "scheduled" | "confirmed" | "cancelled" | "completed";
 
 export type EventView = {
   id: number;

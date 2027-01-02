@@ -42,18 +42,3 @@ export function sameWeek(date: Date, now: Date) {
   next.setDate(next.getDate() + 7);
   return date >= monday && date < next;
 }
-
-export function nextDate(date: Date, locale: string, withinWeek: boolean) {
-  const day = new Intl.DateTimeFormat(locale, { weekday: "short" })
-    .format(date)
-    .replace(/\.$/, "");
-  const month = withinWeek
-    ? ""
-    : ` ${new Intl.DateTimeFormat(locale, { month: "short" }).format(date).replace(/\.$/, "")}`;
-  const time = new Intl.DateTimeFormat(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(date);
-  return `${day.charAt(0).toLocaleUpperCase(locale)}${day.slice(1)} ${date.getDate()}${month} · ${time}`;
-}

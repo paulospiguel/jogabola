@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const eventCapacity = z
+  .string()
+  .regex(/^[1-9]\d*$/)
+  .refine(value => Number(value) <= 2147483647);
+
 // Validate before deriving a team or touching payment settings.
 export const createEventSchema = z
   .object({
@@ -27,11 +32,7 @@ export const createEventSchema = z
     recurrence: z.enum(["once", "weekly", "monthly"]).optional(),
     recurrenceFrequency: z.enum(["weekly", "monthly"]).optional(),
     recurrenceEndDate: z.date().optional(),
-    maxParticipants: z
-      .string()
-      .regex(/^[1-9]\d*$/)
-      .refine(v => Number(v) <= 2147483647)
-      .optional(),
+    maxParticipants: eventCapacity.optional(),
     priceCents: z.number().int().min(0).max(2147483647).optional(),
     paymentRequired: z.boolean().optional(),
     paymentDeadlineHours: z.number().int().nonnegative().nullish(),
@@ -41,7 +42,10 @@ export const createEventSchema = z
     mbwayEnabled: z.boolean().optional(),
     mbwayPhone: z.string().optional(),
     coverImageUrl: z.string().nullish(),
-    invitedPlayers: z.array(z.object({ id: z.string().min(1) })).optional(),
+    invitedPlayers: z
+      .array(z.object({ id: z.string().min(1).max(200) }))
+      .max(500)
+      .optional(),
   })
   .refine(data => !data.fixtureId || (data.teamId && !data.recurrenceFrequency))
   .refine(
@@ -52,3 +56,21 @@ export const createEventSchema = z
         data.recurrence === (data.recurrenceFrequency ?? "once")) &&
       !(data.recurrenceFrequency && data.endDate),
   );
+
+export const updateEventSchema = z.object({
+  title: z.string().trim().min(1).optional(),
+  location: z.string().trim().min(1).optional(),
+  startDate: z.date().optional(),
+  endDate: z.date().nullish(),
+  status: z.enum(["scheduled", "confirmed", "cancelled"]).optional(),
+  recurrence: z.enum(["once", "weekly", "monthly"]).optional(),
+  maxParticipants: eventCapacity.optional(),
+  coverImageUrl: z.string().nullish(),
+  priceCents: z.number().int().min(0).max(2147483647).optional(),
+  paymentRequired: z.boolean().optional(),
+  paymentDeadlineHours: z.number().int().nonnegative().nullish(),
+  rosterOnly: z.boolean().optional(),
+  transferRequiresProof: z.boolean().optional(),
+  mbwayEnabled: z.boolean().optional(),
+  mbwayPhone: z.string().optional(),
+});

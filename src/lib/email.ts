@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { render } from "@react-email/components";
 import nodemailer from "nodemailer";
 import * as React from "react";
@@ -25,6 +26,8 @@ import {
 } from "@/components/emails/transfer-resolved-email";
 import { WaitlistPromotedEmail } from "@/components/emails/waitlist-promoted-email";
 import { WelcomeEmail } from "@/components/emails/welcome-email";
+import { emailDate, emailMessages } from "./email-messages";
+import { getUserLocale } from "./utils";
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -67,14 +70,16 @@ function isDev() {
 }
 
 function errorText(error: unknown) {
-  if (!error) return "";
-  if (error instanceof Error) {
-    return `${error.name} ${error.message} ${String(error.cause ?? "")}`;
+  if (typeof error === "string") return error;
+  if (!error || typeof error !== "object") return "";
+  try {
+    const { name, message, cause } = error as Record<string, unknown>;
+    return [name, message, cause]
+      .filter(value => typeof value === "string")
+      .join(" ");
+  } catch {
+    return "";
   }
-  if (typeof error === "object") {
-    return JSON.stringify(normalizeEmailError(error));
-  }
-  return String(error);
 }
 
 export function getEmailDeliveryErrorCode(
@@ -114,107 +119,51 @@ export function getEmailDeliveryErrorCode(
   return "EMAIL_SEND_FAILED";
 }
 
-function normalizeEmailError(error: unknown) {
-  if (!error) return { message: "Unknown email error" };
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: error.message,
-      cause: error.cause,
-    };
-  }
-  if (typeof error === "object") {
-    return Object.fromEntries(
-      Object.getOwnPropertyNames(error).map(key => [
-        key,
-        (error as Record<string, unknown>)[key],
-      ]),
-    );
-  }
-  return { message: String(error) };
-}
-
-async function send({
-  to,
-  subject,
-  react,
-}: {
-  to: string;
-  subject: string;
-  react: React.ReactElement;
-}) {
-  if (isDev()) {
-    console.log(`[email:dev] to=${to} subject="${subject}"`);
-    return { success: true as const };
-  }
-
-  if (!process.env.RESEND_API_KEY && smtpTransport) {
-    try {
-      await smtpTransport.sendMail({
-        from: FROM_EMAIL,
-        to,
-        subject,
-        html: await render(react),
-      });
-      console.info("[email:smtp] captured locally:", { to });
-      return { success: true as const };
-    } catch (error) {
-      console.error("[email:smtp] send failed:", normalizeEmailError(error));
-      return { success: false as const, error };
-    }
-  }
-
-  if (!resend) {
-    const error = new Error("RESEND_API_KEY is not configured");
-    console.error("[email] send failed:", error.message);
-    return { success: false as const, error };
-  }
-
-  try {
-    const response = await resend.emails.send({
-      from: FROM_EMAIL,
-      to,
-      subject,
-      react,
-    });
-
-    if (response.error) {
-      console.error(
-        "[email] resend rejected:",
-        normalizeEmailError(response.error),
-      );
-      return { success: false as const, error: response.error };
-    }
-
-    console.info("[email] sent:", {
-      id: response.data?.id,
-      to,
-      subject,
-      from: FROM_EMAIL,
-    });
-
-    return { success: true as const, data: response.data };
-  } catch (error) {
-    console.error("[email] send failed:", normalizeEmailError(error));
-    return { success: false as const, error };
-  }
-}
-
 // ── Public send functions ─────────────────────────────────────────────────
 
-export async function sendAuthOtp(to: string, otp: string) {
-  return send({
+// Pass the saved language of a known recipient. Without one, the text follows
+// the current request, and Portuguese when there is no request (cron).
+async function recipientMessages(locale?: string | null) {
+  return emailMessages(locale ?? (await getUserLocale()));
+}
+
+const TRANSFER_DATE = {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+} as const;
+
+export async function sendAuthOtp(
+  to: string,
+  otp: string,
+  locale?: string | null,
+) {
+  const { locale: language, t } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
-    subject: `${otp} — Código de acesso JogaBola`,
-    react: React.createElement(AuthOtpEmail, { otp, email: to }),
+    subject: t("authOtp.subject", { otp }),
+    react: React.createElement(AuthOtpEmail, {
+      locale: language,
+      otp,
+      email: to,
+    }),
   });
 }
 
-export async function sendWelcomeEmail(to: string, name: string) {
-  return send({
+export async function sendWelcomeEmail(
+  to: string,
+  name: string,
+  locale?: string | null,
+) {
+  const { locale: language, t } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
-    subject: "Bem-vindo à Arena JogaBola",
-    react: React.createElement(WelcomeEmail, { name, email: to }),
+    subject: t("welcome.subject"),
+    react: React.createElement(WelcomeEmail, {
+      locale: language,
+      name,
+      email: to,
+    }),
   });
 }
 
@@ -223,11 +172,14 @@ export async function sendGuestRsvpOtp(
   name: string,
   otp: string,
   event?: { title?: string; date?: string; location?: string },
+  locale?: string | null,
 ) {
-  return send({
+  const { locale: language, t } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
-    subject: `${otp} — PIN de confirmação de presença`,
+    subject: t("guestOtp.subject", { otp }),
     react: React.createElement(GuestRsvpOtpEmail, {
+      locale: language,
       name,
       otp,
       eventTitle: event?.title,
@@ -242,6 +194,8 @@ export async function sendAttendanceConfirmed(
   name: string,
   event: {
     id: number;
+    eventRef?: string;
+    actionLabel?: string;
     title: string;
     date: string;
     time: string;
@@ -249,17 +203,22 @@ export async function sendAttendanceConfirmed(
     spotsLeft?: number;
   },
   isGuest = false,
+  locale?: string | null,
 ) {
-  return send({
+  const { locale: language, t } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
-    subject: `Presença confirmada — ${event.title}`,
+    subject: t("attendance.subject", { event: event.title }),
     react: React.createElement(AttendanceConfirmedEmail, {
+      locale: language,
       name,
       eventTitle: event.title,
       eventDate: event.date,
       eventTime: event.time,
       eventLocation: event.location,
       eventId: event.id,
+      eventRef: event.eventRef,
+      actionLabel: event.actionLabel,
       isGuest,
       spotsLeft: event.spotsLeft,
     }),
@@ -270,7 +229,9 @@ export async function sendEventReminder(
   to: string,
   name: string,
   event: {
-    id: number;
+    eventRef: string;
+    isGuest?: boolean;
+    rosterOnly?: boolean;
     title: string;
     date: string;
     time: string;
@@ -279,17 +240,28 @@ export async function sendEventReminder(
     confirmedCount: number;
     totalSpots: number;
   },
+  locale?: string | null,
 ) {
-  return send({
+  const { locale: language, t } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
-    subject: `Lembrete: ${event.title} ${event.hoursUntil <= 24 ? "amanhã" : `dentro de ${Math.round(event.hoursUntil / 24)} dias`}`,
+    subject:
+      event.hoursUntil <= 24
+        ? t("reminder.subjectTomorrow", { event: event.title })
+        : t("reminder.subjectDays", {
+            event: event.title,
+            days: Math.round(event.hoursUntil / 24),
+          }),
     react: React.createElement(EventReminderEmail, {
+      locale: language,
       name,
       eventTitle: event.title,
       eventDate: event.date,
       eventTime: event.time,
       eventLocation: event.location,
-      eventId: event.id,
+      eventRef: event.eventRef,
+      isGuest: event.isGuest,
+      rosterOnly: event.rosterOnly,
       hoursUntil: event.hoursUntil,
       confirmedCount: event.confirmedCount,
       totalSpots: event.totalSpots,
@@ -306,14 +278,21 @@ export async function sendPaymentProofRequest(
     eventTime: string;
     amountCents: number;
     currency: string;
-    eventId: number;
+    eventRef: string;
+    isGuest?: boolean;
+    rosterOnly?: boolean;
     paymentId: number;
   },
+  locale?: string | null,
 ) {
-  return send({
+  const { locale: language, t } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
-    subject: `Comprovativo em falta — ${payment.eventTitle}`,
-    react: React.createElement(PaymentProofRequestEmail, payment),
+    subject: t("proofRequest.subject", { event: payment.eventTitle }),
+    react: React.createElement(PaymentProofRequestEmail, {
+      ...payment,
+      locale: language,
+    }),
   });
 }
 
@@ -325,19 +304,17 @@ export async function sendTeamTransferEmail(
     expiresAt: Date;
     token: string;
   },
+  locale?: string | null,
 ) {
-  return send({
+  const { locale: language, t } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
-    subject: `Transferência da equipa ${transfer.teamName}`,
+    subject: t("teamTransfer.subject", { team: transfer.teamName }),
     react: React.createElement(TeamTransferEmail, {
+      locale: language,
       teamName: transfer.teamName,
       fromName: transfer.fromName,
-      expiresAt: transfer.expiresAt.toLocaleDateString("pt-PT", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Europe/Lisbon",
-      }),
+      expiresAt: emailDate(transfer.expiresAt, language, TRANSFER_DATE),
       token: transfer.token,
     }),
   });
@@ -351,19 +328,17 @@ export async function sendClubTransferEmail(
     expiresAt: Date;
     token: string;
   },
+  locale?: string | null,
 ) {
-  return send({
+  const { locale: language, t } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
-    subject: `Transferência do clube ${transfer.clubName}`,
+    subject: t("clubTransfer.subject", { club: transfer.clubName }),
     react: React.createElement(ClubTransferEmail, {
+      locale: language,
       clubName: transfer.clubName,
       fromName: transfer.fromName,
-      expiresAt: transfer.expiresAt.toLocaleDateString("pt-PT", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Europe/Lisbon",
-      }),
+      expiresAt: emailDate(transfer.expiresAt, language, TRANSFER_DATE),
       token: transfer.token,
     }),
   });
@@ -382,7 +357,7 @@ export async function sendPaymentReminder(
     deadlineHours: number;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Pagamento pendente — ${payment.eventTitle}`,
     react: React.createElement(PaymentReminderEmail, payment),
@@ -402,7 +377,7 @@ export async function sendPaymentConfirmed(
     method?: string;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Pagamento confirmado — ${payment.eventTitle}`,
     react: React.createElement(PaymentConfirmedEmail, payment),
@@ -421,7 +396,7 @@ export async function sendPaymentRejected(
     reason?: string;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Comprovativo recusado — ${payment.eventTitle}`,
     react: React.createElement(PaymentRejectedEmail, payment),
@@ -443,7 +418,7 @@ export async function sendNewCallup(
     totalSpots?: number;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Nova convocatória — ${callup.eventTitle}`,
     react: React.createElement(NewCallupEmail, callup),
@@ -461,7 +436,7 @@ export async function sendEventCancelled(
     reason?: string;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Jogo cancelado — ${event.eventTitle}`,
     react: React.createElement(EventCancelledEmail, event),
@@ -480,7 +455,7 @@ export async function sendEventUpdated(
     changes: EventChange[];
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Alteração ao jogo — ${event.eventTitle}`,
     react: React.createElement(EventUpdatedEmail, event),
@@ -498,7 +473,7 @@ export async function sendWaitlistPromoted(
     eventId: number;
   },
 ) {
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Abriu uma vaga — ${event.eventTitle}`,
     react: React.createElement(WaitlistPromotedEmail, event),
@@ -508,17 +483,22 @@ export async function sendWaitlistPromoted(
 export async function sendRosterMessage(
   to: string,
   message: {
-    name: string;
+    name?: string | null;
     teamName?: string;
     senderName?: string;
     subject: string;
     message: string;
   },
+  locale?: string | null,
 ) {
-  return send({
+  const { locale: language } = await recipientMessages(locale);
+  return sendTransactionalEmail({
     to,
     subject: message.subject,
-    react: React.createElement(RosterMessageEmail, message),
+    react: React.createElement(RosterMessageEmail, {
+      ...message,
+      locale: language,
+    }),
   });
 }
 
@@ -536,50 +516,60 @@ export async function sendTransferResolved(
     declined: "recusada",
     expired: "expirada",
   }[transfer.outcome];
-  return send({
+  return sendTransactionalEmail({
     to,
     subject: `Transferência ${label} — ${transfer.entityName}`,
     react: React.createElement(TransferResolvedEmail, transfer),
   });
 }
 
-// Legacy: kept for backwards compat with direct html sends
-export async function sendEmail({
+function logDeliveryFailure(error: unknown) {
+  console.error("[email] delivery failed", {
+    code: getEmailDeliveryErrorCode(error),
+  });
+}
+
+export async function sendTransactionalEmail({
   to,
   subject,
   html,
   react,
+  idempotencyKey,
 }: {
   to: string;
   subject: string;
   html?: string;
   react?: React.ReactElement;
+  idempotencyKey?: string;
 }) {
   if (isDev()) {
-    console.log(`[email:dev] to=${to} subject="${subject}"`);
-    return { success: true };
+    console.info("[email] simulated delivery");
+    return { success: true as const };
   }
 
-  if (!process.env.RESEND_API_KEY && smtpTransport) {
+  if (!resend && smtpTransport) {
     try {
-      await smtpTransport.sendMail({
+      const delivery = await smtpTransport.sendMail({
         from: FROM_EMAIL,
         to,
         subject,
         html: react ? await render(react) : (html ?? ""),
+        messageId: idempotencyKey
+          ? `<${createHash("sha256").update(idempotencyKey).digest("hex")}@jogabola.app>`
+          : undefined,
       });
-      console.info("[email:smtp] captured locally:", { to });
-      return { success: true };
+      console.info("[email:smtp] delivered", { id: delivery.messageId });
+      return { success: true as const };
     } catch (error) {
-      console.error("[email:smtp] send failed:", normalizeEmailError(error));
-      return { success: false, error };
+      logDeliveryFailure(error);
+      return { success: false as const, error };
     }
   }
 
   if (!resend) {
     const error = new Error("RESEND_API_KEY is not configured");
-    console.error("[email] sendEmail failed:", error.message);
-    return { success: false, error };
+    logDeliveryFailure(error);
+    return { success: false as const, error };
   }
 
   try {
@@ -587,18 +577,19 @@ export async function sendEmail({
       ? { from: FROM_EMAIL, to, subject, react }
       : { from: FROM_EMAIL, to, subject, html: html ?? "" };
     const response = await resend.emails.send(
-      payload as Parameters<NonNullable<typeof resend>["emails"]["send"]>[0],
+      payload,
+      idempotencyKey ? { idempotencyKey } : undefined,
     );
     if (response.error) {
-      console.error(
-        "[email] resend rejected:",
-        normalizeEmailError(response.error),
-      );
-      return { success: false, error: response.error };
+      logDeliveryFailure(response.error);
+      return { success: false as const, error: response.error };
     }
-    return { success: true, data: response.data };
+    console.info("[email] delivered", { id: response.data?.id });
+    return { success: true as const, data: response.data };
   } catch (error) {
-    console.error("[email] sendEmail failed:", normalizeEmailError(error));
-    return { success: false, error };
+    logDeliveryFailure(error);
+    return { success: false as const, error };
   }
 }
+
+export { sendTransactionalEmail as sendEmail };

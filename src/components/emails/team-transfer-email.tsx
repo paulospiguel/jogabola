@@ -1,3 +1,4 @@
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,48 +11,52 @@ import {
 } from "./base/email-layout";
 
 interface TeamTransferEmailProps {
+  locale?: string | null;
   teamName: string;
   fromName: string;
-  /** Already formatted for display (pt-PT). */
+  /** Already formatted for display in the recipient's language. */
   expiresAt: string;
   token: string;
 }
 
 export function TeamTransferEmail({
+  locale,
   teamName,
   fromName,
   expiresAt,
   token,
 }: TeamTransferEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
+
   return (
     <EmailLayout
-      preview={`${fromName} quer passar-te a equipa ${teamName}`}
+      locale={language}
+      preview={t("teamTransfer.preview", { name: fromName, team: teamName })}
       hero={{
-        kicker: "Transferência de equipa",
-        title: `Queres ficar com a equipa ${teamName}?`,
-        subtitle: "Tens um pedido de transferência à espera de resposta.",
+        kicker: t("teamTransfer.section"),
+        title: t("teamTransfer.title", { team: teamName }),
+        subtitle: t("transferPending"),
         badge: "shield",
       }}
     >
       <CardBody>
         <Paragraph>
-          <Strong>{fromName}</Strong> quer passar-te a gestão da equipa{" "}
-          <Strong>{teamName}</Strong> no JogaBola. Ao aceitar, passas a ser o
-          dono da equipa.
+          {t.rich("teamTransfer.body", {
+            from: fromName,
+            team: teamName,
+            name: chunks => <Strong>{chunks}</Strong>,
+            strong: chunks => <Strong>{chunks}</Strong>,
+          })}
         </Paragraph>
-        <Notice tone="info" title={`Válido até ${expiresAt}`}>
-          Os métodos de pagamento online da equipa ficam desativados até os
-          configurares.
+        <Notice tone="info" title={t("transferExpiry", { date: expiresAt })}>
+          {t("teamTransfer.expiry")}
         </Notice>
         <PrimaryButton
           href={`${APP_URL}/transfer/${token}`}
-          label="Ver pedido de transferência"
+          label={t("transferAction")}
         />
       </CardBody>
-      <CardFooter>
-        Não estavas à espera deste pedido? Ignora este e-mail, nada muda até o
-        aceitares.
-      </CardFooter>
+      <CardFooter>{t("transferUnexpected")}</CardFooter>
     </EmailLayout>
   );
 }

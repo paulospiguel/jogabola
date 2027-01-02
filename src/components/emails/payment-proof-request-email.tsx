@@ -1,3 +1,4 @@
+import { emailAmount, emailMessages } from "@/lib/email-messages";
 import {
   AmountBlock,
   APP_URL,
@@ -13,59 +14,73 @@ import {
 } from "./base/email-layout";
 
 interface PaymentProofRequestEmailProps {
+  locale?: string | null;
   name: string;
   eventTitle: string;
   eventDate: string;
   eventTime: string;
   amountCents: number;
   currency: string;
-  eventId: number;
+  eventRef: string;
+  isGuest?: boolean;
+  rosterOnly?: boolean;
   paymentId: number;
 }
 
 export function PaymentProofRequestEmail({
+  locale,
   name,
   eventTitle,
   eventDate,
   eventTime,
   amountCents,
   currency,
-  eventId,
+  eventRef,
+  isGuest,
+  rosterOnly,
   paymentId,
 }: PaymentProofRequestEmailProps) {
-  const firstName = firstNameOf(name);
-  const proofUrl = `${APP_URL}/event/${eventId}/payment/result/${paymentId}`;
+  const { locale: language, t } = emailMessages(locale);
+  const eventPath = `/event/${eventRef}`;
+  const proofPath = `${eventPath}/payment/result/${paymentId}`;
+  const proofUrl =
+    isGuest && !rosterOnly
+      ? `${APP_URL}${eventPath}?manage=1`
+      : `${APP_URL}/auth?next=${encodeURIComponent(proofPath)}`;
+  const amount = emailAmount(
+    amountCents,
+    currency,
+    language,
+    formatMoney(amountCents, currency),
+  );
 
   return (
     <EmailLayout
-      preview={`Comprovativo em falta — ${eventTitle}`}
+      locale={language}
+      preview={t("proofRequest.subject", { event: eventTitle })}
       hero={{
-        kicker: "Comprovativo em falta",
-        title: `${firstName}, envia o comprovativo`,
-        subtitle: "Falta pouco para o teu pagamento ficar validado.",
+        kicker: t("proofRequest.section"),
+        title: t("proofRequest.title", { name: firstNameOf(name) }),
         badge: "wallet",
       }}
     >
       <CardBody>
         <Paragraph>
-          O capitão precisa do comprovativo para validar o teu pagamento em{" "}
-          <Strong>{eventTitle}</Strong>.
+          {t.rich("proofRequest.body", {
+            event: eventTitle,
+            strong: chunks => <Strong>{chunks}</Strong>,
+          })}
         </Paragraph>
-        <AmountBlock
-          caption="Valor a pagar"
-          amount={formatMoney(amountCents, currency)}
-        />
+        <AmountBlock caption={t("details.amount")} amount={amount} />
         <DetailCard
           rows={[
-            { icon: "calendar", label: "Data", value: eventDate },
-            { icon: "clock", label: "Hora", value: eventTime },
+            { icon: "calendar", label: t("details.date"), value: eventDate },
+            { icon: "clock", label: t("details.time"), value: eventTime },
           ]}
         />
-        <PrimaryButton href={proofUrl} label="Enviar comprovativo" />
+        <PrimaryButton href={proofUrl} label={t("proofRequest.action")} />
       </CardBody>
-      <CardFooter>
-        Se já enviaste o comprovativo, podes ignorar este e-mail.
-      </CardFooter>
+      <CardFooter>{t("proofRequest.alreadySent")}</CardFooter>
     </EmailLayout>
   );
 }
@@ -77,7 +92,7 @@ PaymentProofRequestEmail.PreviewProps = {
   eventTime: "16:34",
   amountCents: 400,
   currency: "EUR",
-  eventId: 42,
+  eventRef: "8367e10f-25f9-4afa-a9c2-095f122b4b22",
   paymentId: 1,
 } satisfies PaymentProofRequestEmailProps;
 

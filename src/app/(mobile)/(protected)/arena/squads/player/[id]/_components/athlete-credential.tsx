@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { PlayerCredential } from "@/components/arena/player-credential";
-import { calculateAgeFromBirthDate } from "@/lib/profile-details";
 import type { AthleteProfileViewProps } from "./athlete-profile-view";
 import { credentialScores } from "./skill-meta";
 export function AthleteCredential({
@@ -20,7 +19,7 @@ export function AthleteCredential({
         year: "numeric",
       })
     : null;
-  const age = calculateAgeFromBirthDate(athlete.birthDate);
+  const { age } = athlete;
 
   return (
     <div className="space-y-4 py-4">

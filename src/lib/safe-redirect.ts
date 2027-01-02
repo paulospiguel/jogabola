@@ -24,7 +24,7 @@ export function getSafeRedirectPath(
   return value;
 }
 
-export type RedirectDestination = "arena" | "transfer" | "event";
+export type RedirectDestination = "arena" | "transfer" | "invitation" | "event";
 
 /** What the post-login toast should say the user is entering. */
 export function redirectDestination(path: string): RedirectDestination {
@@ -36,5 +36,6 @@ export function redirectDestination(path: string): RedirectDestination {
   )
     return "arena";
   if (path.startsWith("/transfer/")) return "transfer";
+  if (pathname.startsWith("/team-invitations/")) return "invitation";
   return "event";
 }

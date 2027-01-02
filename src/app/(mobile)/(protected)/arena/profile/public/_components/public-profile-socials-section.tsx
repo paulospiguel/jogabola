@@ -4,7 +4,7 @@ import { AtSign, Globe, Instagram, Music2, Youtube } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-arena-border bg-arena-bg px-3 text-[14px] text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary focus-visible:outline-none";
+  "h-11 w-full rounded-arena-control border border-arena-border bg-arena-bg px-3 text-arena-body text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary focus-visible:outline-none";
 
 export interface SocialFieldsState {
   instagram: string;
@@ -67,7 +67,9 @@ export function PublicProfileSocialsSection({
     <div className="flex flex-col gap-3 border-t border-arena-border/60 pt-4">
       <div>
         <h3 className="pf-kicker">{t("socialsTitle")}</h3>
-        <p className="text-xs text-arena-text-muted">{t("socialsSub")}</p>
+        <p className="text-arena-meta text-arena-text-muted">
+          {t("socialsSub")}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

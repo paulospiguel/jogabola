@@ -31,7 +31,7 @@ interface WeeklyAgendaProps {
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 const marker = "absolute -left-[7px] top-1 size-3.5 rounded-full";
 const pendingRow =
-  "press flex min-h-11 w-full items-center gap-3 rounded-lg border border-slate-300 px-3 text-left font-semibold dark:border-slate-500";
+  "press flex min-h-11 w-full items-center gap-3 rounded-arena-control border border-slate-300 px-3 text-left font-semibold dark:border-slate-500";
 
 export function WeeklyAgenda({
   events,
@@ -85,7 +85,7 @@ export function WeeklyAgenda({
   return (
     <section className="@container min-w-0 font-sans text-[#04114a] dark:text-white">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-[2rem] font-bold uppercase leading-tight">
+        <h2 className="font-display text-arena-display font-bold uppercase leading-tight">
           {days.some(d => sameDay(d, now))
             ? t("week")
             : monday.toLocaleDateString(locale, {
@@ -132,7 +132,7 @@ export function WeeklyAgenda({
               })}
               onClick={() => onSelect(index)}
               className={cn(
-                "press flex min-h-14 flex-col items-center justify-center rounded-lg border font-display font-semibold leading-tight",
+                "press flex min-h-14 flex-col items-center justify-center rounded-arena-control border font-display font-semibold leading-tight",
                 selected
                   ? "border-transparent bg-arena-primary text-arena-on-primary"
                   : index >= 0
@@ -145,7 +145,7 @@ export function WeeklyAgenda({
                   .toLocaleDateString(locale, { weekday: "short" })
                   .replace(".", "")}
               </span>
-              <strong className="text-xl">{date.getDate()}</strong>
+              <strong className="text-arena-section">{date.getDate()}</strong>
             </button>
           );
         })}
@@ -167,7 +167,7 @@ export function WeeklyAgenda({
                 >
                   {when(active.date)}
                 </time>
-                <h3 className="wrap-anywhere font-display text-[1.7rem] font-bold uppercase leading-tight">
+                <h3 className="wrap-anywhere font-display text-arena-heading font-bold uppercase leading-tight">
                   {active.title}
                 </h3>
               </div>
@@ -192,14 +192,14 @@ export function WeeklyAgenda({
                     />
                   ))}
                   {confirmed > 3 && (
-                    <span className="grid size-9 place-items-center rounded-full bg-slate-200 text-sm font-bold text-[#04114a]">
+                    <span className="grid size-9 place-items-center rounded-full bg-slate-200 text-arena-body font-bold text-[#04114a]">
                       +{confirmed - 3}
                     </span>
                   )}
                 </div>
               )}
-              <p className="font-display text-xl font-bold uppercase leading-tight">
-                <span className="text-[1.7rem]">
+              <p className="font-display text-arena-section font-bold uppercase leading-tight">
+                <span className="text-arena-heading">
                   {confirmed}/{active.capacity}
                 </span>{" "}
                 {t("confirmed")}
@@ -209,7 +209,7 @@ export function WeeklyAgenda({
                   <span
                     key={slot}
                     className={cn(
-                      "h-4 flex-1 rounded-[3px]",
+                      "h-4 flex-1 rounded-arena-badge",
                       slot <= Math.floor((confirmed * slots) / active.capacity)
                         ? "bg-[#16a34a] dark:bg-[#c6ff00]"
                         : "bg-slate-200 dark:bg-slate-600",
@@ -220,7 +220,7 @@ export function WeeklyAgenda({
               <button
                 type="button"
                 onClick={() => onOpen(active.id)}
-                className="press flex min-h-12 w-full items-center justify-center rounded-lg bg-arena-primary px-3 font-display text-xl font-bold text-arena-on-primary"
+                className="press flex min-h-12 w-full items-center justify-center rounded-arena-control bg-arena-primary px-3 font-display text-arena-section font-bold text-arena-on-primary"
               >
                 <span className="flex-1">
                   {t(canManage ? "manage" : "view")}
@@ -245,7 +245,7 @@ export function WeeklyAgenda({
             <time className="font-bold" dateTime={upcoming.date.toISOString()}>
               {when(upcoming.date)}
             </time>
-            <span className="block wrap-anywhere font-display text-2xl font-bold uppercase leading-tight">
+            <span className="block wrap-anywhere font-display text-arena-heading font-bold uppercase leading-tight">
               {upcoming.title}
             </span>
           </button>
@@ -253,7 +253,7 @@ export function WeeklyAgenda({
       </div>
       {(pending > 0 || showPayments) && (
         <div className="mt-3 space-y-1.5 border-t border-slate-300 pt-1 dark:border-slate-500">
-          <h3 className="font-display text-2xl font-bold uppercase">
+          <h3 className="font-display text-arena-heading font-bold uppercase">
             {t("pending")}
           </h3>
           {pending > 0 && (

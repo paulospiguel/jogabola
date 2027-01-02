@@ -24,7 +24,7 @@ export function DashboardSkeleton() {
             <Skeleton className="h-3 w-20 rounded-full" />
             <div className="flex items-center gap-2">
               <Skeleton className="size-6 rounded-full" />
-              <Skeleton className="h-5 w-32 rounded-lg" />
+              <Skeleton className="h-5 w-32 rounded-arena-control" />
             </div>
           </div>
           <LoadingStatus label={t("loadingArena")} />
@@ -34,7 +34,7 @@ export function DashboardSkeleton() {
           <section className="jb-stack">
             <div className="jb-hero-card">
               <Skeleton className="mb-3 h-4 w-24 rounded-full" />
-              <Skeleton className="mb-3 h-5 w-2/3 rounded-lg" />
+              <Skeleton className="mb-3 h-5 w-2/3 rounded-arena-control" />
               <div className="flex flex-wrap gap-3">
                 <Skeleton className="h-3 w-16 rounded-full" />
                 <Skeleton className="h-3 w-16 rounded-full" />

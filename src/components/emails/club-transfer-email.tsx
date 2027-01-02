@@ -1,3 +1,4 @@
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
@@ -10,48 +11,52 @@ import {
 } from "./base/email-layout";
 
 interface ClubTransferEmailProps {
+  locale?: string | null;
   clubName: string;
   fromName: string;
-  /** Already formatted for display (pt-PT). */
+  /** Already formatted for display in the recipient's language. */
   expiresAt: string;
   token: string;
 }
 
 export function ClubTransferEmail({
+  locale,
   clubName,
   fromName,
   expiresAt,
   token,
 }: ClubTransferEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
+
   return (
     <EmailLayout
-      preview={`${fromName} quer passar-te o clube ${clubName}`}
+      locale={language}
+      preview={t("clubTransfer.preview", { name: fromName, club: clubName })}
       hero={{
-        kicker: "Transferência de clube",
-        title: `Queres assumir a propriedade de ${clubName}?`,
-        subtitle: "Tens um pedido de transferência à espera de resposta.",
+        kicker: t("clubTransfer.section"),
+        title: t("clubTransfer.title", { club: clubName }),
+        subtitle: t("transferPending"),
         badge: "shield",
       }}
     >
       <CardBody>
         <Paragraph>
-          <Strong>{fromName}</Strong> quer transferir-te a propriedade do clube{" "}
-          <Strong>{clubName}</Strong> no JogaBola. Ao aceitar, passas a ser o
-          Dono e administrador do clube.
+          {t.rich("clubTransfer.body", {
+            from: fromName,
+            club: clubName,
+            name: chunks => <Strong>{chunks}</Strong>,
+            strong: chunks => <Strong>{chunks}</Strong>,
+          })}
         </Paragraph>
-        <Notice tone="info" title={`Válido até ${expiresAt}`}>
-          Até aceitares, a propriedade e as equipas do clube mantêm-se
-          inalteradas.
+        <Notice tone="info" title={t("transferExpiry", { date: expiresAt })}>
+          {t("clubTransfer.expiry")}
         </Notice>
         <PrimaryButton
           href={`${APP_URL}/club-transfer/${token}`}
-          label="Ver pedido de transferência"
+          label={t("transferAction")}
         />
       </CardBody>
-      <CardFooter>
-        Não estavas à espera deste pedido? Ignora este e-mail, nada muda até o
-        aceitares.
-      </CardFooter>
+      <CardFooter>{t("transferUnexpected")}</CardFooter>
     </EmailLayout>
   );
 }

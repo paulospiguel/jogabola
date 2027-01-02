@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import {
   getEventAttendanceWithUsers,
+  getMyEventWaitlistPosition,
   getPublicEventAvailability,
 } from "@/actions/attendance.actions";
 import { filterUnanswered } from "@/lib/arena-personal-response";
@@ -22,9 +23,32 @@ export interface Participant {
   isTeamMember?: boolean;
   paymentStatus?: string | null;
   paymentMethod?: string | null;
+  paymentAmountCents?: number | null;
+  waitlistPosition?: number | null;
+  responseRecorder?: string | null;
 }
 
-export function useEventAttendance(eventId: number, viewerId: string) {
+/** The viewer's own place in the queue, while they are waiting. */
+export function useWaitlistPosition(
+  eventId: number,
+  viewerId: string,
+  waiting: boolean,
+) {
+  const { data } = useQuery({
+    // Shares the event prefix, so refreshing the event refreshes the position.
+    queryKey: ["event", eventId, "my-waitlist-position", viewerId],
+    queryFn: () => getMyEventWaitlistPosition(eventId),
+    enabled: waiting,
+    staleTime: 0,
+  });
+  return waiting ? (data ?? null) : null;
+}
+
+export function useEventAttendance(
+  eventId: number,
+  viewerId: string,
+  shareToken?: string,
+) {
   const { data, isLoading, isFetching, isFetchedAfterMount, error, refetch } =
     useQuery({
       queryKey: ["event", eventId, "attendance", viewerId],
@@ -55,7 +79,9 @@ export function useEventAttendance(eventId: number, viewerId: string) {
           response.error === "UNAUTHORIZED" ||
           response.error === "FORBIDDEN"
         ) {
-          const availability = await getPublicEventAvailability(eventId);
+          const availability = await getPublicEventAvailability(
+            shareToken ?? eventId,
+          );
           if (availability.success) {
             return {
               confirmed: [],

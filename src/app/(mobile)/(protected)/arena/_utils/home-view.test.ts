@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchReplies, nextDate, sameWeek } from "./home-view";
+import { matchReplies, sameWeek } from "./home-view";
 
 const me = { id: "a", name: "Ana", role: "player" };
 const other = { ...me, id: "b", name: "Rui", status: "pending" };
@@ -48,7 +48,5 @@ describe("calendar", () => {
     const sunday = new Date(2027, 0, 3, 21);
     expect(sameWeek(new Date(2026, 11, 28), sunday)).toBe(true);
     expect(sameWeek(new Date(2027, 0, 4), sunday)).toBe(false);
-    expect(nextDate(sunday, "pt", true)).toBe("Dom 3 · 21:00");
-    expect(nextDate(sunday, "pt", false)).toBe("Dom 3 jan · 21:00");
   });
 });

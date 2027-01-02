@@ -95,7 +95,7 @@ export function UserMenu({
             variant="ghost"
             aria-label={collapsed ? name : undefined}
             className={cn(
-              "press flex h-auto items-center rounded-[12px] text-sm hover:bg-arena-surface/60 focus-visible:ring-0",
+              "press flex h-auto items-center rounded-arena-control text-arena-body hover:bg-arena-surface/60 focus-visible:ring-0",
               collapsed
                 ? "size-11 justify-center gap-0 p-0"
                 : "w-full justify-start gap-3 px-2.5 py-2",
@@ -113,7 +113,7 @@ export function UserMenu({
                 <span className="truncate font-semibold text-arena-text">
                   {name}
                 </span>
-                <span className="truncate text-xs text-arena-text-muted">
+                <span className="truncate text-arena-meta text-arena-text-muted">
                   {email}
                 </span>
               </div>
@@ -129,8 +129,10 @@ export function UserMenu({
         className="w-52 bg-arena-bg-sec border-arena-border text-arena-text"
       >
         <div className="px-3 py-2">
-          <p className="truncate text-sm font-semibold">{name}</p>
-          <p className="truncate text-xs text-arena-text-muted">{email}</p>
+          <p className="truncate text-arena-body font-semibold">{name}</p>
+          <p className="truncate text-arena-meta text-arena-text-muted">
+            {email}
+          </p>
         </div>
 
         <DropdownMenuSeparator className="bg-arena-border" />

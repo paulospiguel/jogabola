@@ -12,7 +12,7 @@ import { Loader } from "@/components/ui/loader";
 import { CAREER_MIN_YEAR } from "@/lib/player-profile";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-arena-border bg-arena-bg px-3 text-[14px] text-arena-text focus-visible:border-arena-primary focus-visible:outline-none";
+  "h-11 w-full rounded-arena-control border border-arena-border bg-arena-bg px-3 text-arena-body text-arena-text focus-visible:border-arena-primary focus-visible:outline-none";
 
 interface Props {
   entries: Array<{
@@ -87,13 +87,13 @@ export function CareerEditor({ entries }: Props) {
           {entries.map(entry => (
             <li
               key={entry.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-arena-border py-1 pr-1 pl-4"
+              className="flex items-center justify-between gap-3 rounded-arena-control border border-arena-border py-1 pr-1 pl-4"
             >
               <span className="min-w-0">
-                <span className="block truncate font-bold text-[14px] text-arena-text">
+                <span className="block truncate font-bold text-arena-body text-arena-text">
                   {entry.teamName}
                 </span>
-                <span className="text-[12px] text-arena-text-muted tabular-nums">
+                <span className="text-arena-meta text-arena-text-muted tabular-nums">
                   {entry.startYear} – {entry.endYear ?? t("history.present")}
                 </span>
               </span>
@@ -103,7 +103,7 @@ export function CareerEditor({ entries }: Props) {
                 disabled={isPending}
                 aria-label={t("career.remove", { team: entry.teamName })}
                 aria-busy={isPending && removingId === entry.id}
-                className="press flex size-11 shrink-0 items-center justify-center rounded-lg text-arena-text-muted hover:text-arena-danger"
+                className="press flex size-11 shrink-0 items-center justify-center rounded-arena-control text-arena-text-muted hover:text-arena-danger"
               >
                 {isPending && removingId === entry.id ? (
                   <Loader />
@@ -174,7 +174,7 @@ export function CareerEditor({ entries }: Props) {
             type="submit"
             disabled={isPending}
             aria-busy={isAdding}
-            className="press col-span-2 flex h-11 items-center justify-center gap-2 rounded-xl border border-arena-primary/40 bg-arena-primary/15 font-black text-[13px] text-arena-primary disabled:opacity-60"
+            className="press col-span-2 flex h-11 items-center justify-center gap-2 rounded-arena-control border border-arena-primary/40 bg-arena-primary/15 font-black text-arena-body text-arena-primary disabled:opacity-60"
           >
             {isAdding ? (
               <Loader />
@@ -187,7 +187,7 @@ export function CareerEditor({ entries }: Props) {
       )}
 
       {error ? (
-        <p role="alert" className="text-[13px] text-arena-danger">
+        <p role="alert" className="text-arena-body text-arena-danger">
           {t(`errors.${error}`)}
         </p>
       ) : null}

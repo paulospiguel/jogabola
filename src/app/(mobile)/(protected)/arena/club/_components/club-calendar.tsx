@@ -77,6 +77,7 @@ export function ClubCalendar() {
 
   const allFixtures = fixturesQuery.data ?? [];
   const { upcoming, past } = partitionFixtures(allFixtures, now);
+  const activeUpcoming = upcoming.filter(fixture => !fixture.cancelledAt);
   const visible = filterFixtures(scope === "upcoming" ? upcoming : past, {
     seasonId,
     teamId,
@@ -91,7 +92,7 @@ export function ClubCalendar() {
       href={newFixtureHref}
       className={cn(
         CLUB_LINK_BUTTON_CLASS,
-        "min-h-11 w-full rounded-[10px] bg-arena-primary px-4 py-2 text-sm whitespace-normal wrap-anywhere text-arena-on-primary sm:w-auto hover:bg-arena-primary/90",
+        "min-h-11 w-full rounded-arena-control bg-arena-primary px-4 py-2 text-arena-body whitespace-normal wrap-anywhere text-arena-on-primary sm:w-auto hover:bg-arena-primary/90",
       )}
     >
       <CalendarPlus size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -141,7 +142,7 @@ export function ClubCalendar() {
               }}
               className={cn(
                 CLUB_LINK_BUTTON_CLASS,
-                "h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
+                "h-11 rounded-arena-control border border-arena-border bg-arena-surface px-4 text-arena-meta text-arena-text-sec hover:bg-arena-surface-el",
               )}
             >
               {t("clearFilters")}
@@ -176,7 +177,7 @@ export function ClubCalendar() {
             options={[
               {
                 id: "upcoming",
-                label: t("upcoming", { count: upcoming.length }),
+                label: t("upcoming", { count: activeUpcoming.length }),
               },
               { id: "past", label: t("past", { count: past.length }) },
             ]}
@@ -211,7 +212,7 @@ export function ClubCalendar() {
       </section>
 
       <ClubCalendarAside
-        upcoming={upcoming}
+        upcoming={activeUpcoming}
         totalCount={allFixtures.length}
         isLoading={fixturesQuery.isLoading}
       />

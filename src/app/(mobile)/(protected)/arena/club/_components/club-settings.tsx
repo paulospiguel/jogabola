@@ -1,10 +1,11 @@
 "use client";
 
 import { CalendarRange, Lock, Swords } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { deleteOpponent, deleteSeason } from "@/actions/clubs.actions";
 import { SegmentedControl } from "@/components/arena/segmented-control";
+import { formatArenaDate } from "@/lib/arena-date";
 import { cn } from "@/lib/utils";
 import {
   type SeasonDto,
@@ -28,7 +29,7 @@ type Editing =
 export function ClubSettings() {
   const t = useTranslations("arenaClubCalendar.settings");
   const tSeasons = useTranslations("arenaClubCalendar.seasons");
-  const format = useFormatter();
+  const locale = useLocale();
   const { club, isAdmin } = useClub();
   const seasonsQuery = useClubSeasons(club.id);
   const opponentsQuery = useClubOpponents(club.id);
@@ -36,10 +37,9 @@ export function ClubSettings() {
   const [editing, setEditing] = useState<Editing>(null);
 
   const formatDay = (value: string) =>
-    format.dateTime(dateKeyToNoonUtc(value), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
+    formatArenaDate(dateKeyToNoonUtc(value), locale, {
+      showTime: false,
+      showYear: true,
       timeZone: "UTC",
     });
   const seasonSub = (season: SeasonDto) => {
@@ -72,7 +72,7 @@ export function ClubSettings() {
       {!isAdmin && (
         <p
           role="note"
-          className="flex min-w-0 max-w-full items-start gap-2 rounded-[12px] border border-arena-border bg-arena-surface px-3 py-2.5 text-xs text-arena-text-sec"
+          className="flex min-w-0 max-w-full items-start gap-2 rounded-arena-control border border-arena-border bg-arena-surface px-3 py-2.5 text-arena-meta text-arena-text-sec"
         >
           <Lock size={14} className="mt-px shrink-0" aria-hidden="true" />
           <span className="min-w-0 flex-1 break-words">

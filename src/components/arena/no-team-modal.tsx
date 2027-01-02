@@ -38,7 +38,7 @@ export function NoTeamModal({ open, onCreate, onClose }: NoTeamModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 4 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="fixed top-1/2 left-1/2 z-[101] w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-arena-border bg-arena-surface p-6 shadow-2xl"
+            className="fixed top-1/2 left-1/2 z-[101] w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-arena-card border border-arena-border bg-arena-surface p-6 shadow-2xl"
           >
             {/* Close */}
             <button
@@ -51,18 +51,18 @@ export function NoTeamModal({ open, onCreate, onClose }: NoTeamModalProps) {
             </button>
 
             {/* Icon */}
-            <div className="mb-4 flex size-12 items-center justify-center rounded-2xl border border-arena-primary/25 bg-arena-primary/10">
+            <div className="mb-4 flex size-12 items-center justify-center rounded-arena-card border border-arena-primary/25 bg-arena-primary/10">
               <Lock size={20} className="text-arena-primary" />
             </div>
 
             {/* Content */}
             <h2
               id="no-team-modal-title"
-              className="mb-2 text-base font-bold text-arena-text"
+              className="mb-2 text-arena-section font-bold text-arena-text"
             >
               {t("title")}
             </h2>
-            <p className="mb-6 text-sm leading-relaxed text-arena-text-sec">
+            <p className="mb-6 text-arena-body leading-relaxed text-arena-text-sec">
               {t("description")}
             </p>
 
@@ -71,7 +71,7 @@ export function NoTeamModal({ open, onCreate, onClose }: NoTeamModalProps) {
               <button
                 type="button"
                 onClick={onCreate}
-                className="press flex h-11 items-center justify-center gap-2 rounded-xl bg-arena-primary text-sm font-semibold text-arena-bg transition-all hover:bg-arena-primary/90"
+                className="press flex h-11 items-center justify-center gap-2 rounded-arena-control bg-arena-primary text-arena-body font-semibold text-arena-bg transition-all hover:bg-arena-primary/90"
               >
                 <Plus size={15} />
                 {t("createTeam")}
@@ -79,7 +79,7 @@ export function NoTeamModal({ open, onCreate, onClose }: NoTeamModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="press h-11 rounded-xl text-sm font-medium text-arena-text-muted transition-colors hover:text-arena-text-sec"
+                className="press h-11 rounded-arena-control text-arena-body font-medium text-arena-text-muted transition-colors hover:text-arena-text-sec"
               >
                 {t("notNow")}
               </button>

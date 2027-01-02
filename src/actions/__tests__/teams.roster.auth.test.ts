@@ -32,6 +32,10 @@ vi.mock("@/db/client", () => ({
     },
   },
 }));
+vi.mock("@/db/queries/team-authz", async importOriginal => ({
+  ...(await importOriginal<typeof import("@/db/queries/team-authz")>()),
+  canWithDb: (_tx: unknown, ...args: unknown[]) => mocks.can(...args),
+}));
 vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));

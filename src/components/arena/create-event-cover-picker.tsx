@@ -70,7 +70,7 @@ export function CreateEventCoverPicker({
   }
 
   return (
-    <div className="absolute top-2 right-2 flex gap-2">
+    <div className="absolute top-2 left-2 flex gap-2">
       <input
         ref={inputRef}
         type="file"
@@ -85,7 +85,7 @@ export function CreateEventCoverPicker({
           disabled={uploading}
           onClick={handleRemove}
           aria-label={t("cover.remove")}
-          className="press grid size-11 place-items-center rounded-xl bg-black/55 text-white"
+          className="press grid size-11 place-items-center rounded-arena-control bg-black/55 text-white"
         >
           <Trash2 size={18} />
         </button>
@@ -95,7 +95,7 @@ export function CreateEventCoverPicker({
         type="button"
         disabled={uploading}
         onClick={() => inputRef.current?.click()}
-        className="press flex min-h-11 items-center gap-2 rounded-xl bg-black/55 px-3 text-sm font-bold text-white"
+        className="press flex min-h-11 items-center gap-2 rounded-arena-control bg-black/55 px-3 text-arena-body font-bold text-white"
       >
         {uploading ? (
           <Loader />

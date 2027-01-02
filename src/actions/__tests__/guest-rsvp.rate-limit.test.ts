@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => {
   const values = vi.fn(() => ({ onConflictDoUpdate, returning }));
   return {
     attendanceFindMany: vi.fn().mockResolvedValue([]),
+    setCookie: vi.fn().mockResolvedValue(undefined),
     deleteWhere: vi.fn().mockResolvedValue(undefined),
     guestOtpFindFirst: vi.fn(),
     insert: vi.fn(() => ({ values })),
@@ -22,27 +23,26 @@ vi.mock("@/db/client", () => ({
   db: {
     delete: vi.fn(() => ({ where: mocks.deleteWhere })),
     insert: mocks.insert,
-    transaction: vi.fn(async (fn: (tx: unknown) => unknown) =>
-      fn({
-        select: () => ({
-          from: () => ({
-            innerJoin: () => ({ where: () => ({ for: async () => [] }) }),
-          }),
-        }),
-        delete: vi.fn(() => ({ where: mocks.deleteWhere })),
-        update: () => ({ set: () => ({ where: async () => undefined }) }),
-        insert: mocks.insert,
-      }),
-    ),
+    execute: vi.fn().mockResolvedValue([]),
+    select: () => ({
+      from: () => ({ where: () => ({ for: async () => [event] }) }),
+    }),
+    async transaction(callback: (tx: unknown) => unknown) {
+      return callback(this);
+    },
     query: {
-      attendance: { findMany: mocks.attendanceFindMany },
+      attendance: {
+        findMany: mocks.attendanceFindMany,
+        findFirst: async () => undefined,
+      },
+      teams: { findFirst: async () => ({ archivedAt: null }) },
       guestEventOtp: { findFirst: mocks.guestOtpFindFirst },
       matchSessions: { findFirst: mocks.matchSessionFindFirst },
       user: { findFirst: mocks.userFindFirst },
     },
     update: vi.fn(() => ({
       set: mocks.updateSet.mockImplementation(() => ({
-        where: vi.fn().mockResolvedValue(undefined),
+        where: vi.fn(() => ({ returning: mocks.returning })),
       })),
     })),
   },
@@ -62,8 +62,41 @@ vi.mock("@/lib/fines", () => ({
 vi.mock("@/lib/event-capacity", () => ({
   resolveAttendanceStatusForCapacity: vi.fn().mockResolvedValue("confirmed"),
 }));
-vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
+vi.mock("@/lib/analytics-server", () => ({
+  trackServerEvent: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
+
+vi.mock("@/lib/shared-event-access", () => ({
+  canReadSharedEvent: async () => true,
+}));
+vi.mock("@/lib/guest-otp-budget", () => ({
+  takeGuestOtpBudget: async () => true,
+}));
+vi.mock("@/db/queries/event-invitations", () => ({
+  claimEventInvitation: async () => undefined,
+  removeDuplicateInvitations: async () => undefined,
+}));
+vi.mock("@/db/queries/event-reservations", () => ({
+  reserveEventPlace: async () => ({ reservationId: 7 }),
+}));
+vi.mock("@/db/queries/attendance-responses", () => ({
+  recordAttendanceResponse: async () => ({ recorded: true }),
+}));
+vi.mock("@/db/queries/event-waitlist", () => ({
+  promoteEventWaitlist: async () => undefined,
+}));
+vi.mock("@/lib/reservation-access", () => ({
+  findGuestReservation: async () => null,
+  newGuestAccess: () => ({
+    guestAccessToken: "fixture-token",
+    guestAccessExpiresAt: new Date(),
+  }),
+  setGuestAccessCookie: mocks.setCookie,
+}));
 
 const { requestGuestOTP, verifyGuestOTP } = await import(
   "@/actions/guest-rsvp.actions"
@@ -80,6 +113,7 @@ const event = {
   rosterOnly: false,
   rosterPriorityHours: 0,
   teamId: 2,
+  shareToken: "f5ddabc5-2942-4cca-bb61-9a010e70b997",
 };
 
 beforeEach(() => {
@@ -92,9 +126,7 @@ beforeEach(() => {
     email: "guest@example.com",
     name: "Guest",
   });
-  mocks.returning
-    .mockResolvedValueOnce([{ id: 11 }])
-    .mockResolvedValueOnce([{ id: 7 }]);
+  mocks.returning.mockReset().mockResolvedValue([{ id: 11 }]);
 });
 
 afterEach(() => {
@@ -118,24 +150,12 @@ describe("guest OTP rate limiting", () => {
       "Guest",
     );
 
-    expect(result.error).toBe("Código inválido ou expirado");
-    expect(mocks.updateSet).toHaveBeenCalledTimes(1);
-    const setArg = mocks.updateSet.mock.calls[0]?.[0] as {
-      attempts?: { queryChunks?: unknown[] };
-      lockedUntil?: { queryChunks?: unknown[] };
-    };
-    expect(setArg.attempts?.queryChunks).toBeDefined();
-    expect(setArg.lockedUntil?.queryChunks).toBeDefined();
-    const expectedLockIso = new Date(now.getTime() + 15 * 60_000).toISOString();
-    const hasExpectedLock = (setArg.lockedUntil?.queryChunks ?? []).some(
-      chunk =>
-        chunk === expectedLockIso ||
-        (typeof chunk === "object" &&
-          chunk !== null &&
-          "value" in chunk &&
-          (chunk as { value: unknown }).value === expectedLockIso),
-    );
-    expect(hasExpectedLock).toBe(true);
+    expect(result).toEqual({ success: false, error: "INVALID_OTP" });
+    expect(mocks.updateSet).toHaveBeenCalledOnce();
+    expect(mocks.updateSet).toHaveBeenCalledWith({
+      attempts: 5,
+      lockedUntil: new Date(now.getTime() + 15 * 60_000),
+    });
   });
 
   it("rejects a locked OTP without updating attempts", async () => {
@@ -154,7 +174,7 @@ describe("guest OTP rate limiting", () => {
       "Guest",
     );
 
-    expect(result.error).toBe("OTP_LOCKED");
+    expect(result).toEqual({ success: false, error: "OTP_LOCKED" });
     expect(mocks.updateSet).not.toHaveBeenCalled();
   });
 
@@ -174,7 +194,13 @@ describe("guest OTP rate limiting", () => {
       "Guest",
     );
 
-    expect(result.success).toBe(true);
+    expect(result).toMatchObject({
+      success: true,
+      reservationId: 7,
+      status: "confirmed",
+    });
+    expect(result).not.toHaveProperty("guestAccessToken");
+    expect(mocks.setCookie).toHaveBeenCalledWith(4, "fixture-token");
   });
 
   it("enforces a sixty-second resend cooldown", async () => {
@@ -185,7 +211,7 @@ describe("guest OTP rate limiting", () => {
 
     const result = await requestGuestOTP(4, "Guest", "guest@example.com");
 
-    expect(result.error).toBe("OTP_COOLDOWN");
+    expect(result).toEqual({ success: true });
     expect(mocks.sendGuestRsvpOtp).not.toHaveBeenCalled();
   });
 
@@ -197,7 +223,7 @@ describe("guest OTP rate limiting", () => {
 
     const result = await requestGuestOTP(4, "Guest", "guest@example.com");
 
-    expect(result.error).toBe("OTP_LOCKED");
+    expect(result).toEqual({ success: true });
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 });

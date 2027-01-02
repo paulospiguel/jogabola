@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronRight, ScanLine, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { ClubCrestIcon } from "@/components/arena/club-crest-icon";
 import { PendingTransferCards } from "@/components/arena/pending-transfer-card";
 import { FEATURES } from "@/lib/features";
@@ -10,8 +11,10 @@ import { ArenaPhoto } from "./dashboard-matchday-hero";
 export function FirstVisit({
   athlete,
   create,
+  personal,
 }: {
   athlete: boolean;
+  personal?: ReactNode;
   create: () => void;
 }) {
   const t = useTranslations("arenaHome");
@@ -21,13 +24,14 @@ export function FirstVisit({
   const calendar = useTranslations("arenaClubCalendar");
   return (
     <div className="pitch-home pitch-welcome">
-      <ArenaPhoto image={athlete ? "kick" : "tunel"}>
+      <ArenaPhoto image={athlete ? "jogo" : "tunel"}>
         <div className="pitch-copy">
           <p className="pitch-kicker">{nav("arena")}</p>
           <h1>{t(athlete ? "playerTitle" : "noTeam")}</h1>
         </div>
       </ArenaPhoto>
       <div className="pitch-guide">
+        {personal}
         <PendingTransferCards className="mb-4" />
         {FEATURES.clubCalendar && !clubs.error && !!clubs.data?.length && (
           <Link
@@ -116,7 +120,7 @@ export function EmptyCalendar({
   const dash = useTranslations("arenaDashboard.cockpit");
   const c = useTranslations("callups");
   return (
-    <ArenaPhoto image="kick">
+    <ArenaPhoto image="jogo">
       <div className="pitch-copy">
         <p className="pitch-kicker">{canCreate ? t("noEvents") : name}</p>
         <h1>

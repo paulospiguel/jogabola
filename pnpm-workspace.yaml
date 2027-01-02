@@ -10,3 +10,25 @@ allowBuilds:
   'unrs-resolver': true
   core-js: false
   protobufjs: false
+
+# Patched versions for transitive packages with published advisories.
+# The ranges match only vulnerable versions, so an entry stops applying (and
+# can be removed) once the parent asks for a patched release by itself.
+overrides:
+  'baseline-browser-mapping@<2.11.0': ^2.11.0
+  'brace-expansion@>=4 <5.0.12': ^5.0.12
+  'browserslist@<4.28.7': ^4.28.7
+  'domutils@<4.1.0': ^4.1.0
+  'fast-uri@<3.1.9': ^3.1.9
+  'http-cache-semantics@<4.3.0': ^4.3.0
+  'nanoid@<3.3.18': ^3.3.18
+  'postcss@<8.5.23': ^8.5.23
+  'semver@>=6 <6.3.2': ^6.3.2
+  'semver@>=7 <7.8.6': ^7.8.6
+  'source-map-js@<1.2.2': ^1.2.2
+  'ws@>=8 <8.23.0': ^8.23.0
+  '@remotion/media>zod': ^4.6.6
+  # Development tooling only.
+  'cross-spawn@>=7 <7.1.1': ^7.1.1
+  'vite@>=8 <8.1.7': ^8.1.7
+  'ws@>=7 <7.5.14': ^7.5.14

@@ -1,6 +1,6 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { playerRatings } from "@/db/schema";
 import { getAuthUser } from "@/lib/action-helpers";
@@ -88,23 +88,4 @@ export async function saveSelfAssessment(input: unknown) {
     });
 
   return { success: true as const, overall };
-}
-
-/** Mapa userId -> overall, para o balanceador (apenas dos que se avaliaram). */
-// eslint-disable-next-line server-auth-actions
-// eslint-disable-next-line react-doctor/server-auth-actions
-export async function getRatingsForUsers(
-  userIds: string[],
-): Promise<Map<string, number>> {
-  if (userIds.length === 0) return new Map();
-
-  const rows = await db
-    .select({
-      userId: playerRatings.userId,
-      overall: playerRatings.overall,
-    })
-    .from(playerRatings)
-    .where(inArray(playerRatings.userId, userIds));
-
-  return new Map(rows.map(r => [r.userId, r.overall]));
 }

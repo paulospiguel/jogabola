@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => {
 
   return {
     attendanceFindMany: vi.fn().mockResolvedValue([]),
+    budget: vi.fn(),
     deleteWhere: vi.fn().mockResolvedValue(undefined),
     guestOtpFindFirst: vi.fn(),
     insert: vi.fn(() => ({ values })),
@@ -27,12 +28,10 @@ vi.mock("@/db/client", () => ({
   db: {
     delete: vi.fn(() => ({ where: mocks.deleteWhere })),
     insert: mocks.insert,
-    transaction: vi.fn(async (fn: (tx: unknown) => unknown) =>
-      fn({
-        delete: vi.fn(() => ({ where: mocks.deleteWhere })),
-        insert: mocks.insert,
-      }),
-    ),
+    execute: vi.fn().mockResolvedValue([]),
+    async transaction(callback: (tx: unknown) => unknown) {
+      return callback(this);
+    },
     query: {
       attendance: { findMany: mocks.attendanceFindMany },
       guestEventOtp: { findFirst: mocks.guestOtpFindFirst },
@@ -60,6 +59,14 @@ vi.mock("@/lib/event-capacity", () => ({
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
+vi.mock("@/lib/shared-event-access", () => ({
+  canReadSharedEvent: async () => true,
+}));
+vi.mock("@/lib/guest-otp-budget", () => ({ takeGuestOtpBudget: mocks.budget }));
+vi.mock("@/lib/reservation-access", () => ({
+  findGuestReservation: async () => null,
+}));
+
 const { requestGuestOTP, verifyGuestOTP } = await import(
   "@/actions/guest-rsvp.actions"
 );
@@ -81,6 +88,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(now);
   vi.clearAllMocks();
+  mocks.budget.mockResolvedValue(true);
+  mocks.guestOtpFindFirst.mockResolvedValue(undefined);
   mocks.matchSessionFindFirst.mockResolvedValue(event);
   mocks.userFindFirst.mockResolvedValue({
     id: "guest-user",
@@ -97,7 +106,16 @@ afterEach(() => {
   delete process.env.RESEND_API_KEY;
 });
 
-describe("guest OTP crypto & attempts preservation (QA-002c)", () => {
+describe("guest OTP delivery and attempts preservation (QA-002c)", () => {
+  it("reports an exhausted origin budget before looking at the event or email", async () => {
+    mocks.budget.mockResolvedValue(false);
+    expect(await requestGuestOTP(4, "Guest", "guest@example.com")).toEqual({
+      success: false,
+      error: "OTP_LOCKED",
+    });
+    expect(mocks.matchSessionFindFirst).not.toHaveBeenCalled();
+    expect(mocks.sendGuestRsvpOtp).not.toHaveBeenCalled();
+  });
   it.each([
     null,
     new Date(now.getTime() - 1000),
@@ -107,14 +125,14 @@ describe("guest OTP crypto & attempts preservation (QA-002c)", () => {
       startsAt: new Date(now.getTime() - 3600000),
       endsAt,
     });
-    const rejected = { success: false, error: "EVENT_ENDED" };
-    expect(await requestGuestOTP(4, "Guest", "guest@example.com")).toEqual(
-      rejected,
-    );
+    const rejected = { success: false, error: "INVALID_OTP" };
+    expect(await requestGuestOTP(4, "Guest", "guest@example.com")).toEqual({
+      success: true,
+    });
     expect(
       await verifyGuestOTP(4, "guest@example.com", "123456", "Guest"),
     ).toEqual(rejected);
-    expect(mocks.guestOtpFindFirst).not.toHaveBeenCalled();
+    expect(mocks.guestOtpFindFirst).toHaveBeenCalledTimes(1);
     expect(mocks.sendGuestRsvpOtp).not.toHaveBeenCalled();
     expect(mocks.insert).not.toHaveBeenCalled();
   });
@@ -154,15 +172,17 @@ describe("guest OTP crypto & attempts preservation (QA-002c)", () => {
     expect(result).toEqual({ success: true });
     expect(mocks.deleteWhere).not.toHaveBeenCalled();
     expect(mocks.insert).not.toHaveBeenCalled();
-    expect(mocks.updateSet).toHaveBeenCalledWith({
-      createdAt: now,
-      expiresAt: new Date(now.getTime() + 10 * 60_000),
-    });
+    expect(mocks.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        createdAt: now,
+        attempts: 3,
+        expiresAt: new Date(now.getTime() + 10 * 60_000),
+      }),
+    );
     expect(mocks.sendGuestRsvpOtp).toHaveBeenCalledWith(
       "guest@example.com",
       "Guest",
       "654321",
-      expect.any(Object),
     );
   });
 
@@ -180,7 +200,7 @@ describe("guest OTP crypto & attempts preservation (QA-002c)", () => {
 
     const result = await requestGuestOTP(4, "Guest", "guest@example.com");
 
-    expect(result).toEqual({ success: false, error: "OTP_LOCKED" });
+    expect(result).toEqual({ success: true });
     expect(mocks.update).not.toHaveBeenCalled();
     expect(mocks.sendGuestRsvpOtp).not.toHaveBeenCalled();
   });
@@ -256,7 +276,7 @@ describe("guest OTP crypto & attempts preservation (QA-002c)", () => {
 
     expect(result).toEqual({
       success: false,
-      error: "Código inválido ou expirado",
+      error: "INVALID_OTP",
     });
     expect(mocks.deleteWhere).not.toHaveBeenCalled();
   });

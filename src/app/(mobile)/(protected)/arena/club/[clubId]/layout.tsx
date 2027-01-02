@@ -45,7 +45,7 @@ export default async function ClubLayout({
             action={
               <Link
                 href="/arena/club?choose=1"
-                className="btn-press inline-flex min-h-11 items-center rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs font-bold text-arena-text-sec transition-transform active:scale-[0.97] hover:bg-arena-surface-el"
+                className="btn-press inline-flex min-h-11 items-center rounded-arena-control border border-arena-border bg-arena-surface px-4 text-arena-meta font-bold text-arena-text-sec transition-transform active:scale-[0.97] hover:bg-arena-surface-el"
               >
                 {t("backToClub")}
               </Link>

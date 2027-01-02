@@ -26,10 +26,9 @@ export const FEATURES = {
   playerChat: false,
 
   /**
-   * Sistema de multas automáticas por falta.
-   * Off no MVP — tóxico para o utilizador casual no dia 1.
+   * Optional team policy for late cancellations. Teams default to zero.
    */
-  fines: false,
+  fines: true,
 
   /**
    * Balanceador de equipas por IA.

@@ -26,7 +26,7 @@ export function PlayerPortrait({
       className={
         marker
           ? "block size-full rounded-full bg-size-[400%_400%] bg-no-repeat"
-          : "block aspect-square w-32 shrink-0 rounded-lg border border-white/10 bg-[#193631] bg-size-[400%_400%] bg-no-repeat"
+          : "block aspect-square w-32 shrink-0 rounded-arena-control border border-white/10 bg-[#193631] bg-size-[400%_400%] bg-no-repeat"
       }
       role="img"
       aria-label={t("playerCard.portrait", { number })}
@@ -49,7 +49,7 @@ export function PlayerCard({
   return (
     <div className="flex flex-wrap items-start gap-4">
       <PlayerPortrait {...player} />
-      <dl className="grid flex-1 gap-2 text-sm text-arena-text-sec">
+      <dl className="grid flex-1 gap-2 text-arena-body text-arena-text-sec">
         <div>
           <dt>{t("playerCard.team")}</dt>
           <dd className="font-medium text-arena-text">

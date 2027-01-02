@@ -17,7 +17,9 @@ export function filterUnanswered<T extends { status?: string }>(
   participants: T[],
 ): T[] {
   return participants.filter(
-    participant => participant.status === ATTENDANCE_STATUS.PENDING,
+    participant =>
+      participant.status === ATTENDANCE_STATUS.PENDING ||
+      participant.status === "invited",
   );
 }
 
@@ -26,7 +28,11 @@ export function groupResponses<T extends { status?: string }>(pending: T[]) {
   const absent: T[] = [];
   const other: T[] = [];
   for (const participant of pending) {
-    if (participant.status === ATTENDANCE_STATUS.PENDING) continue;
+    if (
+      participant.status === ATTENDANCE_STATUS.PENDING ||
+      participant.status === "invited"
+    )
+      continue;
     if (personalResponseLabel(participant.status ?? null) === "personal.absent")
       absent.push(participant);
     else other.push(participant);

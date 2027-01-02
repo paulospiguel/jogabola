@@ -122,7 +122,7 @@ export function BillingView({
     <div className="space-y-5">
       <header>
         <h1 className="jb-title uppercase tracking-tight">{t("title")}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-arena-text-sec">
+        <p className="mt-1 max-w-2xl text-arena-body text-arena-text-sec">
           {t("subtitle")}
         </p>
       </header>
@@ -131,7 +131,7 @@ export function BillingView({
         <div
           aria-live="polite"
           className={cn(
-            "flex items-start gap-3 rounded-2xl border p-4",
+            "flex items-start gap-3 rounded-arena-card border p-4",
             bannerTone[banner],
           )}
         >
@@ -141,10 +141,10 @@ export function BillingView({
             <Info className="mt-0.5 size-5 shrink-0 text-arena-text-sec" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-extrabold text-arena-text">
+            <p className="text-arena-body font-extrabold text-arena-text">
               {t(`return.${banner}.title`)}
             </p>
-            <p className="mt-1 text-sm text-arena-text-sec">
+            <p className="mt-1 text-arena-body text-arena-text-sec">
               {t(`return.${banner}.description`)}
             </p>
             {banner === "success" && !hasSubscription && (
@@ -171,13 +171,13 @@ export function BillingView({
       )}
 
       {!configured && (
-        <div className="flex items-start gap-3 rounded-2xl border border-arena-warning/40 bg-arena-warning/10 p-4">
+        <div className="flex items-start gap-3 rounded-arena-card border border-arena-warning/40 bg-arena-warning/10 p-4">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-arena-warning" />
           <div>
-            <p className="text-sm font-extrabold text-arena-text">
+            <p className="text-arena-body font-extrabold text-arena-text">
               {t("notConfigured.title")}
             </p>
-            <p className="mt-1 text-sm text-arena-text-sec">
+            <p className="mt-1 text-arena-body text-arena-text-sec">
               {t("notConfigured.description")}
             </p>
           </div>
@@ -185,14 +185,14 @@ export function BillingView({
       )}
 
       <div className="xl:grid xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start xl:gap-6">
-        <section className="motion-safe:fill-mode-backwards motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-250 rounded-2xl border border-arena-border bg-arena-surface p-4 xl:sticky xl:top-4">
-          <p className="text-xs font-extrabold tracking-widest text-arena-text-muted uppercase">
+        <section className="motion-safe:fill-mode-backwards motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-250 rounded-arena-card border border-arena-border bg-arena-surface p-4 xl:sticky xl:top-4">
+          <p className="text-arena-meta font-extrabold tracking-widest text-arena-text-muted uppercase">
             {t("current.label")}
           </p>
-          <p className="mt-1 font-sora text-xl font-extrabold text-arena-text">
+          <p className="mt-1 font-display text-arena-heading font-extrabold text-arena-text">
             {tp(`plans.${currentTier}.name`)}
           </p>
-          <p className="mt-1 text-sm text-arena-text-sec">
+          <p className="mt-1 text-arena-body text-arena-text-sec">
             {t("limits", {
               teams: PLAN_LIMITS[currentTier].maxTeams,
               players: PLAN_LIMITS[currentTier].maxPlayersPerTeam,
@@ -200,7 +200,7 @@ export function BillingView({
             })}
           </p>
           {subscription && hasSubscription && (
-            <div className="mt-3 space-y-1 text-sm text-arena-text-sec">
+            <div className="mt-3 space-y-1 text-arena-body text-arena-text-sec">
               {subscription.status === "past_due" && (
                 <p className="font-bold text-arena-warning">
                   {t("current.pastDue")}
@@ -239,12 +239,12 @@ export function BillingView({
                 )}
                 {t("manage")}
               </Button>
-              <p className="mt-2 text-xs text-arena-text-muted">
+              <p className="mt-2 text-arena-meta text-arena-text-muted">
                 {t("manageHint")}
               </p>
               <p aria-live="assertive" className="mt-2">
                 {error?.scope === "portal" && (
-                  <span className="text-sm font-bold text-arena-danger">
+                  <span className="text-arena-body font-bold text-arena-danger">
                     {error.message}
                   </span>
                 )}
@@ -265,7 +265,7 @@ export function BillingView({
                     aria-pressed={active}
                     onClick={() => setInterval(value)}
                     className={cn(
-                      "press relative flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-arena-primary",
+                      "press relative flex min-h-11 items-center gap-2 rounded-full px-4 text-arena-body font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-arena-primary",
                       active
                         ? "text-arena-on-primary"
                         : "text-arena-text-sec hover:text-arena-text",
@@ -286,7 +286,7 @@ export function BillingView({
                       {t(`interval.${value}`)}
                     </span>
                     {value === "year" && (
-                      <span className="relative z-10 rounded-full bg-arena-primary/15 px-1.5 py-0.5 text-xs font-extrabold">
+                      <span className="relative z-10 rounded-full bg-arena-primary/15 px-1.5 py-0.5 text-arena-meta font-extrabold">
                         -{maxSavings}%
                       </span>
                     )}
@@ -311,29 +311,29 @@ export function BillingView({
                     key={tier}
                     style={{ animationDelay: `${index * 50}ms` }}
                     className={cn(
-                      "motion-safe:fill-mode-backwards motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-250 flex min-w-0 flex-col rounded-2xl border bg-arena-surface p-4",
+                      "motion-safe:fill-mode-backwards motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-250 flex min-w-0 flex-col rounded-arena-card border bg-arena-surface p-4",
                       pricing.isFeatured
                         ? "border-arena-primary/50"
                         : "border-arena-border",
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="font-sora text-lg font-extrabold text-arena-text">
+                      <h2 className="font-display text-arena-section font-extrabold text-arena-text">
                         {tp(`plans.${tier}.name`)}
                       </h2>
                       {isCurrent && (
-                        <span className="rounded-full bg-arena-primary/15 px-2 py-0.5 text-xs font-extrabold text-arena-primary">
+                        <span className="rounded-full bg-arena-primary/15 px-2 py-0.5 text-arena-meta font-extrabold text-arena-primary">
                           {t("currentBadge")}
                         </span>
                       )}
                     </div>
-                    <p className="mt-2 font-sora text-3xl font-extrabold text-arena-text tabular-nums">
+                    <p className="mt-2 font-display text-arena-heading font-extrabold text-arena-text tabular-nums">
                       {euro(monthly)}
-                      <span className="ml-1 text-xs font-semibold text-arena-text-muted">
+                      <span className="ml-1 text-arena-meta font-semibold text-arena-text-muted">
                         {t("perMonth")}
                       </span>
                     </p>
-                    <p className="mt-1 min-h-4 text-xs text-arena-text-muted">
+                    <p className="mt-1 min-h-4 text-arena-meta text-arena-text-muted">
                       {interval === "year"
                         ? t("billedYearly", {
                             total: euro(monthly * 12),
@@ -341,7 +341,7 @@ export function BillingView({
                           })
                         : ""}
                     </p>
-                    <ul className="mt-3 flex-1 space-y-1.5 text-sm text-arena-text-sec">
+                    <ul className="mt-3 flex-1 space-y-1.5 text-arena-body text-arena-text-sec">
                       <li>
                         <dl className="grid grid-cols-3 gap-1.5 text-center">
                           {(
@@ -353,14 +353,14 @@ export function BillingView({
                           ).map(([key, value]) => (
                             <div
                               key={key}
-                              className="min-w-0 rounded-xl border border-arena-border bg-arena-bg px-1 py-2"
+                              className="min-w-0 rounded-arena-control border border-arena-border bg-arena-bg px-1 py-2"
                             >
-                              <dd className="font-sora text-base font-extrabold text-arena-text tabular-nums">
+                              <dd className="font-display text-arena-section font-extrabold text-arena-text tabular-nums">
                                 {value}
                               </dd>
                               <dt
                                 title={tp(`limits.${key}`)}
-                                className="break-words text-xs leading-tight text-arena-text-muted"
+                                className="break-words text-arena-meta leading-tight text-arena-text-muted"
                               >
                                 {t(`limitLabels.${key}`)}
                               </dt>
@@ -395,7 +395,7 @@ export function BillingView({
                     </Button>
                     <p aria-live="assertive" className="mt-2 min-h-0">
                       {error?.scope === tier && (
-                        <span className="text-sm font-bold text-arena-danger">
+                        <span className="text-arena-body font-bold text-arena-danger">
                           {error.message}
                         </span>
                       )}
@@ -404,7 +404,9 @@ export function BillingView({
                 );
               })}
             </div>
-            <p className="text-xs text-arena-text-muted">{t("cardNote")}</p>
+            <p className="text-arena-meta text-arena-text-muted">
+              {t("cardNote")}
+            </p>
           </section>
         )}
       </div>

@@ -25,9 +25,9 @@ const variantStyles: Record<CtaVariant, string> = {
 };
 
 const sizeStyles: Record<CtaSize, string> = {
-  sm: "min-h-11 px-4 text-sm rounded-[10px]",
-  md: "min-h-11 px-5 text-sm rounded-[12px]",
-  lg: "min-h-12 px-6 text-base rounded-[14px]",
+  sm: "min-h-11 px-4 text-arena-body rounded-arena-control",
+  md: "min-h-11 px-5 text-arena-body rounded-arena-control",
+  lg: "min-h-12 px-6 text-arena-section rounded-arena-card",
 };
 
 export const Cta = forwardRef<HTMLButtonElement, CtaProps>(function Cta(
@@ -48,7 +48,7 @@ export const Cta = forwardRef<HTMLButtonElement, CtaProps>(function Cta(
       ref={ref}
       type="button"
       className={cn(
-        "press jb-font-esports inline-flex items-center justify-center gap-1.5 font-bold tracking-normal transition-colors duration-120 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary disabled:cursor-not-allowed disabled:opacity-50",
+        "press inline-flex items-center justify-center gap-1.5 font-bold tracking-normal transition-colors duration-120 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arena-primary disabled:cursor-not-allowed disabled:opacity-50",
         variantStyles[variant],
         sizeStyles[size],
         fullWidth && "w-full",

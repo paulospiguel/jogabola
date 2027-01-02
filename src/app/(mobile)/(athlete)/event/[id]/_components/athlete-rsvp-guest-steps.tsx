@@ -20,6 +20,7 @@ import {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface GuestInfoStepProps {
+  emailOnly?: boolean;
   guestName: string;
   guestEmail: string;
   loading: boolean;
@@ -30,6 +31,7 @@ interface GuestInfoStepProps {
 }
 
 export function GuestInfoStep({
+  emailOnly = false,
   guestName,
   guestEmail,
   loading,
@@ -47,7 +49,8 @@ export function GuestInfoStep({
     const trimmedName = guestName.trim();
     const trimmedEmail = guestEmail.trim();
 
-    const nextNameError = trimmedName ? null : t("validation.nameRequired");
+    const nextNameError =
+      emailOnly || trimmedName ? null : t("validation.nameRequired");
     const nextEmailError = !trimmedEmail
       ? t("validation.emailRequired")
       : EMAIL_PATTERN.test(trimmedEmail)
@@ -64,38 +67,42 @@ export function GuestInfoStep({
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
       <BackButton label={t("back")} onClick={onBack} />
-      <p className="text-[13px] text-arena-text-muted">{t("noAccount")}</p>
+      <p className="text-[13px] text-arena-text-muted">
+        {t(emailOnly ? "guestManageHint" : "noAccount")}
+      </p>
 
-      <div className="flex flex-col gap-1.5">
-        <InputGroup
-          className={`h-[50px] rounded-[12px] ${nameError ? "border-arena-danger" : "border-arena-border"}`}
-        >
-          <InputGroupInput
-            type="text"
-            value={guestName}
-            onChange={e => {
-              onNameChange(e.target.value);
-              if (nameError) setNameError(null);
-            }}
-            placeholder={t("namePlaceholder")}
-            aria-invalid={Boolean(nameError) || undefined}
-            aria-describedby={nameError ? "guest-name-error" : undefined}
-            autoComplete="name"
-          />
-          <InputGroupAddon>
-            <User size={17} strokeWidth={1.75} aria-hidden="true" />
-          </InputGroupAddon>
-        </InputGroup>
-        {nameError && (
-          <p
-            id="guest-name-error"
-            role="alert"
-            className="text-[12px] font-medium text-arena-danger"
+      {!emailOnly && (
+        <div className="flex flex-col gap-1.5">
+          <InputGroup
+            className={`h-[50px] rounded-[12px] ${nameError ? "border-arena-danger" : "border-arena-border"}`}
           >
-            {nameError}
-          </p>
-        )}
-      </div>
+            <InputGroupInput
+              type="text"
+              value={guestName}
+              onChange={e => {
+                onNameChange(e.target.value);
+                if (nameError) setNameError(null);
+              }}
+              placeholder={t("namePlaceholder")}
+              aria-invalid={Boolean(nameError) || undefined}
+              aria-describedby={nameError ? "guest-name-error" : undefined}
+              autoComplete="name"
+            />
+            <InputGroupAddon>
+              <User size={17} strokeWidth={1.75} aria-hidden="true" />
+            </InputGroupAddon>
+          </InputGroup>
+          {nameError && (
+            <p
+              id="guest-name-error"
+              role="alert"
+              className="text-[12px] font-medium text-arena-danger"
+            >
+              {nameError}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <EmailInput
@@ -144,6 +151,7 @@ export function GuestInfoStep({
 }
 
 interface GuestOtpStepProps {
+  manageGuest?: boolean;
   guestEmail: string;
   guestOtp: string;
   loading: boolean;
@@ -154,6 +162,7 @@ interface GuestOtpStepProps {
 }
 
 export function GuestOtpStep({
+  manageGuest = false,
   guestEmail,
   guestOtp,
   loading,
@@ -179,7 +188,7 @@ export function GuestOtpStep({
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
       <BackButton label={t("back")} onClick={onBack} />
       <p className="text-[13px] text-arena-text-muted">
-        {t("codeSentTo")}{" "}
+        {t("guestCodeSentTo")}{" "}
         <span className="font-semibold text-arena-text-sec">{guestEmail}</span>
       </p>
       <div className="flex flex-col gap-1.5">
@@ -202,7 +211,7 @@ export function GuestOtpStep({
       </div>
       <SubmitBtn loading={loading}>
         <Check size={18} strokeWidth={2} aria-hidden="true" />
-        {t("confirmPresence")}
+        {t(manageGuest ? "guestManageContinue" : "confirmPresence")}
       </SubmitBtn>
       <ResendTimer
         loading={loading}

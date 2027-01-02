@@ -71,16 +71,16 @@ export function PaymentMethodCard({
 
   if (enabledMethods.length === 0) {
     return (
-      <div className="rounded-[14px] border border-arena-border bg-arena-surface p-4 text-center text-[13px] text-arena-text-muted">
+      <div className="rounded-arena-card border border-arena-border bg-arena-surface p-4 text-center text-arena-body text-arena-text-muted">
         {t("noMethods")}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-0 overflow-hidden rounded-[16px] border border-arena-border bg-arena-surface">
+    <div className="flex flex-col gap-0 overflow-hidden rounded-arena-card border border-arena-border bg-arena-surface">
       <div className="border-b border-arena-border px-4 py-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-arena-text-muted">
+        <p className="text-arena-label font-bold uppercase tracking-widest text-arena-text-muted">
           {t("title")}
         </p>
       </div>
@@ -103,7 +103,7 @@ export function PaymentMethodCard({
               className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-arena-surface-el"
             >
               <div
-                className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border"
+                className="flex size-9 shrink-0 items-center justify-center rounded-arena-control border"
                 style={{
                   backgroundColor: `${meta.accent}18`,
                   borderColor: `${meta.accent}30`,
@@ -114,13 +114,13 @@ export function PaymentMethodCard({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-[14px] font-bold text-arena-text">
+                  <span className="text-arena-body font-bold text-arena-text">
                     {meta.label}
                   </span>
                   <StatusPill status={s} />
                 </div>
                 {!isOpen && (
-                  <p className="text-[11px] text-arena-text-muted">
+                  <p className="text-arena-label text-arena-text-muted">
                     {meta.description}
                   </p>
                 )}

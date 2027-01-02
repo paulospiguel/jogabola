@@ -43,25 +43,25 @@ export function CreateEventTicket({
   const locale = useLocale();
   const start = form.startDate;
   const row =
-    "mb-0! flex min-h-[4.125rem] flex-col justify-center gap-0.5 text-sm text-arena-text-sec focus-within:ring-2 focus-within:ring-inset focus-within:ring-arena-primary";
+    "mb-0! flex min-h-[4.125rem] flex-col justify-center gap-0.5 text-arena-body text-arena-text-sec focus-within:ring-2 focus-within:ring-inset focus-within:ring-arena-primary";
   const value =
-    "min-w-0 w-full p-0! min-h-0! bg-transparent font-semibold text-base text-arena-text outline-none";
+    "min-w-0 w-full p-0! min-h-0! bg-transparent font-semibold text-arena-section text-arena-text outline-none";
   return (
     <>
       <div className="callup-banner">
-        <FixturePhoto cover={form.coverImageUrl} />
+        <FixturePhoto cover={form.coverImageUrl} eventType={form.type} />
         <span>{teamName}</span>
         <h3>{form.title.trim() || t(`types.${form.type}.label`)}</h3>
         {coverPicker}
       </div>
-      <div className="callup-types grid grid-cols-3 rounded-xl border border-arena-border p-0.5">
+      <div className="callup-types grid grid-cols-3 rounded-arena-control border border-arena-border p-0.5">
         {(["game", "training", "other"] as const).map(type => (
           <button
             type="button"
             key={type}
             onClick={() => set("type", type)}
             aria-pressed={form.type === type}
-            className="press min-h-11 rounded-lg text-base font-bold text-arena-text transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
+            className="press min-h-11 rounded-arena-control text-arena-section font-bold text-arena-text transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
           >
             {t(`types.${type}.label`)}
           </button>
@@ -75,7 +75,10 @@ export function CreateEventTicket({
             <Pencil size={17} aria-hidden />
             <input
               required
-              className={cn(value, "jb-font-esports text-2xl font-bold")}
+              className={cn(
+                value,
+                "jb-font-esports text-arena-heading font-bold",
+              )}
               value={form.title}
               onChange={e => set("title", e.target.value)}
               placeholder={t(
@@ -97,7 +100,7 @@ export function CreateEventTicket({
                   {date ? <Calendar size={18} /> : <Clock size={18} />}
                   <span
                     aria-hidden
-                    className="text-base font-semibold text-arena-text"
+                    className="text-arena-section font-semibold text-arena-text"
                   >
                     {start &&
                       (date
@@ -170,7 +173,7 @@ export function CreateEventTicket({
           >
             {t("ticket.invite")}
             <ChevronRight size={18} />
-            <span className="flex items-center gap-1 text-base font-semibold text-arena-text">
+            <span className="flex items-center gap-1 text-arena-section font-semibold text-arena-text">
               {busy ? <Loader /> : <Users size={17} />}
               {audience}
             </span>

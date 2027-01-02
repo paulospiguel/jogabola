@@ -22,11 +22,13 @@ import type {
 } from "@/hooks/use-dashboard";
 import type { usePayments } from "@/hooks/use-payments";
 import type { TeamSummary } from "@/hooks/use-teams";
+import { formatArenaDate } from "@/lib/arena-date";
+import { notificationText } from "@/lib/notification-text";
 import {
   computePaymentsPulse,
   computeSquadPulse,
 } from "../_utils/dashboard-panorama";
-import { nextDate, sameWeek } from "../_utils/home-view";
+import { sameWeek } from "../_utils/home-view";
 import { useMyClubs } from "../club/_hooks/use-club-calendar";
 import { useChargeFormat } from "../payments/_hooks/use-charge-format";
 
@@ -212,36 +214,33 @@ export function DashboardPanoramaBento({
       }
     />
   );
-  const cashTile =
-    finance && payments.error ? (
-      <ArenaQueryError
-        title={t("paymentsError")}
-        onRetry={() => void payments.refetch()}
-        isRetrying={payments.isFetching}
-        retryLabel={dash("cockpit.retry")}
-      />
-    ) : (
-      <Tile
-        href="/arena/payments"
-        label={finance ? dash("panorama.payments.title") : t("payments")}
-        icon={<Wallet size={18} aria-hidden />}
-        value={finance ? financeValue : t("account")}
-        warning={finance && due > 0}
-        hint={
-          !finance
-            ? dash("panorama.payments.viewOwn")
-            : !summary.totalCount
-              ? null
-              : due
-                ? summary.pending
-                  ? charges("reviewSum", { value: summary.validating })
-                  : dash("panorama.payments.awaitingValidation", { count: due })
-                : settled
-                  ? dash("panorama.payments.upToDate")
-                  : dash("panorama.payments.viewOwn")
-        }
-      />
-    );
+  const cashTile = !finance ? null : payments.error ? (
+    <ArenaQueryError
+      title={t("paymentsError")}
+      onRetry={() => void payments.refetch()}
+      isRetrying={payments.isFetching}
+      retryLabel={dash("cockpit.retry")}
+    />
+  ) : (
+    <Tile
+      href="/arena/payments"
+      label={dash("panorama.payments.title")}
+      icon={<Wallet size={18} aria-hidden />}
+      value={financeValue}
+      warning={due > 0}
+      hint={
+        !summary.totalCount
+          ? null
+          : due
+            ? summary.pending
+              ? charges("reviewSum", { value: summary.validating })
+              : dash("panorama.payments.awaitingValidation", { count: due })
+            : settled
+              ? dash("panorama.payments.upToDate")
+              : dash("panorama.payments.viewOwn")
+      }
+    />
+  );
   const teamTile = <TeamTile team={team} />;
   if (empty)
     return (
@@ -275,7 +274,7 @@ export function DashboardPanoramaBento({
         value={next ? next.title : dash("panorama.week.empty")}
         hint={
           next
-            ? nextDate(next.startsAt, loc, !!week)
+            ? formatArenaDate(next.startsAt, loc)
             : dash("panorama.week.viewAll")
         }
       />
@@ -288,7 +287,7 @@ interface FeedProps {
   pending: number;
   finance: boolean;
   payments: ReturnType<typeof usePayments>;
-  notices: { id: string; title: string; message: string }[];
+  notices: ({ id: string } & Parameters<typeof notificationText>[0])[];
 }
 export function DashboardActivity({
   eventId,
@@ -298,6 +297,8 @@ export function DashboardActivity({
   notices,
 }: FeedProps) {
   const t = useTranslations("arenaHome");
+  const root = useTranslations();
+  const locale = useLocale();
   const { money } = useChargeFormat();
   const summary =
     finance && !payments.error
@@ -325,7 +326,7 @@ export function DashboardActivity({
       {notices.map(n => (
         <Link className="press" key={n.id} href="/arena/notifications">
           <Bell size={20} aria-hidden />
-          {n.title || n.message}
+          {notificationText(n, root, locale).title || n.message}
           <ChevronRight size={18} aria-hidden />
         </Link>
       ))}

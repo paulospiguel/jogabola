@@ -11,26 +11,15 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { FixturePhoto } from "@/components/arena/fixture-photo";
 import { useEventAttendance } from "@/hooks/use-event-attendance";
+import {
+  arenaDateParts,
+  formatArenaDate,
+  formatArenaTime,
+} from "@/lib/arena-date";
 import type { EventView } from "@/types/events";
 import { matchReplies } from "../../_utils/home-view";
 import { parseParticipantProgress } from "../_utils/events-view";
 
-function stamp(date: Date, locale: string) {
-  const weekday = date
-    .toLocaleDateString(locale, { weekday: "short" })
-    .replaceAll(".", "")
-    .slice(0, 3);
-  const month = date
-    .toLocaleDateString(locale, { month: "short" })
-    .replaceAll(".", "");
-  const day = date.getDate();
-  const time = date.toLocaleTimeString(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-  return { weekday, day, time, label: `${weekday} ${day} ${month} · ${time}` };
-}
 export function FeaturedEventTimelineItem({
   event,
   canManage,
@@ -62,7 +51,7 @@ export function FeaturedEventTimelineItem({
   return (
     <Link className="press fixture-feature" href={`/arena/events/${event.id}`}>
       <div className="fixture-face">
-        <FixturePhoto cover={event.coverImageUrl} />
+        <FixturePhoto cover={event.coverImageUrl} eventType={event.type} />
         <span className="fixture-label">
           {type === "training"
             ? home("training")
@@ -73,7 +62,7 @@ export function FeaturedEventTimelineItem({
         <h2>{event.title}</h2>
         <time dateTime={event.startDate.toISOString()}>
           <CalendarDays />
-          {stamp(event.startDate, locale).label}
+          {formatArenaDate(event.startDate, locale)}
         </time>
         {event.location && (
           <p>
@@ -102,7 +91,7 @@ export function FeaturedEventTimelineItem({
         </div>
         {max && (
           <div className="fixture-progress">
-            <div style={{ width: `${percent}%` }} />
+            <div style={{ transform: `scaleX(${percent / 100})` }} />
           </div>
         )}
         <span className="fixture-primary">
@@ -127,7 +116,8 @@ export function CompactEventTimelineItem({
   const locale = useLocale(),
     t = useTranslations("arenaEventDetail"),
     r = useTranslations("arenaEventDetail.callup");
-  const { weekday, day, time } = stamp(event.startDate, locale);
+  const { weekday, day } = arenaDateParts(event.startDate, locale);
+  const time = formatArenaTime(event.startDate, locale);
   const capacity = Number(event.maxParticipants) || 14,
     count = Number(event.currentParticipants);
   return (
@@ -138,7 +128,10 @@ export function CompactEventTimelineItem({
     >
       <time dateTime={event.startDate.toISOString()}>
         <span className="sr-only">
-          {event.startDate.toLocaleDateString(locale, { dateStyle: "full" })}
+          {formatArenaDate(event.startDate, locale, {
+            style: "long",
+            showTime: false,
+          })}
         </span>
         <span aria-hidden>
           {weekday}

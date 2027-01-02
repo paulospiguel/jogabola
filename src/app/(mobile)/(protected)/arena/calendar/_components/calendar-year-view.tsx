@@ -43,7 +43,7 @@ export function CalendarYearView({
               key={format(monthStart, "yyyy-MM")}
               type="button"
               onClick={() => onSelectMonth(monthStart)}
-              className="press flex flex-col gap-2 rounded-xl p-4 text-left transition-all hover:brightness-110 active:scale-[0.98]"
+              className="press flex flex-col gap-2 rounded-arena-control p-4 text-left transition-all hover:brightness-110 active:scale-[0.98]"
               style={{
                 backgroundColor: isCurrent
                   ? "color-mix(in srgb, var(--color-arena-primary) 8%, transparent)"
@@ -54,7 +54,7 @@ export function CalendarYearView({
               }}
             >
               <span
-                className="text-[13px] font-extrabold capitalize"
+                className="text-arena-body font-extrabold capitalize"
                 style={{
                   color: isCurrent
                     ? "var(--color-arena-primary)"
@@ -78,17 +78,17 @@ export function CalendarYearView({
                       );
                     })}
                     {monthEvents.length > 8 && (
-                      <span className="text-[10px] font-bold text-arena-text-muted">
+                      <span className="text-arena-label font-bold text-arena-text-muted">
                         +{monthEvents.length - 8}
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-arena-text-muted">
+                  <span className="text-arena-label text-arena-text-muted">
                     {getEventCountLabel(monthEvents.length)}
                   </span>
                 </>
               ) : (
-                <span className="text-[11px] text-arena-text-sec">
+                <span className="text-arena-label text-arena-text-sec">
                   {noEventsLabel}
                 </span>
               )}

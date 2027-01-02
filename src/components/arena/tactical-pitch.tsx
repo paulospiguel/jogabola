@@ -18,7 +18,7 @@ export function TacticalPitch() {
     <svg
       aria-hidden="true"
       viewBox="0 0 300 200"
-      className="block w-full rounded-lg bg-[#078531]"
+      className="block w-full rounded-arena-control bg-[#078531]"
     >
       <path
         fill="#11a035"

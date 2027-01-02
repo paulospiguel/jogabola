@@ -1,57 +1,59 @@
-import { Section, Text } from "@react-email/components";
+import { Section } from "@react-email/components";
+import { emailMessages } from "@/lib/email-messages";
 import {
   APP_URL,
   CardBody,
   CardFooter,
-  colors,
   EmailLayout,
   Notice,
   OtpBox,
   Paragraph,
   Strong,
+  TextLink,
 } from "./base/email-layout";
 
 interface AuthOtpEmailProps {
+  locale?: string | null;
   otp: string;
   email?: string;
 }
 
-export function AuthOtpEmail({ otp, email }: AuthOtpEmailProps) {
+export function AuthOtpEmail({ locale, otp, email }: AuthOtpEmailProps) {
+  const { locale: language, t } = emailMessages(locale);
+
   return (
     <EmailLayout
-      preview={`${otp} — o teu código de acesso JogaBola`}
+      locale={language}
+      preview={t("authOtp.preview", { otp })}
       hero={{
-        kicker: "Código de acesso",
-        title: "Entrar no JogaBola",
-        subtitle: "Usa este código para concluir o início de sessão.",
+        kicker: t("authOtp.section"),
+        title: t("authOtp.title"),
+        subtitle: t("authOtp.body"),
         badge: "lock",
       }}
     >
       <CardBody>
         {email ? (
           <Paragraph muted>
-            Pedido feito para <Strong>{email}</Strong>.
+            {t.rich("authOtp.requestedFor", {
+              email,
+              strong: chunks => <Strong>{chunks}</Strong>,
+            })}
           </Paragraph>
         ) : null}
       </CardBody>
-      <OtpBox code={otp} />
+      <OtpBox code={otp} label={t("yourCode")} />
       <Section style={{ padding: "16px 28px 0" }}>
-        <Notice tone="info" title="Expira em 5 minutos">
-          Não partilhes este código com ninguém. A equipa JogaBola nunca o pede.
+        <Notice tone="info" title={t("authOtp.expiryTitle")}>
+          {t("authOtp.expiry")}
         </Notice>
       </Section>
       <CardFooter>
-        <Text style={{ margin: 0 }}>
-          Não foste tu? Ignora este e-mail, a tua conta está segura. Se
-          receberes códigos sem os teres pedido, fala com o{" "}
-          <a
-            href={`${APP_URL}/contact`}
-            style={{ color: colors.primary, fontWeight: 700 }}
-          >
-            suporte
-          </a>
-          .
-        </Text>
+        {t.rich("authOtp.notYou", {
+          link: chunks => (
+            <TextLink href={`${APP_URL}/contact`}>{chunks}</TextLink>
+          ),
+        })}
       </CardFooter>
     </EmailLayout>
   );

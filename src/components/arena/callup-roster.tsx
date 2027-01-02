@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import type { Participant } from "@/hooks/use-event-attendance";
 import { JbAvatar } from "./avatar";
+import { ScoreText } from "./motion/score-text";
 
 interface CallupRosterProps {
   viewerId?: string;
@@ -30,6 +31,7 @@ export function CallupRoster({
   const [view, setView] = useState(startInList ? "list" : "field");
   const count = confirmedCount ?? confirmed.length;
   const vacancies = Math.max(0, capacity - count);
+  const ratio = capacity > 0 ? Math.min(1, count / capacity) : 0;
   return (
     <div
       className={viewerId ? "fixture-roster" : "flex flex-col gap-2 sm:gap-4"}
@@ -39,7 +41,7 @@ export function CallupRoster({
         className={
           viewerId
             ? "fixture-switch"
-            : "flex rounded-xl border border-arena-border p-0.5"
+            : "flex rounded-arena-control border border-arena-border p-0.5"
         }
       >
         {(["field", "list"] as const).map(mode => {
@@ -50,7 +52,7 @@ export function CallupRoster({
               type="button"
               aria-pressed={view === mode}
               onClick={() => setView(mode)}
-              className="press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-arena-text-sec transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
+              className="press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-arena-control text-arena-body font-semibold text-arena-text-sec transition-colors aria-pressed:bg-arena-primary aria-pressed:text-arena-on-primary"
             >
               {!viewerId && <Icon aria-hidden size={18} />}
               {t(mode)}
@@ -61,7 +63,9 @@ export function CallupRoster({
       {viewerId ? (
         <>
           <div className="fixture-total">
-            <strong>{t("filled", { count, capacity })}</strong>
+            <strong>
+              <ScoreText>{t("filled", { count, capacity })}</ScoreText>
+            </strong>
             {!closed && (
               <span>
                 {vacancies ? t("free", { count: vacancies }) : c("full")}
@@ -69,16 +73,14 @@ export function CallupRoster({
             )}
           </div>
           <div className="fixture-progress">
-            <div
-              style={{ width: `${Math.min(100, (count / capacity) * 100)}%` }}
-            />
+            <div style={{ transform: `scaleX(${ratio})` }} />
           </div>
         </>
       ) : (
         <div>
-          <p className="mb-2 text-sm text-arena-text-sec">
+          <p className="mb-2 text-arena-body text-arena-text-sec">
             <strong className="text-arena-text">
-              {t("filled", { count, capacity })}
+              <ScoreText>{t("filled", { count, capacity })}</ScoreText>
             </strong>{" "}
             {!closed && (
               <>· {vacancies ? t("free", { count: vacancies }) : c("full")}</>
@@ -86,8 +88,8 @@ export function CallupRoster({
           </p>
           <div className="h-2 overflow-hidden rounded-full bg-arena-border/55">
             <div
-              className="h-full rounded-full bg-arena-primary transition-[width]"
-              style={{ width: `${Math.min(100, (count / capacity) * 100)}%` }}
+              className="h-full origin-left rounded-full bg-arena-primary transition-transform duration-[var(--motion-pass)]"
+              style={{ transform: `scaleX(${ratio})` }}
             />
           </div>
         </div>
@@ -126,7 +128,7 @@ function RosterPitch({
   return (
     <div
       aria-hidden="true"
-      className="fixture-field relative aspect-[1.7] sm:aspect-[1.58] overflow-hidden rounded-xl bg-[#5a9f58] bg-[repeating-linear-gradient(90deg,transparent_0_8.33%,#ffffff14_8.33%_16.66%)] shadow-inner"
+      className="fixture-field relative aspect-[1.7] sm:aspect-[1.58] overflow-hidden rounded-arena-control bg-[#5a9f58] bg-[repeating-linear-gradient(90deg,transparent_0_8.33%,#ffffff14_8.33%_16.66%)] shadow-inner"
     >
       <svg
         aria-hidden="true"
@@ -159,7 +161,7 @@ function RosterPitch({
                     key={player.id}
                     title={player.name}
                     data-self={player.id === viewerId}
-                    style={{ animationDelay: `${slot * 42}ms` }}
+                    style={{ animationDelay: `${Math.min(slot, 7) * 28}ms` }}
                     className="rounded-full ring-1 ring-white"
                   >
                     <JbAvatar

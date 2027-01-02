@@ -71,7 +71,7 @@ export function ArenaStatTile({
     return (
       <div
         className={cn(
-          "relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-[16px] arena-light:rounded-xl arena-light:shadow-none arena-light:border-transparent border px-3 py-4 text-center transition-colors",
+          "relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-arena-card arena-light:rounded-arena-control arena-light:shadow-none arena-light:border-transparent border px-3 py-4 text-center transition-colors",
           highlighted
             ? "border-arena-primary bg-arena-primary text-arena-on-primary shadow-sm"
             : "border-arena-border bg-arena-surface/95 arena-light:bg-arena-bg hover:border-arena-primary/35",
@@ -87,7 +87,7 @@ export function ArenaStatTile({
         {(jbIcon || Icon) && (
           <div
             className={cn(
-              "jb-metric-icon mb-2.5 flex size-10 items-center justify-center rounded-xl border arena-light:border-transparent arena-light:bg-transparent arena-light:mb-1 arena-light:size-8",
+              "jb-metric-icon mb-2.5 flex size-10 items-center justify-center rounded-arena-control border arena-light:border-transparent arena-light:bg-transparent arena-light:mb-1 arena-light:size-8",
               highlighted
                 ? "border-arena-bg/20 bg-arena-bg/12 text-arena-on-primary"
                 : [TONE_ICON_STYLES[tone], "arena-light:text-arena-primary"],
@@ -98,7 +98,7 @@ export function ArenaStatTile({
         )}
         <div
           className={cn(
-            "jb-stat-value max-w-full truncate text-[22px] sm:text-[24px]",
+            "jb-stat-value max-w-full truncate text-arena-heading sm:text-arena-heading",
             highlighted
               ? "text-arena-on-primary"
               : [TONE_VALUE_STYLES[tone], "arena-light:text-arena-text"],
@@ -108,7 +108,7 @@ export function ArenaStatTile({
         </div>
         <div
           className={cn(
-            "jb-metric-label mt-1.5 max-w-full truncate text-[11px] font-semibold tracking-wide arena-light:whitespace-normal arena-light:wrap-anywhere arena-light:text-sm arena-light:font-medium arena-light:tracking-normal",
+            "jb-metric-label mt-1.5 max-w-full truncate text-arena-label font-semibold tracking-wide arena-light:whitespace-normal arena-light:wrap-anywhere arena-light:text-arena-body arena-light:font-medium arena-light:tracking-normal",
             highlighted ? "text-arena-on-primary" : "text-arena-text-muted",
           )}
         >
@@ -118,7 +118,7 @@ export function ArenaStatTile({
           <div
             title={sublabel}
             className={cn(
-              "mt-0.5 max-w-full whitespace-normal text-xs leading-tight font-medium",
+              "mt-0.5 max-w-full whitespace-normal text-arena-meta leading-tight font-medium",
               highlighted ? "text-arena-on-primary" : "text-arena-text-muted",
             )}
           >
@@ -132,7 +132,7 @@ export function ArenaStatTile({
   return (
     <div
       className={cn(
-        "relative flex min-h-20 min-w-0 flex-col justify-center overflow-hidden rounded-[16px] border p-3 sm:justify-between transition-all duration-150 sm:min-h-[124px] sm:p-4",
+        "relative flex min-h-20 min-w-0 flex-col justify-center overflow-hidden rounded-arena-card border p-3 sm:justify-between transition-all duration-150 sm:min-h-[124px] sm:p-4",
         highlighted
           ? "border-arena-primary bg-arena-primary text-arena-on-primary shadow-sm arena-light:border-arena-primary/40 arena-light:bg-arena-primary/10 arena-light:text-arena-text"
           : "border-arena-border bg-arena-surface/95 arena-light:bg-arena-bg hover:border-arena-primary/35 hover:bg-arena-surface-el/80",
@@ -143,7 +143,7 @@ export function ArenaStatTile({
         {jbIcon || Icon ? (
           <span
             className={cn(
-              "inline-flex size-7 shrink-0 items-center justify-center rounded-lg",
+              "inline-flex size-7 shrink-0 items-center justify-center rounded-arena-control",
               highlighted
                 ? "bg-arena-bg/12 text-arena-on-primary arena-light:bg-arena-primary/15 arena-light:text-arena-primary"
                 : tone === "neutral"
@@ -161,7 +161,7 @@ export function ArenaStatTile({
       <div className="min-w-0 sm:mt-3">
         <div
           className={cn(
-            "jb-stat-value truncate text-[26px] max-sm:pr-7 sm:text-[30px]",
+            "jb-stat-value truncate text-arena-heading max-sm:pr-7 sm:text-arena-display",
             highlighted
               ? "text-arena-on-primary arena-light:text-arena-text"
               : TONE_VALUE_STYLES[tone],
@@ -171,7 +171,7 @@ export function ArenaStatTile({
         </div>
         <div
           className={cn(
-            "mt-1 text-sm font-semibold [overflow-wrap:anywhere]",
+            "mt-1 text-arena-body font-semibold [overflow-wrap:anywhere]",
             highlighted
               ? "text-arena-on-primary arena-light:text-arena-text-sec"
               : "text-arena-text-muted",
@@ -183,7 +183,7 @@ export function ArenaStatTile({
           <div
             title={sublabel}
             className={cn(
-              "mt-0.5 whitespace-normal text-xs leading-tight font-semibold tracking-wide uppercase",
+              "mt-0.5 whitespace-normal text-arena-meta leading-tight font-semibold tracking-wide uppercase",
               highlighted
                 ? "text-arena-on-primary arena-light:text-arena-text-sec"
                 : "text-arena-text-muted",

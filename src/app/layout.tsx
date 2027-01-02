@@ -1,5 +1,6 @@
 import "@/styles/globals.css";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
@@ -49,6 +50,7 @@ export default async function RootLayout({
 }>) {
   const dictionary = await getMessages();
   const locale = await getUserLocale();
+  const nonce = (await headers()).get("x-csp-nonce") ?? undefined;
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -60,11 +62,14 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <NextIntlClientProvider messages={dictionary}>
-          <Providers themeMode={arenaThemeMode(process.env.ARENA_THEME_MODE)}>
+          <Providers
+            themeMode={arenaThemeMode(process.env.ARENA_THEME_MODE)}
+            nonce={nonce}
+          >
             {children}
           </Providers>
         </NextIntlClientProvider>
-        <Script id="sw-registration" strategy="afterInteractive">
+        <Script id="sw-registration" strategy="afterInteractive" nonce={nonce}>
           {`if ('serviceWorker' in navigator && location.hostname !== 'localhost') { navigator.serviceWorker.register('/sw.js').catch(function () {}); }`}
         </Script>
       </body>

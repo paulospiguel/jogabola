@@ -2,11 +2,19 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getWrappedFocusTarget } from "./focus-trap";
+import { playSheetExit } from "./motion/field-motion";
+import { useSheetDrag } from "./motion/use-sheet-drag";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -17,10 +25,16 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
+function subscribeToPortalContainer() {
+  return () => {};
+}
+
 interface BottomSheetProps {
   onClose: () => void;
   title?: string;
   fullScreenLabel?: string;
+  /** Id of a heading inside the sheet, when the title bar is not used. */
+  labelledBy?: string;
   noPad?: boolean;
   hideClose?: boolean;
   /** Allow long forms to scroll with the title in short landscape viewports. */
@@ -39,6 +53,7 @@ export function BottomSheet({
   onClose,
   title,
   fullScreenLabel,
+  labelledBy,
   noPad,
   hideClose,
   scrollHeader,
@@ -48,6 +63,11 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const t = useTranslations("common");
   const titleId = useId();
+  const portalContainer = useSyncExternalStore(
+    subscribeToPortalContainer,
+    () => document.body,
+    () => null,
+  );
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const initialFocusTarget = useRef(initialFocusRef);
   const onCloseRef = useRef(onClose);
@@ -56,6 +76,7 @@ export function BottomSheet({
   }, [onClose]);
 
   useEffect(() => {
+    if (!portalContainer) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
 
@@ -128,16 +149,24 @@ export function BottomSheet({
         previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, []);
+  }, [portalContainer]);
+
+  useLayoutEffect(() => {
+    const dialog = portalContainer && dialogRef.current;
+    if (!dialog) return;
+    return () => playSheetExit(dialog);
+  }, [portalContainer]);
+
+  const drag = useSheetDrag(onClose, !hideClose);
 
   const sheet = (
     <div
       ref={dialogRef}
       aria-modal="true"
       aria-label={fullScreenLabel}
-      aria-labelledby={title ? titleId : undefined}
+      aria-labelledby={title ? titleId : labelledBy}
       role="dialog"
-      className="fixed inset-0 z-[9999] flex flex-col justify-end bg-arena-night/75 arena-light:bg-arena-night/45 backdrop-blur-sm animate-[fadeIn_.15s_ease] sm:justify-center sm:items-center sm:p-6"
+      className="fixed inset-0 z-[9999] flex flex-col justify-end bg-arena-night/75 arena-light:bg-arena-night/45 backdrop-blur-sm animate-[fadeIn_var(--motion-enter)_ease] sm:justify-center sm:items-center sm:p-6"
       onKeyDown={event => {
         if (
           event.key !== "Escape" ||
@@ -158,18 +187,21 @@ export function BottomSheet({
       tabIndex={-1}
     >
       <div
+        ref={drag.panel}
         className={cn(
-          "mx-auto flex max-h-[88%] w-full max-w-[480px] flex-col rounded-t-[20px] bg-arena-bg-sec shadow-[0_-8px_40px_rgba(0,0,0,.5)] arena-light:shadow-xl animate-[slideUp_.22s_cubic-bezier(.16,1,.3,1)_forwards] sm:mb-6 sm:rounded-[20px]",
+          "mx-auto flex max-h-[88%] w-full max-w-[480px] flex-col rounded-t-arena-card bg-arena-bg-sec shadow-[0_-8px_40px_rgba(0,0,0,.5)] arena-light:shadow-xl motion-safe:animate-[slideUp_var(--motion-sheet)_var(--ease-field)] sm:mb-6 sm:rounded-arena-card",
           scrollHeader &&
             "[@media(max-height:460px)]:max-h-[96%] [@media(max-height:460px)]:overflow-y-auto [@media(max-height:460px)]:mb-0",
           fullScreenLabel &&
-            "h-dvh max-h-full rounded-none sm:h-[790px] sm:rounded-[20px] sm:mb-0",
+            "h-dvh max-h-full rounded-none sm:h-[790px] sm:rounded-arena-card sm:mb-0",
         )}
       >
         {!fullScreenLabel && (
           <div
+            {...drag.handle}
             className={cn(
-              "flex justify-center pt-2.5",
+              "-mb-2 flex shrink-0 touch-none justify-center pt-2.5 pb-3",
+              !hideClose && "cursor-grab active:cursor-grabbing",
               scrollHeader && "[@media(max-height:460px)]:hidden",
             )}
           >
@@ -179,6 +211,7 @@ export function BottomSheet({
 
         {title && (
           <div
+            {...(fullScreenLabel ? undefined : drag.handle)}
             className={cn(
               "flex items-center justify-between gap-2 border-arena-border border-b px-[min(1.25rem,6vw)] pt-3 pb-2.5",
               scrollHeader &&
@@ -187,13 +220,13 @@ export function BottomSheet({
           >
             <span
               id={titleId}
-              className="min-w-0 text-base font-bold text-arena-text [overflow-wrap:anywhere]"
+              className="min-w-0 text-arena-section font-bold text-arena-text [overflow-wrap:anywhere]"
             >
               {title}
             </span>
             {!hideClose && (
               <Button
-                className="size-[44px] min-h-[44px] min-w-[44px] rounded-[9px] border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el "
+                className="size-[44px] min-h-[44px] min-w-[44px] rounded-arena-control border border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el "
                 onClick={onClose}
                 type="button"
                 variant="ghost"
@@ -221,7 +254,6 @@ export function BottomSheet({
   );
 
   // Render via portal at document.body to escape any parent stacking contexts
-  // (e.g. SidebarProvider, jb-arena-shell with z-index, etc.)
-  if (typeof window === "undefined") return null;
-  return createPortal(sheet, document.body);
+  // and wait for hydration before attaching a sheet opened by a deep link.
+  return portalContainer ? createPortal(sheet, portalContainer) : null;
 }

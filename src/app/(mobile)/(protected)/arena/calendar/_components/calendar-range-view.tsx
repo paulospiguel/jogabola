@@ -73,7 +73,7 @@ export function CalendarRangeView({
               <div key={dateKey} className="mb-3">
                 <div className="flex items-center gap-2 mb-2">
                   <span
-                    className="text-[12px] font-bold uppercase tracking-wider"
+                    className="text-arena-meta font-bold uppercase tracking-wider"
                     style={{
                       color: today
                         ? "var(--color-arena-primary)"
@@ -83,7 +83,7 @@ export function CalendarRangeView({
                     {format(day, "EEE, d MMM", { locale: dfLocale })}
                   </span>
                   {today && (
-                    <span className="text-[10px] font-bold text-arena-primary bg-arena-primary/10 rounded-md px-1.5 py-0.5">
+                    <span className="text-arena-label font-bold text-arena-primary bg-arena-primary/10 rounded-arena-badge px-1.5 py-0.5">
                       {todayLabel}
                     </span>
                   )}

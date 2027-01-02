@@ -1,16 +1,23 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, gt, isNull, notInArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { upsertTeamPaymentSettingsForUser } from "@/db/queries/match-sessions";
 import { lockTeamForWrite } from "@/db/queries/team-authz";
-import { teamPaymentSettings } from "@/db/schema";
+import {
+  attendance,
+  matchReservations,
+  matchSessions,
+  teamPaymentSettings,
+  teams,
+} from "@/db/schema";
 import { withAction, withAuthAction } from "@/lib/action-helpers";
 import {
   type MaskedPayoutSettings,
   maskPayoutSettings,
 } from "@/lib/payout-reconfigure";
+import { canActOnReservation } from "@/lib/reservation-access";
 import {
   can,
   canViewTeam,
@@ -18,7 +25,6 @@ import {
   isTeamOwner,
 } from "@/lib/team-authz";
 import { upsertTeamPaymentSettingsSchema } from "@/schemas/payments.schema";
-import type { TeamPaymentConfig } from "@/types/payments";
 
 type PaymentSettingsRow = typeof teamPaymentSettings.$inferSelect;
 
@@ -50,35 +56,63 @@ export const getTeamPaymentSettings = withAuthAction(
     const manage = await can(user.id, teamId, "payments.manage");
     return {
       success: true as const,
-      data: manage ? masked : toPublicPaymentSettings(masked),
+      data: manage ? masked : toMethodAvailability(masked),
     };
   },
 );
 
-export const getPublicTeamPaymentSettings = withAction(
-  z.object({ teamId: z.number() }),
-  async ({ teamId }) => {
+export const getEventPaymentSettings = withAction(
+  z.object({ reservationId: z.number().int().positive() }),
+  async ({ reservationId }) => {
+    if (!(await canActOnReservation(reservationId))) {
+      return { success: false, error: { code: "FORBIDDEN" } };
+    }
+    const [event] = await db
+      .select({ teamId: matchSessions.teamId })
+      .from(matchReservations)
+      .innerJoin(
+        matchSessions,
+        eq(matchSessions.id, matchReservations.matchSessionId),
+      )
+      .innerJoin(teams, eq(teams.id, matchSessions.teamId))
+      .innerJoin(
+        attendance,
+        and(
+          eq(attendance.matchSessionId, matchSessions.id),
+          eq(attendance.playerId, matchReservations.playerId),
+          eq(attendance.status, "confirmed"),
+        ),
+      )
+      .where(
+        and(
+          eq(matchReservations.id, reservationId),
+          gt(matchSessions.priceCents, 0),
+          notInArray(matchSessions.status, ["cancelled", "canceled"]),
+          isNull(teams.archivedAt),
+        ),
+      )
+      .limit(1);
+    if (!event) return { success: false, error: { code: "FORBIDDEN" } };
+
     const settings = await db.query.teamPaymentSettings.findFirst({
-      where: eq(teamPaymentSettings.teamId, teamId),
+      where: eq(teamPaymentSettings.teamId, event.teamId),
     });
+    const masked = maskPayoutSettings(settings);
     return {
       success: true as const,
-      data: toPublicPaymentSettings(maskPayoutSettings(settings)),
+      data: masked ? toPayerSettings(masked) : null,
     };
   },
 );
 
 /**
- * Public (guest-facing) view of the payment settings: only the fields an
+ * Payer view of the payment settings: only the fields an
  * athlete needs to pay, and only for enabled methods. Internal ids and
  * timestamps never leave the server, and details of disabled methods are
  * not exposed. Runs on top of `maskPayoutSettings`, so a team that still
  * has to reconfigure its payouts after a transfer exposes nothing (ADR 0006).
  */
-function toPublicPaymentSettings(
-  settings: MaskedPayoutSettings<PaymentSettingsRow> | null,
-) {
-  if (!settings) return null;
+function toPayerSettings(settings: MaskedPayoutSettings<PaymentSettingsRow>) {
   return {
     payoutReconfigureRequired: settings.payoutReconfigureRequired,
     stripeEnabled: settings.stripeEnabled,
@@ -94,38 +128,17 @@ function toPublicPaymentSettings(
   };
 }
 
-// eslint-disable-next-line server-auth-actions
-// eslint-disable-next-line react-doctor/server-auth-actions
-export async function resolveTeamPaymentConfig(
-  teamId: number,
-): Promise<TeamPaymentConfig> {
-  const settings = toPublicPaymentSettings(
-    maskPayoutSettings(
-      await db.query.teamPaymentSettings.findFirst({
-        where: eq(teamPaymentSettings.teamId, teamId),
-      }),
-    ),
-  );
-
+function toMethodAvailability(
+  settings: MaskedPayoutSettings<PaymentSettingsRow> | null,
+) {
+  if (!settings) return null;
   return {
-    stripe: {
-      enabled: settings?.stripeEnabled ?? false,
-      accountId: settings?.stripeAccountId ?? undefined,
-    },
-    mbway: {
-      enabled: settings?.mbwayEnabled ?? false,
-      phone: settings?.mbwayPhone ?? undefined,
-      name: settings?.mbwayName ?? undefined,
-    },
-    cash: {
-      enabled: settings?.cashEnabled ?? true,
-      instructions:
-        settings?.cashInstructions ?? "Paga ao capitão no início do jogo.",
-    },
-    transfer: {
-      enabled: settings?.transferEnabled ?? false,
-      iban: settings?.transferIban ?? undefined,
-      name: settings?.transferName ?? undefined,
-    },
+    ...toPayerSettings(settings),
+    stripeAccountId: null,
+    mbwayPhone: null,
+    mbwayName: null,
+    transferIban: null,
+    transferName: null,
+    cashInstructions: null,
   };
 }

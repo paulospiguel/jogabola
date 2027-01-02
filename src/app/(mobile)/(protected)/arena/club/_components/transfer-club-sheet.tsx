@@ -74,10 +74,10 @@ interface TransferClubSheetProps {
 }
 
 const inputClass =
-  "h-11 rounded-xl border border-arena-border bg-arena-surface px-3 text-sm text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-arena-primary/30 focus-visible:ring-offset-0";
+  "h-11 rounded-arena-control border border-arena-border bg-arena-surface px-3 text-arena-body text-arena-text placeholder:text-arena-text-muted focus-visible:border-arena-primary/50 focus-visible:ring-1 focus-visible:ring-arena-primary/30 focus-visible:ring-offset-0";
 
 const warningClass =
-  "flex gap-2.5 rounded-[12px] border border-arena-warning/25 bg-arena-warning/5 px-3 py-2.5 text-[12px] leading-5 text-arena-text-sec";
+  "flex gap-2.5 rounded-arena-control border border-arena-warning/25 bg-arena-warning/5 px-3 py-2.5 text-arena-meta leading-5 text-arena-text-sec";
 
 export function TransferClubSheet({
   clubId,
@@ -168,7 +168,7 @@ export function TransferClubSheet({
         side="right"
       >
         <SheetHeader className="border-b border-arena-border px-5 pt-5 pb-4 text-left">
-          <SheetTitle className="flex items-center gap-2 text-base font-bold text-arena-text">
+          <SheetTitle className="flex items-center gap-2 text-arena-section font-bold text-arena-text">
             <ArrowLeftRight
               aria-hidden="true"
               className="text-arena-primary"
@@ -177,14 +177,14 @@ export function TransferClubSheet({
             />
             {pending ? t("pending.title") : t("title")}
           </SheetTitle>
-          <SheetDescription className="wrap-anywhere text-[12px] text-arena-text-muted">
+          <SheetDescription className="wrap-anywhere text-arena-meta text-arena-text-muted">
             {t("description", { club: clubName })}
           </SheetDescription>
         </SheetHeader>
 
         {pending ? (
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-5">
-            <div className="rounded-2xl border border-arena-border bg-arena-surface p-4">
+            <div className="rounded-arena-card border border-arena-border bg-arena-surface p-4">
               <div className="flex items-start gap-3">
                 <Clock
                   size={18}
@@ -192,15 +192,15 @@ export function TransferClubSheet({
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-arena-text">
+                  <p className="text-arena-body font-bold text-arena-text">
                     {pending.toName ?? pending.toEmail}
                   </p>
                   {pending.toName && pending.toEmail && (
-                    <p className="text-xs text-arena-text-muted">
+                    <p className="text-arena-meta text-arena-text-muted">
                       {pending.toEmail}
                     </p>
                   )}
-                  <p className="mt-1 text-xs text-arena-text-sec">
+                  <p className="mt-1 text-arena-meta text-arena-text-sec">
                     {t("pending.expiresAt", {
                       date: format.dateTime(new Date(pending.expiresAt), {
                         dateStyle: "long",
@@ -212,7 +212,10 @@ export function TransferClubSheet({
             </div>
 
             {errorMsg && (
-              <p role="alert" className="text-xs font-medium text-arena-danger">
+              <p
+                role="alert"
+                className="text-arena-meta font-medium text-arena-danger"
+              >
                 {errorMsg}
               </p>
             )}
@@ -223,7 +226,7 @@ export function TransferClubSheet({
               variant="outline"
               disabled={busy}
               onClick={handleCancel}
-              className="press mt-auto h-11 gap-1.5 rounded-xl border-arena-danger/45 bg-arena-danger/10 text-xs font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
+              className="press mt-auto h-11 gap-1.5 rounded-arena-control border-arena-danger/45 bg-arena-danger/10 text-arena-meta font-bold text-arena-danger hover:bg-arena-danger hover:text-arena-text"
             >
               {!busy && <X size={14} aria-hidden="true" />}
               {t("pending.cancel")}
@@ -231,13 +234,13 @@ export function TransferClubSheet({
           </div>
         ) : (
           <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-arena-border bg-arena-surface p-1">
+            <div className="grid grid-cols-2 gap-1.5 rounded-arena-control border border-arena-border bg-arena-surface p-1">
               <button
                 type="button"
                 aria-pressed={mode === "member"}
                 onClick={() => setMode("member")}
                 className={cn(
-                  "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors",
+                  "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control text-arena-meta font-bold transition-colors",
                   mode === "member"
                     ? "bg-arena-surface-el text-arena-primary"
                     : "text-arena-text-muted hover:text-arena-text",
@@ -251,7 +254,7 @@ export function TransferClubSheet({
                 aria-pressed={mode === "email"}
                 onClick={() => setMode("email")}
                 className={cn(
-                  "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors",
+                  "press flex min-h-11 px-1 py-1 wrap-anywhere items-center justify-center gap-1.5 rounded-arena-control text-arena-meta font-bold transition-colors",
                   mode === "email"
                     ? "bg-arena-surface-el text-arena-primary"
                     : "text-arena-text-muted hover:text-arena-text",
@@ -280,7 +283,7 @@ export function TransferClubSheet({
                           aria-pressed={selected}
                           onClick={() => setSelectedId(candidate.userId)}
                           className={cn(
-                            "press flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors",
+                            "press flex w-full items-center gap-3 rounded-arena-control border px-3 py-2.5 text-left transition-colors",
                             selected
                               ? "border-arena-primary/50 bg-arena-primary/10"
                               : "border-arena-border bg-arena-surface hover:bg-arena-surface-el/60",
@@ -293,10 +296,10 @@ export function TransferClubSheet({
                             size={36}
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-bold text-arena-text">
+                            <p className="truncate text-arena-body font-bold text-arena-text">
                               {candidate.name}
                             </p>
-                            <p className="text-[11px] uppercase tracking-wide text-arena-text-muted">
+                            <p className="text-arena-label uppercase tracking-wide text-arena-text-muted">
                               {candidate.role === "admin" ||
                               candidate.role === "member"
                                 ? tRoles(candidate.role)
@@ -355,7 +358,10 @@ export function TransferClubSheet({
             </div>
 
             {errorMsg && (
-              <p role="alert" className="text-xs font-medium text-arena-danger">
+              <p
+                role="alert"
+                className="text-arena-meta font-medium text-arena-danger"
+              >
                 {errorMsg}
               </p>
             )}
@@ -365,7 +371,7 @@ export function TransferClubSheet({
               type="button"
               disabled={!canSubmit}
               onClick={handleSubmit}
-              className="press mt-auto h-auto min-h-11 whitespace-normal wrap-anywhere gap-1.5 rounded-xl bg-arena-primary text-sm font-bold text-arena-on-primary hover:bg-arena-primary/90"
+              className="press mt-auto h-auto min-h-11 whitespace-normal wrap-anywhere gap-1.5 rounded-arena-control bg-arena-primary text-arena-body font-bold text-arena-on-primary hover:bg-arena-primary/90"
             >
               {!busy && <ArrowLeftRight size={15} aria-hidden="true" />}
               {t("submit")}

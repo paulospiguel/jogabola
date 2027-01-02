@@ -2,12 +2,16 @@ import { PAYMENT_STATUS } from "@/constants/payments";
 
 export type ProofRequestStatus = "sending" | "sent" | "unknown";
 
+export const PROOF_PAYMENT_STATUSES: string[] = [
+  PAYMENT_STATUS.PENDING,
+  PAYMENT_STATUS.REVIEW_REQUIRED,
+  PAYMENT_STATUS.PAID_UNVERIFIED,
+];
+
 export function supportsProof(method: string, status: string) {
   return (
     (method === "mbway" || method === "transfer") &&
-    (status === PAYMENT_STATUS.PENDING ||
-      status === PAYMENT_STATUS.REVIEW_REQUIRED ||
-      status === PAYMENT_STATUS.PAID_UNVERIFIED)
+    PROOF_PAYMENT_STATUSES.includes(status)
   );
 }
 

@@ -82,14 +82,7 @@ JOGABOLA_TEST_DATABASE_URL=postgresql://<utilizador>:<palavra-passe>@localhost:5
 
 ## Login local sem Mailpit
 
-Sem Mailpit, arranca a aplicação com `SMTP_HOST` vazio. Com `RESEND_API_KEY` também vazio e fora de produção, o Better Auth escreve o código no log do servidor em vez de enviar email:
-
-```bash
-SMTP_HOST= pnpm dev
-# no log: [auth:email-otp] capitao.a@jogabola.test -> 123456
-```
-
-Em alternativa, lê o código pendente diretamente da base local. O script recusa hosts que não sejam locais e `NODE_ENV=production`, e só lê o que o Better Auth guardou; a autenticação de produção não muda.
+Sem Mailpit, arranca a aplicação com `SMTP_HOST` e `RESEND_API_KEY` vazios. Em desenvolvimento, o envio fica simulado. O script local lê o código pendente guardado pelo Better Auth. Só funciona com hosts locais e fora de produção.
 
 ```bash
 node scripts/local-otp.mjs capitao.a@jogabola.test             # código pedido no ecrã /auth

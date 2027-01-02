@@ -21,6 +21,7 @@ import { getMyJourney } from "@/features/journey/server";
 import { saveTeamPage } from "@/features/team-page/actions";
 import { publishedTeam } from "@/features/team-page/data";
 import { initialPage } from "@/features/team-page/model";
+import { sendEmail } from "@/lib/email";
 import {
   hidePublicProfile,
   savePublicProfile,
@@ -66,9 +67,12 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
 vi.mock("@/lib/email", () => ({
   sendTeamTransferEmail: async () => ({ success: true }),
-  sendEmail: vi.fn(),
+  sendEmail: vi.fn(async () => ({ success: true })),
 }));
 vi.mock("@/lib/launch-gate", () => ({ isPreLaunchEligible: async () => true }));
 vi.mock("@/lib/analytics-server", () => ({ trackServerEvent: vi.fn() }));
@@ -224,6 +228,31 @@ describe.skipIf(!enabled)("profile, roster and ownership (PostgreSQL)", () => {
     expect(await getPublicPlayerProfile(page.handle, "private")).toMatchObject({
       isPublished: false,
     });
+  });
+
+  it("keeps the invitation link available when email delivery throws", async () => {
+    state.actor = "owner";
+    const teamId = await createTeam("invitation-delivery");
+    vi.mocked(sendEmail).mockRejectedValueOnce(new Error("Mail unavailable"));
+
+    const result = await addPlayerToRoster({
+      teamId,
+      name: "New player",
+      email: "invited@example.test",
+    });
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        path: expect.stringMatching(/^\/team-invitations\/[A-Za-z0-9_-]{43}$/u),
+        emailSent: false,
+      },
+    });
+    expect(
+      await state.db.query.teamMembershipInvitations.findFirst({
+        where: eq(schema.teamMembershipInvitations.teamId, teamId),
+      }),
+    ).toMatchObject({ email: "invited@example.test", acceptedAt: null });
   });
 
   it("reserves the last place exactly once across self-enrolment and an invitation", async () => {

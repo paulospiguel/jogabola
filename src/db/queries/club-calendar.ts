@@ -12,13 +12,16 @@ import {
   sql,
 } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { queueEventChange } from "@/db/queries/event-callup-deliveries";
 import type * as schema from "@/db/schema";
 import {
   type ClubMemberRole,
   clubMembers,
   clubs,
+  fixtureChanges,
   fixtureMatchSessions,
   fixtures,
+  matchSessions,
   opponents,
   seasons,
   teamCategories,
@@ -37,6 +40,7 @@ import { classifyErrorSafely } from "@/lib/safe-error";
 import type { StaffPermission } from "@/lib/staff-permissions";
 import type {
   AttachTeamToClubInput,
+  ChangeFixtureInput,
   ClubScopeInput,
   CreateClubWithTeamInput,
   CreateFixtureInput,
@@ -116,6 +120,8 @@ export interface FixtureDto {
   competitionName: string;
   /** ISO 8601 instant (UTC). */
   startsAt: string;
+  version: string;
+  cancelledAt: string | null;
   linkedMatchSessionId: number | null;
   /** Presentation-only: owner of the team, or staff with `fixtures.manage`. */
   canManage: boolean;
@@ -863,6 +869,8 @@ async function selectReadableFixtures(
       opponentName: opponents.name,
       competitionName: fixtures.competitionName,
       startsAt: fixtures.startsAt,
+      updatedAt: fixtures.updatedAt,
+      cancelledAt: fixtures.cancelledAt,
       linkedMatchSessionId: fixtureMatchSessions.matchSessionId,
     })
     .from(fixtures)
@@ -885,11 +893,14 @@ async function selectReadableFixtures(
     opponent: { id: row.opponentId, name: row.opponentName },
     competitionName: row.competitionName,
     startsAt: row.startsAt.toISOString(),
+    version: row.updatedAt.toISOString(),
+    cancelledAt: row.cancelledAt?.toISOString() ?? null,
     linkedMatchSessionId: row.linkedMatchSessionId ?? null,
     canManage:
       (row.teamOwnerId === userId || row.staffManages) &&
       !row.clubArchivedAt &&
-      !row.teamArchivedAt,
+      !row.teamArchivedAt &&
+      !row.cancelledAt,
   }));
 }
 
@@ -997,6 +1008,7 @@ async function lockFixtureForManager(
   tx: Transaction,
   userId: string,
   fixtureId: number,
+  writing = false,
 ): Promise<{ id: number; teamId: number }> {
   const [fixture] = await tx
     .select({
@@ -1006,12 +1018,13 @@ async function lockFixtureForManager(
       ownerId: teams.ownerId,
       teamArchivedAt: teams.archivedAt,
       clubArchivedAt: clubs.archivedAt,
+      cancelledAt: fixtures.cancelledAt,
     })
     .from(fixtures)
     .innerJoin(teams, eq(teams.id, fixtures.teamId))
     .innerJoin(clubs, eq(clubs.id, fixtures.clubId))
     .where(eq(fixtures.id, fixtureId))
-    .for("share");
+    .for(writing ? "no key update" : "share");
   if (!fixture) throw new ClubCalendarError(E.FIXTURE_NOT_FOUND);
   // Out-of-scope fixtures are indistinguishable from unknown ones.
   if (!(await lockMembership(tx, userId, fixture.clubId))) {
@@ -1030,7 +1043,150 @@ async function lockFixtureForManager(
   if (fixture.teamArchivedAt != null) {
     throw new ClubCalendarError(E.TEAM_ARCHIVED);
   }
+  if (fixture.cancelledAt) throw new ClubCalendarError(E.FIXTURE_CLOSED);
   return { id: fixture.id, teamId: fixture.teamId };
+}
+
+export function changeFixture(
+  db: ClubCalendarDb,
+  userId: string,
+  input: ChangeFixtureInput,
+) {
+  return run("write", () =>
+    db.transaction(async tx => {
+      await lockFixtureForManager(tx, userId, input.fixtureId, true);
+      const [existing] = await tx
+        .select()
+        .from(fixtures)
+        .where(eq(fixtures.id, input.fixtureId))
+        .limit(1);
+      if (existing.updatedAt.toISOString() !== input.version)
+        throw new ClubCalendarError(E.FIXTURE_CHANGED);
+
+      const now = new Date(
+        Math.max(Date.now(), existing.updatedAt.getTime() + 1),
+      );
+      const change =
+        input.action === "cancel"
+          ? { cancelledAt: now }
+          : {
+              opponentId: input.opponentId,
+              competitionName: input.competitionName,
+              startsAt: new Date(input.startsAt),
+            };
+      const [linked] = await tx
+        .select({
+          id: matchSessions.id,
+          teamId: matchSessions.teamId,
+          shareToken: matchSessions.shareToken,
+          title: matchSessions.title,
+          location: matchSessions.location,
+          status: matchSessions.status,
+          startsAt: matchSessions.startsAt,
+          endsAt: matchSessions.endsAt,
+        })
+        .from(fixtureMatchSessions)
+        .innerJoin(
+          matchSessions,
+          eq(matchSessions.id, fixtureMatchSessions.matchSessionId),
+        )
+        .where(eq(fixtureMatchSessions.fixtureId, existing.id))
+        .for("update", { of: matchSessions });
+
+      let retitled = false;
+      if (
+        linked &&
+        input.action === "edit" &&
+        input.opponentId !== existing.opponentId &&
+        linked.status !== "completed"
+      ) {
+        // The callup title is free text: only the old opponent's name moves on.
+        const names = await tx
+          .select({ id: opponents.id, name: opponents.name })
+          .from(opponents)
+          .where(
+            and(
+              eq(opponents.clubId, existing.clubId),
+              inArray(opponents.id, [existing.opponentId, input.opponentId]),
+            ),
+          );
+        const previous = names.find(row => row.id === existing.opponentId);
+        const next = names.find(row => row.id === input.opponentId);
+        if (previous && next && linked.title.includes(previous.name)) {
+          linked.title = linked.title.replace(previous.name, () => next.name);
+          await tx
+            .update(matchSessions)
+            .set({ title: linked.title, updatedAt: now })
+            .where(eq(matchSessions.id, linked.id));
+          retitled = true;
+        }
+      }
+
+      if (
+        linked &&
+        (input.action === "cancel" ||
+          change.startsAt?.getTime() !== existing.startsAt.getTime())
+      ) {
+        if (linked.status === "completed")
+          throw new ClubCalendarError(E.FIXTURE_CLOSED);
+        if (input.action === "cancel") {
+          await tx
+            .update(matchSessions)
+            .set({ status: "cancelled", updatedAt: now })
+            .where(eq(matchSessions.id, linked.id));
+          if (!["cancelled", "canceled"].includes(linked.status))
+            await queueEventChange(
+              tx,
+              { ...linked, status: "cancelled" },
+              { kind: "cancelled", actorId: userId },
+            );
+        } else if (change.startsAt) {
+          const duration = linked.endsAt
+            ? Math.max(0, linked.endsAt.getTime() - linked.startsAt.getTime())
+            : null;
+          const [moved] = await tx
+            .update(matchSessions)
+            .set({
+              startsAt: change.startsAt,
+              endsAt:
+                duration === null
+                  ? null
+                  : new Date(change.startsAt.getTime() + duration),
+              updatedAt: now,
+            })
+            .where(eq(matchSessions.id, linked.id))
+            .returning();
+          await queueEventChange(tx, moved, {
+            kind: "changed",
+            actorId: userId,
+          });
+        }
+      } else if (linked && retitled) {
+        await queueEventChange(tx, linked, {
+          kind: "changed",
+          actorId: userId,
+        });
+      }
+      const [updated] = await tx
+        .update(fixtures)
+        .set({ ...change, updatedAt: now })
+        .where(eq(fixtures.id, existing.id))
+        .returning();
+      const snapshot = (row: typeof existing) => ({
+        opponentId: row.opponentId,
+        competitionName: row.competitionName,
+        startsAt: row.startsAt.toISOString(),
+        cancelledAt: row.cancelledAt?.toISOString() ?? null,
+      });
+      await tx.insert(fixtureChanges).values({
+        fixtureId: existing.id,
+        actorId: userId,
+        previous: snapshot(existing),
+        current: snapshot(updated),
+      });
+      return readCreatedFixture(tx, userId, existing.id);
+    }),
+  );
 }
 
 /**

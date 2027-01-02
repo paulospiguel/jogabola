@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { JbAvatar } from "@/components/arena/avatar";
 import type { Charge } from "@/hooks/use-payments";
+import { formatArenaDate } from "@/lib/arena-date";
 import { useChargeFormat } from "../_hooks/use-charge-format";
 import { isEditable } from "../ledger";
 import { Cover } from "./payment-summary-card";
@@ -58,7 +59,7 @@ export function Proof({
       </p>
     );
   if (!url) return null;
-  if (!/^https:\/\//i.test(url) || failed)
+  if (!/^\/api\/payment-proofs\/\d+\?file=proof\./.test(url) || failed)
     return (
       <p className="pay-note" role="alert">
         {p("detail.brokenProof")}
@@ -124,8 +125,9 @@ export function PaymentDetail({
           {t("created")}
           <strong>
             {row.date
-              ? new Date(row.date).toLocaleDateString(locale, {
-                  dateStyle: "medium",
+              ? formatArenaDate(row.date, locale, {
+                  showTime: false,
+                  showYear: true,
                 })
               : "—"}
           </strong>

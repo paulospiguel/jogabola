@@ -40,7 +40,7 @@ export function CalendarWeekView({
           return (
             <div key={key} className="flex flex-col gap-1.5">
               <div
-                className="rounded-xl px-2 py-2 text-center"
+                className="rounded-arena-control px-2 py-2 text-center"
                 style={
                   today
                     ? {
@@ -56,7 +56,7 @@ export function CalendarWeekView({
                 }
               >
                 <p
-                  className="text-[10px] font-bold uppercase tracking-wider"
+                  className="text-arena-label font-bold uppercase tracking-wider"
                   style={{
                     color: today
                       ? "var(--color-arena-primary)"
@@ -66,7 +66,7 @@ export function CalendarWeekView({
                   {format(day, "EEE", { locale: dfLocale })}
                 </p>
                 <p
-                  className="text-[17px] font-extrabold"
+                  className="text-arena-section font-extrabold"
                   style={{
                     color: today
                       ? "var(--color-arena-primary)"
@@ -77,8 +77,10 @@ export function CalendarWeekView({
                 </p>
               </div>
               {dayEvents.length === 0 ? (
-                <div className="flex items-center justify-center h-full min-h-15 rounded-xl border border-dashed border-arena-border/50">
-                  <span className="text-[11px] text-arena-text-sec">—</span>
+                <div className="flex items-center justify-center h-full min-h-15 rounded-arena-control border border-dashed border-arena-border/50">
+                  <span className="text-arena-label text-arena-text-sec">
+                    —
+                  </span>
                 </div>
               ) : (
                 dayEvents.map(event => {
@@ -88,7 +90,7 @@ export function CalendarWeekView({
                     <Link
                       key={event.id}
                       href={`/arena/events/${event.id}`}
-                      className="press block rounded-xl px-3 py-2.5 transition-all hover:brightness-110"
+                      className="press block rounded-arena-control px-3 py-2.5 transition-all hover:brightness-110"
                       style={{
                         backgroundColor: cfg.bg,
                         border: `1px solid ${cfg.border}`,
@@ -100,16 +102,16 @@ export function CalendarWeekView({
                           style={{ backgroundColor: cfg.dot }}
                         />
                         <span
-                          className="text-[11px] font-bold"
+                          className="text-arena-label font-bold"
                           style={{ color: cfg.text }}
                         >
                           {format(toDate(event.startsAt), "HH:mm")}
                         </span>
                       </div>
-                      <p className="font-bold text-[13px] leading-tight text-arena-text truncate">
+                      <p className="font-bold text-arena-body leading-tight text-arena-text truncate">
                         {event.title}
                       </p>
-                      <p className="text-[11px] text-arena-text-muted truncate mt-0.5">
+                      <p className="text-arena-label text-arena-text-muted truncate mt-0.5">
                         {event.location}
                       </p>
                     </Link>
@@ -134,7 +136,7 @@ export function CalendarWeekView({
           return (
             <div key={key}>
               <div
-                className="flex items-center gap-2 px-4 py-2 rounded-xl mb-2"
+                className="flex items-center gap-2 px-4 py-2 rounded-arena-control mb-2"
                 style={
                   today
                     ? {
@@ -150,7 +152,7 @@ export function CalendarWeekView({
                 }
               >
                 <span
-                  className="text-[15px] font-extrabold"
+                  className="text-arena-section font-extrabold"
                   style={{
                     color: today
                       ? "var(--color-arena-primary)"
@@ -160,7 +162,7 @@ export function CalendarWeekView({
                   {format(day, "d")}
                 </span>
                 <span
-                  className="text-[12px] font-bold uppercase tracking-wider"
+                  className="text-arena-meta font-bold uppercase tracking-wider"
                   style={{
                     color: today
                       ? "var(--color-arena-primary)"
@@ -170,13 +172,13 @@ export function CalendarWeekView({
                   {format(day, "EEEE", { locale: dfLocale })}
                 </span>
                 {today && (
-                  <span className="ml-auto text-[10px] font-bold text-arena-primary bg-arena-primary/10 rounded-md px-1.5 py-0.5">
+                  <span className="ml-auto text-arena-label font-bold text-arena-primary bg-arena-primary/10 rounded-arena-badge px-1.5 py-0.5">
                     {todayLabel}
                   </span>
                 )}
               </div>
               {dayEvents.length === 0 ? (
-                <p className="px-4 text-[12px] text-arena-text-sec">
+                <p className="px-4 text-arena-meta text-arena-text-sec">
                   {emptyLabel}
                 </p>
               ) : (

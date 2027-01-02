@@ -24,17 +24,17 @@ function RecordDetail({
   };
   return (
     <details className="group">
-      <summary className="press flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg py-1 marker:hidden [&::-webkit-details-marker]:hidden">
+      <summary className="press flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-arena-control py-1 marker:hidden [&::-webkit-details-marker]:hidden">
         <CalendarCheck
           size={19}
           className="shrink-0 text-arena-primary"
           aria-hidden
         />
         <span className="min-w-0 flex-1">
-          <strong className="block text-sm font-extrabold">
+          <strong className="block text-arena-body font-extrabold">
             {t("confirmed", { count: total })}
           </strong>
-          <span className="mt-0.5 block text-xs font-semibold text-arena-text-sec">
+          <span className="mt-0.5 block text-arena-meta font-semibold text-arena-text-sec">
             {t("recorded")}
           </span>
         </span>
@@ -44,7 +44,7 @@ function RecordDetail({
           className="shrink-0 text-arena-text-sec motion-safe:transition-transform group-open:rotate-180"
         />
       </summary>
-      <dl className="mt-2 mb-1 ml-8 space-y-1.5 border-l-2 border-arena-primary/40 pl-3 text-[13px] text-arena-text-sec">
+      <dl className="mt-2 mb-1 ml-8 space-y-1.5 border-l-2 border-arena-primary/40 pl-3 text-arena-meta text-arena-text-sec">
         {(["games", "training", "challenges", "other"] as const).map(
           type =>
             counts[type] > 0 && (
@@ -85,12 +85,12 @@ export function JourneyHistory({
   return (
     <section className="min-w-0" aria-labelledby="journey-history">
       <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id="journey-history" className="text-base font-extrabold">
+        <h2 id="journey-history" className="text-arena-section font-extrabold">
           {t("history")}
         </h2>
         {years.length > 1 && (
           <select
-            className="press min-h-11 max-w-full cursor-pointer rounded-xl border border-arena-control bg-arena-surface px-2 text-sm font-bold text-arena-text"
+            className="press min-h-11 max-w-full cursor-pointer rounded-arena-control border border-arena-control bg-arena-surface px-2 text-arena-body font-bold text-arena-text"
             aria-label={t("yearFilter")}
             value={filter}
             onChange={event => setPicked(event.target.value)}
@@ -115,7 +115,7 @@ export function JourneyHistory({
                 className="absolute -left-[27px] top-2 size-3 rounded-full border-[3px] border-arena-primary bg-arena-bg ring-4 ring-arena-bg"
                 aria-hidden
               />
-              <h3 className="mb-2 font-display text-2xl leading-7 font-bold tabular-nums">
+              <h3 className="mb-2 font-display text-arena-heading leading-7 font-bold tabular-nums">
                 {year}
               </h3>
               <div className="space-y-3">
@@ -131,10 +131,10 @@ export function JourneyHistory({
                       aria-hidden
                     />
                     <div className="min-w-0">
-                      <strong className="block text-sm font-extrabold">
+                      <strong className="block text-arena-body font-extrabold">
                         {spell.teamName}
                       </strong>
-                      <span className="mt-0.5 block text-xs font-semibold text-arena-text-sec">
+                      <span className="mt-0.5 block text-arena-meta font-semibold text-arena-text-sec">
                         {spell.startYear}
                         {spell.startYear !== spell.endYear &&
                           ` – ${spell.endYear ?? profile("present")}`}{" "}
@@ -150,11 +150,13 @@ export function JourneyHistory({
       ) : (
         canEdit &&
         canCount && (
-          <p className="text-sm text-arena-text-sec">{t("noHistory")}</p>
+          <p className="text-arena-body text-arena-text-sec">
+            {t("noHistory")}
+          </p>
         )
       )}
       {years.some(entry => entry.record) && (
-        <p className="mt-2 text-[13px] leading-5 text-arena-text-sec">
+        <p className="mt-2 text-arena-meta leading-5 text-arena-text-sec">
           {t("attendanceNote")}
         </p>
       )}
@@ -163,12 +165,12 @@ export function JourneyHistory({
           <Link
             href="/arena/profile/public?panel=history"
             prefetch={false}
-            className="press inline-flex min-h-11 items-center gap-2 text-sm font-bold text-arena-primary"
+            className="press inline-flex min-h-11 items-center gap-2 text-arena-body font-bold text-arena-primary"
           >
             {t("edit")}
             <ArrowUpRight size={17} className="shrink-0" aria-hidden />
           </Link>
-          <p className="text-xs leading-5 text-arena-text-sec">
+          <p className="text-arena-meta leading-5 text-arena-text-sec">
             {t("visibility")}
           </p>
         </div>

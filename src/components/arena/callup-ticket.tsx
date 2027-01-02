@@ -5,6 +5,7 @@ import "@/app/(mobile)/(protected)/arena/events/event-detail.css";
 import { MapPin, Shield } from "lucide-react";
 import { useLocale } from "next-intl";
 import { FixturePhoto } from "@/components/arena/fixture-photo";
+import { formatArenaDate, formatArenaTime } from "@/lib/arena-date";
 
 interface CallupTicketProps {
   event: {
@@ -12,6 +13,7 @@ interface CallupTicketProps {
     startDate: Date | string;
     location: string;
     coverImageUrl?: string | null;
+    type?: string | null;
   };
   /** Shown to visitors; the arena detail already names the active team. */
   teamName?: string;
@@ -23,26 +25,16 @@ export function CallupTicket({ event, teamName }: CallupTicketProps) {
   const date = new Date(event.startDate);
   return (
     <article className="fixture-face fixture-stub">
-      <FixturePhoto cover={event.coverImageUrl} />
-      <span className="fixture-label">
-        {new Intl.DateTimeFormat(locale, {
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        })
-          .formatToParts(date)
-          .filter(part => part.type !== "literal")
-          .map(part => part.value.replaceAll(".", ""))
-          .join(" ")}
+      <FixturePhoto cover={event.coverImageUrl} eventType={event.type} />
+      <span className="fixture-label" aria-hidden>
+        {formatArenaDate(date, locale, { showTime: false })}
       </span>
       <h2>{event.title}</h2>
       <time dateTime={date.toISOString()}>
-        {date.toLocaleTimeString(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        })}
+        <span className="sr-only">
+          {formatArenaDate(date, locale, { style: "long" })}
+        </span>
+        <span aria-hidden>{formatArenaTime(date, locale)}</span>
       </time>
       {event.location && (
         <p>

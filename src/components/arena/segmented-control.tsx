@@ -30,7 +30,7 @@ export function SegmentedControl<T extends string>({
     <fieldset
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex items-center gap-1 rounded-[14px] border border-arena-border bg-arena-surface-el/60 p-1",
+        "inline-flex items-center gap-1 rounded-arena-card border border-arena-border bg-arena-surface-el/60 p-1",
         className,
       )}
     >
@@ -42,7 +42,7 @@ export function SegmentedControl<T extends string>({
           <button
             aria-pressed={active}
             className={cn(
-              "inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border px-3 text-xs font-bold transition duration-100 active:scale-[0.97]",
+              "press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-arena-control border px-3 text-arena-meta font-bold transition-colors duration-100",
               active
                 ? "border-arena-primary/60 bg-arena-primary/10 text-arena-primary"
                 : "border-arena-border bg-arena-surface text-arena-text-sec hover:bg-arena-surface-el hover:text-arena-text",

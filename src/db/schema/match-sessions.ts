@@ -21,8 +21,12 @@ export const matchSessions = pgTable(
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     eventType: text("event_type").$type<"game" | "training" | "challenge">(),
     slug: text("slug").unique(),
+    shareToken: uuid("share_token").defaultRandom().notNull().unique(),
     coverImageUrl: text("cover_image_url"),
     location: text("location").notNull(),
     startsAt: timestamp("starts_at").notNull(),
@@ -79,6 +83,9 @@ export const matchReservations = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     guestAccessToken: text("guest_access_token"),
+    guestAccessExpiresAt: timestamp("guest_access_expires_at", {
+      withTimezone: true,
+    }),
     status: text("status").notNull().default("reserved_unpaid"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),

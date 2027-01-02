@@ -156,10 +156,10 @@ export function EquipasTab({ eventId, confirmed }: EquipasTabProps) {
       <output className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-16">
         <Loader size="lg" className="text-arena-primary" />
         <div className="text-center">
-          <div className="text-[16px] font-bold text-arena-text">
+          <div className="text-arena-section font-bold text-arena-text">
             {t("ai.generating")}
           </div>
-          <div className="mt-1.5 max-w-[240px] text-[12px] leading-relaxed text-arena-text-muted">
+          <div className="mt-1.5 max-w-[240px] text-arena-meta leading-relaxed text-arena-text-muted">
             {t("ai.generatingDesc")}
           </div>
         </div>

@@ -20,7 +20,7 @@ export function SquadSearchBar({
       <label htmlFor={inputId} className="sr-only">
         {placeholder}
       </label>
-      <div className="flex min-h-11 items-center gap-2.5 rounded-xl border border-arena-border bg-arena-bg/75 px-3.5 transition-colors focus-within:border-arena-primary/50">
+      <div className="flex min-h-11 items-center gap-2.5 rounded-arena-control border border-arena-border bg-arena-bg/75 px-3.5 transition-colors focus-within:border-arena-primary/50">
         <Search
           size={15}
           className="shrink-0 text-arena-text-muted"
@@ -33,7 +33,7 @@ export function SquadSearchBar({
           value={search}
           onChange={event => onSearchChange(event.target.value)}
           placeholder={placeholder}
-          className="flex-1 border-none bg-transparent p-0 text-[13px] text-arena-text shadow-none placeholder:text-arena-text-muted focus-visible:ring-0 outline-none"
+          className="flex-1 border-none bg-transparent p-0 text-arena-body text-arena-text shadow-none placeholder:text-arena-text-muted focus-visible:ring-0 outline-none"
         />
         {search && (
           <button

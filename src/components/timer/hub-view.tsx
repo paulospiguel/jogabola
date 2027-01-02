@@ -131,6 +131,7 @@ function MatchCard({
 }
 
 export function HubView() {
+  const growth = useTranslations("growth");
   const tCommon = useTranslations("common");
   const tNav = useTranslations("arenaNav");
   const tHeader = useTranslations("header");
@@ -261,6 +262,19 @@ export function HubView() {
           </AnimatePresence>
         )}
       </section>
+
+      <Link
+        href="/auth?next=%2Fonboarding%3Fintent%3Dteam"
+        className="press mt-4 flex min-h-11 items-center justify-center rounded-xl border border-arena-border px-4 font-semibold text-arena-primary"
+        onClick={() =>
+          logEvent("growth_cta_clicked", undefined, {
+            origin: "timer_hub",
+            action: "create_team",
+          })
+        }
+      >
+        {growth("createTeam")}
+      </Link>
 
       {setupNavigation.isOpen && (
         <SetupDrawer

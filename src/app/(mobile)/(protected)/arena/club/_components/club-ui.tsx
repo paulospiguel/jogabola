@@ -91,7 +91,7 @@ export function ClubSkeletonRows({
         <div
           key={`club-skeleton-${row}`}
           aria-hidden="true"
-          className="flex items-center gap-3 rounded-[14px] border border-arena-border bg-arena-surface px-3.5 py-3"
+          className="flex items-center gap-3 rounded-arena-card border border-arena-border bg-arena-surface px-3.5 py-3"
         >
           <Skeleton className="h-10 w-12 shrink-0" />
           <div className="min-w-0 flex-1 space-y-2">
@@ -131,7 +131,7 @@ export function ClubQueryProblem({
       href={backHref ?? "/arena"}
       className={cn(
         CLUB_LINK_BUTTON_CLASS,
-        "h-11 rounded-[10px] border border-arena-border bg-arena-surface px-4 text-xs text-arena-text-sec hover:bg-arena-surface-el",
+        "h-11 rounded-arena-control border border-arena-border bg-arena-surface px-4 text-arena-meta text-arena-text-sec hover:bg-arena-surface-el",
       )}
     >
       {backHref ? t("backToCalendar") : entry("backToDashboard")}

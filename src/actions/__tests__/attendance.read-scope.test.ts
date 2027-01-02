@@ -49,7 +49,13 @@ vi.mock("@/lib/action-helpers", () => ({
   withAuthAction: (_schema: unknown, handler: unknown) => handler,
 }));
 vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: vi.fn() } } }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({ get: () => undefined }),
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/team-authz", () => ({
   can: mocks.can,
@@ -144,6 +150,7 @@ describe("attendance read scope & public availability (QA-001 / QA-010)", () => 
     mocks.getAuthUser.mockResolvedValue(null);
     mocks.queryEventByIdOrSlug.mockResolvedValue({
       id: 11,
+      shareToken: "8367e10f-25f9-4afa-a9c2-095f122b4b22",
       teamId: 5,
       capacity: 16,
       status: "scheduled",
@@ -155,7 +162,13 @@ describe("attendance read scope & public availability (QA-001 / QA-010)", () => 
       { status: "reserve" },
     ]);
 
-    const res = await getPublicEventAvailability(11);
+    await expect(getPublicEventAvailability(11)).resolves.toEqual({
+      success: false,
+      error: "EVENT_NOT_FOUND",
+    });
+    const res = await getPublicEventAvailability(
+      "8367e10f-25f9-4afa-a9c2-095f122b4b22",
+    );
 
     expect(res).toEqual({
       success: true,

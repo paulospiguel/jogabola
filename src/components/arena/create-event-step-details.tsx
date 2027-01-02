@@ -61,7 +61,7 @@ export function CreateEventStepDetails({
     <>
       <div>
         <Label
-          className="mb-1.5 text-sm font-bold text-arena-text-sec block px-0.5"
+          className="mb-1.5 text-arena-body font-bold text-arena-text-sec block px-0.5"
           htmlFor="event-max-players"
         >
           {t("labels.maxPlayers")}
@@ -73,13 +73,17 @@ export function CreateEventStepDetails({
         >
           <SelectTrigger
             id="event-max-players"
-            className="h-11 w-full rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold"
+            className="h-11 w-full rounded-arena-control border-arena-border bg-arena-bg/50 text-arena-body text-arena-text font-semibold"
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="bg-arena-bg-sec border-arena-border">
             {["6", "8", "10", "11", "14", "16", "20", "22"].map(n => (
-              <SelectItem key={n} value={n} className="press min-h-11 text-sm">
+              <SelectItem
+                key={n}
+                value={n}
+                className="press min-h-11 text-arena-body"
+              >
                 {t("playersCount", { count: n })}
               </SelectItem>
             ))}
@@ -89,7 +93,7 @@ export function CreateEventStepDetails({
 
       <div>
         <Label
-          className="mb-1.5 text-xs font-bold text-arena-text-sec block px-0.5"
+          className="mb-1.5 text-arena-meta font-bold text-arena-text-sec block px-0.5"
           htmlFor="event-fee"
         >
           {t("labels.fee")}
@@ -104,29 +108,29 @@ export function CreateEventStepDetails({
           onBlur={onFeeBlur}
           placeholder={t("placeholders.fee")}
           value={inputFee}
-          className="h-11 rounded-xl border-arena-border bg-arena-bg/50 text-sm text-arena-text font-semibold focus-visible:ring-arena-primary/45"
+          className="h-11 rounded-arena-control border-arena-border bg-arena-bg/50 text-arena-body text-arena-text font-semibold focus-visible:ring-arena-primary/45"
         />
         {feeInvalid && (
           <p
             id="callup-fee-error"
             role="alert"
-            className="mt-1 text-sm font-bold text-arena-danger"
+            className="mt-1 text-arena-body font-bold text-arena-danger"
           >
             {c("checkFee")}
           </p>
         )}
       </div>
 
-      <div className="flex items-center justify-between rounded-xl border border-arena-border bg-arena-bg/30 p-4 transition-all mt-1">
+      <div className="flex items-center justify-between rounded-arena-control border border-arena-border bg-arena-bg/30 p-4 transition-all mt-1">
         <div className="flex items-start gap-3 min-w-0 flex-1">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-arena-border bg-arena-surface text-arena-text-sec">
+          <span className="grid size-8 shrink-0 place-items-center rounded-arena-control border border-arena-border bg-arena-surface text-arena-text-sec">
             <Users size={15} />
           </span>
           <div className="min-w-0 flex-1">
-            <span className="block text-[13px] font-extrabold text-arena-text leading-none">
+            <span className="block text-arena-body font-extrabold text-arena-text leading-none">
               {t("labels.private")}
             </span>
-            <span className="mt-1.5 block text-sm text-arena-text-sec leading-snug">
+            <span className="mt-1.5 block text-arena-body text-arena-text-sec leading-snug">
               {c("rosterAccess")}
             </span>
           </div>
@@ -159,7 +163,7 @@ export function CreateEventStepDetails({
         type="button"
         aria-expanded={showOptional}
         onClick={() => setShowOptional(v => !v)}
-        className="press flex min-h-12 w-full items-center justify-between text-base font-bold text-arena-text"
+        className="press flex min-h-12 w-full items-center justify-between text-arena-section font-bold text-arena-text"
       >
         <Settings2 size={18} />
         {t("ticket.advanced")}
@@ -172,7 +176,7 @@ export function CreateEventStepDetails({
         />
       </button>
       {!showOptional && feeInvalid && (
-        <p role="alert" className="mb-3 text-sm text-arena-danger">
+        <p role="alert" className="mb-3 text-arena-body text-arena-danger">
           {c("checkFee")}
         </p>
       )}

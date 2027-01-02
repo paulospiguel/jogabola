@@ -18,6 +18,7 @@ import {
   uploadTeamLogoFile,
   validateTeamLogoFile,
 } from "@/lib/team-logo-upload";
+import { teamSlug } from "@/lib/team-slug";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -43,8 +44,8 @@ interface FormState {
 }
 
 const inputClass =
-  "h-11 rounded-xl border-arena-border bg-arena-surface text-sm text-arena-text placeholder:text-arena-text-muted/70 focus-visible:ring-arena-primary/40 focus-visible:border-arena-primary/50";
-const labelClass = "mb-1 text-xs font-semibold text-arena-text-sec";
+  "h-11 rounded-arena-control border-arena-border bg-arena-surface text-arena-body text-arena-text placeholder:text-arena-text-muted/70 focus-visible:ring-arena-primary/40 focus-visible:border-arena-primary/50";
+const labelClass = "mb-1 text-arena-meta font-semibold text-arena-text-sec";
 
 function LocalImagePreview({ file, label }: { file: File; label: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -125,10 +126,10 @@ function TeamLogoPickerField({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-arena-border bg-arena-surface/70 p-3">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-arena-control border border-arena-border bg-arena-surface/70 p-3">
       <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-3">
         {logoFile ? (
-          <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-arena-border bg-arena-surface-el">
+          <div className="size-12 shrink-0 overflow-hidden rounded-arena-control border border-arena-border bg-arena-surface-el">
             <LocalImagePreview file={logoFile} label={teamName || title} />
           </div>
         ) : (
@@ -136,12 +137,14 @@ function TeamLogoPickerField({
             teamId={1}
             name={teamName || "JB"}
             size="md"
-            className="size-12 rounded-xl"
+            className="size-12 rounded-arena-control"
           />
         )}
         <div className="min-w-0">
-          <p className="text-xs font-bold text-arena-text">{title}</p>
-          <p className="text-[11px] text-arena-text-muted">{formatsHint}</p>
+          <p className="text-arena-meta font-bold text-arena-text">{title}</p>
+          <p className="text-arena-label text-arena-text-muted">
+            {formatsHint}
+          </p>
         </div>
       </div>
 
@@ -159,7 +162,7 @@ function TeamLogoPickerField({
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
-          className="press inline-flex min-h-11 grow items-center justify-center gap-1.5 rounded-lg border border-arena-primary/35 bg-arena-primary/10 px-3 text-xs font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
+          className="press inline-flex min-h-11 grow items-center justify-center gap-1.5 rounded-arena-control border border-arena-primary/35 bg-arena-primary/10 px-3 text-arena-meta font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
         >
           <ImagePlus size={14} strokeWidth={2.1} />
           {logoFile ? changeCta : uploadCta}
@@ -170,7 +173,7 @@ function TeamLogoPickerField({
             disabled={disabled}
             onClick={onClear}
             aria-label={removeAria}
-            className="press flex size-11 shrink-0 items-center justify-center rounded-lg border border-arena-border bg-arena-surface-el text-arena-text-sec hover:border-arena-danger/40 hover:text-arena-danger"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-arena-control border border-arena-border bg-arena-surface-el text-arena-text-sec hover:border-arena-danger/40 hover:text-arena-danger"
           >
             <Trash2 size={14} />
           </button>
@@ -260,20 +263,13 @@ export function CreateTeamSheet({
     setLogoFile(null);
   };
 
-  const generateSlug = (name: string) => {
-    return name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)+/g, "");
-  };
-
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
     setForm(f => ({
       ...f,
       name: newName,
-      // Only auto-generate slug if it's untouched or matches the old auto-generated one
-      slug: generateSlug(newName),
+      // Keep a slug the person edited by hand.
+      slug: f.slug === teamSlug(f.name) ? teamSlug(newName) : f.slug,
     }));
   };
 
@@ -372,14 +368,14 @@ export function CreateTeamSheet({
     return (
       <BottomSheet onClose={onClose} noPad title={t("limitReachedTitle")}>
         <div className="flex flex-col items-center gap-4 px-5 pb-12 pt-10 text-center">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-arena-warning/10 text-arena-warning">
+          <div className="flex size-16 items-center justify-center rounded-arena-card bg-arena-warning/10 text-arena-warning">
             <Shield size={32} />
           </div>
-          <p className="text-base font-bold text-arena-text">
+          <p className="text-arena-section font-bold text-arena-text">
             {tTeam("errors.TEAM_LIMIT_REACHED")}
           </p>
           <Button
-            className="press mt-2 h-[50px] w-full rounded-[14px] bg-arena-primary text-[15px] font-bold text-arena-on-primary"
+            className="press mt-2 h-[50px] w-full rounded-arena-card bg-arena-primary text-arena-section font-bold text-arena-on-primary"
             asChild
           >
             <Link href="/pricing">{t("upgradeCta")}</Link>
@@ -505,7 +501,7 @@ export function CreateTeamSheet({
         {planError && !sessionChanged ? (
           <div
             role="alert"
-            className="mb-3 text-center text-sm text-arena-text"
+            className="mb-3 text-center text-arena-body text-arena-text"
           >
             <p>{t("planError")}</p>
             <Button
@@ -522,7 +518,7 @@ export function CreateTeamSheet({
           error && (
             <div
               role="alert"
-              className="mb-3 rounded-[10px] border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-[13px] text-arena-danger"
+              className="mb-3 rounded-arena-control border border-arena-danger/20 bg-arena-danger/10 px-3 py-2.5 text-arena-body text-arena-danger"
             >
               {error}
             </div>
@@ -531,7 +527,7 @@ export function CreateTeamSheet({
         <Button
           aria-busy={saving || isPlanLoading}
           className={cn(
-            "press h-[50px] w-full rounded-[14px] text-[15px] font-bold",
+            "press h-[50px] w-full rounded-arena-card text-arena-section font-bold",
             canSave || sessionChanged
               ? "bg-arena-primary text-arena-on-primary hover:bg-arena-primary/90"
               : "cursor-not-allowed bg-arena-border text-arena-text-muted opacity-100",
