@@ -166,6 +166,8 @@ function ReportSummary({
 const saveErrors: Record<string, ReportError | undefined> = {
   INVALID_SCORERS: "scorers",
   INVALID_SCORE: "score",
+  REPORT_CHANGED: "reportChanged",
+  ROSTER_CHANGED: "rosterChanged",
 };
 
 function ScoreFields({
@@ -325,8 +327,17 @@ function LoadFailure({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function MatchReportSheet({ eventId, completed, onClose }: Props) {
-  const t = useTranslations("matchReport");
+/** A closed report is corrected from its own participants, not the current roster. */
+function reportPlayers(data: MatchReport, correcting: boolean): ReportPlayer[] {
+  if (!correcting || !data.report) return data.players;
+  return data.report.participants.map(({ id, name }) => ({
+    key: `participant:${id}`,
+    name,
+    confirmed: false,
+  }));
+}
+
+function useMatchReport(eventId: number) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [picked, setPicked] = useState<Record<string, Presence>>({});
@@ -348,14 +359,6 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   const report = data?.report;
   const training = data?.eventType === "training";
   const correcting = Boolean(report && version);
-  const players = correcting
-    ? (report?.participants ?? []).map(({ id, name }) => ({
-        key: `participant:${id}`,
-        name,
-        confirmed: false,
-      }))
-    : (data?.players ?? []);
-
   function startCorrection() {
     if (!report) return;
     setPicked(
@@ -372,13 +375,25 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
     setVersion(report.closedAt);
   }
 
+  async function settle(result: Awaited<ReturnType<typeof closeMatchReport>>) {
+    if (result.success || result.error.code === "REPORT_ALREADY_CLOSED") {
+      await queryClient.invalidateQueries({ queryKey: ["event", eventId] });
+      await queryClient.invalidateQueries({ queryKey: ["events"] });
+      setVersion(undefined);
+      router.refresh();
+      return;
+    }
+    const { code } = result.error;
+    if (code === "ROSTER_CHANGED") setPicked({});
+    if (code === "ROSTER_CHANGED" || code === "REPORT_CHANGED") await refetch();
+    if (code === "REPORT_CHANGED") setVersion(undefined);
+    setError(saveErrors[code] ?? "failed");
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!data || saving) return;
-    if (!training && (!goalsFor.length || !goalsAgainst.length)) {
-      setError("score");
-      return;
-    }
+    if (!training && !(goalsFor && goalsAgainst)) return setError("score");
     setSaving(true);
     setError(undefined);
     try {
@@ -393,26 +408,7 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
           ...value,
         })),
       });
-      if (result.success || result.error.code === "REPORT_ALREADY_CLOSED") {
-        await queryClient.invalidateQueries({ queryKey: ["event", eventId] });
-        await queryClient.invalidateQueries({ queryKey: ["events"] });
-        setVersion(undefined);
-        router.refresh();
-        return;
-      }
-      if (result.error.code === "REPORT_CHANGED") {
-        await refetch();
-        setVersion(undefined);
-        setError("reportChanged");
-        return;
-      }
-      if (result.error.code === "ROSTER_CHANGED") {
-        setPicked({});
-        await refetch();
-        setError("rosterChanged");
-      } else {
-        setError(saveErrors[result.error.code] ?? "failed");
-      }
+      await settle(result);
     } catch {
       setError("failed");
     } finally {
@@ -420,6 +416,80 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
     }
   }
 
+  return {
+    data,
+    isPending,
+    isError,
+    refetch,
+    report,
+    training,
+    correcting,
+    picked,
+    setPicked,
+    goalsFor,
+    setGoalsFor,
+    goalsAgainst,
+    setGoalsAgainst,
+    saving,
+    error,
+    startCorrection,
+    submit,
+  };
+}
+
+function ReportForm({
+  form,
+  data,
+  balance,
+}: {
+  form: ReturnType<typeof useMatchReport>;
+  data: MatchReport;
+  balance: ReactNode;
+}) {
+  const t = useTranslations("matchReport");
+  const { training, correcting, saving, error } = form;
+  return (
+    <form
+      onSubmit={form.submit}
+      className="max-h-[65dvh] space-y-4 overflow-y-auto"
+    >
+      {!training && (
+        <ScoreFields
+          goalsFor={form.goalsFor}
+          goalsAgainst={form.goalsAgainst}
+          onGoalsFor={form.setGoalsFor}
+          onGoalsAgainst={form.setGoalsAgainst}
+        />
+      )}
+      {balance}
+      <RosterFields
+        players={reportPlayers(data, correcting)}
+        picked={form.picked}
+        withGoals={!training}
+        disabled={saving}
+        setPicked={form.setPicked}
+      />
+      {error && (
+        <p role="alert" className="text-arena-meta text-arena-danger">
+          {t(error === "score" ? "scoreError" : error)}
+        </p>
+      )}
+      <Button
+        type="submit"
+        className="press min-h-11 w-full"
+        disabled={saving}
+        loading={saving}
+      >
+        {t(correcting ? "saveCorrection" : "close")}
+      </Button>
+    </form>
+  );
+}
+
+export function MatchReportSheet({ eventId, completed, onClose }: Props) {
+  const t = useTranslations("matchReport");
+  const form = useMatchReport(eventId);
+  const { data, report, correcting } = form;
   const balance = data?.balance && (
     <BalanceSummary totals={data.balance} currency={data.currency} />
   );
@@ -429,16 +499,16 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
       title={t(correcting ? "correct" : report || completed ? "view" : "close")}
       onClose={onClose}
     >
-      {isPending && <Loader />}
-      {isError && <LoadFailure onRetry={() => void refetch()} />}
+      {form.isPending && <Loader />}
+      {form.isError && <LoadFailure onRetry={() => void form.refetch()} />}
       {report && !correcting ? (
-        <ReportSummary report={report} error={error} balance={balance}>
+        <ReportSummary report={report} error={form.error} balance={balance}>
           {data?.canCorrect && (
             <Button
               type="button"
               variant="outline"
               className="press min-h-11 w-full"
-              onClick={startCorrection}
+              onClick={form.startCorrection}
             >
               {t("correct")}
             </Button>
@@ -446,41 +516,8 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
         </ReportSummary>
       ) : (
         data &&
-        !isError && (
-          <form
-            onSubmit={submit}
-            className="max-h-[65dvh] space-y-4 overflow-y-auto"
-          >
-            {!training && (
-              <ScoreFields
-                goalsFor={goalsFor}
-                goalsAgainst={goalsAgainst}
-                onGoalsFor={setGoalsFor}
-                onGoalsAgainst={setGoalsAgainst}
-              />
-            )}
-            {balance}
-            <RosterFields
-              players={players}
-              picked={picked}
-              withGoals={!training}
-              disabled={saving}
-              setPicked={setPicked}
-            />
-            {error && (
-              <p role="alert" className="text-arena-meta text-arena-danger">
-                {t(error === "score" ? "scoreError" : error)}
-              </p>
-            )}
-            <Button
-              type="submit"
-              className="press min-h-11 w-full"
-              disabled={saving}
-              loading={saving}
-            >
-              {t(correcting ? "saveCorrection" : "close")}
-            </Button>
-          </form>
+        !form.isError && (
+          <ReportForm form={form} data={data} balance={balance} />
         )
       )}
     </BottomSheet>
