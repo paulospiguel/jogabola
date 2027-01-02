@@ -65,6 +65,11 @@ export function useAthleteEventDetail({
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState("");
 
+  function release() {
+    submitting.current = false;
+    setActionLoading(false);
+  }
+
   function handleAttendanceSuccess(
     status: string,
     reservationId?: number,
@@ -99,9 +104,9 @@ export function useAthleteEventDetail({
     submitting.current = true;
     setActionLoading(true);
     trackTask("first_action");
-    const res = await confirmUserAttendance(eventId, { shareToken }).catch(
-      () => null,
-    );
+    const res = await confirmUserAttendance(eventId, { shareToken })
+      .catch(() => null)
+      .finally(release);
     trackTask(res?.success ? "completed" : "error");
     if (res?.success) {
       handleAttendanceSuccess(
@@ -120,8 +125,6 @@ export function useAthleteEventDetail({
         ),
       );
     }
-    submitting.current = false;
-    setActionLoading(false);
   }
 
   async function handleDecline() {
@@ -149,8 +152,7 @@ export function useAthleteEventDetail({
       trackTask("error");
       setActionError(t("errors.cancelAttendance"));
     } finally {
-      submitting.current = false;
-      setActionLoading(false);
+      release();
     }
   }
 
@@ -163,7 +165,9 @@ export function useAthleteEventDetail({
     const res = await (userId
       ? cancelUserAttendance(eventId)
       : cancelGuestAttendance(eventId)
-    ).catch(() => null);
+    )
+      .catch(() => null)
+      .finally(release);
     trackTask(res?.success ? "completed" : "error");
     if (res?.success) {
       setResponse({ status: "unavailable" });
@@ -182,8 +186,6 @@ export function useAthleteEventDetail({
           : t("errors.cancelAttendance"),
       );
     }
-    submitting.current = false;
-    setActionLoading(false);
   }
 
   return {

@@ -50,8 +50,8 @@ interface AthleteEventDetailProps {
   initialMyStatus: string | null;
   initialReservationId?: number;
   initialGuest: boolean;
-  manageGuest: boolean;
-  openPayment: boolean;
+  initialManageGuest: boolean;
+  initialOpenPayment: boolean;
   realtimeEnabled: boolean;
 }
 
@@ -64,8 +64,8 @@ export function AthleteEventDetail({
   initialMyStatus,
   initialReservationId,
   initialGuest,
-  manageGuest,
-  openPayment,
+  initialManageGuest,
+  initialOpenPayment,
   realtimeEnabled,
 }: AthleteEventDetailProps) {
   const t = useTranslations("athleteEventPublic");
@@ -73,10 +73,10 @@ export function AthleteEventDetail({
   const tChat = useTranslations("arenaEventDetail");
   const locale = useLocale();
   const [selectedTab, setActiveTab] = useState<string>(
-    openPayment ? "payment" : "list",
+    initialOpenPayment ? "payment" : "list",
   );
-  const [recoverGuest, setRecoverGuest] = useState(manageGuest);
-  const [autoPay, setAutoPay] = useState(openPayment);
+  const [recoverGuest, setRecoverGuest] = useState(initialManageGuest);
+  const [autoPay, setAutoPay] = useState(initialOpenPayment);
 
   const {
     confirmed,

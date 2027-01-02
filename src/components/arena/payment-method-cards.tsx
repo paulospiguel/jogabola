@@ -12,16 +12,13 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Loader } from "@/components/ui/loader";
 import { PAYMENT_STATUS } from "@/constants/payments";
-import { resolvePaymentIntlLocale } from "@/lib/payment-status";
+import { formatMoney } from "@/lib/money";
 import type { TeamPaymentConfig } from "@/types/payments";
 import type { PaymentMethodStatus } from "./payment-method-shared";
 import { CopyButton } from "./payment-method-shared";
 
 function useAmount(amountCents: number, currency: string) {
-  return new Intl.NumberFormat(resolvePaymentIntlLocale(useLocale()), {
-    style: "currency",
-    currency: currency || "EUR",
-  }).format(amountCents / 100);
+  return formatMoney(amountCents, currency, useLocale());
 }
 
 function formatIban(iban: string): string {

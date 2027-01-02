@@ -19,16 +19,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatArenaDate } from "@/lib/arena-date";
+import { type InvitationKind, openInvitationsKey } from "./invitations-key";
 
 interface PendingInvitationsProps {
   teamId: number;
-  kind: "staff" | "roster";
+  kind: InvitationKind;
 }
-
-export const openInvitationsKey = (
-  teamId: number,
-  kind: PendingInvitationsProps["kind"],
-) => ["team-invitations", teamId, kind];
 
 /** Shown only to people who may send this kind of invitation. */
 export function PendingInvitations({ teamId, kind }: PendingInvitationsProps) {

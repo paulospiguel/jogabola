@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],img=n=>`../../../public/images/${n}.webp`,ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const still=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 const names=['Rui Santos','Tiago Rocha','Ana Silva','Inês Lopes','Diogo Alves','Maria Reis','José Luz','Eva Pinto','David Vila','André Lima'];
 const ini=n=>n.split(' ').map(w=>w[0]).join(''),yes=i=>i!==1&&i!==9;
 
@@ -143,7 +143,7 @@ const menu=o=>{$('.top').classList.toggle('open',o);$('#menu').setAttribute('ari
     en:['From a game with friends to the club season.','Product','Club and AI','Help','Legal','How it works','Plans','Roadmap','Free timer','For clubs','AI Secretary','Waiting list','Questions','Contact','Privacy','Terms and Conditions','Legal Notice','Manage cookies'],
     es:['Del partido entre amigos a la temporada del club.','Producto','Club e IA','Ayuda','Legal','Cómo funciona','Planes','Roadmap','Cronómetro gratis','Para clubes','Secretario IA','Lista de espera','Dudas','Contacto','Privacidad','Términos y condiciones','Aviso legal','Gestionar cookies'],
     fr:['Du match entre amis à la saison du club.','Produit','Club et IA','Aide','Mentions','Comment ça marche','Offres','Roadmap','Chronomètre gratuit','Pour les clubs','Secrétaire IA','Liste d’attente','Questions','Contact','Confidentialité','Conditions générales','Mentions légales','Gérer les cookies']};
-  const open=(o,back)=>{m.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o)os.find(x=>x.getAttribute('aria-checked')==='true').focus({preventScroll:true});else if(back)b.focus({preventScroll:true})};
+  const open=(o,back)=>{m.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o)os.find(x=>x.getAttribute('aria-checked')==='true')?.focus({preventScroll:true});else if(back)b.focus({preventScroll:true})};
   b.onclick=()=>open(m.hidden);
   os.forEach((o,i)=>{o.tabIndex=-1;o.onclick=()=>{os.forEach(x=>x.setAttribute('aria-checked',String(x===o)));b.querySelector('b').textContent=o.textContent;f.lang=o.dataset.l;slots.forEach((e,k)=>{e.textContent=TX[o.dataset.l][k]});open(false,true)}});
   m.onkeydown=e=>{const i=os.indexOf(document.activeElement),to={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:os.length-1}[e.key];if(to!==undefined){e.preventDefault();os[(to+os.length)%os.length].focus()}else if(e.key==='Escape')open(false,true);else if(e.key==='Tab')open(false)};

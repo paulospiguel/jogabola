@@ -2,7 +2,7 @@ import { CalendarDays, Wallet } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getPersonalBalance } from "@/db/queries/personal-callups";
-import { resolvePaymentIntlLocale } from "@/lib/payment-status";
+import { formatMoney } from "@/lib/money";
 
 export async function PersonalCallupLinks({ userId }: { userId: string }) {
   const [t, locale, balance] = await Promise.all([
@@ -11,12 +11,7 @@ export async function PersonalCallupLinks({ userId }: { userId: string }) {
     getPersonalBalance(userId),
   ]);
   const label = balance
-    .map(({ currency, amount }) =>
-      new Intl.NumberFormat(resolvePaymentIntlLocale(locale), {
-        style: "currency",
-        currency,
-      }).format(amount / 100),
-    )
+    .map(({ currency, amount }) => formatMoney(amount, currency, locale))
     .join(" · ");
   return (
     <nav

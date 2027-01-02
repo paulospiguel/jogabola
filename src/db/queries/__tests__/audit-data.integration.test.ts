@@ -19,6 +19,7 @@ import {
   sendEventReminderCron,
   sendPaymentRemindersCron,
 } from "@/lib/cron-reminders";
+import { sendEventReminder } from "@/lib/email";
 import { eraseAccountPersonalData } from "../account-deletion";
 import { exportPersonalData } from "../account-export";
 import { changeFixture, createFixture } from "../club-calendar";
@@ -33,7 +34,9 @@ vi.mock("@/db/client", () => ({
     return state.db;
   },
 }));
-vi.mock("@/lib/email", () => ({ sendEventReminder: vi.fn() }));
+vi.mock("@/lib/email", () => ({
+  sendEventReminder: vi.fn().mockResolvedValue({ success: true }),
+}));
 vi.mock("@/lib/auth", () => ({
   auth: {
     api: {
@@ -501,12 +504,32 @@ describe.skipIf(!enabled)(
         expect(await sendEventReminderCron(id)).toEqual({
           sent: 1,
           skipped: 0,
+          failed: 0,
         });
       for (const id of events)
         expect(await sendEventReminderCron(id)).toEqual({
           sent: 0,
           skipped: 1,
+          failed: 0,
         });
+    });
+
+    it("reports a reminder email that was not delivered", async () => {
+      const id = await createPaidEvent("Reminder C");
+      await state.db.insert(schema.attendance).values({
+        matchSessionId: id,
+        playerId: "reminded",
+        status: "confirmed",
+      });
+      vi.mocked(sendEventReminder).mockResolvedValueOnce({
+        success: false,
+        error: new Error("synthetic"),
+      });
+      expect(await sendEventReminderCron(id)).toEqual({
+        sent: 0,
+        skipped: 0,
+        failed: 1,
+      });
     });
 
     it("deletes an account without leaving its place, payout or invitation data", async () => {

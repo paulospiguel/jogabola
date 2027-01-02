@@ -53,6 +53,10 @@ const FROM_EMAIL =
   process.env.RESEND_EMAIL_FROM ||
   "JogaBola <noreply@jogabola.app>";
 
+// The provider counts requests in one-second windows.
+const RATE_LIMIT_RETRIES = 2;
+const RATE_LIMIT_WAIT_MS = 1_100;
+
 export type EmailDeliveryErrorCode =
   | "RESEND_API_KEY_MISSING"
   | "RESEND_API_KEY_INVALID"
@@ -241,10 +245,12 @@ export async function sendEventReminder(
     totalSpots: number;
   },
   locale?: string | null,
+  idempotencyKey?: string,
 ) {
   const { locale: language, t } = await recipientMessages(locale);
   return sendTransactionalEmail({
     to,
+    idempotencyKey,
     subject:
       event.hoursUntil <= 24
         ? t("reminder.subjectTomorrow", { event: event.title })
@@ -576,10 +582,18 @@ export async function sendTransactionalEmail({
     const payload = react
       ? { from: FROM_EMAIL, to, subject, react }
       : { from: FROM_EMAIL, to, subject, html: html ?? "" };
-    const response = await resend.emails.send(
-      payload,
-      idempotencyKey ? { idempotencyKey } : undefined,
-    );
+    const options = idempotencyKey ? { idempotencyKey } : undefined;
+    let response = await resend.emails.send(payload, options);
+    // A rejected request was not sent, so repeating it cannot duplicate an email.
+    for (
+      let retry = 0;
+      retry < RATE_LIMIT_RETRIES &&
+      response.error?.name === "rate_limit_exceeded";
+      retry++
+    ) {
+      await new Promise(resolve => setTimeout(resolve, RATE_LIMIT_WAIT_MS));
+      response = await resend.emails.send(payload, options);
+    }
     if (response.error) {
       logDeliveryFailure(response.error);
       return { success: false as const, error: response.error };

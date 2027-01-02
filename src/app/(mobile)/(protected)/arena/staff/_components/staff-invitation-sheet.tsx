@@ -7,7 +7,7 @@ import { useState } from "react";
 import { inviteTeamStaff } from "@/actions/team-membership.actions";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { ArenaSelect } from "@/components/arena/form-field";
-import { openInvitationsKey } from "@/components/arena/pending-invitations";
+import { openInvitationsKey } from "@/components/arena/invitations-key";
 import { SCREEN_HEADER_PRIMARY_ACTION } from "@/components/arena/screen-header";
 import { TeamInvitationReceipt } from "@/components/arena/team-invitation-receipt";
 import { STAFF_TITLES } from "@/lib/staff-permissions";

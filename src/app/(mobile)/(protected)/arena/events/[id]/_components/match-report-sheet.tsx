@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import {
   closeMatchReport,
   getMatchReport,
@@ -25,6 +25,138 @@ interface Props {
   onClose: () => void;
 }
 
+type ReportError =
+  | "score"
+  | "scorers"
+  | "rosterChanged"
+  | "reportChanged"
+  | "failed";
+type MatchReport = Extract<
+  Awaited<ReturnType<typeof getMatchReport>>,
+  { success: true }
+>["data"];
+
+const inputStyle =
+  "min-h-11 w-full rounded-arena-control border border-arena-border bg-arena-bg px-3 text-arena-body text-arena-text";
+
+function PlayerPresence({
+  name,
+  value,
+  withGoals,
+  disabled,
+  onChange,
+}: {
+  name: string;
+  value: Presence;
+  withGoals: boolean;
+  disabled: boolean;
+  onChange: (value: Presence) => void;
+}) {
+  const t = useTranslations("matchReport");
+  return (
+    <fieldset className="space-y-2 py-2">
+      <legend className="pt-2 text-arena-meta font-bold">{name}</legend>
+      <div className="grid grid-cols-3 gap-1">
+        {statuses.map(status => (
+          <button
+            key={status}
+            type="button"
+            aria-pressed={status === value.status}
+            disabled={disabled}
+            onClick={() =>
+              onChange({
+                status,
+                goals: status === "present" ? value.goals : 0,
+              })
+            }
+            className={cn(
+              "press min-h-11 rounded-arena-control border px-1 text-arena-meta",
+              status === value.status
+                ? "border-arena-primary text-arena-primary"
+                : "border-arena-border text-arena-text-sec",
+            )}
+          >
+            {t(status)}
+          </button>
+        ))}
+      </div>
+      {withGoals && value.status === "present" && (
+        <label className="flex items-center justify-between gap-2 text-arena-meta">
+          {t("playerGoals", { name })}
+          <input
+            type="number"
+            min={0}
+            max={999}
+            className={cn(inputStyle, "max-w-24")}
+            placeholder="0"
+            value={value.goals || ""}
+            onChange={event =>
+              onChange({
+                status: "present",
+                goals: Number(event.currentTarget.value) || 0,
+              })
+            }
+          />
+        </label>
+      )}
+    </fieldset>
+  );
+}
+
+function ReportSummary({
+  report,
+  error,
+  balance,
+  children,
+}: {
+  report: NonNullable<MatchReport["report"]>;
+  error?: ReportError;
+  balance: ReactNode;
+  children: ReactNode;
+}) {
+  const t = useTranslations("matchReport");
+  return (
+    <div className="max-h-[65dvh] space-y-4 overflow-y-auto text-arena-text">
+      {error && (
+        <p role="alert" className="text-arena-body text-arena-text">
+          {t(error === "score" ? "scoreError" : error)}
+        </p>
+      )}
+      {report.goalsFor !== null && (
+        <p className="text-arena-heading font-bold">
+          {t("scoreLine", {
+            goalsFor: report.goalsFor,
+            goalsAgainst: report.goalsAgainst ?? 0,
+          })}
+        </p>
+      )}
+      {report.closedByName && (
+        <p className="text-arena-meta text-arena-text-sec">
+          {t("closedBy", { name: report.closedByName })}
+        </p>
+      )}
+      {balance}
+      <h3 className="text-arena-section font-bold">{t("physical")}</h3>
+      <ul className="divide-y divide-arena-border">
+        {report.participants.map(player => (
+          <li
+            key={player.id}
+            className="flex items-center justify-between gap-3 py-2 text-arena-meta"
+          >
+            <span>{player.name ?? t("player")}</span>
+            <span className="text-right text-arena-text-sec">
+              {t(player.status)}
+              {player.goals > 0 &&
+                ` · ${t("goalCount", { count: player.goals })}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {children}
+    </div>
+  );
+}
+
 export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   const t = useTranslations("matchReport");
   const common = useTranslations("common");
@@ -35,9 +167,7 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   const [goalsFor, setGoalsFor] = useState("");
   const [goalsAgainst, setGoalsAgainst] = useState("");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<
-    "score" | "scorers" | "rosterChanged" | "reportChanged" | "failed"
-  >();
+  const [error, setError] = useState<ReportError>();
   // Baseline of the closed report being corrected.
   const [version, setVersion] = useState<Date>();
   const { data, isPending, isError, refetch } = useQuery({
@@ -131,8 +261,6 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
     }
   }
 
-  const inputStyle =
-    "min-h-11 w-full rounded-arena-control border border-arena-border bg-arena-bg px-3 text-arena-body text-arena-text";
   const totals = data?.balance;
   const money = new Intl.NumberFormat(locale, {
     style: "currency",
@@ -172,42 +300,7 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
         </>
       )}
       {report && !correcting ? (
-        <div className="max-h-[65dvh] space-y-4 overflow-y-auto text-arena-text">
-          {error && (
-            <p role="alert" className="text-arena-body text-arena-text">
-              {t(error === "score" ? "scoreError" : error)}
-            </p>
-          )}
-          {report.goalsFor !== null && (
-            <p className="text-arena-heading font-bold">
-              {t("scoreLine", {
-                goalsFor: report.goalsFor,
-                goalsAgainst: report.goalsAgainst ?? 0,
-              })}
-            </p>
-          )}
-          {report.closedByName && (
-            <p className="text-arena-meta text-arena-text-sec">
-              {t("closedBy", { name: report.closedByName })}
-            </p>
-          )}
-          {balance}
-          <h3 className="text-arena-section font-bold">{t("physical")}</h3>
-          <ul className="divide-y divide-arena-border">
-            {report.participants.map(player => (
-              <li
-                key={player.id}
-                className="flex items-center justify-between gap-3 py-2 text-arena-meta"
-              >
-                <span>{player.name ?? t("player")}</span>
-                <span className="text-right text-arena-text-sec">
-                  {t(player.status)}
-                  {player.goals > 0 &&
-                    ` · ${t("goalCount", { count: player.goals })}`}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <ReportSummary report={report} error={error} balance={balance}>
           {data?.canCorrect && (
             <Button
               type="button"
@@ -218,7 +311,7 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
               {t("correct")}
             </Button>
           )}
-        </div>
+        </ReportSummary>
       ) : (
         data &&
         !isError && (
@@ -292,66 +385,21 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
                     </Button>
                   )}
                   <div className="divide-y divide-arena-border">
-                    {players.map(player => {
-                      const value = picked[player.key] ?? unknown;
-                      const name = player.name ?? t("player");
-                      return (
-                        <fieldset key={player.key} className="space-y-2 py-2">
-                          <legend className="pt-2 text-arena-meta font-bold">
-                            {name}
-                          </legend>
-                          <div className="grid grid-cols-3 gap-1">
-                            {statuses.map(status => (
-                              <button
-                                key={status}
-                                type="button"
-                                aria-pressed={status === value.status}
-                                disabled={saving}
-                                onClick={() =>
-                                  setPicked(prev => ({
-                                    ...prev,
-                                    [player.key]: {
-                                      status,
-                                      goals:
-                                        status === "present" ? value.goals : 0,
-                                    },
-                                  }))
-                                }
-                                className={cn(
-                                  "press min-h-11 rounded-arena-control border px-1 text-arena-meta",
-                                  status === value.status
-                                    ? "border-arena-primary text-arena-primary"
-                                    : "border-arena-border text-arena-text-sec",
-                                )}
-                              >
-                                {t(status)}
-                              </button>
-                            ))}
-                          </div>
-                          {!training && value.status === "present" && (
-                            <label className="flex items-center justify-between gap-2 text-arena-meta">
-                              {t("playerGoals", { name })}
-                              <input
-                                type="number"
-                                min={0}
-                                max={999}
-                                className={cn(inputStyle, "max-w-24")}
-                                value={value.goals}
-                                onChange={event => {
-                                  const goals = Number(
-                                    event.currentTarget.value,
-                                  );
-                                  setPicked(prev => ({
-                                    ...prev,
-                                    [player.key]: { status: "present", goals },
-                                  }));
-                                }}
-                              />
-                            </label>
-                          )}
-                        </fieldset>
-                      );
-                    })}
+                    {players.map(player => (
+                      <PlayerPresence
+                        key={player.key}
+                        name={player.name ?? t("player")}
+                        value={picked[player.key] ?? unknown}
+                        withGoals={!training}
+                        disabled={saving}
+                        onChange={value =>
+                          setPicked(prev => ({
+                            ...prev,
+                            [player.key]: value,
+                          }))
+                        }
+                      />
+                    ))}
                   </div>
                 </>
               ) : (
