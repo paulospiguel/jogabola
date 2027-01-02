@@ -33,7 +33,9 @@ import { trackServerEvent } from "@/lib/analytics-server";
 import { matchesAthleteParam } from "@/lib/athlete-slug";
 import { sortByTeamMemberFirst } from "@/lib/attendance-sorting";
 import { sendRosterMessage } from "@/lib/email";
-import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
+import { resolveEffectivePlanTier } from "@/lib/plan-access";
+import { reconcileTeamFreeze } from "@/lib/plan-freeze";
+import { canCreateTeam } from "@/lib/plan-limits";
 import { getTeamOwnerPlan } from "@/lib/plan-usage";
 import {
   calculateAgeFromBirthDate,
@@ -128,12 +130,19 @@ export const createTeam = withAuthAction(
     const result = await db.transaction(async tx => {
       // Transfer acceptance locks the same account before counting active teams.
       const [userRecord] = await tx
-        .select({ planTier: userTable.planTier })
+        .select({
+          planTier: userTable.planTier,
+          trialEndsAt: userTable.trialEndsAt,
+        })
         .from(userTable)
         .where(eq(userTable.id, user.id))
         .for("no key update");
 
-      const planTier = normalizePlanTier(userRecord?.planTier);
+      const planTier = await resolveEffectivePlanTier(tx, {
+        id: user.id,
+        planTier: userRecord?.planTier,
+        trialEndsAt: userRecord?.trialEndsAt,
+      });
 
       const [{ teamCount }] = await tx
         .select({ teamCount: sql<number>`count(*)::int` })
@@ -704,17 +713,26 @@ export const getAthleteProfile = withAuthAction(
 
 export const getUserPlanTier = withAuthAction(z.any(), async user => {
   const [userRecord] = await db
-    .select({ planTier: userTable.planTier })
+    .select({
+      planTier: userTable.planTier,
+      trialEndsAt: userTable.trialEndsAt,
+    })
     .from(userTable)
     .where(eq(userTable.id, user.id))
     .limit(1);
 
-  const planTier = normalizePlanTier(userRecord?.planTier);
+  const planTier = await resolveEffectivePlanTier(db, {
+    id: user.id,
+    planTier: userRecord?.planTier,
+    trialEndsAt: userRecord?.trialEndsAt,
+  });
 
   const [{ teamCount }] = await db
     .select({ teamCount: sql<number>`count(*)::int` })
     .from(teams)
     .where(and(eq(teams.ownerId, user.id), isNull(teams.archivedAt)));
+
+  await reconcileTeamFreeze(db, user.id, planTier);
 
   return {
     success: true,

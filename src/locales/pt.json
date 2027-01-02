@@ -7948,5 +7948,48 @@
       "players": "Atletas",
       "events": "Jogos"
     }
+  },
+  "planAccess": {
+    "title": "Acesso total",
+    "activeUntil": "Tens acesso a todos os recursos até {date}.",
+    "none": "Sem acesso temporário ativo. Aplicam-se os limites do teu plano.",
+    "coupon": {
+      "label": "Código do cupão",
+      "placeholder": "Código do cupão",
+      "apply": "Aplicar",
+      "success": "Cupão aplicado. Acesso total até {date}.",
+      "errors": {
+        "COUPON_NOT_FOUND": "Este cupão não existe.",
+        "COUPON_REVOKED": "Este cupão foi cancelado.",
+        "COUPON_EXPIRED": "Este cupão já expirou.",
+        "COUPON_EXHAUSTED": "Este cupão já não tem utilizações disponíveis.",
+        "COUPON_ALREADY_USED": "Já usaste este cupão.",
+        "GENERIC": "Não foi possível aplicar o cupão. Tenta novamente."
+      }
+    },
+    "teams": {
+      "title": "Equipas ativas",
+      "hint": "O teu plano permite {limit} equipas ativas. As restantes ficam só de leitura até subires de plano ou aplicares um cupão. Nada é apagado.",
+      "readOnly": "Só de leitura",
+      "save": "Guardar escolha ({count}/{limit})",
+      "saved": "Escolha guardada.",
+      "error": "Escolhe exatamente {limit} equipas."
+    }
+  },
+  "adminCoupons": {
+    "title": "Cupões",
+    "subtitle": "Cada cupão dá acesso total durante o número de dias escolhido, a contar do momento em que é usado.",
+    "days": "Dias de acesso",
+    "max": "Utilizações",
+    "redeemBy": "Válido até",
+    "note": "Nota (opcional)",
+    "create": "Criar cupão",
+    "created": "Cupão criado: {code}",
+    "empty": "Ainda não há cupões.",
+    "uses": "{used}/{max} usos",
+    "revoke": "Cancelar",
+    "revoked": "Cancelado",
+    "expires": "Usar até {date}",
+    "error": "Não foi possível concluir. Tenta novamente."
   }
 }

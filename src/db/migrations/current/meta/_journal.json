@@ -127,6 +127,13 @@
       "when": 1798848060000,
       "tag": "0017_match_reports_and_team_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798899628378,
+      "tag": "0018_plan_access",
+      "breakpoints": true
     }
   ]
 }

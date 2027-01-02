@@ -1,7 +1,11 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { PLAN_LIMITS, PLAN_ORDER, PLAN_PRICING } from "@/constants/plans";
+import {
+  PLAN_LIMITS,
+  PLAN_PRICING,
+  SELLABLE_PLAN_TIERS,
+} from "@/constants/plans";
 import { FEATURES } from "@/lib/features";
 import { SiteLink } from "./site-links";
 import { useSiteEntry } from "./site-navigation";
@@ -78,9 +82,7 @@ export function PlansSection() {
           </fieldset>
         </div>
         <div className="site-tiers">
-          {PLAN_ORDER.filter(
-            plan => plan !== "free" && plan !== "champion",
-          ).map(plan => {
+          {SELLABLE_PLAN_TIERS.filter(plan => plan !== "free").map(plan => {
             const pricing = PLAN_PRICING[plan];
             const limits = PLAN_LIMITS[plan];
             return (

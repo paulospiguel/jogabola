@@ -33,6 +33,9 @@ export const teams = pgTable(
       onDelete: "restrict",
     }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
+    // Read-only because the owner's plan allows fewer active teams. Unlike
+    // archiving it keeps counting toward the limit and is lifted automatically.
+    planFrozenAt: timestamp("plan_frozen_at", { withTimezone: true }),
     cancellationFineCents: integer("cancellation_fine_cents")
       .default(0)
       .notNull(),

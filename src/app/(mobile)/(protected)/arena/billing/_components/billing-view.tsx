@@ -19,7 +19,8 @@ import { cn } from "@/lib/utils";
 
 type Interval = "month" | "year";
 type PaidTier = "basic" | "amateur" | "pro";
-const PAID_TIERS: PaidTier[] = ["basic", "amateur", "pro"];
+// Básico deixou de estar à venda; quem já o tem mantém os limites.
+const PAID_TIERS: PaidTier[] = ["amateur", "pro"];
 const KNOWN_ERRORS = [
   "BILLING_NOT_CONFIGURED",
   "PRICE_NOT_CONFIGURED",

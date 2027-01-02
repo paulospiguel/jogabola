@@ -22,10 +22,11 @@ import {
   teams,
   user as userTable,
 } from "@/db/schema";
+import { resolveEffectivePlanTier } from "@/lib/plan-access";
+import { reconcileTeamFreeze } from "@/lib/plan-freeze";
 import {
   canAddPlayerToTeam,
   findEventLimitOverflow,
-  normalizePlanTier,
   type PlanTier,
 } from "@/lib/plan-limits";
 
@@ -38,14 +39,24 @@ export async function getTeamOwnerPlan(
   executor: Pick<typeof db, "select"> = db,
 ): Promise<{ ownerId: string; planTier: PlanTier } | null> {
   const [row] = await executor
-    .select({ ownerId: teams.ownerId, planTier: userTable.planTier })
+    .select({
+      ownerId: teams.ownerId,
+      planTier: userTable.planTier,
+      trialEndsAt: userTable.trialEndsAt,
+    })
     .from(teams)
     .innerJoin(userTable, eq(userTable.id, teams.ownerId))
     .where(eq(teams.id, teamId))
     .limit(1);
 
   if (!row || !row.ownerId) return null;
-  return { ownerId: row.ownerId, planTier: normalizePlanTier(row.planTier) };
+  const planTier = await resolveEffectivePlanTier(db, {
+    id: row.ownerId,
+    planTier: row.planTier,
+    trialEndsAt: row.trialEndsAt,
+  });
+  await reconcileTeamFreeze(db, row.ownerId, planTier);
+  return { ownerId: row.ownerId, planTier };
 }
 
 /** Count roster members and places held by legacy records or active invitations. */

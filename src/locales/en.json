@@ -7948,5 +7948,48 @@
       "players": "Athletes",
       "events": "Games"
     }
+  },
+  "planAccess": {
+    "title": "Full access",
+    "activeUntil": "You have access to every feature until {date}.",
+    "none": "No temporary access active. Your plan limits apply.",
+    "coupon": {
+      "label": "Coupon code",
+      "placeholder": "Coupon code",
+      "apply": "Apply",
+      "success": "Coupon applied. Full access until {date}.",
+      "errors": {
+        "COUPON_NOT_FOUND": "This coupon does not exist.",
+        "COUPON_REVOKED": "This coupon was cancelled.",
+        "COUPON_EXPIRED": "This coupon has expired.",
+        "COUPON_EXHAUSTED": "This coupon has no uses left.",
+        "COUPON_ALREADY_USED": "You already used this coupon.",
+        "GENERIC": "Could not apply the coupon. Try again."
+      }
+    },
+    "teams": {
+      "title": "Active teams",
+      "hint": "Your plan allows {limit} active teams. The rest are read-only until you upgrade or apply a coupon. Nothing is deleted.",
+      "readOnly": "Read-only",
+      "save": "Save choice ({count}/{limit})",
+      "saved": "Choice saved.",
+      "error": "Choose exactly {limit} teams."
+    }
+  },
+  "adminCoupons": {
+    "title": "Coupons",
+    "subtitle": "Each coupon unlocks every feature for the chosen number of days, counted from when it is used.",
+    "days": "Days of access",
+    "max": "Uses",
+    "redeemBy": "Valid until",
+    "note": "Note (optional)",
+    "create": "Create coupon",
+    "created": "Coupon created: {code}",
+    "empty": "No coupons yet.",
+    "uses": "{used}/{max} uses",
+    "revoke": "Cancel",
+    "revoked": "Cancelled",
+    "expires": "Use by {date}",
+    "error": "Could not finish. Try again."
   }
 }

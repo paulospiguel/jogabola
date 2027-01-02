@@ -128,17 +128,21 @@ export async function isTeamOwnerWithDb(
   return access.teamExists && access.isOwner;
 }
 
-/** Whether the persisted team row has been archived (`archived_at IS NOT NULL`). */
+/**
+ * Whether the team is read-only: archived (`archived_at`) or frozen because
+ * the owner's plan allows fewer active teams (`plan_frozen_at`). Write paths
+ * share this guard, so a frozen team rejects writes like an archived one.
+ */
 export async function isTeamArchivedWithDb(
   executor: TeamAuthzDb,
   teamId: number,
 ): Promise<boolean> {
   const [row] = await executor
-    .select({ archivedAt: teams.archivedAt })
+    .select({ archivedAt: teams.archivedAt, planFrozenAt: teams.planFrozenAt })
     .from(teams)
     .where(eq(teams.id, teamId))
     .limit(1);
-  return Boolean(row?.archivedAt);
+  return Boolean(row?.archivedAt || row?.planFrozenAt);
 }
 
 /** Teams the user can view: owned ∪ staff ∪ roster. */

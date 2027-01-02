@@ -1,11 +1,17 @@
 export type PlanTier = "free" | "basic" | "amateur" | "pro" | "champion";
 
-export const WAITLIST_PLANS = ["basic", "amateur", "pro"] as const;
+export const WAITLIST_PLANS = ["amateur", "pro"] as const;
 export type WaitlistPlan = (typeof WAITLIST_PLANS)[number];
 
 export function isWaitlistPlan(value: unknown): value is WaitlistPlan {
   return WAITLIST_PLANS.some(plan => plan === value);
 }
+
+/**
+ * Tiers offered for sale. `basic` and `champion` stay in PLAN_LIMITS so anyone
+ * who already has them keeps their limits, but new plans are only these.
+ */
+export const SELLABLE_PLAN_TIERS = ["free", "amateur", "pro"] as const;
 
 export const PLAN_ORDER: readonly PlanTier[] = [
   "free",

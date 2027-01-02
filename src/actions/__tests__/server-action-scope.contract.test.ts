@@ -26,6 +26,8 @@ const PUBLIC_OR_EXEMPT_ACTIONS: Record<string, string> = {
   "guest-rsvp.actions.ts#verifyGuestOTP":
     "Public guest RSVP PIN verification (capacity check in Onda 1.5, QA-034).",
   "waitlist.actions.ts#joinWaitlist": "Public marketing waitlist signup.",
+  "coupons.actions.ts#createCoupon":
+    "Platform-admin only (PLATFORM_ADMIN_EMAILS + verified email); creates a global coupon, not team data.",
   "locale.actions.ts#setLocale": "Public UI locale cookie preference.",
   "notices.actions.ts#getEventNotices":
     "Requires a shared event key or an existing authorized relationship to the event.",

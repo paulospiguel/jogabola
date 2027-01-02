@@ -16,6 +16,7 @@ import {
 import { withAuthAction, withAuthQuery } from "@/lib/action-helpers";
 import { sendTeamTransferEmail } from "@/lib/email";
 import { isPreLaunchEligible } from "@/lib/launch-gate";
+import { resolveEffectivePlanTier } from "@/lib/plan-access";
 import { canCreateTeam, normalizePlanTier } from "@/lib/plan-limits";
 import { recipientLocale } from "@/lib/recipient-locale";
 import { classifyErrorSafely } from "@/lib/safe-error";
@@ -196,12 +197,19 @@ async function resolveForRecipient(
     ownerId = team.ownerId;
 
     const [recipient] = await tx
-      .select({ planTier: userTable.planTier })
+      .select({
+        planTier: userTable.planTier,
+        trialEndsAt: userTable.trialEndsAt,
+      })
       .from(userTable)
       .where(eq(userTable.id, userId))
       .for("no key update");
     if (!recipient) return { kind: "failure", failure: fail("UNAUTHORIZED") };
-    planTier = recipient.planTier;
+    planTier = await resolveEffectivePlanTier(tx, {
+      id: userId,
+      planTier: recipient.planTier,
+      trialEndsAt: recipient.trialEndsAt,
+    });
   }
 
   const [row] = await tx

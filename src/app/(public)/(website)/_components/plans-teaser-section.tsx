@@ -4,7 +4,11 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, useState } from "react";
-import { PLAN_LIMITS, PLAN_ORDER, PLAN_PRICING } from "@/constants/plans";
+import {
+  PLAN_LIMITS,
+  PLAN_PRICING,
+  SELLABLE_PLAN_TIERS,
+} from "@/constants/plans";
 import { useAnalytics } from "@/providers/analytics";
 import { useEntryLabel } from "./home-action";
 import { useSiteEntry } from "./site-navigation";
@@ -16,7 +20,8 @@ const MAX = PLAN_LIMITS.pro.maxTeams + 1;
 
 function smallestPlan(teams: number) {
   return (
-    PLAN_ORDER.find(plan => teams <= PLAN_LIMITS[plan].maxTeams) ?? "champion"
+    SELLABLE_PLAN_TIERS.find(plan => teams <= PLAN_LIMITS[plan].maxTeams) ??
+    "champion"
   );
 }
 

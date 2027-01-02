@@ -46,6 +46,7 @@ import {
   type MaskedPayoutSettings,
   maskPayoutSettings,
 } from "@/lib/payout-reconfigure";
+import { resolveEffectivePlanTier } from "@/lib/plan-access";
 import { canCreateTeam } from "@/lib/plan-limits";
 import type { StaffPermission } from "@/lib/staff-permissions";
 import { slugify } from "@/lib/utils";
@@ -241,12 +242,16 @@ function buildEventSlug(title: string, startsAt: Date): string {
  */
 async function lockPlanHolder(tx: TeamWriteTransaction, id: string) {
   const [owner] = await tx
-    .select({ tier: user.planTier })
+    .select({ tier: user.planTier, trialEndsAt: user.trialEndsAt })
     .from(user)
     .where(eq(user.id, id))
     .for("no key update");
   if (!owner) throw new MatchSessionTransactionError("FORBIDDEN");
-  return owner.tier;
+  return resolveEffectivePlanTier(tx, {
+    id,
+    planTier: owner.tier,
+    trialEndsAt: owner.trialEndsAt,
+  });
 }
 
 // The actor and key identify the attempt. Only the canonical input digest is stored.

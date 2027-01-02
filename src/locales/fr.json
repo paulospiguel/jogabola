@@ -7948,5 +7948,48 @@
       "players": "Joueurs",
       "events": "Matchs"
     }
+  },
+  "planAccess": {
+    "title": "Accès complet",
+    "activeUntil": "Tu as accès à toutes les fonctions jusqu'au {date}.",
+    "none": "Aucun accès temporaire actif. Les limites de ton plan s’appliquent.",
+    "coupon": {
+      "label": "Code du coupon",
+      "placeholder": "Code du coupon",
+      "apply": "Appliquer",
+      "success": "Coupon appliqué. Accès complet jusqu'au {date}.",
+      "errors": {
+        "COUPON_NOT_FOUND": "Ce coupon n'existe pas.",
+        "COUPON_REVOKED": "Ce coupon a été annulé.",
+        "COUPON_EXPIRED": "Ce coupon a expiré.",
+        "COUPON_EXHAUSTED": "Ce coupon n'a plus d'utilisations.",
+        "COUPON_ALREADY_USED": "Tu as déjà utilisé ce coupon.",
+        "GENERIC": "Impossible d'appliquer le coupon. Réessaie."
+      }
+    },
+    "teams": {
+      "title": "Équipes actives",
+      "hint": "Ton plan permet {limit} équipes actives. Les autres passent en lecture seule jusqu'à ce que tu changes de plan ou appliques un coupon. Rien n'est supprimé.",
+      "readOnly": "Lecture seule",
+      "save": "Enregistrer le choix ({count}/{limit})",
+      "saved": "Choix enregistré.",
+      "error": "Choisis exactement {limit} équipes."
+    }
+  },
+  "adminCoupons": {
+    "title": "Coupons",
+    "subtitle": "Chaque coupon débloque toutes les fonctions pour le nombre de jours choisi, à partir de son utilisation.",
+    "days": "Jours d'accès",
+    "max": "Utilisations",
+    "redeemBy": "Valable jusqu'au",
+    "note": "Note (facultatif)",
+    "create": "Créer un coupon",
+    "created": "Coupon créé : {code}",
+    "empty": "Aucun coupon pour le moment.",
+    "uses": "{used}/{max} utilisations",
+    "revoke": "Annuler",
+    "revoked": "Annulé",
+    "expires": "À utiliser avant le {date}",
+    "error": "Impossible de terminer. Réessaie."
   }
 }

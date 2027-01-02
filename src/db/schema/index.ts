@@ -3,6 +3,7 @@ export * from "./attendance-responses";
 export * from "./billing";
 export * from "./club-ownership-transfers";
 export * from "./clubs";
+export * from "./coupons";
 export * from "./event-callup-deliveries";
 export * from "./event-messages";
 export * from "./fines";

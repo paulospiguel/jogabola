@@ -34,6 +34,7 @@ import {
   type TeamClosureFacts,
   type TeamReactivationDecision,
 } from "@/lib/lifecycle-policy";
+import { resolveEffectivePlanTier } from "@/lib/plan-access";
 import type {
   DeleteTeamPermanentlyInput,
   TeamIdScopeInput,
@@ -198,7 +199,10 @@ export async function getTeamLifecycleStatus(
   if (access.isOwner) {
     const [[userRow], [activeOwnedRow]] = await Promise.all([
       db
-        .select({ planTier: userTable.planTier })
+        .select({
+          planTier: userTable.planTier,
+          trialEndsAt: userTable.trialEndsAt,
+        })
         .from(userTable)
         .where(eq(userTable.id, userId))
         .limit(1),
@@ -208,7 +212,11 @@ export async function getTeamLifecycleStatus(
         .where(and(eq(teams.ownerId, userId), isNull(teams.archivedAt))),
     ]);
     reactivationDecision = evaluateTeamReactivation(
-      userRow?.planTier,
+      await resolveEffectivePlanTier(db, {
+        id: userId,
+        planTier: userRow?.planTier,
+        trialEndsAt: userRow?.trialEndsAt,
+      }),
       activeOwnedRow?.value ?? 0,
     );
   }
@@ -497,7 +505,10 @@ export async function reactivateTeam(
     // Creation, transfer acceptance and reactivation share the same quota.
     // Read the count in a new statement after acquiring the account lock.
     const [userRow] = await tx
-      .select({ planTier: userTable.planTier })
+      .select({
+        planTier: userTable.planTier,
+        trialEndsAt: userTable.trialEndsAt,
+      })
       .from(userTable)
       .where(eq(userTable.id, userId))
       .for("no key update");
@@ -507,7 +518,11 @@ export async function reactivateTeam(
       .where(and(eq(teams.ownerId, userId), isNull(teams.archivedAt)));
 
     const reactivation = evaluateTeamReactivation(
-      userRow?.planTier,
+      await resolveEffectivePlanTier(tx, {
+        id: userId,
+        planTier: userRow?.planTier,
+        trialEndsAt: userRow?.trialEndsAt,
+      }),
       activeOwnedRow?.value ?? 0,
     );
     if (!reactivation.canReactivate) {

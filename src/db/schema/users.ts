@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   integer,
@@ -22,6 +23,11 @@ export const user = pgTable("user", {
   role: text("role"), // "captain" | "athlete"
   onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
   planTier: text("plan_tier").notNull().default("free"),
+  // Full access until this instant, whatever the paid plan. New accounts get
+  // 30 days; existing ones got 30 days from the migration that added it.
+  trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }).default(
+    sql`now() + interval '30 days'`,
+  ),
   anonymizedAt: timestamp("anonymized_at", { withTimezone: true }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

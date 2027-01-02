@@ -180,7 +180,11 @@ beforeEach(() => {
 
 describe("createTeam", () => {
   it("does not insert the owner into the roster", async () => {
-    mocks.results.select.push([{ planTier: "free" }], [{ teamCount: 0 }]);
+    mocks.results.select.push(
+      [{ planTier: "free" }],
+      [{ endsAt: null }],
+      [{ teamCount: 0 }],
+    );
     mocks.teamsFindFirst.mockResolvedValue(undefined);
     queue(mocks.results.insert, (await import("@/db/schema")).teams, [
       { id: 42, name: "Os Craques" },
