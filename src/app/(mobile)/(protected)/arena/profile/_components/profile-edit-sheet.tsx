@@ -1,20 +1,15 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  Camera,
-  ChevronRight,
-  LockKeyhole,
-  Target,
-  Trash2,
-} from "lucide-react";
+import { ChevronRight, LockKeyhole, Target } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { type ChangeEvent, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { updateUserProfile } from "@/actions/profile.actions";
 import { JbAvatar } from "@/components/arena/avatar";
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { ArenaSelect } from "@/components/arena/form-field";
+import { ImageField } from "@/components/arena/image-field";
 import { useAvatarUpload } from "@/hooks/use-avatar-upload";
 import { useToast } from "@/hooks/use-toast-custom";
 import { useSession } from "@/lib/auth-client";
@@ -44,7 +39,6 @@ export function ProfileEditSheet({ user, published, onClose }: Props) {
     cache = useQueryClient();
   const { refetch } = useSession();
   const { toast } = useToast();
-  const input = useRef<HTMLInputElement>(null);
   const {
     uploadAvatar,
     isUploading,
@@ -77,10 +71,7 @@ export function ProfileEditSheet({ user, published, onClose }: Props) {
     setForm(prev => ({ ...prev, ...part }));
     setError("");
   }
-  async function photo(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+  async function photo(file: File) {
     clearError();
     const url = await uploadAvatar(file);
     if (url) patch({ image: url });
@@ -164,47 +155,34 @@ export function ProfileEditSheet({ user, published, onClose }: Props) {
         <fieldset className="pf-scroll pf-stack" key={tab} disabled={busy}>
           {tab === "personal" ? (
             <>
-              <div className="pf-inline pf-photo">
-                <JbAvatar
-                  name={form.name}
-                  id={user.id}
-                  image={form.image}
-                  size={65}
-                />
-                <input
-                  ref={input}
-                  hidden
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  aria-label={t("editProfileSheet.changePhoto")}
-                  onChange={photo}
-                />
-                <button
-                  className="press pf-soft"
-                  type="button"
-                  onClick={() => input.current?.click()}
-                >
-                  <Camera size={17} />
-                  {t(
-                    isUploading
-                      ? "editProfileSheet.uploadingPhoto"
-                      : "editProfileSheet.changePhoto",
-                  )}
-                </button>
-                {form.image && (
-                  <button
-                    type="button"
-                    className="press pf-soft"
-                    onClick={() => {
-                      clearError();
-                      patch({ image: null });
-                    }}
-                  >
-                    <Trash2 size={16} />
-                    {t("editProfileSheet.removePhoto")}
-                  </button>
+              <ImageField
+                preview={
+                  <JbAvatar
+                    name={form.name}
+                    id={user.id}
+                    image={form.image}
+                    size={65}
+                  />
+                }
+                title={t("editProfileSheet.photo")}
+                hint={t("editProfileSheet.photoHint")}
+                uploadLabel={t(
+                  isUploading
+                    ? "editProfileSheet.uploadingPhoto"
+                    : "editProfileSheet.changePhoto",
                 )}
-              </div>
+                removeLabel={t("editProfileSheet.removePhoto")}
+                busy={isUploading}
+                onFile={file => void photo(file)}
+                onRemove={
+                  form.image
+                    ? () => {
+                        clearError();
+                        patch({ image: null });
+                      }
+                    : undefined
+                }
+              />
               {uploadError && (
                 <p role="alert">{t("editProfileSheet.photoError")}</p>
               )}

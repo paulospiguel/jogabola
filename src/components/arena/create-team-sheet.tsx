@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ImagePlus, Shield, Trash2 } from "lucide-react";
+import { Check, Shield } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -25,6 +25,7 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { AthletePromptStep } from "./athlete-prompt-step";
 import { BottomSheet } from "./bottom-sheet";
+import { ImageField } from "./image-field";
 import { TeamBadge } from "./team-badge";
 import { TeamCategoryMultiSelect } from "./team-category-multi-select";
 
@@ -98,91 +99,6 @@ function LocalImagePreview({ file, label }: { file: File; label: string }) {
   );
 }
 
-function TeamLogoPickerField({
-  teamName,
-  logoFile,
-  disabled,
-  title,
-  formatsHint,
-  uploadAria,
-  uploadCta,
-  changeCta,
-  removeAria,
-  onSelectFile,
-  onClear,
-}: {
-  teamName: string;
-  logoFile: File | null;
-  disabled: boolean;
-  title: string;
-  formatsHint: string;
-  uploadAria: string;
-  uploadCta: string;
-  changeCta: string;
-  removeAria: string;
-  onSelectFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onClear: () => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-arena-control border border-arena-border bg-arena-surface/70 p-3">
-      <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-3">
-        {logoFile ? (
-          <div className="size-12 shrink-0 overflow-hidden rounded-arena-control border border-arena-border bg-arena-surface-el">
-            <LocalImagePreview file={logoFile} label={teamName || title} />
-          </div>
-        ) : (
-          <TeamBadge
-            teamId={1}
-            name={teamName || "JB"}
-            size="md"
-            className="size-12 rounded-arena-control"
-          />
-        )}
-        <div className="min-w-0">
-          <p className="text-arena-meta font-bold text-arena-text">{title}</p>
-          <p className="text-arena-label text-arena-text-muted">
-            {formatsHint}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex grow items-center gap-1.5">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={onSelectFile}
-          className="hidden"
-          aria-label={uploadAria}
-          disabled={disabled}
-        />
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => inputRef.current?.click()}
-          className="press inline-flex min-h-11 grow items-center justify-center gap-1.5 rounded-arena-control border border-arena-primary/35 bg-arena-primary/10 px-3 text-arena-meta font-bold text-arena-primary transition-colors hover:bg-arena-primary/15"
-        >
-          <ImagePlus size={14} strokeWidth={2.1} />
-          {logoFile ? changeCta : uploadCta}
-        </button>
-        {logoFile && (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={onClear}
-            aria-label={removeAria}
-            className="press flex size-11 shrink-0 items-center justify-center rounded-arena-control border border-arena-border bg-arena-surface-el text-arena-text-sec hover:border-arena-danger/40 hover:text-arena-danger"
-          >
-            <Trash2 size={14} />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export function CreateTeamSheet({
   onClose,
   expectedAccountId,
@@ -244,11 +160,7 @@ export function CreateTeamSheet({
     );
   };
 
-  const handleLogoFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
+  const handleLogoFile = (file: File) => {
     const validation = validateTeamLogoFile(file);
     if (!validation.ok) {
       setError(tLogo(`errors.${validation.reason}`));
@@ -398,19 +310,29 @@ export function CreateTeamSheet({
         disabled={saving || sessionChanged}
         className="min-h-0 min-w-0 flex-1 overflow-auto px-5 pb-8 pt-4"
       >
-        <TeamLogoPickerField
-          teamName={form.name}
-          logoFile={logoFile}
-          disabled={saving || sessionChanged}
-          title={tLogo("title")}
-          formatsHint={tLogo("formatsHint")}
-          uploadAria={tLogo("uploadAria")}
-          uploadCta={tLogo("uploadCta")}
-          changeCta={tLogo("changeCta")}
-          removeAria={tLogo("removeAria")}
-          onSelectFile={handleLogoFileSelect}
-          onClear={handleClearLogo}
-        />
+        <div className="mb-4 rounded-arena-control border border-arena-border bg-arena-surface/70 p-3">
+          <ImageField
+            preview={
+              logoFile ? (
+                <span className="block size-16 overflow-hidden rounded-arena-card border border-arena-border bg-arena-surface-el">
+                  <LocalImagePreview
+                    file={logoFile}
+                    label={form.name || tLogo("title")}
+                  />
+                </span>
+              ) : (
+                <TeamBadge teamId={1} name={form.name || "JB"} size="lg" />
+              )
+            }
+            title={tLogo("title")}
+            hint={tLogo("formatsHint")}
+            uploadLabel={logoFile ? tLogo("changeCta") : tLogo("uploadCta")}
+            removeLabel={tLogo("removeAria")}
+            disabled={saving || sessionChanged}
+            onFile={handleLogoFile}
+            onRemove={logoFile ? handleClearLogo : undefined}
+          />
+        </div>
 
         {/* Team Name */}
         <div className="mb-4">

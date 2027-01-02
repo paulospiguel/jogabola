@@ -163,6 +163,26 @@
   height: clamp(116px, 33vw, 176px) !important;
   font-size: var(--text-arena-display);
 }
+.pf-photo {
+  position: absolute;
+  right: 9%;
+  bottom: 24%;
+  border-radius: var(--radius-arena-pill);
+}
+.pf-photo .pf-monogram {
+  position: static;
+}
+.pf-photo > svg {
+  position: absolute;
+  right: 2%;
+  bottom: 2%;
+  box-sizing: content-box;
+  padding: 8px;
+  border: 2px solid var(--arena-night);
+  border-radius: var(--radius-arena-pill);
+  background: #c6ff00;
+  color: var(--arena-night);
+}
 .pf-play {
   pointer-events: none;
   position: absolute;
@@ -193,10 +213,6 @@
 .pf-radar,
 .pf-kicker {
   color: var(--arena-primary);
-}
-.pf-verified .pf-soft {
-  font-size: var(--text-arena-body);
-  padding-inline: 10px;
 }
 .pf-row {
   width: 100%;
@@ -427,8 +443,13 @@
   overflow: hidden;
   background: var(--arena-surface-el);
 }
-.pf-home[data-open="true"] .pf-monogram {
+.pf-home[data-open="true"] .pf-photo {
   inset: 0;
+}
+.pf-home[data-open="true"] .pf-photo > svg {
+  display: none;
+}
+.pf-home[data-open="true"] .pf-monogram {
   box-shadow: none;
 }
 .pf-home[data-open="true"] .pf-monogram > * {
@@ -515,8 +536,7 @@
 }
 @media (max-width: 365px) {
   .pf-country,
-  .pf-verified,
-  .pf-verified .pf-soft {
+  .pf-verified {
     font-size: var(--text-arena-body);
   }
   .pf-verified {
@@ -653,17 +673,6 @@ html[data-arena-theme]
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-}
-.pf-photo {
-  flex-wrap: wrap;
-  gap: 7px;
-  padding: 3px 0;
-}
-.pf-photo .pf-soft {
-  font-size: var(--text-arena-body);
-  padding: 8px 10px;
-  gap: 6px;
-  flex: auto;
 }
 .pf-tabs {
   display: flex;

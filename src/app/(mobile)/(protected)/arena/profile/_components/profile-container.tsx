@@ -1,7 +1,6 @@
 "use client";
 import { AnimatePresence } from "framer-motion";
 import {
-  Camera,
   ChevronRight,
   Globe2,
   LockKeyhole,
@@ -109,16 +108,6 @@ export function ProfileContainer({
               <Email size={19} aria-hidden="true" />
               {t(user.emailVerified ? "verified" : "unverified")}
             </span>
-            {!user.image && (
-              <button
-                type="button"
-                className="press pf-soft"
-                onClick={() => setActiveSheet("edit-profile")}
-              >
-                <Camera size={17} />
-                {t("photo")}
-              </button>
-            )}
           </div>
           <Link href="/arena/journey" prefetch={false} className="pf-row press">
             <Route className="pf-icon" aria-hidden="true" />

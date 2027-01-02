@@ -34,7 +34,3 @@ html .pf-verified {
   overflow-wrap: anywhere;
   row-gap: 6px;
 }
-
-html .pf-verified .pf-soft {
-  max-width: 100%;
-}

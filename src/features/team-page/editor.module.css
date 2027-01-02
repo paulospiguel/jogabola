@@ -191,35 +191,6 @@
   gap: 0.75rem;
   min-width: 0;
 }
-.asset,
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-.asset > svg,
-.asset img {
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.75rem;
-  object-fit: contain;
-  background: var(--color-arena-surface-el);
-}
-.asset > svg {
-  padding: 0.8rem;
-  color: var(--color-arena-text-muted);
-}
-.asset b {
-  font-size: 0.825rem;
-}
-.asset p {
-  font-size: 0.72rem;
-}
-.actions {
-  flex-wrap: wrap;
-}
-.actions button,
 .builder button[aria-pressed] {
   border-radius: 0.75rem;
   border: 1px solid var(--color-arena-border);
@@ -229,14 +200,10 @@
   font-weight: 650;
   color: var(--color-arena-text);
 }
-.actions button:first-child,
 .builder button[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--color-arena-primary) 38%, transparent);
   background: color-mix(in srgb, var(--color-arena-primary) 10%, transparent);
   color: var(--color-arena-primary);
-}
-.actions button + button:hover {
-  color: var(--color-arena-danger);
 }
 .builder {
   gap: 1.1rem;
