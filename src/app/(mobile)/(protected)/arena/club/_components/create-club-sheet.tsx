@@ -11,6 +11,7 @@ import {
   ArenaFormActions,
   ArenaInput,
 } from "@/components/arena/form-field";
+import { useToast } from "@/hooks/use-toast-custom";
 import { currentFootballSeason } from "@/lib/club-season";
 import { useInvalidateClub } from "../_hooks/use-club-calendar";
 import { useClubMessages } from "../_hooks/use-club-messages";
@@ -53,6 +54,7 @@ export function CreateClubSheet({
   );
   const messages = useClubMessages();
   const router = useRouter();
+  const { toast } = useToast();
   const invalidate = useInvalidateClub();
   const nameId = useId();
   const [name, setName] = useState(teamName);
@@ -77,7 +79,8 @@ export function CreateClubSheet({
     onError: () => {
       lock.current = false;
     },
-    onSuccess: async clubId => {
+    onSuccess: async (clubId, clubName) => {
+      if (!destination) toast.goal(t("created", { name: clubName }));
       await Promise.allSettled([
         invalidate(),
         cache.invalidateQueries({ queryKey: ["dashboard", "teams"] }),

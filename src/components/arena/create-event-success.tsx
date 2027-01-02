@@ -1,8 +1,9 @@
 "use client";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { BottomSheet } from "./bottom-sheet";
+import { GoalNet } from "./motion/goal-net";
 
 interface Props {
   created: { id: number; title: string; count: number };
@@ -20,9 +21,7 @@ export function CreateEventSuccess({ created, onClose }: Props) {
       closeOnOutsideClick={false}
     >
       <div className="callup-success min-h-0 overflow-y-auto overscroll-contain text-center text-arena-text">
-        <span className="mx-auto my-2 grid size-14 place-items-center rounded-full bg-arena-primary text-arena-on-primary">
-          <Check size={30} aria-hidden />
-        </span>
+        <GoalNet className="mb-3" />
         <h2 className="jb-font-esports wrap-anywhere text-arena-display font-bold">
           {created.title}
         </h2>

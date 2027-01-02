@@ -122,6 +122,7 @@
 }
 .entry[data-code="true"] .entry-photo {
   aspect-ratio: 3 / 2;
+  scale: 1.03;
 }
 .entry[data-code="true"] h1 {
   font-size: clamp(1.7rem, 9vw, 3rem);
@@ -400,12 +401,13 @@
     height: 100%;
     width: auto;
     min-width: 100%;
-    left: 67%;
-    translate: -67% -50%;
+    left: 97%;
+    translate: -97% -50%;
   }
   .entry[data-code="true"] .entry-photo {
-    left: 86%;
-    translate: -86% -50%;
+    left: 100%;
+    translate: -100% -50%;
+    transform-origin: right;
   }
   .entry-shot::before {
     background: linear-gradient(0deg, #021f1bdd, transparent 70%);
@@ -466,15 +468,15 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .entry-photo {
-    animation: entry-dolly 1.7s cubic-bezier(0.15, 0.7, 0.25, 1) both;
+    animation: entry-dolly 1.7s var(--ease-field) both;
   }
   .entry-shot h1,
   .entry-pane,
   .entry-error {
-    animation: entry-reveal 0.44s ease-out backwards;
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
   }
   .entry-shot h1 em {
-    animation: entry-reveal 0.5s 0.09s ease-out backwards;
+    animation: field-enter var(--motion-enter) 0.06s var(--ease-field) backwards;
   }
   .entry-pane {
     animation-delay: 0.06s;
@@ -482,13 +484,26 @@
   @supports (animation-timeline: view()) {
     .entry-photo {
       animation:
-        entry-dolly 1.7s cubic-bezier(0.15, 0.7, 0.25, 1) backwards,
+        entry-dolly 1.7s var(--ease-field) backwards,
         entry-pan linear both;
       animation-timeline: auto, view();
       animation-range:
         normal,
         exit 0% exit 100%;
     }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Out of the tunnel, towards the pitch. */
+  .entry[data-code="true"] .entry-photo {
+    animation: entry-walk 800ms var(--ease-field) backwards;
+    animation-timeline: auto;
+    animation-range: normal;
+  }
+}
+@keyframes entry-walk {
+  from {
+    scale: 1;
   }
 }
 @keyframes entry-pan {
@@ -499,11 +514,5 @@
 @keyframes entry-dolly {
   from {
     scale: 1.09;
-  }
-}
-@keyframes entry-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(9px);
   }
 }

@@ -5684,17 +5684,18 @@
     "loading": "Cargando..."
   },
   "passkeyPrompt": {
-    "title": "Activar Passkey",
-    "description": "Inicia sesión al instante la próxima vez — sin esperar códigos por correo electrónico.",
-    "feature1Title": "Inicio de sesión con un toque",
-    "feature1Sub": "FaceID, TouchID o PIN",
-    "feature2Title": "Más seguro",
-    "feature2Sub": "Sin contraseñas ni códigos",
-    "yes": "Activar ahora",
-    "no": "No preguntar de nuevo",
+    "title": "Entra sin esperar el código",
+    "description": "La próxima vez, usa el rostro, la huella o el PIN de este dispositivo.",
+    "privacy": "Tus datos biométricos nunca salen del dispositivo.",
+    "yes": "Activar clave de acceso",
+    "waiting": "Esperando tu confirmación",
     "skip": "Ahora no",
-    "success": "¡Passkey vinculada con éxito!",
-    "error": "No se pudo vincular la passkey."
+    "no": "No volver a preguntar",
+    "successTitle": "Listo. Entras con un toque",
+    "successDescription": "Puedes ver tu clave de acceso en Perfil, Seguridad.",
+    "done": "Continuar",
+    "cancelled": "No se ha activado. Inténtalo otra vez o déjalo para después.",
+    "error": "No se puede activar ahora. Sigues entrando con el código del correo."
   },
   "passkeyErrors": {
     "unsupported": "Este dispositivo o navegador no admite passkeys.",
@@ -6275,6 +6276,7 @@
       "openClub": "Abrir {club}"
     },
     "createClub": {
+      "created": "Club {name} creado",
       "title": "Crear club",
       "description": "El equipo {team} queda asociado al nuevo club y pasas a ser su administrador.",
       "nameLabel": "Nombre del club",

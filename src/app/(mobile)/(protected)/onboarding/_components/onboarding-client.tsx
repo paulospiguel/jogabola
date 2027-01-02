@@ -205,7 +205,7 @@ export function OnboardingClient({
             <Image
               src={
                 step === 1
-                  ? "/images/website/huddle.webp"
+                  ? "/images/arena/plantel.webp"
                   : step === 2
                     ? "/images/website/field-mobile.webp"
                     : "/images/website/tunel.webp"

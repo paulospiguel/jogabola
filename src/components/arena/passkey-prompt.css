@@ -1,0 +1,176 @@
+.passkey-prompt {
+  overflow-y: auto;
+  padding: 8px 20px max(16px, env(safe-area-inset-bottom));
+}
+/* The centre circle frames the fingerprint; same night pitch in both themes. */
+.passkey-pitch {
+  --lime: #c6ff00;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 148px;
+  overflow: hidden;
+  border-radius: var(--radius-arena-card);
+  background: var(--arena-night);
+  color: var(--lime);
+}
+/* Takes the room of the lines that leave, so the sheet keeps its height. */
+[data-status="done"] .passkey-pitch {
+  height: 231px;
+}
+.passkey-pitch > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.passkey-lines,
+.passkey-circle {
+  stroke: #fff;
+  stroke-opacity: 0.22;
+  stroke-width: 1.5;
+}
+.passkey-circle {
+  transform-origin: 180px 74px;
+  transition:
+    fill var(--motion-pass) ease,
+    stroke-opacity var(--motion-pass) ease;
+}
+.passkey-run {
+  stroke: var(--lime);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 26 74;
+  opacity: 0;
+  transform-origin: 180px 74px;
+  transition: opacity var(--motion-pass) ease;
+}
+.passkey-mark {
+  position: relative;
+}
+[data-status="waiting"] .passkey-run {
+  opacity: 1;
+}
+[data-status="done"] .passkey-circle {
+  fill: var(--lime);
+  stroke-opacity: 0;
+}
+[data-status="done"] .passkey-mark {
+  color: var(--arena-night);
+}
+
+.passkey-copy {
+  padding-top: 20px;
+  text-align: center;
+}
+.passkey-copy h2 {
+  color: var(--color-arena-text);
+  font: 700 var(--text-arena-heading) / 1.1 var(--font-barlow-condensed);
+  text-wrap: balance;
+}
+.passkey-copy p {
+  margin: 8px auto 0;
+  max-width: 34ch;
+  color: var(--color-arena-text-sec);
+  font-size: var(--text-arena-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.passkey-copy .passkey-privacy {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  max-width: none;
+  font-size: var(--text-arena-meta);
+}
+.passkey-privacy svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-arena-primary);
+}
+.passkey-note {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-arena-border);
+  border-radius: var(--radius-arena-control);
+  background: var(--color-arena-surface-el);
+  color: var(--color-arena-text);
+  font-size: var(--text-arena-body);
+  line-height: 1.4;
+  text-align: center;
+}
+.passkey-note[data-tone="error"] {
+  border-color: var(--color-arena-danger);
+}
+.passkey-actions {
+  padding-top: 20px;
+}
+.passkey-later {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+  padding-top: 8px;
+}
+.passkey-later button {
+  min-height: 44px;
+  flex: 1 1 auto;
+  padding-inline: 12px;
+  border-radius: var(--radius-arena-control);
+  color: var(--color-arena-text-sec);
+  font-size: var(--text-arena-body);
+  font-weight: 600;
+}
+.passkey-later button:hover {
+  color: var(--color-arena-text);
+}
+.passkey-later button:focus-visible {
+  outline: 2px solid var(--color-arena-primary);
+}
+.passkey-later button:disabled {
+  opacity: 0.5;
+}
+
+@keyframes passkey-ridge {
+  from {
+    stroke-dashoffset: 30;
+  }
+}
+@keyframes passkey-lap {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The print draws itself once, ridge by ridge. */
+  .passkey-mark path {
+    stroke-dasharray: 30;
+    animation: passkey-ridge 620ms var(--ease-field) backwards;
+    animation-delay: 180ms;
+  }
+  .passkey-mark path:nth-child(3n + 2) {
+    animation-delay: 260ms;
+  }
+  .passkey-mark path:nth-child(3n) {
+    animation-delay: 340ms;
+  }
+  [data-status="done"] .passkey-mark path {
+    animation-duration: var(--motion-sheet);
+    animation-delay: 120ms;
+  }
+  [data-status="waiting"] .passkey-run {
+    animation: passkey-lap 1.4s linear infinite;
+  }
+  [data-status="done"] .passkey-circle {
+    animation: field-pop var(--motion-sheet) var(--ease-land);
+  }
+}
+
+@media (max-height: 460px) {
+  .passkey-prompt .passkey-pitch {
+    height: 96px;
+  }
+}

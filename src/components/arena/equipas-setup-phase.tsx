@@ -108,9 +108,9 @@ export function EquipasSetupPhase({
         </div>
         <div className="h-[5px] overflow-hidden rounded-full bg-white/[0.06]">
           <div
-            className="h-full rounded-full transition-[width] duration-300"
+            className="h-full origin-left transition-transform duration-[var(--motion-sheet)] ease-[var(--ease-field)]"
             style={{
-              width: `${Math.min(100, (filled / required) * 100)}%`,
+              transform: `scaleX(${Math.min(1, filled / required)})`,
               background: statusOk ? "#22C55E" : "#F59E0B",
             }}
           />

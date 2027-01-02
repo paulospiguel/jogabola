@@ -5684,17 +5684,18 @@
     "loading": "A carregar..."
   },
   "passkeyPrompt": {
-    "title": "Ativar Passkey",
-    "description": "Entra de forma instantânea da próxima vez — sem esperar por códigos no email.",
-    "feature1Title": "Entrada num toque",
-    "feature1Sub": "FaceID, TouchID ou PIN",
-    "feature2Title": "Mais seguro",
-    "feature2Sub": "Sem palavras-passe nem códigos",
-    "yes": "Ativar agora",
-    "no": "Não perguntar novamente",
+    "title": "Entra sem esperar pelo código",
+    "description": "Da próxima vez, usa o rosto, a impressão digital ou o PIN deste dispositivo.",
+    "privacy": "Os teus dados biométricos nunca saem do dispositivo.",
+    "yes": "Ativar chave de acesso",
+    "waiting": "A aguardar a tua confirmação",
     "skip": "Agora não",
-    "success": "Passkey ativada com sucesso!",
-    "error": "Não foi possível associar a passkey."
+    "no": "Não perguntar novamente",
+    "successTitle": "Já está. Entras com um toque",
+    "successDescription": "Podes ver a tua chave de acesso em Perfil, Segurança.",
+    "done": "Continuar",
+    "cancelled": "Não ficou ativada. Tenta outra vez ou deixa para depois.",
+    "error": "Não foi possível ativar agora. Continuas a entrar com o código do email."
   },
   "passkeyErrors": {
     "unsupported": "Este dispositivo ou navegador não suporta passkeys.",
@@ -6275,6 +6276,7 @@
       "openClub": "Abrir {club}"
     },
     "createClub": {
+      "created": "Clube {name} criado",
       "title": "Criar clube",
       "description": "A equipa {team} fica associada ao novo clube e passas a ser o administrador.",
       "nameLabel": "Nome do clube",

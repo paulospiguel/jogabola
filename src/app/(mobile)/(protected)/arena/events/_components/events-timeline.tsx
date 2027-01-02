@@ -91,7 +91,7 @@ export function FeaturedEventTimelineItem({
         </div>
         {max && (
           <div className="fixture-progress">
-            <div style={{ width: `${percent}%` }} />
+            <div style={{ transform: `scaleX(${percent / 100})` }} />
           </div>
         )}
         <span className="fixture-primary">

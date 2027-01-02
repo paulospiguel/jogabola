@@ -20,7 +20,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     data-slot="select-trigger"
     className={cn(
-      "flex h-11 w-full min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-arena-border bg-arena-surface-el px-3.5 py-0 text-left text-sm font-semibold leading-normal text-arena-text outline-none transition-colors hover:border-arena-text-muted/60 focus-visible:border-arena-primary focus-visible:ring-2 focus-visible:ring-arena-primary/25 aria-[invalid=true]:border-arena-danger aria-[invalid=true]:focus-visible:ring-arena-danger/25 disabled:cursor-not-allowed disabled:opacity-55 data-[placeholder]:font-normal data-[placeholder]:text-arena-text-muted [&>span]:min-w-0 [&>span]:truncate",
+      "press flex h-11 w-full min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-arena-border bg-arena-surface-el px-3.5 py-0 text-left text-sm font-semibold leading-normal text-arena-text outline-none transition-colors hover:border-arena-text-muted/60 focus-visible:border-arena-primary focus-visible:ring-2 focus-visible:ring-arena-primary/25 aria-[invalid=true]:border-arena-danger aria-[invalid=true]:focus-visible:ring-arena-danger/25 disabled:cursor-not-allowed disabled:opacity-55 data-[placeholder]:font-normal data-[placeholder]:text-arena-text-muted [&>span]:min-w-0 [&>span]:truncate",
       className,
     )}
     {...props}

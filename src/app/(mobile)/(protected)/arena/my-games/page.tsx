@@ -94,7 +94,7 @@ export default async function PersonalGamesPage({
         </output>
       )}
       {games.length ? (
-        <ul className="grid gap-2">
+        <ul className="motion-lineup grid gap-2">
           {games.map(game => (
             <li key={game.id}>
               {canOpen(game) ? (

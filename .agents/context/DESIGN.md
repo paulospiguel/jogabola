@@ -96,6 +96,7 @@ Para identidade consistente em qualquer modelo, usar sempre estes componentes em
 7. **Componentes partilhados não se redefinem por página** (`.arena-team-pick`, bottom nav, `.jb-card`, `.jb-check`). Se falta uma variante, acrescenta-se ao componente.
 8. **Sem cores aleatórias** em avatares e emblemas.
 9. **Verificar os dois temas** em telemóvel e desktop: texto ≥ 4,5:1, bordas de controlos e indicadores ≥ 3:1, texto sobre fotografia confirmado a olho.
+10. **Fotografia da Arena** (`public/images/arena/`): futebol amador português à noite, em campo sintético de bairro, com mulheres e homens de várias idades. Equipa da casa de branco e verde-escuro, adversário e coletes em laranja `#E8642A`, bola branca com pentágonos verdes. Assunto à direita e lado esquerdo escuro para o texto. Uma imagem por mensagem (jogo, treino, outro, plantel, cobranças, perfil), sem marcas, letras, bancadas cheias nem relva em xadrez. As fotos em `public/images/website/` também servem o site público: não as substituir.
 
 ### Superfícies Especiais Aprovadas nos Mockups
 
@@ -155,12 +156,20 @@ A escala vive em `src/styles/arena-scale.css`. O teste `src/lib/arena-scale.test
   - Pills de filtro / contadores / avatares: `rounded-full`
 - **Sombras:** subtis e funcionais (`shadow-2xs` / `shadow-sm` em cartões brancos; `shadow-md` no Hero de noite; sem neon glow no tema claro).
 - **Alvos de toque e contraste:** mínimo `44×44px` em botões/links interativos móveis; contraste mínimo **WCAG AA** (`4,5:1` em texto, `3:1` em bordas e indicadores essenciais).
-- **Microinterações:**
-  - `.press` / `.btn-press` (`scale(0.97)`, `120ms`) em todo elemento clicável.
-  - Entrada de ecrã: fade + `y: 8–10px` em `220ms` (`cubic-bezier(0.4, 0, 0.2, 1)`).
-  - Listas: stagger subtil `25–30ms` por item.
-  - `<BottomSheet />`: abertura spring `320ms` (`cubic-bezier(0.16, 1, 0.3, 1)`).
-  - Respeitar sempre `prefers-reduced-motion`.
+- **Microinterações** (tokens em `src/styles/motion.css`, gestos em `src/components/arena/motion/`):
+  - O estado muda sempre primeiro; o movimento só o decora e nunca bloqueia uma ação. Com `prefers-reduced-motion` fica o estado e desaparece a deslocação.
+  - Usar os tokens `--motion-touch` (`120ms`), `--motion-pass` (`260ms`), `--motion-enter` (`220ms`), `--motion-sheet` (`320ms`), `--motion-exit` (`200ms`), `--motion-goal` (`760ms`) e as curvas `--ease-field` e `--ease-land`. Não criar curvas ou animações de entrada por ecrã.
+  - **Toque:** `.press` / `.btn-press` (`scale(0.97)`) em todo o elemento clicável. As ações primárias marcam o ponto tocado.
+  - **Passe:** a seleção viaja entre opções. É automático em grupos que usem `aria-pressed`, `aria-current` ou `aria-selected` (`<FieldGestures />`).
+  - **Linha de campo:** o contorno desenha-se ao focar; o erro abana uma vez (`Input`, `Textarea`, `SelectTrigger`).
+  - **Presença:** a bola segue do botão para o lugar no campo (`kickBall`) e a resposta entra como carimbo (`.motion-stamp`).
+  - **Marcador:** `<ScoreText>` roda só os algarismos que mudaram.
+  - **Entrada em campo:** `.motion-enter` num bloco e `.motion-lineup` numa lista (`28ms` por item, até oito).
+  - **Cartão:** sobe `2px` com o rato e a seta avança.
+  - **Folha:** `<BottomSheet />` entra em `320ms`, arrasta-se pela pega ou pelo título e sai em `200ms`.
+  - **Golo:** `<GoalNet />` ou `toast.goal`, só em conquistas (convocatória, equipa ou clube criados, pagamento validado).
+  - **Apito:** o sino abana com avisos por ler e o ponto de não lida encolhe.
+  - **Interruptor:** botão redondo e liso, sem aparência de bola; a caixa de seleção desenha o visto.
 
 ---
 

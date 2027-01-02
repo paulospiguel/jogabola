@@ -6,39 +6,43 @@ import {
   useTransform,
 } from "framer-motion";
 import { ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ScoreText } from "@/components/arena/motion/score-text";
 import type { Charge } from "@/hooks/use-payments";
 import { useChargeFormat } from "../_hooks/use-charge-format";
 import { totals } from "../ledger";
 
+/** Plays only when the received total really rises while on screen. */
+function FaceLight({ received }: { received: number }) {
+  const [last, setLast] = useState({ received, rises: 0 });
+  if (last.received !== received)
+    setLast({
+      received,
+      rises: last.rises + (received > last.received ? 1 : 0),
+    });
+  return last.rises ? <i key={last.rises} className="pay-light" /> : null;
+}
+
 export function Cover({
   field = false,
   ball = false,
+  received,
 }: {
   field?: boolean;
   ball?: boolean;
+  received?: number;
 }) {
   const { scrollY } = useScroll(),
     reduce = useReducedMotion();
   const y = useTransform(scrollY, [0, 330], [0, 28]);
   return (
-    <>
-      <motion.div
-        aria-hidden
-        className={`pay-photo ${field ? "field" : ball ? "ball" : ""}`}
-        style={{ y: reduce ? 0 : y }}
-      />
-      <svg
-        className="pay-route"
-        aria-hidden="true"
-        viewBox="0 0 64 64"
-        stroke="currentColor"
-        strokeWidth="2"
-        fill="none"
-      >
-        <path d="M1 1l8 8m-8 0 8-8M48 51l10 4 2-10" />
-        <path strokeDasharray="5 5" d="M15 10Q51 26 58 55" />
-      </svg>
-    </>
+    <motion.div
+      aria-hidden
+      className={`pay-photo ${field ? "field" : ball ? "ball" : ""}`}
+      style={{ y: reduce ? 0 : y }}
+    >
+      {!field && received !== undefined && <FaceLight received={received} />}
+    </motion.div>
   );
 }
 export function Meter({ value }: { value: number }) {
@@ -67,10 +71,12 @@ export function Summary({
   );
   return (
     <section className="pay-hero" data-field={byEvent}>
-      <Cover field={byEvent} />
+      <Cover field={byEvent} received={stats.confirmed} />
       <h2>{manage ? t("received") : t("paid")}</h2>
       <div className="pay-amount">
-        <strong key={stats.confirmed}>{fmt(stats.confirmed)}</strong>{" "}
+        <strong>
+          <ScoreText>{fmt(stats.confirmed)}</ScoreText>
+        </strong>{" "}
         {t("of", { value: fmt(stats.expected) })}
       </div>
       <div className="pay-meter">

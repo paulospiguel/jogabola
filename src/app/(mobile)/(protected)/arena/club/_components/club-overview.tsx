@@ -72,13 +72,13 @@ function NextGame() {
           priority
           fill
           alt=""
-          src="/images/website/field.webp"
+          src="/images/arena/campo.webp"
           sizes="(min-width:1024px) 55vw, 100vw"
-          className="absolute inset-0 -z-20 object-cover object-[62%_42%] transition-transform duration-700 motion-safe:group-hover:scale-105"
+          className="absolute inset-0 -z-20 object-cover object-[94%_48%] transition-transform duration-700 motion-safe:group-hover:scale-105"
         />
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(115deg,rgba(8,18,14,.96)_5%,rgba(8,18,14,.68)_68%,rgba(8,18,14,.41))]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(115deg,rgba(8,18,14,.92)_5%,rgba(8,18,14,.5)_55%,rgba(8,18,14,.1))]"
         />
         <div className="flex w-full flex-wrap items-center justify-between gap-2 text-arena-meta font-bold">
           <span className="flex items-center gap-2 uppercase tracking-wider text-[#c6ff00]">

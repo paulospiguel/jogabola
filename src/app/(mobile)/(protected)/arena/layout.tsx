@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/arena/bottom-nav";
 import { DesktopTopBar } from "@/components/arena/desktop-top-bar";
 import { ArenaTeamScope } from "@/components/arena/locked-team-context";
@@ -52,21 +51,6 @@ export default async function ArenaLayout({
   const sidebarOpen =
     (await cookies()).get(SIDEBAR_COOKIE_NAME)?.value !== "false";
 
-  const t = await getTranslations("passkeyPrompt");
-  const passkeyTranslations = {
-    title: t("title"),
-    description: t("description"),
-    feature1Title: t("feature1Title"),
-    feature1Sub: t("feature1Sub"),
-    feature2Title: t("feature2Title"),
-    feature2Sub: t("feature2Sub"),
-    yes: t("yes"),
-    no: t("no"),
-    skip: t("skip"),
-    success: t("success"),
-    error: t("error"),
-  };
-
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>
       <TeamGateProvider
@@ -75,11 +59,7 @@ export default async function ArenaLayout({
         role={role}
         hasTeam={hasTeam}
       >
-        <PasskeyPromptGate
-          hasPasskey={hasPasskey}
-          userId={user.id}
-          translations={passkeyTranslations}
-        />
+        <PasskeyPromptGate enabled={hasTeam && !hasPasskey} userId={user.id} />
         <ArenaTeamScope>
           <div className="jb-arena flex min-h-screen w-full">
             <ArenaSidebar />

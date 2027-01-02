@@ -80,7 +80,7 @@ export function PendingInvitations({ teamId, kind }: PendingInvitationsProps) {
           {t("revokeError")}
         </p>
       )}
-      <ul className="divide-y divide-arena-border rounded-arena-card border border-arena-border bg-arena-surface">
+      <ul className="motion-lineup divide-y divide-arena-border rounded-arena-card border border-arena-border bg-arena-surface">
         {data.map(invite => (
           <li key={invite.id} className="flex items-center gap-2 py-1 pl-3.5">
             <div className="min-w-0 flex-1 wrap-anywhere py-2">

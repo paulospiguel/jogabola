@@ -16,9 +16,7 @@ export function AuthHero({
       <div className="entry-photo">
         <Image
           alt=""
-          src={
-            code ? "/images/website/tunel.webp" : "/images/website/field.webp"
-          }
+          src={code ? "/images/website/tunel.webp" : "/images/arena/campo.webp"}
           sizes="(min-width: 860px) 65vw, 100vw"
           fill
           priority
@@ -26,7 +24,7 @@ export function AuthHero({
         {!code && (
           <TacticalPass
             height={219}
-            route="M245 150 C270 105 280 60 255 35"
+            route="M297 147 C317 137 331 110 329 74"
             originMarker="dot"
           />
         )}
