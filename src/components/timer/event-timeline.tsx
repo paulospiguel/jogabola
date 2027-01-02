@@ -93,7 +93,7 @@ function TimelineRow({
         )}
       </div>
       <span
-        className="max-w-[72px] shrink-0 truncate rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase"
+        className="max-w-[72px] shrink-0 truncate rounded-md px-2 py-0.5 text-2xs font-extrabold uppercase"
         style={{ background: `${team.color}22`, color: team.color }}
       >
         {team.name}

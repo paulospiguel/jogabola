@@ -88,6 +88,14 @@ export function SquadControls({ state }: { state: State }) {
     s = useTranslations("plantel");
   const { cards, setCards, search, setSearch, filters, setFilters, setPanel } =
     state;
+  const { manage } = state;
+  const counts = Object.fromEntries(
+    (["all", "GK", "DEF", "MID", "FWD"] as const).map(pos => [
+      pos,
+      filterSquad(state.players, search, { ...filters, position: pos }, manage)
+        .length,
+    ]),
+  );
   return (
     <>
       <div className="sq-toolbar">
@@ -132,9 +140,17 @@ export function SquadControls({ state }: { state: State }) {
             className="press"
             key={pos}
             aria-pressed={filters.position === pos}
+            aria-label={t("filters.chipLabel", {
+              position:
+                pos === "all" ? t("positions.all") : t(`positions.${pos}`),
+              count: counts[pos],
+            })}
             onClick={() => setFilters({ ...filters, position: pos })}
           >
-            {pos === "all" ? t("filters.all") : t(`positionShort.${pos}`)}
+            <span>
+              {pos === "all" ? t("filters.all") : t(`positionShort.${pos}`)}
+            </span>
+            <b aria-hidden="true">{counts[pos]}</b>
           </button>
         ))}
         <button

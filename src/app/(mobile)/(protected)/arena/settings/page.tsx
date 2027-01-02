@@ -8,5 +8,5 @@ export default async function ArenaSettingsPage() {
     redirect("/auth");
   }
 
-  redirect("/arena/profile?sheet=notifications");
+  redirect("/arena/profile");
 }

@@ -1,6 +1,7 @@
 import { passkeyClient } from "@better-auth/passkey/client";
 import { emailOTPClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
+import { useSyncExternalStore } from "react";
 
 function getClientBaseURL(): string {
   if (typeof window !== "undefined") {
@@ -22,7 +23,26 @@ export const authClient = createAuthClient({
   plugins: [emailOTPClient(), passkeyClient()],
 });
 
-export const { signIn, signOut, signUp, getSession, useSession } = authClient;
+export const { signIn, signOut, signUp, getSession } = authClient;
+
+const subscribeNever = () => () => {};
+
+/**
+ * Hydration-safe session hook. The client store can already hold a session
+ * on the first client render, which differs from the server HTML and forces
+ * React to regenerate the tree (and re-render client-only scripts). Until
+ * hydration finishes it reports the same "loading, no user" state as the
+ * server.
+ */
+export function useSession(): ReturnType<typeof authClient.useSession> {
+  const session = authClient.useSession();
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  return hydrated ? session : { ...session, data: null, isPending: true };
+}
 export const emailOtp = authClient.emailOtp;
 export const passkey = authClient.passkey;
 

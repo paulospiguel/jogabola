@@ -925,7 +925,7 @@
       "evolution": "Evolución de Calificación por Partido",
       "periods": {
         "last10": "Últimos 10 partidos",
-        "season": "Temporada 2024"
+        "season": "Temporada {season}"
       }
     },
     "roles": {
@@ -1399,7 +1399,8 @@
       "athlete": "Atleta"
     },
     "quickActions": {
-      "label": "Acciones rápidas"
+      "label": "Acciones rápidas",
+      "team": "Equipo"
     },
     "pending": {
       "title": "Pendientes",
@@ -1868,7 +1869,9 @@
     },
     "errors": {
       "TEAM_ARCHIVED": "Este equipo está archivado y no admite cambios."
-    }
+    },
+    "eventNotFoundDescription": "El evento se ha eliminado o no tienes acceso a él. Vuelve a la lista para elegir otro.",
+    "backToEvents": "Volver a los eventos"
   },
   "matchSimulator": {
     "playerCard": {
@@ -1955,7 +1958,13 @@
     },
     "format": "Formato",
     "formatOption": "Fútbol {players}",
-    "formatReset": "Cambiar de formato inicia un nuevo escenario."
+    "formatReset": "Cambiar de formato inicia un nuevo escenario.",
+    "zoom": {
+      "label": "Zoom del campo",
+      "in": "Acercar",
+      "out": "Alejar",
+      "reset": "Restablecer zoom"
+    }
   },
   "arenaNav": {
     "simulator": "Simulador",
@@ -1969,7 +1978,6 @@
     "notifications": "Notificaciones",
     "payments": "Pagos",
     "profile": "Perfil",
-    "settings": "Configuraciones",
     "timer": "Cronómetro",
     "signOut": "Cerrar Sesión",
     "teamSwitcher": {
@@ -2555,7 +2563,8 @@
       "new": "Nuevos",
       "pending": "Pendientes",
       "reserves": "Reservas",
-      "clear": "Limpiar filtros"
+      "clear": "Limpiar filtros",
+      "chipLabel": "{position}: {count, plural, one {# jugador} other {# jugadores}}"
     },
     "subtitle": "Central de atletas recurrentes: gestiona verificados, añadidos manualmente, listas y comunicación directa.",
     "groups": {
@@ -4013,7 +4022,7 @@
   "notFound": {
     "callVARButton": "LLAMAR VAR (IR A LA PÁGINA PRINCIPAL)",
     "description": "El esquema táctico falló. La jugada fue interrumpida por el juez de línea porque el destino que buscas no fue encontrado en el campo.",
-    "footer": "JOGABOLA @ 2024 • TÁCTICAMENTE PERDIDO",
+    "footer": "JOGABOLA @ {year} • TÁCTICAMENTE PERDIDO",
     "labelRefresh": "REFRESCAR",
     "labelVAR": "VAR",
     "mapButton": "MAPA (VER MAPA DEL SITIO)",
@@ -4027,7 +4036,8 @@
     },
     "subtitle": "Formación Incorrecta: Página Desalineada",
     "title": "404 - ¡FUERA DE JUEGO!",
-    "warning": "ERROR DE POSICIONAMIENTO"
+    "warning": "ERROR DE POSICIONAMIENTO",
+    "backButton": "Volver atrás"
   },
   "notificationsPage": {
     "readError": "No se pudo marcar como leída. Inténtalo de nuevo.",
@@ -4038,7 +4048,8 @@
     "allRead": "Todas las notificaciones leídas",
     "empty": {
       "description": "No tienes notificaciones pendientes en este momento. Vuelve más tarde para novedades.",
-      "title": "Todo al día"
+      "title": "Todo al día",
+      "cta": "Gestionar notificaciones"
     },
     "header": {
       "description": "Mantente al tanto de todo lo que sucede en tu equipo y en tus partidos.",
@@ -4662,32 +4673,9 @@
     "title": "Resultados de búsqueda"
   },
   "settingsPage": {
-    "fields": {
-      "pushNotifications": "Notificaciones Push",
-      "pushNotificationsHelp": "Recibir alertas sobre nuevos partidos, convocatorias y pagos."
-    },
-    "header": {
-      "description": "Personaliza tu experiencia en JogaBola Arena y gestiona tus notificaciones.",
-      "eyebrow": "Configuraciones",
-      "title": "Preferencias"
-    },
     "messages": {
       "error": "Error al guardar configuraciones. Inténtalo de nuevo.",
       "success": "¡Configuraciones guardadas con éxito!"
-    },
-    "sections": {
-      "language": {
-        "description": "Elige el idioma que prefieres usar en la plataforma.",
-        "title": "Idioma de la Interfaz"
-      },
-      "notifications": {
-        "description": "Gestiona cómo y cuándo quieres recibir avisos del equipo.",
-        "title": "Notificaciones"
-      },
-      "teamSettings": {
-        "title": "Ajustes del equipo",
-        "description": "Logo, categorías y alcance de {team} para partidos y nuevos atletas."
-      }
     }
   },
   "sidebar": {

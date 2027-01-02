@@ -1,7 +1,6 @@
 import {
   CalendarDays,
   type LucideIcon,
-  Settings,
   Shield,
   ShieldCheck,
   Users,
@@ -23,7 +22,7 @@ export interface SidebarNavItem {
 }
 
 export interface SidebarNavGroup {
-  id: "primary" | "secondary";
+  id: "primary";
   items: SidebarNavItem[];
 }
 
@@ -69,15 +68,6 @@ export const SIDEBAR_PAYMENTS_ITEM: SidebarNavItem = {
   requiresTeam: true,
 };
 
-export const SIDEBAR_SECONDARY_ITEMS: SidebarNavItem[] = [
-  {
-    href: "/arena/settings",
-    icon: Settings,
-    labelKey: "settings",
-    requiresTeam: false,
-  },
-];
-
 export function getSidebarGroups({
   showStaff,
   clubCalendarEnabled = FEATURES.clubCalendar,
@@ -98,10 +88,6 @@ export function getSidebarGroups({
     {
       id: "primary",
       items: primaryItems,
-    },
-    {
-      id: "secondary",
-      items: SIDEBAR_SECONDARY_ITEMS,
     },
   ];
 }

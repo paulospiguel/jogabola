@@ -925,7 +925,7 @@
       "evolution": "Evolução da Nota por Jogo",
       "periods": {
         "last10": "Últimos 10 jogos",
-        "season": "Época 2024"
+        "season": "Época {season}"
       }
     },
     "roles": {
@@ -1398,7 +1398,8 @@
       "athlete": "Atleta"
     },
     "quickActions": {
-      "label": "Ações rápidas"
+      "label": "Ações rápidas",
+      "team": "Equipa"
     },
     "pending": {
       "title": "Pendentes",
@@ -1868,7 +1869,9 @@
     },
     "errors": {
       "TEAM_ARCHIVED": "Esta equipa está arquivada e não aceita alterações."
-    }
+    },
+    "eventNotFoundDescription": "O evento foi removido ou não tens acesso a ele. Volta à lista para escolher outro.",
+    "backToEvents": "Voltar aos eventos"
   },
   "matchSimulator": {
     "playerCard": {
@@ -1955,7 +1958,13 @@
     },
     "format": "Formato",
     "formatOption": "Futebol de {players}",
-    "formatReset": "Mudar o formato inicia um novo cenário."
+    "formatReset": "Mudar o formato inicia um novo cenário.",
+    "zoom": {
+      "label": "Zoom do campo",
+      "in": "Aproximar",
+      "out": "Afastar",
+      "reset": "Repor zoom"
+    }
   },
   "arenaNav": {
     "simulator": "Simulador",
@@ -1969,7 +1978,6 @@
     "notifications": "Notificações",
     "payments": "Cobranças",
     "profile": "Perfil",
-    "settings": "Definições",
     "timer": "Cronómetro",
     "signOut": "Sair",
     "teamSwitcher": {
@@ -2555,7 +2563,8 @@
       "new": "Novos",
       "pending": "Pendentes",
       "reserves": "Reservas",
-      "clear": "Limpar filtros"
+      "clear": "Limpar filtros",
+      "chipLabel": "{position}: {count, plural, one {# jogador} other {# jogadores}}"
     },
     "subtitle": "Central de atletas recorrentes: gere verificados, adicionados manualmente, listas e comunicação direta.",
     "groups": {
@@ -3993,7 +4002,7 @@
   "notFound": {
     "callVARButton": "VAR (IR PARA A PÁGINA INICIAL)",
     "description": "O esquema tático falhou. A jogada foi interrompida pelo árbitro assistente porque o destino que procuras não foi encontrado em campo.",
-    "footer": "JOGABOLA @ 2024 • TATICAMENTE PERDIDO",
+    "footer": "JOGABOLA @ {year} • TATICAMENTE PERDIDO",
     "labelRefresh": "ATUALIZAR",
     "labelVAR": "VAR",
     "mapButton": "MAPA (VER MAPA DE)",
@@ -4007,7 +4016,8 @@
     },
     "subtitle": "Formação Incorreta: Página Desalinhada",
     "title": "404 - FORA DE JOGO!",
-    "warning": "ERRO DE POSICIONAMENTO"
+    "warning": "ERRO DE POSICIONAMENTO",
+    "backButton": "Voltar atrás"
   },
   "notificationsPage": {
     "readError": "Não foi possível marcar como lida. Tenta novamente.",
@@ -4018,7 +4028,8 @@
     "allRead": "Todas as notificações lidas",
     "empty": {
       "description": "Não tens notificações pendentes de momento. Volta mais tarde para novidades.",
-      "title": "Tudo em dia"
+      "title": "Tudo em dia",
+      "cta": "Gerir notificações"
     },
     "header": {
       "description": "Fica a par de tudo o que acontece na tua equipa e nos teus jogos.",
@@ -4642,32 +4653,9 @@
     "title": "Resultados da pesquisa"
   },
   "settingsPage": {
-    "fields": {
-      "pushNotifications": "Notificações Push",
-      "pushNotificationsHelp": "Receber alertas sobre novos jogos, convocatórias e pagamentos."
-    },
-    "header": {
-      "description": "Personaliza a tua experiência no JogaBola Arena e gere as tuas notificações.",
-      "eyebrow": "Configurações",
-      "title": "Preferências"
-    },
     "messages": {
       "error": "Erro ao guardar configurações. Tenta novamente.",
       "success": "Configurações guardadas com sucesso!"
-    },
-    "sections": {
-      "language": {
-        "description": "Escolhe o idioma que preferes usar na plataforma.",
-        "title": "Idioma da Interface"
-      },
-      "notifications": {
-        "description": "Gere como e quando queres receber avisos da equipa.",
-        "title": "Notificações"
-      },
-      "teamSettings": {
-        "title": "Definições da equipa",
-        "description": "Logo, escalões e visibilidade de {team} para jogos e novos atletas."
-      }
     }
   },
   "sidebar": {

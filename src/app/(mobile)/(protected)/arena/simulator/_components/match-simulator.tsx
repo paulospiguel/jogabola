@@ -290,18 +290,21 @@ function MatchScenario({ format }: { format: MatchFormat }) {
               <RotateCcw size={16} aria-hidden="true" />
               {t("restart")}
             </button>
-            <label className="flex items-center gap-2 text-arena-body text-arena-text-sec">
-              {t("speed")}
-              <ArenaSelect
-                className="w-auto min-w-24 rounded-full px-4"
-                value={String(speed)}
-                onValueChange={rate => setSpeed(Number(rate))}
-                options={[1, 2, 4].map(rate => ({
-                  value: rate,
-                  label: `${rate}×`,
-                }))}
-              />
-            </label>
+            <fieldset className="m-0 flex min-w-0 items-center gap-2 border-0 p-0 text-arena-body text-arena-text-sec">
+              <legend className="sr-only">{t("speed")}</legend>
+              <span aria-hidden="true">{t("speed")}</span>
+              {[1, 2, 4].map(rate => (
+                <button
+                  key={rate}
+                  type="button"
+                  aria-pressed={speed === rate}
+                  onClick={() => setSpeed(rate)}
+                  className="press min-h-11 min-w-11 rounded-arena-control border border-arena-border bg-arena-bg px-2 font-semibold aria-pressed:border-arena-primary aria-pressed:bg-arena-primary/10 aria-pressed:text-arena-text"
+                >
+                  {rate}×
+                </button>
+              ))}
+            </fieldset>
           </div>
         </section>
         <Substitutions

@@ -20,14 +20,14 @@ export async function PersonalCallupLinks({ userId }: { userId: string }) {
     >
       <Link
         href="/arena/my-games"
-        className="press flex min-h-11 items-center gap-2 rounded-arena-control border border-arena-border bg-arena-surface px-3 font-semibold text-arena-text"
+        className="press flex min-h-11 items-center gap-2 rounded-arena-control border border-arena-border bg-arena-surface px-3 py-2 font-semibold text-arena-text"
       >
         <CalendarDays size={18} aria-hidden />
         {t("games")}
       </Link>
       <Link
         href="/arena/my-payments"
-        className="press flex min-h-11 flex-wrap items-center gap-2 rounded-arena-control border border-arena-border bg-arena-surface px-3 font-semibold text-arena-text"
+        className="press flex min-h-11 flex-wrap items-center gap-2 rounded-arena-control border border-arena-border bg-arena-surface px-3 py-2 font-semibold text-arena-text"
       >
         <Wallet size={18} aria-hidden />
         {label ? (

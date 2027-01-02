@@ -113,7 +113,7 @@ function DrumPicker({
 
   return (
     <div className="flex flex-col items-center gap-1 flex-1">
-      <p className="text-[10px] font-bold text-arena-text-muted uppercase tracking-widest pb-0.5">
+      <p className="text-2xs font-bold text-arena-text-muted uppercase tracking-widest pb-0.5">
         {label}
       </p>
 
@@ -291,7 +291,7 @@ export function EventDatePicker({
                 table: "w-full border-collapse",
                 weekdays: "flex w-full",
                 weekday:
-                  "flex-1 text-center text-[10px] font-bold text-arena-text-muted uppercase py-1",
+                  "flex-1 text-center text-2xs font-bold text-arena-text-muted uppercase py-1",
                 week: "flex w-full mt-0.5",
                 day: "flex-1 flex items-center justify-center",
                 day_button:
@@ -308,7 +308,7 @@ export function EventDatePicker({
             {/* Seletor de hora — dois drums */}
             <div className="border-t border-arena-border/20 px-4 pt-3 pb-2">
               <div className="flex items-center justify-between mb-2.5">
-                <p className="text-[10px] font-bold text-arena-text-muted uppercase tracking-widest">
+                <p className="text-2xs font-bold text-arena-text-muted uppercase tracking-widest">
                   {tCommon("hour")}
                 </p>
                 <span className="text-[13px] font-black text-arena-primary tabular-nums">

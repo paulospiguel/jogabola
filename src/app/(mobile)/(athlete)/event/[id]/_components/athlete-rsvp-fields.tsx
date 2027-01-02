@@ -231,7 +231,7 @@ export function ResendTimer({
                 style={{ transition: "stroke-dashoffset 0.9s linear" }}
               />
             </svg>
-            <span className="absolute text-[10px] font-bold tabular-nums text-arena-primary">
+            <span className="absolute text-2xs font-bold tabular-nums text-arena-primary">
               {seconds}
             </span>
           </div>
