@@ -134,17 +134,17 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   const inputStyle =
     "min-h-11 w-full rounded-arena-control border border-arena-border bg-arena-bg px-3 text-arena-body text-arena-text";
   const totals = data?.balance;
-  const currency = data?.currency ?? "EUR";
+  const money = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: data?.currency ?? "EUR",
+  });
   const balance = totals && (
     <dl className="grid grid-cols-2 gap-3 rounded-arena-card border border-arena-border p-3 text-arena-meta">
       {(["received", "outstanding"] as const).map(key => (
         <div key={key}>
           <dt className="text-arena-text-sec">{t(key)}</dt>
           <dd className="font-bold tabular-nums text-arena-text">
-            {new Intl.NumberFormat(locale, {
-              style: "currency",
-              currency,
-            }).format(totals[key] / 100)}
+            {money.format(totals[key] / 100)}
           </dd>
         </div>
       ))}

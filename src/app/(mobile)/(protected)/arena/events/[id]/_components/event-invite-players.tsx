@@ -39,8 +39,9 @@ export function EventInvitePlayers({ eventId, onComplete, onClose }: Props) {
     },
     retry: false,
   });
+  const chosen = new Set(selected);
   const selectedIds = players
-    .filter(player => selected.includes(player.id))
+    .filter(player => chosen.has(player.id))
     .map(player => player.id);
 
   async function send() {
@@ -92,7 +93,7 @@ export function EventInvitePlayers({ eventId, onComplete, onClose }: Props) {
                   <input
                     type="checkbox"
                     className="size-5 accent-arena-primary"
-                    checked={selected.includes(player.id)}
+                    checked={chosen.has(player.id)}
                     disabled={saving}
                     onChange={event => {
                       const checked = event.currentTarget.checked;

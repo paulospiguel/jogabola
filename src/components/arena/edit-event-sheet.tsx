@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   checkEventDeletable,
   deleteEvent,
@@ -97,7 +97,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
   });
   // Team-wide setting: written only when changed here, never from a default
   // shown while the current value is still loading.
-  const [mbwayTouched, setMbwayTouched] = useState(false);
+  const mbwayTouched = useRef(false);
   const [transferEnabled, setTransferEnabled] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -190,7 +190,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
           ? Number.parseInt(form.paymentDeadlineHours, 10)
           : null,
       rosterOnly: form.rosterOnly,
-      ...(canEditPaymentSettings && mbwayTouched
+      ...(canEditPaymentSettings && mbwayTouched.current
         ? { mbwayEnabled: form.mbwayEnabled, mbwayPhone: form.mbwayPhone }
         : {}),
       transferRequiresProof: form.transferRequiresProof,
@@ -361,7 +361,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        setMbwayTouched(true);
+                        mbwayTouched.current = true;
                         set("mbwayEnabled", !form.mbwayEnabled);
                       }}
                       className={cn(
@@ -410,7 +410,7 @@ export function EditEventSheet({ event, onClose }: EditEventSheetProps) {
                         placeholder={t("payment.mbwayPhonePlaceholder")}
                         value={form.mbwayPhone}
                         onChange={e => {
-                          setMbwayTouched(true);
+                          mbwayTouched.current = true;
                           set("mbwayPhone", e.target.value);
                         }}
                       />

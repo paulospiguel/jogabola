@@ -25,10 +25,12 @@ export default async function TeamInvitationPage({
   if (!actor)
     redirect(`/auth?next=${encodeURIComponent(`/team-invitations/${token}`)}`);
 
-  const t = await getTranslations("teamInvitation");
-  const staff = await getTranslations("teamStaff");
-  const nav = await getTranslations("arenaNav");
-  const invitation = await readMembershipInvitation(token, actor.id);
+  const [t, staff, nav, invitation] = await Promise.all([
+    getTranslations("teamInvitation"),
+    getTranslations("teamStaff"),
+    getTranslations("arenaNav"),
+    readMembershipInvitation(token, actor.id),
+  ]);
 
   return (
     <main className="jb-page min-h-svh bg-arena-bg text-arena-text">
