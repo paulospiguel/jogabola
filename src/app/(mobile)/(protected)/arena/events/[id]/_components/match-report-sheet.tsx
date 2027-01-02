@@ -11,7 +11,7 @@ import {
 import { BottomSheet } from "@/components/arena/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
-import { resolvePaymentIntlLocale } from "@/lib/payment-status";
+import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 type Status = "present" | "absent" | "unknown";
@@ -160,7 +160,7 @@ function ReportSummary({
 export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   const t = useTranslations("matchReport");
   const common = useTranslations("common");
-  const locale = resolvePaymentIntlLocale(useLocale());
+  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [picked, setPicked] = useState<Record<string, Presence>>({});
@@ -262,17 +262,14 @@ export function MatchReportSheet({ eventId, completed, onClose }: Props) {
   }
 
   const totals = data?.balance;
-  const money = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: data?.currency ?? "EUR",
-  });
+  const currency = data?.currency ?? "EUR";
   const balance = totals && (
     <dl className="grid grid-cols-2 gap-3 rounded-arena-card border border-arena-border p-3 text-arena-meta">
       {(["received", "outstanding"] as const).map(key => (
         <div key={key}>
           <dt className="text-arena-text-sec">{t(key)}</dt>
           <dd className="font-bold tabular-nums text-arena-text">
-            {money.format(totals[key] / 100)}
+            {formatMoney(totals[key], currency, locale)}
           </dd>
         </div>
       ))}
