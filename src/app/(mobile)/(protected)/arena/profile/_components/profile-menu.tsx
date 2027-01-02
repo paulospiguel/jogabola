@@ -69,7 +69,7 @@ export function ProfileMenu({ onOpenSheet }: ProfileMenuProps) {
           <ChevronRight size={17} />
         </button>
       ))}
-      <Link href="/pricing" className="pf-row press">
+      <Link href="/arena/billing" className="pf-row press">
         <Bolt className="pf-icon" />
         <span>
           <b>{v("plans")}</b>

@@ -1,12 +1,16 @@
-import { Section, Text } from "@react-email/components";
+import { Section } from "@react-email/components";
 import {
   APP_URL,
   CardBody,
   CardFooter,
-  colors,
+  DetailCard,
+  type DetailRow,
   EmailLayout,
+  firstNameOf,
+  Notice,
   OtpBox,
-  SectionTitle,
+  Paragraph,
+  Strong,
 } from "./base/email-layout";
 
 interface GuestRsvpOtpEmailProps {
@@ -24,139 +28,40 @@ export function GuestRsvpOtpEmail({
   eventDate,
   eventLocation,
 }: GuestRsvpOtpEmailProps) {
-  const firstName = name.split(" ")[0] ?? name;
+  const firstName = firstNameOf(name);
+  const rows: DetailRow[] = [];
+  if (eventDate)
+    rows.push({ icon: "calendar", label: "Quando", value: eventDate });
+  if (eventLocation)
+    rows.push({ icon: "pin", label: "Onde", value: eventLocation });
 
   return (
     <EmailLayout
       preview={`${otp} — confirma a tua presença${eventTitle ? ` em ${eventTitle}` : ""}`}
+      hero={{
+        kicker: "Confirmação de presença",
+        title: `Olá, ${firstName}`,
+        subtitle: "Usa este PIN para confirmar a tua presença.",
+        badge: "clipboard",
+      }}
     >
       <CardBody>
-        <SectionTitle>Confirmação de presença</SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          Olá, {firstName}! 👋
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 4px",
-            lineHeight: 1.6,
-          }}
-        >
-          Usa este PIN para confirmar a tua presença{eventTitle ? ` em` : "."}
-          {eventTitle && (
-            <strong style={{ color: colors.text }}>{` "${eventTitle}"`}</strong>
-          )}
-          {eventTitle && "."}
-        </Text>
+        {eventTitle ? (
+          <Paragraph>
+            Vais confirmar presença em <Strong>{eventTitle}</Strong>.
+          </Paragraph>
+        ) : null}
+        {rows.length > 0 ? <DetailCard title={eventTitle} rows={rows} /> : null}
       </CardBody>
-
-      {/* Event info card */}
-      {(eventTitle || eventDate || eventLocation) && (
-        <Section style={{ padding: "0 28px" }}>
-          <div
-            style={{
-              backgroundColor: "#0D1520",
-              border: `1px solid ${colors.border}`,
-              borderLeft: `3px solid ${colors.primary}`,
-              borderRadius: 10,
-              padding: "14px 16px",
-            }}
-          >
-            {eventTitle && (
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: colors.text,
-                  margin: "0 0 6px",
-                }}
-              >
-                {eventTitle}
-              </Text>
-            )}
-            {eventDate && (
-              <Text
-                style={{
-                  fontSize: 12,
-                  color: colors.textMuted,
-                  margin: "0 0 2px",
-                }}
-              >
-                📅 {eventDate}
-              </Text>
-            )}
-            {eventLocation && (
-              <Text
-                style={{ fontSize: 12, color: colors.textMuted, margin: 0 }}
-              >
-                📍 {eventLocation}
-              </Text>
-            )}
-          </div>
-        </Section>
-      )}
-
       <OtpBox code={otp} />
-
-      <Section style={{ padding: "0 28px 24px" }}>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: 0,
-            padding: "12px 16px",
-            backgroundColor: "#0B1622",
-            borderRadius: 10,
-            borderLeft: `3px solid ${colors.info}`,
-          }}
-        >
-          ⏱ Expira em <strong style={{ color: colors.text }}>10 minutos</strong>
-          . Introduz este código no campo PIN do site.
-        </Text>
+      <Section style={{ padding: "16px 28px 0" }}>
+        <Notice tone="info" title="Expira em 10 minutos">
+          Introduz este código no campo PIN da página do evento.
+        </Notice>
       </Section>
-
       <CardFooter>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: "0 0 8px",
-            fontWeight: 600,
-          }}
-        >
-          Quer uma conta JogaBola?
-        </Text>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          Cria uma conta gratuita em{" "}
-          <a
-            href={`${APP_URL}/auth`}
-            style={{
-              color: colors.primary,
-              textDecoration: "none",
-              fontWeight: 600,
-            }}
-          >
-            jogabola.app
-          </a>{" "}
-          para gerir presenças, pagamentos e estatísticas sem precisar de PIN em
-          cada evento.
-        </Text>
+        Queres uma conta JogaBola? Cria uma conta gratuita em {APP_URL}/auth
+        para gerir presenças, pagamentos e estatísticas sem PIN em cada evento.
       </CardFooter>
     </EmailLayout>
   );

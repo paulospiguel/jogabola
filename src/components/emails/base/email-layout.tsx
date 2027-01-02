@@ -3,207 +3,544 @@ import {
   Container,
   Head,
   Html,
+  Img,
   Preview,
   Section,
-  Tailwind,
   Text,
 } from "@react-email/components";
 import type * as React from "react";
 
-// Design tokens (arena dark theme)
+/**
+ * Design tokens for transactional e-mails.
+ *
+ * Mirrors the light Arena theme from `.agents/context/DESIGN.md`
+ * (Midnight Navy + Verde Arena + Lima). E-mail clients do not support CSS
+ * variables, so values are inlined here. Keep in sync with the design system.
+ */
 export const colors = {
-  bg: "#0B0F14",
-  surface: "#111827",
-  surfaceEl: "#1A2235",
-  border: "#263244",
-  primary: "#7CFF4F",
-  primaryDim: "#1A3A1F",
-  info: "#5B9BFF",
-  infoDim: "#12224A",
-  success: "#22C55E",
-  successDim: "#0E2A1A",
-  danger: "#EF4444",
-  dangerDim: "#2A0E0E",
-  warning: "#F59E0B",
-  warningDim: "#3F220B",
-  text: "#F5F7FA",
-  textSec: "#C5CDD8",
-  textMuted: "#A7B0BE",
-  textFaint: "#6B7280",
+  canvas: "#F5F7FA",
+  surface: "#FFFFFF",
+  surfaceEl: "#F0F4FA",
+  border: "#CBD4E3",
+  borderSoft: "#E2E8F0",
+  navy: "#04114A",
+  navyBorder: "#14256A",
+  primary: "#06783B",
+  primaryDark: "#14532D",
+  primarySoft: "#E6F4EC",
+  lima: "#C6FF00",
+  limaSoft: "#F1F5BD",
+  text: "#04114A",
+  textSec: "#374151",
+  textMuted: "#52617A",
+  textFaint: "#66738C",
+  success: "#087A48",
+  successSoft: "#E6F4EC",
+  warning: "#855400",
+  warningSoft: "#FEF3C7",
+  danger: "#B42318",
+  dangerSoft: "#FEE4E2",
+  info: "#075D8A",
+  infoSoft: "#E0F2FE",
+  highlight: "#F59E0B",
 };
 
-export const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "https://jogabola.app";
+export const fonts = {
+  display:
+    "'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif",
+  body: "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+  mono: "'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace",
+};
+
+export const APP_URL = (
+  process.env.NEXT_PUBLIC_APP_URL || "https://jogabola.app"
+).replace(/\/$/, "");
 export const FROM_NAME = "JogaBola";
+
+/** Absolute URL of an image under `public/email/` (clients need absolute URLs). */
+export function emailImage(name: string) {
+  return `${APP_URL}/email/${name}`;
+}
+
+export type EmailTone =
+  | "navy"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "lima";
+
+export type EmailBadge =
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "lima"
+  | "lock"
+  | "shield"
+  | "wallet"
+  | "users"
+  | "calendar"
+  | "mail"
+  | "clock"
+  | "clipboard";
+
+interface HeroProps {
+  /** Small uppercase label shown in a lima pill. */
+  kicker: string;
+  title: string;
+  subtitle?: React.ReactNode;
+  badge?: EmailBadge;
+}
 
 interface EmailLayoutProps {
   preview: string;
+  hero: HeroProps;
   children: React.ReactNode;
+  /** Small print under the card (e.g. why the e-mail was received). */
+  footnote?: React.ReactNode;
 }
 
-export function EmailLayout({ preview, children }: EmailLayoutProps) {
+export function EmailLayout({
+  preview,
+  hero,
+  children,
+  footnote,
+}: EmailLayoutProps) {
   return (
-    <Html lang="pt" dir="ltr">
-      <Head />
+    <Html lang="pt-PT" dir="ltr">
+      <Head>
+        <meta name="color-scheme" content="light" />
+        <meta name="supported-color-schemes" content="light" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+        />
+      </Head>
       <Preview>{preview}</Preview>
-      <Tailwind>
-        <Body
-          style={{
-            backgroundColor: colors.bg,
-            fontFamily:
-              "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-            margin: 0,
-            padding: "32px 16px",
-          }}
-        >
-          <Container
+      <Body
+        style={{
+          backgroundColor: colors.canvas,
+          fontFamily: fonts.body,
+          margin: 0,
+          padding: "32px 12px",
+          color: colors.text,
+        }}
+      >
+        <Container style={{ maxWidth: 560, margin: "0 auto", width: "100%" }}>
+          {/* Card: hero + body */}
+          <table
+            role="presentation"
+            width="100%"
+            cellPadding={0}
+            cellSpacing={0}
             style={{
-              maxWidth: 480,
-              margin: "0 auto",
+              backgroundColor: colors.surface,
+              border: `1px solid ${colors.border}`,
+              borderRadius: 16,
+              borderCollapse: "separate",
+              overflow: "hidden",
             }}
           >
-            {/* Logo header */}
-            <Section
-              style={{
-                textAlign: "center",
-                paddingBottom: 24,
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 22,
-                  fontWeight: 800,
-                  color: colors.primary,
-                  letterSpacing: "-0.5px",
-                  margin: 0,
-                }}
-              >
-                JOGABOLA
-              </Text>
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: 700,
-                  color: colors.textMuted,
-                  letterSpacing: "3px",
-                  textTransform: "uppercase",
-                  margin: "2px 0 0",
-                }}
-              >
-                ARENA
-              </Text>
-            </Section>
+            <tbody>
+              <tr>
+                <td style={{ padding: 0 }}>
+                  <Hero {...hero} />
+                </td>
+              </tr>
+              <tr>
+                <td style={{ padding: 0 }}>{children}</td>
+              </tr>
+            </tbody>
+          </table>
 
-            {/* Main card */}
-            <Section
-              style={{
-                backgroundColor: colors.surface,
-                border: `1px solid ${colors.border}`,
-                borderRadius: 20,
-                overflow: "hidden",
-              }}
-            >
-              {children}
-            </Section>
-
-            {/* Footer */}
-            <Section style={{ paddingTop: 24, textAlign: "center" }}>
-              <Text
-                style={{
-                  fontSize: 11,
-                  color: colors.textFaint,
-                  margin: "0 0 4px",
-                }}
-              >
-                © {new Date().getFullYear()} JogaBola · Todos os direitos
-                reservados
-              </Text>
-              <Text
-                style={{ fontSize: 11, color: colors.textFaint, margin: 0 }}
-              >
-                <a
-                  href={`${APP_URL}/privacy`}
-                  style={{
-                    color: colors.textFaint,
-                    textDecoration: "underline",
-                  }}
-                >
-                  Privacidade
-                </a>
-                {" · "}
-                <a
-                  href={`${APP_URL}/terms`}
-                  style={{
-                    color: colors.textFaint,
-                    textDecoration: "underline",
-                  }}
-                >
-                  Termos
-                </a>
-                {" · "}
-                <a
-                  href={`${APP_URL}/contact`}
-                  style={{
-                    color: colors.textFaint,
-                    textDecoration: "underline",
-                  }}
-                >
-                  Contacto
-                </a>
-              </Text>
-            </Section>
-          </Container>
-        </Body>
-      </Tailwind>
+          <Footer footnote={footnote} />
+        </Container>
+      </Body>
     </Html>
   );
 }
 
-// Shared card sections
+function Hero({ kicker, title, subtitle, badge }: HeroProps) {
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{
+        backgroundColor: colors.navy,
+        backgroundImage: `url(${emailImage("hero-pitch.png")})`,
+        backgroundSize: "cover",
+        backgroundPosition: "right center",
+        backgroundRepeat: "no-repeat",
+        borderBottom: `4px solid ${colors.lima}`,
+      }}
+    >
+      <tbody>
+        <tr>
+          <td style={{ padding: "24px 28px 0" }}>
+            <Img
+              src={emailImage("logo-white.png")}
+              alt="JogaBola"
+              width={132}
+              height={75}
+              style={{ display: "block", width: 132, height: "auto" }}
+            />
+          </td>
+        </tr>
+        <tr>
+          <td style={{ padding: "20px 28px 28px" }}>
+            {badge ? (
+              <Img
+                src={emailImage(`badge-${badge}.png`)}
+                alt=""
+                width={48}
+                height={48}
+                style={{ display: "block", margin: "0 0 14px" }}
+              />
+            ) : null}
+            <span
+              style={{
+                display: "inline-block",
+                backgroundColor: colors.lima,
+                color: colors.navy,
+                fontFamily: fonts.body,
+                fontSize: 10,
+                fontWeight: 800,
+                letterSpacing: "1.5px",
+                textTransform: "uppercase",
+                lineHeight: "14px",
+                padding: "4px 10px",
+                borderRadius: 6,
+              }}
+            >
+              {kicker}
+            </span>
+            <h1
+              style={{
+                fontFamily: fonts.display,
+                fontSize: 34,
+                fontWeight: 800,
+                lineHeight: "36px",
+                letterSpacing: "0.2px",
+                textTransform: "uppercase",
+                color: "#FFFFFF",
+                margin: "12px 0 0",
+              }}
+            >
+              {title}
+            </h1>
+            {subtitle ? (
+              <p
+                style={{
+                  fontSize: 14,
+                  lineHeight: "22px",
+                  color: "#C3CFE6",
+                  margin: "10px 0 0",
+                }}
+              >
+                {subtitle}
+              </p>
+            ) : null}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function Footer({ footnote }: { footnote?: React.ReactNode }) {
+  const linkStyle = {
+    color: colors.textMuted,
+    textDecoration: "underline",
+  } as const;
+  return (
+    <Section style={{ padding: "24px 12px 0", textAlign: "center" }}>
+      {footnote ? (
+        <Text
+          style={{
+            fontSize: 12,
+            lineHeight: "19px",
+            color: colors.textMuted,
+            margin: "0 0 16px",
+          }}
+        >
+          {footnote}
+        </Text>
+      ) : null}
+      <Img
+        src={emailImage("logo.png")}
+        alt="JogaBola"
+        width={64}
+        height={37}
+        style={{ display: "block", margin: "0 auto 10px", width: 64 }}
+      />
+      <Text
+        style={{
+          fontSize: 11,
+          color: colors.textFaint,
+          margin: "0 0 4px",
+        }}
+      >
+        © {new Date().getFullYear()} JogaBola · Gestão de equipas de futebol
+        amador
+      </Text>
+      <Text style={{ fontSize: 11, color: colors.textFaint, margin: 0 }}>
+        <a href={`${APP_URL}/privacy`} style={linkStyle}>
+          Privacidade
+        </a>
+        {" · "}
+        <a href={`${APP_URL}/terms`} style={linkStyle}>
+          Termos
+        </a>
+        {" · "}
+        <a href={`${APP_URL}/contact`} style={linkStyle}>
+          Contacto
+        </a>
+      </Text>
+    </Section>
+  );
+}
+
+// ── Building blocks ───────────────────────────────────────────────────────
+
 export function CardBody({ children }: { children: React.ReactNode }) {
   return <Section style={{ padding: "28px 28px 8px" }}>{children}</Section>;
 }
 
+export function Paragraph({
+  children,
+  muted = false,
+}: {
+  children: React.ReactNode;
+  muted?: boolean;
+}) {
+  return (
+    <Text
+      style={{
+        fontSize: 15,
+        lineHeight: "24px",
+        color: muted ? colors.textMuted : colors.textSec,
+        margin: "0 0 20px",
+      }}
+    >
+      {children}
+    </Text>
+  );
+}
+
+export function Strong({ children }: { children: React.ReactNode }) {
+  return (
+    <strong style={{ color: colors.text, fontWeight: 700 }}>{children}</strong>
+  );
+}
+
+/** Closing strip shown under the body (small print + context). */
 export function CardFooter({ children }: { children: React.ReactNode }) {
   return (
     <Section
       style={{
         backgroundColor: colors.surfaceEl,
-        borderTop: `1px solid ${colors.border}`,
+        borderTop: `1px solid ${colors.borderSoft}`,
         padding: "16px 28px",
+        marginTop: 20,
+      }}
+    >
+      <Text
+        style={{
+          fontSize: 12,
+          lineHeight: "19px",
+          color: colors.textMuted,
+          margin: 0,
+        }}
+      >
+        {children}
+      </Text>
+    </Section>
+  );
+}
+
+export function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <Text
+      style={{
+        fontSize: 11,
+        fontWeight: 800,
+        color: colors.textMuted,
+        letterSpacing: "1.5px",
+        textTransform: "uppercase",
+        margin: "0 0 10px",
       }}
     >
       {children}
-    </Section>
+    </Text>
+  );
+}
+
+const ICONS = {
+  calendar: "icon-calendar.png",
+  clock: "icon-clock.png",
+  pin: "icon-pin.png",
+  wallet: "icon-wallet.png",
+  users: "icon-users.png",
+  mail: "icon-mail.png",
+  shield: "icon-shield.png",
+} as const;
+
+export type EmailIcon = keyof typeof ICONS;
+
+export interface DetailRow {
+  icon: EmailIcon;
+  label: string;
+  value: React.ReactNode;
+}
+
+/** Event / payment detail card (icon + label + value rows). */
+export function DetailCard({
+  title,
+  rows,
+}: {
+  title?: React.ReactNode;
+  rows: DetailRow[];
+}) {
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{
+        backgroundColor: colors.surfaceEl,
+        border: `1px solid ${colors.borderSoft}`,
+        borderRadius: 14,
+        borderCollapse: "separate",
+        margin: "0 0 20px",
+      }}
+    >
+      <tbody>
+        {title ? (
+          <tr>
+            <td colSpan={2} style={{ padding: "16px 18px 6px" }}>
+              <span
+                style={{
+                  fontFamily: fonts.display,
+                  fontSize: 22,
+                  fontWeight: 700,
+                  lineHeight: "26px",
+                  textTransform: "uppercase",
+                  color: colors.text,
+                }}
+              >
+                {title}
+              </span>
+            </td>
+          </tr>
+        ) : null}
+        {rows.map((row, i) => (
+          <tr key={row.label}>
+            <td
+              width={44}
+              valign="middle"
+              style={{
+                padding: `${i === 0 && !title ? 16 : 8}px 0 ${i === rows.length - 1 ? 16 : 8}px 18px`,
+              }}
+            >
+              <Img
+                src={emailImage(ICONS[row.icon])}
+                alt=""
+                width={20}
+                height={20}
+                style={{ display: "block" }}
+              />
+            </td>
+            <td
+              valign="middle"
+              style={{
+                padding: `${i === 0 && !title ? 16 : 8}px 18px ${i === rows.length - 1 ? 16 : 8}px 0`,
+              }}
+            >
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "1px",
+                  textTransform: "uppercase",
+                  color: colors.textMuted,
+                  lineHeight: "14px",
+                }}
+              >
+                {row.label}
+              </span>
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  color: colors.text,
+                  lineHeight: "20px",
+                }}
+              >
+                {row.value}
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
 export function OtpBox({ code }: { code: string }) {
   return (
-    <Section style={{ padding: "20px 28px" }}>
-      <div
+    <Section style={{ padding: "0 28px 8px" }}>
+      <table
+        role="presentation"
+        width="100%"
+        cellPadding={0}
+        cellSpacing={0}
         style={{
-          backgroundColor: "#0B1622",
-          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.navy,
           borderRadius: 14,
-          padding: "18px 24px",
-          textAlign: "center",
+          borderCollapse: "separate",
         }}
       >
-        <Text
-          style={{
-            fontSize: 38,
-            fontWeight: 800,
-            letterSpacing: "12px",
-            color: colors.primary,
-            fontFamily: "'Courier New', monospace",
-            margin: 0,
-            textShadow: `0 0 20px ${colors.primary}40`,
-          }}
-        >
-          {code}
-        </Text>
-      </div>
+        <tbody>
+          <tr>
+            <td style={{ padding: "22px 16px", textAlign: "center" }}>
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "2px",
+                  textTransform: "uppercase",
+                  color: "#C3CFE6",
+                  marginBottom: 6,
+                }}
+              >
+                O teu código
+              </span>
+              <span
+                style={{
+                  display: "block",
+                  fontFamily: fonts.display,
+                  fontSize: 52,
+                  fontWeight: 800,
+                  lineHeight: "56px",
+                  letterSpacing: "10px",
+                  color: colors.lima,
+                  // letter-spacing adds trailing space; balance the centering.
+                  paddingLeft: 10,
+                }}
+              >
+                {code}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </Section>
   );
 }
@@ -216,39 +553,321 @@ export function PrimaryButton({
   label: string;
 }) {
   return (
-    <a
-      href={href}
-      style={{
-        display: "block",
-        backgroundColor: colors.primary,
-        color: "#0B0F14",
-        fontWeight: 800,
-        fontSize: 14,
-        textAlign: "center",
-        padding: "14px 24px",
-        borderRadius: 12,
-        textDecoration: "none",
-        letterSpacing: "0.5px",
-      }}
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{ margin: "4px 0 0" }}
     >
-      {label}
-    </a>
+      <tbody>
+        <tr>
+          <td
+            align="center"
+            style={{
+              backgroundColor: colors.primary,
+              borderRadius: 12,
+            }}
+          >
+            <a
+              href={href}
+              style={{
+                display: "block",
+                color: "#FFFFFF",
+                fontFamily: fonts.body,
+                fontWeight: 800,
+                fontSize: 15,
+                lineHeight: "20px",
+                textAlign: "center",
+                padding: "15px 24px",
+                borderRadius: 12,
+                textDecoration: "none",
+              }}
+            >
+              {label}
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   );
 }
 
-export function SectionTitle({ children }: { children: React.ReactNode }) {
+export function SecondaryButton({
+  href,
+  label,
+}: {
+  href: string;
+  label: string;
+}) {
   return (
-    <Text
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{ margin: "10px 0 0" }}
+    >
+      <tbody>
+        <tr>
+          <td
+            align="center"
+            style={{
+              border: `1.5px solid ${colors.border}`,
+              borderRadius: 12,
+              backgroundColor: colors.surface,
+            }}
+          >
+            <a
+              href={href}
+              style={{
+                display: "block",
+                color: colors.navy,
+                fontWeight: 700,
+                fontSize: 14,
+                lineHeight: "20px",
+                textAlign: "center",
+                padding: "13px 24px",
+                textDecoration: "none",
+              }}
+            >
+              {label}
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+const NOTICE_TONES: Record<
+  Exclude<EmailTone, "navy" | "lima">,
+  { bg: string; border: string; fg: string }
+> = {
+  success: { bg: colors.successSoft, border: "#B7DFC9", fg: colors.success },
+  warning: { bg: colors.warningSoft, border: "#F5D98A", fg: colors.warning },
+  danger: { bg: colors.dangerSoft, border: "#F8B4AE", fg: colors.danger },
+  info: { bg: colors.infoSoft, border: "#A5D8F3", fg: colors.info },
+};
+
+/** Coloured call-out. Colour is never the only signal: a title is required. */
+export function Notice({
+  tone,
+  title,
+  children,
+}: {
+  tone: keyof typeof NOTICE_TONES;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  const t = NOTICE_TONES[tone];
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
       style={{
-        fontSize: 10,
-        fontWeight: 700,
-        color: colors.textMuted,
-        letterSpacing: "2px",
-        textTransform: "uppercase",
-        margin: "0 0 12px",
+        backgroundColor: t.bg,
+        border: `1px solid ${t.border}`,
+        borderRadius: 12,
+        borderCollapse: "separate",
+        margin: "0 0 20px",
       }}
     >
-      {children}
-    </Text>
+      <tbody>
+        <tr>
+          <td style={{ padding: "12px 16px" }}>
+            <span
+              style={{
+                display: "block",
+                fontSize: 13,
+                fontWeight: 800,
+                color: t.fg,
+                lineHeight: "18px",
+              }}
+            >
+              {title}
+            </span>
+            {children ? (
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 13,
+                  lineHeight: "20px",
+                  color: colors.textSec,
+                  marginTop: 2,
+                }}
+              >
+                {children}
+              </span>
+            ) : null}
+          </td>
+        </tr>
+      </tbody>
+    </table>
   );
+}
+
+/** Table based progress bar (flex is not supported by most mail clients). */
+export function ProgressBar({
+  value,
+  total,
+  label,
+}: {
+  value: number;
+  total: number;
+  label: string;
+}) {
+  const pct =
+    total > 0
+      ? Math.max(0, Math.min(100, Math.round((value / total) * 100)))
+      : 0;
+  const full = total > 0 && value >= total;
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{
+        backgroundColor: colors.surfaceEl,
+        border: `1px solid ${colors.borderSoft}`,
+        borderRadius: 12,
+        borderCollapse: "separate",
+        margin: "0 0 20px",
+      }}
+    >
+      <tbody>
+        <tr>
+          <td style={{ padding: "12px 16px 6px" }}>
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: colors.textMuted,
+              }}
+            >
+              {label}
+            </span>
+          </td>
+          <td align="right" style={{ padding: "12px 16px 6px" }}>
+            <span
+              style={{
+                fontFamily: fonts.display,
+                fontSize: 20,
+                fontWeight: 800,
+                color: full ? colors.danger : colors.primaryDark,
+              }}
+            >
+              {value}/{total}
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td colSpan={2} style={{ padding: "0 16px 14px" }}>
+            <table
+              role="presentation"
+              width="100%"
+              cellPadding={0}
+              cellSpacing={0}
+              style={{
+                backgroundColor: colors.borderSoft,
+                borderRadius: 99,
+                borderCollapse: "separate",
+              }}
+            >
+              <tbody>
+                <tr>
+                  <td
+                    width={`${pct}%`}
+                    height={8}
+                    style={{
+                      backgroundColor: full
+                        ? colors.danger
+                        : colors.primaryDark,
+                      borderRadius: 99,
+                      height: 8,
+                      lineHeight: "8px",
+                      fontSize: 1,
+                    }}
+                  >
+                    &nbsp;
+                  </td>
+                  <td style={{ fontSize: 1, lineHeight: "8px" }}>&nbsp;</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+/** Large amount display (KPI style). */
+export function AmountBlock({
+  amount,
+  caption,
+}: {
+  amount: string;
+  caption?: string;
+}) {
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{
+        backgroundColor: colors.limaSoft,
+        borderRadius: 14,
+        borderCollapse: "separate",
+        margin: "0 0 20px",
+      }}
+    >
+      <tbody>
+        <tr>
+          <td style={{ padding: "16px 18px", textAlign: "center" }}>
+            {caption ? (
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 10,
+                  fontWeight: 800,
+                  letterSpacing: "1.5px",
+                  textTransform: "uppercase",
+                  color: "#3F4A0C",
+                }}
+              >
+                {caption}
+              </span>
+            ) : null}
+            <span
+              style={{
+                display: "block",
+                fontFamily: fonts.display,
+                fontSize: 40,
+                fontWeight: 800,
+                lineHeight: "44px",
+                color: colors.primaryDark,
+              }}
+            >
+              {amount}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+/** Format cents as `4,00 €` (symbol on the right, per the design system). */
+export function formatMoney(amountCents: number, currency = "EUR") {
+  const value = (amountCents / 100).toFixed(2).replace(".", ",");
+  return currency === "EUR" ? `${value} €` : `${value} ${currency}`;
+}
+
+export function firstNameOf(name: string) {
+  return name.trim().split(/\s+/)[0] || name;
 }

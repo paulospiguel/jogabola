@@ -1,12 +1,12 @@
-import { Section, Text } from "@react-email/components";
 import {
   APP_URL,
   CardBody,
   CardFooter,
-  colors,
   EmailLayout,
+  Notice,
+  Paragraph,
   PrimaryButton,
-  SectionTitle,
+  Strong,
 } from "./base/email-layout";
 
 interface TeamTransferEmailProps {
@@ -24,73 +24,33 @@ export function TeamTransferEmail({
   token,
 }: TeamTransferEmailProps) {
   return (
-    <EmailLayout preview={`${fromName} quer passar-te a equipa ${teamName}`}>
+    <EmailLayout
+      preview={`${fromName} quer passar-te a equipa ${teamName}`}
+      hero={{
+        kicker: "Transferência de equipa",
+        title: `Queres ficar com a equipa ${teamName}?`,
+        subtitle: "Tens um pedido de transferência à espera de resposta.",
+        badge: "shield",
+      }}
+    >
       <CardBody>
-        <SectionTitle>Transferência de equipa</SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          Queres ficar com a equipa {teamName}?
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 20px",
-            lineHeight: 1.6,
-          }}
-        >
-          <span style={{ color: colors.textSec, fontWeight: 600 }}>
-            {fromName}
-          </span>{" "}
-          quer passar-te a gestão da equipa{" "}
-          <strong style={{ color: colors.text }}>{teamName}</strong> no
-          JogaBola. Ao aceitar, passas a ser o dono da equipa.
-        </Text>
-
+        <Paragraph>
+          <Strong>{fromName}</Strong> quer passar-te a gestão da equipa{" "}
+          <Strong>{teamName}</Strong> no JogaBola. Ao aceitar, passas a ser o
+          dono da equipa.
+        </Paragraph>
+        <Notice tone="info" title={`Válido até ${expiresAt}`}>
+          Os métodos de pagamento online da equipa ficam desativados até os
+          configurares.
+        </Notice>
         <PrimaryButton
           href={`${APP_URL}/transfer/${token}`}
           label="Ver pedido de transferência"
         />
       </CardBody>
-
-      <Section style={{ padding: "16px 28px 24px" }}>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: 0,
-            padding: "12px 16px",
-            backgroundColor: "#0B1622",
-            borderRadius: 10,
-            borderLeft: `3px solid ${colors.info}`,
-          }}
-        >
-          O pedido expira a{" "}
-          <strong style={{ color: colors.text }}>{expiresAt}</strong>. Os
-          métodos de pagamento online da equipa ficam desativados até os
-          configurares.
-        </Text>
-      </Section>
-
       <CardFooter>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          Não estavas à espera deste pedido? Ignora este email — nada muda até o
-          aceitares.
-        </Text>
+        Não estavas à espera deste pedido? Ignora este e-mail, nada muda até o
+        aceitares.
       </CardFooter>
     </EmailLayout>
   );

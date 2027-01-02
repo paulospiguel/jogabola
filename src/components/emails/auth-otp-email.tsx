@@ -5,8 +5,10 @@ import {
   CardFooter,
   colors,
   EmailLayout,
+  Notice,
   OtpBox,
-  SectionTitle,
+  Paragraph,
+  Strong,
 } from "./base/email-layout";
 
 interface AuthOtpEmailProps {
@@ -16,75 +18,35 @@ interface AuthOtpEmailProps {
 
 export function AuthOtpEmail({ otp, email }: AuthOtpEmailProps) {
   return (
-    <EmailLayout preview={`${otp} — o teu código de acesso JogaBola`}>
+    <EmailLayout
+      preview={`${otp} — o teu código de acesso JogaBola`}
+      hero={{
+        kicker: "Código de acesso",
+        title: "Entrar no JogaBola",
+        subtitle: "Usa este código para concluir o início de sessão.",
+        badge: "lock",
+      }}
+    >
       <CardBody>
-        <SectionTitle>Código de acesso</SectionTitle>
-        <Text
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: colors.text,
-            margin: "0 0 8px",
-            lineHeight: 1.3,
-          }}
-        >
-          Entrar no JogaBola
-        </Text>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.textMuted,
-            margin: "0 0 4px",
-            lineHeight: 1.6,
-          }}
-        >
-          Usa este código para concluir o início de sessão.
-          {email && (
-            <>
-              {" "}
-              Solicitado para{" "}
-              <span style={{ color: colors.textSec, fontWeight: 600 }}>
-                {email}
-              </span>
-              .
-            </>
-          )}
-        </Text>
+        {email ? (
+          <Paragraph muted>
+            Pedido feito para <Strong>{email}</Strong>.
+          </Paragraph>
+        ) : null}
       </CardBody>
-
       <OtpBox code={otp} />
-
-      <Section style={{ padding: "0 28px 24px" }}>
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.textMuted,
-            margin: "0 0 16px",
-            padding: "12px 16px",
-            backgroundColor: "#0B1622",
-            borderRadius: 10,
-            borderLeft: `3px solid ${colors.info}`,
-          }}
-        >
-          ⏱ Expira em <strong style={{ color: colors.text }}>5 minutos</strong>.
-          Não partilhes este código com ninguém.
-        </Text>
+      <Section style={{ padding: "16px 28px 0" }}>
+        <Notice tone="info" title="Expira em 5 minutos">
+          Não partilhes este código com ninguém. A equipa JogaBola nunca o pede.
+        </Notice>
       </Section>
-
       <CardFooter>
-        <Text
-          style={{
-            fontSize: 11,
-            color: colors.textFaint,
-            margin: 0,
-            lineHeight: 1.5,
-          }}
-        >
-          Não foste tu? Ignora este email — a tua conta está segura. Se
-          receberes códigos sem teres solicitado, contacta-nos em{" "}
+        <Text style={{ margin: 0 }}>
+          Não foste tu? Ignora este e-mail, a tua conta está segura. Se
+          receberes códigos sem os teres pedido, fala com o{" "}
           <a
             href={`${APP_URL}/contact`}
-            style={{ color: colors.textMuted, textDecoration: "underline" }}
+            style={{ color: colors.primary, fontWeight: 700 }}
           >
             suporte
           </a>

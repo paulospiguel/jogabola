@@ -4437,7 +4437,9 @@
       "logoutTitle": "Log out?",
       "logoutDescription": "You'll be signed out of JogaBola. You can sign back in whenever you like.",
       "logoutAction": "Log out",
-      "logoutCancel": "Cancel"
+      "logoutCancel": "Cancel",
+      "billing": "Plan and subscription",
+      "billingSub": "View plan, pay and manage"
     },
     "notificationsSheet": {
       "title": "Notifications",
@@ -7104,5 +7106,59 @@
     "pending": "Pending",
     "waiting": "{count} awaiting confirmation",
     "payments": "{count, plural, one {# payment} other {# payments}}"
+  },
+  "billingPage": {
+    "title": "Plan and subscription",
+    "subtitle": "The subscription belongs to your account and covers all your teams.",
+    "notConfigured": {
+      "title": "Payments not enabled yet",
+      "description": "Online subscription is not available yet. Please check back later."
+    },
+    "current": {
+      "label": "Current plan",
+      "pastDue": "The last payment failed. Update your card to keep your plan.",
+      "renewsOn": "Renews on {date}",
+      "endsOn": "Ends on {date}"
+    },
+    "interval": {
+      "month": "Monthly",
+      "year": "Annual"
+    },
+    "manage": "Manage subscription",
+    "manageHint": "Card, invoices, change plan or cancel.",
+    "perMonth": "/month",
+    "billedYearly": "{total} per year, you save {percent}%",
+    "limits": "{teams} teams, {players} athletes per team, {events} games per month",
+    "virtualStaff": "Virtual AI staff included",
+    "subscribe": "Subscribe",
+    "cardNote": "Card payment with automatic renewal. Cancel any time in the portal.",
+    "errors": {
+      "BILLING_NOT_CONFIGURED": "Payments are not enabled yet.",
+      "PRICE_NOT_CONFIGURED": "This plan is not available yet.",
+      "ALREADY_SUBSCRIBED": "You already have an active subscription. Change plan under Manage subscription.",
+      "NO_CUSTOMER": "You have no billing details yet.",
+      "UNAUTHORIZED": "Sign in to continue.",
+      "GENERIC": "Could not continue. Please try again."
+    },
+    "currentBadge": "Current plan",
+    "comingSoon": "Coming soon",
+    "redirecting": "Opening payment…",
+    "return": {
+      "success": {
+        "title": "Payment received",
+        "description": "Your plan updates in a moment, as soon as the payment is confirmed."
+      },
+      "cancelled": {
+        "title": "Payment cancelled",
+        "description": "You were not charged. Pick a plan whenever you like."
+      },
+      "refresh": "Refresh now",
+      "dismiss": "Dismiss notice"
+    },
+    "limitLabels": {
+      "teams": "Teams",
+      "players": "Athletes",
+      "events": "Games"
+    }
   }
 }
