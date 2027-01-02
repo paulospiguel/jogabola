@@ -3,11 +3,11 @@ import { initialPage, readable } from "./model";
 import {
   dateParts,
   entries,
-  homeSections,
+  hasOwnPage,
   initials,
-  isMainSection,
+  keyed,
+  landingSections,
   leaderboard,
-  sectionFromHash,
 } from "./presentation";
 
 describe("Team page presentation", () => {
@@ -16,6 +16,11 @@ describe("Team page presentation", () => {
     expect(rows.map(r => r.label)).toEqual(["João", "Lúcia", "Lúcia"]);
     expect(new Set(rows.map(r => r.id)).size).toBe(3);
     expect(initials("Boleiros da Fiel")).toBe("BDF");
+  });
+  it("gives repeated items different keys that survive reordering", () => {
+    const ids = (items: string[]) => keyed(items, v => v).map(r => r.id);
+    expect(ids(["a", "b", "a"])).toEqual(["a:0", "b:0", "a:1"]);
+    expect(ids(["b", "a"])).toEqual(["b:0", "a:0"]);
   });
   it("orders numeric scores only", () => {
     expect(
@@ -38,15 +43,11 @@ describe("Team page presentation", () => {
       hour: "21:00",
     });
   });
-  it("only navigates enabled sections", () => {
-    expect(sectionFromHash("#team-agenda", ["agenda"])).toBe("agenda");
-    expect(sectionFromHash("#team-partners", ["stats"])).toBe("overview");
-  });
   it("avoids low contrast even on opposite sides of the ink threshold", () => {
     expect(readable("#777777", "#757575")).toBe("#ffffff");
   });
 });
-it("keeps the menu short and respects published order, visibility and empty content", () => {
+it("keeps the landing page in the published order, without empty blocks or the two own pages", () => {
   const p = initialPage("");
   p.sections = [
     "history",
@@ -59,12 +60,9 @@ it("keeps the menu short and respects published order, visibility and empty cont
   ];
   p.trophies = "Hidden";
   p.scorers = "Ana | 3";
+  p.history = "União | 3–1";
   p.gallery = ["photo"];
-  expect(p.sections.filter(isMainSection)).toEqual([
-    "history",
-    "agenda",
-    "roster",
-  ]);
-  expect(homeSections(p)).toEqual(["gallery", "scorers"]);
-  expect(sectionFromHash("#team-scorers", p.sections)).toBe("scorers");
+  expect(landingSections(p)).toEqual(["history", "gallery", "scorers"]);
+  expect(hasOwnPage("roster")).toBe(true);
+  expect(hasOwnPage("stats")).toBe(false);
 });
