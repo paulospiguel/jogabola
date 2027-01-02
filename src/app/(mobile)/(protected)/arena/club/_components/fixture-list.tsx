@@ -121,7 +121,7 @@ export function FixtureList({ fixtures, clubId }: FixtureListProps) {
               timeZone: "UTC",
             })}
           </h3>
-          <ul className="jb-stack">
+          <ul className="motion-lineup jb-stack">
             {group.fixtures.map(fixture => (
               <li key={fixture.id} className="min-w-0">
                 <FixtureRow fixture={fixture} clubId={clubId} />

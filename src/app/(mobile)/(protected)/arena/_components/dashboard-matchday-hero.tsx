@@ -4,31 +4,47 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { TacticalPass } from "@/app/(public)/(website)/_components/three/tactical-pass";
+import { ScoreText } from "@/components/arena/motion/score-text";
 import type { DashboardEvent } from "@/hooks/use-dashboard";
 import { formatArenaDate } from "@/lib/arena-date";
 import type { matchReplies } from "../_utils/home-view";
+
+const PHOTOS = {
+  campo: "/images/arena/campo.webp",
+  jogo: "/images/arena/jogo.webp",
+  tunel: "/images/website/tunel.webp",
+};
+
+/** From the ball to the free team-mate, in the 390 by 219 frame of campo.webp. */
+const FIELD_PASS = "M297 147 C317 137 331 110 329 74";
 
 export function ArenaPhoto({
   image,
   children,
 }: {
-  image: "field" | "kick" | "tunel";
+  image: keyof typeof PHOTOS;
   children: ReactNode;
 }) {
   return (
     <div className="pitch-photo" data-photo={image}>
       <div className="pitch-art" aria-hidden>
         <div className="pitch-frame">
-          <Image
-            priority
-            fill
-            alt=""
-            src={`/images/website/${image}.webp`}
-            sizes="(min-width: 1000px) 57vw, 100vw"
-          />
-          {image === "field" && (
-            <TacticalPass height={352} route="M253 82 Q296 106 311 154" />
-          )}
+          <div className="pitch-shot">
+            <Image
+              priority
+              fill
+              alt=""
+              src={PHOTOS[image]}
+              sizes="(min-width: 1000px) 57vw, 160vw"
+            />
+            {image === "campo" && (
+              <TacticalPass
+                height={219}
+                route={FIELD_PASS}
+                originMarker="dot"
+              />
+            )}
+          </div>
         </div>
       </div>
       {children}
@@ -61,7 +77,7 @@ export function DashboardMatchdayHero({
         ? t(status)
         : null;
   return (
-    <ArenaPhoto image="field">
+    <ArenaPhoto image="campo">
       <div className="pitch-copy">
         <p className="pitch-kicker">
           {event.type === "challenge"
@@ -83,7 +99,11 @@ export function DashboardMatchdayHero({
           {replies ? (
             <>
               <span>
-                {event.total > 0 && <>{replies.confirmed} / </>}
+                {event.total > 0 && (
+                  <>
+                    <ScoreText>{String(replies.confirmed)}</ScoreText> /{" "}
+                  </>
+                )}
                 {t("confirmed", { count: event.total || replies.confirmed })}
               </span>
               {hint && (

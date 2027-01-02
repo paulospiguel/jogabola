@@ -38,11 +38,25 @@ export type PasskeyResult =
   | { ok: true }
   | { ok: false; code: PasskeyErrorCode; detail?: string };
 
+/** The passkey plugin wraps browser errors and keeps only its own code. */
+const PASSKEY_LIBRARY_ERRORS: Record<string, PasskeyErrorCode | undefined> = {
+  ERROR_CEREMONY_ABORTED: "cancelled",
+  // Used only for NotAllowedError: dismissed, timed out or not verified.
+  ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY: "cancelled",
+  ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: "alreadyRegistered",
+  ERROR_INVALID_DOMAIN: "rpIdMismatch",
+  ERROR_INVALID_RP_ID: "rpIdMismatch",
+};
+
 /**
  * Mapeia um erro WebAuthn/better-auth para um código estável e traduzível.
  * Os nomes de erro do WebAuthn (DOMException.name) são o sinal mais fiável.
  */
-function normalizePasskeyError(error: unknown): PasskeyErrorCode {
+export function normalizePasskeyError(error: unknown): PasskeyErrorCode {
+  const known =
+    PASSKEY_LIBRARY_ERRORS[(error as { code?: string })?.code ?? ""];
+  if (known) return known;
+
   const name = (error as { name?: string } | null)?.name ?? "";
   const message =
     (error instanceof Error ? error.message : String(error ?? "")) || "";
@@ -64,6 +78,19 @@ function normalizePasskeyError(error: unknown): PasskeyErrorCode {
     return "rpIdMismatch";
   }
   return "failed";
+}
+
+/** True only when this device can confirm with a face, fingerprint or PIN. */
+export async function canUseDevicePasskey(): Promise<boolean> {
+  if (typeof window === "undefined" || !window.isSecureContext) return false;
+  try {
+    return (
+      (await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.()) ??
+      false
+    );
+  } catch {
+    return false;
+  }
 }
 
 /**

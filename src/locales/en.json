@@ -5009,6 +5009,10 @@
         "clubs": "Active clubs",
         "manageTeams": "Open team profile",
         "manageClubs": "Open clubs"
+      },
+      "subscription": {
+        "notice": "Your subscription ends now and you won't be charged again. You lose the time left in the period you paid for.",
+        "failed": "We couldn't cancel your subscription, so your account was not deleted. Try again in a moment."
       }
     },
     "transfer": {
@@ -5741,17 +5745,18 @@
     "loading": "Loading..."
   },
   "passkeyPrompt": {
-    "title": "Enable Passkey",
-    "description": "Log in instantly next time — without waiting for email codes.",
-    "yes": "Enable now",
-    "no": "Don't ask again",
+    "title": "Sign in without waiting for a code",
+    "description": "Next time, use your face, fingerprint or this device's PIN.",
+    "privacy": "Your biometric data never leaves the device.",
+    "yes": "Enable passkey",
+    "waiting": "Waiting for you to confirm",
     "skip": "Not now",
-    "error": "Could not link passkey.",
-    "feature1Title": "One-tap login",
-    "feature1Sub": "FaceID, TouchID or PIN",
-    "feature2Title": "More secure",
-    "feature2Sub": "No passwords or codes",
-    "success": "Passkey linked successfully!"
+    "no": "Don't ask again",
+    "successTitle": "Done. Sign in with one touch",
+    "successDescription": "You can see your passkey in Profile, Security.",
+    "done": "Continue",
+    "cancelled": "It wasn't enabled. Try again or leave it for later.",
+    "error": "It can't be enabled right now. You can still sign in with the email code."
   },
   "passkeyErrors": {
     "unsupported": "This device or browser doesn't support passkeys.",
@@ -6332,6 +6337,7 @@
       "openClub": "Open {club}"
     },
     "createClub": {
+      "created": "Club {name} created",
       "title": "Create club",
       "description": "The team {team} joins the new club and you become its administrator.",
       "nameLabel": "Club name",

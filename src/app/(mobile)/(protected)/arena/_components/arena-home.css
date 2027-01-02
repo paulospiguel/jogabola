@@ -65,6 +65,24 @@
   height: 100%;
   inset: 0;
 }
+.pitch-shot {
+  position: absolute;
+  inset: 0;
+}
+/* Same box as the 16:9 photo, so the pass stays on the players in any crop. */
+.pitch-photo[data-photo="campo"] .pitch-frame {
+  container-type: size;
+}
+.pitch-photo[data-photo="campo"] .pitch-shot {
+  --shot: max(100cqw, 152cqh);
+  inset: 0 auto auto calc((100cqw - var(--shot)) * 0.92);
+  width: var(--shot);
+  aspect-ratio: 16 / 9;
+}
+.pitch-photo[data-photo="campo"] .pitch-shot img {
+  scale: none;
+  mask-image: linear-gradient(black 72%, transparent);
+}
 .pitch-frame img {
   object-fit: cover;
   object-position: 73.5% center;
@@ -429,8 +447,8 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
   object-position: 80% 42%;
   scale: 1.08;
 }
-.pitch-photo[data-photo="kick"] img {
-  object-position: 70% 50%;
+.pitch-photo[data-photo="jogo"] img {
+  object-position: 100% 50%;
 }
 .pitch-home[data-empty="true"] .pitch-photo {
   min-height: 335px;
@@ -588,6 +606,13 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
   }
 }
 @media (min-width: 570px) {
+  .pitch-photo[data-photo="campo"] .pitch-shot {
+    --shot: max(100cqw, 177.8cqh);
+    top: calc((100cqh - var(--shot) * 0.5625) / 2);
+  }
+  .pitch-photo[data-photo="campo"] .pitch-shot img {
+    mask-image: none;
+  }
   .pitch-frame {
     height: auto;
     min-height: 100%;
@@ -669,8 +694,8 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
     gap: clamp(20px, 3vw, 54px);
     align-items: center;
   }
-  .pitch-photo[data-photo="kick"] img {
-    object-position: 55% center;
+  .pitch-photo[data-photo="jogo"] img {
+    object-position: 100% center;
   }
   .pitch-welcome .pitch-photo,
   .pitch-home[data-empty="true"] .pitch-photo {
@@ -761,34 +786,34 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
 }
 @media (prefers-reduced-motion: no-preference) {
   .pitch-art {
-    animation: arrival 1.3s cubic-bezier(0.18, 0.7, 0.25, 1) backwards;
+    animation: arrival 1.3s var(--ease-field) backwards;
   }
   .pitch-copy,
   .pitch-guide,
   .pitch-info,
   .pitch-activity {
-    animation: into-play 0.38s cubic-bezier(0.2, 0.8, 0.24, 1) backwards;
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
   }
   .pitch-grid .pitch-tile,
   .pitch-guide li,
   .pitch-resource,
   .pitch-notice {
-    animation: into-play 0.36s 0.08s ease-out backwards;
+    animation: field-enter var(--motion-enter) 0.03s var(--ease-field) backwards;
   }
   .pitch-grid .pitch-tile:nth-child(2),
   .pitch-guide li:nth-child(2) {
-    animation-delay: 0.13s;
+    animation-delay: 0.06s;
   }
   .pitch-grid .pitch-tile:nth-child(3),
   .pitch-guide li:nth-child(3) {
-    animation-delay: 0.18s;
+    animation-delay: 0.09s;
   }
   .pitch-grid .pitch-tile:nth-child(4),
   .pitch-notice {
-    animation-delay: 0.23s;
+    animation-delay: 0.12s;
   }
   .pitch-track i {
-    animation: fill-places 0.78s 0.08s cubic-bezier(0.2, 0.8, 0.24, 1) backwards;
+    animation: fill-places var(--motion-goal) 0.08s var(--ease-field) backwards;
     transition: transform 0.35s ease;
   }
   .pitch-home :is(a, button) {
@@ -844,12 +869,6 @@ html[data-arena-theme="dark"] .pitch-photo .pitch-cta {
 @keyframes arrival {
   from {
     scale: 1.065;
-  }
-}
-@keyframes into-play {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
   }
 }
 

@@ -70,7 +70,7 @@ export function CreateEventCoverPicker({
   }
 
   return (
-    <div className="absolute top-2 right-2 flex gap-2">
+    <div className="absolute top-2 left-2 flex gap-2">
       <input
         ref={inputRef}
         type="file"

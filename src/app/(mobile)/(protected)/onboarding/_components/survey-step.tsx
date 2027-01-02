@@ -65,7 +65,7 @@ export function RoleCards({
             src={
               role === "captain"
                 ? "/images/website/capitao.webp"
-                : "/images/website/kick.webp"
+                : "/images/arena/jogo.webp"
             }
             sizes="(max-width: 640px) 100vw, 660px"
             alt=""

@@ -115,17 +115,6 @@ export function ProfileHeader({ user, rating, edit, preferences }: Props) {
             <Camera size={18} aria-hidden />
           </button>
         </div>
-        <svg
-          viewBox="0 0 62 54"
-          className="pf-play"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          aria-hidden="true"
-        >
-          <path d="M3 3l8 8m0-8-8 8M14 9q28 10 39 36" strokeDasharray="5 4" />
-          <path d="M43 40l11 6 1-12" />
-        </svg>
       </div>
     </div>
   );

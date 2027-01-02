@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Shield, Shirt } from "lucide-react";
+import { Check, Shirt } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { setMyAthleteStatus } from "@/actions/team-staff.actions";
@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast-custom";
 import { invalidateRosterQueries, staffErrorKey } from "@/lib/staff-ui";
 import { Button } from "../ui/button";
 import { BottomSheet } from "./bottom-sheet";
+import { GoalNet } from "./motion/goal-net";
 
 interface AthletePromptStepProps {
   teamId: number;
@@ -84,10 +85,8 @@ export function AthletePromptStep({
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3.5 overflow-auto px-5 pt-8 pb-8 text-center">
-          <div className="flex size-16 items-center justify-center rounded-arena-card bg-arena-primary/10 text-arena-primary">
-            <Shield size={32} />
-          </div>
+        <div className="flex flex-col items-center gap-3.5 overflow-auto px-5 pt-5 pb-8 text-center">
+          <GoalNet className="shrink-0" />
           <p className="text-arena-body text-arena-text-sec">
             {t("successSubtitle")}
           </p>

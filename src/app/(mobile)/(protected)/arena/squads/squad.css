@@ -70,7 +70,7 @@
   content: "";
   position: absolute;
   inset: -45px 0 -45px 37%;
-  background: url(/images/website/huddle.webp) center / cover;
+  background: url(/images/arena/plantel.webp) center / cover;
   z-index: -2;
 }
 .sq-hero:before {
@@ -485,11 +485,10 @@ html[data-arena-theme] .sq-search input:focus-visible {
   background:
     linear-gradient(
       90deg,
-      var(--arena-night),
-      color-mix(in srgb, var(--arena-night) 85%, transparent) 50%,
-      color-mix(in srgb, var(--arena-night) 40%, transparent)
+      color-mix(in srgb, var(--arena-night) 70%, transparent),
+      transparent 75%
     ),
-    url(/images/website/field.webp) center / cover;
+    url(/images/arena/perfil.webp) 88% 55% / cover;
   padding: 17px;
 }
 .sq-cover h2 {
@@ -822,26 +821,29 @@ html[data-arena-theme="dark"] .sq-sheet .sq-danger {
   .sq-cover,
   .sq-arrival,
   .sq-selected {
-    animation: sq-enter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: field-enter var(--motion-enter) var(--ease-field) both;
+  }
+  .sq-photo {
+    animation: sq-close 500ms var(--ease-field) backwards;
   }
   .sq-hero > svg {
     animation: sq-draw 0.9s 0.3s ease both;
   }
   .sq-attribute i {
-    animation: sq-fill 0.68s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: sq-fill 0.68s 0.12s var(--ease-field) both;
   }
   .sq-person {
-    animation: sq-enter 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation: field-enter var(--motion-enter) var(--ease-field) backwards;
   }
   .sq-grid .sq-person {
     animation-name: sq-reveal;
-    animation-duration: 0.54s;
+    animation-duration: 0.42s;
   }
   .sq-expand svg,
   .sq-grid .sq-face > span,
   .sq-list a > svg:last-child,
   .sq-grid a:before {
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--motion-pass) var(--ease-field);
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -858,10 +860,9 @@ html[data-arena-theme="dark"] .sq-sheet .sq-danger {
     color: var(--sq-action);
   }
 }
-@keyframes sq-enter {
+@keyframes sq-close {
   from {
-    opacity: 0;
-    transform: translateY(9px);
+    scale: 1.04;
   }
 }
 @keyframes sq-reveal {

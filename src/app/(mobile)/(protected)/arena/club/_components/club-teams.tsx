@@ -205,7 +205,7 @@ export function VisibleTeams({ compact = false }: { compact?: boolean }) {
           {start("switchError")}
         </p>
       )}
-      <ul className="divide-y divide-arena-border">
+      <ul className="motion-lineup divide-y divide-arena-border">
         {shown.map(team => (
           <TeamRow
             key={team.id}

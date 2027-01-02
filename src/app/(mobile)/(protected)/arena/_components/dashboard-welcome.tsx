@@ -24,7 +24,7 @@ export function FirstVisit({
   const calendar = useTranslations("arenaClubCalendar");
   return (
     <div className="pitch-home pitch-welcome">
-      <ArenaPhoto image={athlete ? "kick" : "tunel"}>
+      <ArenaPhoto image={athlete ? "jogo" : "tunel"}>
         <div className="pitch-copy">
           <p className="pitch-kicker">{nav("arena")}</p>
           <h1>{t(athlete ? "playerTitle" : "noTeam")}</h1>
@@ -120,7 +120,7 @@ export function EmptyCalendar({
   const dash = useTranslations("arenaDashboard.cockpit");
   const c = useTranslations("callups");
   return (
-    <ArenaPhoto image="kick">
+    <ArenaPhoto image="jogo">
       <div className="pitch-copy">
         <p className="pitch-kicker">{canCreate ? t("noEvents") : name}</p>
         <h1>

@@ -19,7 +19,8 @@ Implementa o [ADR 0011](../adr/0011-subscription-billing.md). A subscrição fic
 - `src/app/api/billing/webhook/route.ts`: valida a assinatura sobre o corpo original.
 - `src/lib/billing/webhook.ts`: guarda o id do evento e atualiza o plano na mesma transação. Lê o estado atual da subscrição no Stripe antes de aplicar, por isso eventos atrasados ou repetidos não estragam nada.
 - `src/lib/billing/subscription-state.ts`: `active`, `trialing` e `past_due` mantêm o plano. `canceled`, `unpaid` e outros voltam a `free`.
-- Tabelas: `billing_customers`, `billing_subscriptions`, `billing_webhook_events` (migração 0012).
+- `src/lib/billing/close-customer.ts`: ao apagar a conta, apaga o cliente no Stripe. O Stripe cancela logo a subscrição, sem reembolso automático, e recusa novas. As faturas emitidas ficam no Stripe. Se o Stripe não confirmar, a conta não é apagada e a pessoa pode tentar de novo.
+- Tabelas: `billing_customers`, `billing_subscriptions`, `billing_webhook_events` (migração 0015).
 
 ## Ainda por fazer
 

@@ -35,9 +35,9 @@ export function ProgressBar({
       )}
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-arena-surface-el">
         <div
-          className="h-full rounded-full transition-[width] duration-500 ease-out"
+          className="h-full origin-left transition-transform duration-[var(--motion-sheet)] ease-[var(--ease-field)]"
           style={{
-            width: `${pct}%`,
+            transform: `scaleX(${pct / 100})`,
             background:
               "linear-gradient(90deg, #A855F7 0%, #38BDF8 50%, #7CFF4F 100%)",
           }}
