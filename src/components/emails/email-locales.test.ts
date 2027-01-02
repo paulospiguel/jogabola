@@ -175,7 +175,7 @@ const cases: Case[] = [
 describe.each(locales)("emails in %s", locale => {
   it.each(cases)("%s", async (_name, element, present, title) => {
     const html = (await render(element(locale)))
-      .replace(/<!--.*?-->/g, "")
+      .replaceAll("<!-- -->", "")
       .replaceAll("&#x27;", "'");
     const m = messages[locale].emails;
 
@@ -185,6 +185,8 @@ describe.each(locales)("emails in %s", locale => {
     for (const text of present) expect(html).toContain(text);
     // A missing key renders its path; an unfilled one leaves braces or tags.
     expect(html).not.toMatch(/emails\.[a-z]/i);
-    expect(html).not.toMatch(/\{[a-z]+[,}]|<(link|name|urgent)>/i);
+    expect(html).not.toMatch(/\{[a-z]+[,}]/i);
+    for (const tag of ["<link>", "<name>", "<urgent>"])
+      expect(html).not.toContain(tag);
   });
 });

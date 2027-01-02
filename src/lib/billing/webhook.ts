@@ -26,7 +26,9 @@ async function findUserIdByCustomer(
     .select({ userId: billingCustomers.userId })
     .from(billingCustomers)
     .where(eq(billingCustomers.stripeCustomerId, stripeCustomerId))
-    .limit(1);
+    .limit(1)
+    // Waits for an account deletion in progress, then finds no customer.
+    .for("update");
   return row?.userId ?? null;
 }
 

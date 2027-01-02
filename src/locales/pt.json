@@ -4934,6 +4934,10 @@
         "clubs": "Clubes ativos",
         "manageTeams": "Abrir perfil da equipa",
         "manageClubs": "Abrir clubes"
+      },
+      "subscription": {
+        "notice": "A tua subscrição termina já e não há novas cobranças. Perdes o tempo que falta do período pago.",
+        "failed": "Não conseguimos cancelar a subscrição, por isso a conta não foi apagada. Tenta de novo daqui a pouco."
       }
     },
     "transfer": {

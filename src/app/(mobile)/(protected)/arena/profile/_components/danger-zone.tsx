@@ -117,7 +117,11 @@ export function DangerZone({
           }
         } else {
           setDeleteDialogOpen(false);
-          setError("DELETE_FAILED");
+          setError(
+            result.error?.code === "SUBSCRIPTION_CANCEL_FAILED"
+              ? "SUBSCRIPTION_CANCEL_FAILED"
+              : "DELETE_FAILED",
+          );
         }
       } catch {
         setDeleteDialogOpen(false);
@@ -319,6 +323,12 @@ export function DangerZone({
             )
           )}
 
+          {!hasActiveBlockers && blockers?.hasSubscription && (
+            <p className="rounded-arena-control border border-arena-warning/30 bg-arena-warning/8 p-3 text-arena-meta text-arena-text">
+              {profileDangerZoneLabel("delete.subscription.notice")}
+            </p>
+          )}
+
           <AlertDialogFooter>
             <AlertDialogCancel
               disabled={isDeleting}
@@ -349,6 +359,11 @@ export function DangerZone({
       </AlertDialog>
       {error === "DELETE_FAILED" && (
         <p role="alert">{commonLabel("error.generic")}</p>
+      )}
+      {error === "SUBSCRIPTION_CANCEL_FAILED" && (
+        <p role="alert">
+          {profileDangerZoneLabel("delete.subscription.failed")}
+        </p>
       )}
     </section>
   );

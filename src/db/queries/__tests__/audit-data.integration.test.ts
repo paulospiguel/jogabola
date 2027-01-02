@@ -4,8 +4,12 @@ import { asc, eq, isNull, sql } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import type Stripe from "stripe";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { deleteAccount } from "@/actions/account.actions";
+import {
+  deleteAccount,
+  getAccountDeletionBlockers,
+} from "@/actions/account.actions";
 import { cancelUserAttendance } from "@/actions/attendance.actions";
 import { deleteEvent } from "@/actions/match-sessions.actions";
 import {
@@ -14,6 +18,7 @@ import {
 } from "@/actions/payments/payment-lifecycle.actions";
 import * as schema from "@/db/schema";
 import { checkAndRecordOtpRateLimit } from "@/lib/auth-otp-rate-limit";
+import { processStripeEvent } from "@/lib/billing/webhook";
 import { scheduleDeletionEmails } from "@/lib/callup-email-delivery";
 import {
   sendEventReminderCron,
@@ -54,6 +59,11 @@ vi.mock("@/lib/callup-email-delivery", () => ({
   scheduleCallupEmails: vi.fn(),
   scheduleDeletionEmails: vi.fn(),
 }));
+const stripe = vi.hoisted(() => ({
+  customers: { del: vi.fn(), retrieve: vi.fn() },
+  subscriptions: { retrieve: vi.fn() },
+}));
+vi.mock("@/lib/billing/stripe", () => ({ getStripe: () => stripe }));
 vi.mock("@/lib/analytics-server", () => ({
   trackServerEvent: vi.fn().mockResolvedValue(undefined),
 }));
@@ -507,6 +517,101 @@ describe.skipIf(!enabled)(
           sent: 0,
           skipped: 1,
         });
+    });
+
+    async function createSubscriber(id: string) {
+      await state.db
+        .insert(schema.user)
+        .values({ id, name: id, email: `${id}@example.test`, planTier: "pro" });
+      await state.db
+        .insert(schema.billingCustomers)
+        .values({ userId: id, stripeCustomerId: `cus_${id}` });
+      await state.db.insert(schema.billingSubscriptions).values({
+        userId: id,
+        stripeSubscriptionId: `sub_${id}`,
+        stripePriceId: "price_pro_m",
+        planTier: "pro",
+        interval: "month",
+        status: "active",
+      });
+      state.actor = id;
+    }
+    const billingRows = async (id: string) => [
+      ...(await state.db
+        .select()
+        .from(schema.billingCustomers)
+        .where(eq(schema.billingCustomers.userId, id))),
+      ...(await state.db
+        .select()
+        .from(schema.billingSubscriptions)
+        .where(eq(schema.billingSubscriptions.userId, id))),
+    ];
+
+    it("keeps the account and its plan when Stripe does not cancel", async () => {
+      await createSubscriber("billed-kept");
+      stripe.customers.del.mockRejectedValueOnce(new Error("timeout"));
+      expect(await deleteAccount({})).toEqual({
+        success: false,
+        error: { code: "SUBSCRIPTION_CANCEL_FAILED" },
+      });
+      state.actor = "owner";
+
+      const [kept] = await state.db
+        .select()
+        .from(schema.user)
+        .where(eq(schema.user.id, "billed-kept"));
+      expect(kept).toMatchObject({
+        email: "billed-kept@example.test",
+        planTier: "pro",
+        anonymizedAt: null,
+      });
+      expect(await billingRows("billed-kept")).toHaveLength(2);
+    });
+
+    it("cancels the subscription and ignores the event Stripe sends meanwhile", async () => {
+      await createSubscriber("billed-gone");
+      expect(await getAccountDeletionBlockers({})).toMatchObject({
+        data: { hasSubscription: true },
+      });
+      expect((await exportPersonalData("billed-gone"))?.subscription).toEqual(
+        expect.objectContaining({ plan: "pro", status: "active" }),
+      );
+
+      vi.stubEnv("STRIPE_PRICE_PRO_MONTHLY", "price_pro_m");
+      stripe.subscriptions.retrieve.mockResolvedValue({
+        id: "sub_billed-gone",
+        customer: "cus_billed-gone",
+        status: "canceled",
+        cancel_at_period_end: false,
+        items: { data: [{ price: { id: "price_pro_m" } }] },
+      });
+      let delivery: Promise<boolean> | undefined;
+      stripe.customers.del.mockImplementationOnce(async () => {
+        delivery = processStripeEvent({
+          id: "evt_deleted",
+          type: "customer.subscription.deleted",
+          data: { object: { id: "sub_billed-gone" } },
+        } as unknown as Stripe.Event);
+        // Let the event reach the row that the deletion holds.
+        await new Promise(resolve => setTimeout(resolve, 200));
+        return { deleted: true };
+      });
+
+      expect(await deleteAccount({})).toEqual({ success: true, data: null });
+      expect(await delivery).toBe(true);
+      vi.unstubAllEnvs();
+      state.actor = "owner";
+
+      expect(stripe.customers.del.mock.lastCall?.[0]).toBe("cus_billed-gone");
+      expect(await billingRows("billed-gone")).toEqual([]);
+      const [gone] = await state.db
+        .select()
+        .from(schema.user)
+        .where(eq(schema.user.id, "billed-gone"));
+      expect(gone).toMatchObject({
+        planTier: "free",
+        anonymizedAt: expect.any(Date),
+      });
     });
 
     it("deletes an account without leaving its place, payout or invitation data", async () => {

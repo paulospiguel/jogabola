@@ -4954,6 +4954,10 @@
         "clubs": "Clubs actifs",
         "manageTeams": "Ouvrir le profil d'équipe",
         "manageClubs": "Ouvrir les clubs"
+      },
+      "subscription": {
+        "notice": "Ton abonnement prend fin maintenant et tu ne seras plus débité. Tu perds le temps restant de la période payée.",
+        "failed": "Nous n'avons pas pu annuler l'abonnement, donc le compte n'a pas été supprimé. Réessaie dans un instant."
       }
     },
     "transfer": {

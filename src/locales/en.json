@@ -4954,6 +4954,10 @@
         "clubs": "Active clubs",
         "manageTeams": "Open team profile",
         "manageClubs": "Open clubs"
+      },
+      "subscription": {
+        "notice": "Your subscription ends now and you won't be charged again. You lose the time left in the period you paid for.",
+        "failed": "We couldn't cancel your subscription, so your account was not deleted. Try again in a moment."
       }
     },
     "transfer": {

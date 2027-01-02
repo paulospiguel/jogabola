@@ -1,31 +1,45 @@
 "use server";
 
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, notInArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
 import {
   eraseAccountPersonalData,
+  eraseBillingLink,
   eraseOwnedPayoutDetails,
   releaseUpcomingPlaces,
 } from "@/db/queries/account-deletion";
 import { exportPersonalData } from "@/db/queries/account-export";
-import { accountTransferRequests, clubs, teams, user } from "@/db/schema";
+import {
+  accountTransferRequests,
+  billingSubscriptions,
+  clubs,
+  teams,
+  user,
+} from "@/db/schema";
 import { withAuthAction } from "@/lib/action-helpers";
+import { closeStripeCustomer } from "@/lib/billing/close-customer";
 import { scheduleCallupEmails } from "@/lib/callup-email-delivery";
 import { classifyErrorSafely } from "@/lib/safe-error";
 
 export interface AccountDeletionBlockers {
   activeTeams: { id: number; name: string }[];
   activeClubs: { id: number; name: string }[];
+  /** Does not block: deleting the account also ends the subscription. */
+  hasSubscription: boolean;
 }
+
+const ENDED_SUBSCRIPTION = ["canceled", "incomplete_expired"];
+
+class SubscriptionNotCancelledError extends Error {}
 
 export const getAccountDeletionBlockers = withAuthAction(
   z.object({}).optional(),
   async (
     authUser,
   ): Promise<{ success: true; data: AccountDeletionBlockers }> => {
-    const [activeTeams, activeClubs] = await Promise.all([
+    const [activeTeams, activeClubs, subscriptions] = await Promise.all([
       db
         .select({ id: teams.id, name: teams.name })
         .from(teams)
@@ -34,11 +48,24 @@ export const getAccountDeletionBlockers = withAuthAction(
         .select({ id: clubs.id, name: clubs.name })
         .from(clubs)
         .where(and(eq(clubs.ownerId, authUser.id), isNull(clubs.archivedAt))),
+      db
+        .select({ id: billingSubscriptions.id })
+        .from(billingSubscriptions)
+        .where(
+          and(
+            eq(billingSubscriptions.userId, authUser.id),
+            notInArray(billingSubscriptions.status, ENDED_SUBSCRIPTION),
+          ),
+        ),
     ]);
 
     return {
       success: true,
-      data: { activeTeams, activeClubs },
+      data: {
+        activeTeams,
+        activeClubs,
+        hasSubscription: subscriptions.length > 0,
+      },
     };
   },
 );
@@ -101,6 +128,17 @@ export const deleteAccount = withAuthAction(z.object({}), async authUser => {
 
       const releasedEventIds = await releaseUpcomingPlaces(tx, authUser.id);
       await eraseAccountPersonalData(tx, current, new Date());
+
+      // Last step: nothing else can fail after Stripe cancels, and when Stripe
+      // does not confirm, the whole deletion is undone.
+      const stripeCustomerId = await eraseBillingLink(tx, authUser.id);
+      if (stripeCustomerId) {
+        try {
+          await closeStripeCustomer(stripeCustomerId);
+        } catch (cause) {
+          throw new SubscriptionNotCancelledError("Stripe", { cause });
+        }
+      }
       return { success: true as const, data: null, releasedEventIds };
     });
 
@@ -111,6 +149,16 @@ export const deleteAccount = withAuthAction(z.object({}), async authUser => {
       scheduleCallupEmails(outcome.releasedEventIds);
     return { success: true, data: null };
   } catch (err) {
+    if (err instanceof SubscriptionNotCancelledError) {
+      console.error(
+        "[account] subscription not cancelled",
+        classifyErrorSafely(err.cause),
+      );
+      return {
+        success: false,
+        error: { code: "SUBSCRIPTION_CANCEL_FAILED" },
+      };
+    }
     console.error("[account] delete failed", classifyErrorSafely(err));
     return { success: false, error: { code: "DELETE_FAILED" } };
   }

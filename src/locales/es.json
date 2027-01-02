@@ -4954,6 +4954,10 @@
         "clubs": "Clubes activos",
         "manageTeams": "Abrir perfil del equipo",
         "manageClubs": "Abrir clubes"
+      },
+      "subscription": {
+        "notice": "Tu suscripción termina ahora y no habrá más cobros. Pierdes el tiempo que queda del periodo pagado.",
+        "failed": "No hemos podido cancelar la suscripción, así que la cuenta no se ha eliminado. Inténtalo de nuevo en un momento."
       }
     },
     "transfer": {
